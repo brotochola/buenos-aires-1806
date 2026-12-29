@@ -1,0 +1,51 @@
+// Lo que comparten los tres hilos: medidas de la plaza, vistas, fuentes y las columnas que viajan entre ellos.
+export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+export const suave = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+
+// ---------- planta del Fuerte (contorno exterior) y puente, sale de planta.json ----------
+export const FUERTE = [[-71.89,97.86],[-42.36,102.68],[-40.47,115.73],[56.78,113.36],[56.19,99.96],[99.11,95.04],[90.11,136.91],[81.13,137.9],[83.27,189.37],[94.23,189.16],[103.33,237.23],[50.44,233.35],[49.02,219.47],[-60.03,220.28],[-60.74,234.68],[-110.96,233.69],[-94.17,197.39],[-83.34,199.14],[-68.03,128.53],[-75.43,126.22]];
+export const PUENTE = { x0: 6.6, x1: 11.0, z0: 99, z1: 119 };
+export const BANDERA = [82.33, 123.98];
+
+// ---------- vistas ----------
+export const VISTAS = [
+  { id: 'gente', n: 'Entre la gente', p: [10.5, 1.7, 27.5], a: [-6, 1.5, 22], f: 58 },
+  { id: 'mercado', n: 'Vidal: el mercado', p: [15, 1.7, 47], a: [-11, 6.2, 9], f: 60, g: ['vidal-mercado.jpg', 'E. E. Vidal, 1820. Tocá para agrandar'] },
+  { id: 'arco', n: 'Vidal: bajo el arco', p: [1.2, 1.9, 7.5], a: [-1.5, 6.5, -60], f: 62, g: ['vidal-arco.jpg', 'E. E. Vidal, 1820. La Pirámide es de 1811: acá no está'] },
+  { id: 'cabildo', n: 'Cabildo', p: [-22, 1.7, -112], a: [-31, 8.5, -152], f: 62 },
+  { id: 'catedral', n: 'Catedral', p: [36, 1.7, -82], a: [95, 11, -114], f: 62 },
+  { id: 'calle', n: 'Vereda norte', p: [76.4, 1.72, -90], a: [79.6, 2.9, -52], f: 64 },
+  { id: 'rio', n: 'Desde la playa', p: [-52, -6, 282], a: [6, 4, 214], f: 62 },
+  { id: 'fuerte', n: 'Puerta del Fuerte', p: [-6, 1.7, 66], a: [12, 4, 118], f: 60 },
+  { id: 'aire', n: 'Desde el aire', p: [150, 125, 285], a: [0, 0, 25], f: 42, orb: 1 },
+  { id: 'planta', n: 'En planta', p: [0, 430, 41], a: [0, 0, 40], f: 42, orb: 1 },
+];
+
+// ---------- qué es dato y qué supuesto ----------
+export const FUENTES = [
+  ['recova', 'Recova', 0, 'Largo y fondo del plano de 1867; frente según Vidal.', 'mercado'],
+  ['fuerte', 'Fuerte', 1, 'Planta del plano de 1800. Las alturas son supuestas.', 'fuerte'],
+  ['cabildo', 'Cabildo', 1, 'Once arcos y torre según Vidal. Medidas estimadas.', 'cabildo'],
+  ['catedral', 'Catedral', 1, 'Sin fachada, según Vidal. Medidas estimadas.', 'catedral'],
+  ['casas', 'Casas', 2, 'La línea de las calles sale del plano. Cada casa es inventada.', 'aire'],
+  ['iglesias', 'Iglesias', 2, 'San Ignacio, San Francisco, Santo Domingo y La Merced, en su lugar aproximado. Las formas son supuestas.', 'aire'],
+  ['mercado', 'Mercado', 1, 'Ranchos y toldos según Vidal, que dibujó diez años después.', 'mercado'],
+];
+export const TONO = ['#3f7d4e', '#d39a2c', '#b8452a'];
+
+// ---------- columnas: que dato escribe cada hilo y quien lo lee ----------
+// sab-polyfill junta en un solo ArrayBuffer las columnas que van de un hilo a otro y lo TRANSFIERE (no lo copia, no hay SharedArrayBuffer).
+// Con pool: 3 hay tres buffers dando vueltas por cada par de hilos (triple buffer): nadie espera a nadie.
+export const MAXG = 420, MAXC = 256; // personas y objetos sueltos, como maximo
+export const COLUMNAS = {
+  mando: { len: 24, type: 'f32', writer: 'main', readers: ['fisica', 'pinta'] },            // teclas, mirada y modo (indices en M)
+  reloj: { len: 3, type: 'f32', writer: 'fisica', readers: ['pinta'] },                    // hora del paso (segundos, milisegundos) y ultimo salto de vista atendido
+  ojo: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },           // ojos del que camina
+  gente: { len: MAXG * 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },  // x y z giro
+  carro: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },         // la carreta en viaje: x y z giro
+  cosas: { len: MAXC * 7, type: 'f32', stride: 7, writer: 'fisica', readers: ['pinta'] },  // x y z + cuaternion
+  sitio: { len: 12, type: 'f32', writer: 'fisica', readers: ['main'] },                    // cuatro veces por segundo: posicion para guardar y medidas
+  medidas: { len: 16, type: 'f32', writer: 'pinta', readers: ['main'] },                   // dos veces por segundo: cuadros, tiempos, dibujos
+};
+export const M = { MODO: 0, YAW: 1, PIT: 2, F: 3, L: 4, U: 5, CORRE: 6, SALTO: 7, TOPE: 8, TELE: 9, PX: 10, PY: 11, PZ: 12, TX: 13, TY: 14, TZ: 15, DIST: 16, FOV: 17, VISTO: 18, SEG: 19, MS: 20 };
+export const PIE = 0, DIOS = 1, ORBITA = 2, OJOS = 1.68;

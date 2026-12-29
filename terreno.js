@@ -1,0 +1,20 @@
+// El terreno en una cuenta: plaza a nivel, foso del Fuerte, barranca y playa. Lo usan el dibujo y la fisica, asi se pisa lo mismo que se ve.
+import { FUERTE, PUENTE, clamp, suave } from './datos.js';
+
+export function dFuerte(x, z) { // distancia con signo al contorno del Fuerte (negativa adentro)
+  let d = 1e9, s = 1;
+  for (let i = 0, j = FUERTE.length - 1; i < FUERTE.length; j = i++) {
+    const [ax, az] = FUERTE[i], [bx, bz] = FUERTE[j], ex = bx - ax, ez = bz - az, wx = x - ax, wz = z - az, t = clamp((wx * ex + wz * ez) / (ex * ex + ez * ez), 0, 1);
+    d = Math.min(d, (wx - ex * t) ** 2 + (wz - ez * t) ** 2);
+    if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) s = -s;
+  } return s * Math.sqrt(d);
+}
+const rz = (x, z) => Math.sin(x * .031) * 4 + Math.sin(x * .011 + 2) * 7 + Math.sin(x * .09) * 1.2;
+export function suelo(x, z) {
+  const b = -7.6 * suave(186, 232, z + rz(x, z) * .6) - 1.2 * suave(238, 330, z), d = (x > -140 && x < 130 && z > 70 && z < 262) ? dFuerte(x, z) : 99;
+  if (d < 0) return d < -4 ? 0 : (m => m - m * -d / 4)(Math.min(b, -2.9));
+  return Math.min(b, -2.9 * (1 - suave(5, 9.5, d)) * (1 - suave(186, 215, z)));
+}
+export const piso = (x, z) => (x > PUENTE.x0 && x < PUENTE.x1 && z > PUENTE.z0 && z < PUENTE.z1) ? .12 : suelo(x, z);
+// la grilla del piso cercano: la malla que se dibuja y el mapa de alturas de Rapier salen de los mismos puntos
+export const GRILLA = { x0: -330, x1: 330, z0: -290, z1: 331.6, p: 2.4 };
