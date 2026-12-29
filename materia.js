@@ -106,13 +106,14 @@ export function materia(nombre, base, tono, extra) {
       ${cl === 'cal' ? `
       vec3 pint=diffuseColor.rgb;vec2 u1=q/${M('revoque')},u2=q/${M('cal')}+.37,u3=q/${M('roto')}+.11;
       vec3 c1=texture2D(a1,u1).rgb,k1=texture2D(b1,u1).rgb,k1b=texture2D(b1,u1*.31+.2).rgb;float l1=dot(c1,vec3(.3,.59,.11))/dot(${P('revoque')},vec3(.3,.59,.11));
-      float gr=fbm(q*.33);vec3 col=pint*mix(1.,pow(l1,.8),.42)*(.80+.36*gr);nt=desn(k1,.95)+vec3(desn(k1b,.9).xy,0.);h=k1.z;
+      float gr=fbm(q*.33);vec3 col=pint*mix(1.,pow(l1,.8),.42)*(.62+.62*gr)*mix(vec3(1.),vec3(.93,.86,.74),smoothstep(.42,.70,fbm(q*.11+21.))*.75);nt=desn(k1,1.7)+vec3(desn(k1b,1.5).xy,0.);h=k1.z;
       // manos de cal viejas, saltadas
       float w=smoothstep(.40,.56,fbm(q*.62+11.)+.16*(1.-smoothstep(0.,3.2,pie))+(k1.z-.5)*.10)*mix(.35,1.,afuera);vec3 c2=texture2D(a2,u2).rgb,k2=texture2D(b2,u2).rgb;
       vec3 v2=mix(vec3(.40,.35,.28),pint*1.06,smoothstep(.12,.62,dot(c2,vec3(.333))))*(.82+.3*gr);col=mix(col,v2,w);nt=mix(nt,desn(k2,1.25),w);
       // revoque caido, con el ladrillo a la vista
-      float r=smoothstep(.0,.05,fbm(q*.47+40.)+.21*(1.-smoothstep(.1,2.4,pie))+(k1.z-.5)*.07-mix(.80,.665,afuera));vec3 c3=texture2D(a3,u3).rgb,k3=texture2D(b3,u3).rgb;
-      float bo=r*(1.-r)*4.;col=mix(col,c3*mix(vec3(1.),pint*1.5,.35)*.95,r);nt=mix(nt,desn(k3,1.35),r);h=mix(h,k3.z,r);col*=1.-bo*.28;oscuro*=1.-bo*.25;
+      float r=smoothstep(.0,.05,fbm(q*.47+40.)+.21*(1.-smoothstep(.1,2.4,pie))+(k1.z-.5)*.07-mix(.80,.665,afuera));
+      {float r0=fbm(q*.47+40.);vec2 gd=vec2(fbm((q+vec2(.02,0.))*.47+40.),fbm((q+vec2(0.,.02))*.47+40.))-r0;float bo2=r*(1.-r)*4.;nt.xy+=normalize(gd+1e-6)*bo2*.7;}vec3 c3=texture2D(a3,u3).rgb,k3=texture2D(b3,u3).rgb;
+      float bo=r*(1.-r)*4.;col=mix(col,c3*mix(vec3(1.),pint*1.5,.35)*.95,r);nt=mix(nt,desn(k3,1.35),r);h=mix(h,k3.z,r);col*=1.-bo*.26;oscuro*=1.-bo*.25;
       // chorreaduras de lluvia y humedad que sube del piso
       float ch=smoothstep(.46,.80,fb3(vec2(q.x*3.1,q.y*.13)))*smoothstep(.2,.6,fbm(vec2(q.x*.35,q.y*.2)+9.))*step(abs(cara.y),.5);col*=mix(vec3(1.),vec3(.60,.57,.50),ch*.72*mix(.3,1.,afuera));
       float hu=(1.-smoothstep(.05,.75+gr*1.5,pie))*step(abs(cara.y),.6);col=mix(col,col*vec3(.50,.42,.33)+vec3(.012,.008,.004),hu*(.45+.45*barro));
@@ -138,7 +139,7 @@ export function materia(nombre, base, tono, extra) {
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=vela*.5*parpa(h21(floor(wP.xz)));')
       .replace('#include <lights_fragment_end>', LUZ).replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => 'e6' + cl + (hoja ? 'h' : ''); return m;
+  m.customProgramCacheKey = () => 'e7' + cl + (hoja ? 'h' : ''); return m;
 }
 
 // ---------- gente ----------
@@ -200,8 +201,8 @@ export function materiaSuelo() {
       vec3 t1=leer(tC,p,${M('tierra')}).rgb,t2=leer(tC,GI*p,${(1 / T.tierra.m * .37).toFixed(4)}).rgb,n1=leer(tN,p,${M('tierra')}).rgb,n2=leer(tN,GI*p,${(1 / T.tierra.m * .37).toFixed(4)}).rgb;
       vec3 m1=leer(bC,p,${M('barro')}).rgb,k1=leer(bN,p,${M('barro')}).rgb,m2=leer(bC,GI*p,${(1 / T.barro.m * .31).toFixed(4)}).rgb,k2=leer(bN,GI*p,${(1 / T.barro.m * .31).toFixed(4)}).rgb;
       float mz=smoothstep(.35,.65,fb3(p*.31+3.));
-      vec3 seco=mix(t1,t2,.35+.3*mz)*vec3(1.55,1.62,1.95)*(.72+.6*a),ns=desn(mix(n1,n2,.35+.3*mz),1.5);float hs=mix(n1.z,n2.z,.45);
-      vec3 moj=mix(m1,m2,.35+.3*mz)*vec3(1.25,1.1,1.05),nm=desn(mix(k1,k2,.35+.3*mz),1.35);float hm=mix(k1.z,k2.z,.45);
+      vec3 seco=mix(t1,t2,.35+.3*mz)*vec3(1.55,1.62,1.95)*(.72+.6*a),ns=desn(mix(n1,n2,.35+.3*mz),2.3);float hs=mix(n1.z,n2.z,.45);
+      vec3 moj=mix(m1,m2,.35+.3*mz)*vec3(1.25,1.1,1.05),nm=desn(mix(k1,k2,.35+.3*mz),1.9);float hm=mix(k1.z,k2.z,.45);
       float hum=smoothstep(.30,.72,1.-a*1.05+(barro-.5)*.95+(fb3(p*.4+8.)-.45)*.6-(hs-.5)*.25);
       vec3 col=mix(seco,moj,hum),nt=normalize(mix(ns,nm,hum));float h=mix(hs,hm,hum);rug=mix(.95,.50,hum*(.3+.7*barro));
       // huellas de rueda y pisadas, solo como relieve
