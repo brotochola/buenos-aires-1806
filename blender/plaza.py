@@ -566,15 +566,18 @@ def carreta(x,z,g,caida=True):
 def toldo(x,z,g,w=2.6,d=2.0,t=None):
     F=loc(x,z,g); t=t or TELA
     for u,v,h in((-w/2,-d/2,2.0),(w/2,-d/2,2.0),(-w/2,d/2,2.5),(w/2,d/2,2.5)): barra(MAD,F,(u,v,0),(u,v,h),.04)
-    n=6
-    for i in range(n):
-        for j in range(3):
-            f=lambda a,b:F(-w/2-.15+(w+.3)*a,-d/2-.2+(d+.4)*b,1.98+.55*b-.16*math.sin(math.pi*a)*math.sin(math.pi*b)); A.face(t if i%2 or t is TELA else TELA,[f(i/n,j/3),f((i+1)/n,j/3),f((i+1)/n,(j+1)/3),f(i/n,(j+1)/3)])
+    nx,ny,TV=TOLDO['nx'],TOLDO['ny'],TOLDO['v']; ku,kv=(w+.3)/2.9,(d+.4)/2.4; vu=R.random()<.5; f=lambda i,j:(lambda q:F(q[0]*ku,q[1]*kv,q[2]))(TV[j*(nx+1)+(nx-i if vu else i)])   # lienzo simulado (toldo.py)
+    for i in range(nx):
+        for j in range(ny): A.face(t if (i//7)%2 or t is TELA else TELA,[f(i,j),f(i+1,j),f(i+1,j+1),f(i,j+1)])
     A.box(MAD,F,-w/2+.2,w/2-.2,-.35,.45,.72,.78,True)
     for u in(-w/2+.3,w/2-.3): barra(MAD,F,(u,-.3,0),(u,.4,.74),.03); barra(MAD,F,(u,.4,0),(u,-.3,.74),.03)
     for i in range(5): canasto(*(lambda p:(p[0],-p[1]))(F(-w/2+.45+i*(w-.9)/4,.05,0)),.78,.19)
+import json as _jt; TOLDO=_jt.load(open(os.path.join(AQUI,'toldo.json'))); NARANJA=M('fruta_naranja',(.62,.24,.035)); LIMA=M('fruta_verde',(.24,.30,.05)); ZAPA=M('fruta_zapallo',(.50,.27,.07)); PANC=M('fruta_pan',(.48,.30,.14))
 def canasto(x,z,y=0,r=.3):
-    A.lathe(PAJA,(x,-z,y),[(r*.72,0),(r*.95,r*.45),(r,r*.8),(r*1.08,r*.85),(r*.92,r*.86)],10); A.lathe(R.choice([FRUTA,FRUTA,PAJA,VERDE]),(x,-z,y+r*.7),[(r*.92,0),(r*.7,r*.32),(r*.25,r*.5)],8)
+    aros=[(r*(.72+.30*math.sin(k/7*1.45))*(1+(.035 if k%2 else 0)),r*.86*k/7) for k in range(8)]; A.lathe(PAJA,(x,-z,y),aros+[(r*1.09,r*.88),(r*1.07,r*.95),(r*.94,r*.9),(r*.9,r*.6)],18)
+    A.lathe(PAJA,(x,-z,y+r*.5),[(r*.92,0),(.001,.01)],10); c=R.choice([NARANJA,LIMA,ZAPA,PANC]); q=r*R.uniform(.24,.30)*(1.35 if c in(ZAPA,PANC) else 1)
+    for niv,(n,rr) in enumerate(((8,.66),(5,.40),(1,0))):
+        for k in range(n): a=k/n*6.283+niv; A.lathe(c,(x+math.cos(a)*rr*r+R.uniform(-.01,.01),-z+math.sin(a)*rr*r,y+r*.62+niv*q*1.15),[(q*.02,0),(q*.72,q*.28),(q,q*.95),(q*.74,q*1.62),(q*.02,q*(1.62 if c is PANC else 1.9))],8)
 def barril(x,z,r=.33,h=.95): A.lathe(MAD,(x,-z,0),[(r*.82,0),(r*.98,h*.3),(r,h*.5),(r*.98,h*.7),(r*.82,h)],12)
 def rancho(x,z,g,w,d,h,alero=True):
     F=loc(x,z,g); A.box(LADV,F,-w/2,w/2,-d/2,d/2,0,h); A.gable(TEJ,F,-w/2,w/2,-d/2,d/2,h,1.3,'u',.35)
