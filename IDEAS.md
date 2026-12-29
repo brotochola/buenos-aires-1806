@@ -35,5 +35,10 @@
 - **Los que caminan** siguen rutas fijas: no se esquivan y se los puede atravesar.
 - **Multitudes de miles:** billboards para los muy lejanos.
 
-## Animales
-- Faltan caballos y bueyes realistas. Candidatos en Sketchfab (CC-BY, piden cuenta para bajar): "Double Ox walk" y "Horse with saddle". Las carretas están desuncidas hasta entonces.
+## Animales y objetos
+- **Montura:** la del caballo es de vaquero. Cambiar por recado criollo con cojinillo.
+- **Galera:** es de fines del siglo XIX, está lejos a propósito. En 1806 había muy pocos coches.
+- **Bueyes:** el yugo va en el cuello; en el Río de la Plata se ataba a los cuernos.
+- **Jinetes:** gente a caballo cruzando la plaza, y aguateros con su carro.
+- **Los objetos no chocan:** se los puede atravesar.
+- **Perros y gallinas** que caminen, no solo quietos.

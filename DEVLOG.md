@@ -165,3 +165,36 @@ Las nubes tienen ahora borde, cresta iluminada y panza gris. También se cambió
 ![Bajo el arco](devlog/10-bajo-el-arco.jpg)
 
 **Lo que viene:** el suelo (piedritas con relieve, terrones y pasto que haga sombra), las paredes (revoque más grueso y sucio) y las telas de los puestos.
+
+## 11. Que parezca de verdad, paso 2: suelo, paredes, toldos y estrellas
+
+- **Suelo:** más relieve, pasto que hace sombra y 5.200 piedritas y terrones de verdad. No están en toda la plaza: son un cuadrado de 26 m que acompaña a la cámara y se repite sin que se note.
+- **Paredes:** revoque más grueso, canto donde se cayó y blancos con manchas grandes de humedad y cal vieja.
+- **Toldos:** `blender/toldo.py` simula un lienzo atado de las cuatro puntas. Esa forma se usa en los 14 puestos, a veces espejada. Los canastos tienen trama y la fruta va suelta, una por una.
+- **Estrellas:** no es un skybox. Son las 5.044 estrellas visibles a simple vista, de un catálogo real, giradas según la hora para la latitud de Buenos Aires un 12 de agosto. La Vía Láctea se pinta con su contorno real (`cielo/armar.py`). A las 21, su centro queda casi arriba de la plaza.
+
+![Suelo, paredes y toldos](devlog/11-suelo-paredes-toldos.jpg)
+![La noche](devlog/12-noche.jpg)
+
+## 12. Bueyes, caballos y cosas tiradas
+
+**La búsqueda.** Sketchfab pide cuenta. Se probó Objaverse, la copia pública para investigación, pero limitó los pedidos. Apareció mint.gg: un catálogo CC0, sin cuenta, con un buey con yugo, un caballo ensillado, un burro y cientos de objetos.
+
+![Animales y carros](devlog/12-animales-encontrados.jpg)
+![Objetos](devlog/12-objetos-encontrados.jpg)
+
+**El problema:** esos animales vienen quietos. Los de vinish.dev caminan, pero son más toscos. La solución está en `blender/fauna/animales.py`: se encaja un modelo sobre el otro, y cada punto del lindo copia los pesos de los puntos más cercanos del animado.
+
+![Caminando](devlog/12-animales-caminando.jpg)
+
+**Lo que hay ahora en la plaza:**
+- Seis caballos en los palenques y sueltos, tres burros y tres galgos.
+- Dos carretas desuncidas con tres bueyes pastando, una con la yunta esperando y otra que viaja, con su boyero a pie.
+- En cada puesto, banco, tinaja, olla y canastos. En las pulperías, barriles. Junto a las carretas, la carga bajada.
+- Fogones con caldero y asientos de tronco y de cráneo de vaca, como cuentan los viajeros.
+- Basura: cráneos, troncos, sogas, bosta y paja pisada, más densa cerca de los animales.
+- Gallinas y palomas que picotean.
+
+![El palenque](devlog/12-palenque.jpg)
+![La carreta en viaje](devlog/12-carreta-en-viaje.jpg)
+![Un puesto de cerca](devlog/12-puesto.jpg)

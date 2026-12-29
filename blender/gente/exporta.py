@@ -63,9 +63,9 @@ for o in sorted(MS, key=lambda o: o.name == 'flecos'):
     n = o.name
     for m in list(o.modifiers):
         if m.type in ('COLLISION', 'SUBSURF', 'SOLIDIFY'): o.modifiers.remove(m)
-    aplica(o); cubre = {v.index for v in o.data.vertices if ((o.matrix_world @ v.co).z > NZ * .82 and tapada(o.matrix_world @ v.co, v.normal)) or bajo_pollera(o.matrix_world @ v.co, v.normal)} if n == 'camisa' else set()
+    aplica(o); cubre = {v.index for v in o.data.vertices if ((o.matrix_world @ v.co).z > NZ * (.82 if H_ else .52) and tapada(o.matrix_world @ v.co, v.normal)) or bajo_pollera(o.matrix_world @ v.co, v.normal)} if n == 'camisa' else set()
     if n in ('camisa', 'abajo'):  # lo que queda debajo del manto se mete unos milimetros
-        for v, d in [(v, v.normal * .007) for v in o.data.vertices if CUB.ray_cast(CUBm @ v.co - v.normal * .01, v.normal, .09)[0] is not None]: v.co -= d
+        for v, d in [(v, v.normal * (.007 if H_ else .016)) for v in o.data.vertices if CUB.ray_cast(CUBm @ v.co - v.normal * .01, v.normal, .09)[0] is not None]: v.co -= d
     if 'Human.001' in n: k = 'piel'; m = simple('piel', color_png(tx(o), (.86, .70, .58) if H_ else (.88, .74, .62), lado=2048, nombre='piel')[0], mini(tx(o, 1), 2048), .7 if H_ else .32, .52)
     elif 'eyebrow' in n: k = 'ceja'; m = simple('pelo_ceja', *[(c, None, 1, .8, 1, a) for c, a in [color_png(tx(o), (.6, .5, .4), True, 512, 'ceja')]][0])
     elif 'eyelash' in n: k = 'pest'; m = simple('pelo_pest', *[(c, None, 1, .8, 1, a) for c, a in [color_png(tx(o), (.3, .3, .3), True, 512, 'pest')]][0])
