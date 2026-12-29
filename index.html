@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Plaza Mayor 1806</title>
+<meta name="claude:search" content="Visor 3D en three.js de la Plaza Mayor de Buenos Aires en 1806, reconstruida desde planos y grabados: Recova, Cabildo, Fuerte, Catedral sin fachada y casas. Se camina a la altura de los ojos o se mira desde el aire, con controles de hora, bruma y barro. Muestra el plano de 1867 sobre el piso y qué es dato y qué es supuesto. Se actualiza con cada exportación del modelo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--cal:#f3ead9;--tinta:#2a1d14;--teja:#a3401f;--raya:#2a1d1433;--sombra:0 6px 28px #1a100966}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#b9ad99;color:var(--tinta);font:500 16px/1.4 "Alegreya Sans",system-ui,sans-serif}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}canvas#c:active{cursor:grabbing}
+button,summary{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--teja);outline-offset:2px}
+h1{font:700 clamp(26px,4vw,40px)/1 Alegreya,Georgia,serif;margin:0;color:#fff8ea;text-shadow:0 1px 3px #1a1009cc,0 0 22px #1a100999}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Plaza Mayor de Buenos Aires en 1806, vista 3D"></canvas>
+
+<style>
+#tit{position:fixed;left:18px;top:16px;pointer-events:none;max-width:min(60vw,480px)}
+#tit p{margin:5px 0 0;color:#fff8ea;text-shadow:0 1px 3px #1a1009,0 0 14px #1a1009cc;font-size:15px}
+#carga{position:fixed;inset:auto 0 0 0;background:var(--cal);padding:16px 18px 18px}
+#carga b{font:700 20px/1.2 Alegreya,serif}#barra{height:6px;background:var(--raya);margin-top:10px}#barra i{display:block;height:100%;width:0;background:var(--teja)}
+</style>
+<div id="tit"><h1>Plaza Mayor, 1806</h1><p id="nota">Buenos Aires, antes de la Revolución</p></div>
+
+<style>
+#vistas{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;overflow-x:auto;padding:10px 14px 14px;scrollbar-width:none}
+#vistas button{flex:none;min-height:44px;padding:0 15px;border:0;background:var(--cal);box-shadow:var(--sombra)}
+#vistas button[aria-pressed=true]{background:var(--teja);color:#fff}
+#panel{position:fixed;right:14px;top:14px;width:276px;max-height:calc(100% - 96px);overflow:auto;background:var(--cal);box-shadow:var(--sombra)}
+#panel>summary{list-style:none;min-height:44px;padding:11px 16px;font-weight:700}#panel>summary::-webkit-details-marker{display:none}
+#panel>summary::after{content:"Abrir";float:right;font-weight:500;color:var(--teja)}#panel[open]>summary::after{content:"Cerrar"}
+.in{padding:0 16px 14px}.in label{display:block;margin-top:10px}.in label span{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--teja)}
+.ck{display:flex!important;align-items:center;gap:10px;min-height:44px;margin:0!important;border-top:1px solid var(--raya)}.ck input{width:20px;height:20px;accent-color:var(--teja);margin:0}
+.in label+.ck{margin-top:8px!important}
+#diag{margin:0;padding-top:10px;border-top:1px solid var(--raya);font-size:14px;overflow-wrap:anywhere}.sel{display:flex!important;align-items:center;justify-content:space-between;min-height:44px}select{font:inherit;min-height:40px;padding:0 8px;background:#fff;color:inherit;border:1px solid var(--raya)}select:focus-visible{outline:3px solid var(--teja)}
+#fuentes{display:none;border-top:1px solid var(--raya);padding-top:6px}#fuentes.on{display:block}
+#fuentes button{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 0;font-size:15px;line-height:1.3}
+#fuentes i{display:inline-block;width:12px;height:12px;margin-right:7px}#fuentes b{font-weight:700}
+#grab{position:fixed;left:14px;bottom:76px;width:min(300px,42vw);border:5px solid var(--cal);box-shadow:var(--sombra);padding:0;background:var(--cal);display:none}
+#grab img{display:block;width:100%}#grab span{display:block;font-size:14px;padding:4px 4px 0}#grab.on{display:block}#grab.big{width:min(1000px,calc(100vw - 28px));z-index:3}
+#ayuda{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#2a1d14d9;color:#fff8ea;padding:12px 18px;pointer-events:none;text-align:center;transition:opacity .6s;max-width:88vw}
+#stick{position:fixed;left:22px;bottom:86px;width:116px;height:116px;border-radius:50%;background:#fff8ea3d;border:2px solid #fff8ea99;display:none;touch-action:none}#stick i{position:absolute;left:36px;top:36px;width:40px;height:40px;border-radius:50%;background:#fff8eae0}
+@media(pointer:coarse){#stick.on{display:block}#grab{left:auto;right:14px;width:38vw}}
+#panel:not([open]){width:auto}#panel>summary::after{margin-left:18px}
+@media(max-width:620px){#panel{width:230px}#tit{max-width:calc(100vw - 200px)}}
+</style>
+<button id="grab" type="button"><img alt=""><span></span></button>
+<div id="stick"><i></i></div>
+<div id="ayuda" style="opacity:0">Arrastrá para mirar. Caminás con WASD o las flechas, y corrés con Shift.</div>
+<details id="panel"><summary>Ajustes</summary><div class="in">
+<label>Hora <span id="v-hora"></span><input id="hora" type="range" min="0" max="24" step=".05"></label>
+<label>Bruma <span id="v-bruma"></span><input id="bruma" type="range" min="0" max="100"></label>
+<label>Barro y charcos <span id="v-barro"></span><input id="barro" type="range" min="0" max="100"></label>
+<label>Luna <span id="v-luna"></span><input id="luna" type="range" min="0" max="100"></label>
+<label class="ck"><input id="fiesta" type="checkbox">Noche de luminarias en el Cabildo</label>
+<label class="sel" for="calidad">Calidad <select id="calidad"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Liviana</option></select></label>
+<label class="ck"><input id="plano" type="checkbox">Plano de 1867 sobre el piso</label>
+<label class="ck"><input id="cierto" type="checkbox">Pintar qué es dato y qué supuesto</label>
+<div id="fuentes"></div>
+<p id="diag"></p>
+</div></details>
+<div id="vistas" role="group" aria-label="Vistas"></div>
+<div id="carga" role="status"><b id="ct">Bajando la plaza</b><div id="barra"><i></i></div></div>
+
+<script>
+// si algo falla antes de dibujar, que se vea en la pagina y no solo en la consola
+{ const di = t => { const c = document.getElementById('ct'); if (c) c.textContent = t; };
+addEventListener('error', e => { if (e.message) di('Error: ' + e.message); else if (e.target?.tagName === 'SCRIPT') di('No se pudo bajar un archivo del visor. Recargá la página.'); }, true);
+addEventListener('unhandledrejection', e => di('Error: ' + (e.reason?.message || e.reason)));
+setTimeout(() => { if (!window.__visor) di('El visor no arrancó. Puede ser un bloqueador o la conexión con cdn.jsdelivr.net.'); }, 15000); }
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="module" src="visor.js"></script>
+</body>
+</html>

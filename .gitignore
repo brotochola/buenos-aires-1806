@@ -1,0 +1,5 @@
+node_modules/
+__pycache__/
+*.blend1
+blender/plaza.glb
+blender/planta.json

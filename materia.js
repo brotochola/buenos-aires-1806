@@ -1,0 +1,207 @@
+// Materiales de la plaza: texturas fotografiadas (Poly Haven, CC0) proyectadas en metros reales, sin UV.
+// Cada textura son dos imagenes: _c = color; _n = normal en rojo y verde, relieve (altura) en azul.
+import * as THREE from 'three';
+
+// m = metros que cubre una repeticion; p = color promedio lineal de la foto
+const T = {
+  revoque: { m: 2.2, p: [.1712, .1012, .0412] }, cal: { m: 2.0, p: [.5038, .4983, .4622] }, roto: { m: 2.6, p: [.3069, .2362, .1782] },
+  ladrillo: { m: 2.0, p: [.2313, .1333, .0864] }, muro: { m: 2.6, p: [.246, .1339, .0778] }, teja: { m: 2.4, p: [.3156, .0847, .023] },
+  baldosa: { m: 1.8, p: [.13, .0875, .063] }, vereda: { m: 1.6, p: [.1134, .0516, .0276] }, barro: { m: 2.4, p: [.0917, .0707, .0446] },
+  tierra: { m: 2.6, p: [.1961, .1201, .0548] }, piedra: { m: 2.6, p: [.2854, .233, .1518] }, huella: { m: 3.6, p: [.0787, .0254, .0079] },
+  pasto: { m: 2.0, p: [.0795, .0456, .0055] }, tabla: { m: 1.6, p: [.1228, .0899, .0609] }, losa: { m: 2.6, p: [.1969, .1368, .083] },
+};
+const g8 = v => Math.round(255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055));
+const cache = {}; let avisa = () => { }, aniso = 8;
+export const alCargar = (f, a) => { avisa = f; aniso = a; };
+function tex(k, q) { // arranca con el color promedio y se reemplaza cuando llega la foto
+  const id = k + q; if (cache[id]) return cache[id];
+  const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'), p = T[k].p; x.fillStyle = q === '_c' ? `rgb(${p.map(g8)})` : 'rgb(128,128,128)'; x.fillRect(0, 0, 4, 4);
+  const u = { value: new THREE.CanvasTexture(c) }; if (q === '_c') u.value.colorSpace = THREE.SRGBColorSpace;
+  new THREE.TextureLoader().load(`tex/${id}.jpg`, t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (q === '_c') t.colorSpace = THREE.SRGBColorSpace; u.value = t; avisa(); }, undefined, () => console.warn('falta textura', id));
+  return cache[id] = u;
+}
+
+// Ruido precalculado: 1024x1024, se repite cada 32 unidades. R = 5 octavas, G = 3 octavas, B = 1 octava.
+// Antes se calculaba en cada pixel y las placas en Windows tardaban minutos en compilarlo.
+export const tRuido = { value: null };
+{
+  const N = 1024, L = 32, d = new Uint8Array(N * N * 4), H = (x, y, s) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 2147483629) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967295; };
+  const oct = []; for (let o = 0; o < 5; o++) { const c = L << o, t = new Float32Array(c * c); for (let y = 0; y < c; y++) for (let x = 0; x < c; x++) t[y * c + x] = H(x, y, o + 1); oct.push([c, t]); }
+  const F = new Float32Array(N * N * 5); for (let o = 0; o < 5; o++) { const [c, t] = oct[o], k = c / N; const X = new Int32Array(N), U_ = new Float32Array(N); for (let x = 0; x < N; x++) { const f = (x + .5) * k; X[x] = f | 0; const r = f - X[x]; U_[x] = r * r * (3 - 2 * r); }
+    for (let y = 0; y < N; y++) { const a = X[y] * c, b = (X[y] + 1) % c * c, v = U_[y]; for (let x = 0; x < N; x++) { const q = X[x], w = (q + 1) % c, u = U_[x], s = t[a + q] + (t[a + w] - t[a + q]) * u, i = t[b + q] + (t[b + w] - t[b + q]) * u; F[(y * N + x) * 5 + o] = s + (i - s) * v; } } }
+  for (let i = 0; i < N * N; i++) { const p = i * 5, a = F[p], b = F[p + 1], c = F[p + 2]; d[i * 4] = 255 * (a * .5 + b * .25 + c * .125 + F[p + 3] * .0625 + F[p + 4] * .03125); d[i * 4 + 1] = 255 * (a * .5 + b * .25 + c * .13); d[i * 4 + 2] = 255 * a; d[i * 4 + 3] = 255; }
+  const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; tRuido.value = t;
+}
+// ---------- uniformes que comparten todos ----------
+const vacia = new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType); vacia.needsUpdate = true;
+export const U = {
+  barro: { value: .45 }, cierto: { value: 0 }, t: { value: 0 }, sol: { value: new THREE.Vector3(0, 1, 0) }, solC: { value: new THREE.Color() }, rebote: { value: new THREE.Color() },
+  tAlt: { value: vacia }, tVel: { value: vacia }, vela: { value: 0 }, fiesta: { value: 0 }, tRuido, tEsp: { value: vacia }, mEsp: { value: new THREE.Matrix4() }, hayEsp: { value: 0 },
+};
+export const AREA = 720, CENTRO = [0, -10], AREAV = 440, CENTROV = [0, -10], NV = 512;
+
+export const RUIDO = `
+uniform sampler2D tRuido;
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+#define vn(p) textureLod(tRuido,(p)*.03125,0.).b
+#define fbm(p) texture2D(tRuido,(p)*.03125).r
+#define fb3(p) texture2D(tRuido,(p)*.03125).g
+`;
+
+const COMUN = `
+varying vec3 wP;uniform float barro,cierto,t,vela,fiesta;uniform vec3 sol,solC,rebote;uniform sampler2D tAlt,tVel;${RUIDO}
+vec3 nW;float rug,oscuro;
+// cuanto cielo ve cada punto: mapa de alturas visto desde arriba, borroneado (P(altura<y) con Chebyshev)
+float cielo(vec3 p,vec3 n){vec2 u=(p.xz+n.xz*1.1-vec2(${CENTRO[0]}.,${CENTRO[1]}.))/${AREA}.+.5;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return 1.;float y=p.y+.45+max(n.y,0.)*.25,v=0.;
+ for(int i=0;i<3;i++){float l=i==0?1.2:i==1?2.8:4.3;vec2 m=textureLod(tAlt,u,l).rg*vec2(8.,64.);float d=m.r-y,s=max(m.g-m.r*m.r,.12);v+=(d>0.?s/(s+d*d):1.)*(i==0?.40:i==1?.36:.24);}return clamp(v,0.,1.);}
+float parpa(float f){float a=t*6.+f*371.;return .80+.26*vn(vec2(a,f*57.))+.10*sin(a*2.3+3.*vn(vec2(a*.6,f)));}
+// las dos velas mas cercanas a cada punto, guardadas en una textura
+vec3 velas(vec3 p,vec3 n){float e=0.;if(vela>0.){vec2 u=(p.xz+n.xz*.25-vec2(${CENTROV[0]}.,${CENTROV[1]}.))/${AREAV}.+.5;if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.)for(int i=0;i<2;i++){vec4 l=textureLod(tVel,vec2(u.x,(clamp(u.y,.002,.998)+float(i))*.5),0.);if(l.w>0.){
+ vec3 d=l.xyz-p;float r=dot(d,d),w=max(0.,1.-r/150.);e+=w*w*(max(dot(n,d)/sqrt(r+1e-4)*.88+.12,0.)/(r*.55+.42)+.42/(r*.6+2.6))*parpa(l.w);}}}
+ float f=0.;if(fiesta>0.){float x=smoothstep(-66.,-61.,p.x)*(1.-smoothstep(-1.,4.,p.x));for(int i=0;i<3;i++){vec2 c=i==0?vec2(6.95,-150.72):i==1?vec2(11.35,-151.6):vec2(.7,-150.9);vec2 d=c-p.yz;float r=dot(d,d)+.05;f+=x*max((n.y*d.x+n.z*d.y)/sqrt(r)*.85+.15,0.)/sqrt(r)*exp(-r*.003)*.40;}
+ f*=.9+.12*vn(vec2(p.x*.9,t*5.));}
+ return vec3(1.,.46,.135)*(e*vela+f*fiesta*vela);}
+vec3 desn(vec3 b,float k){vec2 q=(b.xy*2.-1.)*k;return vec3(q,sqrt(max(1.-dot(q,q),.05)));}`;
+
+// aire: bruma mas densa abajo, teñida del lado del sol
+const AIRE = `{vec3 vv=wP-cameraPosition;float L=length(vv),a=max(cameraPosition.y+9.,0.)/26.,b=max(wP.y+9.,0.)/26.,k=abs(b-a)<.002?exp(-a):(exp(-a)-exp(-b))/(b-a);
+ float f=1.-exp(-pow(fogDensity*L*(.35+.95*k),1.35));float s=pow(max(dot(vv/L,sol),0.),7.);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor+solC*s*.22*step(0.,sol.y),f);}`;
+const VERT = s => s.replace('#include <common>', '#include <common>\nvarying vec3 wP;flat varying vec3 cN;')
+  .replace('#include <fog_vertex>', `#include <fog_vertex>\n{vec4 w=vec4(transformed,1.);vec3 n=objectNormal;
+  #ifdef USE_INSTANCING
+  w=instanceMatrix*w;n=mat3(instanceMatrix)*n;
+  #endif
+  wP=(modelMatrix*w).xyz;cN=normalize(mat3(modelMatrix)*n);}`);
+const LUZ = `#include <lights_fragment_end>
+ float vis=cielo(wP,nW)*mix(1.,oscuro,.7);reflectedLight.indirectDiffuse*=.05+.95*vis;reflectedLight.indirectSpecular*=vis*vis;
+ reflectedLight.indirectDiffuse+=diffuseColor.rgb*rebote*(.35+.65*sqrt(vis))*(.60-.18*nW.y)*1.25;
+ reflectedLight.directDiffuse+=diffuseColor.rgb*velas(wP,nW)*.32;`;
+
+// ---------- edificios ----------
+// tipo: cal (revoque pintado que se descascara), foto (la textura tal cual, teñida), liso
+const CLASE = {
+  cal: ['cal'], cal_rosa: ['cal'], cal_ocre: ['cal'], cal_gris: ['cal'], franja: ['cal'], cal_interior: ['cal', 1],
+  ladrillo: ['foto', 'ladrillo', .75, 1.25], ladrillo_fuerte: ['foto', 'muro', .6, 1.5], teja: ['foto', 'teja', .35, 1.5], bovedilla: ['foto', 'baldosa', .8, 1.2],
+  tapia: ['foto', 'revoque', .55, 1.8], azotea: ['foto', 'baldosa', .55, 1.2], losa: ['foto', 'losa', .75, 1.2], vereda: ['foto', 'vereda', .45, 1.4],
+  madera: ['foto', 'tabla', .75, 1.2], madera_verde: ['foto', 'tabla', .92, 1.2], madera_azul: ['foto', 'tabla', .92, 1.2], paja: ['foto', 'tabla', .9, 1.6],
+};
+const ASPERO = { hierro: .5, bronce: .4, urna: .42, vidrio: .06, azulejo: .22, ventana_luz: .5, tela: .95, tela_azul: .95 };
+export function materia(nombre, base, tono, extra) {
+  const [cl, a, mezcla = 0, fuerza = 1] = CLASE[nombre] || ['liso'];
+  const m = new THREE.MeshStandardMaterial({ color: base, roughness: ASPERO[nombre] ?? .92, metalness: nombre === 'bronce' ? .75 : nombre === 'hierro' ? .35 : 0, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide });
+  if (extra) Object.assign(m, extra);
+  if (nombre === 'ventana_luz') m.emissive.set('#ff9a3d');
+  const hoja = nombre === 'hoja', P = k => `vec3(${T[k].p.join(',')})`, M = k => T[k].m.toFixed(2), en = (...l) => l.includes(a) ? 1 : 0;
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color(tono) } });
+    if (cl === 'cal') Object.assign(s.uniforms, { afuera: { value: a === 1 ? 0 : 1 }, a1: tex('revoque', '_c'), b1: tex('revoque', '_n'), a2: tex('cal', '_c'), b2: tex('cal', '_n'), a3: tex('roto', '_c'), b3: tex('roto', '_n') });
+    if (cl === 'foto') Object.assign(s.uniforms, { a1: tex(a, '_c'), b1: tex(a, '_n'), fP: { value: new THREE.Vector3(...T[a].p) }, fK: { value: new THREE.Vector4(T[a].m, mezcla, fuerza, en('ladrillo', 'muro') ? .5 : .43) }, fT: { value: new THREE.Vector4(en('ladrillo', 'muro'), en('teja'), en('vereda', 'losa', 'baldosa'), en('ladrillo', 'muro', 'baldosa', 'vereda', 'revoque', 'losa')) } });
+    s.vertexShader = VERT(s.vertexShader);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      flat varying vec3 cN;uniform vec3 tono;${COMUN}
+      ${cl === 'cal' ? 'uniform float afuera;uniform sampler2D a1,b1,a2,b2,a3,b3;' : cl === 'foto' ? 'uniform sampler2D a1,b1;uniform vec3 fP;uniform vec4 fK,fT;' : ''}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      vec3 cara=normalize(cN)*(gl_FrontFacing?1.:-1.);vec3 ta=abs(cara.y)>.985?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),cara)),bi=cross(cara,ta);vec2 q=vec2(dot(wP,ta),dot(wP,bi));
+      vec3 nt=vec3(0.,0.,1.);float h=.5;rug=roughness;oscuro=1.;float pie=wP.y<-.6?9.:wP.y;
+      ${cl === 'cal' ? `
+      vec3 pint=diffuseColor.rgb;vec2 u1=q/${M('revoque')},u2=q/${M('cal')}+.37,u3=q/${M('roto')}+.11;
+      vec3 c1=texture2D(a1,u1).rgb,k1=texture2D(b1,u1).rgb,k1b=texture2D(b1,u1*.31+.2).rgb;float l1=dot(c1,vec3(.3,.59,.11))/dot(${P('revoque')},vec3(.3,.59,.11));
+      float gr=fbm(q*.33);vec3 col=pint*mix(1.,pow(l1,.8),.42)*(.80+.36*gr);nt=desn(k1,.95)+vec3(desn(k1b,.9).xy,0.);h=k1.z;
+      // manos de cal viejas, saltadas
+      float w=smoothstep(.40,.56,fbm(q*.62+11.)+.16*(1.-smoothstep(0.,3.2,pie))+(k1.z-.5)*.10)*mix(.35,1.,afuera);vec3 c2=texture2D(a2,u2).rgb,k2=texture2D(b2,u2).rgb;
+      vec3 v2=mix(vec3(.40,.35,.28),pint*1.06,smoothstep(.12,.62,dot(c2,vec3(.333))))*(.82+.3*gr);col=mix(col,v2,w);nt=mix(nt,desn(k2,1.25),w);
+      // revoque caido, con el ladrillo a la vista
+      float r=smoothstep(.0,.05,fbm(q*.47+40.)+.21*(1.-smoothstep(.1,2.4,pie))+(k1.z-.5)*.07-mix(.80,.665,afuera));vec3 c3=texture2D(a3,u3).rgb,k3=texture2D(b3,u3).rgb;
+      float bo=r*(1.-r)*4.;col=mix(col,c3*mix(vec3(1.),pint*1.5,.35)*.95,r);nt=mix(nt,desn(k3,1.35),r);h=mix(h,k3.z,r);col*=1.-bo*.28;oscuro*=1.-bo*.25;
+      // chorreaduras de lluvia y humedad que sube del piso
+      float ch=smoothstep(.46,.80,fb3(vec2(q.x*3.1,q.y*.13)))*smoothstep(.2,.6,fbm(vec2(q.x*.35,q.y*.2)+9.))*step(abs(cara.y),.5);col*=mix(vec3(1.),vec3(.60,.57,.50),ch*.72*mix(.3,1.,afuera));
+      float hu=(1.-smoothstep(.05,.75+gr*1.5,pie))*step(abs(cara.y),.6);col=mix(col,col*vec3(.50,.42,.33)+vec3(.012,.008,.004),hu*(.45+.45*barro));
+      col=mix(col,col*vec3(.62,.70,.46),smoothstep(.55,.85,fb3(q*1.3+2.))*(1.-smoothstep(.2,1.8,pie))*.5);
+      rug=mix(.94,.80,w)-hu*barro*.22;diffuseColor.rgb=col;` : ''}
+      ${cl === 'foto' ? `
+      vec2 u=q/fK.x;float gr=fbm(q*.27),fi=fb3(q*1.7);vec3 c=texture2D(a1,u).rgb,k=texture2D(b1,u).rgb;
+      {vec2 uu=u+vec2(.5,fK.w);float mz=smoothstep(.42,.58,fb3(q*.42+17.)+(k.z-.5)*.2)*fT.w;c=mix(c,texture2D(a1,uu).rgb,mz);k=mix(k,texture2D(b1,uu).rgb,mz);}
+      vec3 col=c*mix(vec3(1.),diffuseColor.rgb/fP,fK.y);col*=.70+.62*gr;nt=desn(k,fK.z);h=k.z;oscuro=.45+.55*smoothstep(.0,.55,k.z);
+      float mu=fbm(q*.6+3.),mg=fb3(q*1.1+4.);
+      // ladrillo: cal vieja, chorreaduras y musgo
+      col=mix(col,vec3(.36,.32,.25)*(.6+.7*fi),smoothstep(.60,.78,fbm(q*.5+30.))*.55*fT.x);col*=mix(vec3(1.),vec3(.52,.50,.46),smoothstep(.5,.82,fb3(vec2(q.x*2.2,q.y*.11)))*.7*fT.x);
+      col=mix(col,vec3(.055,.075,.025)*(.6+.8*fi),smoothstep(.50,.80,mu+.24*(1.-smoothstep(-3.,1.6,wP.y)))*.55*fT.x);
+      // teja: hollin y liquen
+      col=mix(col,col*vec3(.55,.52,.42),smoothstep(.45,.75,fbm(q*.35+8.))*.8*fT.y);col=mix(col,vec3(.07,.085,.03),smoothstep(.62,.85,mg+(.5-k.z)*.3)*.5*fT.y);
+      // pisos: tierra en las juntas
+      col=mix(col,vec3(.11,.075,.045)*(.7+.6*fi),smoothstep(.45,.7,mu+(.5-k.z)*.35)*.75*fT.z);
+      float hum=smoothstep(.4,.7,gr+.1)*barro*fT.z;col*=1.-.35*hum;rug=mix(.93,.42,hum);diffuseColor.rgb=col;` : ''}
+      ${cl === 'liso' ? 'diffuseColor.rgb*=.72+.5*fbm(q*2.1);' : ''}
+      nW=normalize(ta*nt.x+bi*nt.y+cara*nt.z);diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rug;')
+      .replace('#include <normal_fragment_maps>', `${hoja ? 'normal*=faceDirection;' : ''}${cl === 'liso' ? 'nW=normalize(inverseTransformDirection(normal,viewMatrix));' : 'normal=normalize((viewMatrix*vec4(nW,0.)).xyz);'}`)
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=vela*.5*parpa(h21(floor(wP.xz)));')
+      .replace('#include <lights_fragment_end>', LUZ).replace('#include <fog_fragment>', AIRE);
+  };
+  m.customProgramCacheKey = () => 'e6' + cl + (hoja ? 'h' : ''); return m;
+}
+
+// ---------- suelo ----------
+export function materiaSuelo() {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }), M = k => (1 / T[k].m).toFixed(4);
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, U, { tC: tex('tierra', '_c'), tN: tex('tierra', '_n'), bC: tex('barro', '_c'), bN: tex('barro', '_n'), pC: tex('piedra', '_c'), pN: tex('piedra', '_n'), gC: tex('pasto', '_c'), hN: tex('huella', '_n') });
+    s.vertexShader = VERT(s.vertexShader);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      flat varying vec3 cN;${COMUN}
+      uniform sampler2D tC,tN,bC,bN,pC,pN,gC,hN,tEsp;uniform mat4 mEsp;uniform float hayEsp;float charco;
+      float caja(vec2 p,vec2 c,vec2 h){vec2 d=abs(p-c)-h;return length(max(d,0.))+min(max(d.x,d.y),0.);}
+      vec2 gx,gy;const mat2 GI=mat2(.82,.57,-.57,.82);
+      vec4 leer(sampler2D s,vec2 p,float k){return textureGrad(s,p*k,gx*k,gy*k);}
+      // altura del piso cerca de la camara: tierra, o piedra donde hay empedrado
+      float alt(vec2 p,float emp){return emp>.5?leer(pN,p,${M('piedra')}).z:leer(tN,p,${M('tierra')}).z*.55+leer(tN,GI*p,${(1 / T.tierra.m * .37).toFixed(4)}).z*.45;}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      vec2 p=vec2(wP.x,-wP.z),p0=p;gx=dFdx(p);gy=dFdy(p);vec3 V=normalize(cameraPosition-wP);float dist=length(cameraPosition-wP);
+      float a=fbm(p*.035),b=fbm(p*.23+4.);float llano=smoothstep(-.7,-.1,wP.y);
+      float dr=caja(p,vec2(0.),vec2(66.6,16.8+3.5*(b-.5)));float emp=(1.-smoothstep(-1.2,1.2,dr+2.6*(fb3(p*.7)-.42)))*llano;
+      // relieve por paralaje: se corre la textura segun la altura que ve el ojo
+      float cerca=1.-smoothstep(9.,20.,dist);if(cerca>.01){vec2 pa=vec2(V.x,-V.z)/max(V.y,.16)*.075*cerca;float hh=1.;vec2 q=p;for(int i=0;i<7;i++){hh-=1./7.;q-=pa/7.;if(alt(q,emp)>=hh)break;}p=q;}
+      vec3 t1=leer(tC,p,${M('tierra')}).rgb,t2=leer(tC,GI*p,${(1 / T.tierra.m * .37).toFixed(4)}).rgb,n1=leer(tN,p,${M('tierra')}).rgb,n2=leer(tN,GI*p,${(1 / T.tierra.m * .37).toFixed(4)}).rgb;
+      vec3 m1=leer(bC,p,${M('barro')}).rgb,k1=leer(bN,p,${M('barro')}).rgb,m2=leer(bC,GI*p,${(1 / T.barro.m * .31).toFixed(4)}).rgb,k2=leer(bN,GI*p,${(1 / T.barro.m * .31).toFixed(4)}).rgb;
+      float mz=smoothstep(.35,.65,fb3(p*.31+3.));
+      vec3 seco=mix(t1,t2,.35+.3*mz)*vec3(1.55,1.62,1.95)*(.72+.6*a),ns=desn(mix(n1,n2,.35+.3*mz),1.5);float hs=mix(n1.z,n2.z,.45);
+      vec3 moj=mix(m1,m2,.35+.3*mz)*vec3(1.25,1.1,1.05),nm=desn(mix(k1,k2,.35+.3*mz),1.35);float hm=mix(k1.z,k2.z,.45);
+      float hum=smoothstep(.30,.72,1.-a*1.05+(barro-.5)*.95+(fb3(p*.4+8.)-.45)*.6-(hs-.5)*.25);
+      vec3 col=mix(seco,moj,hum),nt=normalize(mix(ns,nm,hum));float h=mix(hs,hm,hum);rug=mix(.95,.50,hum*(.3+.7*barro));
+      // huellas de rueda y pisadas, solo como relieve
+      {vec2 r=mat2(.97,.24,-.24,.97)*p;float ma=smoothstep(.50,.66,fbm(vec2(r.x*.11,r.y*.022)+13.))*(1.-emp)*llano;vec3 k=leer(hN,r,${M('huella')}).rgb;nt=normalize(nt+vec3((k.xy*2.-1.)*1.5*ma,0.));h=mix(h,k.z,ma*.6);col*=1.-ma*(.55-k.z)*.6;}
+      // pasto ralo en bordes, foso y barranca
+      vec3 g1=leer(gC,p,${M('pasto')}).rgb;float pas=clamp(smoothstep(.56,.74,fbm(p*.06+31.))*.6*(1.-emp)+(1.-llano)*(1.-smoothstep(-6.6,-7.6,wP.y))*1.25,0.,1.);
+      pas*=smoothstep(.28,.60,fb3(p*1.7)+h*.35);col=mix(col,g1*vec3(.95,2.0,2.2)*(.7+.7*b),pas*.88);rug=mix(rug,.95,pas);
+      // empedrado: la tierra tapa las juntas
+      vec3 pc=leer(pC,p,${M('piedra')}).rgb,pn=leer(pN,p,${M('piedra')}).rgb;float em=smoothstep(-.10,.14,emp*1.25-.55+(pn.z-.42)*.9);
+      vec3 pie=pc*vec3(.80,.80,.84)*(.62+.55*b)*mix(vec3(1.),vec3(.62,.58,.55),hum*barro);col=mix(col*mix(1.,.8,emp),pie,em);nt=normalize(mix(nt,desn(pn,1.6),max(em,emp*.6)));h=mix(h,pn.z,emp);rug=mix(rug,mix(.82,.34,hum*barro),em);
+      // playa: arena mojada
+      float ply=smoothstep(-6.7,-7.8,wP.y);col=mix(col,seco*vec3(.80,.86,.95),ply);rug=mix(rug,.5,ply*smoothstep(-8.,-8.3,wP.y));
+      // charcos: el agua llena los bajos
+      float niv=(1.-fbm(p*.055+2.))*.62+(1.-b)*.38+(barro-.5)*.52-.600-emp*.045;charco=smoothstep(.0,.028,niv-(h-.35)*.17)*llano*step(.03,barro);float orilla=smoothstep(-.05,.0,niv-(h-.35)*.17)*llano*step(.03,barro);
+      col*=1.-.45*orilla;rug=mix(rug,.33,orilla*.7);col=mix(col,vec3(.035,.026,.018),charco*.88);rug=mix(rug,.04,charco);
+      // sombra propia del relieve hacia el sol
+      if(cerca>.01&&sol.y>0.){vec2 ds=vec2(sol.x,-sol.z)/max(sol.y,.12);float so=0.;for(int i=1;i<=3;i++){float f=float(i)*.018;so=max(so,(alt(p+ds*f*.9,emp)-h)*.075-f*1.0);}col*=1.-clamp(so*42.,0.,.62)*cerca*(1.-charco);}
+      oscuro=mix(.42+.58*smoothstep(.05,.6,h),1.,charco);nt=normalize(mix(nt,vec3(0.,0.,1.),charco));vec3 ba=normalize(cN);nW=normalize(vec3(nt.x,0.,-nt.y)+ba*nt.z);diffuseColor.rgb=col;`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rug;')
+      .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(nW,0.)).xyz);')
+      .replace('#include <lights_fragment_end>', LUZ)
+      .replace('#include <opaque_fragment>', `if(charco>.01&&hayEsp>0.){vec4 e=mEsp*vec4(wP.x,0.,wP.z,1.);vec2 on=vec2(vn(p0*3.+t*.7),vn(p0*3.-t*.6))-.5;vec3 r=texture2D(tEsp,e.xy/e.w+on*.006).rgb;float F=.03+.97*pow(1.-max(V.y,0.),4.2);outgoingLight=mix(outgoingLight,totalDiffuse*(1.-F)+reflectedLight.directSpecular+r*F,charco);}
+      #include <opaque_fragment>`)
+      .replace('#include <fog_fragment>', AIRE);
+  };
+  m.customProgramCacheKey = () => 'suelo6'; return m;
+}
+
+// ---------- rio ----------
+export function materiaRio() {
+  const m = new THREE.MeshStandardMaterial({ color: 0x6e5539, roughness: .14 });
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, U); s.vertexShader = VERT(s.vertexShader);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;${COMUN}`)
+      .replace('#include <normal_fragment_maps>', `{vec2 p=wP.xz;float e=.35,k=.15*(1.-smoothstep(60.,700.,length(cameraPosition-wP)));
+      #define OLA(q) (fbm((q)*vec2(.10,.34)+vec2(t*.05,-t*.22))+.45*fbm((q)*vec2(.5,1.1)+vec2(-t*.2,t*.3)))
+      float h0=OLA(p);vec3 n=normalize(vec3(-(OLA(p+vec2(e,0.))-h0)/e*k*4.,1.,-(OLA(p+vec2(0.,e))-h0)/e*k*4.));normal=normalize((viewMatrix*vec4(n,0.)).xyz);}`).replace('#include <fog_fragment>', AIRE);
+  }; return m;
+}
