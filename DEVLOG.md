@@ -110,3 +110,29 @@ En la máquina real la página quedaba vacía. Se había probado siempre sin pla
 ![De cerca, arreglado](devlog/08-de-cerca.jpg)
 ![De lejos](devlog/08-de-lejos.jpg)
 ![En la plaza](devlog/08-en-la-plaza.jpg)
+
+## 9. Trescientas personas: animación en la placa e instancing
+
+**El problema.** Con 48 personas la escena usaba 588 dibujos, y la CPU movía los huesos de cada una por separado.
+
+**La solución**, en `vida.js` y `materia.js`:
+- **Las animaciones se guardan en una textura.** Una fila por cuadro y tres píxeles por hueso. El vertex shader lee el cuadro que le toca a cada persona y lo mezcla con el siguiente.
+- **Todos los que están a más de 10 m van instanciados.** Hombre y mujer, por dos niveles de detalle: 4 dibujos, más las sombras. De cada persona se manda solo la posición, la animación, la fase, el color del manto y el de la pollera o el pantalón.
+- **Una reserva de 14 cuerpos con esqueleto** se presta a quien esté cerca de la cámara. Entra en el mismo cuadro de la animación, para que no se note el cambio.
+- **La oclusión ambiental** redibuja todo con un material propio que no sabe de huesos. Durante esa pasada, la multitud usa uno que sí sabe.
+
+| Personas | Dibujos | Triángulos, con sombras y reflejos |
+|---|---|---|
+| 48, antes | 588 | 2,4 millones |
+| 140 | 498 | 3,0 millones |
+| 300 | 640 | 4,4 millones |
+
+Las vistas no son la misma, así que sirve como orden de magnitud. El control **Gente** de Ajustes va de 0 a 400.
+
+![Arriba con esqueleto, abajo animados por la placa](devlog/09-esqueleto-vs-placa.jpg)
+
+**Error del camino: caminaban agachados.** El poncho seguía al muslo y subía con la rodilla, y el paso era de videojuego. Ahora sigue a la pierna solo a medias, las rodillas se doblan menos y el pie de apoyo toca siempre el piso.
+
+![Agachados, antes](devlog/09-agachados.jpg)
+![Derechos](devlog/09-caminata.jpg)
+![300 personas en la plaza, con el grabado de Vidal](devlog/09-trescientos.jpg)
