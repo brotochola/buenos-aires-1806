@@ -198,3 +198,7 @@ Las nubes tienen ahora borde, cresta iluminada y panza gris. También se cambió
 ![El palenque](devlog/12-palenque.jpg)
 ![La carreta en viaje](devlog/12-carreta-en-viaje.jpg)
 ![Un puesto de cerca](devlog/12-puesto.jpg)
+
+**Un último arreglo:** de costado, a las mujeres les quedaba la blusa al aire por la espalda. No era tela atravesada: el rebozo medía 74 cm y no alcanzaba a cerrar. Se volvió a simular con 1,10 m.
+
+![Rebozo ancho](devlog/12-rebozo-ancho.jpg)
