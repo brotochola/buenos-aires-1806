@@ -16,6 +16,8 @@ Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio 
 | `tex/` | Texturas listas: `_c` es color, `_n` es normal (rojo y verde) más relieve (azul). |
 | `texturas-originales/` | Las fotos de Poly Haven y el script que las empaqueta. |
 | `blender/` | `plaza.py` genera todo, `recova.py` tiene la Recova, `plaza.blend` es el resultado para abrir en Blender. |
+| `vida.js`, `vida/` | Gente y carretas. `vida/muestra.html` los muestra juntos. |
+| `blender/gente/` | Cómo se arma cada persona: cuerpo, tela simulada, esqueleto y versiones. |
 | `referencias/` | Grabados de Vidal y planos usados. |
 
 ## Cambiar algo y regenerar
@@ -48,4 +50,9 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 - Planos del Fuerte (c. 1800) y de la plaza (1867): reproducidos en [Arqueología de rescate en la Casa Rosada](https://cau.iaa.fadu.uba.ar/wp-content/uploads/2024/02/Arqueologia_rescate_Casa_Rosada.pdf), Schávelzon y otros.
 - Bandos de 1770 y 1777: [Gutenberg 53421](https://www.gutenberg.org/files/53421/53421-h/53421-h.htm).
 - Candilejas del Cabildo: [CORE 159293815](https://core.ac.uk/download/159293815.pdf). Calles y veredas: José Antonio Wilde, [Buenos Aires desde setenta años atrás](https://biblioteca.org.ar/libros/13067.pdf).
+- Animaciones: [Quaternius](https://quaternius.com), CC0.
+- Cuerpos, pieles, ojos y pelo corto: [MakeHuman / MPFB](https://static.makehumancommunity.org), CC0. Pieles de jartur69 y Mindfront (CC0).
+- Prendas base CC0: pantalón, pollera y zapatos de Margaret Toigo; botas de culturalibre.
+- Prendas base **CC-BY** (modificadas: simuladas y con otra tela): camisa "Boho top" y peinado "Braid bun" de Elvaerwyn; blusa "Lace-up blouse" de punkduck.
+- Telas escaneadas: Poly Haven, CC0. Poncho, rebozo, sombrero y carreta son de este proyecto.
 - [three.js](https://threejs.org), MIT.

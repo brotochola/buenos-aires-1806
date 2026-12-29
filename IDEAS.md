@@ -25,3 +25,15 @@
 
 ## Video
 - Repetir las mismas cámaras en cada etapa para el antes y después.
+
+## Gente: qué falta
+- **Variedad:** hay un solo hombre y una sola mujer, con colores de ropa al azar. Ya hay caras probadas para sumar: viejo, hombre afro, rasgos indígenas. Faltan mujeres afro (la mayoría de las lavanderas y vendedoras), chicos y viejas.
+- **Clases sociales:** todos son gente del pueblo. Faltan señoras de mantilla, comerciantes de casaca, curas, soldados del Fijo.
+- **Gestos:** los brazos casi no se mueven para no cruzar la tela. Para que gesticulen hay que simular la tela en cada animación.
+- **Peinado de la mujer:** el rodete alto trenzado no es de época. Cambiar por trenza larga.
+- **Oficios:** lavanderas arrodilladas, gente sentada, aguateros. Necesitan ropa simulada en esa pose.
+- **Los que caminan** siguen rutas fijas: no se esquivan y se los puede atravesar.
+- **Multitudes de miles:** billboards para los muy lejanos.
+
+## Animales
+- Faltan caballos y bueyes realistas. Candidatos en Sketchfab (CC-BY, piden cuenta para bajar): "Double Ox walk" y "Horse with saddle". Las carretas están desuncidas hasta entonces.

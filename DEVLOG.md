@@ -74,3 +74,39 @@ En la máquina real la página quedaba vacía. Se había probado siempre sin pla
 - El grabado de Vidal se puede esconder (F).
 
 ![Modo Dios](devlog/07-modo-dios.jpg)
+
+## 8. La gente: del muñeco low poly a la tela simulada
+
+**El primer intento se descartó.** Eran personajes de Quaternius con ropa hecha a mano, caballos y bueyes del mismo estilo. Funcionaban, pero no pegaban con la plaza: "esto está re low poly, este estilo no me gusta". De ahí quedaron solo las animaciones.
+
+![El intento descartado](devlog/08-descartados-lowpoly.jpg)
+
+**Los cuerpos** salen de MPFB, el generador de personas de MakeHuman, corriendo dentro de Blender sin interfaz. Se eligen edad, peso, músculo y rasgos, y después se toca la cara de a poco: nariz con caballete, pómulos, ojeras. La piel usa fotos reales más un relieve de poros y arrugas.
+
+![Caras de prueba](devlog/08-caras.jpg)
+
+**La ropa se simula como tela.** Es lo que más realismo agrega:
+1. Se posa el cuerpo con los brazos bajos.
+2. Pantalón y camisa se agrandan entre 7 y 8 % y se sueltan sobre el cuerpo. La tela de más es la que se arruga.
+3. El poncho es un rectángulo de 1,46 × 1,75 m con un tajo de 36 cm. El tajo arranca abierto alrededor del cuello, y la tela cae sola durante 48 cuadros.
+4. El rebozo es otro rectángulo, de 2,15 × 0,74 m, que cae desde la cabeza.
+5. Las listas del poncho, los flecos y el chambergo se generan con código. Las tramas son telas escaneadas de Poly Haven.
+
+![Hombre simulado](devlog/08-hombre-simulado.jpg)
+![Mujer simulada](devlog/08-mujer-simulada.jpg)
+
+**De la simulación al juego** (`blender/gente/exporta.py`):
+- La tela quedó modelada en una pose, pero el esqueleto necesita la pose de reposo. Se le aplica la transformación inversa a cada vértice.
+- Las animaciones de Quaternius se copian hueso por hueso, corrigiendo que unas parten de brazos en T y el otro esqueleto de brazos en A. Además se cierran las piernas: los clips paran a la gente como superhéroes.
+- Cada persona tiene tres versiones: unos 50 mil triángulos hasta los 10 m, 7.500 hasta los 48 m y 1.500 más allá. Las dos últimas usan una sola textura horneada.
+
+**Errores del camino**
+- **La cara azul:** se cargó el mapa de relieve como si fuera la piel.
+- **Todos pelados de cerca:** el formato glTF marca el pelo como transparente y no escribe profundidad, así que la piel se dibujaba encima.
+- **La tela cruzada con el cuerpo:** al levantar la mano, el rebozo volaba con el antebrazo y dejaba la blusa al aire. Se arregló con brazos más quietos, tela colgante que sigue al torso y borrando la blusa que nunca se ve.
+- **Manchas en la versión de lejos:** la textura se horneaba con los brazos en otra pose, atravesando la tela.
+
+![La tela cruzada, antes](devlog/08-tela-cruzada.jpg)
+![De cerca, arreglado](devlog/08-de-cerca.jpg)
+![De lejos](devlog/08-de-lejos.jpg)
+![En la plaza](devlog/08-en-la-plaza.jpg)
