@@ -1,12 +1,13 @@
 # De la persona simulada (.blend) al .glb de tiempo real: esqueleto, version de cerca, version de lejos en una sola textura y animaciones.
 exec(open('/home/claude/gente/base.py').read())
-import time; from PIL import Image; from mathutils.kdtree import KDTree
-T0 = time.time(); QUIEN = sys.argv[-1]; H_ = QUIEN == 'hombre'; O = G + 'sale/'; os.makedirs(O, exist_ok=True)
+import time, json; from PIL import Image; from mathutils.kdtree import KDTree
+T0 = time.time(); QUIEN = sys.argv[-1]; O = G + 'sale/'; os.makedirs(O, exist_ok=True)
 def tic(x): print('>>', x, round(time.time() - T0, 1), flush=True)
 bpy.ops.wm.open_mainfile(filepath=G + QUIEN + '.blend'); sc = bpy.context.scene
+CF = json.loads(sc['tipo']) if 'tipo' in sc else dict(mujer=QUIEN == 'mujer', tono=(.88, .74, .62) if QUIEN == 'mujer' else (.86, .70, .58), nrm=.32 if QUIEN == 'mujer' else .7, tpelo=(.075, .05, .035) if QUIEN == 'mujer' else (.10, .07, .05), descalzo=False, pelo='short04', viejo=True); H_ = not CF['mujer']; NUEVO = not CF.get('viejo')
 r = next(o for o in bpy.data.objects if o.type == 'ARMATURE'); r.hide_viewport = False
 HUE = [b.name for b in r.data.bones]; DM = {n: r.pose.bones[n].matrix @ r.data.bones[n].matrix_local.inverted() for n in HUE}; NZ = r.data.bones['neck_01'].head_local.z
-MS = [o for o in bpy.data.objects if o.type == 'MESH']; cho = next(o for o in MS if o.name == 'cuerpo_choque'); MS.remove(cho)
+MS = [o for o in bpy.data.objects if o.type == 'MESH']; cho = next(o for o in MS if o.name == 'cuerpo_choque'); MS.remove(cho); SACO = any(o.name == 'saco' for o in MS); NMANTO = 'saco' if SACO else next(o.name for o in MS if o.name in ('poncho_sim', 'rebozo_sim'))
 # ---- materiales simples: color + relieve ----
 def color_png(img, tinte, gris=False, lado=1024, nombre='x', opaco=False):
     im = Image.open(bpy.path.abspath(img.filepath)); a = np.asarray(im.convert('RGBA').resize((lado, lado), 1)).astype(float) / 255; al = a[..., 3].copy(); c = np.where(a[..., :3] <= .04045, a[..., :3] / 12.92, ((a[..., :3] + .055) / 1.055) ** 2.4)
@@ -52,32 +53,48 @@ def pesos_cerca(o, vueltas):
         S = np.zeros_like(M); np.add.at(S, E[:, 0], M[E[:, 1]]); np.add.at(S, E[:, 1], M[E[:, 0]]); M = M * .4 + .6 * S / np.maximum(g, 1)[:, None]
     return [{HUE[j]: M[i, j] for j in np.argsort(-M[i])[:4] if M[i, j] > .01} for i in range(n)]
 from mathutils.bvhtree import BVHTree
-_dg = bpy.context.evaluated_depsgraph_get(); _m = next(o for o in MS if o.name in ('poncho_sim', 'rebozo_sim')); CUB = BVHTree.FromObject(_m, _dg); CUBm = _m.matrix_world.inverted()
+_dg = bpy.context.evaluated_depsgraph_get(); _m = next(o for o in MS if o.name == NMANTO); CUB = BVHTree.FromObject(_m, _dg); CUBm = _m.matrix_world.inverted()
 ABA = None if H_ else (lambda q: (BVHTree.FromObject(q, _dg), q.matrix_world.inverted()))(next(o for o in MS if o.name == 'abajo'))
 def bajo_pollera(p, n): return ABA is not None and p.z < DM['pelvis'].translation.z * 0 + r.pose.bones['spine_01'].head.z + .03 and ABA[0].ray_cast(ABA[1] @ p - n * .01, n, .07)[0] is not None
 def tapada(p, n):  # hay manto pegado por fuera?
     h = [CUB.ray_cast(CUBm @ p - n * .01, (n + Vector(d)).normalized(), .055)[0] is not None for d in ((0, 0, 0), (.4, 0, 0), (-.4, 0, 0), (0, .4, 0), (0, -.4, 0), (0, 0, .4), (0, 0, -.4))]; return all(h)
-L0 = []; dec = dict(botas=.34 if H_ else .12, camisa=.35 if H_ else .5, abajo=.7 if H_ else .5, sim=.65)
+L0 = []; dec = dict(botas=.34 if H_ else .12, camisa=.35 if H_ else .5, abajo=(.45 if NUEVO else .7) if H_ else .5, sim=.65)
+CABEZA = ('sombrero', 'cinta', 'hebilla', 'panuelo', 'ojo', 'ceja', 'pest', 'pelo', 'patillas'); TORSO = ('chaleco', 'chaleco2', 'botones', 'botones_saco', 'chorrera', 'corbatin', 'cuello')
 por = {}
 for o in sorted(MS, key=lambda o: o.name == 'flecos'):
     n = o.name
     for m in list(o.modifiers):
         if m.type in ('COLLISION', 'SUBSURF', 'SOLIDIFY'): o.modifiers.remove(m)
-    aplica(o); cubre = {v.index for v in o.data.vertices if ((o.matrix_world @ v.co).z > NZ * (.82 if H_ else .52) and tapada(o.matrix_world @ v.co, v.normal)) or bajo_pollera(o.matrix_world @ v.co, v.normal)} if n == 'camisa' else set()
-    if n in ('camisa', 'abajo'):  # lo que queda debajo del manto se mete unos milimetros
+    aplica(o); cubre = {v.index for v in o.data.vertices if ((o.matrix_world @ v.co).z > NZ * (.82 if H_ else .52) and tapada(o.matrix_world @ v.co, v.normal)) or bajo_pollera(o.matrix_world @ v.co, v.normal)} if n == 'camisa' and not SACO else set()
+    if n in ('camisa', 'abajo') and not SACO:  # lo que queda debajo del manto se mete unos milimetros
         for v, d in [(v, v.normal * (.007 if H_ else .016)) for v in o.data.vertices if CUB.ray_cast(CUBm @ v.co - v.normal * .01, v.normal, .09)[0] is not None]: v.co -= d
-    if 'Human.001' in n: k = 'piel'; m = simple('piel', color_png(tx(o), (.86, .70, .58) if H_ else (.88, .74, .62), lado=2048, nombre='piel')[0], mini(tx(o, 1), 2048), .7 if H_ else .32, .52)
-    elif 'eyebrow' in n: k = 'ceja'; m = simple('pelo_ceja', *[(c, None, 1, .8, 1, a) for c, a in [color_png(tx(o), (.6, .5, .4), True, 512, 'ceja')]][0])
-    elif 'eyelash' in n: k = 'pest'; m = simple('pelo_pest', *[(c, None, 1, .8, 1, a) for c, a in [color_png(tx(o), (.3, .3, .3), True, 512, 'pest')]][0])
-    elif 'high-poly' in n: k = 'ojo'; m = simple('ojo', color_png(tx(o), (.9, .9, .9), lado=512, nombre='ojo')[0], rough=.12)
+    if 'Human.001' in n or n == 'fijo_piel': k = 'piel'; m = simple('piel', color_png(tx(o), CF['tono'], lado=1024 if NUEVO else 2048, nombre='piel')[0], mini(tx(o, 1), 1024 if NUEVO else 2048), CF['nrm'], .52)
+    elif 'eyebrow' in n or n == 'fijo_ceja': k = 'ceja'; m = simple('pelo_ceja', *[(c, None, 1, .8, 1, a) for c, a in [color_png(tx(o), (.6, .5, .4), True, 512, 'ceja')]][0])
+    elif 'eyelash' in n or n == 'fijo_pest': k = 'pest'; m = simple('pelo_pest', *[(c, None, 1, .8, 1, a) for c, a in [color_png(tx(o), (.3, .3, .3), True, 512, 'pest')]][0])
+    elif 'high-poly' in n or n == 'fijo_ojo': k = 'ojo'; m = simple('ojo', color_png(tx(o), (.9, .9, .9), lado=512, nombre='ojo')[0], rough=.12)
+    elif n == 'fijo_pelo' and CF['pelo'] == 'afro01' and len(o.data.materials) and o.data.materials[0].name.startswith('mota'): k = 'pelo'; m = simple('mota', color_png(tx(o), (1, 1, 1), lado=256, nombre='mota')[0], mini(tx(o, 1), 256), 2, 1, 5)
+    elif n == 'fijo_pelo': k = 'pelo'; c, a = color_png(tx(o), [x * 2.2 for x in CF['tpelo']], True, 512, 'pelo', opaco='braid' in CF['pelo']); m = simple('pelo', c, None, 1, .8, 1, a)
+    elif n in CABEZA + TORSO:
+        k = n; im_ = [q.image for q in o.data.materials[0].node_tree.nodes if q.type == 'TEX_IMAGE'] if o.data.materials[0].use_nodes else []; bs_ = next(q for q in o.data.materials[0].node_tree.nodes if q.type == 'BSDF_PRINCIPLED'); ro_ = bs_.inputs['Roughness'].default_value; bn = o.data.materials[0].name.split('.')[0] + '_' + n; m = simple(n, color_png(im_[0], (1, 1, 1), lado=256, nombre=n)[0], mini(im_[1], 256) if len(im_) > 1 else None, .7, ro_, 4 if n in ('panuelo', 'patillas') else 1) if im_ else mat(n)[0]
+        if not im_: next(q for q in m.node_tree.nodes if q.type == 'BSDF_PRINCIPLED').inputs['Base Color'].default_value = bs_.inputs['Base Color'].default_value; next(q for q in m.node_tree.nodes if q.type == 'BSDF_PRINCIPLED').inputs['Roughness'].default_value = .35
+    elif n == 'saco': k = 'sim'; m = simple('manto', color_png(tx(o), (1, 1, 1), lado=512, nombre='manto')[0], mini(tx(o, 1), 512), 1, .92, 1)
     elif 'short04' in n or 'braid' in n: k = 'pelo'; c, a = color_png(tx(o), [x * 2.2 for x in ((.10, .07, .05) if H_ else (.075, .05, .035))], True, 1024, 'pelo') if H_ else color_png(tx(o), [x * 2.2 for x in (.075, .05, .035)], True, 1024, 'pelo', opaco=True); m = simple('pelo', c, None if H_ else mini(tx(o, 2)), 1, .55, 1, a)
-    elif n in ('poncho_sim', 'rebozo_sim'): k = 'sim'; m = simple('manto', color_png(tx(o), (1, 1, 1), nombre='manto')[0], mini(tx(o, 1), 512), 1.2, .92, 7)
+    elif n in ('poncho_sim', 'rebozo_sim'): k = 'sim'; m = simple('manto', color_png(tx(o), (1, 1, 1), lado=1024, nombre='manto')[0], mini(tx(o, 1), 512), 1.2, .92, 7)
     elif n == 'flecos': k = 'flecos'; m = MAT['sim']
-    else: k = n; m = simple(n, color_png(tx(o), (1, 1, 1), lado=1024 if n != 'cinta' else 64, nombre=n)[0], mini(tx(o, 1), 512) if n != 'cinta' else None, 1.2, .55 if n in ('botas', 'cinta') else .93)
+    else: k = n; m = simple(n, color_png(tx(o), (1, 1, 1), lado=(512 if NUEVO else 1024) if n != 'cinta' else 64, nombre=n)[0], mini(tx(o, 1), 512) if n != 'cinta' else None, 1.2, .55 if n in ('botas', 'cinta') else .93)
     MAT[k] = m; o.data.materials.clear(); o.data.materials.append(m)
-    if k == 'sim': w = pesos_cerca(o, 25); kp = KDTree(len(w)); [kp.insert(o.matrix_world @ v.co, v.index) for v in o.data.vertices]; kp.balance(); wp = w
+    if k == 'sim' and SACO: w = pesos_de(o)
+    elif k in TORSO:  # lo rigido del pecho sigue al cuerpo que tiene debajo, sin los brazos
+        w = []
+        for v in o.data.vertices:
+            q = {}
+            for co, j, d in kd.find_n(o.matrix_world @ v.co, 8):
+                for h, x in Wc[j].items():
+                    if h.split('_')[0] in ('spine', 'neck', 'clavicle', 'pelvis', 'head'): q[h] = q.get(h, 0) + x / (d + .02)
+            w.append(q or {'spine_03': 1.})
+    elif k == 'sim': w = pesos_cerca(o, 25); kp = KDTree(len(w)); [kp.insert(o.matrix_world @ v.co, v.index) for v in o.data.vertices]; kp.balance(); wp = w
     elif k == 'flecos': w = [wp[kp.find(o.matrix_world @ v.co)[1]] for v in o.data.vertices]
-    elif k in ('sombrero', 'cinta', 'ojo', 'ceja', 'pest', 'pelo'): w = [{'head': 1.}] * len(o.data.vertices)
+    elif k in CABEZA: w = [{'head': 1.}] * len(o.data.vertices)
     elif k == 'abajo' and not H_:  # la pollera va con la cadera y acompaña a medias a las piernas
         w = []; z0 = NZ * .62
         for v in o.data.vertices:
@@ -112,11 +129,11 @@ for o in sorted(MS, key=lambda o: o.name == 'flecos'):
             if h not in gr: gr[h] = o.vertex_groups.new(name=h)
             gr[h].add([i], x, 'REPLACE')
     if k == 'piel':  # solo la piel que se ve
-        import bmesh; bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); ok = ('head', 'neck', 'hand', 'inde', 'midd', 'ring', 'pink', 'thum', 'lowe', 'clav') + (() if H_ else ('foot', 'ball', 'calf', 'uppe'))
-        bmesh.ops.delete(bm, geom=[bm.verts[i] for i, d in enumerate(w) if max(d, key=d.get)[:4] not in ok and bm.verts[i].co.z < NZ - (.17 if H_ else .24)], context='VERTS'); bm.to_mesh(o.data); bm.free()
+        import bmesh; bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); ok = ('head', 'neck', 'hand', 'inde', 'midd', 'ring', 'pink', 'thum', 'lowe', 'clav') + (() if H_ and not CF['descalzo'] else ('foot', 'ball', 'calf') if H_ else ('foot', 'ball', 'calf', 'uppe')) + (('spin',) if QUIEN in ('negro', 'senora', 'negra') else ())
+        bmesh.ops.delete(bm, geom=[bm.verts[i] for i, d in enumerate(w) if max(d, key=d.get)[:4] not in ok and bm.verts[i].co.z < NZ - (.17 if H_ and QUIEN != 'negro' else .24)], context='VERTS'); bm.to_mesh(o.data); bm.free()
     if cubre:  # la camisa que nunca se ve se saca: asi no puede asomar a traves del manto
         import bmesh; bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(v.index in cubre for v in f.verts)], context='FACES'); bm.to_mesh(o.data); bm.free(); print('camisa tapada', len(cubre))
-    q = {'botas': dec['botas'], 'camisa': dec['camisa'], 'abajo': dec['abajo'], 'sim': dec['sim']}.get(k, .2 if k == 'pelo' and not H_ else .5 if k == 'ojo' else 1)
+    q = {'botas': dec['botas'], 'camisa': dec['camisa'], 'abajo': dec['abajo'], 'sim': dec['sim']}.get(k, .2 if k == 'pelo' and 'braid' in CF['pelo'] else .5 if m.name.startswith('mota') else .4 if k in ('panuelo', 'patillas', 'chaleco', 'chaleco2', 'chorrera', 'corbatin', 'sombrero') and NUEVO else .5 if k == 'ojo' else 1)
     if q < 1: x = o.modifiers.new('d', 'DECIMATE'); x.ratio = q; aplica(o)
     for p in o.data.polygons: p.use_smooth = True
     o.name = o.data.name = k; L0.append(o); por[k] = sum(len(p.vertices) - 2 for p in o.data.polygons)
@@ -141,7 +158,7 @@ def pelado(o):  # para la version de lejos: sin nada de lo que queda debajo del 
     if o.name not in ('camisa', 'piel', 'abajo'): return o
     c = o.copy(); c.data = o.data.copy(); c.name = 'tmp_' + o.name; sc.collection.objects.link(c); bm = bmesh.new(); bm.from_mesh(c.data)
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if TAPA.ray_cast(f.calc_center_median() - f.normal * .012, f.normal, .10)[0] is not None], context='FACES'); bm.to_mesh(c.data); bm.free(); return c
-FU = [pelado(o) for o in L0 if o.name not in ('pest', 'ceja', 'cinta', 'flecos')]
+FU = [pelado(o) for o in L0 if o.name not in ('pest', 'ceja', 'cinta', 'flecos', 'hebilla', 'botones')]
 far = junta_obj(FU, 'lejos'); n0 = sum(len(p.vertices) - 2 for p in far.data.polygons)
 ma = far.data.attributes.new('_manto', 'FLOAT', 'POINT'); im_ = [i for i, m in enumerate(far.data.materials) if m.name.startswith('manto')]; ib_ = [i for i, m in enumerate(far.data.materials) if m.name.startswith('abajo')]
 for p in far.data.polygons:
@@ -170,6 +187,11 @@ for p in r.pose.bones: p.matrix_basis = Matrix.Identity(4)
 sc.render.fps = 24
 if r.animation_data: r.animation_data_clear()
 CL = {1: ['Walk_Loop', 'Walk_Formal_Loop', 'Idle_Loop', 'Idle_Talking_Loop']}
+FAROL = {}
+if CF.get('farol'):  # el brazo que sostiene el farol sale de otra animacion y se le pone al paso comun
+    a = carga_clips(2); A = alineacion(a, r); a.hide_viewport = False; pose(a, r, A, 'Idle_Lantern_Loop', 5); LADO = max('lr', key=lambda l: r.pose.bones['hand_' + l].head.z); FAROL = {p.name: p.matrix_basis.to_quaternion() for p in r.pose.bones if p.name.endswith('_' + LADO) and p.name.split('_')[0] in ('clavicle', 'upperarm', 'lowerarm', 'hand', 'index', 'middle', 'ring', 'pinky', 'thumb')}; CL[1] += ['Walk_Farol', 'Idle_Farol']
+    for o in [a] + [o for o in bpy.data.objects if o.parent == a]: bpy.data.objects.remove(o)
+DE = {'Walk_Farol': 'Walk_Loop', 'Idle_Farol': 'Idle_Loop'}
 BRAZO = {'Walk_Loop': .5, 'Walk_Formal_Loop': .55, 'Idle_Talking_Loop': .05, 'Idle_Loop': .8, 'Idle_Tired_Loop': .4}; REPOSO = None
 for o in L0 + [far, mini_]: o.hide_viewport = True
 for cual, ns in CL.items():
@@ -179,8 +201,9 @@ for cual, ns in CL.items():
     REPOSO = {}; pose(a, r, A, 'Idle_Loop', 10)  # la misma postura con la que se simulo la tela
     for p in r.pose.bones:
         if p.name.split('_')[0] in ('clavicle', 'upperarm', 'lowerarm', 'hand'): REPOSO[p.name] = p.matrix_basis.to_quaternion()
+    MANO = []
     for n in ns:
-        ac = next((x for x in bpy.data.actions if x not in antes and x.name.split('.')[0] == n), None)
+        ac = next((x for x in bpy.data.actions if x not in antes and x.name.split('.')[0] == DE.get(n, n)), None)
         if not ac: print('FALTA', n); continue
         a.animation_data.action = ac; a.animation_data.action_slot = ac.slots[0]; f0, f1 = map(int, ac.frame_range); nu = bpy.data.actions.new('P_' + n); r.animation_data_create(); r.animation_data.action = nu; prev = {}
         for f in range(f0, f1 + 1, 2 if f1 - f0 > 60 else 1):
@@ -191,13 +214,17 @@ for cual, ns in CL.items():
                 for l in ('_l', '_r'):
                     for h, k in (('thigh', .82), ('calf', .68), ('foot', .85)): p = r.pose.bones[h + l]; p.rotation_quaternion = Quaternion().slerp(p.rotation_quaternion, k)
                 bpy.context.view_layer.update(); dz = min(min(r.pose.bones[h + l].head.z - r.data.bones[h + l].head_local.z for h in ('foot', 'ball')) for l in ('_l', '_r')); p = r.pose.bones['pelvis']; Mp = p.matrix.copy(); Mp.translation.z -= dz; p.matrix = Mp
-            for h, q in REPOSO.items(): r.pose.bones[h].rotation_quaternion = q.slerp(r.pose.bones[h].rotation_quaternion, BRAZO[n])
+            for h, q in REPOSO.items(): r.pose.bones[h].rotation_quaternion = q.slerp(r.pose.bones[h].rotation_quaternion, BRAZO[DE.get(n, n)])
+            if n in DE:
+                for h, q in FAROL.items(): r.pose.bones[h].rotation_quaternion = q
+                bpy.context.view_layer.update(); MANO.append(r.pose.bones['middle_01_' + LADO].head.copy())
             for p in r.pose.bones:
                 if p.name in prev and prev[p.name].dot(p.rotation_quaternion) < 0: p.rotation_quaternion.negate()
                 prev[p.name] = p.rotation_quaternion.copy(); p.keyframe_insert('rotation_quaternion', frame=f - f0)
             r.pose.bones['pelvis'].keyframe_insert('location', frame=f - f0)
         r.animation_data.action = None; tr = r.animation_data.nla_tracks.new(); tr.name = n; tr.strips.new(n, 0, nu); tr.mute = True
     bpy.data.objects.remove(a)
+    if MANO: print('MANO', LADO, [round(sum(p[k] for p in MANO) / len(MANO), 3) for k in range(3)])
 tic('clips'); sc.frame_set(0)
 for p in r.pose.bones: p.matrix_basis = Matrix.Identity(4)
 for o in L0 + [far, mini_]:
