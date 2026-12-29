@@ -12,7 +12,7 @@ const ABAJO = { hombre: [C(1, 1, 1), C(1.7, 1.5, 1.2), C(.9, 1.1, 1.6)], mujer: 
 const L = new GLTFLoader(), trae = u => L.loadAsync(new URL('vida/' + u + '.glb', import.meta.url).href), FPS = 24;
 export const CERCA = 9.5, LEJOS = 40, NADA = 220, RESERVA = 7;
 export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, max = 500 }) {
-  const n = ['hombre', 'mujer', 'carreta', 'rueda'], g = Object.fromEntries((await Promise.all(n.map(trae))).map((x, i) => [n[i], x])), S = [], mats = {}, grupo = new THREE.Group(), tipos = {};
+  const n = ['hombre', 'mujer', 'carreta', 'rueda', 'buey', 'caballo', 'burro', 'perro', 'objetos'], g = Object.fromEntries((await Promise.all(n.map(trae))).map((x, i) => [n[i], x])), S = [], mats = {}, grupo = new THREE.Group(), tipos = {};
   const mat = (q, m, o, k) => mats[q + m.name + k] ??= materiaGente(m, o); // un material por prenda y color, no por persona
   for (const q of ['hombre', 'mujer']) tipos[q] = prepara(q);
 
@@ -41,6 +41,7 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
   }
   const v = new THREE.Vector3(), vista = []; let T = 0;
   function actualiza(dt, ojo, tope = S.length) { // reparte a cada uno en su nivel segun la distancia
+    for (const b of FIERAS) { b.caja.getWorldPosition(v); const d = v.distanceTo(ojo); b.caja.visible = d < NADA; b.x += dt; if (d < 40 || (d < NADA && b.x > .1)) { b.mz.update(b.x); b.x = 0; } }
     T += dt; tGente.value = T; vista.length = 0; for (const t of Object.values(tipos)) for (const I of t.multitud) I.count = 0;
     S.forEach((s, i) => { s.d = i < tope ? s.caja.position.distanceTo(ojo) : 1e9; if (s.cu && s.d > CERCA * 1.15) suelta(s); if (s.d < NADA) vista.push(s); }); vista.sort((a, b) => a.d - b.d);
     for (const s of vista) { const t = tipos[s.q]; if (!s.cu && s.d < CERCA && t.libres.length) viste(t.libres.pop(), s); s.caja.updateMatrix();
@@ -50,10 +51,18 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
   }
   // la oclusion ambiental dibuja la escena con un material propio, que no sabe de huesos: se le presta uno que si
   const normales = si => { for (const t of Object.values(tipos)) for (const I of t.multitud) I.material = si ? I.userData.matN : I.userData.matL; };
-  function carreta() { // sin bueyes por ahora: desuncida
+  // animales: modelos de mint.gg (CC0) con el esqueleto y las animaciones de vinish.dev (CC BY); ver blender/fauna
+  const PELO = { buey: [C(1, 1, 1), C(.62, .42, .30), C(.40, .27, .20), C(.85, .70, .55)], caballo: [C(.55, .58, .60), C(.30, .30, .32), C(.95, 1.35, 1.7), C(.70, .85, .85)], burro: [C(1, 1, 1), C(1.6, 1.4, 1.2)], perro: [C(.75, .55, .36), C(.9, .8, .65), C(.32, .27, .24)] }, FIERAS = [];
+  function animal(t, clip, e = 1) {
+    const r = clone(g[t].scene), caja = new THREE.Group(), i = Math.floor(Math.random() * PELO[t].length); caja.add(r); caja.scale.setScalar(e * (.94 + Math.random() * .1)); r.traverse(o => { if (!o.isMesh) return; o.material = mats[t + i] ??= materiaGente(o.material, { tinte: PELO[t][i] }); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; });
+    const mz = new THREE.AnimationMixer(r), c = g[t].animations.find(a => a.name === clip) || g[t].animations[0], a = mz.clipAction(c); a.timeScale = .9 + Math.random() * .2; a.play(); mz.setTime(Math.random() * c.duration); const b = { caja, mz, x: 0 }; FIERAS.push(b); return b;
+  }
+  const objetos = {}; g.objetos.scene.updateMatrixWorld(true); g.objetos.scene.traverse(o => { if (!o.isMesh) return; o.material = materiaGente(o.material); objetos[o.name] = o; if (o.name === 'gallina') o.material.color.setRGB(.55, .58, .60); if (o.name === 'galera') o.material.color.setRGB(.6, .55, .5); });
+  function carreta(clip) { // con clip lleva su yunta; sin clip queda desuncida
     const G = new THREE.Group(), viste = o => { o.traverse(x => { if (x.isMesh) { x.material = mats['c' + x.material.name] ??= madera(x.material); x.castShadow = x.receiveShadow = true; } }); return o; }, c = viste(g.carreta.scene.clone()); c.rotation.y = -Math.PI / 2; G.add(c);
-    const ruedas = [-1.02, 1.02].map(x => { const w = viste(g.rueda.scene.clone()), e = new THREE.Group(), q = new THREE.Group(); w.position.y = -1.15; q.add(w); q.rotation.y = -Math.PI / 2; e.add(q); e.position.set(x, 1.15, 0); e.rotation.x = Math.random() * 6; G.add(e); return e; }); return { caja: G, ruedas };
+    const ruedas = [-1.02, 1.02].map(x => { const w = viste(g.rueda.scene.clone()), e = new THREE.Group(), q = new THREE.Group(); w.position.y = -1.15; q.add(w); q.rotation.y = -Math.PI / 2; e.add(q); e.position.set(x, 1.15, 0); e.rotation.x = Math.random() * 6; G.add(e); return e; });
+    if (clip) for (const x of [-.62, .62]) { const b = animal('buey', clip); b.caja.position.set(x, 0, 5.0); b.mz.setTime(x > 0 ? .3 : .9); G.add(b.caja); } return { caja: G, ruedas };
   }
   const cuenta = () => ({ cerca: S.filter(s => s.cu).length, lejos: Object.values(tipos).reduce((a, t) => a + t.multitud[0].count, 0), muyLejos: Object.values(tipos).reduce((a, t) => a + t.multitud[1].count, 0) });
-  return { grupo, persona, carreta, actualiza, normales, cuenta, S };
+  return { grupo, persona, animal, objetos, carreta, actualiza, normales, cuenta, S };
 }
