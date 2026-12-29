@@ -54,8 +54,8 @@ const conFina = (s, f) => { s.userData.hacer = f; return s; };
 const materia = (n, c, t, x) => conFina(new THREE.MeshStandardMaterial({ color: c, roughness: .9, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, ...x }), () => materiaFina(n, c, t, x));
 
 // ---------- estado (sobrevive a cada nueva exportación) ----------
-const E = { vista: 'mercado', gente: 140, hora: 9.2, bruma: 8, barro: 45, luna: 3, fiesta: false, calidad: 'auto', foto: true, mapa: true, dios: false, plano: false, cierto: false, panel: false, p: null, yaw: 0, pit: 0, orb: null };
-try { Object.assign(E, JSON.parse(localStorage.getItem('plaza1806') || '{}')); } catch {}
+const E = { vista: 'mercado', gente: 140, hora: 8.3, luz: 2, bruma: 8, barro: 45, luna: 3, fiesta: false, calidad: 'auto', foto: true, mapa: true, dios: false, plano: false, cierto: false, panel: false, p: null, yaw: 0, pit: 0, orb: null };
+try { const g = JSON.parse(localStorage.getItem('plaza1806') || '{}'); if (g.luz !== 2) { delete g.hora; g.luz = 2; } Object.assign(E, g); } catch {}
 
 // ---------- render ----------
 const R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'high-performance' });
@@ -64,7 +64,7 @@ R.toneMapping = THREE.AgXToneMapping; R.toneMappingExposure = 1.28;
 let DPR = Math.min(devicePixelRatio || 1, tactil ? 1.25 : 1.5);
 const esc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, .15, 6000);
 const orb = new OrbitControls(cam, R.domElement); orb.enableDamping = true; orb.maxPolarAngle = 1.5; orb.minDistance = 20; orb.maxDistance = 700; orb.enabled = false;
-const sol = new THREE.DirectionalLight(0xffffff, 3); sol.castShadow = true; sol.shadow.mapSize.setScalar(tactil ? 2048 : 4096); sol.shadow.bias = -.00025; sol.shadow.normalBias = .06; esc.add(sol, sol.target);
+const sol = new THREE.DirectionalLight(0xffffff, 3); sol.castShadow = true; sol.shadow.mapSize.setScalar(tactil ? 2048 : 4096); sol.shadow.bias = -.00012; sol.shadow.normalBias = .03; esc.add(sol, sol.target);
 const cielo = new THREE.HemisphereLight(0xffffff, 0x7a5b40, .5); esc.add(cielo);
 esc.fog = new THREE.FogExp2(0xc9bda8, .002);
 
@@ -76,8 +76,9 @@ const domo = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 24), new THREE.Sh
   fragmentShader: `varying vec3 d;uniform vec3 dir,lun,ceni,hor,luz;uniform float br,t,noche,luna;${RUIDO}
   void main(){vec3 n=normalize(d);float y=max(n.y,0.);vec3 c=mix(hor,ceni,pow(y,.5));float s=max(dot(n,dir),0.);vec2 az=normalize(dir.xz+1e-4);float lado=.5+.5*dot(normalize(n.xz+1e-4),az);
   float bajo=1.-smoothstep(.0,.35,abs(dir.y));c+=luz*(pow(s,6.)*.18+pow(s,60.)*.35);c+=luz*bajo*pow(lado,3.)*exp(-y*7.)*.55*(1.-noche);
-  float k=0.;if(n.y>.01){vec2 q=n.xz/(n.y+.13);float m=fbm(q*1.15+t*.004),m2=fbm(q*1.15+dir.xz*.22+t*.004),m3=fb3(q*5.+t*.01);k=smoothstep(.44,.72,m+m3*.09-.04)*smoothstep(.01,.16,n.y);
-  vec3 nub=mix(hor*.58,luz*.62+hor*.62,clamp(.55+(m-m2)*3.4+(m3-.45)*.35,0.,1.));nub+=vec3(.55,.62,.8)*.02*luna*noche;c=mix(c,nub,k*.9);}
+  float k=0.;if(n.y>.01){vec2 q=n.xz/(n.y+.16)*1.25;vec2 sd=normalize(dir.xz+1e-4)*.10;float w=fb3(q*2.3+7.)*.35;float m=fbm(q+w*.25+t*.004)*.78+fbm(q*3.7+t*.008)*.22,m2=fbm(q+w*.25+sd+t*.004)*.78+fbm(q*3.7+sd*1.4+t*.008)*.22;
+  k=smoothstep(.505,.625,m)*smoothstep(.02,.13,n.y);float lz=clamp(.5+(m-m2)*5.5,0.,1.),gr=smoothstep(.55,.78,m);
+  vec3 nub=mix(hor*.72+luz*.08,luz*.78+hor*.40,lz)*(1.-.28*gr*(1.-lz));nub+=luz*pow(s,8.)*.35*(1.-gr);nub+=vec3(.55,.62,.8)*.02*luna*noche;c=mix(c,nub,k*.9);}
   if(noche>0.){vec3 e=n*210.;vec3 ie=floor(e);float r=h21(ie.xy+ie.z*17.3);vec3 o=fract(e)-.5;float st=smoothstep(.985,1.,r)*smoothstep(.32,.0,length(o))*(.4+.6*sin(t*2.+r*900.)*.3+.3);c+=vec3(.8,.88,1.)*st*.05*noche*(1.-k)*smoothstep(.02,.3,n.y)*(1.-br);
   float dl=dot(n,lun);vec3 lx=normalize(cross(vec3(0.,1.,0.),lun)),ly=cross(lun,lx);vec2 q=vec2(dot(n,lx),dot(n,ly))/.0135;float dd=length(q);float x0=(1.-2.*luna)*sqrt(max(1.-q.y*q.y,0.));float lit=smoothstep(-.05,.05,q.x-x0);
   c+=vec3(.95,.93,.86)*smoothstep(1.03,.97,dd)*step(0.,dl)*(lit*(.7+.3*vn(q*3.))*.55+.004)*noche;c+=vec3(.55,.65,.85)*pow(max(dl,0.),180.)*.05*luna*noche;}
@@ -144,19 +145,19 @@ function luz() {
   const n = (Math.sin(dec) - sn * Math.sin(lat)), e = -Math.cos(dec) * Math.sin(H) * Math.cos(lat), l = Math.hypot(n, e) || 1, ce = Math.max(Math.cos(el), .01);
   const d = uC.dir.value.set(n / l * ce, sn, e / l * ce).normalize(), alto = suave(.02, .42, sn), br = E.bruma / 100, lu = E.luna / 100;
   const no = nocheK = 1 - suave(-.26, -.015, sn), cr = suave(-.30, .02, sn); prende = 1 - suave(-.03, .05, sn); // crepusculo
-  const cs = mezcla('#ffa564', '#fff0d6', suave(.0, .40, sn));
-  const cen = mezcla('#33466e', '#3f78b4', alto).lerp(new THREE.Color('#b9b6ac'), br * .75), ho = mezcla('#d99a72', '#d8d3c6', alto).lerp(new THREE.Color('#cfc7b8'), br * .7);
+  const cs = mezcla('#ff9a55', '#ffeccd', suave(.0, .46, sn));
+  const cen = mezcla('#2c4a80', '#2763b0', alto).lerp(new THREE.Color('#b9b6ac'), br * .75), ho = mezcla('#c99a80', '#a9c0d6', alto).lerp(new THREE.Color('#cfc7b8'), br * .7);
   const osc = .0042 + lu * .012; uC.ceni.value.copy(cen).multiplyScalar(cr * cr).add(new THREE.Color(.28, .42, .85).multiplyScalar(osc * .8)); uC.hor.value.copy(ho).multiplyScalar(cr * cr).add(new THREE.Color(.5, .55, .75).multiplyScalar(osc * 1.3));
   uC.luz.value.copy(cs).multiplyScalar(suave(-.2, .05, sn)); uC.br.value = .35 + br * .65; uC.noche.value = no; uC.luna.value = lu;
-  const dia = sn > -.02; if (dia) { sol.color.copy(cs); sol.intensity = THREE.MathUtils.lerp(2.4, 5.4, alto) * (1 - br * .55) * suave(-.02, .05, sn); luzDir.copy(d); if (luzDir.y < .03) { luzDir.y = .03; luzDir.normalize(); } }
+  const dia = sn > -.02; if (dia) { sol.color.copy(cs); sol.intensity = THREE.MathUtils.lerp(3.6, 7.4, alto) * (1 - br * .55) * suave(-.02, .05, sn); luzDir.copy(d); if (luzDir.y < .03) { luzDir.y = .03; luzDir.normalize(); } }
   else { sol.color.copy(LUNAC); sol.intensity = .16 * Math.pow(lu, 1.3) * (1 - br * .6) * no; luzDir.copy(uC.lun.value); }
   U.sol.value.copy(luzDir); U.solC.value.copy(sol.color).multiplyScalar(dia ? suave(-.02, .05, sn) : 0);
-  U.rebote.value.set(.50, .40, .30).multiply(sol.color).multiplyScalar(sol.intensity * Math.max(luzDir.y, .04) * .20);
+  U.rebote.value.set(.50, .40, .30).multiply(sol.color).multiplyScalar(sol.intensity * Math.max(luzDir.y, .04) * .15);
   esc.fog.color.copy(uC.hor.value).multiplyScalar(.92); esc.fog.density = .00045 + br * br * .016;
-  cielo.color.copy(uC.ceni.value).lerp(uC.hor.value, .5); cielo.groundColor.set('#7a5b40').multiplyScalar(cr * cr + osc); cielo.intensity = .25 + br * .35;
+  cielo.color.copy(uC.ceni.value).lerp(uC.hor.value, .5); cielo.groundColor.set('#7a5b40').multiplyScalar(cr * cr + osc); cielo.intensity = .06 + br * .5 + no * .2;
   U.barro.value = E.barro / 100; U.cierto.value = E.cierto ? 1 : 0; U.vela.value = prende * 2.1; U.fiesta.value = E.fiesta ? prende : 0;
-  R.toneMappingExposure = 1.22 + 6.2 * no * no; esc.background = null;
-  escCielo.add(domo); domo.position.set(0, 0, 0); const v = pmrem.fromScene(escCielo, 0, .1, 5000); esc.add(domo); env?.dispose(); env = v; esc.environment = v.texture; esc.environmentIntensity = .95;
+  R.toneMappingExposure = 1.42 + 6.6 * no * no; esc.background = null;
+  escCielo.add(domo); domo.position.set(0, 0, 0); const v = pmrem.fromScene(escCielo, 0, .1, 5000); esc.add(domo); env?.dispose(); env = v; esc.environment = v.texture; esc.environmentIntensity = .42 + br * .4 + no * .55;
   if (faroles) { faroles.visible = prende > .02; } if (llamas) llamas.visible = prende > .02; if (candil) candil.visible = E.fiesta && prende > .02; sombra(true);
 }
 const luzDir = new THREE.Vector3(0, 1, 0);
@@ -338,8 +339,8 @@ let comp, ao, fin; function armar() {
   if (!tactil) { ao = new GTAOPass(esc, cam, 4, 4); ao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 10 }); ao.blendIntensity = .9; comp.addPass(ao); }
   comp.addPass(new OutputPass());
   fin = new ShaderPass({ uniforms: { tDiffuse: { value: null }, t: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse;uniform float t;
-    float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-    void main(){vec3 c=texture2D(tDiffuse,u).rgb;float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.12);c=mix(c,c*c*(3.-2.*c),.55);c*=mix(vec3(.96,.985,1.03),vec3(1.03,1.,.955),l);vec2 q=u-.5;c*=1.-dot(q,q)*.55;c+=(h(u*913.+t)-.5)*.022;gl_FragColor=vec4(c,1.);}` });
+    float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+    void main(){vec3 c=texture2D(tDiffuse,u).rgb;float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.30);c=mix(c,c*c*(3.-2.*c),.42);c*=mix(vec3(.96,.985,1.03),vec3(1.03,1.,.955),l);vec2 q=u-.5;c*=1.-dot(q,q)*.55;c+=(h(gl_FragCoord.xy+fract(t)*517.)-.5)*.016;gl_FragColor=vec4(c,1.);}` });
   comp.addPass(fin); medir();
 }
 function medir() { const w = innerWidth, h = innerHeight; cam.aspect = w / h; cam.updateProjectionMatrix(); R.setPixelRatio(DPR); R.setSize(w, h, false); comp.setPixelRatio(DPR); comp.setSize(w, h); pinta(); }
