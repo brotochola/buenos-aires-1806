@@ -4,7 +4,7 @@ La Plaza Mayor y la Plaza del Fuerte de Buenos Aires en tiempos de las Invasione
 
 **Verla:** https://brotochola.github.io/buenos-aires-1806/
 
-Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio salta. G es el modo Dios: vuelo libre, Espacio sube y C baja. T muestra cuánto tarda cada proceso, M el minimapa y F el grabado de Vidal. En Ajustes están la hora, la bruma, el barro, la luna, la noche de luminarias, el plano de 1867 sobre el piso y la calidad.
+Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio salta. De 1 a 4 cambia el momento del día. G es el modo Dios: vuelo libre, Espacio sube y C baja. T muestra cuánto tarda cada proceso, M el minimapa y F el grabado de Vidal. En Ajustes están el momento del día, la bruma, el barro, la luna, la noche de luminarias, el plano de 1867 sobre el piso y la calidad.
 
 ## Qué hay en cada carpeta
 
@@ -18,7 +18,7 @@ Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio 
 | `fuentes/` | Tipografías de los papeles pegados en las paredes. |
 | `plaza.glb` | El modelo que baja la página. |
 | `piezas.json`, `arboles.json`, `faroles.json` | Dónde va cada reja, puerta, balcón, árbol y farol. |
-| `tex/` | Texturas listas: `_c` es color, `_n` es normal (rojo y verde) más relieve (azul). |
+| `tex/` | Texturas listas: `_c` es color, `_n` es normal (rojo y verde) más relieve (azul). `ao` y `ao_piso` son las sombritas horneadas. |
 | `texturas-originales/` | Las fotos de Poly Haven y el script que las empaqueta. |
 | `blender/` | `plaza.py` genera todo, `recova.py` tiene la Recova, `plaza.blend` es el resultado para abrir en Blender. |
 | `vida.js`, `vida/` | Gente y carretas. `vida/muestra.html` los muestra juntos. |
@@ -30,9 +30,9 @@ Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio 
 ## Cambiar algo y regenerar
 
 ```
-pip install bpy        # Blender como módulo de Python, versión 5
+pip install bpy numpy scipy trimesh embreex pillow   # Blender como módulo de Python, versión 5
 npm install
-npm run modelo         # blender/plaza.py y después chico.mjs
+npm run modelo         # plaza.py arma, hornear.py calcula las sombritas (5 min), chico.mjs achica
 npm run ver            # http://localhost:8000
 ```
 

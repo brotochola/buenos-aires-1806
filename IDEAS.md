@@ -58,4 +58,11 @@
 
 ## Imagen: lo próximo
 - **Paredes que titilan a lo lejos:** hay casas con dos paredes en el mismo lugar. Sacar las repetidas en `blender/plaza.py`.
-- **Sombra donde la pared toca el piso**, con una franja de barro salpicado.
+- **Hornear la luz completa** de los cuatro momentos: rebotes bajo la Recova, sombras blandas, velas. Probar primero solo con la Recova.
+
+## La próxima tanda: gente
+- **Sombreros:** los de ala ancha parecen de cowboy. Rehacerlos como los de Buenos Aires de 1806.
+- **Quiénes:** gente negra y mestiza, aristócratas, más formas de vestir. Verificar los Patricios: el regimiento se formó después de la primera invasión.
+- **De noche:** cómo se alumbraba el que caminaba (farol de mano, un esclavo o un chico adelante con el farol).
+- **Vendedores sin puesto**, con la mercadería sobre una tela en el piso.
+- **Jinetes** cruzando la plaza. Más objetos.

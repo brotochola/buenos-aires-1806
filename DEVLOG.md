@@ -291,3 +291,34 @@ La prueba se hizo en una máquina **sin placa de video**, donde cada cuadro tard
 **Un detalle:** los tiempos no se suman entre sí. Los hilos y la placa trabajan a la vez, así que los cuadros por segundo los marca el más lento, que aparece arriba.
 
 ![Los tiempos, en una máquina sin placa de video](devlog/15-tiempos.jpg)
+
+## 16. Más liviano: sombritas horneadas, sin charcos y cuatro momentos del día
+
+**El problema:** en calidad Alta, una GTX 1650 daba 25 cuadros por segundo en la plaza. El cuadro de tiempos decía por qué: de 44 ms por cuadro, 12 eran el reflejo de los charcos y 8 la oclusión ambiental, esas sombritas en los rincones.
+
+**Las sombritas ahora se hornean.** Cuánto lugar libre hay alrededor de una pared no cambia con la hora, así que alcanza con calcularlo una vez. Lo hace `blender/hornear.py`:
+- **Despliega** 225 mil caras en 77 mil paños planos y los acomoda en una sola imagen de 4096 × 4096. En la plaza cada píxel son 16 cm; lejos, más.
+- **Tira 48 rayos** desde cada punto con Embree: 17 millones de puntos en cinco minutos, sin placa de video.
+- **Lo menudo** (frutas, toldos, rejas) no se despliega: lleva un valor por vértice, que apunta a una rampa de grises en el borde de la imagen.
+- **El piso** va aparte, visto desde arriba. De ahí sale la sombra donde la pared toca el suelo.
+
+![Paredes desplegadas y piso](devlog/16-horno.jpg)
+![Sin y con sombritas](devlog/16-sombritas.jpg)
+
+**Lo que se mueve** (gente, animales, barriles) lleva una mancha suave en los pies.
+
+La oclusión calculada en vivo sigue en la calidad **Máxima**, para fotos y videos.
+
+**Los charcos se fueron.** No convencían, y el espejo obligaba a dibujar la escena dos veces. Quedó el barro, sin agua.
+
+**Triángulos que no se veían:**
+- Cada piedrita de 2 cm tenía 80 y hacía sombra. Ahora tiene 20 y no hace.
+- La gente se dibujaba entera en el mapa de sombras. Ahora la reemplaza un doble de 1.500 triángulos.
+- El piso plano gastaba 181 mil. Ahora, 87 mil.
+- Los objetos y los árboles pelados lejanos se dibujaban siempre completos.
+
+**Cuatro momentos en vez de un reloj:** amanecer, mañana, atardecer y noche (teclas 1 a 4). El cambio es un fundido a negro con un cartel. `momento('noche')` lo puede llamar cualquier evento de la historia. Con horas fijas, más adelante se puede hornear también la luz.
+
+![Los cuatro momentos](devlog/16-momentos.jpg)
+
+**Probado y descartado:** dibujar primero solo la profundidad, para no calcular materiales de paredes tapadas. Ganaba un 3%, dentro del ruido de la medición.
