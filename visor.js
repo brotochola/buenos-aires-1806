@@ -52,7 +52,7 @@ const conFina = (s, f) => { s.userData.hacer = f; return s; };
 const materia = (n, c, t, x) => conFina(new THREE.MeshStandardMaterial({ color: c, roughness: .9, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, ...x }), () => materiaFina(n, c, t, x));
 
 // ---------- estado (sobrevive a cada nueva exportación) ----------
-const E = { vista: 'mercado', hora: 9.2, bruma: 8, barro: 45, luna: 3, fiesta: false, calidad: 'auto', plano: false, cierto: false, panel: false, p: null, yaw: 0, pit: 0, orb: null };
+const E = { vista: 'mercado', hora: 9.2, bruma: 8, barro: 45, luna: 3, fiesta: false, calidad: 'auto', foto: true, mapa: true, dios: false, plano: false, cierto: false, panel: false, p: null, yaw: 0, pit: 0, orb: null };
 try { Object.assign(E, JSON.parse(localStorage.getItem('plaza1806') || '{}')); } catch {}
 
 // ---------- render ----------
@@ -160,7 +160,7 @@ function luz() {
 const luzDir = new THREE.Vector3(0, 1, 0);
 const uls = new THREE.Vector3(1e9, 0, 0); let ulr = 0;
 function sombra(ya) {
-  const c = E.orbita ? orb.target : cam.position, r = E.orbita ? clamp(cam.position.distanceTo(orb.target) * .75, 120, 300) : 95;
+  const c = E.orbita ? orb.target : cam.position, r = E.orbita ? clamp(cam.position.distanceTo(orb.target) * .75, 120, 300) : E.dios ? clamp(Math.round(cam.position.y / 20) * 32, 95, 300) : 95;
   if (!ya && uls.distanceTo(c) < r * .22 && r === ulr) return; uls.copy(c); ulr = r; const f = new THREE.Vector3(); cam.getWorldDirection(f); f.y = 0; const m = c.clone().addScaledVector(f, E.orbita ? 0 : r * .55); m.y = 0;
   sol.target.position.copy(m); sol.position.copy(m).addScaledVector(luzDir, 420); const s = sol.shadow.camera; s.left = s.bottom = -r; s.right = s.top = r; s.near = 60; s.far = 800; s.updateProjectionMatrix(); sol.target.updateMatrixWorld(); R.shadowMap.needsUpdate = true;
 }
@@ -264,6 +264,22 @@ function reflejar() {
   U.mEsp.value = mE.copy(espejo.material.uniforms.textureMatrix.value).multiply(espejo.userData.inv); U.hayEsp.value = 1;
 }
 
+// ---------- minimapa: techos dibujados una vez desde arriba, norte arriba ----------
+let mapaC = null; function ponerMapa(edif) {
+  const n = 1024, rt = new THREE.WebGLRenderTarget(n, n), s = new THREE.Scene(), c = new THREE.OrthographicCamera(-AREA / 2, AREA / 2, AREA / 2, -AREA / 2, 1, 200); c.position.set(CENTRO[0], 120, CENTRO[1]); c.up.set(1, 0, 0); c.lookAt(CENTRO[0], 0, CENTRO[1]);
+  s.overrideMaterial = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: 'varying float y;varying vec3 n;void main(){vec4 w=modelMatrix*vec4(position,1.);y=w.y;n=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: 'varying float y;varying vec3 n;void main(){float l=.80+.20*dot(normalize(n),normalize(vec3(.5,.6,-.6)));vec3 c=mix(vec3(.66,.40,.28),vec3(.97,.92,.82),smoothstep(3.,10.,y))*l;gl_FragColor=vec4(c,step(1.2,y));}' });
+  const padre = edif.parent, d = new Uint8Array(n * n * 4), cc = R.getClearColor(new THREE.Color()), ca = R.getClearAlpha(); s.add(edif); R.setRenderTarget(rt); R.setClearColor(0, 0); R.clear(); R.render(s, c); R.readRenderTargetPixels(rt, 0, 0, n, n, d); R.setRenderTarget(null); R.setClearColor(cc, ca); padre.add(edif); rt.dispose();
+  const im = new ImageData(n, n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const o = ((n - 1 - j) * n + i) * 4, q = (j * n + i) * 4, z = CENTRO[1] - AREA / 2 + i / n * AREA; let p = d[o + 3] > 90 ? [d[o], d[o + 1], d[o + 2]] : z > 252 ? [112, 92, 70] : z > 215 ? [176, 152, 112] : [150, 124, 92]; im.data.set([p[0], p[1], p[2], 255], q); }
+  mapaC = document.createElement('canvas'); mapaC.width = mapaC.height = n; mapaC.getContext('2d').putImageData(im, 0, 0);
+}
+let ultM = ''; function mapita() {
+  const c = $('mapa'); if (!mapaC || !E.mapa) return; const d = new THREE.Vector3(); cam.getWorldDirection(d); const p = E.orbita ? orb.target : cam.position, a = Math.atan2(d.z, d.x), k = [p.x.toFixed(1), p.z.toFixed(1), a.toFixed(2)].join(); if (k === ultM) return; ultM = k;
+  const x = c.getContext('2d'), W = c.width, m = E.orbita || E.dios ? 420 : 190, e = W / m, g = 1024 / AREA; x.fillStyle = '#96' + '7c5c'; x.fillRect(0, 0, W, W); // metros visibles: 190 a pie, 420 volando
+  x.drawImage(mapaC, W / 2 - (p.z - CENTRO[1] + AREA / 2) * e, W / 2 - (CENTRO[0] + AREA / 2 - p.x) * e, AREA * e, AREA * e);
+  x.save(); x.translate(W / 2, W / 2); x.rotate(a); x.fillStyle = '#a3401f'; x.strokeStyle = '#fff8ea'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, -15); x.lineTo(10, 11); x.lineTo(0, 5); x.lineTo(-10, 11); x.closePath(); x.stroke(); x.fill(); x.restore();
+  x.fillStyle = '#2a1d14'; x.font = '700 22px Alegreya, serif'; x.textAlign = 'center'; x.fillText('N', W / 2, 24);
+}
+
 // ---------- choques: corte de las paredes a 1 m, en una grilla de 25 cm ----------
 const G = { x: -340, z: -290, n: 2720, m: 2360, d: new Uint8Array(2720 * 2360) };
 function cortar(o) {
@@ -281,18 +297,36 @@ function ir(id, anim) {
   const v = VISTAS.find(o => o.id === id) || VISTAS[0]; E.vista = v.id; E.orbita = !!v.orb; orb.enabled = E.orbita; cam.fov = v.f + (cam.aspect < 1 ? 14 : 0); cam.updateProjectionMatrix(); vel.set(0, 0);
   if (v.orb) { cam.position.set(...v.p); orb.target.set(...v.a); if (cam.aspect < 1) cam.position.sub(orb.target).multiplyScalar(1.5).add(orb.target); orb.update(); }
   else { pos.set(...v.p); gy = pos.y - 1.68; const d = new THREE.Vector3(...v.a).sub(pos); E.yaw = Math.atan2(-d.x, -d.z); E.pit = Math.atan2(d.y, Math.hypot(d.x, d.z)); pone(); }
-  boton(); grabado(v.g); $('stick').classList.toggle('on', !E.orbita); sombra(true); if (anim) guarda();
+  E.dios = false; vy = 0; boton(); grabado(v.g); textosModo(); $('stick').classList.toggle('on', !E.orbita); sombra(true); if (anim) guarda();
 }
 function pone() { cam.position.copy(pos); cam.rotation.set(E.pit, E.yaw, 0, 'YXZ'); }
-function grabado(g) { const b = $('grab'); b.classList.toggle('on', !!g); b.classList.remove('big'); if (g) { b.querySelector('img').src = g[0]; b.querySelector('img').alt = 'Grabado de la plaza por Vidal'; b.querySelector('span').textContent = g[1]; } }
+function grabado(g) { const b = $('grab'); ultG = g; b.classList.toggle('on', !!g && E.foto); b.classList.remove('big'); if (g) { b.querySelector('img').src = g[0]; b.querySelector('img').alt = 'Grabado de la plaza por Vidal'; b.querySelector('span').textContent = g[1]; } }
 function boton() { for (const b of $('vistas').children) b.setAttribute('aria-pressed', b.dataset.v === E.vista); }
+let ultG = null, vy = 0, alto = 0; // vy y alto: el salto
+// modo Dios: vuelo libre, sin choques. Se avanza hacia donde se mira
+function vuela(dt) {
+  const f = (tecla.KeyW || tecla.ArrowUp ? 1 : 0) - (tecla.KeyS || tecla.ArrowDown ? 1 : 0) - palo[1], l = (tecla.KeyD || tecla.ArrowRight ? 1 : 0) - (tecla.KeyA || tecla.ArrowLeft ? 1 : 0) + palo[0], u = (tecla.Space || tecla.KeyE ? 1 : 0) - (tecla.KeyC || tecla.KeyQ ? 1 : 0);
+  if (!f && !l && !u) return false; const v = (tecla.ShiftLeft || tecla.ShiftRight ? 90 : 24) * dt, s = Math.sin(E.yaw), c = Math.cos(E.yaw), h = Math.cos(E.pit);
+  pos.x = clamp(pos.x + (-s * h * f + c * l) * v, -900, 900); pos.z = clamp(pos.z + (-c * h * f - s * l) * v, -900, 900); pos.y = clamp(pos.y + (Math.sin(E.pit) * f + u) * v, suelo(pos.x, pos.z) + .4, 500); pone(); return true;
+}
+function dios(si) {
+  if (E.orbita) { const d = new THREE.Vector3(); cam.getWorldDirection(d); pos.copy(cam.position); E.yaw = Math.atan2(-d.x, -d.z); E.pit = Math.asin(clamp(d.y, -1, 1)); E.orbita = false; orb.enabled = false; E.vista = ''; boton(); grabado(null); }
+  E.dios = si; vel.set(0, 0); vy = alto = 0;
+  if (!si) { let x = clamp(pos.x, -330, 330), z = clamp(pos.z, -280, 275); for (let k = 0; k < 400 && choca(x, z); k++) { const a = k * .7; x = clamp(pos.x + Math.cos(a) * k * .08, -330, 330); z = clamp(pos.z + Math.sin(a) * k * .08, -280, 275); } pos.x = x; pos.z = z; gy = piso(x, z); pos.y = gy + 1.68; }
+  else if (pos.y < 12) pos.y += 14; // despega para que se note
+  pone(); textosModo(); sombra(true); pinta(); guarda();
+}
+function textosModo() { $('dios').setAttribute('aria-pressed', !!E.dios); $('mira').classList.toggle('on', !E.orbita && !E.dios && !tactil); }
 function camina(dt) {
+  if (tecla.Space && alto === 0 && vy === 0) vy = 4.3; // salto
+  if (vy || alto) { alto += vy * dt; vy -= 12 * dt; if (alto <= 0) alto = vy = 0; pos.y = gy + 1.68 + alto; pone(); }
+  const enAire = vy || alto;
   const f = (tecla.KeyW || tecla.ArrowUp ? 1 : 0) - (tecla.KeyS || tecla.ArrowDown ? 1 : 0) - palo[1], l = (tecla.KeyD || tecla.ArrowRight ? 1 : 0) - (tecla.KeyA || tecla.ArrowLeft ? 1 : 0) + palo[0], n = Math.max(1, Math.hypot(f, l)), v = (tecla.ShiftLeft || tecla.ShiftRight) ? 9 : 3.2;
   const s = Math.sin(E.yaw), c = Math.cos(E.yaw), tx = (-s * f + c * l) / n * v, tz = (-c * f - s * l) / n * v, k = 1 - Math.exp(-dt * 9); vel.x += (tx - vel.x) * k; vel.y += (tz - vel.y) * k;
-  if (Math.hypot(vel.x, vel.y) < .01) return false;
+  if (Math.hypot(vel.x, vel.y) < .01) return !!enAire;
   const pasos = Math.ceil(Math.hypot(vel.x, vel.y) * dt / .15) || 1, dx = vel.x * dt / pasos, dz = vel.y * dt / pasos;
   for (let i = 0; i < pasos; i++) { const libre = choca(pos.x, pos.z), sube = (x, z) => piso(x, z) - gy < .55 || piso(x, z) - piso(pos.x, pos.z) < .5; if ((libre || !choca(pos.x + dx, pos.z)) && sube(pos.x + dx, pos.z)) pos.x += dx; if ((libre || !choca(pos.x, pos.z + dz)) && sube(pos.x, pos.z + dz)) pos.z += dz; }
-  pos.x = clamp(pos.x, -330, 330); pos.z = clamp(pos.z, -280, 275); gy += (piso(pos.x, pos.z) - gy) * (1 - Math.exp(-dt * 10)); andado += Math.hypot(vel.x, vel.y) * dt; pos.y = gy + 1.68 + Math.sin(andado * 4.2) * .018; pone(); return true;
+  pos.x = clamp(pos.x, -330, 330); pos.z = clamp(pos.z, -280, 275); gy += (piso(pos.x, pos.z) - gy) * (1 - Math.exp(-dt * 10)); andado += Math.hypot(vel.x, vel.y) * dt; pos.y = gy + 1.68 + alto + (alto ? 0 : Math.sin(andado * 4.2) * .018); pone(); return true;
 }
 let andado = 0;
 
@@ -342,33 +376,43 @@ setInterval(() => { if ($('panel').open) diag(); }, 1000);
 let sucio = 3, ult = performance.now(), quieto = 0, lentos = 0, cuenta = 0, lista = false; function pinta() { sucio = 3; }
 function cuadro(ah) {
   requestAnimationFrame(cuadro); const dt = Math.min(.1, (ah - ult) / 1000), real = ah - ult; ult = ah; if (!lista || document.hidden) return;
-  let mueve = E.orbita ? orb.update() : camina(dt); if (mueve) { sucio = 2; guardaLuego(); }
+  let mueve = E.orbita ? orb.update() : E.dios ? vuela(dt) : camina(dt); if (mueve) { sucio = 2; guardaLuego(); }
   quieto += dt; if (sucio <= 0 && quieto < 1 / 30) return; quieto = 0; if (sucio > 0) sucio--;
   U.t.value = uC.t.value = ah / 1000; fin.uniforms.t.value = (ah / 1000) % 10; domo.position.copy(cam.position);
   if (bandera) { const p = bandera.geometry.attributes.position, b = bandera.userData.b; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 1.7 - ah * .006) * .11 * x; p.array[i * 3 + 1] = b[i * 3 + 1] - x * x * .018; } p.needsUpdate = true; }
-  repartir(false); sombra(false); if (llamas) { const h = R.domElement.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil]) { o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } } reflejar(); comp.render();
+  repartir(false); sombra(false); if (llamas) { const h = R.domElement.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil]) { o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } } reflejar(); comp.render(); mapita();
   if (mueve) msC = msC ? msC * .92 + real * .08 : real;
   if (mueve && E.calidad === 'auto' && fino && ++cuenta > 12) { lentos = lentos * .94 + real * .06; if (cuenta > 80 && lentos > 40) { if (ao && ao.enabled) ao.enabled = false; else if (espejo && !sinEsp) sinEsp = true; else if (DPR > .8) { DPR = Math.max(.75, DPR * .8); medir(); } else if (nivel) { nivel = 0; esc.traverse(o => { if (o.isMesh && o.userData.simple) o.material = o.userData.simple; }); } cuenta = 12; lentos = 20; } }
 }
 
 // ---------- controles ----------
 let tg; function guarda() { E.p = E.orbita ? null : pos.toArray(); E.orb = E.orbita ? [cam.position.toArray(), orb.target.toArray()] : null; try { localStorage.setItem('plaza1806', JSON.stringify(E)); } catch {} } function guardaLuego() { clearTimeout(tg); tg = setTimeout(guarda, 400); }
-function textos() { const h = Math.floor(E.hora + .001), m = Math.round((E.hora - h) * 60); $('v-hora').textContent = `${m === 60 ? h + 1 : h}:${String(m % 60).padStart(2, '0')}`; $('v-bruma').textContent = E.bruma + '%'; $('v-barro').textContent = E.barro + '%'; $('v-luna').textContent = E.luna + '%'; for (const k of ['hora', 'bruma', 'barro', 'luna']) $(k).value = E[k]; $('fiesta').checked = E.fiesta; $('calidad').value = E.calidad; $('plano').checked = E.plano; $('cierto').checked = E.cierto; $('fuentes').classList.toggle('on', E.cierto); }
+function textos() { const h = Math.floor(E.hora + .001), m = Math.round((E.hora - h) * 60); $('v-hora').textContent = `${m === 60 ? h + 1 : h}:${String(m % 60).padStart(2, '0')}`; $('v-bruma').textContent = E.bruma + '%'; $('v-barro').textContent = E.barro + '%'; $('v-luna').textContent = E.luna + '%'; for (const k of ['hora', 'bruma', 'barro', 'luna']) $(k).value = E[k]; $('fiesta').checked = E.fiesta; $('calidad').value = E.calidad; $('foto').checked = E.foto; $('verMapa').checked = E.mapa; $('mapa').classList.toggle('on', E.mapa); $('plano').checked = E.plano; $('cierto').checked = E.cierto; $('fuentes').classList.toggle('on', E.cierto); }
 for (const k of ['hora', 'bruma', 'barro', 'luna']) $(k).addEventListener('input', e => { E[k] = +e.target.value; textos(); luz(); pinta(); guardaLuego(); });
 $('plano').addEventListener('change', e => { E.plano = e.target.checked; verPlano(); pinta(); guarda(); });
 $('cierto').addEventListener('change', e => { E.cierto = e.target.checked; U.cierto.value = E.cierto ? 1 : 0; textos(); pinta(); guarda(); });
 $('fiesta').addEventListener('change', e => { E.fiesta = e.target.checked; if (E.fiesta && nocheK < .5) { E.hora = 20.5; } textos(); luz(); pinta(); guarda(); });
 $('calidad').addEventListener('change', e => { E.calidad = e.target.value; medirCalidad(); guarda(); });
+$('foto').addEventListener('change', e => { E.foto = e.target.checked; grabado(ultG); guarda(); });
+$('verMapa').addEventListener('change', e => { E.mapa = e.target.checked; ultM = ''; textos(); pinta(); guarda(); });
+$('dios').onclick = () => { dios(!E.dios); cv.focus({ preventScroll: true }); };
 $('panel').addEventListener('toggle', () => { diag(); E.panel = $('panel').open; guardaLuego(); });
 for (const v of VISTAS) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v.id; b.textContent = v.n; b.onclick = () => { ir(v.id, true); pinta(); ayuda(!v.orb); }; $('vistas').append(b); }
 for (const [, n, t, d, v] of FUENTES) { const b = document.createElement('button'), i = document.createElement('i'), s = document.createElement('b'); b.type = 'button'; i.style.background = TONO[t]; s.textContent = n + '. '; b.append(i, s, d); b.onclick = () => { ir(v, true); pinta(); }; $('fuentes').append(b); }
 $('grab').onclick = () => $('grab').classList.toggle('big');
 let yaAyudo = false; function ayuda(si) { if (!si || yaAyudo) return; yaAyudo = true; const a = $('ayuda'); if (tactil) a.textContent = 'Arrastrá para mirar. Caminás con el círculo de la izquierda.'; a.style.opacity = 1; setTimeout(() => a.style.opacity = 0, 4200); }
-addEventListener('keydown', e => { if (e.target.matches?.('input')) return; if (/^(Key[WASD]|Arrow)/.test(e.code)) { tecla[e.code] = 1; if (E.orbita) return; e.preventDefault(); $('ayuda').style.opacity = 0; } if (e.code.startsWith('Shift')) tecla[e.code] = 1; });
+addEventListener('keydown', e => {
+  if (!lista || e.target.matches?.('input[type=range],select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!e.repeat) { if (e.code === 'KeyG') return dios(!E.dios); if (e.code === 'KeyF') { $('foto').click(); return; } if (e.code === 'KeyM') { $('verMapa').click(); return; } }
+  if (/^(Key[WASDQEC]|Arrow|Space|Shift)/.test(e.code)) { tecla[e.code] = 1; if (E.orbita) return; if (!e.code.startsWith('Shift')) e.preventDefault(); $('ayuda').style.opacity = 0; }
+});
 addEventListener('keyup', e => { tecla[e.code] = 0; }); addEventListener('blur', () => { for (const k in tecla) tecla[k] = 0; });
 let arr = null; const cv = R.domElement;
-cv.addEventListener('pointerdown', e => { cv.focus({ preventScroll: true }); $('grab').classList.remove('big'); if (E.orbita) return; arr = [e.pointerId, e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', e => { if (!arr || E.orbita || e.pointerId !== arr[0]) return; const k = .0032 * cam.fov / 60; E.yaw += (e.clientX - arr[1]) * k; E.pit = clamp(E.pit + (e.clientY - arr[2]) * k, -1.35, 1.35); arr[1] = e.clientX; arr[2] = e.clientY; pone(); pinta(); guardaLuego(); });
+cv.addEventListener('pointerdown', e => { cv.focus({ preventScroll: true }); $('grab').classList.remove('big'); if (E.orbita) return; if (e.pointerType === 'mouse') { if (document.pointerLockElement === cv) return; try { const q = cv.requestPointerLock(); q?.catch?.(() => { }); } catch { } } arr = [e.pointerId, e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch { } });
+// un clic captura el mouse y Esc lo suelta; si el navegador no deja, se mira arrastrando
+document.addEventListener('mousemove', e => { if (document.pointerLockElement !== cv || E.orbita) return; const k = .0022 * cam.fov / 60; E.yaw -= clamp(e.movementX, -200, 200) * k; E.pit = clamp(E.pit - clamp(e.movementY, -200, 200) * k, -1.5, 1.5); pone(); pinta(); guardaLuego(); });
+document.addEventListener('pointerlockchange', () => { arr = null; if (document.pointerLockElement !== cv) for (const k in tecla) tecla[k] = 0; });
+cv.addEventListener('pointermove', e => { if (!arr || document.pointerLockElement === cv || E.orbita || e.pointerId !== arr[0]) return; const k = .0032 * cam.fov / 60; E.yaw -= (e.clientX - arr[1]) * k; E.pit = clamp(E.pit - (e.clientY - arr[2]) * k, -1.35, 1.35); arr[1] = e.clientX; arr[2] = e.clientY; pone(); pinta(); guardaLuego(); });
 for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, () => arr = null);
 { const s = $('stick'), i = s.firstElementChild; let id = null; const m = e => { const r = s.getBoundingClientRect(); let x = (e.clientX - r.left - 58) / 48, y = (e.clientY - r.top - 58) / 48; const l = Math.max(1, Math.hypot(x, y)); palo = [x / l, y / l]; i.style.transform = `translate(${palo[0] * 38}px,${palo[1] * 38}px)`; };
   s.addEventListener('pointerdown', e => { id = e.pointerId; s.setPointerCapture(id); m(e); }); s.addEventListener('pointermove', e => { if (e.pointerId === id) m(e); }); for (const t of ['pointerup', 'pointercancel']) s.addEventListener(t, () => { id = null; palo = [0, 0]; i.style.transform = ''; }); }
@@ -393,8 +437,8 @@ async function empezar(d) {
     const glb = await modelo(); $('ct').textContent = 'Armando la plaza'; await new Promise(r => setTimeout(r, 30));
     const { scene } = await new GLTFLoader().parseAsync(glb, ''); const far = await (await fetch('faroles.json')).json(); alCargar(() => pinta(), Math.min(8, R.capabilities.getMaxAnisotropy())); const cache = {}, tono = Object.fromEntries(FUENTES.map(f => [f[0], TONO[f[2]]]));
     scene.updateMatrixWorld(true); const PZ = {}, INS = await (await fetch('piezas.json')).json(), ARB = await (await fetch('arboles.json')).json(), sacar = []; scene.traverse(o => { if (!o.isMesh) return; const [ed, mt] = (o.name.includes('__') ? o.name : o.parent.name).split('__'); if (ed.startsWith('pz_')) { const k = ed.slice(3); (PZ[k] ??= []).push([plana(o), cache['pz' + mt] ??= materia(o.material.name, o.material.color, TONO[2])]); sacar.push(o); return; } const n = (o.material.name || mt), k = ed + n; o.material = cache[k] ??= materia(n, o.material.color, tono[ed] || '#888'); o.castShadow = true; o.receiveShadow = true; cortar(o); });
-    for (const o of sacar) o.removeFromParent(); esc.add(scene); mapaAlturas(scene); terreno(); rio(); flamea(); ponerFaroles(far); ponerPiezas(PZ, INS); ponerVerde(ARB); ponerEspejo(); armar();
-    const p = E.p, o = E.orb, y = E.yaw, i = E.pit, v = E.vista; ir(v); if (p && !E.orbita) { pos.fromArray(p); gy = piso(pos.x, pos.z); E.yaw = y; E.pit = i; pone(); } if (o && E.orbita) { cam.position.fromArray(o[0]); orb.target.fromArray(o[1]); orb.update(); }
+    for (const o of sacar) o.removeFromParent(); esc.add(scene); mapaAlturas(scene); ponerMapa(scene); terreno(); rio(); flamea(); ponerFaroles(far); ponerPiezas(PZ, INS); ponerVerde(ARB); ponerEspejo(); armar();
+    const p = E.p, o = E.orb, y = E.yaw, i = E.pit, v = E.vista, di = E.dios; ir(v); if (p && !E.orbita) { pos.fromArray(p); gy = piso(pos.x, pos.z); E.dios = di; textosModo(); E.yaw = y; E.pit = i; pone(); } if (o && E.orbita) { cam.position.fromArray(o[0]); orb.target.fromArray(o[1]); orb.update(); }
     luz(); verPlano(); addEventListener('resize', medir); repartir(true); medirCalidad(); lista = true; $('carga').remove(); pinta(); ayuda(!E.orbita && !p); await new Promise(r => setTimeout(r, 250)); afinar();
   } catch (e) { console.error(e); falla('No se pudo cargar la plaza: ' + (e?.message || e)); }
 }
