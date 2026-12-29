@@ -32,7 +32,7 @@
 - **Gestos:** los brazos casi no se mueven para no cruzar la tela. Para que gesticulen hay que simular la tela en cada animación.
 - **Peinado de la mujer:** el rodete alto trenzado no es de época. Cambiar por trenza larga.
 - **Oficios:** lavanderas arrodilladas, gente sentada, aguateros. Necesitan ropa simulada en esa pose.
-- **Los que caminan** siguen rutas fijas: no se esquivan y se los puede atravesar.
+- **Los que caminan** siguen rutas fijas y ya esquivan, pero si quedan trabados caminan en el lugar.
 - **Multitudes de miles:** billboards para los muy lejanos.
 
 ## Animales y objetos
@@ -40,7 +40,6 @@
 - **Galera:** es de fines del siglo XIX, está lejos a propósito. En 1806 había muy pocos coches.
 - **Bueyes:** el yugo va en el cuello; en el Río de la Plata se ataba a los cuernos.
 - **Jinetes:** gente a caballo cruzando la plaza, y aguateros con su carro.
-- **Los objetos no chocan:** se los puede atravesar.
 - **Perros y gallinas** que caminen, no solo quietos.
 
 ## Vegetación, luces y paredes: qué falta
@@ -50,3 +49,13 @@
 - **Pulperías:** mercadería colgada de las jambas y del poste de la esquina, y caballos atados ahí.
 - **Nombres de calles:** las tablillas de madera son de 1808, así que en 1806 no van. Confirmar si antes estaban pintados en las esquinas.
 - **Noches de luna:** en otras ciudades no se encendían los faroles. Confirmar para Buenos Aires.
+
+## Física
+- Agarrar y tirar objetos.
+- Que la gente reaccione si la empujan o le tiran algo.
+- Carretas con el controlador de vehículos de Rapier: que se hundan en el barro.
+- Puertas que se abran, toldos con viento.
+
+## Imagen: lo próximo
+- **Paredes que titilan a lo lejos:** hay casas con dos paredes en el mismo lugar. Sacar las repetidas en `blender/plaza.py`.
+- **Sombra donde la pared toca el piso**, con una franja de barro salpicado.

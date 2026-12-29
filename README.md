@@ -10,7 +10,12 @@ Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio 
 
 | Dónde | Qué |
 |---|---|
-| `index.html`, `visor.js`, `materia.js` | La página: interfaz, escena y materiales. Sin build. |
+| `index.html`, `principal.js` | La página y el hilo principal: teclado, mouse y panel. Sin build. |
+| `pinta.js`, `visor.js`, `materia.js` | El hilo de dibujo: three.js sobre un OffscreenCanvas, y los materiales. |
+| `fisica.js` | El hilo de física: Rapier (WASM). |
+| `datos.js`, `terreno.js` | Lo que comparten los tres: medidas, vistas, columnas y la forma del piso. |
+| `lib/` | three.js, Rapier y sab-polyfill, listos para importar desde un worker. `armar.mjs` los vuelve a generar. |
+| `fuentes/` | Tipografías de los papeles pegados en las paredes. |
 | `plaza.glb` | El modelo que baja la página. |
 | `piezas.json`, `arboles.json`, `faroles.json` | Dónde va cada reja, puerta, balcón, árbol y farol. |
 | `tex/` | Texturas listas: `_c` es color, `_n` es normal (rojo y verde) más relieve (azul). |
@@ -60,4 +65,5 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 - Prendas base CC0: pantalón, pollera y zapatos de Margaret Toigo; botas de culturalibre.
 - Prendas base **CC-BY** (modificadas: simuladas y con otra tela): camisa "Boho top" y peinado "Braid bun" de Elvaerwyn; blusa "Lace-up blouse" de punkduck.
 - Telas escaneadas: Poly Haven, CC0. Poncho, rebozo, sombrero y carreta son de este proyecto.
-- [three.js](https://threejs.org), MIT.
+- [three.js](https://threejs.org), MIT. [Rapier](https://rapier.rs), Apache 2.0. [sab-polyfill](https://github.com/brotochola/sab-polyfill), MIT.
+- Tipografías: Homemade Apple (Apache 2.0), Nothing You Could Do y Alegreya (OFL).

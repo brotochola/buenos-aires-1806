@@ -227,3 +227,55 @@ Las nubes tienen ahora borde, cresta iluminada y panza gris. También se cambió
 ![La Alameda](devlog/13-alameda.jpg)
 ![Cardos y tunas en la barranca](devlog/13-barranca.jpg)
 ![Árboles descartados](devlog/13-arboles-descartados.jpg)
+
+## 14. Tres hilos: página, dibujo y física
+
+**El problema:** todo corría en el hilo principal. Mientras three.js armaba un cuadro, la página no atendía ni el teclado ni el mouse. Y no había física: las paredes eran una grilla de casilleros prohibidos, y a la gente y a los barriles se los atravesaba.
+
+**Cómo quedó:**
+
+```
+principal.js  ── mando ──►  fisica.js  ── posiciones ──►  visor.js
+(teclas, mouse, panel)      (Rapier, WASM)                (three.js, OffscreenCanvas)
+      └───────────── mando: la mirada va directo ─────────────►┘
+```
+
+- **`principal.js`** junta teclas y mouse y maneja el panel. No importa three.js.
+- **`visor.js`** es el visor de siempre, ahora adentro de un worker. La página le regala el canvas con `transferControlToOffscreen()`. También dibuja el minimapa.
+- **`fisica.js`** corre a 60 pasos fijos por segundo, tarde lo que tarde el dibujo.
+
+**Cómo se hablan sin SharedArrayBuffer.** Compartir memoria obliga a servir la página con las cabeceras COOP y COEP, que en GitHub Pages no se pueden poner. Se usa [`sab-polyfill`](https://github.com/brotochola/sab-polyfill): cada dato es una columna con un escritor y sus lectores (`COLUMNAS`, en `datos.js`). Las columnas que van de un hilo a otro viajan juntas en un `ArrayBuffer` que se **transfiere**: cambia de dueño, no se copia. El que lee lo devuelve y se vuelve a usar.
+- **Triple buffer:** hay tres por canal. Uno se llena, otro viaja y otro se lee. Nadie espera a nadie: si el dibujo se atrasa, los pasos viejos se pisan y se queda con el último.
+- **Tamaño:** cada paso de física pesa 14 KB, con 420 personas y 256 objetos.
+- **Suavidad:** el dibujo guarda los dos últimos pasos y ubica todo en el medio. Así 60 pasos se ven parejos a 40, 60 o 144 cuadros.
+- **La mirada** no pasa por la física, para que girar la cabeza no tenga demora.
+
+**Por qué Rapier y no Jolt:** los dos son WASM y andan en un worker. Rapier trae resuelto el que camina (sube escalones, resbala en las pendientes) y un controlador de vehículos para más adelante. Jolt conviene si algún día se simula tela o cuerpos blandos.
+
+**Qué hace la física:**
+- **Paredes:** choca contra los mismos triángulos que se ven, y contra el mismo piso.
+- **El que camina:** sube veredas, cruza el puente, baja la barranca. Si se apaga el modo Dios arriba de un techo, queda parado en la azotea.
+- **Objetos:** 148 sueltos. El barril se voltea, el balde se desliza, el tronco rueda. Nacen dormidos y no cuestan nada hasta que alguien los toca.
+- **La gente** mira metro y medio adelante y dobla para el lado libre. La carreta frena si uno se para delante de los bueyes.
+
+![Antes y después de empujar](devlog/14-empujar.jpg)
+
+**Medidas.** El panel de Ajustes tiene una sección Rendimiento: cuadros por segundo, tiempo de la placa, de cada hilo, demora del mouse, triángulos y cuerpos. Hay una casilla para dejar los cuadros por segundo siempre a la vista.
+
+![El panel](devlog/14-panel.jpg)
+
+La prueba se hizo en una máquina **sin placa de video**, donde cada cuadro tarda segundos. Sirve para ver quién traba a quién, no para saber los cuadros por segundo reales:
+
+| | Antes | Ahora |
+|---|---|---|
+| Demora típica del hilo principal, caminando | 4.182 ms | 0 ms |
+| Peor demora en toda la carga | 4.946 ms | 31 ms |
+| Física | no había | 0,9 a 1,5 ms por paso (hay 16,6) |
+
+**Lo que hubo que cambiar para entrar en un worker:**
+- **three.js:** los workers no entienden el `importmap`. Se armó `lib/three.js`, un solo archivo con three y los agregados que se usan. De paso, la página ya no depende de un CDN.
+- **Texturas:** `TextureLoader` usa `<img>`, que ahí no existe. Se cargan con `fetch` y `createImageBitmap`, que además decodifica aparte.
+- **Letras de los pasquines:** el worker no ve las tipografías de la página. Están en `fuentes/`.
+- **Rapier** traía la WASM en base64 adentro del `.js`. Se separó en `rapier.wasm`, así el navegador la compila mientras baja.
+
+**Un error que apareció al sacar las fotos:** los barriles empujados seguían dibujados en su lugar. Si había un salto de vista, los dos pasos guardados quedaban iguales y el visor creía que nada se había movido. Ahora, después de un salto, ubica todo de nuevo.
