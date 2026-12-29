@@ -3,3 +3,6 @@ __pycache__/
 *.blend1
 blender/plaza.glb
 blender/planta.json
+node_modules
+blender/ao.bin
+blender/ao.json
