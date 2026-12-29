@@ -136,3 +136,32 @@ Las vistas no son la misma, así que sirve como orden de magnitud. El control **
 ![Agachados, antes](devlog/09-agachados.jpg)
 ![Derechos](devlog/09-caminata.jpg)
 ![300 personas en la plaza, con el grabado de Vidal](devlog/09-trescientos.jpg)
+
+## 10. Que parezca de verdad, paso 1: el sol
+
+**La referencia.** Facundo le pasó una captura a ChatGPT y le pidió una versión realista. La imagen no es un render de la escena, pero marca bien el rumbo: sol lateral, sombras largas y diferencia clara entre luz directa y luz de cielo.
+
+![Antes](devlog/10-antes.jpg)
+![La referencia, hecha con IA](devlog/10-referencia-ia.jpg)
+
+**Qué pasaba.** Las sombras se calculaban bien y salían de los pies, pero no se veían:
+- El horizonte era beige claro en todas las direcciones y rellenaba las sombras casi tanto como alumbraba el sol.
+- A las 9:12 el sol quedaba alto y detrás de la cámara, y aplastaba las fachadas.
+- El acabado final lavaba los colores: el cielo azul llegaba gris.
+
+**Qué se cambió:**
+
+| | Antes | Ahora |
+|---|---|---|
+| Hora de arranque | 9:12 | 8:18 |
+| Intensidad del sol, según la altura | 2,4 a 5,4 | 3,6 a 7,4 |
+| Luz que llega del cielo | 0,95 | 0,42 |
+| Horizonte de día | beige `#d8d3c6` | celeste `#a9c0d6` |
+| Saturación final | 1,12 | 1,30 |
+
+Las nubes tienen ahora borde, cresta iluminada y panza gris. También se cambió el grano de la imagen final, que dibujaba rayas verticales en el cielo.
+
+![Paso 1](devlog/10-paso-1-luz.jpg)
+![Bajo el arco](devlog/10-bajo-el-arco.jpg)
+
+**Lo que viene:** el suelo (piedritas con relieve, terrones y pasto que haga sombra), las paredes (revoque más grueso y sucio) y las telas de los puestos.
