@@ -42,3 +42,11 @@
 - **Jinetes:** gente a caballo cruzando la plaza, y aguateros con su carro.
 - **Los objetos no chocan:** se los puede atravesar.
 - **Perros y gallinas** que caminen, no solo quietos.
+
+## Vegetación, suelo y luces según las fuentes (investigado el 29/12/2026)
+- **En la plaza, ni un árbol** (Wilde). Tierra suelta: polvo con viento, barro con lluvia. Yuyos en los bordes sí, césped no.
+- **Alameda**, al norte del Fuerte, junto al río: una fila de ombúes ralos "que jamás prosperaron"; otras fuentes suman sauces, álamos y naranjos.
+- **Patios y fondos:** naranjos y limoneros asomando sobre las tapias, higueras y parras. En agosto, los cítricos con fruta y la higuera y la parra peladas.
+- **Afueras y barranca:** durazneros para leña (florecen a fines de agosto), sauces, cercos de tuna y pita, ombú, cardos, hinojo, malva y ortiga.
+- **Luces:** velas de sebo en faroles sin reflector, pagados por los vecinos. Las carretas de fruta colgaban farol. Bajar la luz de cada farol y separarlos más.
+- **Empedrado:** solo las calles del centro, con piedra irregular de Martín García.
