@@ -61,3 +61,11 @@
 ## Imagen: lo próximo
 - **Paredes que titilan a lo lejos:** hay casas con dos paredes en el mismo lugar. Sacar las repetidas en `blender/plaza.py`.
 - **Hornear la luz completa** de los cuatro momentos: rebotes bajo la Recova, sombras blandas, velas. Probar primero solo con la Recova.
+
+## Diálogos
+- **Escribir más vecinos:** el pulpero, un cura, la partera, un soldado inglés que se escapó, una dueña de casa.
+- **Caras propias** para los que tienen historia. Hoy Juana tiene la misma cara que las demás.
+- **Que pasen cosas:** las fechas llegan solas (1 de agosto, Perdriel; 12 de agosto, la Reconquista), pero la plaza todavía no cambia.
+- **La bandera del Fuerte:** en julio de 1806 era la inglesa. La de la escena es la española.
+- **Gestos y voces.** Bocas que se muevan.
+- **Dar y recibir cosas:** comprarle la torta a Juana de verdad.

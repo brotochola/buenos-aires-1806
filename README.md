@@ -22,6 +22,8 @@ Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio 
 | `texturas-originales/` | Las fotos de Poly Haven y el script que las empaqueta. |
 | `blender/` | `plaza.py` genera todo, `recova.py` tiene la Recova, `plaza.blend` es el resultado para abrir en Blender. |
 | `vida.js`, `vida/` | Gente y carretas. `vida/muestra.html` los muestra juntos. |
+| `charla.js`, `dialogos/` | Las conversaciones. Los `.ink` son texto: se editan y se recarga la página. |
+| `vecinos.js`, `personas.js` | Quién es cada uno, sus horarios, oficios y chismes. |
 | `blender/fauna/` | Animales y objetos: cómo se les pasa el esqueleto y se achican. |
 | `cielo/` | Estrellas reales y Vía Láctea, y el código que las arma. |
 | `blender/gente/` | Cómo se arma cada persona: cuerpo, tela simulada, esqueleto y versiones. |
@@ -68,4 +70,6 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 - Población: censos de 1778 y 1810 en [CORE 20124038](https://core.ac.uk/download/20124038.pdf). Faroles de mano y vendedoras: Wilde, citado arriba.
 - Telas escaneadas: Poly Haven, CC0. Poncho, rebozo, mantilla, pañuelos, sombreros, chaleco, chorrera, recado del jinete y carreta son de este proyecto.
 - [three.js](https://threejs.org), MIT. [Rapier](https://rapier.rs), Apache 2.0. [sab-polyfill](https://github.com/brotochola/sab-polyfill), MIT.
+- Diálogos: [ink](https://github.com/inkle/ink) de inkle, con [inkjs](https://github.com/y-lohse/inkjs), MIT.
+- Los personajes son inventados. El contexto sale de: [esclavos y Defensores de Pobres](https://www.redalyc.org/journal/3801/380162083002/380162083002.pdf) (Rebagliati), [esclavitud a jornal](https://dialnet.unirioja.es/descarga/articulo/5104075.pdf), [aporte documental sobre las invasiones](https://static.buenosaires.gob.ar/sites/default/files/media/document/2015/02/09/548df33596147536c14d28a2b8c351437ca96cf3.pdf) (Instituto Histórico) y Wilde.
 - Tipografías: Homemade Apple (Apache 2.0), Nothing You Could Do y Alegreya (OFL).

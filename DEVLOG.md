@@ -366,3 +366,35 @@ La oclusión calculada en vivo sigue en la calidad **Máxima**, para fotos y vid
 **Qué es supuesto:** cuánta gente hay de cada tipo, los colores, y las caras. Los grabados de Vidal son de unos diez años después.
 
 **Cuánto pesa:** los modelos nuevos suman unos 15 MB, que bajan cuando la plaza ya se puede recorrer.
+
+## 18. Hablar con cualquiera
+
+**La idea:** acercarse a cualquiera de la plaza, apretar E y conversar, como en las aventuras de LucasArts. Y que cada uno tenga nombre, oficio, horarios y memoria, como en Stardew Valley.
+
+![Juana, la vendedora de tortas](devlog/18-juana.jpg)
+
+**Cómo se siente:** el otro frena, se da vuelta y te mira. Vos te arrimás a metro y medio, la cámara se acerca y la plaza sigue viva atrás. Lo que dice aparece sobre su cabeza, con un color propio, y abajo están tus opciones. "Me tengo que ir" termina la charla. Se maneja con el mouse, con los números o con las flechas.
+
+**Quiénes hablan:** todos, unos cuatrocientos.
+- **Cuatro vecinos con historia escrita.** Juana vende tortas y junta plata para comprar su libertad. Tomasa, la vieja de la manta, ya la compró. Don Anselmo, comerciante, es el amo de Juana y tiene un secreto. Ramón, el carretero, habla poco. Sus historias se cruzan: lo que te cuenta uno sirve para hablar con otro, y se puede cambiar cómo termina.
+- **El resto se arma solo,** pero no al azar. Del número de cada persona salen su nombre, su oficio, su genio (amable, desconfiado, charlatán o apurado) y de dónde viene. Siempre es la misma.
+
+**La época:** en las paredes de esta plaza ya había una proclama de Beresford y coplas contra Sobremonte. Entonces es julio de 1806 y los ingleses están adentro del Fuerte. El juego empieza el martes 22.
+
+**Memoria:** cada conversación guarda qué se habló, y nadie repite lo que ya te contó. También hay cosas que se saben en toda la plaza: si don Anselmo cambia de idea sobre algo, al otro día es chisme. Queda guardado en el navegador, y la **libreta** (L) anota a quién conociste, qué te contó y dónde encontrarlo.
+
+**Rutinas:** los cuatro vecinos tienen un lugar para cada momento del día. De noche se levantan los puestos y queda poca gente en la calle. La R deja pasar el tiempo, y después de la noche empieza otro día.
+
+**Cómo está hecho:**
+- **`dialogos/*.ink`:** los diálogos, en [ink](https://github.com/inkle/ink), un lenguaje libre para historias con opciones. Son archivos de texto: se cambia una línea, se recarga la página y listo.
+- **`personas.js`:** oficios, frases, nombres y chismes de los que no tienen archivo propio.
+- **`vecinos.js`:** quién está dónde y a qué hora. Lo leen los tres hilos.
+- **`charla.js`:** el hilo principal lleva la conversación. Al de física le pide que frene a la persona, y al de dibujo que acerque la cámara. Son tres mensajes por charla.
+
+**Los ojos negros.** De cerca, todos tenían los ojos como dos agujeros. La córnea del modelo es una capa transparente delante del iris, y se dibujaba opaca. A diez metros no se notaba; a metro y medio era lo único que se veía. De paso, la cara lleva ahora un recorte de piel con más detalle (`blender/gente/caras_hd.py`).
+
+![De noche, uno levanta el farol](devlog/18-noche.jpg)
+
+**Qué es dato:** el reclamo ante el Defensor de Pobres para tasar un precio justo, la esclavitud "a jornal", y que los ingleses no liberaron a nadie aunque muchos lo esperaban. **Qué es inventado:** los personajes, sus nombres y lo que dicen.
+
+**Falta:** voces, bocas que se muevan y más caras. Hoy todos los de un mismo tipo comparten la misma.
