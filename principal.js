@@ -4,11 +4,12 @@
 // Los numeros viajan en columnas de sab-polyfill (Transferables, triple buffer). Lo que pasa de vez en cuando, por postMessage.
 import { createSync } from './lib/sab-polyfill/index.js';
 import { clock } from './lib/sab-polyfill/metrics.js';
-import { VISTAS, FUENTES, TONO, COLUMNAS, M, PIE, DIOS, ORBITA, ETAPAS_FISICA, ETAPAS_DIBUJO, D, T_FISICA, T_ENVIO, T_DIBUJO, T_PLACA, T_LLEGADA, clamp } from './datos.js';
+import { VISTAS, FUENTES, TONO, COLUMNAS, M, PIE, DIOS, ORBITA, ETAPAS_FISICA, ETAPAS_DIBUJO, D, T_FISICA, T_ENVIO, T_DIBUJO, T_PLACA, T_LLEGADA, MOMENTOS, clamp } from './datos.js';
 
 const $ = id => document.getElementById(id), cv = $('c'), tactil = matchMedia('(pointer:coarse)').matches;
-const E = { vista: 'mercado', gente: 140, hora: 8.3, luz: 2, bruma: 8, barro: 45, luna: 3, fiesta: false, calidad: 'auto', foto: true, mapa: true, fps: false, tiempos: false, dios: false, plano: false, cierto: false, panel: false, p: null, yaw: 0, pit: 0, orb: null };
+const E = { vista: 'mercado', gente: 140, hora: 8.8, luz: 2, bruma: 8, barro: 45, luna: 3, fiesta: false, calidad: 'auto', foto: true, mapa: true, fps: false, tiempos: false, dios: false, plano: false, cierto: false, panel: false, p: null, yaw: 0, pit: 0, orb: null };
 try { const g = JSON.parse(localStorage.getItem('plaza1806') || '{}'); if (g.luz !== 2) { delete g.hora; g.luz = 2; } if (Array.isArray(g.orb)) g.orb = null; Object.assign(E, g); } catch { }
+E.hora = MOMENTOS.reduce((a, b) => Math.abs(b.hora - E.hora) < Math.abs(a.hora - E.hora) ? b : a).hora;
 
 // ---------- los otros dos hilos ----------
 const falla = t => { const c = $('ct'); if (c) c.textContent = t; else $('nota').textContent = t; };
@@ -25,7 +26,7 @@ else {
   const NOTA = $('nota').textContent;
   pinta.onmessage = ({ data: d }) => {
     if (d.t === 'baja') { $('barra').firstElementChild.style.width = Math.min(100, d.n / d.total * 100) + '%'; $('ct').textContent = `Bajando la plaza: ${(d.n / 1e6).toFixed(1)} MB`; }
-    else if (d.t === 'paso') $('ct').textContent = d.txt; else if (d.t === 'nota') $('nota').textContent = d.txt || NOTA; else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt);
+    else if (d.t === 'paso') $('ct').textContent = d.txt; else if (d.t === 'nota') $('nota').textContent = d.txt || NOTA; else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt); else if (d.t === 'luz') luzLista?.();
     else if (d.t === 'perdida') { falla('La placa de video se reinició. Recargá la página y elegí la calidad Liviana.'); E.calidad = 'baja'; guarda(); }
     else if (d.t === 'lista') { lista = true; $('carga').remove(); ayuda(modo !== ORBITA && !E.p); }
   };
@@ -63,15 +64,22 @@ function grabado(g) { const b = $('grab'); ultG = g; b.classList.toggle('on', !!
 function boton() { for (const b of $('vistas').children) b.setAttribute('aria-pressed', b.dataset.v === E.vista); }
 function textosModo() { $('dios').setAttribute('aria-pressed', !!E.dios); $('mira').classList.toggle('on', modo === PIE && !tactil); }
 function textos() {
-  const h = Math.floor(E.hora + .001), mi = Math.round((E.hora - h) * 60); $('v-hora').textContent = `${mi === 60 ? h + 1 : h}:${String(mi % 60).padStart(2, '0')}`; $('v-bruma').textContent = E.bruma + '%'; $('v-barro').textContent = E.barro + '%'; $('v-luna').textContent = E.luna + '%'; $('v-gente').textContent = E.gente;
-  for (const k of ['hora', 'bruma', 'barro', 'luna', 'gente']) $(k).value = E[k]; for (const [id, k] of [['fiesta', 'fiesta'], ['foto', 'foto'], ['verMapa', 'mapa'], ['verFps', 'fps'], ['verTiempos', 'tiempos'], ['plano', 'plano'], ['cierto', 'cierto']]) $(id).checked = E[k];
+  for (const b of $('momentos').children) b.setAttribute('aria-pressed', +b.dataset.h === E.hora); $('v-bruma').textContent = E.bruma + '%'; $('v-barro').textContent = E.barro + '%'; $('v-luna').textContent = E.luna + '%'; $('v-gente').textContent = E.gente;
+  for (const k of ['bruma', 'barro', 'luna', 'gente']) $(k).value = E[k]; for (const [id, k] of [['fiesta', 'fiesta'], ['foto', 'foto'], ['verMapa', 'mapa'], ['verFps', 'fps'], ['verTiempos', 'tiempos'], ['plano', 'plano'], ['cierto', 'cierto']]) $(id).checked = E[k];
   $('calidad').value = E.calidad; $('mapa').classList.toggle('on', E.mapa); $('fps').classList.toggle('on', E.fps); $('tiempos').classList.toggle('on', E.tiempos); document.body.classList.toggle('midiendo', E.tiempos); $('fuentes').classList.toggle('on', E.cierto);
 }
 const cambia = (k, v) => { E[k] = v; textos(); manda({ [k]: v }); guardaLuego(); };
-for (const k of ['hora', 'bruma', 'barro', 'luna', 'gente']) $(k).addEventListener('input', e => { cambia(k, +e.target.value); if (k === 'gente') envia(); });
+for (const k of ['bruma', 'barro', 'luna', 'gente']) $(k).addEventListener('input', e => { cambia(k, +e.target.value); if (k === 'gente') envia(); });
 $('plano').addEventListener('change', e => cambia('plano', e.target.checked)); $('cierto').addEventListener('change', e => cambia('cierto', e.target.checked)); $('calidad').addEventListener('change', e => cambia('calidad', e.target.value));
-$('fiesta').addEventListener('change', e => { if (e.target.checked && E.hora > 7 && E.hora < 19) cambia('hora', 20.5); cambia('fiesta', e.target.checked); });
+$('fiesta').addEventListener('change', e => { if (e.target.checked && E.hora < 19) momento('noche', { fiesta: true }); else cambia('fiesta', e.target.checked); });
 $('foto').addEventListener('change', e => { E.foto = e.target.checked; grabado(ultG); guardaLuego(); }); $('verMapa').addEventListener('change', e => cambia('mapa', e.target.checked)); $('verFps').addEventListener('change', e => { E.fps = e.target.checked; textos(); mide(); guardaLuego(); });
+// ---------- cambio de momento: fundido a negro, cambia la luz mientras no se ve, y vuelve. Lo puede llamar cualquier evento de la historia ----------
+let cambiando = null, luzLista = null;
+async function momento(id, mas = {}) {
+  const x = MOMENTOS.find(q => q.id === id); if (!x || cambiando || !lista) return; if (x.hora === E.hora && !Object.keys(mas).length) return; cambiando = id; const v = $('velo'), pausa = q => new Promise(r => setTimeout(r, q)); v.firstElementChild.textContent = x.t; v.classList.add('on'); await pausa(750);
+  Object.assign(E, { hora: x.hora }, mas); textos(); const lista_ = new Promise(r => { luzLista = r; }); manda({ hora: x.hora, ...mas, aviso: 1 }); await Promise.race([lista_, pausa(6000)]); await pausa(650); v.classList.remove('on'); cambiando = null; guardaLuego();
+}
+for (const x of MOMENTOS) { const b = document.createElement('button'); b.type = 'button'; b.dataset.h = x.hora; b.textContent = x.n; b.onclick = () => momento(x.id); $('momentos').append(b); }
 $('verTiempos').addEventListener('change', e => { cambia('tiempos', e.target.checked); mide(); });
 $('dios').onclick = () => { dios(!E.dios); cv.focus({ preventScroll: true }); };
 $('panel').addEventListener('toggle', () => { E.panel = $('panel').open; mide(); guardaLuego(); });
@@ -108,7 +116,7 @@ setInterval(mide, 500);
 // ---------- teclado, mouse y dedos ----------
 addEventListener('keydown', e => {
   if (!lista || e.target.matches?.('input[type=range],select') || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (!e.repeat) { if (e.code === 'KeyG') return dios(!E.dios); if (e.code === 'KeyF') { $('foto').click(); return; } if (e.code === 'KeyM') { $('verMapa').click(); return; } if (e.code === 'KeyT') { $('verTiempos').click(); return; } }
+  if (!e.repeat) { if (e.code === 'KeyG') return dios(!E.dios); if (e.code === 'KeyF') { $('foto').click(); return; } if (e.code === 'KeyM') { $('verMapa').click(); return; } if (/^Digit[1-4]$/.test(e.code)) { momento(MOMENTOS[e.code[5] - 1].id); return; } if (e.code === 'KeyT') { $('verTiempos').click(); return; } }
   if (!/^(Key[WASDQEC]|Arrow|Space|Shift)/.test(e.code)) return; if (modo !== ORBITA && !e.code.startsWith('Shift')) e.preventDefault(); if (e.repeat) return;
   tecla[e.code] = 1; if (e.code === 'Space') m[M.SALTO] = (m[M.SALTO] + 1) % 1e6; envia(); if (modo !== ORBITA) { $('ayuda').style.opacity = 0; guardaLuego(); }
 });
@@ -136,5 +144,5 @@ addEventListener('resize', () => pinta?.postMessage({ t: 'pantalla', d: pantalla
 
 // ---------- arranque: donde habia quedado ----------
 { const { p, orb, yaw: y, pit: i, dios: d, vista } = E; $('panel').open = !!E.panel; ir(vista); if (modo === ORBITA && orb) { T.splice(0, 3, ...orb.t); dist = orb.d; yaw = y; pit = i; envia(); } else if (modo === PIE && p) { yaw = y; pit = i; E.dios = !!d; modo = d ? DIOS : PIE; envia(p); textosModo(); } textos(); }
-window.__plaza = { E, ir, dios, cambia, s, sync, mira: (p, y, i) => { yaw = y; pit = i; modo = PIE; envia(p); }, vuela: (p, y, i) => { yaw = y; pit = i; modo = DIOS; envia(p); }, tecla: (k, v) => { tecla[k] = v; envia(); } };
+window.__plaza = { E, momento, ir, dios, cambia, s, sync, mira: (p, y, i) => { yaw = y; pit = i; modo = PIE; envia(p); }, vuela: (p, y, i) => { yaw = y; pit = i; modo = DIOS; envia(p); }, tecla: (k, v) => { tecla[k] = v; envia(); } };
 window.__visor = 1;

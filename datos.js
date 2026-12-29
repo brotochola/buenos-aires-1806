@@ -52,6 +52,9 @@ export const PIE = 0, DIOS = 1, ORBITA = 2, OJOS = 1.68;
 
 // ---------- tiempos: en que se parte el trabajo de cada hilo. Cada hilo escribe sus milisegundos desde el lugar T_* de su columna ----------
 export const ETAPAS_FISICA = ['El que camina', 'Gente que camina', 'Carreta', 'Rapier: choques y empujones', 'Leer los objetos', 'Escribir las columnas'];
-export const ETAPAS_DIBUJO = ['Recibir y mezclar pasos', 'Cámara y ajustes', 'Detalle según distancia', 'Ubicar gente y objetos', 'Animar gente y animales', 'Sombras', 'Reflejo en los charcos', 'Escena', 'Oclusión ambiental', 'Color final', 'Minimapa'];
-export const D = { RECIBE: 0, CAMARA: 1, DETALLE: 2, UBICA: 3, ANIMA: 4, SOMBRAS: 5, REFLEJO: 6, ESCENA: 7, OCLUSION: 8, FINAL: 9, MAPA: 10 }; // de SOMBRAS a FINAL trabaja tambien la placa
+export const ETAPAS_DIBUJO = ['Recibir y mezclar pasos', 'Cámara y ajustes', 'Detalle según distancia', 'Ubicar gente y objetos', 'Animar gente y animales', 'Sombras', 'Escena', 'Oclusión en vivo', 'Color final', 'Minimapa'];
+export const D = { RECIBE: 0, CAMARA: 1, DETALLE: 2, UBICA: 3, ANIMA: 4, SOMBRAS: 5, ESCENA: 6, OCLUSION: 7, FINAL: 8, MAPA: 9 }; // de SOMBRAS a FINAL trabaja tambien la placa
 export const T_FISICA = 8, T_ENVIO = 16, T_DIBUJO = 16, T_PLACA = 28, T_LLEGADA = 36;
+
+// ---------- los momentos del dia: la luz salta de uno a otro, con un fundido ----------
+export const MOMENTOS = [['amanecer', 'Amanecer', 7.05, 'Amanece'], ['manana', 'Mañana', 8.8, 'Media mañana'], ['atardecer', 'Atardecer', 16.9, 'Cae la tarde'], ['noche', 'Noche', 20.5, 'Anochece']].map(([id, n, hora, t]) => ({ id, n, hora, t }));

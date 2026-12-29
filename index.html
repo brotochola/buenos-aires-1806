@@ -39,6 +39,8 @@ h1{font:700 clamp(26px,4vw,40px)/1 Alegreya,Georgia,serif;margin:0;color:#fff8ea
 input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--teja)}
 .ck{display:flex!important;align-items:center;gap:10px;min-height:44px;margin:0!important;border-top:1px solid var(--raya)}.ck input{width:20px;height:20px;accent-color:var(--teja);margin:0}
 .in label+.ck{margin-top:8px!important}
+#momentos{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}#momentos button{min-height:40px;border:1px solid var(--raya);background:#fff}#momentos button[aria-pressed=true]{background:var(--teja);color:#fff;border-color:var(--teja)}
+#velo{position:fixed;inset:0;background:#0b0705;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s;z-index:5}#velo.on{opacity:1;visibility:visible;transition:opacity .7s}#velo b{font:700 clamp(30px,5vw,56px)/1.1 Alegreya,Georgia,serif;color:#f3ead9}
 #tiempos{position:fixed;left:18px;top:140px;width:590px;max-width:calc(100vw - 36px);max-height:calc(100% - 226px);overflow:auto;background:var(--cal);box-shadow:var(--sombra);padding:10px 14px 12px;font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums lining-nums;display:none;z-index:2}#tiempos.on{display:block}
 #tiempos p{margin:0}#t-fps{font:700 24px/1.1 Alegreya,serif;font-variant-numeric:lining-nums}#grupos{columns:2;column-gap:20px;margin-top:8px}#grupos section{break-inside:avoid;padding:7px 0 8px;border-top:1px solid var(--raya)}#grupos h3{display:flex;justify-content:space-between;font-size:15px;margin:0}#grupos p{opacity:.75;font-size:13px;margin-bottom:3px}
 #grupos div{position:relative;display:flex;justify-content:space-between;gap:8px;padding:0 4px;margin-bottom:1px}#grupos div>*{position:relative}#grupos div i{position:absolute;inset:0;background:#e2a58c;transform-origin:0 0;transform:scaleX(0)}#grupos .espera i{background:#dfd0b6}#t-pie{opacity:.75;font-size:13px}
@@ -65,13 +67,13 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--teja)}
 <div id="stick"><i></i></div>
 <div id="ayuda" style="opacity:0">Clic para mirar con el mouse, Esc para soltarlo. WASD camina, Shift corre, Espacio salta, G vuela.</div>
 <details id="panel"><summary>Ajustes</summary><div class="in">
-<label>Hora <span id="v-hora"></span><input id="hora" type="range" min="0" max="24" step=".05"></label>
+<div class="mom"><span>Momento del día (1 a 4)</span><div id="momentos" role="group" aria-label="Momento del día"></div></div>
 <label>Bruma <span id="v-bruma"></span><input id="bruma" type="range" min="0" max="100"></label>
-<label>Barro y charcos <span id="v-barro"></span><input id="barro" type="range" min="0" max="100"></label>
+<label>Barro <span id="v-barro"></span><input id="barro" type="range" min="0" max="100"></label>
 <label>Luna <span id="v-luna"></span><input id="luna" type="range" min="0" max="100"></label>
 <label>Gente <span id="v-gente"></span><input id="gente" type="range" min="0" max="400" step="10"></label>
 <label class="ck"><input id="fiesta" type="checkbox">Noche de luminarias en el Cabildo</label>
-<label class="sel" for="calidad">Calidad <select id="calidad"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Liviana</option></select></label>
+<label class="sel" for="calidad">Calidad <select id="calidad"><option value="auto">Automática</option><option value="maxima">Máxima, para fotos</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Liviana</option></select></label>
 <label class="ck"><input id="foto" type="checkbox">Mostrar el grabado (F)</label>
 <label class="ck"><input id="verMapa" type="checkbox">Minimapa (M)</label>
 <label class="ck"><input id="verFps" type="checkbox">Cuadros por segundo siempre a la vista</label>
@@ -84,6 +86,7 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--teja)}
 <button id="dios" type="button" aria-pressed="false">Modo Dios (G)</button>
 <canvas id="mapa" width="340" height="340" aria-label="Minimapa"></canvas>
 <div id="mira"></div>
+<div id="velo" aria-live="polite"><b></b></div>
 <output id="fps"></output>
 <section id="tiempos" aria-label="Tiempo de cada proceso"><div id="t-fps">– fps</div><p id="t-res"></p><p id="t-pie"></p><div id="grupos"></div></section>
 <div id="vistas" role="group" aria-label="Vistas"></div>

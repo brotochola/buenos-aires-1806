@@ -14,8 +14,8 @@ const g8 = v => Math.round(255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 
 const cache = {}; let avisa = () => { }, aniso = 8;
 export const alCargar = (f, a) => { avisa = f; aniso = a; };
 // TextureLoader usa <img>, que en un worker no existe. createImageBitmap ademas decodifica la foto fuera de este hilo
-export async function cargaTextura(url) {
-  const r = await fetch(url); if (!r.ok) throw new Error(url + ': HTTP ' + r.status); const t = new THREE.Texture(await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })); t.flipY = false; t.needsUpdate = true; return t;
+export async function cargaTextura(url, gris) { // gris: un solo canal, sin dar vuelta y sin mipmaps
+  const r = await fetch(url); if (!r.ok) throw new Error(url + ': HTTP ' + r.status); const t = new THREE.Texture(await createImageBitmap(await r.blob(), { imageOrientation: gris ? 'none' : 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })); t.flipY = false; if (gris) { t.format = THREE.RedFormat; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; } t.needsUpdate = true; return t;
 }
 function tex(k, q) { // arranca con el color promedio y se reemplaza cuando llega la foto
   const id = k + q; if (cache[id]) return cache[id];
@@ -40,7 +40,7 @@ export const tRuido = { value: null };
 const vacia = new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType); vacia.needsUpdate = true;
 export const U = {
   barro: { value: .45 }, cierto: { value: 0 }, t: { value: 0 }, sol: { value: new THREE.Vector3(0, 1, 0) }, solC: { value: new THREE.Color() }, rebote: { value: new THREE.Color() },
-  tAlt: { value: vacia }, tVel: { value: vacia }, vela: { value: 0 }, fiesta: { value: 0 }, tRuido, tEsp: { value: vacia }, mEsp: { value: new THREE.Matrix4() }, hayEsp: { value: 0 },
+  tAlt: { value: vacia }, tVel: { value: vacia }, vela: { value: 0 }, fiesta: { value: 0 }, tRuido, tAO: { value: vacia }, tAOP: { value: vacia }, kAO: { value: 0 }, // sombritas horneadas: paredes, piso y cuanto se notan
 };
 export const AREA = 720, CENTRO = [0, -10], AREAV = 440, CENTROV = [0, -10], NV = 512;
 
@@ -54,6 +54,12 @@ float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(
 
 const COMUN = `
 varying vec3 wP;uniform float barro,cierto,t,vela,fiesta;uniform vec3 sol,solC,rebote;uniform sampler2D tAlt,tVel;${RUIDO}
+#ifdef HORNO
+varying vec2 vHorno;uniform sampler2D tAO;uniform float kAO;
+#endif
+#ifdef HORNO_PISO
+uniform sampler2D tAOP;uniform float kAO;
+#endif
 vec3 nW;float rug,oscuro;
 // cuanto cielo ve cada punto: mapa de alturas visto desde arriba, borroneado (P(altura<y) con Chebyshev)
 float cielo(vec3 p,vec3 n){vec2 u=(p.xz+n.xz*1.1-vec2(${CENTRO[0]}.,${CENTRO[1]}.))/${AREA}.+.5;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return 1.;float y=p.y+.45+max(n.y,0.)*.25,v=0.;
@@ -70,13 +76,22 @@ vec3 desn(vec3 b,float k){vec2 q=(b.xy*2.-1.)*k;return vec3(q,sqrt(max(1.-dot(q,
 // aire: bruma mas densa abajo, teñida del lado del sol
 const AIRE = `{vec3 vv=wP-cameraPosition;float L=length(vv),a=max(cameraPosition.y+9.,0.)/26.,b=max(wP.y+9.,0.)/26.,k=abs(b-a)<.002?exp(-a):(exp(-a)-exp(-b))/(b-a);
  float f=1.-exp(-pow(fogDensity*L*(.35+.95*k),1.35));float s=pow(max(dot(vv/L,sol),0.),7.);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor+solC*s*.22*step(0.,sol.y),f);}`;
-const VERT = s => s.replace('#include <common>', '#include <common>\nvarying vec3 wP;flat varying vec3 cN;')
+const VERT = s => s.replace('#include <common>', '#include <common>\nvarying vec3 wP;flat varying vec3 cN;\n#ifdef HORNO\nvarying vec2 vHorno;\n#endif')
   .replace('#include <fog_vertex>', `#include <fog_vertex>\n{vec4 w=vec4(transformed,1.);vec3 n=objectNormal;
   #ifdef USE_INSTANCING
   w=instanceMatrix*w;n=mat3(instanceMatrix)*n;
   #endif
-  wP=(modelMatrix*w).xyz;cN=normalize(mat3(modelMatrix)*n);}`);
+  wP=(modelMatrix*w).xyz;cN=normalize(mat3(modelMatrix)*n);}
+  #ifdef HORNO
+  vHorno=uv;
+  #endif`);
 const LUZ = `#include <lights_fragment_end>
+ #ifdef HORNO
+ {float ho=mix(1.,texture2D(tAO,vHorno).r,kAO);ho=pow(ho,1.5);oscuro*=ho;reflectedLight.directDiffuse*=mix(1.,ho,.55);reflectedLight.indirectDiffuse*=ho;}
+ #endif
+ #ifdef HORNO_PISO
+ {float ho=mix(1.,texture2D(tAOP,(wP.xz-vec2(${CENTRO[0]}.,${CENTRO[1]}.))/${AREA}.+.5).r,kAO);ho=pow(ho,1.5);oscuro*=ho;reflectedLight.directDiffuse*=mix(1.,ho,.55);reflectedLight.indirectDiffuse*=ho;}
+ #endif
  float vis=cielo(wP,nW)*mix(1.,oscuro,.7);reflectedLight.indirectDiffuse*=.05+.95*vis;reflectedLight.indirectSpecular*=vis*vis;
  reflectedLight.indirectDiffuse+=diffuseColor.rgb*rebote*(.35+.65*sqrt(vis))*(.60-.18*nW.y)*1.25;
  reflectedLight.directDiffuse+=diffuseColor.rgb*velas(wP,nW)*.32;`;
@@ -90,10 +105,10 @@ const CLASE = {
   madera: ['foto', 'tabla', .75, 1.2], madera_verde: ['foto', 'tabla', .92, 1.2], madera_azul: ['foto', 'tabla', .92, 1.2], paja: ['foto', 'tabla', .9, 1.6],
 };
 const ASPERO = { hierro: .5, bronce: .4, urna: .42, vidrio: .06, azulejo: .22, ventana_luz: .5, tela: .95, tela_azul: .95 };
-export function materia(nombre, base, tono, extra) {
+export function materia(nombre, base, tono, extra, horno) { // horno: el modelo trae el uv de las sombritas horneadas
   const [cl, a, mezcla = 0, fuerza = 1] = CLASE[nombre] || ['liso'];
   const m = new THREE.MeshStandardMaterial({ color: base, roughness: ASPERO[nombre] ?? .92, metalness: nombre === 'bronce' ? .75 : nombre === 'hierro' ? .35 : 0, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide });
-  if (extra) Object.assign(m, extra);
+  if (extra) Object.assign(m, extra); if (horno) m.defines = { ...m.defines, HORNO: '' };
   if (nombre === 'ventana_luz') m.emissive.set('#ff9a3d');
   const hoja = nombre === 'hoja', P = k => `vec3(${T[k].p.join(',')})`, M = k => T[k].m.toFixed(2), en = (...l) => l.includes(a) ? 1 : 0;
   m.onBeforeCompile = s => {
@@ -143,7 +158,7 @@ export function materia(nombre, base, tono, extra) {
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=vela*.5*parpa(h21(floor(wP.xz)));')
       .replace('#include <lights_fragment_end>', LUZ).replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => 'e7' + cl + (hoja ? 'h' : ''); return m;
+  m.customProgramCacheKey = () => 'e8' + cl + (hoja ? 'h' : '') + (horno ? 'o' : ''); return m;
 }
 
 // ---------- gente ----------
@@ -185,12 +200,12 @@ export function materiaGente(orig, { manto = null, tinte = null, lejos = false }
 // ---------- suelo ----------
 export function materiaSuelo() {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }), M = k => (1 / T[k].m).toFixed(4);
-  m.onBeforeCompile = s => {
+  m.defines = { ...m.defines, HORNO_PISO: '' }; m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, { tC: tex('tierra', '_c'), tN: tex('tierra', '_n'), bC: tex('barro', '_c'), bN: tex('barro', '_n'), pC: tex('piedra', '_c'), pN: tex('piedra', '_n'), gC: tex('pasto', '_c'), hN: tex('huella', '_n') });
     s.vertexShader = VERT(s.vertexShader);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       flat varying vec3 cN;${COMUN}
-      uniform sampler2D tC,tN,bC,bN,pC,pN,gC,hN,tEsp;uniform mat4 mEsp;uniform float hayEsp;float charco;
+      uniform sampler2D tC,tN,bC,bN,pC,pN,gC,hN;
       float caja(vec2 p,vec2 c,vec2 h){vec2 d=abs(p-c)-h;return length(max(d,0.))+min(max(d.x,d.y),0.);}
       vec2 gx,gy;const mat2 GI=mat2(.82,.57,-.57,.82);
       vec4 leer(sampler2D s,vec2 p,float k){return textureGrad(s,p*k,gx*k,gy*k);}
@@ -219,20 +234,17 @@ export function materiaSuelo() {
       vec3 pie=pc*vec3(.80,.80,.84)*(.62+.55*b)*mix(vec3(1.),vec3(.62,.58,.55),hum*barro);col=mix(col*mix(1.,.8,emp),pie,em);nt=normalize(mix(nt,desn(pn,1.6),max(em,emp*.6)));h=mix(h,pn.z,emp);rug=mix(rug,mix(.82,.34,hum*barro),em);
       // playa: arena mojada
       float ply=smoothstep(-6.7,-7.8,wP.y);col=mix(col,seco*vec3(.80,.86,.95),ply);rug=mix(rug,.5,ply*smoothstep(-8.,-8.3,wP.y));
-      // charcos: el agua llena los bajos
-      float niv=(1.-fbm(p*.055+2.))*.62+(1.-b)*.38+(barro-.5)*.52-.600-emp*.045;charco=smoothstep(.0,.028,niv-(h-.35)*.17)*llano*step(.03,barro);float orilla=smoothstep(-.05,.0,niv-(h-.35)*.17)*llano*step(.03,barro);
-      col*=1.-.45*orilla;rug=mix(rug,.33,orilla*.7);col=mix(col,vec3(.035,.026,.018),charco*.88);rug=mix(rug,.04,charco);
+      // los bajos quedan mas oscuros y humedos, pero sin agua
+      float niv=(1.-fbm(p*.055+2.))*.62+(1.-b)*.38+(barro-.5)*.52-.600-emp*.045;col*=1.-.34*smoothstep(-.10,.10,niv-(h-.35)*.17)*llano*step(.03,barro);
       // sombra propia del relieve hacia el sol
-      if(cerca>.01&&sol.y>0.){vec2 ds=vec2(sol.x,-sol.z)/max(sol.y,.12);float so=0.;for(int i=1;i<=3;i++){float f=float(i)*.018;so=max(so,(alt(p+ds*f*.9,emp)-h)*.075-f*1.0);}col*=1.-clamp(so*42.,0.,.62)*cerca*(1.-charco);}
-      oscuro=mix(.42+.58*smoothstep(.05,.6,h),1.,charco);nt=normalize(mix(nt,vec3(0.,0.,1.),charco));vec3 ba=normalize(cN);nW=normalize(vec3(nt.x,0.,-nt.y)+ba*nt.z);diffuseColor.rgb=col;`)
+      if(cerca>.01&&sol.y>0.){vec2 ds=vec2(sol.x,-sol.z)/max(sol.y,.12);float so=0.;for(int i=1;i<=3;i++){float f=float(i)*.018;so=max(so,(alt(p+ds*f*.9,emp)-h)*.075-f*1.0);}col*=1.-clamp(so*42.,0.,.62)*cerca;}
+      oscuro=.42+.58*smoothstep(.05,.6,h);vec3 ba=normalize(cN);nW=normalize(vec3(nt.x,0.,-nt.y)+ba*nt.z);diffuseColor.rgb=col;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rug;')
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(nW,0.)).xyz);')
       .replace('#include <lights_fragment_end>', LUZ)
-      .replace('#include <opaque_fragment>', `if(charco>.01&&hayEsp>0.){vec4 e=mEsp*vec4(wP.x,0.,wP.z,1.);vec2 on=vec2(vn(p0*3.+t*.7),vn(p0*3.-t*.6))-.5;vec3 r=texture2D(tEsp,e.xy/e.w+on*.006).rgb;float F=.03+.97*pow(1.-max(V.y,0.),4.2);outgoingLight=mix(outgoingLight,totalDiffuse*(1.-F)+reflectedLight.directSpecular+r*F,charco);}
-      #include <opaque_fragment>`)
       .replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => 'suelo6'; return m;
+  m.customProgramCacheKey = () => 'suelo8'; return m;
 }
 
 // ---------- rio ----------

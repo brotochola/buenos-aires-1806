@@ -9,7 +9,7 @@ const al = L => L[Math.floor(Math.random() * L.length)], C = (...c) => new THREE
 const MANTO = { hombre: [C(1, 1, 1), C(1.5, 1.35, 1.2), C(.55, .6, .8), C(1.25, .8, .65), C(.6, .55, .5)], mujer: [C(1, 1, 1), C(2.2, 1.25, .7), C(.5, .48, .45), C(3.8, 3.0, 1.9), C(1.7, .5, .4)] };
 const ABAJO = { hombre: [C(1, 1, 1), C(1.7, 1.5, 1.2), C(.9, 1.1, 1.6)], mujer: [C(1, 1, 1), C(.3, 1.4, 3.0), C(.6, 1.8, 1.1), C(1.25, 2.6, 1.3), C(.35, .95, .9)] };
 const L = new GLTFLoader(), trae = u => L.loadAsync(new URL('vida/' + u + '.glb', import.meta.url).href), FPS = 24;
-export const CERCA = 9.5, LEJOS = 40, NADA = 220, RESERVA = 7;
+export const CERCA = 9.5, LEJOS = 24, NADA = 220, RESERVA = 7;
 export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, max = 500 }) {
   const n = ['hombre', 'mujer', 'carreta', 'rueda', 'buey', 'caballo', 'burro', 'perro', 'objetos'], g = Object.fromEntries((await Promise.all(n.map(trae))).map((x, i) => [n[i], x])), S = [], mats = {}, grupo = new THREE.Group(), tipos = {};
   const mat = (q, m, o, k) => mats[q + m.name + k] ??= materiaGente(m, o); // un material por prenda y color, no por persona
@@ -24,11 +24,12 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
     mx.stopAllAction(); const tH = new THREE.DataTexture(D, B.length * 3, filas, THREE.RGBAFormat, THREE.FloatType); tH.needsUpdate = true;
     // 2) las dos versiones de lejos, instanciadas
     const orig = m0.material, matL = animaEnPlaca(materiaGente(orig, { lejos: true }), tH, true), matN = animaEnPlaca(new THREE.MeshNormalMaterial({ blending: THREE.NoBlending, side: THREE.DoubleSide }), tH), matD = animaEnPlaca(new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }), tH); matN.allowOverride = false;
-    const multitud = [m0, de(/^puntito/)].map(o => { const G = o.geometry.clone(); const an = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4), [co, ba] = [0, 0].map(() => new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3).setUsage(THREE.DynamicDrawUsage)); an.setUsage(THREE.DynamicDrawUsage); G.setAttribute('iAnim', an); G.setAttribute('iManto', co); G.setAttribute('iAbajo', ba);
-      const I = new THREE.InstancedMesh(G, matL, max); I.instanceMatrix.setUsage(THREE.DynamicDrawUsage); I.count = 0; I.frustumCulled = false; I.castShadow = I.receiveShadow = true; I.customDepthMaterial = matD; I.userData = { an, co, ba, matL, matN }; grupo.add(I); return I; });
+    const multitud = [m0, de(/^puntito/), de(/^puntito/)].map((o, cual) => { // la tercera es el doble: solo se ve en las sombras, con todos adentro
+      const G = o.geometry.clone(); const an = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4), [co, ba] = [0, 0].map(() => new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3).setUsage(THREE.DynamicDrawUsage)); an.setUsage(THREE.DynamicDrawUsage); G.setAttribute('iAnim', an); G.setAttribute('iManto', co); G.setAttribute('iAbajo', ba);
+      const I = new THREE.InstancedMesh(G, matL, max); I.instanceMatrix.setUsage(THREE.DynamicDrawUsage); I.count = 0; I.frustumCulled = false; I.castShadow = cual === 2; I.visible = cual !== 2; I.receiveShadow = true; I.customDepthMaterial = matD; I.userData = { doble: cual === 2, an, co, ba, matL, matN }; grupo.add(I); return I; });
     // 3) la reserva de cuerpos de cerca, con esqueleto
     for (const o of mallas) if (/^lejos/.test(o.material.name)) { o.userData.fuera = true; } const libres = [];
-    for (let i = 0; i < RESERVA; i++) { const r = clone(raiz), P = {}, fuera = []; r.traverse(o => { if (!o.isMesh) return; if (o.userData.fuera) return fuera.push(o); o.frustumCulled = false; o.receiveShadow = true; o.castShadow = /^(piel|manto|abajo|botas|sombrero|camisa)/.test(o.material.name); o.userData.m = o.material; (P[o.material.name] ??= []).push(o); }); fuera.forEach(o => o.removeFromParent()); r.visible = false; grupo.add(r); const mz = new THREE.AnimationMixer(r); libres.push({ r, P, mz, ac: Object.fromEntries(g[q].animations.map(a => [a.name, mz.clipAction(a)])) }); }
+    for (let i = 0; i < RESERVA; i++) { const r = clone(raiz), P = {}, fuera = []; r.traverse(o => { if (!o.isMesh) return; if (o.userData.fuera) return fuera.push(o); o.frustumCulled = false; o.receiveShadow = true; o.castShadow = false; o.userData.m = o.material; (P[o.material.name] ??= []).push(o); }); fuera.forEach(o => o.removeFromParent()); r.visible = false; grupo.add(r); const mz = new THREE.AnimationMixer(r); libres.push({ r, P, mz, ac: Object.fromEntries(g[q].animations.map(a => [a.name, mz.clipAction(a)])) }); }
     return { clips, multitud, libres };
   }
   function viste(cu, s) { for (const [n, os] of Object.entries(cu.P)) for (const o of os) { const m = o.userData.m; o.material = n === 'manto' ? mat(s.q, m, { manto: MANTO[s.q][s.i] }, s.i) : n === 'abajo' ? mat(s.q, m, { tinte: ABAJO[s.q][s.j] }, s.j) : mat(s.q, m, {}, ''); } cu.mz.stopAllAction(); cu.ac[s.clip].reset().play(); cu.r.visible = true; s.cu = cu; }
@@ -40,14 +41,18 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
   }
   const v = new THREE.Vector3(), vista = []; let T = 0;
   function actualiza(dt, ojo, tope = S.length) { // reparte a cada uno en su nivel segun la distancia
-    for (const b of FIERAS) { b.caja.getWorldPosition(v); const d = v.distanceTo(ojo); b.caja.visible = d < NADA; b.x += dt; if (d < 40 || (d < NADA && b.x > .1)) { b.mz.update(b.x); b.x = 0; } }
+    for (const b of FIERAS) { b.caja.getWorldPosition(v); const d = v.distanceTo(ojo); b.caja.visible = d < NADA; if (b.som !== d < 65) { b.som = d < 65; b.caja.traverse(o => { if (o.isMesh) o.castShadow = b.som; }); } b.x += dt; if (d < 40 || (d < NADA && b.x > .1)) { b.mz.update(b.x); b.x = 0; } }
     T += dt; tGente.value = T; vista.length = 0; for (const t of Object.values(tipos)) for (const I of t.multitud) I.count = 0;
     S.forEach((s, i) => { s.d = i < tope ? s.caja.position.distanceTo(ojo) : 1e9; if (s.cu && s.d > CERCA * 1.15) suelta(s); if (s.d < NADA) vista.push(s); }); vista.sort((a, b) => a.d - b.d);
+    const anota = (I, s) => { if (I.count >= max) return; const n = I.count++, { an, co, ba } = I.userData, m = MANTO[s.q][s.i], b = ABAJO[s.q][s.j]; I.setMatrixAt(n, s.caja.matrix); an.setXYZW(n, s.k.ini, s.k.n, s.fase % s.k.n, FPS * s.vel); co.setXYZ(n, m.r, m.g, m.b); ba.setXYZ(n, b.r, b.g, b.b); };
     for (const s of vista) { const t = tipos[s.q]; if (!s.cu && s.d < CERCA && t.libres.length) viste(t.libres.pop(), s); s.caja.updateMatrix();
+      if (s.d < 90) anota(t.multitud[2], s);
       if (s.cu) { const { r, mz } = s.cu; r.position.copy(s.caja.position); r.quaternion.copy(s.caja.quaternion); r.scale.copy(s.caja.scale); mz.setTime(((T * FPS * s.vel + s.fase) % s.k.n) / FPS); continue; }
-      const I = t.multitud[s.d < LEJOS ? 0 : 1]; if (I.count >= max) continue; const n = I.count++, { an, co, ba } = I.userData, m = MANTO[s.q][s.i], b = ABAJO[s.q][s.j]; I.setMatrixAt(n, s.caja.matrix); an.setXYZW(n, s.k.ini, s.k.n, s.fase % s.k.n, FPS * s.vel); co.setXYZ(n, m.r, m.g, m.b); ba.setXYZ(n, b.r, b.g, b.b); }
-    for (const t of Object.values(tipos)) for (const I of t.multitud) { I.visible = I.count > 0; I.instanceMatrix.needsUpdate = I.userData.an.needsUpdate = I.userData.co.needsUpdate = I.userData.ba.needsUpdate = true; }
+      anota(t.multitud[s.d < LEJOS ? 0 : 1], s); }
+    for (const t of Object.values(tipos)) for (const I of t.multitud) { I.visible = I.count > 0 && !I.userData.doble; I.instanceMatrix.needsUpdate = I.userData.an.needsUpdate = I.userData.co.needsUpdate = I.userData.ba.needsUpdate = true; }
   }
+  // en las sombras no hace falta el cuerpo entero: se cambia a todos por su doble de 1.500 triangulos
+  let siendo = false; const dobles = si => { const antes = siendo; siendo = si; for (const t of Object.values(tipos)) { t.multitud.forEach(I => { I.visible = I.count > 0 && !!I.userData.doble === si; }); } for (const s of S) if (s.cu) s.cu.r.visible = !si; return antes; };
   // la oclusion ambiental dibuja la escena con un material propio, que no sabe de huesos: se le presta uno que si
   const normales = si => { for (const t of Object.values(tipos)) for (const I of t.multitud) I.material = si ? I.userData.matN : I.userData.matL; };
   // animales: modelos de mint.gg (CC0) con el esqueleto y las animaciones de vinish.dev (CC BY); ver blender/fauna
@@ -63,5 +68,5 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
     if (clip) for (const x of [-.62, .62]) { const b = animal('buey', clip); b.caja.position.set(x, 0, 5.0); b.mz.setTime(x > 0 ? .3 : .9); G.add(b.caja); } return { caja: G, ruedas };
   }
   const cuenta = () => ({ cerca: S.filter(s => s.cu).length, lejos: Object.values(tipos).reduce((a, t) => a + t.multitud[0].count, 0), muyLejos: Object.values(tipos).reduce((a, t) => a + t.multitud[1].count, 0) });
-  return { grupo, persona, animal, objetos, carreta, actualiza, normales, cuenta, S };
+  return { grupo, persona, animal, objetos, carreta, actualiza, normales, dobles, FIERAS, cuenta, S };
 }
