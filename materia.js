@@ -141,6 +141,26 @@ export function materia(nombre, base, tono, extra) {
   m.customProgramCacheKey = () => 'e6' + cl + (hoja ? 'h' : ''); return m;
 }
 
+// ---------- gente ----------
+// Toma el material del .glb (color + relieve escaneados) y le suma la luz de cielo, las velas y la bruma de la plaza.
+// manto: tinte del poncho o rebozo; en la version de lejos lo limita la mascara _manto del modelo.
+export function materiaGente(orig, { manto = null, tinte = null, lejos = false } = {}) {
+  const m = orig.clone(), piel = /^piel/.test(orig.name); m.envMapIntensity = .8; m.metalness = 0; m.side = THREE.DoubleSide; m.shadowSide = THREE.DoubleSide;
+  if (/^pelo/.test(orig.name)) { m.transparent = false; m.depthWrite = true; m.alphaTest = .3; m.alphaToCoverage = true; }
+  if (tinte) m.color.copy(tinte); const tM = { value: manto || new THREE.Color(1, 1, 1) };
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#d39a2c') }, tM });
+    s.vertexShader = VERT(s.vertexShader); if (lejos) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float _manto;varying float vM;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvM=_manto;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono,tM;${lejos ? 'varying float vM;' : ''}${COMUN}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=${lejos ? 'mix(vec3(1.),tM,vM)' : 'tM'};diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnW=normalize(inverseTransformDirection(normal,viewMatrix));')
+      // la piel deja pasar algo de luz roja en el borde de la sombra
+      .replace('#include <lights_fragment_end>', LUZ + (piel ? 'float ns=dot(nW,sol);reflectedLight.directDiffuse+=diffuseColor.rgb*solC*vec3(.10,.025,.012)*smoothstep(-.35,.1,ns)*(1.-smoothstep(.1,.5,ns));' : ''))
+      .replace('#include <fog_fragment>', AIRE);
+  };
+  m.customProgramCacheKey = () => 'g1' + (lejos ? 'l' : '') + (piel ? 'p' : ''); return m;
+}
+
 // ---------- suelo ----------
 export function materiaSuelo() {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }), M = k => (1 / T[k].m).toFixed(4);
