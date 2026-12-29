@@ -142,6 +142,22 @@ export function materia(nombre, base, tono, extra) {
 }
 
 // ---------- gente ----------
+// Multitud: la placa mueve los huesos. tH guarda, por cuadro, la matriz de cada hueso (3 texeles).
+// iAnim = primer cuadro, cantidad de cuadros, fase y cuadros por segundo de cada persona.
+export const tGente = { value: 0 };
+export function animaEnPlaca(m, tH, extra) {
+  const antes = m.onBeforeCompile, clave = m.customProgramCacheKey(); m.onBeforeCompile = s => {
+    antes?.(s); s.uniforms.tH = { value: tH }; s.uniforms.tG = tGente;
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+attribute vec4 iAnim,skinIndex,skinWeight;${extra ? 'attribute vec3 iManto,iAbajo;varying vec3 vManto,vAbajo;' : ''}uniform highp sampler2D tH;uniform float tG;
+mat4 huesoEn(int b,int f){vec4 x=texelFetch(tH,ivec2(b*3,f),0),y=texelFetch(tH,ivec2(b*3+1,f),0),z=texelFetch(tH,ivec2(b*3+2,f),0);return mat4(x.x,y.x,z.x,0.,x.y,y.y,z.y,0.,x.z,y.z,z.z,0.,x.w,y.w,z.w,1.);}
+mat4 posa(){float c=mod(tG*iAnim.w+iAnim.z,iAnim.y),k=fract(c);int a=int(iAnim.x)+int(c),b=int(iAnim.x)+int(mod(floor(c)+1.,iAnim.y));mat4 m=mat4(0.);
+ for(int i=0;i<4;i++){float w=skinWeight[i];if(w>0.){int h=int(skinIndex[i]);m+=(huesoEn(h,a)*(1.-k)+huesoEn(h,b)*k)*w;}}return m;}`)
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal=normalize(mat3(posa())*objectNormal);')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed=(posa()*vec4(transformed,1.)).xyz;${extra ? 'vManto=iManto;vAbajo=iAbajo;' : ''}`);
+    if (extra) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vManto,vAbajo;').replace('mix(vec3(1.),tM,vM)', 'mix(mix(vec3(1.),vManto,max(vM,0.)),vAbajo,max(-vM,0.))');
+  }; m.customProgramCacheKey = () => clave + 'M' + (extra ? 1 : 0); return m;
+}
 // Toma el material del .glb (color + relieve escaneados) y le suma la luz de cielo, las velas y la bruma de la plaza.
 // manto: tinte del poncho o rebozo; en la version de lejos lo limita la mascara _manto del modelo.
 export function materiaGente(orig, { manto = null, tinte = null, lejos = false } = {}) {
