@@ -3,7 +3,7 @@
 import * as THREE from './lib/three.js';
 import { GLTFLoader, EffectComposer, RenderPass, GTAOPass, ShaderPass, OutputPass, mergeGeometries } from './lib/three.js';
 import { joinSync, clock } from './lib/sab-polyfill/index.js';
-import { cargarVida } from './vida.js';
+import { cargarVida, alguien, HOMBRES, MUJERES, MANO } from './vida.js';
 import { materia as materiaFina, materiaSuelo, materiaRio, materiaGente, animaEnPlaca, tGente, U, RUIDO, tRuido, AREA, CENTRO, AREAV, CENTROV, NV, alCargar, cargaTextura } from './materia.js';
 import { FUERTE, BANDERA, FUENTES, TONO, M, DIOS, ORBITA, MAXG, MAXC, D, ETAPAS_DIBUJO, T_DIBUJO, T_PLACA, T_LLEGADA, clamp, suave } from './datos.js';
 import { dFuerte, suelo, piso, GRILLA } from './terreno.js';
@@ -261,7 +261,7 @@ let manchas; const MANCHAS = 900; function ponerManchas() {
 }
 function ponManchas() {
   if (!manchas) return; const c = cam.position, a = manchas.instanceMatrix.array; let n = 0; const pon = (x, y, z, g, w, l) => { if (n >= MANCHAS || (x - c.x) ** 2 + (z - c.z) ** 2 > 5600) return; const s = Math.sin(g), k = Math.cos(g), p = n++ * 16; a[p] = k * w; a[p + 1] = 0; a[p + 2] = -s * w; a[p + 3] = 0; a[p + 4] = 0; a[p + 5] = 1; a[p + 6] = 0; a[p + 7] = 0; a[p + 8] = s * l; a[p + 9] = 0; a[p + 10] = k * l; a[p + 11] = 0; a[p + 12] = x; a[p + 13] = y + .015; a[p + 14] = z; a[p + 15] = 1; };
-  if (V) { V.S.forEach((s, i) => { if (i < E.gente || s.boyero) pon(s.caja.position.x, s.caja.position.y, s.caja.position.z, 0, .52, .52); }); for (const [x, y, z, g, hx, , hz, ox, , oz] of FIJOS) pon(x + ox * Math.cos(g) + oz * Math.sin(g), y, z - ox * Math.sin(g) + oz * Math.cos(g), g, hx * 1.5, hz * 1.3);
+  if (V) { V.S.forEach((s, i) => { if (i < E.gente || s.boyero) pon(s.caja.position.x, s.caja.position.y, s.caja.position.z, 0, .52, .52); }); for (const j of JINETES) { const o = j.b.caja; pon(o.position.x, o.position.y, o.position.z, o.rotation.y, .55, 1.25); } for (const [x, y, z, g, hx, , hz, ox, , oz] of FIJOS) pon(x + ox * Math.cos(g) + oz * Math.sin(g), y, z - ox * Math.sin(g) + oz * Math.cos(g), g, hx * 1.5, hz * 1.3);
     SUELTAS.forEach((c, i) => { const k = i * 7, B = ACT.cosas, y = piso(B[k], B[k + 2]), h = c.fis.h, r = Math.max(h[0], h[2], B[k + 1] - y > h[1] * .4 ? h[1] : 0); if (B[k + 1] - y < 1) pon(B[k], y, B[k + 2], 0, r * 1.5, r * 1.5); }); }
   manchas.count = n; manchas.instanceMatrix.needsUpdate = true;
 }
@@ -395,7 +395,7 @@ function cuadro() {
   juntaPlaca(); etapa(D.RECIBE); recibe(); etapa(D.CAMARA); aplica(); camara(dt); R.info.reset();
   U.t.value = uC.t.value = ah / 1000; fin.uniforms.t.value = (ah / 1000) % 10; domo.position.copy(cam.position);
   if (bandera) { const p = bandera.geometry.attributes.position, b = bandera.userData.b; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 1.7 - ah * .006) * .11 * x; p.array[i * 3 + 1] = b[i * 3 + 1] - x * x * .018; } p.needsUpdate = true; }
-  etapa(D.DETALLE); repartir(false); vive(dt); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > (E.orbita || E.dios ? 400 : 60)) { ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil]) { o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
+  etapa(D.DETALLE); repartir(false); vive(dt); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > (E.orbita || E.dios ? 400 : 60)) { ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
   etapa(D.ESCENA); comp.render(); if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
   const v = mando[M.SEG] * 1000 + mando[M.MS]; if (v !== vMando) { vMando = v; const l = clock() - v; if (l < 1000) reloj.lat = reloj.lat ? reloj.lat * .9 + l * .1 : l; } reloj.n++; reloj.total = (reloj.total || 0) + 1; reloj.peor = Math.max(reloj.peor, real); informa(ah);
   if (E.calidad === 'auto' && fino && real < 400 && ++cuenta > 12) { lentos = lentos ? lentos * .96 + real * .04 : real; if (cuenta > 100 && lentos > 36) { if (DPR > .8) { DPR = Math.max(.75, DPR * .8); medir(); } else if (nivel) { nivel = 0; esc.traverse(o => { if (o.isMesh && o.userData.simple) o.material = o.userData.simple; }); } cuenta = lentos = 0; } }
@@ -456,11 +456,11 @@ const CERCANOS = [], PICAN = []; let tP = 0;
 async function poblar() {
   V = await cargarVida({ materiaGente, animaEnPlaca, tGente, madera: m => materiaFina(m.name === 'cuero' ? 'tela' : m.name, m.color, '#d39a2c') }); esc.add(V.grupo);
   if (ao) { const f = ao._renderOverride; ao._renderOverride = function (...a) { V.normales(true); f.apply(this, a); V.normales(false); }; }
-  const pone1 = (s, x, z, g) => { s.caja.position.set(x, piso(x, z), z); s.caja.rotation.y = g; return s; }, az2 = L => L[Math.floor(Math.random() * L.length)], T = ['hombre', 'mujer'], P = Math.PI;
+  const pone1 = (s, x, z, g) => { s.caja.position.set(x, piso(x, z), z); s.caja.rotation.y = g; return s; }, az2 = L => L[Math.floor(Math.random() * L.length)], POBRE = ['negra', 'mujer'], P = Math.PI;
   // vendedoras detras de los toldos, y quien compra enfrente
-  for (const [x, z] of [[-4, 22], [5, 24.5], [-20, 20.5], [-36, 20.5], [16, 22.5], [26, 21], [-28, 36], [-6, 33]]) { pone1(V.persona('mujer', az2(['Idle_Talking_Loop', 'Idle_Loop'])), x + .3, z - 1.3, 0); if (Math.random() < .75) pone1(V.persona(az2(T), 'Idle_Talking_Loop'), x - .4, z + 1.8, P); }
+  for (const [x, z] of [[-4, 22], [5, 24.5], [-20, 20.5], [-36, 20.5], [16, 22.5], [26, 21], [-28, 36], [-6, 33]]) { pone1(V.persona(az2(POBRE), az2(['Idle_Talking_Loop', 'Idle_Loop'])), x + .3, z - 1.3, 0); if (Math.random() < .75) pone1(V.persona(alguien(), 'Idle_Talking_Loop'), x - .4, z + 1.8, P); }
   // ruedas de charla
-  for (const [x, z, n] of [[8, 40, 3], [-14, 47, 4], [-30, -62, 3], [20, -88, 3], [60, -60, 2]]) for (let i = 0; i < n; i++) { const a = i / n * 2 * P; pone1(V.persona(i ? az2(T) : 'hombre', az2(['Idle_Talking_Loop', 'Idle_Loop'])), x + Math.sin(a) * .85, z + Math.cos(a) * .85, a + P); }
+  const corro = [null, ['paisano', 'negro', 'hombre'], ['senor'], ['senora', 'senor'], null]; for (const [c0, [x, z, n]] of [[8, 40, 3], [-14, 47, 4], [-30, -62, 3], [20, -88, 3], [60, -60, 2]].entries()) for (let i = 0; i < n; i++) { const a = i / n * 2 * P; pone1(V.persona(corro[c0] ? az2(corro[c0]) : alguien(i ? undefined : HOMBRES), az2(['Idle_Talking_Loop', 'Idle_Loop'])), x + Math.sin(a) * .85, z + Math.cos(a) * .85, a + P); }
   // caballos atados a los palenques, burros de carga, bueyes y perros
   const bicho = (t, c, x, z, g, e) => { const b = V.animal(t, c, e); b.caja.position.set(x, piso(x, z), z); b.caja.rotation.y = g; esc.add(b.caja); const [hx, hy, hz] = CUERPO[t]; FIJOS.push([x, piso(x, z), z, g, hx, hy, hz, 0, hy, 0]); return b; };
   for (const [x, z, g, c] of [[21.4, 38, P, 'Idle'], [23.6, 38.3, P + .15, 'Graze'], [26.1, 38.6, P - .1, 'Idle'], [-44, 33, 2.7, 'Idle'], [-40.5, 34.4, 2.6, 'Graze'], [58, 34, 1.9, 'Graze']]) bicho('caballo', c, x, z, g);
@@ -473,16 +473,56 @@ async function poblar() {
   trastos(); papeles().catch(e => console.error('papeles', e));
   // los que caminan: van y vienen por rutas de puntos. Se crean todos y el control "Gente" decide cuantos se ven
   const R1 = [[[-50, 26], [0, 30], [0, -30], [-50, -40]], [[70, -30], [74, -80], [30, -70]], [[0, 60], [0, -100], [-20, -140]], [[-66, -20], [-66, -130]], [[40, 14], [60, 40], [10, 52]], [[8.7, 95], [0, 60], [0, 20]], [[70, 20], [66, 62], [20, 62]], [[-10, -146], [60, -146], [60, -100]], [[-68, 28], [-40, 62], [-10, 55]], [[30, -30], [-40, -25], [-50, -100], [20, -120]]], al = (a, b) => a + Math.random() * (b - a);
-  for (let n = 0; V.S.length < 400; n++) {
+  for (let n = 0; V.S.length < 396; n++) {
     const r = R1[n % R1.length], dx = al(-3.2, 3.2), dz = al(-3.2, 3.2), pts = r.map(p => [p[0] + dx + al(-.8, .8), p[1] + dz + al(-.8, .8)]); if (Math.random() < .5) pts.reverse();
-    const s = V.persona(az2(T), Math.random() < .7 ? 'Walk_Formal_Loop' : 'Walk_Loop'), i = Math.floor(al(0, pts.length)), a = pts[i], b = pts[(i + 1) % pts.length], k = Math.random(); s.caja.position.set(a[0] + (b[0] - a[0]) * k, 0, a[1] + (b[1] - a[1]) * k); s.caja.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); s.ruta = { v: 1.02 * s.vel, pts, i: (i + 1) % pts.length };
+    const s = V.persona(alguien(), Math.random() < .7 ? 'Walk_Formal_Loop' : 'Walk_Loop'), i = Math.floor(al(0, pts.length)), a = pts[i], b = pts[(i + 1) % pts.length], k = Math.random(); s.caja.position.set(a[0] + (b[0] - a[0]) * k, 0, a[1] + (b[1] - a[1]) * k); s.caja.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); s.ruta = { v: 1.02 * s.vel, pts, i: (i + 1) % pts.length };
   }
-  puerto.postMessage({ t: 'vida', gente: V.S.map(s => ({ x: s.caja.position.x, y: s.caja.position.y, z: s.caja.position.z, g: s.caja.rotation.y, boyero: s.boyero, ...s.ruta })), fijos: FIJOS, troncos: TRONCOS, carro: CARRO.fis, cosas: SUELTAS.map(c => c.fis) });
+  enElPiso(); cargas(); jinetes(R1); V.deNoche(prende > .02);
+  puerto.postMessage({ t: 'vida', gente: [...V.S.map(s => ({ x: s.caja.position.x, y: s.caja.position.y, z: s.caja.position.z, g: s.caja.rotation.y, boyero: s.boyero, ...s.ruta })), ...JINETES.map(j => j.fis)], fijos: FIJOS, troncos: TRONCOS, carro: CARRO.fis, cosas: SUELTAS.map(c => c.fis) });
+}
+// ---------- vendedoras sin puesto: sentadas en el suelo con la mercaderia sobre una manta (Vidal las dibujo asi, con huevos, gallinas y mulitas) ----------
+const EN_PISO = [[-10.5, 27, .2], [-13.2, 27.6, -.2], [2.5, 31.5, .1], [11.5, 30.5, -.5], [-24, 24.2, .1], [-26.8, 24.8, -.15], [19, 26.5, .3], [-33, 41, 1.2], [-3, 50, 2.6], [21, 48, -1.1]];
+function enElPiso() {
+  const TONOS = { mestiza: [[1, 1, 1], [.35, 1.6, 3.6]], vieja: [[1, 1, 1], [3.2, 1.6, .5]] }, L = {}, fr = [], ca = [], M = [];
+  EN_PISO.forEach(([x, z, g], i) => { const q = i % 3 === 2 ? 'vieja' : 'mestiza', y = piso(x, z), s = Math.sin(g), c = Math.cos(g), a = (dx, dz) => [x + c * dx + s * dz, y, z - s * dx + c * dz]; (L[q + '|' + (i >> 1) % 2] ??= []).push([x, y, z, g]); FIJOS.push([x, y, z, g, .42, .42, .42, 0, .42, .1]); M.push([...a(0, .98), g, i]);
+    const pila = (dx, dz, n, r, col, chato = 1) => { for (let k = 0; k < n; k++) { const an = k * 2.4, d = r * .95 * Math.sqrt(k), h = k > n * .62 ? r * 2.3 : r * chato, [X, Y, Z] = a(dx + Math.cos(an) * d * (h > r * chato ? .55 : 1), dz + Math.sin(an) * d * (h > r * chato ? .55 : 1)); fr.push([X, Y + h, Z, r * (.9 + az() * .2), chato, col[k % col.length]]); } };
+    const NAR = [[.62, .25, .035], [.55, .20, .03]], HUE = [[.72, .66, .56], [.62, .50, .38]], ZAP = [[.50, .22, .05], [.30, .30, .09]], PAN = [[.45, .27, .11], [.38, .21, .08]], PAP = [[.33, .22, .13], [.26, .17, .10]];
+    [[() => { pila(-.32, .95, 16, .042, NAR); pila(.30, 1.1, 5, .115, ZAP, .78); }], [() => { ca.push([...a(-.3, .95), g]); pila(-.3, .95, 13, .028, HUE, 2.2); pila(.33, 1.05, 12, .055, PAN, .7); }], [() => { pila(-.3, 1.05, 18, .036, PAP); pila(.05, .92, 9, .03, HUE, 1); pila(.36, 1.05, 14, .042, NAR); }]][i % 3][0](); });
+  for (const k in L) { const [q, t] = k.split('|'), v = V.quieta(q), m = v.tinta(new THREE.Color(...TONOS[q][t])); lod([[v.cerca, m, 1]], [[v.lejos, m, 1]], matrices(L[k], l => { v0.set(l[0], l[1], l[2]); qt.setFromAxisAngle(ejeY, l[3]); v1.setScalar(1); }), L[k].length, 26); }
+  // mantas: listadas o de cuero, con ondas
+  const tela = (a, b) => lienzo(256, 256, (x, w, h) => { x.fillStyle = a; x.fillRect(0, 0, w, h); x.fillStyle = b; for (const u of [.06, .10, .30, .34, .66, .70, .90, .94]) x.fillRect(u * w, 0, w * .018, h); for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${az() < .5 ? '40,28,16' : '255,240,210'},${az() * .10})`; x.fillRect(az() * w, az() * h, 1 + az() * 3, 1 + az() * 2); } });
+  const gm = new THREE.PlaneGeometry(1.5, 1.05, 22, 16).rotateX(-Math.PI / 2), p = gm.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), o = Math.max(Math.abs(x) / .75, Math.abs(z) / .525) ** 4; p.setXYZ(i, x + Math.sin(z * 9) * .025 * o, .012 + .010 * (1 + Math.sin(x * 11 + z * 5)) * (.4 + o) + .006 * Math.sin(z * 23), z + Math.sin(x * 7 + 1) * .03 * o); } gm.computeVertexNormals();
+  [['#8d7f66', '#7a2c22'], ['#5d4a38', '#a08d6c'], ['#44506a', '#a99b7c']].forEach(([a, b], t) => { const Q = M.filter(m => m[4] % 3 === t); if (Q.length) lod([[gm, materiaGente(new THREE.MeshStandardMaterial({ name: 'manta', map: tela(a, b), roughness: 1 })), 0]], null, matrices(Q, l => { v0.set(l[0], l[1], l[2]); qt.setFromAxisAngle(ejeY, l[3]); v1.setScalar(1); }), Q.length, 90); });
+  const f = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 9, 7), materiaGente(new THREE.MeshStandardMaterial({ name: 'fruta', roughness: .75 })), fr.length), co = new THREE.Color(); fr.forEach((l, i) => { v0.set(l[0], l[1], l[2]); qt.setFromAxisAngle(ejeY, i); v1.set(l[3], l[3] * Math.min(1, l[4]), l[3]); f.setMatrixAt(i, mt4.compose(v0, qt, v1)); f.setColorAt(i, co.setRGB(...l[5])); }); f.castShadow = f.receiveShadow = true; f.computeBoundingSphere(); esc.add(f);
+  const o = V.objetos.canasta, c = new THREE.InstancedMesh(o.geometry, o.material, ca.length); ca.forEach((l, i) => { v0.set(l[0], l[1] + .01, l[2]); qt.setFromAxisAngle(ejeY, l[3]); v1.setScalar(.9); c.setMatrixAt(i, mt4.compose(v0, qt, v1).multiply(o.matrixWorld)); }); c.castShadow = c.receiveShadow = true; c.computeBoundingSphere(); esc.add(c);
+}
+// ---------- lo que la gente lleva encima: canasto en la cabeza de dia, farol en la mano de noche ----------
+const CARGAS = []; let halosMano = null;
+function cargas() {
+  const ca = V.S.filter(s => s.ruta && (s.q === 'negra' || s.q === 'mujer') && Math.random() < .28), fa = V.S.filter(s => s.ruta && s.q === 'negro' && Math.random() < .6); for (const s of fa) { s.farol = true; s.dia = s.clip; }
+  const carga = (g, m, L, off, noche) => { const M = new THREE.InstancedMesh(g, m, L.length); M.frustumCulled = false; M.instanceMatrix.setUsage(THREE.DynamicDrawUsage); M.castShadow = !noche; M.receiveShadow = true; esc.add(M); CARGAS.push({ M, L, off, noche }); };
+  const o = V.objetos.canasta, alto = q => q === 'negra' ? 1.655 : 1.80; for (const q of ['negra', 'mujer']) { const L = ca.filter(s => s.q === q); if (!L.length) continue; carga(o.geometry, o.material, L, new THREE.Matrix4().makeTranslation(0, alto(q), .02).multiply(o.matrixWorld)); const B = []; for (let i = 0; i < 15; i++) { const a = i * 2.4, d = .045 * Math.sqrt(i), g = new THREE.SphereGeometry(.052, 8, 6); g.translate(Math.cos(a) * d * 1.25, .16 + .05 * (1 - i / 15), Math.sin(a) * d); B.push(g); } carga(mergeGeometries(B), materiaGente(new THREE.MeshStandardMaterial({ name: 'fruta', color: q === 'negra' ? new THREE.Color(.45, .27, .11) : new THREE.Color(.60, .24, .035), roughness: .8 })), L, new THREE.Matrix4().makeTranslation(0, alto(q), .02)); }
+  const B = []; for (const [x, z] of [[-.13, -.13], [.13, -.13], [-.13, .13], [.13, .13]]) B.push(caja(.018, .36, .018, x, .02, z)); B.push(caja(.30, .025, .30, 0, -.17, 0), caja(.32, .025, .32, 0, .20, 0), caja(.2, .08, .2, 0, .25, 0), caja(.03, .16, .03, 0, .36, 0), caja(.035, .12, .035, 0, -.10, 0)); const vg = mergeGeometries([caja(.25, .34, .004, 0, .02, .128), caja(.25, .34, .004, 0, .02, -.128), caja(.004, .34, .25, .128, .02, 0), caja(.004, .34, .25, -.128, .02, 0)]);
+  const E_ = new THREE.Matrix4().makeTranslation(MANO[0], MANO[1] - .27, MANO[2]).scale(new THREE.Vector3(.62, .62, .62)); if (fa.length) { carga(mergeGeometries(B), materiaFina('hierro', new THREE.Color(.05, .042, .032), '#888'), fa, E_, true); carga(vg, new THREE.MeshBasicMaterial({ color: '#ffb057', transparent: true, opacity: .20, depthWrite: false, side: THREE.DoubleSide }), fa, E_, true); halosMano = halo(fa.map(() => [0, -50, 0]), 2.0, .8); halosMano.userData.L = fa; }
+}
+function llevar() {
+  const deNoche = prende > .02, m = new THREE.Matrix4(); if (deNoche !== llevar.antes) { llevar.antes = deNoche; V.deNoche(deNoche); }
+  for (const { M, L, off, noche } of CARGAS) { let n = 0; if (!noche || deNoche) for (const s of L) if (s.d < 90) { s.caja.updateMatrix(); M.setMatrixAt(n++, m.multiplyMatrices(s.caja.matrix, off)); } M.count = n; M.visible = n > 0; M.instanceMatrix.needsUpdate = true; }
+  const u = U.uMano.value; if (!halosMano) return; halosMano.visible = deNoche; if (!deNoche) { u[0].w = 0; return; }
+  const p = halosMano.geometry.attributes.position, C = []; halosMano.userData.L.forEach((s, i) => { if (s.d > 200) { p.setXYZ(i, 0, -50, 0); return; } v0.set(MANO[0], MANO[1] - .27, MANO[2]).applyMatrix4(s.caja.matrix); p.setXYZ(i, v0.x, v0.y, v0.z); C.push([s.d, v0.x, v0.y, v0.z, (i * .6180339) % 1 * .98 + .01]); }); p.needsUpdate = true;
+  C.sort((a, b) => a[0] - b[0]); for (let i = 0; i < 6; i++) C[i] ? u[i].set(...C[i].slice(1)) : u[i].w = 0;
+}
+// ---------- jinetes: van y vienen al paso; los que venden en la puerta de la pulperia esperan montados ----------
+const JINETES = [];
+function jinetes(R1) {
+  const col = [[1, 1, 1], [2.6, 1.5, .7], [.55, .8, 1.3], [3.4, 2.9, 2.1]].map(c => new THREE.Color(...c)); [[2, 0], [5, 0], [7, 1], [9, 1], [1, 0]].forEach(([r, i], k) => { const b = V.monta(V.animal('caballo', 'Walk'), col[k % 4]); b.caja.scale.setScalar(.93); const pts = R1[r].map(p => [p[0] + 2.5, p[1] + 1.8]), [x, z] = pts[i]; b.caja.position.set(x, piso(x, z), z); esc.add(b.caja); JINETES.push({ b, fis: { x, y: piso(x, z), z, g: 0, v: 1.25 + k * .05, pts, i: (i + 1) % pts.length, siempre: true, jinete: true } }); });
+  const q = V.monta(V.animal('caballo', 'Idle'), col[1]); q.caja.scale.setScalar(.93); q.caja.position.set(21, piso(21, 42), 42); q.caja.rotation.y = 2.7; esc.add(q.caja); FIJOS.push([21, piso(21, 42), 42, 2.7, .3, 1.1, .95, 0, 1.1, 0]);
 }
 const qa = new THREE.Quaternion();
 function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino entre los dos ultimos pasos
   if (!V) return; etapa(D.UBICA); if (ACT.gente[1] || ACT.gente[0]) {
     V.S.forEach((s, i) => { const o = s.caja, k = i * 4; o.position.set(entre('gente', k), entre('gente', k + 1), entre('gente', k + 2)); o.rotation.y = giro('gente', k + 3); });
+    JINETES.forEach((j, i) => { const o = j.b.caja, k = (V.S.length + i) * 4; o.position.set(entre('gente', k), entre('gente', k + 1), entre('gente', k + 2)); o.rotation.y = giro('gente', k + 3); });
     const a = CARRO, o = a.c.caja; v1.copy(o.position); o.position.set(entre('carro', 0), entre('carro', 1), entre('carro', 2)); o.rotation.y = giro('carro', 3); const p = a.px ? Math.min(1, v1.distanceTo(o.position)) : 0; a.px = true; for (const w of a.c.ruedas) w.rotation.x += p / 1.15; // las ruedas giran lo que avanza
     const A = ANT.cosas, B = ACT.cosas; SUELTAS.forEach((c, i) => { // solo las que se movieron
       const k = i * 7; let mov = todas; for (let e = 0; e < 7 && !mov; e++) if (A[k + e] !== B[k + e]) mov = true; if (!mov && !c.iba) return; c.iba = mov;
@@ -490,7 +530,7 @@ function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino en
   for (const c of CERCANOS) { // de cada objeto se mandan a la placa solo los que estan cerca
     const a = c.M.instanceMatrix.array, t = c.todas, r = c.r * c.r; let n = 0; for (let i = 0; i < c.n; i++) { const k = i * 16; if ((t[k + 12] - cam.position.x) ** 2 + (t[k + 14] - cam.position.z) ** 2 > r) continue; for (let e = 0; e < 16; e++) a[n * 16 + e] = t[k + e]; n++; } c.M.count = n; c.M.visible = n > 0; c.M.instanceMatrix.needsUpdate = true; }
   tP += dt; for (const { M, L, o } of PICAN) { if (M.boundingSphere.center.distanceTo(cam.position) > 90) continue; const e = new THREE.Euler(); L.forEach((l, i) => { const k = Math.sin(tP * (.5 + (i % 5) * .09) + i * 2.4), c = k > .25 ? Math.max(0, Math.sin(tP * 7 + i)) * .55 : 0; v0.set(l[0], l[1], l[2]); qt.setFromEuler(e.set(c, l[3] + Math.sin(tP * .21 + i * 3) * .7, 0, 'YXZ')); v1.setScalar(l[4]); M.setMatrixAt(i, mt4.compose(v0, qt, v1).multiply(o.matrixWorld)); }); M.instanceMatrix.needsUpdate = true; }
-  etapa(D.ANIMA); V.actualiza(dt, cam.position, E.gente);
+  etapa(D.ANIMA); V.actualiza(dt, cam.position, E.gente); llevar();
 }
 
 // ---------- carga ----------
@@ -515,4 +555,4 @@ const PARED = []; function paredes() { // la fisica choca contra los mismos tria
   puerto.postMessage({ t: 'mundo', pos, ix }, [pos.buffer, ix.buffer]);
 }
 proximo(cuadro); empezar();
-self.__plaza = { U, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT };
+self.__plaza = { U, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT };

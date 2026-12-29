@@ -52,7 +52,7 @@ function yo() {
 let G = [], CARRO = null, COSAS = [], tope = 0, n = 0;
 const MASA = { barril: 38, barrica: 30, cajon: 14, balde: 2.5, canasta: 2, tinaja: 6, olla: 5, banco: 5, tronco: 26, craneo: 3, soga: 4, trigo: 30 };
 function vida(d) {
-  G = d.gente.map(g => { const b = mundo.createRigidBody((g.pts || g.boyero ? B.kinematicPositionBased() : B.fixed()).setTranslation(g.x, g.y, g.z)), c = mundo.createCollider(C.capsule(.6, .23).setTranslation(0, .83, 0), b); return { ...g, b, c, si: true, esq: 0, lado: 1, i: g.i || 0 }; });
+  G = d.gente.map(g => { const b = mundo.createRigidBody((g.pts || g.boyero ? B.kinematicPositionBased() : B.fixed()).setTranslation(g.x, g.y, g.z)), c = mundo.createCollider(g.jinete ? C.cuboid(.34, 1.1, .95).setTranslation(0, 1.1, 0) : C.capsule(.6, .23).setTranslation(0, .83, 0), b); return { ...g, b, c, si: true, esq: 0, lado: 1, i: g.i || 0 }; });
   for (const [bx, by, bz, g, hx, hy, hz, ox, oy, oz] of d.fijos) mundo.createCollider(C.cuboid(hx, hy, hz).setTranslation(bx + ox * Math.cos(g) + oz * Math.sin(g), by + oy, bz - ox * Math.sin(g) + oz * Math.cos(g)).setRotation({ x: 0, y: Math.sin(g / 2), z: 0, w: Math.cos(g / 2) }));
   for (const [tx, ty, tz, r, h] of d.troncos) mundo.createCollider(C.cylinder(h / 2, r).setTranslation(tx, ty + h / 2, tz));
   if (d.carro) { const c = d.carro, b = mundo.createRigidBody(B.kinematicPositionBased().setTranslation(c.x, 0, c.z)); mundo.createCollider(C.cuboid(1.2, 1.5, 2.1).setTranslation(0, 1.5, 0), b); mundo.createCollider(C.cuboid(1.0, .75, 1.3).setTranslation(0, .75, 5), b); CARRO = { ...c, y: 0, b, i: 1, anda: 1 }; }
@@ -66,11 +66,11 @@ const escribe = (b, i) => { const c = S.cols.cosas, p = b.translation(), q = b.r
 const gira = (g, meta, v) => { const d = Math.atan2(Math.sin(meta - g), Math.cos(meta - g)); return [g + clamp(d, -v, v), Math.abs(d)]; };
 const topa = (g, a, r) => { rayo.origin.x = g.x; rayo.origin.y = g.y + .4; rayo.origin.z = g.z; rayo.dir.x = Math.sin(a); rayo.dir.y = 0; rayo.dir.z = Math.cos(a); return mundo.castRay(rayo, r, true, undefined, undefined, g.c)?.timeOfImpact ?? r; };
 function gente() {
-  const quiero = m[M.TOPE]; if (quiero !== tope) { tope = quiero; G.forEach((g, i) => { if (g.si !== i < tope) { g.si = i < tope; g.c.setEnabled(g.si); } }); }
+  const quiero = m[M.TOPE]; if (quiero !== tope) { tope = quiero; G.forEach((g, i) => { const si = g.siempre || i < tope; if (g.si !== si) { g.si = si; g.c.setEnabled(si); } }); }
   for (let i = 0; i < G.length; i++) { const g = G[i]; if (!g.pts || !g.si) continue;
-    const [px, pz] = g.pts[g.i], dx = px - g.x, dz = pz - g.z; g.viaja = (g.viaja || 0) + H; if (Math.hypot(dx, dz) < .8 || g.viaja > 150) { g.i = (g.i + 1) % g.pts.length; g.viaja = 0; continue; }
-    if ((n + i) % 10 === 0) { const a = topa(g, g.g, 1.5); g.freno = a < .42 ? .25 : 1; if (a < 1.5) { if (g.esq <= 0) g.lado = topa(g, g.g - .8, 1.6) >= topa(g, g.g + .8, 1.6) - .05 ? -1 : 1; g.esq = .7; } } // mira metro y medio adelante, y si hay algo dobla para el lado libre
-    if (g.esq > 0) g.esq -= H; const [ng, d] = gira(g.g, g.esq > 0 ? g.g + g.lado * .9 : Math.atan2(dx, dz), H * 2); g.g = ng; const p = g.v * H * (d > 1 ? .3 : 1) * (g.freno ?? 1); g.x += Math.sin(g.g) * p; g.z += Math.cos(g.g) * p; g.y = piso(g.x, g.z); g.b.setNextKinematicTranslation({ x: g.x, y: g.y, z: g.z }); }
+    const [px, pz] = g.pts[g.i], dx = px - g.x, dz = pz - g.z; g.viaja = (g.viaja || 0) + H; if (Math.hypot(dx, dz) < (g.jinete ? 2 : .8) || g.viaja > 150) { g.i = (g.i + 1) % g.pts.length; g.viaja = 0; continue; }
+    if ((n + i) % 10 === 0) { const l = g.jinete ? 3.2 : 1.5, a = topa(g, g.g, l); g.freno = a < (g.jinete ? 1.35 : .42) ? .25 : 1; if (a < l) { if (g.esq <= 0) g.lado = topa(g, g.g - .8, l) >= topa(g, g.g + .8, l) - .05 ? -1 : 1; g.esq = .7; } } // mira metro y medio adelante, y si hay algo dobla para el lado libre
+    if (g.esq > 0) g.esq -= H; const [ng, d] = gira(g.g, g.esq > 0 ? g.g + g.lado * .9 : Math.atan2(dx, dz), H * (g.jinete ? .8 : 2)); g.g = ng; const p = g.v * H * (d > 1 ? .3 : 1) * (g.freno ?? 1); g.x += Math.sin(g.g) * p; g.z += Math.cos(g.g) * p; g.y = piso(g.x, g.z); g.b.setNextKinematicTranslation({ x: g.x, y: g.y, z: g.z }); if (g.jinete) g.b.setNextKinematicRotation({ x: 0, y: Math.sin(g.g / 2), z: 0, w: Math.cos(g.g / 2) }); }
 }
 function carreta() { // dobla despacio; el boyero va al lado de la yunta. Si estas adelante, frena
   const c = CARRO; if (!c) return; const [px, pz] = c.pts[c.i], sn = Math.sin(c.g), cs = Math.cos(c.g), dx = x - c.x, dz = z - c.z, l = dx * cs - dz * sn, a = dx * sn + dz * cs, tapa = modo === PIE && Math.abs(l) < 1.6 && a > 5 && a < 8.6; c.anda += ((tapa ? 0 : 1) - c.anda) * .06; if (c.anda < .02) c.anda = 0;

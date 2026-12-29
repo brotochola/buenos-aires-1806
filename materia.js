@@ -40,7 +40,7 @@ export const tRuido = { value: null };
 const vacia = new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType); vacia.needsUpdate = true;
 export const U = {
   barro: { value: .45 }, cierto: { value: 0 }, t: { value: 0 }, sol: { value: new THREE.Vector3(0, 1, 0) }, solC: { value: new THREE.Color() }, rebote: { value: new THREE.Color() },
-  tAlt: { value: vacia }, tVel: { value: vacia }, vela: { value: 0 }, fiesta: { value: 0 }, tRuido, tAO: { value: vacia }, tAOP: { value: vacia }, kAO: { value: 0 }, // sombritas horneadas: paredes, piso y cuanto se notan
+  tAlt: { value: vacia }, tVel: { value: vacia }, uMano: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, vela: { value: 0 }, fiesta: { value: 0 }, tRuido, tAO: { value: vacia }, tAOP: { value: vacia }, kAO: { value: 0 }, // sombritas horneadas: paredes, piso y cuanto se notan
 };
 export const AREA = 720, CENTRO = [0, -10], AREAV = 440, CENTROV = [0, -10], NV = 512;
 
@@ -53,7 +53,7 @@ float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(
 `;
 
 const COMUN = `
-varying vec3 wP;uniform float barro,cierto,t,vela,fiesta;uniform vec3 sol,solC,rebote;uniform sampler2D tAlt,tVel;${RUIDO}
+varying vec3 wP;uniform float barro,cierto,t,vela,fiesta;uniform vec3 sol,solC,rebote;uniform vec4 uMano[6];uniform sampler2D tAlt,tVel;${RUIDO}
 #ifdef HORNO
 varying vec2 vHorno;uniform sampler2D tAO;uniform float kAO;
 #endif
@@ -67,7 +67,9 @@ float cielo(vec3 p,vec3 n){vec2 u=(p.xz+n.xz*1.1-vec2(${CENTRO[0]}.,${CENTRO[1]}
 float parpa(float f){float a=t*6.+f*371.;return .80+.26*vn(vec2(a,f*57.))+.10*sin(a*2.3+3.*vn(vec2(a*.6,f)));}
 // las dos velas mas cercanas a cada punto, guardadas en una textura
 vec3 velas(vec3 p,vec3 n){float e=0.;if(vela>0.){vec2 u=(p.xz+n.xz*.25-vec2(${CENTROV[0]}.,${CENTROV[1]}.))/${AREAV}.+.5;if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.)for(int i=0;i<2;i++){vec4 l=textureLod(tVel,vec2(u.x,(clamp(u.y,.002,.998)+float(i))*.5),0.);if(l.w>0.){
- vec3 d=l.xyz-p;float r=dot(d,d),w=max(0.,1.-r/150.);e+=w*w*(max(dot(n,d)/sqrt(r+1e-4)*.88+.12,0.)/(r*.55+.42)+.42/(r*.6+2.6))*parpa(l.w);}}}
+ vec3 d=l.xyz-p;float r=dot(d,d),w=max(0.,1.-r/150.);e+=w*w*(max(dot(n,d)/sqrt(r+1e-4)*.88+.12,0.)/(r*.55+.42)+.42/(r*.6+2.6))*parpa(l.w);}}
+  // los seis faroles de mano mas cercanos a la camara
+  for(int i=0;i<6;i++){vec4 l=uMano[i];if(l.w<=0.)break;vec3 d=l.xyz-p;float r=dot(d,d);if(r>90.)continue;float w=1.-r/90.;e+=w*w*(max(dot(n,d)/sqrt(r+1e-4)*.8+.2,0.)/(r*.7+.35)+.25/(r*.6+1.8))*parpa(l.w);}}
  float f=0.;if(fiesta>0.){float x=smoothstep(-66.,-61.,p.x)*(1.-smoothstep(-1.,4.,p.x));for(int i=0;i<3;i++){vec2 c=i==0?vec2(6.95,-150.72):i==1?vec2(11.35,-151.6):vec2(.7,-150.9);vec2 d=c-p.yz;float r=dot(d,d)+.05;f+=x*max((n.y*d.x+n.z*d.y)/sqrt(r)*.85+.15,0.)/sqrt(r)*exp(-r*.003)*.40;}
  f*=.9+.12*vn(vec2(p.x*.9,t*5.));}
  return vec3(1.,.46,.135)*(e*vela+f*fiesta*vela);}
@@ -158,7 +160,7 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=vela*.5*parpa(h21(floor(wP.xz)));')
       .replace('#include <lights_fragment_end>', LUZ).replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => 'e8' + cl + (hoja ? 'h' : '') + (horno ? 'o' : ''); return m;
+  m.customProgramCacheKey = () => 'e9' + cl + (hoja ? 'h' : '') + (horno ? 'o' : ''); return m;
 }
 
 // ---------- gente ----------
@@ -194,7 +196,7 @@ export function materiaGente(orig, { manto = null, tinte = null, lejos = false }
       .replace('#include <lights_fragment_end>', LUZ + (piel ? 'float ns=dot(nW,sol);reflectedLight.directDiffuse+=diffuseColor.rgb*solC*vec3(.10,.025,.012)*smoothstep(-.35,.1,ns)*(1.-smoothstep(.1,.5,ns));' : ''))
       .replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => 'g1' + (lejos ? 'l' : '') + (piel ? 'p' : ''); return m;
+  m.customProgramCacheKey = () => 'g2' + (lejos ? 'l' : '') + (piel ? 'p' : ''); return m;
 }
 
 // ---------- suelo ----------
@@ -244,7 +246,7 @@ export function materiaSuelo() {
       .replace('#include <lights_fragment_end>', LUZ)
       .replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => 'suelo8'; return m;
+  m.customProgramCacheKey = () => 'suelo9'; return m;
 }
 
 // ---------- rio ----------

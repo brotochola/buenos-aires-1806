@@ -6,14 +6,22 @@ import * as THREE from './lib/three.js';
 import { GLTFLoader, clone } from './lib/three.js';
 const al = L => L[Math.floor(Math.random() * L.length)], C = (...c) => new THREE.Color(...c);
 // el color de fabrica del poncho, el rebozo, la pollera... se multiplica por uno de estos
-const MANTO = { hombre: [C(1, 1, 1), C(1.5, 1.35, 1.2), C(.55, .6, .8), C(1.25, .8, .65), C(.6, .55, .5)], mujer: [C(1, 1, 1), C(2.2, 1.25, .7), C(.5, .48, .45), C(3.8, 3.0, 1.9), C(1.7, .5, .4)] };
-const ABAJO = { hombre: [C(1, 1, 1), C(1.7, 1.5, 1.2), C(.9, 1.1, 1.6)], mujer: [C(1, 1, 1), C(.3, 1.4, 3.0), C(.6, 1.8, 1.1), C(1.25, 2.6, 1.3), C(.35, .95, .9)] };
+const MANTO = {
+  hombre: [C(1, 1, 1), C(1.5, 1.35, 1.2), C(.55, .6, .8), C(1.25, .8, .65), C(.6, .55, .5)], mujer: [C(1, 1, 1), C(2.2, 1.25, .7), C(.5, .48, .45), C(3.8, 3.0, 1.9), C(1.7, .5, .4)],
+  paisano: [C(1, 1, 1), C(.95, .82, .60), C(.58, .68, .88), C(.62, .50, .40), C(.80, .62, .50)], negro: [C(1, 1, 1), C(.45, 1.7, 2.4), C(1.2, 2.8, 1.7), C(.55, 1.4, 1.3), C(1.6, 3.4, 2.6)],
+  negra: [C(1, 1, 1), C(.32, 1.0, 5.2), C(1.15, .36, 1.1), C(1.5, 3.2, 9), C(.55, 1.5, 2.2)], senor: [C(1, 1, 1), C(2.3, .95, .34), C(.75, .42, .22), C(1.0, 1.35, .48), C(2.6, 1.5, .75)], senora: [C(1, 1, 1)] };
+const ABAJO = { hombre: [C(1, 1, 1), C(1.7, 1.5, 1.2), C(.9, 1.1, 1.6)], mujer: [C(1, 1, 1), C(.3, 1.4, 3.0), C(.6, 1.8, 1.1), C(1.25, 2.6, 1.3), C(.35, .95, .9)],
+  paisano: [C(1, 1, 1), C(.45, .55, .75), C(.8, .66, .5)], negro: [C(1, 1, 1), C(2.2, 1.8, 1.2), C(3.6, 3.2, 2.3)], negra: [C(1, 1, 1), C(.85, .32, .28), C(.40, .52, 1.0), C(1.9, 1.95, 2.1), C(.55, .35, .8)], senor: [C(1, 1, 1), C(.42, .42, .48), C(1.4, 1.5, 1.6)], senora: [C(1, 1, 1), C(1.6, .7, .8)] };
+// quienes son: un tercio de la ciudad era negra o mulata (censos de 1778 y 1810); ricos hay pocos
+export const GENTE = { hombre: .16, paisano: .20, negro: .19, negra: .15, mujer: .17, senor: .08, senora: .05 }, HOMBRES = ['hombre', 'paisano', 'negro', 'senor'], MUJERES = ['negra', 'mujer', 'senora'];
+export const alguien = (de = Object.keys(GENTE)) => { let t = Math.random() * de.reduce((a, q) => a + GENTE[q], 0); for (const q of de) if ((t -= GENTE[q]) <= 0) return q; return de[0]; };
+export const MANO = [-.157, 1.40, .536]; // donde queda la mano que lleva el farol
 const L = new GLTFLoader(), trae = u => L.loadAsync(new URL('vida/' + u + '.glb', import.meta.url).href), FPS = 24;
-export const CERCA = 9.5, LEJOS = 24, NADA = 220, RESERVA = 7;
+export const CERCA = 9.5, LEJOS = 24, NADA = 220, RESERVA = { hombre: 4, mujer: 5, senor: 3, senora: 3 };
 export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, max = 500 }) {
-  const n = ['hombre', 'mujer', 'carreta', 'rueda', 'buey', 'caballo', 'burro', 'perro', 'objetos'], g = Object.fromEntries((await Promise.all(n.map(trae))).map((x, i) => [n[i], x])), S = [], mats = {}, grupo = new THREE.Group(), tipos = {};
+  const n = [...Object.keys(GENTE), 'mestiza', 'vieja', 'jinete', 'carreta', 'rueda', 'buey', 'caballo', 'burro', 'perro', 'objetos'], g = Object.fromEntries((await Promise.all(n.map(trae))).map((x, i) => [n[i], x])), S = [], mats = {}, grupo = new THREE.Group(), tipos = {};
   const mat = (q, m, o, k) => mats[q + m.name + k] ??= materiaGente(m, o); // un material por prenda y color, no por persona
-  for (const q of ['hombre', 'mujer']) tipos[q] = prepara(q);
+  for (const q in GENTE) tipos[q] = prepara(q);
 
   function prepara(q) {
     const raiz = g[q].scene, mallas = []; raiz.traverse(o => { if (o.isSkinnedMesh) mallas.push(o); }); const de = r => mallas.find(o => r.test(o.name) || r.test(o.parent.name));
@@ -29,7 +37,7 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
       const I = new THREE.InstancedMesh(G, matL, max); I.instanceMatrix.setUsage(THREE.DynamicDrawUsage); I.count = 0; I.frustumCulled = false; I.castShadow = cual === 2; I.visible = cual !== 2; I.receiveShadow = true; I.customDepthMaterial = matD; I.userData = { doble: cual === 2, an, co, ba, matL, matN }; grupo.add(I); return I; });
     // 3) la reserva de cuerpos de cerca, con esqueleto
     for (const o of mallas) if (/^lejos/.test(o.material.name)) { o.userData.fuera = true; } const libres = [];
-    for (let i = 0; i < RESERVA; i++) { const r = clone(raiz), P = {}, fuera = []; r.traverse(o => { if (!o.isMesh) return; if (o.userData.fuera) return fuera.push(o); o.frustumCulled = false; o.receiveShadow = true; o.castShadow = false; o.userData.m = o.material; (P[o.material.name] ??= []).push(o); }); fuera.forEach(o => o.removeFromParent()); r.visible = false; grupo.add(r); const mz = new THREE.AnimationMixer(r); libres.push({ r, P, mz, ac: Object.fromEntries(g[q].animations.map(a => [a.name, mz.clipAction(a)])) }); }
+    for (let i = 0; i < (RESERVA[q] || 4); i++) { const r = clone(raiz), P = {}, fuera = []; r.traverse(o => { if (!o.isMesh) return; if (o.userData.fuera) return fuera.push(o); o.frustumCulled = false; o.receiveShadow = true; o.castShadow = false; o.userData.m = o.material; (P[o.material.name] ??= []).push(o); }); fuera.forEach(o => o.removeFromParent()); r.visible = false; grupo.add(r); const mz = new THREE.AnimationMixer(r); libres.push({ r, P, mz, ac: Object.fromEntries(g[q].animations.map(a => [a.name, mz.clipAction(a)])) }); }
     return { clips, multitud, libres };
   }
   function viste(cu, s) { for (const [n, os] of Object.entries(cu.P)) for (const o of os) { const m = o.userData.m; o.material = n === 'manto' ? mat(s.q, m, { manto: MANTO[s.q][s.i] }, s.i) : n === 'abajo' ? mat(s.q, m, { tinte: ABAJO[s.q][s.j] }, s.j) : mat(s.q, m, {}, ''); } cu.mz.stopAllAction(); cu.ac[s.clip].reset().play(); cu.r.visible = true; s.cu = cu; }
@@ -37,8 +45,15 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
 
   function persona(q, clip, escala = 1) {
     const c = tipos[q].clips[clip] ? clip : 'Idle_Loop', caja = new THREE.Object3D(); caja.scale.setScalar(escala * (.95 + Math.random() * .09));
-    const s = { q, caja, clip: c, k: tipos[q].clips[c], i: Math.floor(Math.random() * MANTO[q].length), j: Math.floor(Math.random() * ABAJO[q].length), fase: Math.random() * 200, vel: .92 + Math.random() * .16, d: 0, cu: null }; S.push(s); return s;
+    const s = { q, caja, clip: c, k: tipos[q].clips[c], get i() { return this.i_ % MANTO[q].length; }, set i(v) { this.i_ = v; }, i_: Math.floor(Math.random() * MANTO[q].length), j: Math.floor(Math.random() * ABAJO[q].length), fase: Math.random() * 200, vel: .92 + Math.random() * .16, d: 0, cu: null }; S.push(s); return s;
   }
+  // los que tienen farol lo llevan solo de noche: cambia el paso y el brazo
+  function deNoche(si) { for (const s of S) if (s.farol) { if (s.cu) suelta(s); s.clip = si ? 'Walk_Farol' : s.dia; s.k = tipos[s.q].clips[s.clip]; } }
+  // gente en una sola postura (sentada, a caballo): una malla con su textura, en dos tamaños
+  const listas = {}, quieta = n => listas[n] ??= prepQuieta(n), prepQuieta = n => { const M = {}; g[n].scene.updateMatrixWorld(true); g[n].scene.traverse(o => { if (!o.isMesh) return; const G = o.geometry; for (const k of ['position', 'normal']) { const a = G.attributes[k], F = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { F[i * 3] = a.getX(i); F[i * 3 + 1] = a.getY(i); F[i * 3 + 2] = a.getZ(i); } G.setAttribute(k, new THREE.BufferAttribute(F, 3)); } G.applyMatrix4(o.matrixWorld); M[/lejos/.test(o.name) ? 'lejos' : 'cerca'] = G; M.mat ??= o.material; }); return { ...M, tinta: c => materiaGente(M.mat, { lejos: true, manto: c }) }; };
+  // el jinete va prendido al lomo: se mueve con el hueso, asi acompaña el paso
+  function monta(b, color) { const j = J ??= quieta('jinete'), m = new THREE.Mesh(j.cerca, mats['j' + color.getHexString()] ??= j.tinta(color)); let h; b.caja.updateMatrixWorld(true); b.caja.traverse(o => { if (o.isBone && /^Spine1/.test(o.name)) h = o; }); m.matrixAutoUpdate = false; m.matrix.copy(h.userData.reposo).invert().multiply(new THREE.Matrix4().makeTranslation(0, 1.675, -.13)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; h.add(m); return b; }
+  let J = null; g.caballo.scene.updateMatrixWorld(true); g.caballo.scene.traverse(o => { if (o.isBone) o.userData.reposo = o.matrixWorld.clone(); });
   const v = new THREE.Vector3(), vista = []; let T = 0;
   function actualiza(dt, ojo, tope = S.length) { // reparte a cada uno en su nivel segun la distancia
     for (const b of FIERAS) { b.caja.getWorldPosition(v); const d = v.distanceTo(ojo); b.caja.visible = d < NADA; if (b.som !== d < 65) { b.som = d < 65; b.caja.traverse(o => { if (o.isMesh) o.castShadow = b.som; }); } b.x += dt; if (d < 40 || (d < NADA && b.x > .1)) { b.mz.update(b.x); b.x = 0; } }
@@ -68,5 +83,5 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
     if (clip) for (const x of [-.62, .62]) { const b = animal('buey', clip); b.caja.position.set(x, 0, 5.0); b.mz.setTime(x > 0 ? .3 : .9); G.add(b.caja); } return { caja: G, ruedas };
   }
   const cuenta = () => ({ cerca: S.filter(s => s.cu).length, lejos: Object.values(tipos).reduce((a, t) => a + t.multitud[0].count, 0), muyLejos: Object.values(tipos).reduce((a, t) => a + t.multitud[1].count, 0) });
-  return { grupo, persona, animal, objetos, carreta, actualiza, normales, dobles, FIERAS, cuenta, S };
+  return { grupo, deNoche, quieta, monta, persona, animal, objetos, carreta, actualiza, normales, dobles, FIERAS, cuenta, S };
 }
