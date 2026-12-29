@@ -43,10 +43,10 @@
 - **Los objetos no chocan:** se los puede atravesar.
 - **Perros y gallinas** que caminen, no solo quietos.
 
-## Vegetación, suelo y luces según las fuentes (investigado el 29/12/2026)
-- **En la plaza, ni un árbol** (Wilde). Tierra suelta: polvo con viento, barro con lluvia. Yuyos en los bordes sí, césped no.
-- **Alameda**, al norte del Fuerte, junto al río: una fila de ombúes ralos "que jamás prosperaron"; otras fuentes suman sauces, álamos y naranjos.
-- **Patios y fondos:** naranjos y limoneros asomando sobre las tapias, higueras y parras. En agosto, los cítricos con fruta y la higuera y la parra peladas.
-- **Afueras y barranca:** durazneros para leña (florecen a fines de agosto), sauces, cercos de tuna y pita, ombú, cardos, hinojo, malva y ortiga.
-- **Luces:** velas de sebo en faroles sin reflector, pagados por los vecinos. Las carretas de fruta colgaban farol. Bajar la luz de cada farol y separarlos más.
-- **Empedrado:** solo las calles del centro, con piedra irregular de Martín García.
+## Vegetación, luces y paredes: qué falta
+- Parras en los patios y ropa tendida.
+- Durazneros en flor en las quintas (a fines de agosto).
+- **Fruteros:** Vidal dibujó en 1818 una rama de duraznero colgada del toldo para avisar qué vendían.
+- **Pulperías:** mercadería colgada de las jambas y del poste de la esquina, y caballos atados ahí.
+- **Nombres de calles:** las tablillas de madera son de 1808, así que en 1806 no van. Confirmar si antes estaban pintados en las esquinas.
+- **Noches de luna:** en otras ciudades no se encendían los faroles. Confirmar para Buenos Aires.

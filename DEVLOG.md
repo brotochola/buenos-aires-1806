@@ -202,3 +202,28 @@ Las nubes tienen ahora borde, cresta iluminada y panza gris. También se cambió
 **Un último arreglo:** de costado, a las mujeres les quedaba la blusa al aire por la espalda. No era tela atravesada: el rebozo medía 74 cm y no alcanzaba a cerrar. Se volvió a simular con 1,10 m.
 
 ![Rebozo ancho](devlog/12-rebozo-ancho.jpg)
+
+## 13. Plantas, luces y paredes según las fuentes
+
+**Se investigó antes de poner nada:**
+- **Árboles:** Wilde recuerda la plaza sin "ni un solo árbol". El verde estaba en los patios (naranjos y limoneros), en la Alameda (una hilera de ombúes que nunca prosperó), en la barranca y en las quintas.
+- **Suelo:** tierra suelta, polvo con viento y barro con lluvia. Yuyos contra los muros, césped no.
+- **Luces:** velas de sebo en faroles malísimos, sin reflector, pagados por los vecinos.
+- **Carteles de comercio:** aparecen recién en la primera mitad del siglo XIX. No se puso ninguno.
+- **Papeles y pintadas:** los bandos se fijaban en las esquinas y los pasquines amanecían pegados. En 1806 hubo leyendas en las paredes contra el virrey Sobremonte.
+
+**Qué se hizo:**
+- **Patios:** los 599 árboles genéricos ahora son naranjos y limoneros con fruta. Los de hoja caduca están pelados: es agosto.
+- **Alameda:** ombúes ralos, de copa despareja y tronco ancho con raíces a la vista.
+- **Barranca:** tunas en matorral, pitas, cardos secos y sauces pelados. Al pie de los muros, malvas y ortigas.
+- **Noche:** quedaron menos de dos tercios de los faroles, y más débiles. Cada carreta parada tiene el suyo y los tres fogones están prendidos.
+- **Paredes:** bandos, una proclama de Beresford, pasquines con la copla "Al primer cañonazo de los valientes…", cuentas de pulpería, un barco y una cruz al carbón y al almagre. De los bandos se lee solo el encabezado: el texto no se inventó. **Qué paredes y qué dibujos es una suposición.**
+
+**Descartado:** los árboles del catálogo gratuito parecían de juguete. Los que hay se generan con código.
+
+![Fogón de noche](devlog/13-fogon-de-noche.jpg)
+![La pintada contra Sobremonte](devlog/13-pintada.jpg)
+![Un pasquín bajo la Recova](devlog/13-pasquin-recova.jpg)
+![La Alameda](devlog/13-alameda.jpg)
+![Cardos y tunas en la barranca](devlog/13-barranca.jpg)
+![Árboles descartados](devlog/13-arboles-descartados.jpg)
