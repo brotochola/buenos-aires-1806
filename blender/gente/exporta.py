@@ -45,6 +45,8 @@ def pesos_cerca(o, vueltas):
         z = (o.matrix_world @ v.co).z
         for l in ('_l', '_r'):
             i, u = ix['lowerarm' + l], ix['upperarm' + l]; c = M[v.index, i]; M[v.index, i] = 0; M[v.index, u] += c; k = min(1, max(0, (codo[l] + .12 - z) / .22)); c = M[v.index, u] * k * .75; M[v.index, u] -= c; M[v.index, ix['spine_01']] += c
+    for h in ('thigh', 'calf'):  # y acompaña a la pierna solo a medias
+        for l in ('_l', '_r'): c = M[:, ix[h + l]] * .62; M[:, ix[h + l]] -= c; M[:, ix['pelvis']] += c
     M /= M.sum(1, keepdims=True); E = np.array([e.vertices[:] for e in o.data.edges]); g = np.zeros(n); np.add.at(g, E[:, 0], 1); np.add.at(g, E[:, 1], 1)
     for _ in range(vueltas):
         S = np.zeros_like(M); np.add.at(S, E[:, 0], M[E[:, 1]]); np.add.at(S, E[:, 1], M[E[:, 0]]); M = M * .4 + .6 * S / np.maximum(g, 1)[:, None]
@@ -141,10 +143,12 @@ def pelado(o):  # para la version de lejos: sin nada de lo que queda debajo del 
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if TAPA.ray_cast(f.calc_center_median() - f.normal * .012, f.normal, .10)[0] is not None], context='FACES'); bm.to_mesh(c.data); bm.free(); return c
 FU = [pelado(o) for o in L0 if o.name not in ('pest', 'ceja', 'cinta', 'flecos')]
 far = junta_obj(FU, 'lejos'); n0 = sum(len(p.vertices) - 2 for p in far.data.polygons)
-ma = far.data.attributes.new('_manto', 'FLOAT', 'POINT'); im_ = [i for i, m in enumerate(far.data.materials) if m.name.startswith('manto')]
+ma = far.data.attributes.new('_manto', 'FLOAT', 'POINT'); im_ = [i for i, m in enumerate(far.data.materials) if m.name.startswith('manto')]; ib_ = [i for i, m in enumerate(far.data.materials) if m.name.startswith('abajo')]
 for p in far.data.polygons:
     if p.material_index in im_:
         for v in p.vertices: ma.data[v].value = 1
+    elif p.material_index in ib_:
+        for v in p.vertices: ma.data[v].value = -1  # negativo = pollera o pantalon
 x = far.modifiers.new('d', 'DECIMATE'); x.ratio = 7500 / n0; aplica(far)
 while far.data.uv_layers: far.data.uv_layers.remove(far.data.uv_layers[0])
 far.data.uv_layers.new(name='UVMap'); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.2, island_margin=.004); bpy.ops.object.mode_set(mode='OBJECT')
@@ -183,6 +187,10 @@ for cual, ns in CL.items():
             sc.frame_set(f); copia_pose(a, r, A)
             if n.startswith('Idle'): junta(r, 9 if H_ else 11)
             if n != 'Walk_Carry_Loop': abre_mano(r)
+            if n.startswith('Walk'):  # paso de persona: piernas mas derechas, y el pie de apoyo en el piso
+                for l in ('_l', '_r'):
+                    for h, k in (('thigh', .82), ('calf', .68), ('foot', .85)): p = r.pose.bones[h + l]; p.rotation_quaternion = Quaternion().slerp(p.rotation_quaternion, k)
+                bpy.context.view_layer.update(); dz = min(min(r.pose.bones[h + l].head.z - r.data.bones[h + l].head_local.z for h in ('foot', 'ball')) for l in ('_l', '_r')); p = r.pose.bones['pelvis']; Mp = p.matrix.copy(); Mp.translation.z -= dz; p.matrix = Mp
             for h, q in REPOSO.items(): r.pose.bones[h].rotation_quaternion = q.slerp(r.pose.bones[h].rotation_quaternion, BRAZO[n])
             for p in r.pose.bones:
                 if p.name in prev and prev[p.name].dot(p.rotation_quaternion) < 0: p.rotation_quaternion.negate()
