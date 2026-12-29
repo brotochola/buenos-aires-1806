@@ -1,1 +1,51 @@
-# buenos-aires-1806
+# Buenos Aires 1806
+
+La Plaza Mayor y la Plaza del Fuerte de Buenos Aires en tiempos de las Invasiones Inglesas, en three.js. El modelo se genera con Python en Blender y se camina en el navegador.
+
+**Verla:** https://brotochola.github.io/buenos-aires-1806/
+
+Se camina con WASD o las flechas (Shift para correr) y se mira arrastrando. En Ajustes están la hora, la bruma, el barro, la luna, la noche de luminarias, el plano de 1867 sobre el piso y la calidad.
+
+## Qué hay en cada carpeta
+
+| Dónde | Qué |
+|---|---|
+| `index.html`, `visor.js`, `materia.js` | La página: interfaz, escena y materiales. Sin build. |
+| `plaza.glb` | El modelo que baja la página. |
+| `piezas.json`, `arboles.json`, `faroles.json` | Dónde va cada reja, puerta, balcón, árbol y farol. |
+| `tex/` | Texturas listas: `_c` es color, `_n` es normal (rojo y verde) más relieve (azul). |
+| `texturas-originales/` | Las fotos de Poly Haven y el script que las empaqueta. |
+| `blender/` | `plaza.py` genera todo, `recova.py` tiene la Recova, `plaza.blend` es el resultado para abrir en Blender. |
+| `referencias/` | Grabados de Vidal y planos usados. |
+
+## Cambiar algo y regenerar
+
+```
+pip install bpy        # Blender como módulo de Python, versión 5
+npm install
+npm run modelo         # blender/plaza.py y después chico.mjs
+npm run ver            # http://localhost:8000
+```
+
+## Qué es dato y qué es supuesto
+
+| Edificio | Dato | Supuesto |
+|---|---|---|
+| Recova | Largo, fondo (plano de 1867) y frente (Vidal) | Alturas |
+| Fuerte | Planta (plano de c. 1800) | Alturas, garitas, frentes interiores |
+| Cabildo | Once arcos y torre (Vidal) | Medidas |
+| Catedral | Sin fachada, en ladrillo, con cúpula (Vidal) | Medidas |
+| Casas | Línea de las calles (plano de 1867) | Cada casa |
+| Iglesias | Lugar aproximado | Forma |
+| Mercado | Toldos y ranchos (Vidal, unos diez años después) | Ubicación exacta |
+
+La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban de mañana (bando de 1777), farol obligatorio en la puerta de tiendas y pulperías (bando de 1770) y 600 candilejas para iluminar el Cabildo en fiestas (1791).
+
+## Fuentes y licencias
+
+- Texturas: [Poly Haven](https://polyhaven.com), CC0.
+- Grabados: Emeric Essex Vidal, *Picturesque Illustrations of Buenos Ayres and Monte Video*, 1820. Digitalización de [Old Book Illustrations](https://www.oldbookillustrations.com/illustrations/market-place/).
+- Planos del Fuerte (c. 1800) y de la plaza (1867): reproducidos en [Arqueología de rescate en la Casa Rosada](https://cau.iaa.fadu.uba.ar/wp-content/uploads/2024/02/Arqueologia_rescate_Casa_Rosada.pdf), Schávelzon y otros.
+- Bandos de 1770 y 1777: [Gutenberg 53421](https://www.gutenberg.org/files/53421/53421-h/53421-h.htm).
+- Candilejas del Cabildo: [CORE 159293815](https://core.ac.uk/download/159293815.pdf). Calles y veredas: José Antonio Wilde, [Buenos Aires desde setenta años atrás](https://biblioteca.org.ar/libros/13067.pdf).
+- [three.js](https://threejs.org), MIT.
