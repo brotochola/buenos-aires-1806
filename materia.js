@@ -1,6 +1,6 @@
 // Materiales de la plaza: texturas fotografiadas (Poly Haven, CC0) proyectadas en metros reales, sin UV.
 // Cada textura son dos imagenes: _c = color; _n = normal en rojo y verde, relieve (altura) en azul.
-import * as THREE from 'three';
+import * as THREE from './lib/three.js';
 
 // m = metros que cubre una repeticion; p = color promedio lineal de la foto
 const T = {
@@ -13,11 +13,15 @@ const T = {
 const g8 = v => Math.round(255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055));
 const cache = {}; let avisa = () => { }, aniso = 8;
 export const alCargar = (f, a) => { avisa = f; aniso = a; };
+// TextureLoader usa <img>, que en un worker no existe. createImageBitmap ademas decodifica la foto fuera de este hilo
+export async function cargaTextura(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error(url + ': HTTP ' + r.status); const t = new THREE.Texture(await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })); t.flipY = false; t.needsUpdate = true; return t;
+}
 function tex(k, q) { // arranca con el color promedio y se reemplaza cuando llega la foto
   const id = k + q; if (cache[id]) return cache[id];
-  const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'), p = T[k].p; x.fillStyle = q === '_c' ? `rgb(${p.map(g8)})` : 'rgb(128,128,128)'; x.fillRect(0, 0, 4, 4);
+  const c = new OffscreenCanvas(4, 4), x = c.getContext('2d'), p = T[k].p; x.fillStyle = q === '_c' ? `rgb(${p.map(g8)})` : 'rgb(128,128,128)'; x.fillRect(0, 0, 4, 4);
   const u = { value: new THREE.CanvasTexture(c) }; if (q === '_c') u.value.colorSpace = THREE.SRGBColorSpace;
-  new THREE.TextureLoader().load(`tex/${id}.jpg`, t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (q === '_c') t.colorSpace = THREE.SRGBColorSpace; u.value = t; avisa(); }, undefined, () => console.warn('falta textura', id));
+  cargaTextura(`tex/${id}.jpg`).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (q === '_c') t.colorSpace = THREE.SRGBColorSpace; u.value = t; avisa(); }).catch(() => console.warn('falta textura', id));
   return cache[id] = u;
 }
 

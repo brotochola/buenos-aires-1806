@@ -39,6 +39,8 @@ h1{font:700 clamp(26px,4vw,40px)/1 Alegreya,Georgia,serif;margin:0;color:#fff8ea
 input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--teja)}
 .ck{display:flex!important;align-items:center;gap:10px;min-height:44px;margin:0!important;border-top:1px solid var(--raya)}.ck input{width:20px;height:20px;accent-color:var(--teja);margin:0}
 .in label+.ck{margin-top:8px!important}
+#panel h2{font:700 17px/1.2 Alegreya,serif;margin:14px 0 6px;padding-top:12px;border-top:1px solid var(--raya)}#medidas{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0 0 12px;font-size:14px;font-variant-numeric:tabular-nums}#medidas dd{margin:0;text-align:right;font-weight:700}
+#fps{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--cal);padding:3px 12px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:var(--sombra);display:none;pointer-events:none}#fps.on{display:block}
 #diag{margin:0;padding-top:10px;border-top:1px solid var(--raya);font-size:14px;overflow-wrap:anywhere}.sel{display:flex!important;align-items:center;justify-content:space-between;min-height:44px}select{font:inherit;min-height:40px;padding:0 8px;background:#fff;color:inherit;border:1px solid var(--raya)}select:focus-visible{outline:3px solid var(--teja)}
 #fuentes{display:none;border-top:1px solid var(--raya);padding-top:6px}#fuentes.on{display:block}
 #fuentes button{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 0;font-size:15px;line-height:1.3}
@@ -68,14 +70,18 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--teja)}
 <label class="sel" for="calidad">Calidad <select id="calidad"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Liviana</option></select></label>
 <label class="ck"><input id="foto" type="checkbox">Mostrar el grabado (F)</label>
 <label class="ck"><input id="verMapa" type="checkbox">Minimapa (M)</label>
+<label class="ck"><input id="verFps" type="checkbox">Cuadros por segundo siempre a la vista</label>
 <label class="ck"><input id="plano" type="checkbox">Plano de 1867 sobre el piso</label>
 <label class="ck"><input id="cierto" type="checkbox">Pintar qué es dato y qué supuesto</label>
 <div id="fuentes"></div>
+<h2>Rendimiento</h2>
+<dl id="medidas"><dt>Cuadros por segundo</dt><dd id="m-fps">–</dd><dt>Tiempo entre cuadros</dt><dd id="m-cuadro">–</dd><dt>Placa, por cuadro</dt><dd id="m-placa">–</dd><dt>Hilo de dibujo, por cuadro</dt><dd id="m-cpu">–</dd><dt>Hilo de física, por paso</dt><dd id="m-fisica">–</dd><dt>Demora del hilo principal</dt><dd id="m-main">–</dd><dt>Del mouse a la imagen</dt><dd id="m-mira">–</dd><dt>Dibujos por cuadro</dt><dd id="m-dibujos">–</dd><dt>Triángulos</dt><dd id="m-tri">–</dd><dt>Cuerpos en Rapier</dt><dd id="m-cuerpos">–</dd><dt>Objetos en movimiento</dt><dd id="m-mueven">–</dd><dt>Resolución</dt><dd id="m-tam">–</dd></dl>
 <p id="diag"></p>
 </div></details>
 <button id="dios" type="button" aria-pressed="false">Modo Dios (G)</button>
 <canvas id="mapa" width="340" height="340" aria-label="Minimapa"></canvas>
 <div id="mira"></div>
+<output id="fps"></output>
 <div id="vistas" role="group" aria-label="Vistas"></div>
 <div id="carga" role="status"><b id="ct">Bajando la plaza</b><div id="barra"><i></i></div></div>
 
@@ -84,9 +90,8 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--teja)}
 { const di = t => { const c = document.getElementById('ct'); if (c) c.textContent = t; };
 addEventListener('error', e => { if (e.message) di('Error: ' + e.message); else if (e.target?.tagName === 'SCRIPT') di('No se pudo bajar un archivo del visor. Recargá la página.'); }, true);
 addEventListener('unhandledrejection', e => di('Error: ' + (e.reason?.message || e.reason)));
-setTimeout(() => { if (!window.__visor) di('El visor no arrancó. Puede ser un bloqueador o la conexión con cdn.jsdelivr.net.'); }, 15000); }
+setTimeout(() => { if (!window.__visor) di('El visor no arrancó. Puede ser un bloqueador.'); }, 15000); }
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
-<script type="module" src="visor.js"></script>
+<script type="module" src="principal.js"></script>
 </body>
 </html>

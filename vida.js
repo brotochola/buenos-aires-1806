@@ -2,9 +2,8 @@
 // Cada persona trae tres versiones: de cerca (50 mil triangulos), de lejos (7.500, una sola textura) y muy lejos (1.500).
 // Las dos de lejos se dibujan con instancing y las anima la placa: cientos de personas son 4 dibujos.
 // Solo las que estan al lado de la camara usan esqueleto de verdad, prestado de una reserva.
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import * as THREE from './lib/three.js';
+import { GLTFLoader, clone } from './lib/three.js';
 const al = L => L[Math.floor(Math.random() * L.length)], C = (...c) => new THREE.Color(...c);
 // el color de fabrica del poncho, el rebozo, la pollera... se multiplica por uno de estos
 const MANTO = { hombre: [C(1, 1, 1), C(1.5, 1.35, 1.2), C(.55, .6, .8), C(1.25, .8, .65), C(.6, .55, .5)], mujer: [C(1, 1, 1), C(2.2, 1.25, .7), C(.5, .48, .45), C(3.8, 3.0, 1.9), C(1.7, .5, .4)] };

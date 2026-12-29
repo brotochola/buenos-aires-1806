@@ -1,0 +1,124 @@
+// Hilo principal. No dibuja ni calcula fisica: junta teclas y mouse, maneja el panel y se los pasa a los otros dos.
+//   principal.js --mando--> fisica.js  (Rapier, WASM)  --posiciones--> visor.js (three.js sobre OffscreenCanvas)
+//   principal.js --mando-----------------------------------------------^   la mirada va directo al dibujo, sin esperar a la fisica
+// Los numeros viajan en columnas de sab-polyfill (Transferables, triple buffer). Lo que pasa de vez en cuando, por postMessage.
+import { createSync } from './lib/sab-polyfill/index.js';
+import { clock } from './lib/sab-polyfill/metrics.js';
+import { VISTAS, FUENTES, TONO, COLUMNAS, M, PIE, DIOS, ORBITA, clamp } from './datos.js';
+
+const $ = id => document.getElementById(id), cv = $('c'), tactil = matchMedia('(pointer:coarse)').matches;
+const E = { vista: 'mercado', gente: 140, hora: 8.3, luz: 2, bruma: 8, barro: 45, luna: 3, fiesta: false, calidad: 'auto', foto: true, mapa: true, fps: false, dios: false, plano: false, cierto: false, panel: false, p: null, yaw: 0, pit: 0, orb: null };
+try { const g = JSON.parse(localStorage.getItem('plaza1806') || '{}'); if (g.luz !== 2) { delete g.hora; g.luz = 2; } if (Array.isArray(g.orb)) g.orb = null; Object.assign(E, g); } catch { }
+
+// ---------- los otros dos hilos ----------
+const falla = t => { const c = $('ct'); if (c) c.textContent = t; else $('nota').textContent = t; };
+const sync = createSync({ mode: 'transfer', pool: 3, columns: COLUMNAS }), s = sync.join('main'), m = s.cols.mando;
+const hilo = (u, n) => { const w = new Worker(new URL(u, import.meta.url), { type: 'module', name: n }); w.onerror = e => falla(`Error en el hilo de ${n}: ${e.message || 'no se pudo bajar un archivo. Recargá la página.'}`); return w; };
+const pantalla = () => ({ w: innerWidth, h: innerHeight, dpr: devicePixelRatio || 1 });
+let pinta = null, fisica = null, lista = false;
+if (!cv.transferControlToOffscreen) falla('Este navegador no puede dibujar en otro hilo (OffscreenCanvas). Probá con una versión nueva de Chrome, Edge, Firefox o Safari.');
+else {
+  pinta = hilo('./pinta.js', 'dibujo'); fisica = hilo('./fisica.js', 'física'); const directo = new MessageChannel(); // por aca el dibujo le cuenta a la fisica como es la plaza, una sola vez
+  const c = cv.transferControlToOffscreen(), mapa = $('mapa').transferControlToOffscreen();
+  pinta.postMessage({ sync: sync.setup('pinta'), lienzo: c, mapa, puerto: directo.port1, E, tactil, pantalla: pantalla() }, [c, mapa, directo.port1, ...sync.transfer('pinta')]);
+  fisica.postMessage({ sync: sync.setup('fisica'), puerto: directo.port2 }, [directo.port2, ...sync.transfer('fisica')]);
+  const NOTA = $('nota').textContent;
+  pinta.onmessage = ({ data: d }) => {
+    if (d.t === 'baja') { $('barra').firstElementChild.style.width = Math.min(100, d.n / d.total * 100) + '%'; $('ct').textContent = `Bajando la plaza: ${(d.n / 1e6).toFixed(1)} MB`; }
+    else if (d.t === 'paso') $('ct').textContent = d.txt; else if (d.t === 'nota') $('nota').textContent = d.txt || NOTA; else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt);
+    else if (d.t === 'perdida') { falla('La placa de video se reinició. Recargá la página y elegí la calidad Liviana.'); E.calidad = 'baja'; guarda(); }
+    else if (d.t === 'lista') { lista = true; $('carga').remove(); ayuda(modo !== ORBITA && !E.p); }
+  };
+  fisica.onmessage = ({ data: d }) => { if (d.t === 'falla') falla(d.txt); };
+}
+const manda = d => pinta?.postMessage({ t: 'E', d }); // ajustes: el dibujo los junta y los aplica una vez por cuadro
+
+// ---------- mando: lo que decide el que mira. Va entero en cada cambio; si no hay buffer libre sale apenas vuelve uno, con lo ultimo ----------
+let modo = PIE, yaw = 0, pit = 0, dist = 100, fov = 60; const T = [0, 0, 0], tecla = {}; let palo = [0, 0];
+function envia(tele) {
+  const k = (a, b) => (tecla[a] || tecla[b] ? 1 : 0);
+  m[M.MODO] = modo; m[M.YAW] = yaw; m[M.PIT] = pit; m[M.F] = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') - palo[1]; m[M.L] = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + palo[0]; m[M.U] = k('Space', 'KeyE') - k('KeyC', 'KeyQ');
+  m[M.CORRE] = k('ShiftLeft', 'ShiftRight'); m[M.TOPE] = E.gente; m[M.TX] = T[0]; m[M.TY] = T[1]; m[M.TZ] = T[2]; m[M.DIST] = dist; m[M.FOV] = fov; m[M.VISTO] = document.hidden ? 0 : 1;
+  if (tele) { m[M.TELE] = (m[M.TELE] + 1) % 1e6; m[M.PX] = tele[0]; m[M.PY] = tele[1]; m[M.PZ] = tele[2]; }
+  const t = clock(); m[M.SEG] = Math.floor(t / 1000); m[M.MS] = t % 1000; s.commit();
+}
+const ojo = () => { const h = Math.cos(pit); return [T[0] + Math.sin(yaw) * h * dist, T[1] - Math.sin(pit) * dist, T[2] + Math.cos(yaw) * h * dist]; }; // de donde mira la orbita
+function ir(id) {
+  const v = VISTAS.find(o => o.id === id) || VISTAS[0], alta = innerWidth < innerHeight, d = v.a.map((a, i) => a - v.p[i]), h = Math.hypot(d[0], d[2]); E.vista = v.id; modo = v.orb ? ORBITA : PIE; fov = v.f + (alta ? 14 : 0);
+  yaw = Math.atan2(-d[0], -d[2]); pit = Math.atan2(d[1], h); if (v.orb) { T.splice(0, 3, ...v.a); dist = Math.hypot(h, d[1]) * (alta ? 1.5 : 1); } E.dios = false; envia(v.p); boton(); grabado(v.g); textosModo(); $('stick').classList.toggle('on', !v.orb); guardaLuego();
+}
+function dios(si) {
+  const deOrbita = modo === ORBITA ? ojo() : null; if (deOrbita) { E.vista = ''; boton(); grabado(null); }
+  E.dios = si; modo = si ? DIOS : PIE; envia(deOrbita); textosModo(); guardaLuego(); // al bajar o despegar, el lugar lo busca la fisica
+}
+
+// ---------- guardar ----------
+let tg; function guarda() { const p = s.cols.sitio; if (lista) { E.p = modo === ORBITA ? null : [p[0], p[1], p[2]]; E.orb = modo === ORBITA ? { t: [...T], d: dist } : null; E.yaw = yaw; E.pit = pit; } try { localStorage.setItem('plaza1806', JSON.stringify(E)); } catch { } }
+function guardaLuego() { clearTimeout(tg); tg = setTimeout(guarda, 700); }
+
+// ---------- panel ----------
+let ultG = null, yaAyudo = false;
+function grabado(g) { const b = $('grab'); ultG = g; b.classList.toggle('on', !!g && E.foto); b.classList.remove('big'); if (g) { b.querySelector('img').src = g[0]; b.querySelector('img').alt = 'Grabado de la plaza por Vidal'; b.querySelector('span').textContent = g[1]; } }
+function boton() { for (const b of $('vistas').children) b.setAttribute('aria-pressed', b.dataset.v === E.vista); }
+function textosModo() { $('dios').setAttribute('aria-pressed', !!E.dios); $('mira').classList.toggle('on', modo === PIE && !tactil); }
+function textos() {
+  const h = Math.floor(E.hora + .001), mi = Math.round((E.hora - h) * 60); $('v-hora').textContent = `${mi === 60 ? h + 1 : h}:${String(mi % 60).padStart(2, '0')}`; $('v-bruma').textContent = E.bruma + '%'; $('v-barro').textContent = E.barro + '%'; $('v-luna').textContent = E.luna + '%'; $('v-gente').textContent = E.gente;
+  for (const k of ['hora', 'bruma', 'barro', 'luna', 'gente']) $(k).value = E[k]; for (const [id, k] of [['fiesta', 'fiesta'], ['foto', 'foto'], ['verMapa', 'mapa'], ['verFps', 'fps'], ['plano', 'plano'], ['cierto', 'cierto']]) $(id).checked = E[k];
+  $('calidad').value = E.calidad; $('mapa').classList.toggle('on', E.mapa); $('fps').classList.toggle('on', E.fps); $('fuentes').classList.toggle('on', E.cierto);
+}
+const cambia = (k, v) => { E[k] = v; textos(); manda({ [k]: v }); guardaLuego(); };
+for (const k of ['hora', 'bruma', 'barro', 'luna', 'gente']) $(k).addEventListener('input', e => { cambia(k, +e.target.value); if (k === 'gente') envia(); });
+$('plano').addEventListener('change', e => cambia('plano', e.target.checked)); $('cierto').addEventListener('change', e => cambia('cierto', e.target.checked)); $('calidad').addEventListener('change', e => cambia('calidad', e.target.value));
+$('fiesta').addEventListener('change', e => { if (e.target.checked && E.hora > 7 && E.hora < 19) cambia('hora', 20.5); cambia('fiesta', e.target.checked); });
+$('foto').addEventListener('change', e => { E.foto = e.target.checked; grabado(ultG); guardaLuego(); }); $('verMapa').addEventListener('change', e => cambia('mapa', e.target.checked)); $('verFps').addEventListener('change', e => { E.fps = e.target.checked; textos(); mide(); guardaLuego(); });
+$('dios').onclick = () => { dios(!E.dios); cv.focus({ preventScroll: true }); };
+$('panel').addEventListener('toggle', () => { E.panel = $('panel').open; mide(); guardaLuego(); });
+for (const v of VISTAS) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v.id; b.textContent = v.n; b.onclick = () => { ir(v.id); ayuda(!v.orb); }; $('vistas').append(b); }
+for (const [, n, t, d, v] of FUENTES) { const b = document.createElement('button'), i = document.createElement('i'), q = document.createElement('b'); b.type = 'button'; i.style.background = TONO[t]; q.textContent = n + '. '; b.append(i, q, d); b.onclick = () => ir(v); $('fuentes').append(b); }
+$('grab').onclick = () => $('grab').classList.toggle('big');
+function ayuda(si) { if (!si || yaAyudo) return; yaAyudo = true; const a = $('ayuda'); if (tactil) a.textContent = 'Arrastrá para mirar. Caminás con el círculo de la izquierda.'; a.style.opacity = 1; setTimeout(() => a.style.opacity = 0, 4200); }
+
+// ---------- medidas: cada hilo manda las suyas y aca solo se escriben, dos veces por segundo y si se estan viendo ----------
+let tarde = 0, tR = performance.now(); setInterval(() => { const n = performance.now(); if (!document.hidden) tarde = Math.max(tarde, n - tR - 100); tR = n; }, 100); // cuanto llega tarde un reloj de 100 ms: si este hilo se traba, se ve aca
+function mide() {
+  if (!E.panel && !E.fps) return; const p = s.cols.medidas, f = s.cols.sitio, n = (v, d = 1) => v.toFixed(d).replace('.', ',');
+  if (p[0]) {
+    $('fps').textContent = `${n(p[0], 0)} fps`; const F = { 'fps': n(p[0], 0), 'cuadro': `${n(p[1])} ms (peor ${n(p[2], 0)})`, 'placa': p[4] < 0 ? 'este navegador no lo mide' : n(p[4]) + ' ms', 'cpu': n(p[3]) + ' ms', 'fisica': `${n(f[4], 2)} ms × ${n(f[5], 0)}`, 'cuerpos': n(f[6], 0), 'mueven': n(f[7], 0), 'main': `${n(tarde, 0)} ms`, 'mira': p[7] ? n(p[7], 0) + ' ms' : '–', 'dibujos': n(p[5], 0), 'tri': n(p[6] / 1e6) + ' M', 'tam': `${p[8]}×${p[9]}` };
+    for (const k in F) $('m-' + k).textContent = F[k];
+  } tarde = 0;
+}
+setInterval(mide, 500);
+
+// ---------- teclado, mouse y dedos ----------
+addEventListener('keydown', e => {
+  if (!lista || e.target.matches?.('input[type=range],select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!e.repeat) { if (e.code === 'KeyG') return dios(!E.dios); if (e.code === 'KeyF') { $('foto').click(); return; } if (e.code === 'KeyM') { $('verMapa').click(); return; } }
+  if (!/^(Key[WASDQEC]|Arrow|Space|Shift)/.test(e.code)) return; if (modo !== ORBITA && !e.code.startsWith('Shift')) e.preventDefault(); if (e.repeat) return;
+  tecla[e.code] = 1; if (e.code === 'Space') m[M.SALTO] = (m[M.SALTO] + 1) % 1e6; envia(); if (modo !== ORBITA) { $('ayuda').style.opacity = 0; guardaLuego(); }
+});
+const suelta = () => { for (const k in tecla) tecla[k] = 0; envia(); };
+addEventListener('keyup', e => { if (tecla[e.code]) { tecla[e.code] = 0; envia(); guardaLuego(); } }); addEventListener('blur', suelta); document.addEventListener('visibilitychange', () => envia());
+const gira = (dx, dy, k, tope) => { yaw -= dx * k * fov / 60; pit = clamp(pit - dy * k * fov / 60, -tope, tope); envia(); guardaLuego(); };
+const libre = () => document.pointerLockElement === cv, dedos = new Map(); let sep = 0;
+const orbita = (dx, dy, corre) => { // un dedo o boton izquierdo gira; dos dedos o boton derecho corre el centro
+  if (!corre) { const k = 2 * Math.PI / innerHeight; yaw -= dx * k; pit = clamp(pit - dy * k, -1.5707, -.07); } else { const k = 2 * dist * Math.tan(fov * Math.PI / 360) / innerHeight, sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pit); T[0] += (-cy * dx + sy * sp * dy) * k; T[1] += Math.cos(pit) * dy * k; T[2] += (sy * dx + cy * sp * dy) * k; }
+  envia(); guardaLuego();
+}, acerca = f => { dist = clamp(dist * f, 20, 700); envia(); guardaLuego(); };
+cv.addEventListener('pointerdown', e => { cv.focus({ preventScroll: true }); $('grab').classList.remove('big'); if (modo !== ORBITA && e.pointerType === 'mouse') { if (libre()) return; try { cv.requestPointerLock()?.catch?.(() => { }); } catch { } } dedos.set(e.pointerId, [e.clientX, e.clientY]); sep = 0; try { cv.setPointerCapture(e.pointerId); } catch { } });
+// un clic captura el mouse y Esc lo suelta; si el navegador no deja, se mira arrastrando
+document.addEventListener('mousemove', e => { if (libre() && modo !== ORBITA) gira(clamp(e.movementX, -200, 200), clamp(e.movementY, -200, 200), .0022, 1.5); });
+document.addEventListener('pointerlockchange', () => { dedos.clear(); if (!libre()) suelta(); });
+cv.addEventListener('pointermove', e => {
+  const a = dedos.get(e.pointerId); if (!a || libre()) return; const dx = e.clientX - a[0], dy = e.clientY - a[1]; a[0] = e.clientX; a[1] = e.clientY; if (modo !== ORBITA) return gira(dx, dy, .0032, 1.35);
+  if (dedos.size > 1) { const [p, q] = [...dedos.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (sep) acerca(sep / d); sep = d; orbita(dx / 2, dy / 2, true); } else orbita(dx, dy, e.buttons & 2);
+});
+for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { dedos.delete(e.pointerId); sep = 0; }); cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('wheel', e => { if (modo !== ORBITA) return; e.preventDefault(); acerca(Math.pow(.95, -e.deltaY * .01)); }, { passive: false });
+{ const q = $('stick'), i = q.firstElementChild; let id = null; const mv = e => { const r = q.getBoundingClientRect(); let x = (e.clientX - r.left - 58) / 48, y = (e.clientY - r.top - 58) / 48; const l = Math.max(1, Math.hypot(x, y)); palo = [x / l, y / l]; i.style.transform = `translate(${palo[0] * 38}px,${palo[1] * 38}px)`; envia(); };
+  q.addEventListener('pointerdown', e => { id = e.pointerId; q.setPointerCapture(id); mv(e); }); q.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); }); for (const t of ['pointerup', 'pointercancel']) q.addEventListener(t, () => { id = null; palo = [0, 0]; i.style.transform = ''; envia(); guardaLuego(); }); }
+addEventListener('resize', () => pinta?.postMessage({ t: 'pantalla', d: pantalla() }));
+
+// ---------- arranque: donde habia quedado ----------
+{ const { p, orb, yaw: y, pit: i, dios: d, vista } = E; $('panel').open = !!E.panel; ir(vista); if (modo === ORBITA && orb) { T.splice(0, 3, ...orb.t); dist = orb.d; yaw = y; pit = i; envia(); } else if (modo === PIE && p) { yaw = y; pit = i; E.dios = !!d; modo = d ? DIOS : PIE; envia(p); textosModo(); } textos(); }
+window.__plaza = { E, ir, dios, cambia, s, sync, mira: (p, y, i) => { yaw = y; pit = i; modo = PIE; envia(p); }, vuela: (p, y, i) => { yaw = y; pit = i; modo = DIOS; envia(p); }, tecla: (k, v) => { tecla[k] = v; envia(); } };
+window.__visor = 1;
