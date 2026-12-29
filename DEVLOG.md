@@ -65,3 +65,12 @@ En la máquina real la página quedaba vacía. Se había probado siempre sin pla
 - **Error:** una constante usada antes de declararse dejaba todo en blanco. Lo encontró la prueba automática.
 
 ![Vereda norte](devlog/06-vereda-noche.jpg)
+
+## 7. Controles de juego, modo Dios y minimapa
+
+- El mouse se captura con un clic, como en cualquier juego en primera persona. Si el navegador no lo permite, se mira arrastrando.
+- **Modo Dios (G):** vuelo libre sin choques. Al volver a caminar busca el lugar libre más cercano, para no quedar adentro de una pared.
+- **Minimapa (M):** los techos se dibujan una sola vez desde arriba, así no cuesta nada por cuadro. El norte va arriba.
+- El grabado de Vidal se puede esconder (F).
+
+![Modo Dios](devlog/07-modo-dios.jpg)

@@ -4,7 +4,7 @@ La Plaza Mayor y la Plaza del Fuerte de Buenos Aires en tiempos de las Invasione
 
 **Verla:** https://brotochola.github.io/buenos-aires-1806/
 
-Se camina con WASD o las flechas (Shift para correr) y se mira arrastrando. En Ajustes están la hora, la bruma, el barro, la luna, la noche de luminarias, el plano de 1867 sobre el piso y la calidad.
+Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio salta. G es el modo Dios: vuelo libre, Espacio sube y C baja. M muestra el minimapa y F el grabado de Vidal. En Ajustes están la hora, la bruma, el barro, la luna, la noche de luminarias, el plano de 1867 sobre el piso y la calidad.
 
 ## Qué hay en cada carpeta
 
