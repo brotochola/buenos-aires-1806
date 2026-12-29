@@ -11,7 +11,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cargarVida } from './vida.js';
-import { materia as materiaFina, materiaSuelo, materiaRio, materiaGente, U, RUIDO, tRuido, AREA, CENTRO, AREAV, CENTROV, NV, alCargar } from './materia.js';
+import { materia as materiaFina, materiaSuelo, materiaRio, materiaGente, animaEnPlaca, tGente, U, RUIDO, tRuido, AREA, CENTRO, AREAV, CENTROV, NV, alCargar } from './materia.js';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -54,7 +54,7 @@ const conFina = (s, f) => { s.userData.hacer = f; return s; };
 const materia = (n, c, t, x) => conFina(new THREE.MeshStandardMaterial({ color: c, roughness: .9, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, ...x }), () => materiaFina(n, c, t, x));
 
 // ---------- estado (sobrevive a cada nueva exportación) ----------
-const E = { vista: 'mercado', hora: 9.2, bruma: 8, barro: 45, luna: 3, fiesta: false, calidad: 'auto', foto: true, mapa: true, dios: false, plano: false, cierto: false, panel: false, p: null, yaw: 0, pit: 0, orb: null };
+const E = { vista: 'mercado', gente: 140, hora: 9.2, bruma: 8, barro: 45, luna: 3, fiesta: false, calidad: 'auto', foto: true, mapa: true, dios: false, plano: false, cierto: false, panel: false, p: null, yaw: 0, pit: 0, orb: null };
 try { Object.assign(E, JSON.parse(localStorage.getItem('plaza1806') || '{}')); } catch {}
 
 // ---------- render ----------
@@ -388,31 +388,34 @@ function cuadro(ah) {
 }
 
 // ---------- vida: gente, caballos y carretas ----------
-let V = null; const QUIETOS = [], ANDAN = [];
+let V = null; const ANDAN = [];
 async function poblar() {
-  V = await cargarVida(materiaGente, m => materiaFina(m.name === 'cuero' ? 'tela' : m.name, m.color, '#d39a2c'));
-  const pone1 = (s, x, z, g) => { s.caja.position.set(x, piso(x, z), z); s.caja.rotation.y = g; esc.add(s.caja); QUIETOS.push(s); return s; }, az2 = L => L[Math.floor(Math.random() * L.length)], T = ['hombre', 'mujer'], P = Math.PI;
+  V = await cargarVida({ materiaGente, animaEnPlaca, tGente, madera: m => materiaFina(m.name === 'cuero' ? 'tela' : m.name, m.color, '#d39a2c') }); esc.add(V.grupo);
+  if (ao) { const f = ao._renderOverride; ao._renderOverride = function (...a) { V.normales(true); f.apply(this, a); V.normales(false); }; }
+  const pone1 = (s, x, z, g) => { s.caja.position.set(x, piso(x, z), z); s.caja.rotation.y = g; return s; }, az2 = L => L[Math.floor(Math.random() * L.length)], T = ['hombre', 'mujer'], P = Math.PI;
   // vendedoras detras de los toldos, y quien compra enfrente
   for (const [x, z] of [[-4, 22], [5, 24.5], [-20, 20.5], [-36, 20.5], [16, 22.5], [26, 21], [-28, 36], [-6, 33]]) { pone1(V.persona('mujer', az2(['Idle_Talking_Loop', 'Idle_Loop'])), x + .3, z - 1.3, 0); if (Math.random() < .75) pone1(V.persona(az2(T), 'Idle_Talking_Loop'), x - .4, z + 1.8, P); }
   // ruedas de charla
   for (const [x, z, n] of [[8, 40, 3], [-14, 47, 4], [-30, -62, 3], [20, -88, 3], [60, -60, 2]]) for (let i = 0; i < n; i++) { const a = i / n * 2 * P; pone1(V.persona(i ? az2(T) : 'hombre', az2(['Idle_Talking_Loop', 'Idle_Loop'])), x + Math.sin(a) * .85, z + Math.cos(a) * .85, a + P); }
   // carretas desuncidas
   for (const [x, z, g] of [[-50, 60, .5], [34, 60, 2.2], [-40, 66, 1.1]]) { const c = V.carreta(); c.caja.position.set(x, piso(x, z), z); c.caja.rotation.y = g; esc.add(c.caja); }
-  // los que caminan: van y vienen por una ruta de puntos
-  const anda = (o, v, pts, mx) => { ANDAN.push({ o, v, pts, i: 0, mx }); o.position.set(pts[0][0], 0, pts[0][1]); esc.add(o); };
-  const R1 = [[[-50, 26], [0, 30], [0, -30], [-50, -40]], [[70, -30], [74, -80], [30, -70]], [[0, 60], [0, -100], [-20, -140]], [[-66, -20], [-66, -130]], [[40, 14], [60, 40], [10, 52]], [[8.7, 95], [0, 60], [0, 20]], [[70, 20], [66, 62], [20, 62]], [[-10, -146], [60, -146], [60, -100]], [[-68, 28], [-40, 62], [-10, 55]], [[30, -30], [-40, -25], [-50, -100], [20, -120]]];
-  R1.forEach((r, i) => { for (let k = 0; k < 2; k++) { const s = V.persona(T[(i + k) % 2], (i + k) % 3 ? 'Walk_Formal_Loop' : 'Walk_Loop'); const q = k ? [...r].reverse().map(p => [p[0] + 1.6, p[1] + 1.3]) : r; anda(s.caja, 1.05 + Math.random() * .2, q, s); } });
+  // los que caminan: van y vienen por rutas de puntos. Se crean todos y el control "Gente" decide cuantos se ven
+  const R1 = [[[-50, 26], [0, 30], [0, -30], [-50, -40]], [[70, -30], [74, -80], [30, -70]], [[0, 60], [0, -100], [-20, -140]], [[-66, -20], [-66, -130]], [[40, 14], [60, 40], [10, 52]], [[8.7, 95], [0, 60], [0, 20]], [[70, 20], [66, 62], [20, 62]], [[-10, -146], [60, -146], [60, -100]], [[-68, 28], [-40, 62], [-10, 55]], [[30, -30], [-40, -25], [-50, -100], [20, -120]]], al = (a, b) => a + Math.random() * (b - a);
+  for (let n = 0; V.S.length < 400; n++) {
+    const r = R1[n % R1.length], dx = al(-3.2, 3.2), dz = al(-3.2, 3.2), pts = r.map(p => [p[0] + dx + al(-.8, .8), p[1] + dz + al(-.8, .8)]); if (Math.random() < .5) pts.reverse();
+    const s = V.persona(az2(T), Math.random() < .7 ? 'Walk_Formal_Loop' : 'Walk_Loop'), i = Math.floor(al(0, pts.length)), a = pts[i], b = pts[(i + 1) % pts.length], k = Math.random(); s.caja.position.set(a[0] + (b[0] - a[0]) * k, 0, a[1] + (b[1] - a[1]) * k); s.caja.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); ANDAN.push({ s, v: 1.02 * s.vel, pts, i: (i + 1) % pts.length });
+  }
 }
 const des = new THREE.Vector2(); function vive(dt) {
-  if (!V) return; const cp = cam.position;
-  for (const a of ANDAN) { const [x, z] = a.pts[a.i]; des.set(x - a.o.position.x, z - a.o.position.z); const d = des.length(); if (d < .5) { a.i = (a.i + 1) % a.pts.length; continue; } const meta = Math.atan2(des.x, des.y), g = Math.atan2(Math.sin(meta - a.o.rotation.y), Math.cos(meta - a.o.rotation.y)); a.o.rotation.y += clamp(g, -dt * (a.mx.ruedas ? .35 : 2), dt * (a.mx.ruedas ? .35 : 2)); const p = a.v * dt * (Math.abs(g) > 1 && !a.mx.ruedas ? .3 : 1); a.o.position.x += Math.sin(a.o.rotation.y) * p; a.o.position.z += Math.cos(a.o.rotation.y) * p; a.o.position.y = piso(a.o.position.x, a.o.position.z); if (a.mx.ruedas) for (const w of a.mx.ruedas) w.rotation.x += p / 1.15; }
-  for (const s of V.S) { s.caja.getWorldPosition(v0); const d = v0.distanceTo(cp); s.caja.visible = d < 190; s.ver(d < (s.nivel === 0 ? 11 : 9.5) ? 0 : d < 48 ? 1 : 2); s.x += dt; if (d < 45 || (d < 190 && s.x > .12)) { s.mx.update(s.x); s.x = 0; } } // lejos se anima a saltos
+  if (!V) return;
+  for (const a of ANDAN) { if (a.s.d > 1e8 && a.s.puesto) continue; a.s.puesto = true; const o = a.s.caja, [x, z] = a.pts[a.i]; des.set(x - o.position.x, z - o.position.z); if (des.length() < .6) { a.i = (a.i + 1) % a.pts.length; continue; } const meta = Math.atan2(des.x, des.y), g = Math.atan2(Math.sin(meta - o.rotation.y), Math.cos(meta - o.rotation.y)); o.rotation.y += clamp(g, -dt * 2, dt * 2); const p = a.v * dt * (Math.abs(g) > 1 ? .3 : 1); o.position.x += Math.sin(o.rotation.y) * p; o.position.z += Math.cos(o.rotation.y) * p; o.position.y = piso(o.position.x, o.position.z); }
+  V.actualiza(dt, cam.position, E.gente);
 }
 
 // ---------- controles ----------
 let tg; function guarda() { E.p = E.orbita ? null : pos.toArray(); E.orb = E.orbita ? [cam.position.toArray(), orb.target.toArray()] : null; try { localStorage.setItem('plaza1806', JSON.stringify(E)); } catch {} } function guardaLuego() { clearTimeout(tg); tg = setTimeout(guarda, 400); }
-function textos() { const h = Math.floor(E.hora + .001), m = Math.round((E.hora - h) * 60); $('v-hora').textContent = `${m === 60 ? h + 1 : h}:${String(m % 60).padStart(2, '0')}`; $('v-bruma').textContent = E.bruma + '%'; $('v-barro').textContent = E.barro + '%'; $('v-luna').textContent = E.luna + '%'; for (const k of ['hora', 'bruma', 'barro', 'luna']) $(k).value = E[k]; $('fiesta').checked = E.fiesta; $('calidad').value = E.calidad; $('foto').checked = E.foto; $('verMapa').checked = E.mapa; $('mapa').classList.toggle('on', E.mapa); $('plano').checked = E.plano; $('cierto').checked = E.cierto; $('fuentes').classList.toggle('on', E.cierto); }
-for (const k of ['hora', 'bruma', 'barro', 'luna']) $(k).addEventListener('input', e => { E[k] = +e.target.value; textos(); luz(); pinta(); guardaLuego(); });
+function textos() { const h = Math.floor(E.hora + .001), m = Math.round((E.hora - h) * 60); $('v-hora').textContent = `${m === 60 ? h + 1 : h}:${String(m % 60).padStart(2, '0')}`; $('v-bruma').textContent = E.bruma + '%'; $('v-barro').textContent = E.barro + '%'; $('v-luna').textContent = E.luna + '%'; $('v-gente').textContent = E.gente; for (const k of ['hora', 'bruma', 'barro', 'luna', 'gente']) $(k).value = E[k]; $('fiesta').checked = E.fiesta; $('calidad').value = E.calidad; $('foto').checked = E.foto; $('verMapa').checked = E.mapa; $('mapa').classList.toggle('on', E.mapa); $('plano').checked = E.plano; $('cierto').checked = E.cierto; $('fuentes').classList.toggle('on', E.cierto); }
+for (const k of ['hora', 'bruma', 'barro', 'luna', 'gente']) $(k).addEventListener('input', e => { E[k] = +e.target.value; textos(); luz(); pinta(); guardaLuego(); });
 $('plano').addEventListener('change', e => { E.plano = e.target.checked; verPlano(); pinta(); guarda(); });
 $('cierto').addEventListener('change', e => { E.cierto = e.target.checked; U.cierto.value = E.cierto ? 1 : 0; textos(); pinta(); guarda(); });
 $('fiesta').addEventListener('change', e => { E.fiesta = e.target.checked; if (E.fiesta && nocheK < .5) { E.hora = 20.5; } textos(); luz(); pinta(); guarda(); });
@@ -467,7 +470,7 @@ async function empezar(d) {
   } catch (e) { console.error(e); falla('No se pudo cargar la plaza: ' + (e?.message || e)); }
 }
 requestAnimationFrame(cuadro);
-window.__plaza = { gente: () => V?.S.length || 0, listo: () => fino, avisos, info: () => { R.info.autoReset = false; R.info.reset(); comp.render(); const r = { ...R.info.render }; R.info.autoReset = true; return r; }, E, ir, pinta, luz, cam, pos, choca, piso, R, textos, verPlano };
+window.__plaza = { gente: () => V?.S.length || 0, V: () => V, listo: () => fino, avisos, info: () => { R.info.autoReset = false; R.info.reset(); comp.render(); const r = { ...R.info.render }; R.info.autoReset = true; return r; }, E, ir, pinta, luz, cam, pos, choca, piso, R, textos, verPlano };
 const hot = window.claude?.hot; hot?.snapshot?.(() => { guarda(); return JSON.parse(JSON.stringify(E)); });
 if (hot?.ready) { hot.ready(empezar); setTimeout(() => empezar(hot.data), 2500); } else empezar(hot?.data);
 window.__visor = 1;
