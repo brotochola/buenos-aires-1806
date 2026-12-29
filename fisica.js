@@ -2,7 +2,7 @@
 // Aca viven el que camina, la gente que va y viene, la carreta y los objetos sueltos. El dibujo solo recibe posiciones.
 import RAPIER from './lib/rapier.js';
 import { joinSync, clock } from './lib/sab-polyfill/index.js';
-import { M, PIE, DIOS, ORBITA, OJOS, PUENTE, MAXG, MAXC, clamp } from './datos.js';
+import { M, PIE, DIOS, ORBITA, OJOS, PUENTE, MAXG, MAXC, ETAPAS_FISICA, T_FISICA, T_ENVIO, clamp } from './datos.js';
 import { suelo, piso, GRILLA } from './terreno.js';
 
 const H = 1 / 60, ANDA = 3.2, CORRE = 9, SALTO = 4.3, PESO = 12;
@@ -80,18 +80,21 @@ function carreta() { // dobla despacio; el boyero va al lado de la yunta. Si est
 }
 
 // ---------- bucle: pasos fijos de 1/60. Si se atrasa recupera hasta cuatro; con la pestaña oculta descansa ----------
-let prox = 0, costo = 0, pasos = 0, tM = 0;
+let prox = 0, pasos = 0, tM = 0, tE = 0; const costo = new Float64Array(ETAPAS_FISICA.length), corta = k => { const t = performance.now(); costo[k] += t - tE; tE = t; }; // corta(k): lo que paso desde el corte anterior fue la etapa k
 function paso() {
-  const t = performance.now(); n++; yo(); gente(); carreta(); mundo.step(); for (let i = 0; i < COSAS.length; i++) { const b = COSAS[i]; if (!b.isSleeping()) { if (b.translation().y < -25) b.setTranslation({ x: b.translation().x, y: suelo(b.translation().x, b.translation().z) + 1, z: b.translation().z }, true); escribe(b, i); } }
-  costo += performance.now() - t; pasos++;
+  tE = performance.now(); n++; yo(); corta(0); gente(); corta(1); carreta(); corta(2); mundo.step(); corta(3); for (let i = 0; i < COSAS.length; i++) { const b = COSAS[i]; if (!b.isSleeping()) { if (b.translation().y < -25) b.setTranslation({ x: b.translation().x, y: suelo(b.translation().x, b.translation().z) + 1, z: b.translation().z }, true); escribe(b, i); } }
+  corta(4); pasos++;
+}
+function informaEnvio(c, dt) { // sab-polyfill lleva la cuenta de cada canal
+  for (const r of S.report()) if (r.to === 'pinta') { if (r.pack) c[T_ENVIO] = r.pack.avg; if (r.post) c[T_ENVIO + 1] = r.post.avg; if (r.rtt) c[T_ENVIO + 2] = r.rtt.avg; c[T_ENVIO + 4] = r.sent / dt * 1000; c[T_ENVIO + 5] = r.bytesPerMsg; } else if (r.from === 'main' && r.latency) c[T_ENVIO + 3] = r.latency.avg;
 }
 function bucle() {
   const t = clock(); if (m[M.VISTO] === 0) prox = t; else {
-    let k = 0; while (prox <= t && k < 4) { paso(); prox += H * 1000; k++; } if (k) {
+    let k = 0; while (prox <= t && k < 4) { paso(); prox += H * 1000; k++; } if (k) { tE = performance.now();
       const c = S.cols, g = c.gente; for (let i = 0, j = 0; i < G.length && i < MAXG; i++) { const q = G[i]; g[j++] = q.x; g[j++] = q.y; g[j++] = q.z; g[j++] = q.g; }
-      const hora = prox - H * 1000; c.reloj[0] = Math.floor(hora / 1000); c.reloj[1] = hora % 1000; c.reloj[2] = tele; c.ojo[0] = x; c.ojo[1] = ey + OJOS + (enPiso ? Math.sin(andado * 4.2) * .018 : 0); c.ojo[2] = z; S.commit('reloj'); }
+      const hora = prox - H * 1000; c.reloj[0] = Math.floor(hora / 1000); c.reloj[1] = hora % 1000; c.reloj[2] = tele; c.ojo[0] = x; c.ojo[1] = ey + OJOS + (enPiso ? Math.sin(andado * 4.2) * .018 : 0); c.ojo[2] = z; corta(5); S.commit('reloj'); }
     if (prox < t - 100) prox = t;
-    if (t - tM > 250) { const c = S.cols.sitio; c[0] = x; c[1] = y + OJOS; c[2] = z; c[4] = pasos ? costo / pasos : 0; c[5] = pasos / (t - tM) * 1000; c[6] = mundo.bodies.len(); c[7] = COSAS.reduce((a, b) => a + !b.isSleeping(), 0); costo = pasos = 0; tM = t; S.commit('sitio'); } }
+    if (t - tM > 250) { const c = S.cols.sitio; c[0] = x; c[1] = y + OJOS; c[2] = z; c[4] = 0; costo.forEach((v, i) => { v = pasos ? v / pasos : 0; c[T_FISICA + i] = v; c[4] += v; }); costo.fill(0); informaEnvio(c, t - tM); c[5] = pasos / (t - tM) * 1000; c[6] = mundo.bodies.len(); c[7] = COSAS.reduce((a, b) => a + !b.isSleeping(), 0); pasos = 0; tM = t; S.commit('sitio'); } }
   setTimeout(bucle, m[M.VISTO] === 0 ? 200 : Math.max(0, prox - clock()));
 }
 self.__fisica = { get yo() { return { x, y, z, vx, vy, vz, enPiso, modo, tele }; }, get mundo() { return mundo; }, get G() { return G; }, get COSAS() { return COSAS; }, get CARRO() { return CARRO; } };

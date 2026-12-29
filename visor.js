@@ -5,7 +5,7 @@ import { GLTFLoader, EffectComposer, RenderPass, GTAOPass, ShaderPass, OutputPas
 import { joinSync, clock } from './lib/sab-polyfill/index.js';
 import { cargarVida } from './vida.js';
 import { materia as materiaFina, materiaSuelo, materiaRio, materiaGente, animaEnPlaca, tGente, U, RUIDO, tRuido, AREA, CENTRO, AREAV, CENTROV, NV, alCargar, cargaTextura } from './materia.js';
-import { FUERTE, BANDERA, FUENTES, TONO, M, DIOS, ORBITA, MAXG, MAXC, clamp, suave } from './datos.js';
+import { FUERTE, BANDERA, FUENTES, TONO, M, DIOS, ORBITA, MAXG, MAXC, D, ETAPAS_DIBUJO, T_DIBUJO, T_PLACA, T_LLEGADA, clamp, suave } from './datos.js';
 import { dFuerte, suelo, piso, GRILLA } from './terreno.js';
 
 const { lienzo: LZ, mapa: MAPA, puerto, E, tactil, sync } = self.inicio, dice = (t, d) => postMessage({ t, ...d });
@@ -317,7 +317,7 @@ let comp, ao, fin; function armar() {
   fin = new ShaderPass({ uniforms: { tDiffuse: { value: null }, t: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse;uniform float t;
     float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
     void main(){vec3 c=texture2D(tDiffuse,u).rgb;float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.22);c=mix(c,c*c*(3.-2.*c),.42);c*=mix(vec3(.96,.985,1.03),vec3(1.03,1.,.955),l);vec2 q=u-.5;c*=1.-dot(q,q)*.55;c+=(h(gl_FragCoord.xy+fract(t)*517.)-.5)*.016;gl_FragColor=vec4(c,1.);}` });
-  comp.addPass(fin); medir();
+  comp.addPass(fin); cronometra(); medir();
 }
 function medir() { const { w, h } = pantalla; cam.aspect = w / h; cam.updateProjectionMatrix(); R.setPixelRatio(DPR); R.setSize(w, h, false); comp.setPixelRatio(DPR); comp.setSize(w, h); }
 
@@ -351,13 +351,26 @@ let afinando = false; async function afinar() { // prepara cada material fino si
 }
 
 // ---------- medidas para el panel ----------
-const reloj = { n: 0, t: performance.now(), peor: 0, cpu: 0, gpu: -1, espera: 0, lat: 0, con: [] }, ext = gl.getExtension('EXT_disjoint_timer_query_webgl2'); R.info.autoReset = false;
-function cronometro(dibuja) { // cuanto tarda la placa de verdad: el resultado llega unos cuadros despues
-  if (!ext) return dibuja(); const Q = reloj.con; while (Q.length && gl.getQueryParameter(Q[0], gl.QUERY_RESULT_AVAILABLE)) { const q = Q.shift(); if (!gl.getParameter(ext.GPU_DISJOINT_EXT)) { const ms = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; reloj.gpu = reloj.gpu < 0 ? ms : reloj.gpu * .9 + ms * .1; } gl.deleteQuery(q); }
-  if (Q.length > 4) return dibuja(); const q = gl.createQuery(); gl.beginQuery(ext.TIME_ELAPSED_EXT, q); dibuja(); gl.endQuery(ext.TIME_ELAPSED_EXT); Q.push(q);
+const reloj = { n: 0, t: performance.now(), peor: 0, lat: 0 }, ext = gl.getExtension('EXT_disjoint_timer_query_webgl2'); R.info.autoReset = false;
+// etapa(k) termina la etapa anterior y empieza la k. En las que dibujan, ademas abre un cronometro adentro de la placa: ese resultado llega unos cuadros despues
+const NE = ETAPAS_DIBUJO.length, NP = D.FINAL - D.SOMBRAS + 1, cpu = new Float64Array(NE), gpu = new Float64Array(NP), cola = [], libres = []; let act = -1, tE = 0, abierto = false, midePlaca = false, nPlaca = 0;
+function etapa(k) {
+  const t = performance.now(); if (act >= 0) cpu[act] += t - tE; if (abierto) { gl.endQuery(ext.TIME_ELAPSED_EXT); abierto = false; } act = k; tE = t;
+  if (midePlaca && k >= D.SOMBRAS && k <= D.FINAL) { const q = libres.pop() || gl.createQuery(); gl.beginQuery(ext.TIME_ELAPSED_EXT, q); cola.push([q, k - D.SOMBRAS]); abierto = true; }
 }
+const durante = (k, f) => (...a) => { const antes = act; etapa(k); f(...a); etapa(antes); };
+function juntaPlaca() {
+  if (!ext) return; if (cola.length && gl.getParameter(ext.GPU_DISJOINT_EXT)) { for (const [q] of cola.splice(0)) if (q) gl.deleteQuery(q); gpu.fill(0); nPlaca = 0; } // la placa cambio de velocidad: esos tiempos no valen
+  while (cola.length) { const [q, k] = cola[0]; if (!q) { nPlaca++; cola.shift(); continue; } if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) break; gpu[k] += gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; libres.push(q); cola.shift(); }
+  midePlaca = E.tiempos && cola.length < 60; // solo si se estan mirando
+}
+{ const f = R.shadowMap.render.bind(R.shadowMap); R.shadowMap.render = (...a) => { if (!R.shadowMap.needsUpdate) return f(...a); durante(D.SOMBRAS, f)(...a); }; } // three las dibuja en el medio de otra etapa
+function cronometra() { comp.passes.forEach((p, i) => { p.render = durante(i === 0 ? D.ESCENA : p === ao ? D.OCLUSION : D.FINAL, p.render.bind(p)); }); }
 function informa(ah) {
-  const r = reloj, dt = ah - r.t; if (dt < 500 || !r.n) return; const c = S.cols.medidas; c[0] = r.n / dt * 1000; c[1] = dt / r.n; c[2] = r.peor; c[3] = r.cpu / r.n; c[4] = r.gpu; c[5] = R.info.render.calls; c[6] = R.info.render.triangles; c[7] = r.lat; c[8] = LZ.width; c[9] = LZ.height; S.commit('medidas'); r.n = r.peor = r.cpu = 0; r.t = ah; diag();
+  const r = reloj, dt = ah - r.t; if (dt < 500 || !r.n) return; const c = S.cols.medidas; let s = 0; c[0] = r.n / dt * 1000; c[1] = dt / r.n; c[2] = r.peor; cpu.forEach((v, i) => { c[T_DIBUJO + i] = v / r.n; s += v / r.n; }); c[3] = s;
+  if (!ext) c[4] = -1; else if (nPlaca) { s = 0; gpu.forEach((v, i) => { c[T_PLACA + i] = v / nPlaca; s += v / nPlaca; }); c[4] = s; gpu.fill(0); nPlaca = 0; }
+  for (const q of S.report()) if (q.from === 'fisica') { if (q.latency) c[T_LLEGADA] = q.latency.avg; if (q.age) c[T_LLEGADA + 1] = q.age.avg; c[T_LLEGADA + 2] = q.dropped / dt * 1000; } else if (q.from === 'main' && q.latency) c[T_LLEGADA + 3] = q.latency.avg;
+  c[5] = R.info.render.calls; c[6] = R.info.render.triangles; c[7] = r.lat; c[8] = LZ.width; c[9] = LZ.height; S.commit('medidas'); r.n = r.peor = 0; cpu.fill(0); r.t = ah; diag();
 }
 
 // ---------- ajustes que manda el panel: se juntan y se aplican una sola vez por cuadro, aunque la barra mande cien ----------
@@ -372,13 +385,13 @@ function aplica() { const p = pide; if (p.pantalla || p.calidad) { medirCalidad(
 // ---------- bucle ----------
 let ulS = 0, ult = performance.now(), lentos = 0, cuenta = 0, lista = false, vMando = 0; const proximo = self.requestAnimationFrame ? f => self.requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
 function cuadro() {
-  proximo(cuadro); const ah = performance.now(), real = ah - ult, dt = Math.min(.1, real / 1000); ult = ah; if (!lista || mando[M.VISTO] === 0) { reloj.t = ah; reloj.n = 0; return; }
-  aplica(); recibe(); camara(dt); R.info.reset();
+  proximo(cuadro); const ah = performance.now(), real = ah - ult, dt = Math.min(.1, real / 1000); ult = ah; if (!lista || mando[M.VISTO] === 0) { reloj.t = ah; reloj.n = 0; cpu.fill(0); return; }
+  juntaPlaca(); etapa(D.RECIBE); recibe(); etapa(D.CAMARA); aplica(); camara(dt); R.info.reset();
   U.t.value = uC.t.value = ah / 1000; fin.uniforms.t.value = (ah / 1000) % 10; domo.position.copy(cam.position);
   if (bandera) { const p = bandera.geometry.attributes.position, b = bandera.userData.b; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 1.7 - ah * .006) * .11 * x; p.array[i * 3 + 1] = b[i * 3 + 1] - x * x * .018; } p.needsUpdate = true; }
-  repartir(false); vive(dt); if (V && ah - ulS > (E.orbita || E.dios ? 400 : 60)) { ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil]) { o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
-  cronometro(() => { reflejar(); comp.render(); }); mapita();
-  const v = mando[M.SEG] * 1000 + mando[M.MS]; if (v !== vMando) { vMando = v; const l = clock() - v; if (l < 1000) reloj.lat = reloj.lat ? reloj.lat * .9 + l * .1 : l; } reloj.n++; reloj.peor = Math.max(reloj.peor, real); reloj.cpu += performance.now() - ah; informa(ah);
+  etapa(D.DETALLE); repartir(false); vive(dt); etapa(D.CAMARA); if (V && ah - ulS > (E.orbita || E.dios ? 400 : 60)) { ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil]) { o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
+  etapa(D.REFLEJO); reflejar(); etapa(D.ESCENA); comp.render(); etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
+  const v = mando[M.SEG] * 1000 + mando[M.MS]; if (v !== vMando) { vMando = v; const l = clock() - v; if (l < 1000) reloj.lat = reloj.lat ? reloj.lat * .9 + l * .1 : l; } reloj.n++; reloj.peor = Math.max(reloj.peor, real); informa(ah);
   if (E.calidad === 'auto' && fino && real < 400 && ++cuenta > 12) { lentos = lentos ? lentos * .96 + real * .04 : real; if (cuenta > 100 && lentos > 36) { if (ao && ao.enabled) ao.enabled = false; else if (espejo && !sinEsp) sinEsp = true; else if (DPR > .8) { DPR = Math.max(.75, DPR * .8); medir(); } else if (nivel) { nivel = 0; esc.traverse(o => { if (o.isMesh && o.userData.simple) o.material = o.userData.simple; }); } cuenta = lentos = 0; } }
 }
 
@@ -461,14 +474,14 @@ async function poblar() {
 }
 const qa = new THREE.Quaternion();
 function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino entre los dos ultimos pasos
-  if (!V) return; if (ACT.gente[1] || ACT.gente[0]) {
+  if (!V) return; etapa(D.UBICA); if (ACT.gente[1] || ACT.gente[0]) {
     V.S.forEach((s, i) => { const o = s.caja, k = i * 4; o.position.set(entre('gente', k), entre('gente', k + 1), entre('gente', k + 2)); o.rotation.y = giro('gente', k + 3); });
     const a = CARRO, o = a.c.caja; v1.copy(o.position); o.position.set(entre('carro', 0), entre('carro', 1), entre('carro', 2)); o.rotation.y = giro('carro', 3); const p = a.px ? Math.min(1, v1.distanceTo(o.position)) : 0; a.px = true; for (const w of a.c.ruedas) w.rotation.x += p / 1.15; // las ruedas giran lo que avanza
     const A = ANT.cosas, B = ACT.cosas; SUELTAS.forEach((c, i) => { // solo las que se movieron
       const k = i * 7; let mov = todas; for (let e = 0; e < 7 && !mov; e++) if (A[k + e] !== B[k + e]) mov = true; if (!mov && !c.iba) return; c.iba = mov;
       v0.set(entre('cosas', k), entre('cosas', k + 1), entre('cosas', k + 2)); qt.set(A[k + 3], A[k + 4], A[k + 5], A[k + 6]).slerp(qa.set(B[k + 3], B[k + 4], B[k + 5], B[k + 6]), Math.min(1, mez)); c.M.setMatrixAt(c.i, mt4.compose(v0, qt, v1.setScalar(c.e)).multiply(c.o.matrixWorld)); c.M.instanceMatrix.needsUpdate = true; }); todas = false; }
   tP += dt; for (const { M, L, o } of PICAN) { if (M.boundingSphere.center.distanceTo(cam.position) > 90) continue; const e = new THREE.Euler(); L.forEach((l, i) => { const k = Math.sin(tP * (.5 + (i % 5) * .09) + i * 2.4), c = k > .25 ? Math.max(0, Math.sin(tP * 7 + i)) * .55 : 0; v0.set(l[0], l[1], l[2]); qt.setFromEuler(e.set(c, l[3] + Math.sin(tP * .21 + i * 3) * .7, 0, 'YXZ')); v1.setScalar(l[4]); M.setMatrixAt(i, mt4.compose(v0, qt, v1).multiply(o.matrixWorld)); }); M.instanceMatrix.needsUpdate = true; }
-  V.actualiza(dt, cam.position, E.gente);
+  etapa(D.ANIMA); V.actualiza(dt, cam.position, E.gente);
 }
 
 // ---------- carga ----------

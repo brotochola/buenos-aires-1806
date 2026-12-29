@@ -44,8 +44,14 @@ export const COLUMNAS = {
   gente: { len: MAXG * 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },  // x y z giro
   carro: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },         // la carreta en viaje: x y z giro
   cosas: { len: MAXC * 7, type: 'f32', stride: 7, writer: 'fisica', readers: ['pinta'] },  // x y z + cuaternion
-  sitio: { len: 12, type: 'f32', writer: 'fisica', readers: ['main'] },                    // cuatro veces por segundo: posicion para guardar y medidas
-  medidas: { len: 16, type: 'f32', writer: 'pinta', readers: ['main'] },                   // dos veces por segundo: cuadros, tiempos, dibujos
+  sitio: { len: 32, type: 'f32', writer: 'fisica', readers: ['main'] },                    // cuatro veces por segundo: posicion para guardar y medidas
+  medidas: { len: 48, type: 'f32', writer: 'pinta', readers: ['main'] },                   // dos veces por segundo: cuadros, tiempos, dibujos
 };
 export const M = { MODO: 0, YAW: 1, PIT: 2, F: 3, L: 4, U: 5, CORRE: 6, SALTO: 7, TOPE: 8, TELE: 9, PX: 10, PY: 11, PZ: 12, TX: 13, TY: 14, TZ: 15, DIST: 16, FOV: 17, VISTO: 18, SEG: 19, MS: 20 };
 export const PIE = 0, DIOS = 1, ORBITA = 2, OJOS = 1.68;
+
+// ---------- tiempos: en que se parte el trabajo de cada hilo. Cada hilo escribe sus milisegundos desde el lugar T_* de su columna ----------
+export const ETAPAS_FISICA = ['El que camina', 'Gente que camina', 'Carreta', 'Rapier: choques y empujones', 'Leer los objetos', 'Escribir las columnas'];
+export const ETAPAS_DIBUJO = ['Recibir y mezclar pasos', 'Cámara y ajustes', 'Detalle según distancia', 'Ubicar gente y objetos', 'Animar gente y animales', 'Sombras', 'Reflejo en los charcos', 'Escena', 'Oclusión ambiental', 'Color final', 'Minimapa'];
+export const D = { RECIBE: 0, CAMARA: 1, DETALLE: 2, UBICA: 3, ANIMA: 4, SOMBRAS: 5, REFLEJO: 6, ESCENA: 7, OCLUSION: 8, FINAL: 9, MAPA: 10 }; // de SOMBRAS a FINAL trabaja tambien la placa
+export const T_FISICA = 8, T_ENVIO = 16, T_DIBUJO = 16, T_PLACA = 28, T_LLEGADA = 36;

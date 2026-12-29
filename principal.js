@@ -4,10 +4,10 @@
 // Los numeros viajan en columnas de sab-polyfill (Transferables, triple buffer). Lo que pasa de vez en cuando, por postMessage.
 import { createSync } from './lib/sab-polyfill/index.js';
 import { clock } from './lib/sab-polyfill/metrics.js';
-import { VISTAS, FUENTES, TONO, COLUMNAS, M, PIE, DIOS, ORBITA, clamp } from './datos.js';
+import { VISTAS, FUENTES, TONO, COLUMNAS, M, PIE, DIOS, ORBITA, ETAPAS_FISICA, ETAPAS_DIBUJO, D, T_FISICA, T_ENVIO, T_DIBUJO, T_PLACA, T_LLEGADA, clamp } from './datos.js';
 
 const $ = id => document.getElementById(id), cv = $('c'), tactil = matchMedia('(pointer:coarse)').matches;
-const E = { vista: 'mercado', gente: 140, hora: 8.3, luz: 2, bruma: 8, barro: 45, luna: 3, fiesta: false, calidad: 'auto', foto: true, mapa: true, fps: false, dios: false, plano: false, cierto: false, panel: false, p: null, yaw: 0, pit: 0, orb: null };
+const E = { vista: 'mercado', gente: 140, hora: 8.3, luz: 2, bruma: 8, barro: 45, luna: 3, fiesta: false, calidad: 'auto', foto: true, mapa: true, fps: false, tiempos: false, dios: false, plano: false, cierto: false, panel: false, p: null, yaw: 0, pit: 0, orb: null };
 try { const g = JSON.parse(localStorage.getItem('plaza1806') || '{}'); if (g.luz !== 2) { delete g.hora; g.luz = 2; } if (Array.isArray(g.orb)) g.orb = null; Object.assign(E, g); } catch { }
 
 // ---------- los otros dos hilos ----------
@@ -34,13 +34,14 @@ else {
 const manda = d => pinta?.postMessage({ t: 'E', d }); // ajustes: el dibujo los junta y los aplica una vez por cuadro
 
 // ---------- mando: lo que decide el que mira. Va entero en cada cambio; si no hay buffer libre sale apenas vuelve uno, con lo ultimo ----------
-let modo = PIE, yaw = 0, pit = 0, dist = 100, fov = 60; const T = [0, 0, 0], tecla = {}; let palo = [0, 0];
+const evento = { ms: 0, n: 0 }; let modo = PIE, yaw = 0, pit = 0, dist = 100, fov = 60; const T = [0, 0, 0], tecla = {}; let palo = [0, 0];
 function envia(tele) {
+  const t0 = performance.now();
   const k = (a, b) => (tecla[a] || tecla[b] ? 1 : 0);
   m[M.MODO] = modo; m[M.YAW] = yaw; m[M.PIT] = pit; m[M.F] = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') - palo[1]; m[M.L] = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + palo[0]; m[M.U] = k('Space', 'KeyE') - k('KeyC', 'KeyQ');
   m[M.CORRE] = k('ShiftLeft', 'ShiftRight'); m[M.TOPE] = E.gente; m[M.TX] = T[0]; m[M.TY] = T[1]; m[M.TZ] = T[2]; m[M.DIST] = dist; m[M.FOV] = fov; m[M.VISTO] = document.hidden ? 0 : 1;
   if (tele) { m[M.TELE] = (m[M.TELE] + 1) % 1e6; m[M.PX] = tele[0]; m[M.PY] = tele[1]; m[M.PZ] = tele[2]; }
-  const t = clock(); m[M.SEG] = Math.floor(t / 1000); m[M.MS] = t % 1000; s.commit();
+  const t = clock(); m[M.SEG] = Math.floor(t / 1000); m[M.MS] = t % 1000; s.commit(); evento.ms += performance.now() - t0; evento.n++;
 }
 const ojo = () => { const h = Math.cos(pit); return [T[0] + Math.sin(yaw) * h * dist, T[1] - Math.sin(pit) * dist, T[2] + Math.cos(yaw) * h * dist]; }; // de donde mira la orbita
 function ir(id) {
@@ -63,14 +64,15 @@ function boton() { for (const b of $('vistas').children) b.setAttribute('aria-pr
 function textosModo() { $('dios').setAttribute('aria-pressed', !!E.dios); $('mira').classList.toggle('on', modo === PIE && !tactil); }
 function textos() {
   const h = Math.floor(E.hora + .001), mi = Math.round((E.hora - h) * 60); $('v-hora').textContent = `${mi === 60 ? h + 1 : h}:${String(mi % 60).padStart(2, '0')}`; $('v-bruma').textContent = E.bruma + '%'; $('v-barro').textContent = E.barro + '%'; $('v-luna').textContent = E.luna + '%'; $('v-gente').textContent = E.gente;
-  for (const k of ['hora', 'bruma', 'barro', 'luna', 'gente']) $(k).value = E[k]; for (const [id, k] of [['fiesta', 'fiesta'], ['foto', 'foto'], ['verMapa', 'mapa'], ['verFps', 'fps'], ['plano', 'plano'], ['cierto', 'cierto']]) $(id).checked = E[k];
-  $('calidad').value = E.calidad; $('mapa').classList.toggle('on', E.mapa); $('fps').classList.toggle('on', E.fps); $('fuentes').classList.toggle('on', E.cierto);
+  for (const k of ['hora', 'bruma', 'barro', 'luna', 'gente']) $(k).value = E[k]; for (const [id, k] of [['fiesta', 'fiesta'], ['foto', 'foto'], ['verMapa', 'mapa'], ['verFps', 'fps'], ['verTiempos', 'tiempos'], ['plano', 'plano'], ['cierto', 'cierto']]) $(id).checked = E[k];
+  $('calidad').value = E.calidad; $('mapa').classList.toggle('on', E.mapa); $('fps').classList.toggle('on', E.fps); $('tiempos').classList.toggle('on', E.tiempos); document.body.classList.toggle('midiendo', E.tiempos); $('fuentes').classList.toggle('on', E.cierto);
 }
 const cambia = (k, v) => { E[k] = v; textos(); manda({ [k]: v }); guardaLuego(); };
 for (const k of ['hora', 'bruma', 'barro', 'luna', 'gente']) $(k).addEventListener('input', e => { cambia(k, +e.target.value); if (k === 'gente') envia(); });
 $('plano').addEventListener('change', e => cambia('plano', e.target.checked)); $('cierto').addEventListener('change', e => cambia('cierto', e.target.checked)); $('calidad').addEventListener('change', e => cambia('calidad', e.target.value));
 $('fiesta').addEventListener('change', e => { if (e.target.checked && E.hora > 7 && E.hora < 19) cambia('hora', 20.5); cambia('fiesta', e.target.checked); });
 $('foto').addEventListener('change', e => { E.foto = e.target.checked; grabado(ultG); guardaLuego(); }); $('verMapa').addEventListener('change', e => cambia('mapa', e.target.checked)); $('verFps').addEventListener('change', e => { E.fps = e.target.checked; textos(); mide(); guardaLuego(); });
+$('verTiempos').addEventListener('change', e => { cambia('tiempos', e.target.checked); mide(); });
 $('dios').onclick = () => { dios(!E.dios); cv.focus({ preventScroll: true }); };
 $('panel').addEventListener('toggle', () => { E.panel = $('panel').open; mide(); guardaLuego(); });
 for (const v of VISTAS) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v.id; b.textContent = v.n; b.onclick = () => { ir(v.id); ayuda(!v.orb); }; $('vistas').append(b); }
@@ -80,19 +82,33 @@ function ayuda(si) { if (!si || yaAyudo) return; yaAyudo = true; const a = $('ay
 
 // ---------- medidas: cada hilo manda las suyas y aca solo se escriben, dos veces por segundo y si se estan viendo ----------
 let tarde = 0, tR = performance.now(); setInterval(() => { const n = performance.now(); if (!document.hidden) tarde = Math.max(tarde, n - tR - 100); tR = n; }, 100); // cuanto llega tarde un reloj de 100 ms: si este hilo se traba, se ve aca
+let mideEnvio, costoMide = 0; const LIMITE = 1000 / 60, n1 = (v, d) => v.toFixed(d).replace('.', ','), ms = v => n1(v, v < 10 ? 2 : v < 100 ? 1 : 0) + ' ms', filas = [];
+{ // el cuadro de tiempos se arma una vez; despues solo se cambian numeros y barras. lee: de donde sale cada valor. espera: tiempo de viaje, no de trabajo
+  const med = i => () => s.cols.medidas[i], sit = i => () => s.cols.sitio[i], caja = $('grupos');
+  const grupo = (t, sub, total, L) => { const h = document.createElement('h3'), v = document.createElement('b'), p = document.createElement('p'); h.append(t, v); p.textContent = sub; const c = document.createElement('section'); c.append(h, p); caja.append(c); filas.push({ v, lee: total }); for (const [n, lee, espera] of L) { const f = document.createElement('div'), a = document.createElement('span'), b = document.createElement('b'), i = document.createElement('i'); a.textContent = n; if (espera) f.className = 'espera'; f.append(i, a, b); c.append(f); filas.push({ v: b, i, lee }); } };
+  grupo('Placa de video', 'Por cuadro. Trabaja en paralelo con los hilos.', med(4), ETAPAS_DIBUJO.slice(D.SOMBRAS, D.FINAL + 1).map((n, i) => [n, med(T_PLACA + i)]));
+  grupo('Hilo de dibujo', 'Por cuadro. Es preparar y dar las órdenes a la placa.', med(3), ETAPAS_DIBUJO.map((n, i) => [n, med(T_DIBUJO + i)]));
+  grupo('Hilo de física', 'Por paso, sesenta por segundo.', sit(4), ETAPAS_FISICA.map((n, i) => [n, sit(T_FISICA + i)]));
+  const prom = {}; mideEnvio = () => { let a = 0, k = 0; for (const r of s.report()) if (r.dir === 'out' && r.pack) { a += r.pack.avg + r.post.avg; k++; } if (k) prom.sale = a; if (evento.n) prom.evento = evento.ms / evento.n; evento.ms = evento.n = 0; };
+  grupo('Envío de buffers', 'Por envío. Las barras claras son espera, no trabajo.', () => s.cols.sitio[T_ENVIO] + s.cols.sitio[T_ENVIO + 1], [['Física: copiar al buffer', sit(T_ENVIO)], ['Física: transferirlo', sit(T_ENVIO + 1)], ['Física → dibujo: viaje y cola', med(T_LLEGADA), 1], ['Edad del paso que se dibuja', med(T_LLEGADA + 1), 1], ['Vuelta del buffer vacío', sit(T_ENVIO + 2), 1], ['Página: copiar y transferir', () => prom.sale || 0], ['Página → física: viaje y cola', sit(T_ENVIO + 3), 1], ['Página → dibujo: viaje y cola', med(T_LLEGADA + 3), 1]]);
+  grupo('Hilo principal', 'Por tecla o movimiento del mouse.', () => prom.evento || 0, [['Atender y mandar', () => prom.evento || 0], ['Actualizar este cuadro', () => costoMide], ['Mayor demora en medio segundo', () => tarde, 1]]);
+}
+
 function mide() {
-  if (!E.panel && !E.fps) return; const p = s.cols.medidas, f = s.cols.sitio, n = (v, d = 1) => v.toFixed(d).replace('.', ',');
-  if (p[0]) {
-    $('fps').textContent = `${n(p[0], 0)} fps`; const F = { 'fps': n(p[0], 0), 'cuadro': `${n(p[1])} ms (peor ${n(p[2], 0)})`, 'placa': p[4] < 0 ? 'este navegador no lo mide' : n(p[4]) + ' ms', 'cpu': n(p[3]) + ' ms', 'fisica': `${n(f[4], 2)} ms × ${n(f[5], 0)}`, 'cuerpos': n(f[6], 0), 'mueven': n(f[7], 0), 'main': `${n(tarde, 0)} ms`, 'mira': p[7] ? n(p[7], 0) + ' ms' : '–', 'dibujos': n(p[5], 0), 'tri': n(p[6] / 1e6) + ' M', 'tam': `${p[8]}×${p[9]}` };
-    for (const k in F) $('m-' + k).textContent = F[k];
-  } tarde = 0;
+  if (!E.fps && !E.tiempos) { tarde = 0; return; } const t0 = performance.now(), p = s.cols.medidas, f = s.cols.sitio; if (!p[0]) return;
+  $('fps').textContent = `${n1(p[0], 0)} fps`; if (E.tiempos) {
+    mideEnvio(); $('t-fps').textContent = `${n1(p[0], 0)} fps`; const lento = p[4] > p[3] ? ['la placa', p[4]] : ['el hilo de dibujo', p[3]];
+    $('t-res').textContent = `Un cuadro cada ${ms(p[1])}, el peor ${ms(p[2])}. Lo más lento: ${lento[0]}, ${ms(lento[1])}.`;
+    for (const q of filas) { const v = q.lee(); q.v.textContent = v < 0 ? 'no se puede medir' : ms(v); if (q.i) q.i.style.transform = `scaleX(${clamp(v / LIMITE, 0, 1)})`; }
+    $('t-pie').textContent = `Del mouse al dibujo: ${p[7] ? ms(p[7]) : 'sin mover'}. Pasos por segundo: ${n1(f[5], 0)}, sin usar ${n1(p[T_LLEGADA + 2], 0)}. Buffer: ${n1(f[T_ENVIO + 5] / 1024, 1)} KB. ${n1(p[5], 0)} dibujos, ${n1(p[6] / 1e6, 1)} M triángulos. ${n1(f[6], 0)} cuerpos, ${n1(f[7], 0)} en movimiento. ${p[8]}×${p[9]}.`;
+  } tarde = 0; costoMide = performance.now() - t0;
 }
 setInterval(mide, 500);
 
 // ---------- teclado, mouse y dedos ----------
 addEventListener('keydown', e => {
   if (!lista || e.target.matches?.('input[type=range],select') || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (!e.repeat) { if (e.code === 'KeyG') return dios(!E.dios); if (e.code === 'KeyF') { $('foto').click(); return; } if (e.code === 'KeyM') { $('verMapa').click(); return; } }
+  if (!e.repeat) { if (e.code === 'KeyG') return dios(!E.dios); if (e.code === 'KeyF') { $('foto').click(); return; } if (e.code === 'KeyM') { $('verMapa').click(); return; } if (e.code === 'KeyT') { $('verTiempos').click(); return; } }
   if (!/^(Key[WASDQEC]|Arrow|Space|Shift)/.test(e.code)) return; if (modo !== ORBITA && !e.code.startsWith('Shift')) e.preventDefault(); if (e.repeat) return;
   tecla[e.code] = 1; if (e.code === 'Space') m[M.SALTO] = (m[M.SALTO] + 1) % 1e6; envia(); if (modo !== ORBITA) { $('ayuda').style.opacity = 0; guardaLuego(); }
 });

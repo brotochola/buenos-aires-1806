@@ -260,9 +260,7 @@ principal.js  ── mando ──►  fisica.js  ── posiciones ──►  vi
 
 ![Antes y después de empujar](devlog/14-empujar.jpg)
 
-**Medidas.** El panel de Ajustes tiene una sección Rendimiento: cuadros por segundo, tiempo de la placa, de cada hilo, demora del mouse, triángulos y cuerpos. Hay una casilla para dejar los cuadros por segundo siempre a la vista.
-
-![El panel](devlog/14-panel.jpg)
+**Medidas.** Con la T se abre un cuadro con los milisegundos de cada etapa (ver el punto 15). En Ajustes hay una casilla para dejar solo los cuadros por segundo.
 
 La prueba se hizo en una máquina **sin placa de video**, donde cada cuadro tarda segundos. Sirve para ver quién traba a quién, no para saber los cuadros por segundo reales:
 
@@ -279,3 +277,17 @@ La prueba se hizo en una máquina **sin placa de video**, donde cada cuadro tard
 - **Rapier** traía la WASM en base64 adentro del `.js`. Se separó en `rapier.wasm`, así el navegador la compila mientras baja.
 
 **Un error que apareció al sacar las fotos:** los barriles empujados seguían dibujados en su lugar. Si había un salto de vista, los dos pasos guardados quedaban iguales y el visor creía que nada se había movido. Ahora, después de un salto, ubica todo de nuevo.
+
+## 15. Cuánto tarda cada cosa
+
+**La T abre un cuadro con el tiempo de cada proceso, en milisegundos.** Una barra llena son 16,7 ms, lo que dura un cuadro a 60 por segundo.
+
+- **Placa de video:** sombras, reflejo de los charcos, escena, oclusión ambiental y color final. Lo mide la placa misma (`EXT_disjoint_timer_query_webgl2`) y el resultado llega unos cuadros después. Solo se mide con el cuadro abierto.
+- **Hilo de dibujo:** once etapas, desde recibir los pasos de física hasta el minimapa. Es lo que cuesta preparar las órdenes, no dibujarlas.
+- **Hilo de física:** el que camina, la gente, la carreta, Rapier y escribir las columnas.
+- **Envío de buffers:** copiar y transferir es trabajo. El viaje y la vuelta son espera, y van con barra clara: si el dibujo está ocupado, el buffer espera en la cola. Estos números ya los llevaba `sab-polyfill`.
+- **Hilo principal:** atender una tecla, actualizar el cuadro y la mayor demora.
+
+**Un detalle:** los tiempos no se suman entre sí. Los hilos y la placa trabajan a la vez, así que los cuadros por segundo los marca el más lento, que aparece arriba.
+
+![Los tiempos, en una máquina sin placa de video](devlog/15-tiempos.jpg)
