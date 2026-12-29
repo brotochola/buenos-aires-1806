@@ -65,9 +65,9 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--teja)}
 </style>
 <button id="grab" type="button"><img alt=""><span></span></button>
 <div id="stick"><i></i></div>
-<div id="ayuda" style="opacity:0">Clic para mirar con el mouse, Esc para soltarlo. WASD camina, Shift corre, Espacio salta, G vuela.</div>
+<div id="ayuda" style="opacity:0">Clic para mirar con el mouse, Esc para soltarlo. WASD camina, Shift corre, Espacio salta, E habla, L abre la libreta.</div>
 <details id="panel"><summary>Ajustes</summary><div class="in">
-<div class="mom"><span>Momento del día (1 a 4)</span><div id="momentos" role="group" aria-label="Momento del día"></div></div>
+<div class="mom"><span>Momento del día (1 a 4)</span><div id="momentos" role="group" aria-label="Momento del día"></div><button id="esperar" type="button">Dejar pasar el tiempo (R)</button></div>
 <label>Bruma <span id="v-bruma"></span><input id="bruma" type="range" min="0" max="100"></label>
 <label>Barro <span id="v-barro"></span><input id="barro" type="range" min="0" max="100"></label>
 <label>Luna <span id="v-luna"></span><input id="luna" type="range" min="0" max="100"></label>
@@ -86,7 +86,32 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--teja)}
 <button id="dios" type="button" aria-pressed="false">Modo Dios (G)</button>
 <canvas id="mapa" width="340" height="340" aria-label="Minimapa"></canvas>
 <div id="mira"></div>
-<div id="velo" aria-live="polite"><b></b></div>
+<div id="velo" aria-live="polite"><b></b><span></span></div>
+<style>
+#velo{align-content:center;justify-items:center;gap:10px}#velo span{color:#f3ead9b8;font:500 22px/1.2 "Alegreya Sans",system-ui,sans-serif}
+#hablar{position:fixed;left:50%;top:62%;transform:translate(-50%,6px);display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px 0 8px;border:0;background:#1d130cd9;color:#fff8ea;opacity:0;visibility:hidden;transition:opacity .16s,transform .16s;font-size:18px}#hablar.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#hablar kbd{font:700 17px/1 "Alegreya Sans",system-ui,sans-serif;background:#ffd98a;color:#2a1d14;min-width:30px;height:30px;display:grid;place-items:center}
+#charla{position:fixed;inset:0;z-index:4;visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s;touch-action:none}#charla.on{visibility:visible;opacity:1;transition:opacity .35s}
+#charla::after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(#0b070500,#0b0705bf 60%,#0b0705e6);z-index:-1}
+#ch-dice{position:absolute;left:50%;top:5.5%;transform:translateX(-50%);width:min(860px,calc(100vw - 36px));margin:0;text-align:center;text-wrap:balance;font:700 clamp(23px,2.7vw,36px)/1.24 Alegreya,Georgia,serif;color:var(--voz,#ffd98a);text-shadow:-2px -2px 0 #140b06,2px -2px 0 #140b06,-2px 2px 0 #140b06,2px 2px 0 #140b06,0 3px 14px #000a;opacity:0}
+#ch-dice.on{opacity:1;animation:asoma .16s ease-out}#ch-dice.yo{top:auto;bottom:21%;color:#fff8ea;font-size:clamp(21px,2.2vw,30px)}@keyframes asoma{from{opacity:0;translate:0 5px}}
+#ch-abajo{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(860px,100vw);padding:0 18px 22px;max-height:46%;display:flex;flex-direction:column}
+#ch-quien{color:var(--voz);font:700 17px/1.2 "Alegreya Sans",system-ui,sans-serif;min-height:21px;margin:0 0 6px 10px}
+#ch-op{display:flex;flex-direction:column;overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#fff8ea55 #0000}
+#ch-op button{flex:none;text-align:left;background:none;border:0;padding:5px 10px;min-height:36px;color:#d9c9ac;font:500 clamp(18px,1.6vw,22px)/1.25 "Alegreya Sans",system-ui,sans-serif}#ch-op button.ya{background:#ffd98a;color:#2a1d14}#ch-op button.chau{margin-top:4px}
+#ch-mas{position:absolute;right:26px;bottom:24px;color:#d9c9ac;margin:0;font-size:16px}#ch-nota{position:absolute;left:22px;top:20px;margin:0;color:#fff8ea;background:#1d130cd9;padding:7px 13px;opacity:0;transition:opacity .3s}#ch-nota.on{opacity:1}
+.charlando :is(#tit,#panel,#vistas,#mapa,#dios,#mira,#grab,#ayuda,#hablar,#stick,#verLibreta,#tiempos){visibility:hidden!important}
+#verLibreta{position:fixed;left:18px;top:134px;min-height:44px;padding:0 15px;border:0;background:var(--cal);box-shadow:var(--sombra)}.midiendo #tiempos{top:190px}
+#libreta{border:0;padding:0;background:var(--cal);color:var(--tinta);width:min(620px,calc(100vw - 28px));max-height:min(720px,calc(100dvh - 40px));box-shadow:var(--sombra)}#libreta::backdrop{background:#0b0705a6}#libreta[open]{display:flex;flex-direction:column}
+#libreta header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 20px 10px;border-bottom:1px solid var(--raya)}#libreta h2{font:700 26px/1.1 Alegreya,Georgia,serif;margin:0}#lb-lista{overflow:auto;padding:4px 20px 14px}#lb-lista section{padding:12px 0;border-bottom:1px solid var(--raya)}#lb-lista section:last-child{border:0}#lb-lista h3{font:700 20px/1.2 Alegreya,Georgia,serif;margin:0}#lb-lista p{margin:2px 0 0;font-size:16px}#lb-lista ul{margin:8px 0 0;padding-left:20px}#lb-lista li{margin:3px 0}
+#libreta footer{display:flex;justify-content:space-between;gap:10px;padding:10px 20px 14px;border-top:1px solid var(--raya)}#libreta footer button{min-height:44px;padding:0 15px;border:1px solid var(--raya);background:#fff}#lb-cerrar{background:var(--teja)!important;color:#fff}
+#esperar{width:100%;min-height:44px;margin-top:6px;border:1px solid var(--raya);background:#fff}
+@media(max-width:620px){#ch-mas{bottom:8px;right:16px}#ch-abajo{padding-bottom:16px;max-height:54%}}
+</style>
+<button id="hablar" type="button"><kbd>E</kbd><span></span></button>
+<button id="verLibreta" type="button">Libreta (L)</button>
+<div id="charla"><p id="ch-dice" aria-live="polite"></p><p id="ch-nota">Anotado en la libreta</p><div id="ch-abajo"><p id="ch-quien"></p><div id="ch-op" role="group" aria-label="Qué contestar"></div></div><p id="ch-mas" hidden>Clic o Espacio</p></div>
+<dialog id="libreta" aria-labelledby="lb-t"><header><h2 id="lb-t">Libreta</h2><span id="lb-fecha"></span></header><div id="lb-lista"></div><footer><button id="lb-nuevo" type="button">Empezar de nuevo</button><button id="lb-cerrar" type="button" autofocus>Cerrar</button></footer></dialog>
 <output id="fps"></output>
 <section id="tiempos" aria-label="Tiempo de cada proceso"><div id="t-fps">– fps</div><p id="t-res"></p><p id="t-pie"></p><div id="grupos"></div></section>
 <div id="vistas" role="group" aria-label="Vistas"></div>

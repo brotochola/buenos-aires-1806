@@ -5,7 +5,8 @@ import { GLTFLoader, EffectComposer, RenderPass, GTAOPass, ShaderPass, OutputPas
 import { joinSync, clock } from './lib/sab-polyfill/index.js';
 import { cargarVida, alguien, HOMBRES, MUJERES, MANO } from './vida.js';
 import { materia as materiaFina, materiaSuelo, materiaRio, materiaGente, animaEnPlaca, tGente, U, RUIDO, tRuido, AREA, CENTRO, AREAV, CENTROV, NV, alCargar, cargaTextura } from './materia.js';
-import { FUERTE, BANDERA, FUENTES, TONO, M, DIOS, ORBITA, MAXG, MAXC, D, ETAPAS_DIBUJO, T_DIBUJO, T_PLACA, T_LLEGADA, clamp, suave } from './datos.js';
+import { FUERTE, BANDERA, FUENTES, TONO, M, DIOS, ORBITA, MAXG, MAXC, D, ETAPAS_DIBUJO, T_DIBUJO, T_PLACA, T_LLEGADA, MOMENTOS, clamp, suave } from './datos.js';
+import { azar, VECINOS, sale } from './vecinos.js';
 import { dFuerte, suelo, piso, GRILLA } from './terreno.js';
 
 const { lienzo: LZ, mapa: MAPA, puerto, E, tactil, sync } = self.inicio, dice = (t, d) => postMessage({ t, ...d });
@@ -306,12 +307,36 @@ const entre = (k, i) => ANT[k][i] + (ACT[k][i] - ANT[k][i]) * mez, giro = (k, i)
 // ---------- camara: la mirada llega derecho del hilo principal; los pies, de la fisica ----------
 const lis = { yaw: 0, pit: 0, d: 0, c: new THREE.Vector3(), salto: -1 };
 function camara(dt) {
-  const m = mando, corte = m[M.TELE] !== lis.salto, mo = m[M.MODO], antes = E.orbita; E.orbita = mo === ORBITA; E.dios = mo === DIOS; if (cam.fov !== m[M.FOV]) { cam.fov = m[M.FOV]; cam.updateProjectionMatrix(); }
+  const m = mando, corte = m[M.TELE] !== lis.salto, mo = m[M.MODO], antes = E.orbita; E.orbita = mo === ORBITA; E.dios = mo === DIOS; { const f = m[M.FOV] + (CH.fov - m[M.FOV]) * suave(0, 1, CH.k); if (cam.fov !== f) { cam.fov = f; cam.updateProjectionMatrix(); } }
   const k = corte || !E.orbita ? 1 : 1 - Math.exp(-dt * 16); lis.yaw += (m[M.YAW] - lis.yaw) * k; lis.pit += (m[M.PIT] - lis.pit) * k; cam.rotation.set(lis.pit, lis.yaw, 0, 'YXZ');
   if (E.orbita) { lis.d += (m[M.DIST] - lis.d) * k; lis.c.lerp(v0.set(m[M.TX], m[M.TY], m[M.TZ]), k); orb.target.copy(lis.c); const h = Math.cos(lis.pit); cam.position.set(lis.c.x + Math.sin(lis.yaw) * h * lis.d, lis.c.y - Math.sin(lis.pit) * lis.d, lis.c.z + Math.cos(lis.yaw) * h * lis.d); }
   else if (saltoAct !== m[M.TELE]) cam.position.set(m[M.PX], m[M.PY], m[M.PZ]); // la fisica todavia no se entero del salto de vista
   else cam.position.set(entre('ojo', 0), entre('ojo', 1), entre('ojo', 2));
+  if (corte || E.orbita || E.dios) CH.k = 0; else encuadra(dt);
   lis.salto = m[M.TELE]; if (corte || antes !== E.orbita) sombra(true);
+}
+
+// ---------- conversar: quien esta adelante, y la camara que se le acerca ----------
+// El hilo principal lleva el dialogo. Aca solo se avisa a quien se tiene enfrente, se encuadra al que habla y se lo hace gesticular
+const HABLAN = [], PISO = [], CH = { con: null, k: 0, baja: 0, fov: 36, c: new THREE.Vector3(), y: 0, i: 0 }; let enfrente = null, tCerca = 0;
+function turno() { if (!V) return; const k = MOMENTOS.reduce((a, b, i) => Math.abs(b.hora - E.hora) < Math.abs(MOMENTOS[a].hora - E.hora) ? i : a, 0); for (const s of V.S) s.fuera = !sale(s.id, s.rol, k, s.farol); PISO.noche = k === 3; for (const o of PISO) o.layers.set(k === 3 ? 31 : 0);
+  for (const v of VECINOS) { const s = V.S.find(q => q.id === v.id), r = v.rutina[k]; if (s && r) { s.reposo = r.pts ? 'Walk_Loop' : 'Idle_Loop'; V.clip(s, s.reposo); } } }
+function charlar({ id, dice: habla, fin }) {
+  if (fin) { if (CH.con) { lis.yaw = CH.y; lis.pit = CH.i; dice('mirada', { yaw: CH.y, pit: CH.i }); } const s = CH.con?.s; if (s) { s.habla = null; V.clip(s, s.farol && prende > .02 ? 'Walk_Farol' : s.vuelve); } CH.con = null; return; }
+  const h = HABLAN.find(q => q.id === id); if (!h) return; if (CH.con !== h) { CH.con = h; if (h.s) h.s.vuelve = h.s.farol ? h.s.dia : h.s.clip; }
+  if (h.s) { h.s.habla = habla ? 'dice' : 'oye'; V.clip(h.s, h.s.farol && prende > .02 ? 'Idle_Farol' : habla ? 'Idle_Talking_Loop' : 'Idle_Loop'); }
+}
+function encuadra(dt) {
+  if (CH.con) { const h = CH.con, p = h.p, f = h.s ? h.s.caja.scale.y : 1; CH.c.set(p.x, p.y + h.alto * f, p.z); CH.fov = h.rol === 'jinete' || h.rol === 'piso' ? 40 : 37; }
+  CH.k = clamp(CH.k + (CH.con ? dt / .9 : -dt / .7), 0, 1); if (!CH.k) return; const k = suave(0, 1, CH.k), c = cam.position; if (CH.con?.rol === 'piso') CH.baja = .5; else if (CH.con) CH.baja = 0; c.y -= CH.baja * k; // frente a las que estan sentadas uno se agacha
+   const d = Math.hypot(CH.c.x - c.x, CH.c.z - c.z);
+  if (CH.con) { const y = Math.atan2(-(CH.c.x - c.x), -(CH.c.z - c.z)), i = Math.atan2(CH.c.y - .17 - c.y, d); CH.y = y; CH.i = i; } // la cara queda arriba del centro: abajo va el texto
+  const a = Math.atan2(Math.sin(CH.y - lis.yaw), Math.cos(CH.y - lis.yaw)); cam.rotation.set(lis.pit + (CH.i - lis.pit) * k, lis.yaw + a * k, 0, 'YXZ');
+}
+function mira(ah) { // diez veces por segundo: el mas centrado de los que estan a menos de tres metros
+  if (ah - tCerca < 100 || !HABLAN.length) return; tCerca = ah; let m = null, mv = 1e9; if (!E.orbita && !E.dios && !CH.con) { cam.getWorldDirection(v0); const l = Math.hypot(v0.x, v0.z) || 1, ex = v0.x / l, ez = v0.z / l;
+    HABLAN.forEach(h => { if (h.s ? h.s.fuera || h.n >= E.gente && h.rol !== 'vecino' : h.rol === 'piso' && PISO.noche) return; const dx = h.p.x - cam.position.x, dz = h.p.z - cam.position.z, d = Math.hypot(dx, dz), t = h.rol === 'jinete' ? 4 : 3.1; if (d > t || d < .1) return; const c = (dx * ex + dz * ez) / d; if (c < .86) return; const v = d - c * 6; if (v < mv) { mv = v; m = h; } }); }
+  const id = m?.id ?? null; if (id !== enfrente) { enfrente = id; dice('cerca', { id, n: m?.n, x: m?.p.x, z: m?.p.z, cerca: m?.cerca }); }
 }
 
 // ---------- composicion ----------
@@ -382,11 +407,11 @@ function informa(ah) {
 // ---------- ajustes que manda el panel: se juntan y se aplican una sola vez por cuadro, aunque la barra mande cien ----------
 const pide = { luz: false, calidad: false, plano: false, pantalla: false, mapa: false };
 function atiende({ t, d }) {
-  if (t === 'pantalla') { pantalla = d; pide.pantalla = true; return; } if (t !== 'E') return; Object.assign(E, d);
+  if (t === 'pantalla') { pantalla = d; pide.pantalla = true; return; } if (t === 'charla') return charlar(d); if (t !== 'E') return; Object.assign(E, d);
   for (const k in d) { if (/hora|bruma|barro|luna|fiesta/.test(k)) pide.luz = true; if (k === 'calidad') pide.calidad = true; if (k === 'plano') pide.plano = true; if (k === 'mapa') pide.mapa = true; if (k === 'cierto') U.cierto.value = d[k] ? 1 : 0; }
 }
 self.onmessage = ({ data }) => atiende(data); for (const d of self.cola.splice(0)) atiende(d);
-function aplica() { const p = pide; if (p.pantalla || p.calidad) { medirCalidad(); lentos = cuenta = 0; } if (p.luz) { luz(); if (E.aviso) { avisaLuz = 2; } } if (p.plano) verPlano(); if (p.mapa) ultM = ''; for (const k in p) p[k] = false; }
+function aplica() { const p = pide; if (p.pantalla || p.calidad) { medirCalidad(); lentos = cuenta = 0; } if (p.luz) { luz(); turno(); if (E.aviso) { avisaLuz = 2; } } if (p.plano) verPlano(); if (p.mapa) ultM = ''; for (const k in p) p[k] = false; }
 
 // ---------- bucle ----------
 let avisaLuz = 0, ulS = 0, ult = performance.now(), lentos = 0, cuenta = 0, lista = false, vMando = 0; const proximo = self.requestAnimationFrame ? f => self.requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
@@ -395,7 +420,7 @@ function cuadro() {
   juntaPlaca(); etapa(D.RECIBE); recibe(); etapa(D.CAMARA); aplica(); camara(dt); R.info.reset();
   U.t.value = uC.t.value = ah / 1000; fin.uniforms.t.value = (ah / 1000) % 10; domo.position.copy(cam.position);
   if (bandera) { const p = bandera.geometry.attributes.position, b = bandera.userData.b; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 1.7 - ah * .006) * .11 * x; p.array[i * 3 + 1] = b[i * 3 + 1] - x * x * .018; } p.needsUpdate = true; }
-  etapa(D.DETALLE); repartir(false); vive(dt); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > (E.orbita || E.dios ? 400 : 60)) { ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
+  etapa(D.DETALLE); repartir(false); vive(dt); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > (E.orbita || E.dios ? 400 : 60)) { ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
   etapa(D.ESCENA); comp.render(); if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
   const v = mando[M.SEG] * 1000 + mando[M.MS]; if (v !== vMando) { vMando = v; const l = clock() - v; if (l < 1000) reloj.lat = reloj.lat ? reloj.lat * .9 + l * .1 : l; } reloj.n++; reloj.total = (reloj.total || 0) + 1; reloj.peor = Math.max(reloj.peor, real); informa(ah);
   if (E.calidad === 'auto' && fino && real < 400 && ++cuenta > 12) { lentos = lentos ? lentos * .96 + real * .04 : real; if (cuenta > 100 && lentos > 36) { if (DPR > .8) { DPR = Math.max(.75, DPR * .8); medir(); } else if (nivel) { nivel = 0; esc.traverse(o => { if (o.isMesh && o.userData.simple) o.material = o.userData.simple; }); } cuenta = lentos = 0; } }
@@ -456,11 +481,12 @@ const CERCANOS = [], PICAN = []; let tP = 0;
 async function poblar() {
   V = await cargarVida({ materiaGente, animaEnPlaca, tGente, madera: m => materiaFina(m.name === 'cuero' ? 'tela' : m.name, m.color, '#d39a2c') }); esc.add(V.grupo);
   if (ao) { const f = ao._renderOverride; ao._renderOverride = function (...a) { V.normales(true); f.apply(this, a); V.normales(false); }; }
-  const pone1 = (s, x, z, g) => { s.caja.position.set(x, piso(x, z), z); s.caja.rotation.y = g; return s; }, az2 = L => L[Math.floor(Math.random() * L.length)], POBRE = ['negra', 'mujer'], P = Math.PI;
+  const pone1 = (s, x, z, g) => { s.caja.position.set(x, piso(x, z), z); s.caja.rotation.y = g; return s; }, az2 = L => L[Math.floor(azar() * L.length)], POBRE = ['negra', 'mujer'], P = Math.PI;
+  for (const v of VECINOS) { const s = V.persona(v.q, 'Idle_Loop', { rol: 'vecino', i: v.i, j: v.j }), [x, z, g] = v.rutina[1]; pone1(s, x, z, g); s.id = v.id; s.caja.scale.setScalar(1); }
   // vendedoras detras de los toldos, y quien compra enfrente
-  for (const [x, z] of [[-4, 22], [5, 24.5], [-20, 20.5], [-36, 20.5], [16, 22.5], [26, 21], [-28, 36], [-6, 33]]) { pone1(V.persona(az2(POBRE), az2(['Idle_Talking_Loop', 'Idle_Loop'])), x + .3, z - 1.3, 0); if (Math.random() < .75) pone1(V.persona(alguien(), 'Idle_Talking_Loop'), x - .4, z + 1.8, P); }
+  for (const [x, z] of [[-4, 22], [5, 24.5], [-20, 20.5], [-36, 20.5], [16, 22.5], [26, 21], [-28, 36], [-6, 33]]) { pone1(V.persona(az2(POBRE), az2(['Idle_Talking_Loop', 'Idle_Loop']), { rol: 'puesto' }), x + .3, z - 1.3, 0); if (azar() < .75) pone1(V.persona(alguien(), 'Idle_Talking_Loop'), x - .4, z + 1.8, P); }
   // ruedas de charla
-  const corro = [null, ['paisano', 'negro', 'hombre'], ['senor'], ['senora', 'senor'], null]; for (const [c0, [x, z, n]] of [[8, 40, 3], [-14, 47, 4], [-30, -62, 3], [20, -88, 3], [60, -60, 2]].entries()) for (let i = 0; i < n; i++) { const a = i / n * 2 * P; pone1(V.persona(corro[c0] ? az2(corro[c0]) : alguien(i ? undefined : HOMBRES), az2(['Idle_Talking_Loop', 'Idle_Loop'])), x + Math.sin(a) * .85, z + Math.cos(a) * .85, a + P); }
+  const corro = [null, ['paisano', 'negro', 'hombre'], ['senor'], ['senora', 'senor'], null]; for (const [c0, [x, z, n]] of [[8, 40, 3], [-14, 47, 4], [-30, -62, 3], [20, -88, 3], [60, -60, 2]].entries()) for (let i = 0; i < n; i++) { const a = i / n * 2 * P; pone1(V.persona(corro[c0] ? az2(corro[c0]) : alguien(i ? undefined : HOMBRES), az2(['Idle_Talking_Loop', 'Idle_Loop']), { rol: 'rueda' }), x + Math.sin(a) * .85, z + Math.cos(a) * .85, a + P); }
   // caballos atados a los palenques, burros de carga, bueyes y perros
   const bicho = (t, c, x, z, g, e) => { const b = V.animal(t, c, e); b.caja.position.set(x, piso(x, z), z); b.caja.rotation.y = g; esc.add(b.caja); const [hx, hy, hz] = CUERPO[t]; FIJOS.push([x, piso(x, z), z, g, hx, hy, hz, 0, hy, 0]); return b; };
   for (const [x, z, g, c] of [[21.4, 38, P, 'Idle'], [23.6, 38.3, P + .15, 'Graze'], [26.1, 38.6, P - .1, 'Idle'], [-44, 33, 2.7, 'Idle'], [-40.5, 34.4, 2.6, 'Graze'], [58, 34, 1.9, 'Graze']]) bicho('caballo', c, x, z, g);
@@ -472,19 +498,22 @@ async function poblar() {
   { const c = V.carreta('Walk'), h = V.persona('hombre', 'Walk_Loop'); h.vel = .74; h.boyero = true; esc.add(c.caja); CARRO = { c, px: null, fis: { x: -20, z: 52, g: 0, v: .72, h: V.S.length - 1, pts: [[-55, 51], [28, 53], [52, 47], [44, 71], [-20, 76], [-58, 70]] } }; }
   trastos(); papeles().catch(e => console.error('papeles', e));
   // los que caminan: van y vienen por rutas de puntos. Se crean todos y el control "Gente" decide cuantos se ven
-  const R1 = [[[-50, 26], [0, 30], [0, -30], [-50, -40]], [[70, -30], [74, -80], [30, -70]], [[0, 60], [0, -100], [-20, -140]], [[-66, -20], [-66, -130]], [[40, 14], [60, 40], [10, 52]], [[8.7, 95], [0, 60], [0, 20]], [[70, 20], [66, 62], [20, 62]], [[-10, -146], [60, -146], [60, -100]], [[-68, 28], [-40, 62], [-10, 55]], [[30, -30], [-40, -25], [-50, -100], [20, -120]]], al = (a, b) => a + Math.random() * (b - a);
+  const R1 = [[[-50, 26], [0, 30], [0, -30], [-50, -40]], [[70, -30], [74, -80], [30, -70]], [[0, 60], [0, -100], [-20, -140]], [[-66, -20], [-66, -130]], [[40, 14], [60, 40], [10, 52]], [[8.7, 95], [0, 60], [0, 20]], [[70, 20], [66, 62], [20, 62]], [[-10, -146], [60, -146], [60, -100]], [[-68, 28], [-40, 62], [-10, 55]], [[30, -30], [-40, -25], [-50, -100], [20, -120]]], al = (a, b) => a + azar() * (b - a);
   for (let n = 0; V.S.length < 396; n++) {
-    const r = R1[n % R1.length], dx = al(-3.2, 3.2), dz = al(-3.2, 3.2), pts = r.map(p => [p[0] + dx + al(-.8, .8), p[1] + dz + al(-.8, .8)]); if (Math.random() < .5) pts.reverse();
-    const s = V.persona(alguien(), Math.random() < .7 ? 'Walk_Formal_Loop' : 'Walk_Loop'), i = Math.floor(al(0, pts.length)), a = pts[i], b = pts[(i + 1) % pts.length], k = Math.random(); s.caja.position.set(a[0] + (b[0] - a[0]) * k, 0, a[1] + (b[1] - a[1]) * k); s.caja.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); s.ruta = { v: 1.02 * s.vel, pts, i: (i + 1) % pts.length };
+    const r = R1[n % R1.length], dx = al(-3.2, 3.2), dz = al(-3.2, 3.2), pts = r.map(p => [p[0] + dx + al(-.8, .8), p[1] + dz + al(-.8, .8)]); if (azar() < .5) pts.reverse();
+    const s = V.persona(alguien(), azar() < .7 ? 'Walk_Formal_Loop' : 'Walk_Loop'), i = Math.floor(al(0, pts.length)), a = pts[i], b = pts[(i + 1) % pts.length], k = azar(); s.caja.position.set(a[0] + (b[0] - a[0]) * k, 0, a[1] + (b[1] - a[1]) * k); s.caja.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); s.ruta = { v: 1.02 * s.vel, pts, i: (i + 1) % pts.length };
   }
-  enElPiso(); cargas(); jinetes(R1); V.deNoche(prende > .02);
-  puerto.postMessage({ t: 'vida', gente: [...V.S.map(s => ({ x: s.caja.position.x, y: s.caja.position.y, z: s.caja.position.z, g: s.caja.rotation.y, boyero: s.boyero, ...s.ruta })), ...JINETES.map(j => j.fis)], fijos: FIJOS, troncos: TRONCOS, carro: CARRO.fis, cosas: SUELTAS.map(c => c.fis) });
+  { const n = esc.children.length; enElPiso(); PISO.push(...esc.children.slice(n)); } cargas(); jinetes(R1); V.S.forEach((s, i) => { s.id = 's' + i; s.rol ??= 'camina'; }); JINETES.forEach((j, i) => { j.id = 'j' + i; });
+  // la lista de con quien se puede hablar: los que caminan, los que venden en el piso y los jinetes
+  HABLAN.push(...V.S.map((s, n) => ({ id: s.id, n, q: s.q, rol: s.rol, s, alto: 1.60, cerca: 1.55, p: s.caja.position })), ...EN_PISO.map(([x, z], i) => ({ id: 'p' + i, n: -1, q: i % 3 === 2 ? 'vieja' : 'mestiza', rol: 'piso', alto: .93, cerca: 1.75, p: new THREE.Vector3(x, piso(x, z), z) })), ...JINETES.map((j, i) => ({ id: j.id, n: V.S.length + i, q: 'paisano', rol: 'jinete', alto: 2.44, cerca: 2.5, p: j.b.caja.position })));
+  dice('gente', { lista: HABLAN.map(({ id, n, q, rol }) => ({ id, n, q, rol })) }); turno(); V.deNoche(prende > .02);
+  puerto.postMessage({ t: 'vida', gente: [...V.S.map(s => ({ id: s.id, rol: s.rol, farol: s.farol, x: s.caja.position.x, y: s.caja.position.y, z: s.caja.position.z, g: s.caja.rotation.y, boyero: s.boyero, ...s.ruta })), ...JINETES.map(j => j.fis)], fijos: FIJOS, troncos: TRONCOS, carro: CARRO.fis, cosas: SUELTAS.map(c => c.fis) });
 }
 // ---------- vendedoras sin puesto: sentadas en el suelo con la mercaderia sobre una manta (Vidal las dibujo asi, con huevos, gallinas y mulitas) ----------
 const EN_PISO = [[-10.5, 27, .2], [-13.2, 27.6, -.2], [2.5, 31.5, .1], [11.5, 30.5, -.5], [-24, 24.2, .1], [-26.8, 24.8, -.15], [19, 26.5, .3], [-33, 41, 1.2], [-3, 50, 2.6], [21, 48, -1.1]];
 function enElPiso() {
   const TONOS = { mestiza: [[1, 1, 1], [.35, 1.6, 3.6]], vieja: [[1, 1, 1], [3.2, 1.6, .5]] }, L = {}, fr = [], ca = [], M = [];
-  EN_PISO.forEach(([x, z, g], i) => { const q = i % 3 === 2 ? 'vieja' : 'mestiza', y = piso(x, z), s = Math.sin(g), c = Math.cos(g), a = (dx, dz) => [x + c * dx + s * dz, y, z - s * dx + c * dz]; (L[q + '|' + (i >> 1) % 2] ??= []).push([x, y, z, g]); FIJOS.push([x, y, z, g, .42, .42, .42, 0, .42, .1]); M.push([...a(0, .98), g, i]);
+  EN_PISO.forEach(([x, z, g], i) => { const q = i % 3 === 2 ? 'vieja' : 'mestiza', y = piso(x, z), s = Math.sin(g), c = Math.cos(g), a = (dx, dz) => [x + c * dx + s * dz, y, z - s * dx + c * dz]; (L[q + '|' + (i >> 1) % 2] ??= []).push([x, y, z, g]); FIJOS.push([x, y, z, g, .42, .42, .42, 0, .42, .1, 'piso']); M.push([...a(0, .98), g, i]);
     const pila = (dx, dz, n, r, col, chato = 1) => { for (let k = 0; k < n; k++) { const an = k * 2.4, d = r * .95 * Math.sqrt(k), h = k > n * .62 ? r * 2.3 : r * chato, [X, Y, Z] = a(dx + Math.cos(an) * d * (h > r * chato ? .55 : 1), dz + Math.sin(an) * d * (h > r * chato ? .55 : 1)); fr.push([X, Y + h, Z, r * (.9 + az() * .2), chato, col[k % col.length]]); } };
     const NAR = [[.62, .25, .035], [.55, .20, .03]], HUE = [[.72, .66, .56], [.62, .50, .38]], ZAP = [[.50, .22, .05], [.30, .30, .09]], PAN = [[.45, .27, .11], [.38, .21, .08]], PAP = [[.33, .22, .13], [.26, .17, .10]];
     [[() => { pila(-.32, .95, 16, .042, NAR); pila(.30, 1.1, 5, .115, ZAP, .78); }], [() => { ca.push([...a(-.3, .95), g]); pila(-.3, .95, 13, .028, HUE, 2.2); pila(.33, 1.05, 12, .055, PAN, .7); }], [() => { pila(-.3, 1.05, 18, .036, PAP); pila(.05, .92, 9, .03, HUE, 1); pila(.36, 1.05, 14, .042, NAR); }]][i % 3][0](); });
@@ -499,7 +528,7 @@ function enElPiso() {
 // ---------- lo que la gente lleva encima: canasto en la cabeza de dia, farol en la mano de noche ----------
 const CARGAS = []; let halosMano = null;
 function cargas() {
-  const ca = V.S.filter(s => s.ruta && (s.q === 'negra' || s.q === 'mujer') && Math.random() < .28), fa = V.S.filter(s => s.ruta && s.q === 'negro' && Math.random() < .6); for (const s of fa) { s.farol = true; s.dia = s.clip; }
+  const ca = V.S.filter(s => s.ruta && (s.q === 'negra' || s.q === 'mujer') && azar() < .28), fa = V.S.filter(s => s.ruta && s.q === 'negro' && azar() < .6); for (const s of fa) { s.farol = true; s.dia = s.clip; }
   const carga = (g, m, L, off, noche) => { const M = new THREE.InstancedMesh(g, m, L.length); M.frustumCulled = false; M.instanceMatrix.setUsage(THREE.DynamicDrawUsage); M.castShadow = !noche; M.receiveShadow = true; esc.add(M); CARGAS.push({ M, L, off, noche }); };
   const o = V.objetos.canasta, alto = q => q === 'negra' ? 1.655 : 1.80; for (const q of ['negra', 'mujer']) { const L = ca.filter(s => s.q === q); if (!L.length) continue; carga(o.geometry, o.material, L, new THREE.Matrix4().makeTranslation(0, alto(q), .02).multiply(o.matrixWorld)); const B = []; for (let i = 0; i < 15; i++) { const a = i * 2.4, d = .045 * Math.sqrt(i), g = new THREE.SphereGeometry(.052, 8, 6); g.translate(Math.cos(a) * d * 1.25, .16 + .05 * (1 - i / 15), Math.sin(a) * d); B.push(g); } carga(mergeGeometries(B), materiaGente(new THREE.MeshStandardMaterial({ name: 'fruta', color: q === 'negra' ? new THREE.Color(.45, .27, .11) : new THREE.Color(.60, .24, .035), roughness: .8 })), L, new THREE.Matrix4().makeTranslation(0, alto(q), .02)); }
   const B = []; for (const [x, z] of [[-.13, -.13], [.13, -.13], [-.13, .13], [.13, .13]]) B.push(caja(.018, .36, .018, x, .02, z)); B.push(caja(.30, .025, .30, 0, -.17, 0), caja(.32, .025, .32, 0, .20, 0), caja(.2, .08, .2, 0, .25, 0), caja(.03, .16, .03, 0, .36, 0), caja(.035, .12, .035, 0, -.10, 0)); const vg = mergeGeometries([caja(.25, .34, .004, 0, .02, .128), caja(.25, .34, .004, 0, .02, -.128), caja(.004, .34, .25, .128, .02, 0), caja(.004, .34, .25, -.128, .02, 0)]);
@@ -510,6 +539,7 @@ function llevar() {
   for (const { M, L, off, noche } of CARGAS) { let n = 0; if (!noche || deNoche) for (const s of L) if (s.d < 90) { s.caja.updateMatrix(); M.setMatrixAt(n++, m.multiplyMatrices(s.caja.matrix, off)); } M.count = n; M.visible = n > 0; M.instanceMatrix.needsUpdate = true; }
   const u = U.uMano.value; if (!halosMano) return; halosMano.visible = deNoche; if (!deNoche) { u[0].w = 0; return; }
   const p = halosMano.geometry.attributes.position, C = []; halosMano.userData.L.forEach((s, i) => { if (s.d > 200) { p.setXYZ(i, 0, -50, 0); return; } v0.set(MANO[0], MANO[1] - .27, MANO[2]).applyMatrix4(s.caja.matrix); p.setXYZ(i, v0.x, v0.y, v0.z); C.push([s.d, v0.x, v0.y, v0.z, (i * .6180339) % 1 * .98 + .01]); }); p.needsUpdate = true;
+  if (CH.k > .1) { const c = cam.position, dx = c.x - CH.c.x, dz = c.z - CH.c.z, l = Math.hypot(dx, dz) || 1; C.push([-1, CH.c.x + dx / l * .85 + dz / l * .5, CH.c.y - .05, CH.c.z + dz / l * .85 - dx / l * .5, .37]); } // de noche, uno levanta su farol para verle la cara al que habla
   C.sort((a, b) => a[0] - b[0]); for (let i = 0; i < 6; i++) C[i] ? u[i].set(...C[i].slice(1)) : u[i].w = 0;
 }
 // ---------- jinetes: van y vienen al paso; los que venden en la puerta de la pulperia esperan montados ----------
@@ -555,4 +585,4 @@ const PARED = []; function paredes() { // la fisica choca contra los mismos tria
   puerto.postMessage({ t: 'mundo', pos, ix }, [pos.buffer, ix.buffer]);
 }
 proximo(cuadro); empezar();
-self.__plaza = { U, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT };
+self.__plaza = { U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT };

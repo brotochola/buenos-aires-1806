@@ -5,6 +5,7 @@
 import { createSync } from './lib/sab-polyfill/index.js';
 import { clock } from './lib/sab-polyfill/metrics.js';
 import { VISTAS, FUENTES, TONO, COLUMNAS, M, PIE, DIOS, ORBITA, ETAPAS_FISICA, ETAPAS_DIBUJO, D, T_FISICA, T_ENVIO, T_DIBUJO, T_PLACA, T_LLEGADA, MOMENTOS, clamp } from './datos.js';
+import * as charla from './charla.js';
 
 const $ = id => document.getElementById(id), cv = $('c'), tactil = matchMedia('(pointer:coarse)').matches;
 const E = { vista: 'mercado', gente: 140, hora: 8.8, luz: 2, bruma: 8, barro: 45, luna: 3, fiesta: false, calidad: 'auto', foto: true, mapa: true, fps: false, tiempos: false, dios: false, plano: false, cierto: false, panel: false, p: null, yaw: 0, pit: 0, orb: null };
@@ -26,12 +27,20 @@ else {
   const NOTA = $('nota').textContent;
   pinta.onmessage = ({ data: d }) => {
     if (d.t === 'baja') { $('barra').firstElementChild.style.width = Math.min(100, d.n / d.total * 100) + '%'; $('ct').textContent = `Bajando la plaza: ${(d.n / 1e6).toFixed(1)} MB`; }
-    else if (d.t === 'paso') $('ct').textContent = d.txt; else if (d.t === 'nota') $('nota').textContent = d.txt || NOTA; else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt); else if (d.t === 'luz') luzLista?.();
+    else if (d.t === 'paso') $('ct').textContent = d.txt; else if (d.t === 'nota') $('nota').textContent = d.txt || NOTA; else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt); else if (d.t === 'luz') luzLista?.(); else if (d.t === 'gente') { charla.censo(d.lista); charla.precarga(); } else if (d.t === 'cerca') enfrente(d); else if (d.t === 'mirada') { yaw = d.yaw; pit = d.pit; envia(); }
     else if (d.t === 'perdida') { falla('La placa de video se reinició. Recargá la página y elegí la calidad Liviana.'); E.calidad = 'baja'; guarda(); }
     else if (d.t === 'lista') { lista = true; $('carga').remove(); ayuda(modo !== ORBITA && !E.p); }
   };
   fisica.onmessage = ({ data: d }) => { if (d.t === 'falla') falla(d.txt); };
 }
+// ---------- hablar con alguien: el dialogo se lleva aca; la fisica lo frena y lo da vuelta, y el dibujo le acerca la camara ----------
+let cerca = null; function enfrente(d) { cerca = d.id ? d : null; const b = $('hablar'); b.classList.toggle('on', !!cerca && !charla.charlando()); if (cerca) b.lastElementChild.textContent = `Hablar con ${charla.comoLoLlamo(cerca.id).replace(/^el /, 'el ')}`; }
+function habla() {
+  if (!cerca || charla.charlando() || cambiando || modo !== PIE) return; const q = cerca; $('hablar').classList.remove('on'); suelta(); if (document.pointerLockElement) document.exitPointerLock();
+  fisica.postMessage({ t: 'charla', id: q.id, n: q.n, x: q.x, z: q.z, cerca: q.cerca });
+  charla.empieza(q.id, x => { pinta.postMessage({ t: 'charla', d: { id: q.id, ...x } }); if (x.fin) { fisica.postMessage({ t: 'charla' }); try { if (!tactil) cv.requestPointerLock()?.catch?.(() => { }); } catch { } cv.focus({ preventScroll: true }); } });
+}
+$('hablar').onclick = habla;
 const manda = d => pinta?.postMessage({ t: 'E', d }); // ajustes: el dibujo los junta y los aplica una vez por cuadro
 
 // ---------- mando: lo que decide el que mira. Va entero en cada cambio; si no hay buffer libre sale apenas vuelve uno, con lo ultimo ----------
@@ -39,7 +48,7 @@ const evento = { ms: 0, n: 0 }; let modo = PIE, yaw = 0, pit = 0, dist = 100, fo
 function envia(tele) {
   const t0 = performance.now();
   const k = (a, b) => (tecla[a] || tecla[b] ? 1 : 0);
-  m[M.MODO] = modo; m[M.YAW] = yaw; m[M.PIT] = pit; m[M.F] = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') - palo[1]; m[M.L] = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + palo[0]; m[M.U] = k('Space', 'KeyE') - k('KeyC', 'KeyQ');
+  m[M.MODO] = modo; m[M.YAW] = yaw; m[M.PIT] = pit; m[M.F] = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') - palo[1]; m[M.L] = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + palo[0]; m[M.U] = k('Space', modo === DIOS ? 'KeyE' : 'Space') - k('KeyC', 'KeyQ');
   m[M.CORRE] = k('ShiftLeft', 'ShiftRight'); m[M.TOPE] = E.gente; m[M.TX] = T[0]; m[M.TY] = T[1]; m[M.TZ] = T[2]; m[M.DIST] = dist; m[M.FOV] = fov; m[M.VISTO] = document.hidden ? 0 : 1;
   if (tele) { m[M.TELE] = (m[M.TELE] + 1) % 1e6; m[M.PX] = tele[0]; m[M.PY] = tele[1]; m[M.PZ] = tele[2]; }
   const t = clock(); m[M.SEG] = Math.floor(t / 1000); m[M.MS] = t % 1000; s.commit(); evento.ms += performance.now() - t0; evento.n++;
@@ -76,9 +85,10 @@ $('foto').addEventListener('change', e => { E.foto = e.target.checked; grabado(u
 // ---------- cambio de momento: fundido a negro, cambia la luz mientras no se ve, y vuelve. Lo puede llamar cualquier evento de la historia ----------
 let cambiando = null, luzLista = null;
 async function momento(id, mas = {}) {
-  const x = MOMENTOS.find(q => q.id === id); if (!x || cambiando || !lista) return; if (x.hora === E.hora && !Object.keys(mas).length) return; cambiando = id; const v = $('velo'), pausa = q => new Promise(r => setTimeout(r, q)); v.firstElementChild.textContent = x.t; v.classList.add('on'); await pausa(750);
-  Object.assign(E, { hora: x.hora }, mas); textos(); const lista_ = new Promise(r => { luzLista = r; }); manda({ hora: x.hora, ...mas, aviso: 1 }); await Promise.race([lista_, pausa(6000)]); await pausa(650); v.classList.remove('on'); cambiando = null; guardaLuego();
+  const x = MOMENTOS.find(q => q.id === id); if (!x || cambiando || !lista || charla.charlando()) return; if (x.hora === E.hora && !Object.keys(mas).length) return; cambiando = id; const v = $('velo'), pausa = q => new Promise(r => setTimeout(r, q)), k = MOMENTOS.indexOf(x), dia = charla.pasaElTiempo(k); v.firstElementChild.textContent = x.t; v.lastElementChild.textContent = charla.fecha(); v.classList.toggle('dia', dia); v.classList.add('on'); await pausa(750);
+  Object.assign(E, { hora: x.hora }, mas); textos(); fisica.postMessage({ t: 'momento', k }); const lista_ = new Promise(r => { luzLista = r; }); manda({ hora: x.hora, ...mas, aviso: 1 }); await Promise.race([lista_, pausa(6000)]); await pausa(650); v.classList.remove('on'); cambiando = null; guardaLuego();
 }
+const ahora = () => MOMENTOS.findIndex(q => q.hora === E.hora), espera = () => momento(MOMENTOS[(ahora() + 1) % 4].id); $('esperar').onclick = espera;
 for (const x of MOMENTOS) { const b = document.createElement('button'); b.type = 'button'; b.dataset.h = x.hora; b.textContent = x.n; b.onclick = () => momento(x.id); $('momentos').append(b); }
 $('verTiempos').addEventListener('change', e => { cambia('tiempos', e.target.checked); mide(); });
 $('dios').onclick = () => { dios(!E.dios); cv.focus({ preventScroll: true }); };
@@ -115,11 +125,15 @@ setInterval(mide, 500);
 
 // ---------- teclado, mouse y dedos ----------
 addEventListener('keydown', e => {
+  if (charla.charlando()) { if (!e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); charla.tecla(e); } return; }
   if (!lista || e.target.matches?.('input[type=range],select') || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (!e.repeat) { if (e.code === 'KeyG') return dios(!E.dios); if (e.code === 'KeyF') { $('foto').click(); return; } if (e.code === 'KeyM') { $('verMapa').click(); return; } if (/^Digit[1-4]$/.test(e.code)) { momento(MOMENTOS[e.code[5] - 1].id); return; } if (e.code === 'KeyT') { $('verTiempos').click(); return; } }
+  if (e.code === 'Escape' && $('libreta').open) return $('libreta').close();
+  if (!e.repeat) { if (e.code === 'KeyE' && modo === PIE) { e.preventDefault(); return habla(); } if (e.code === 'KeyL') return verLibreta(); if (e.code === 'KeyR') return espera(); if (e.code === 'KeyG') return dios(!E.dios); if (e.code === 'KeyF') { $('foto').click(); return; } if (e.code === 'KeyM') { $('verMapa').click(); return; } if (/^Digit[1-4]$/.test(e.code)) { momento(MOMENTOS[e.code[5] - 1].id); return; } if (e.code === 'KeyT') { $('verTiempos').click(); return; } }
   if (!/^(Key[WASDQEC]|Arrow|Space|Shift)/.test(e.code)) return; if (modo !== ORBITA && !e.code.startsWith('Shift')) e.preventDefault(); if (e.repeat) return;
   tecla[e.code] = 1; if (e.code === 'Space') m[M.SALTO] = (m[M.SALTO] + 1) % 1e6; envia(); if (modo !== ORBITA) { $('ayuda').style.opacity = 0; guardaLuego(); }
 });
+function verLibreta() { const d = $('libreta'); if (d.open) return d.close(); charla.libreta(); suelta(); if (document.pointerLockElement) document.exitPointerLock(); d.showModal(); }
+$('verLibreta').onclick = verLibreta; $('libreta').addEventListener('click', e => { if (e.target === $('libreta')) $('libreta').close(); }); $('lb-cerrar').onclick = () => $('libreta').close(); $('lb-nuevo').onclick = () => { charla.deNuevo(); charla.libreta(); };
 const suelta = () => { for (const k in tecla) tecla[k] = 0; envia(); };
 addEventListener('keyup', e => { if (tecla[e.code]) { tecla[e.code] = 0; envia(); guardaLuego(); } }); addEventListener('blur', suelta); document.addEventListener('visibilitychange', () => envia());
 const gira = (dx, dy, k, tope) => { yaw -= dx * k * fov / 60; pit = clamp(pit - dy * k * fov / 60, -tope, tope); envia(); guardaLuego(); };
@@ -128,9 +142,9 @@ const orbita = (dx, dy, corre) => { // un dedo o boton izquierdo gira; dos dedos
   if (!corre) { const k = 2 * Math.PI / innerHeight; yaw -= dx * k; pit = clamp(pit - dy * k, -1.5707, -.07); } else { const k = 2 * dist * Math.tan(fov * Math.PI / 360) / innerHeight, sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pit); T[0] += (-cy * dx + sy * sp * dy) * k; T[1] += Math.cos(pit) * dy * k; T[2] += (sy * dx + cy * sp * dy) * k; }
   envia(); guardaLuego();
 }, acerca = f => { dist = clamp(dist * f, 20, 700); envia(); guardaLuego(); };
-cv.addEventListener('pointerdown', e => { cv.focus({ preventScroll: true }); $('grab').classList.remove('big'); if (modo !== ORBITA && e.pointerType === 'mouse') { if (libre()) return; try { cv.requestPointerLock()?.catch?.(() => { }); } catch { } } dedos.set(e.pointerId, [e.clientX, e.clientY]); sep = 0; try { cv.setPointerCapture(e.pointerId); } catch { } });
+cv.addEventListener('pointerdown', e => { if (charla.charlando()) return; cv.focus({ preventScroll: true }); $('grab').classList.remove('big'); if (modo !== ORBITA && e.pointerType === 'mouse') { if (libre()) return; try { cv.requestPointerLock()?.catch?.(() => { }); } catch { } } dedos.set(e.pointerId, [e.clientX, e.clientY]); sep = 0; try { cv.setPointerCapture(e.pointerId); } catch { } });
 // un clic captura el mouse y Esc lo suelta; si el navegador no deja, se mira arrastrando
-document.addEventListener('mousemove', e => { if (libre() && modo !== ORBITA) gira(clamp(e.movementX, -200, 200), clamp(e.movementY, -200, 200), .0022, 1.5); });
+document.addEventListener('mousemove', e => { if (libre() && modo !== ORBITA && !charla.charlando()) gira(clamp(e.movementX, -200, 200), clamp(e.movementY, -200, 200), .0022, 1.5); });
 document.addEventListener('pointerlockchange', () => { dedos.clear(); if (!libre()) suelta(); });
 cv.addEventListener('pointermove', e => {
   const a = dedos.get(e.pointerId); if (!a || libre()) return; const dx = e.clientX - a[0], dy = e.clientY - a[1]; a[0] = e.clientX; a[1] = e.clientY; if (modo !== ORBITA) return gira(dx, dy, .0032, 1.35);
@@ -144,5 +158,6 @@ addEventListener('resize', () => pinta?.postMessage({ t: 'pantalla', d: pantalla
 
 // ---------- arranque: donde habia quedado ----------
 { const { p, orb, yaw: y, pit: i, dios: d, vista } = E; $('panel').open = !!E.panel; ir(vista); if (modo === ORBITA && orb) { T.splice(0, 3, ...orb.t); dist = orb.d; yaw = y; pit = i; envia(); } else if (modo === PIE && p) { yaw = y; pit = i; E.dios = !!d; modo = d ? DIOS : PIE; envia(p); textosModo(); } textos(); }
-window.__plaza = { E, momento, ir, dios, cambia, s, sync, mira: (p, y, i) => { yaw = y; pit = i; modo = PIE; envia(p); }, vuela: (p, y, i) => { yaw = y; pit = i; modo = DIOS; envia(p); }, tecla: (k, v) => { tecla[k] = v; envia(); } };
+fisica?.postMessage({ t: 'momento', k: ahora() }); charla.ajusta(ahora());
+window.__plaza = { habla, E, momento, ir, dios, cambia, s, sync, mira: (p, y, i) => { yaw = y; pit = i; modo = PIE; envia(p); }, vuela: (p, y, i) => { yaw = y; pit = i; modo = DIOS; envia(p); }, tecla: (k, v) => { tecla[k] = v; envia(); } };
 window.__visor = 1;
