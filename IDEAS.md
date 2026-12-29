@@ -27,19 +27,21 @@
 - Repetir las mismas cámaras en cada etapa para el antes y después.
 
 ## Gente: qué falta
-- **Variedad:** hay un solo hombre y una sola mujer, con colores de ropa al azar. Ya hay caras probadas para sumar: viejo, hombre afro, rasgos indígenas. Faltan mujeres afro (la mayoría de las lavanderas y vendedoras), chicos y viejas.
-- **Clases sociales:** todos son gente del pueblo. Faltan señoras de mantilla, comerciantes de casaca, curas, soldados del Fijo.
+- **Soldados del Fijo:** confirmar el uniforme de 1806. Patricios no: se crearon en septiembre, después de la Reconquista.
+- **Quiénes:** chicos, viejos, curas, lavanderas en la orilla, aguateros, el vendedor de gallinas de Vidal.
+- **Caras:** cada tipo tiene una sola. Sumar dos o tres por tipo.
+- **Peinado de las mujeres:** el rodete alto trenzado no es de época. Cambiar por trenza larga.
+- **Quién lleva el farol:** ahora va solo. Que camine unos pasos delante de un señor.
 - **Gestos:** los brazos casi no se mueven para no cruzar la tela. Para que gesticulen hay que simular la tela en cada animación.
-- **Peinado de la mujer:** el rodete alto trenzado no es de época. Cambiar por trenza larga.
-- **Oficios:** lavanderas arrodilladas, gente sentada, aguateros. Necesitan ropa simulada en esa pose.
+- **Vendedoras:** están quietas. Que levanten la cabeza o la mano cuando alguien pasa.
 - **Los que caminan** siguen rutas fijas y ya esquivan, pero si quedan trabados caminan en el lugar.
 - **Multitudes de miles:** billboards para los muy lejanos.
 
 ## Animales y objetos
-- **Montura:** la del caballo es de vaquero. Cambiar por recado criollo con cojinillo.
+- **Montura:** la de los caballos atados es de vaquero. Cambiar por recado criollo; los jinetes ya llevan manta.
 - **Galera:** es de fines del siglo XIX, está lejos a propósito. En 1806 había muy pocos coches.
 - **Bueyes:** el yugo va en el cuello; en el Río de la Plata se ataba a los cuernos.
-- **Jinetes:** gente a caballo cruzando la plaza, y aguateros con su carro.
+- **Jinetes:** son todos el mismo con otro color. Falta uno rico, y el aguatero con su carro.
 - **Perros y gallinas** que caminen, no solo quietos.
 
 ## Vegetación, luces y paredes: qué falta
@@ -59,10 +61,3 @@
 ## Imagen: lo próximo
 - **Paredes que titilan a lo lejos:** hay casas con dos paredes en el mismo lugar. Sacar las repetidas en `blender/plaza.py`.
 - **Hornear la luz completa** de los cuatro momentos: rebotes bajo la Recova, sombras blandas, velas. Probar primero solo con la Recova.
-
-## La próxima tanda: gente
-- **Sombreros:** los de ala ancha parecen de cowboy. Rehacerlos como los de Buenos Aires de 1806.
-- **Quiénes:** gente negra y mestiza, aristócratas, más formas de vestir. Verificar los Patricios: el regimiento se formó después de la primera invasión.
-- **De noche:** cómo se alumbraba el que caminaba (farol de mano, un esclavo o un chico adelante con el farol).
-- **Vendedores sin puesto**, con la mercadería sobre una tela en el piso.
-- **Jinetes** cruzando la plaza. Más objetos.

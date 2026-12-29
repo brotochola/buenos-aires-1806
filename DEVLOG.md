@@ -322,3 +322,47 @@ La oclusión calculada en vivo sigue en la calidad **Máxima**, para fotos y vid
 ![Los cuatro momentos](devlog/16-momentos.jpg)
 
 **Probado y descartado:** dibujar primero solo la profundidad, para no calcular materiales de paredes tapadas. Ganaba un 3%, dentro del ruido de la medición.
+
+## 17. La ciudad completa: siete personas distintas, vendedoras en el piso, faroles de mano y jinetes
+
+**El problema:** había un solo hombre y una sola mujer, y el sombrero de él parecía de cowboy. En 1806 esta plaza no se veía así: según los censos de 1778 y 1810, cerca de un tercio de la ciudad era gente negra y mulata, en su mayoría esclavizada.
+
+![Los siete que caminan](devlog/17-fila.jpg)
+
+**Quiénes son, de izquierda a derecha:**
+
+| Quién | Qué lleva | De dónde sale |
+|---|---|---|
+| Paisano mestizo | Poncho blanco con listas rojas, pañuelo atado a la cabeza, descalzo | Vidal |
+| Hombre de poncho | Sombrero "panza de burra": copa alta de fieltro, ala muy corta, sobre un pañuelo | Trabajos sobre el traje del gaucho |
+| Hombre negro | Chaqueta abierta, camisa sin cuello, descalzo | Vidal, el vendedor de gallinas |
+| Señor | Levita azul, chaleco de seda a rayas, camisa cerrada con chorrera, galera con hebilla, botas | Vidal, moda de 1800 |
+| Mujer de rebozo | Rebozo de lana sobre la cabeza, pollera | Vidal |
+| Mujer negra | Pañuelo a cuadros anudado, chal, descalza | Vidal, Wilde |
+| Señora | Vestido negro de iglesia y mantilla de encaje | Vidal |
+
+**Cómo se hace cada uno.** `blender/gente/tipos.py` tiene una receta por persona: cuerpo, cara, piel, prendas y colores. El resto es común. La ropa cae con simulación de tela sobre el cuerpo. Lo que no existía se modela en `tocados.py`: pañuelos, los dos sombreros, el pelo mota, el chaleco, el corbatín, la chorrera, los botones y las patillas. En la página, cada tipo cambia de color por persona, así que casi no hay dos iguales.
+
+**El señor salió mal la primera vez.** Tenía la camisa abierta y un moño corrido que parecía barba. Un hombre rico no salía así: ahora lleva el cuello cerrado y levantado.
+
+**Vendedoras sin puesto.** Diez mujeres arrodilladas con la mercadería sobre una manta: huevos, pan, naranjas, zapallos. Vidal las dibujó así en esta misma plaza. Tienen una sola postura, con la ropa simulada de rodillas, y todos sus materiales van en una sola imagen.
+
+![Vendedoras en el piso](devlog/17-vendedoras.jpg)
+
+**De noche, faroles de mano.** Wilde cuenta que el que salía de noche llevaba un criado adelante con el farol. Hay hombres con farol: cambian de caminata, levantan el brazo, y la luz va con ellos. Los seis más cercanos iluminan de verdad el piso y las paredes; los demás son solo un brillo.
+
+![Farol de mano](devlog/17-farol.jpg)
+
+**De día, canastas en la cabeza.** Algunas mujeres llevan frutas o pan en equilibrio.
+
+**A caballo.** Cinco jinetes cruzan la plaza y uno está parado. El jinete va atado al lomo, así que sube y baja con el paso. En la física, el caballo es una caja larga que dobla más despacio que una persona.
+
+![A caballo](devlog/17-a-caballo.jpg)
+
+**Un error para el video:** las vendedoras aparecieron convertidas en postes. El modelo guarda las posiciones como números enteros para pesar menos, y hay que multiplicarlas para devolverlas a metros. Con enteros no entraban los decimales. Lo arreglé y quedaron más chicas y dos metros atrás de su manta, porque la cuenta se hacía dos veces.
+
+**¿Y los Patricios?** No están, a propósito. El regimiento se creó a mediados de septiembre de 1806, un mes después de la Reconquista. Los soldados de línea eran del regimiento Fijo; falta confirmar el uniforme antes de ponerlos.
+
+**Qué es supuesto:** cuánta gente hay de cada tipo, los colores, y las caras. Los grabados de Vidal son de unos diez años después.
+
+**Cuánto pesa:** los modelos nuevos suman unos 15 MB, que bajan cuando la plaza ya se puede recorrer.

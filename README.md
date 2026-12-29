@@ -47,6 +47,7 @@ npm run ver            # http://localhost:8000
 | Casas | Línea de las calles (plano de 1867) | Cada casa |
 | Iglesias | Lugar aproximado | Forma |
 | Mercado | Toldos y ranchos (Vidal, unos diez años después) | Ubicación exacta |
+| Gente | Ropa (Vidal), un tercio de población negra y mulata (censos de 1778 y 1810) | Caras, colores y cuántos hay de cada uno |
 
 La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban de mañana (bando de 1777), farol obligatorio en la puerta de tiendas y pulperías (bando de 1770) y 600 candilejas para iluminar el Cabildo en fiestas (1791).
 
@@ -63,7 +64,8 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 - Animaciones de la gente: [Quaternius](https://quaternius.com), CC0.
 - Cuerpos, pieles, ojos y pelo corto: [MakeHuman / MPFB](https://static.makehumancommunity.org), CC0. Pieles de jartur69 y Mindfront (CC0).
 - Prendas base CC0: pantalón, pollera y zapatos de Margaret Toigo; botas de culturalibre.
-- Prendas base **CC-BY** (modificadas: simuladas y con otra tela): camisa "Boho top" y peinado "Braid bun" de Elvaerwyn; blusa "Lace-up blouse" de punkduck.
-- Telas escaneadas: Poly Haven, CC0. Poncho, rebozo, sombrero y carreta son de este proyecto.
+- Prendas base **CC-BY** (modificadas: simuladas y con otra tela): camisa "Boho top" y peinado "Braid bun" de Elvaerwyn; blusa "Lace-up blouse" de punkduck; camisa "Male shirt untucked" y blusa "Ruffle sleeve peasant blouse" de Elvaerwyn; pantalón "Male trousers 1" y saco "Cardigan long open front" de Mindfront.
+- Población: censos de 1778 y 1810 en [CORE 20124038](https://core.ac.uk/download/20124038.pdf). Faroles de mano y vendedoras: Wilde, citado arriba.
+- Telas escaneadas: Poly Haven, CC0. Poncho, rebozo, mantilla, pañuelos, sombreros, chaleco, chorrera, recado del jinete y carreta son de este proyecto.
 - [three.js](https://threejs.org), MIT. [Rapier](https://rapier.rs), Apache 2.0. [sab-polyfill](https://github.com/brotochola/sab-polyfill), MIT.
 - Tipografías: Homemade Apple (Apache 2.0), Nothing You Could Do y Alegreya (OFL).
