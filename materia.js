@@ -182,21 +182,23 @@ mat4 posa(){float c=mod(tG*iAnim.w+iAnim.z,iAnim.y),k=fract(c);int a=int(iAnim.x
 }
 // Toma el material del .glb (color + relieve escaneados) y le suma la luz de cielo, las velas y la bruma de la plaza.
 // manto: tinte del poncho o rebozo; en la version de lejos lo limita la mascara _manto del modelo.
-export function materiaGente(orig, { manto = null, tinte = null, lejos = false } = {}) {
-  const m = orig.clone(), piel = /^piel/.test(orig.name); m.envMapIntensity = .8; m.metalness = 0; m.side = THREE.DoubleSide; m.shadowSide = THREE.DoubleSide;
-  if (/^pelo/.test(orig.name)) { m.transparent = false; m.depthWrite = true; m.alphaTest = .3; m.alphaToCoverage = true; }
+export function materiaGente(orig, { manto = null, tinte = null, lejos = false, cara = null } = {}) { // cara: recorte de la piel con el doble de detalle, para cuando se conversa
+  const m = orig.clone(), piel = /^piel/.test(orig.name), ojo = orig.name === 'ojo'; m.envMapIntensity = .8; m.metalness = 0; m.side = THREE.DoubleSide; m.shadowSide = THREE.DoubleSide;
+  if (/^pelo/.test(orig.name)) { m.transparent = false; m.depthWrite = true; m.alphaTest = /ceja|pest/.test(orig.name) ? .16 : .3; m.alphaToCoverage = true; }
+  if (ojo) { m.alphaTest = .5; m.envMapIntensity = 1.3; } // la cornea es una capa transparente delante del iris: si se dibuja, tapa el ojo de negro
   if (tinte) m.color.copy(tinte); const tM = { value: manto || new THREE.Color(1, 1, 1) };
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#d39a2c') }, tM });
+    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#d39a2c') }, tM, tCara: { value: cara } });
     s.vertexShader = VERT(s.vertexShader); if (lejos) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float _manto;varying float vM;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvM=_manto;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono,tM;${lejos ? 'varying float vM;' : ''}${COMUN}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono,tM;${lejos ? 'varying float vM;' : ''}${cara ? 'uniform sampler2D tCara;' : ''}${COMUN}`)
+      .replace('#include <map_fragment>', cara ? `#include <map_fragment>\n{vec2 q=(vMapUv-vec2(.72,.33))/vec2(.265,.37),b=smoothstep(vec2(0.),vec2(.06),q)*smoothstep(vec2(0.),vec2(.06),1.-q);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(tCara,q).rgb*diffuse,b.x*b.y);}` : ojo ? '#include <map_fragment>\ndiffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,.55)*.72;' : '#include <map_fragment>')
       .replace('#include <color_fragment>', `#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=${lejos ? 'mix(vec3(1.),tM,vM)' : 'tM'};diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnW=normalize(inverseTransformDirection(normal,viewMatrix));')
       // la piel deja pasar algo de luz roja en el borde de la sombra
       .replace('#include <lights_fragment_end>', LUZ + (piel ? 'float ns=dot(nW,sol);reflectedLight.directDiffuse+=diffuseColor.rgb*solC*vec3(.10,.025,.012)*smoothstep(-.35,.1,ns)*(1.-smoothstep(.1,.5,ns));' : ''))
-      .replace('#include <fog_fragment>', AIRE);
+      .replace('#include <fog_fragment>', (piel || ojo ? `gl_FragColor.rgb=mix(vec3(dot(gl_FragColor.rgb,vec3(.3,.59,.11)))*vec3(1.12,.98,.8),gl_FragColor.rgb,1.-${piel ? '.30' : '.5'}*min(vela,1.));` : '') + AIRE); // a la luz de la vela el ojo se acostumbra: la piel no se ve tan roja
   };
-  m.customProgramCacheKey = () => 'g2' + (lejos ? 'l' : '') + (piel ? 'p' : ''); return m;
+  m.customProgramCacheKey = () => 'g4' + (lejos ? 'l' : '') + (piel ? 'p' : '') + (cara ? 'c' : '') + (ojo ? 'o' : ''); return m;
 }
 
 // ---------- suelo ----------
