@@ -1,0 +1,14 @@
+{
+  "name": "buenos-aires-1806",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "modelo": "python blender/plaza.py && node blender/chico.mjs",
+    "ver": "python -m http.server 8000"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.0.0",
+    "@gltf-transform/extensions": "^4.0.0",
+    "@gltf-transform/functions": "^4.0.0"
+  }
+}
