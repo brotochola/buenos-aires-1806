@@ -765,3 +765,19 @@ Facundo pidió carteles de calles y de lugares, "aunque no hubiera en la época 
 - **Flechas que no se leían de atrás.** El palo pasaba por delante de las letras. Ahora cada flecha son dos tablas, una de cada lado del palo.
 
 **Cuánto pesa:** dos imágenes y tres mallas, sin importar cuántos carteles haya.
+
+## 32. Paredes que vibran y casas con huecos
+
+Los dos errores los encontró Facundo jugando: "hay paredes que vibran" y "hay casas que sus paredes no encajan bien y dejan gaps".
+
+**Las que vibraban.** Cuando dos caras están exactamente en el mismo plano, la placa de video no sabe cuál va adelante y elige distinto en cada cuadro. La tapia del patio pasaba justo por encima de la pared de la casa, y eran casi todas las casas: 58.591 metros cuadrados encimados. Quedan 112, en tiras finas. En las manzanas de la plaza era otra cosa: en cada esquina había dos casas ocupando el mismo lugar. Ahora hay una sola, con ventanas a las dos calles.
+
+![Arriba, antes: en celeste, lo que titila al mover la cámara un centímetro. Abajo, ahora](devlog/32-vibra.jpg)
+
+**Los huecos.** El frente se arma aparte, con 36 centímetros de profundidad para las ventanas, y la pared del costado arrancaba recién después. Pegada a otra casa no se notaba; suelta, se veía el campo a través. Lo tenían las 1.919 casas.
+
+![Una casa suelta, antes y ahora](devlog/32-hueco.jpg)
+
+**Las sombras** también temblaban un poco al caminar: el mapa de sombras se corría de a fracciones de punto. Ahora se corre de a puntos enteros.
+
+**Para que no vuelva a pasar** hay dos pruebas nuevas que revisan todas las casas en segundos, sin abrir el juego: una tira casi dos millones de rayos buscando huecos y la otra busca caras encimadas.

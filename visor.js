@@ -135,6 +135,8 @@ const uls = new THREE.Vector3(1e9, 0, 0); let ulr = 0;
 function sombra(ya) {
   const c = E.orbita ? orb.target : cam.position, r = E.orbita ? clamp(cam.position.distanceTo(orb.target) * .75, 120, 300) : E.dios ? clamp(Math.round(cam.position.y / 20) * 32, 95, 300) : 95;
   if (!ya && uls.distanceTo(c) < r * .22 && r === ulr) return; uls.copy(c); ulr = r; const f = new THREE.Vector3(); cam.getWorldDirection(f); f.y = 0; const m = c.clone().addScaledVector(f, E.orbita ? 0 : r * .55); m.y = 0;
+  // el mapa de sombras se corre de a puntos enteros: si no, al caminar los bordes de las sombras tiemblan
+  { const p = 2 * r / sol.shadow.mapSize.x, z = luzDir, a = new THREE.Vector3(0, 1, 0).cross(z).normalize(), b = z.clone().cross(a), da = m.dot(a), db = m.dot(b); m.addScaledVector(a, Math.round(da / p) * p - da).addScaledVector(b, Math.round(db / p) * p - db); }
   sol.target.position.copy(m); sol.position.copy(m).addScaledVector(luzDir, 420); const s = sol.shadow.camera; s.left = s.bottom = -r; s.right = s.top = r; s.near = 60; s.far = 800; s.updateProjectionMatrix(); sol.target.updateMatrixWorld(); R.shadowMap.needsUpdate = true;
 }
 
