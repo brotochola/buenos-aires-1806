@@ -861,3 +861,49 @@ De noche, los siete de la pulpería de la plaza contestan. Cada uno sigue en lo 
 **El mercado que se dibujaba desde Miserere.** La vista "Enlazando en Miserere" pesaba 1,9 millones de triángulos, y un tercio no era de ahí: eran la fruta, los toldos y los animales de la plaza, a dos kilómetros. Ahora, desde el campo, del centro se dibujan solo las paredes, los techos y las torres. Quedó en 1,26 millones y se ve igual.
 
 La primera versión también borró a los jinetes y a la carreta. Se notó porque la foto con el arreglo y la foto sin el arreglo se sacaron con el mismo encuadre.
+
+## 37. El panel, las sombras y las orillas
+
+"La sombra va trabada, ¿por qué? Y los arroyos tienen sus costados como triángulos feos", dijo Facundo, con una captura. Pidió además poder tocar todos los parámetros y ver cuánto cuesta cada uno.
+
+**El panel.** En Ajustes, "Todos los parámetros" tiene 31 controles. Al mover uno, al lado aparece cuánto suma o resta en la placa. Se arman dos configuraciones, A y B, y con la X se salta de una a otra. "Copiar" da un texto corto, como `alta sombraHz:30`, que también se puede poner en la dirección.
+
+![El panel, en el mercado](devlog/37-panel.jpg)
+
+**La sombra iba a los saltos porque se dibujaba 15 veces por segundo,** y el cuerpo se mueve 60. Dibujarla en todos los cuadros costaba el doble. La idea de Facundo fue la que sirvió: un mapa para lo quieto y otro para lo que se mueve. Lo quieto se guarda, y en cada cuadro se restaura solo el pedazo donde hay gente. En el mercado, por cuadro, la placa tarda:
+
+| | Placa |
+|---|---|
+| Antes, 15 por segundo | 1,24 ms |
+| En todos los cuadros, sin guardar | 2,35 ms |
+| En todos los cuadros, guardando lo quieto | 1,48 ms |
+
+Ahorra 0,87 ms. El plan pedía 1 ms: no llega, pero al procesador también le ahorra otro, así que quedó.
+
+**Los triángulos eran el propio terreno.** Tenía un punto cada 2 metros, y una zanja mide 5 de ancho. Ahora cerca del agua hay uno cada 50 cm, y la luz se suaviza entre punto y punto.
+
+**Después, la forma.** En las [fotos](referencias/zanjones.md) las dos orillas nunca son iguales. Del lado de afuera de la curva el agua come y queda un corte. Del de adentro deja barro y queda una bajada suave. Ahora los nueve arroyos son así, con tierra negra arriba, tosca en capas, barro al pie, pasto que cae del borde y juncos solo en manchones.
+
+![A la izquierda, un arroyo real (U.S. Fish and Wildlife Service, dominio público). A la derecha, el zanjón del medio](devlog/37-corte-y-foto.jpg)
+
+![El mismo lugar del campo, antes y ahora](devlog/37-antes-y-ahora.jpg)
+
+**Lo que apareció en el camino:**
+
+- **Un tirón de un décimo de segundo al correr por el campo.** Se volvía a calcular lo que ya se había calculado. En el vado, los cuadros de más de 40 ms pasaron de 7 a 0.
+- **Donde se juntan dos arroyos había un escalón** de más de un metro. Ahora vale el que baja más.
+- **El pasto y la tierra seca brillaban blancos** con el sol de frente, como si estuvieran mojados.
+- **Los pies.** El suelo que se pisa no es el mismo que se dibuja. En los puntos peores, uno de cada veinte, se apartaban 44 cm. Ahora son 7. Justo en el borde de un corte puede ser más.
+
+**Las calidades se eligieron midiendo** cada control por separado, en una GTX 1650. Media era igual a Alta en una pantalla común: ahora es un nivel propio. Cuadros por segundo a 1920 × 950:
+
+| | Mercado | Bajo el arco | Vado | Domingo | Puente |
+|---|---|---|---|---|---|
+| Liviana | 60 | 59 | 60 | 60 | 60 |
+| Media | 48 | 46 | 60 | 60 | 60 |
+| Alta | 40 | 43 | 60 | 60 | 60 |
+| Máxima | 33 | 27 | 60 | 60 | 58 |
+
+San Francisco, Camino Real y la pulpería de campo dan entre 58 y 60 en Alta. Adentro de la pulpería de la plaza, de noche, Alta da entre 49 y 60 según para dónde se mire, y Media entre 56 y 60.
+
+**Lo que no quedó bien:** en el mercado y bajo el arco, Media y Alta no llegan a 60. Lo caro son los materiales finos y la gente de cerca, y eso no se arregla con el panel. Y la primera vez que aparece algo nuevo en el campo todavía puede haber un tirón de un décimo de segundo.

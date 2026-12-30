@@ -1,6 +1,6 @@
 // Todo lo que se puede tocar del dibujo, en una sola tabla. El panel (panel.js) se arma solo a partir de esto, y el hilo de dibujo lee los valores de `A`.
 // Para sumar un control alcanza con un renglon aca y con leer A.clave donde haga falta.
-//   valores: uno por calidad, en el orden de NIVELES. Uno solo = igual en todas
+//   valores: uno por calidad, en el orden de NIVELES. Uno solo = igual en todas. Se eligieron midiendo cada control por separado: ver devlog, capitulo 37
 //   tactil:  el maximo en un celular o una tablet
 //   rehace:  que hay que volver a armar cuando cambia (REHACE, en visor.js). Sin esto, se lee en cada cuadro
 export const NIVELES = ['baja', 'media', 'alta', 'maxima'];
@@ -9,47 +9,47 @@ export const GRUPOS = [
   ['Sombras del sol', [
     { k: 'sombraHz', n: 'Se redibujan', op: [[15, '15 por segundo'], [30, '30 por segundo'], [60, '60 por segundo'], [240, 'En todos los cuadros']], valores: [30, 240, 240, 240], tactil: 30 },
     { k: 'sombraGuarda', n: 'Guardar las de lo quieto', de: SI, valores: [1], rehace: 'sombra' }, // en cada cuadro se dibuja solo lo que se mueve, encima de lo guardado
-    { k: 'sombraMapa', n: 'Puntos del mapa', op: [[1024, '1024'], [2048, '2048'], [4096, '4096'], [8192, '8192']], valores: [4096], tactil: 2048, rehace: 'sombra' },
+    { k: 'sombraMapa', n: 'Puntos del mapa', op: [[1024, '1024'], [2048, '2048'], [4096, '4096'], [8192, '8192']], valores: [2048, 2048, 4096, 4096], tactil: 2048, rehace: 'sombra' },
     { k: 'sombraLejos', n: 'Hasta dónde llegan', de: [40, 200, 5], u: 'm', valores: [95], rehace: 'sombra' },
-    { k: 'sombraGente', n: 'La gente hace sombra hasta', de: [0, 150, 5], u: 'm', valores: [90] },
-    { k: 'sombraAnimales', n: 'Los animales, hasta', de: [0, 150, 5], u: 'm', valores: [65] },
+    { k: 'sombraGente', n: 'La gente hace sombra hasta', de: [0, 150, 5], u: 'm', valores: [60, 90, 90, 90] },
+    { k: 'sombraAnimales', n: 'Los animales, hasta', de: [0, 150, 5], u: 'm', valores: [45, 65, 65, 65] },
     { k: 'sombraBorde', n: 'Suavidad del borde', de: [0, 5, .25], valores: [1], rehace: 'sombra' },
     { k: 'sombraFuerza', n: 'Fuerza (en 0 no se dibujan)', de: [0, 100, 5], u: '%', valores: [100], rehace: 'sombra' },
   ]],
   ['Imagen', [
     { k: 'resolucion', n: 'Resolución', de: [50, 200, 5], u: '%', valores: [100], rehace: 'imagen' },
     { k: 'puntos', n: 'Puntos por pixel, como mucho', de: [.5, 3, .25], valores: [1, 1, 1.5, 1.5], tactil: 1.25, rehace: 'imagen' },
-    { k: 'bordes', n: 'Suavizado de bordes', op: [[0, 'No'], [2, '2 muestras'], [4, '4 muestras'], [8, '8 muestras']], valores: [4], rehace: 'imagen' },
+    { k: 'bordes', n: 'Suavizado de bordes', op: [[0, 'No'], [2, '2 muestras'], [4, '4 muestras'], [8, '8 muestras']], valores: [2, 2, 4, 4], rehace: 'imagen' },
     { k: 'tope', n: 'Tope de cuadros', op: [[0, 'Sin tope'], [30, '30 por segundo'], [60, '60 por segundo']], valores: [0] },
     { k: 'solo', n: 'Bajar la resolución si va lento', de: SI, valores: [0] }, // prendido solo en Automatica: ver calcula()
   ]],
   ['Oclusión: lo oscuro de los rincones', [
     { k: 'ocl', n: 'Calcularla en vivo', de: SI, valores: [0, 0, 0, 1], rehace: 'oclusion' },
-    { k: 'oclMitad', n: 'A media resolución', de: SI, valores: [0], rehace: 'oclusion' },
+    { k: 'oclMitad', n: 'A media resolución', de: SI, valores: [1], rehace: 'oclusion' },
     { k: 'oclRadio', n: 'Radio', de: [.2, 4, .1], u: 'm', valores: [1.6], rehace: 'oclusion' },
     { k: 'oclMuestras', n: 'Muestras', de: [4, 32, 2], valores: [10], rehace: 'oclusion' },
     { k: 'oclFuerza', n: 'Fuerza', de: [0, 100, 5], u: '%', valores: [90], rehace: 'oclusion' },
   ]],
   ['Gente: con cuánto detalle', [
-    { k: 'genteEntera', n: 'Cuerpo entero, hasta', de: [0, 30, .5], u: 'm', valores: [9.5] },
-    { k: 'genteSimple', n: 'Cuerpo simple, hasta', de: [0, 100, 1], u: 'm', valores: [24] },
+    { k: 'genteEntera', n: 'Cuerpo entero, hasta', de: [0, 30, .5], u: 'm', valores: [5, 6.5, 9.5, 9.5] },
+    { k: 'genteSimple', n: 'Cuerpo simple, hasta', de: [0, 100, 1], u: 'm', valores: [14, 17, 24, 24] },
     { k: 'genteNada', n: 'Se ve hasta', de: [40, 400, 10], u: 'm', valores: [220] },
   ]],
   ['Campo', [
     { k: 'pisoAgua', n: 'Suelo junto al agua, un punto cada', op: [[2, '2 metros'], [1, '1 metro'], [.5, '50 cm'], [.25, '25 cm']], valores: [1, .5, .5, .5], rehace: 'campo' },
-    { k: 'plantaEntera', n: 'Plantas enteras, hasta', de: [0, 70, 1], u: 'm', valores: [34], rehace: 'campo' },
-    { k: 'plantaSimple', n: 'Plantas simples, hasta', de: [40, 180, 5], u: 'm', valores: [120], rehace: 'campo' },
+    { k: 'plantaEntera', n: 'Plantas enteras, hasta', de: [0, 70, 1], u: 'm', valores: [20, 26, 34, 34], rehace: 'campo' },
+    { k: 'plantaSimple', n: 'Plantas simples, hasta', de: [40, 180, 5], u: 'm', valores: [90, 120, 120, 120], rehace: 'campo' },
     { k: 'plantaFoto', n: 'Plantas en foto, hasta', de: [200, 2000, 50], u: 'm', valores: [1100], rehace: 'campo' },
     { k: 'casasCampo', n: 'Casas, hasta', de: [300, 3000, 100], u: 'm', valores: [1700], rehace: 'campo' },
-    { k: 'pastoLejos', n: 'Pasto, hasta', de: [0, 100, 2], u: 'm', valores: [62], rehace: 'campo' },
-    { k: 'pastoCuanto', n: 'Cuánto pasto', de: [0, 100, 5], u: '%', valores: [100], rehace: 'campo' },
+    { k: 'pastoLejos', n: 'Pasto, hasta', de: [0, 100, 2], u: 'm', valores: [44, 62, 62, 62], rehace: 'campo' },
+    { k: 'pastoCuanto', n: 'Cuánto pasto', de: [0, 100, 5], u: '%', valores: [60, 100, 100, 100], rehace: 'campo' },
   ]],
   ['Ciudad y suelo', [
     { k: 'ciudadCerca', n: 'Casas completas, hasta', de: [60, 500, 5], u: 'm', valores: [235], rehace: 'ciudad' },
     { k: 'ciudadCajas', n: 'Manzanas sueltas, hasta', de: [200, 1500, 20], u: 'm', valores: [520], rehace: 'ciudad' },
-    { k: 'piedritas', n: 'Piedritas del suelo', de: [0, 8000, 200], valores: [5200], rehace: 'piedritas' },
+    { k: 'piedritas', n: 'Piedritas del suelo', de: [0, 8000, 200], valores: [2000, 5200, 5200, 5200], rehace: 'piedritas' },
     { k: 'finos', n: 'Materiales finos', de: SI, valores: [0, 1, 1, 1], rehace: 'materiales' },
-    { k: 'relieve', n: 'Relieve del suelo, hasta', de: [0, 40, 1], u: 'm', valores: [20], rehace: 'relieve' },
+    { k: 'relieve', n: 'Relieve del suelo, hasta', de: [0, 40, 1], u: 'm', valores: [0, 12, 20, 20], rehace: 'relieve' },
   ]],
 ];
 export const AJUSTES = GRUPOS.flatMap(g => g[1]);

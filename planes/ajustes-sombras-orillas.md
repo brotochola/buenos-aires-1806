@@ -1,5 +1,7 @@
 # Plan: panel de ajustes, sombras y orillas
 
+**Hecho el 30/12/2026.** Lo que salió, con las medidas finales, está en el [capítulo 37 del devlog](../DEVLOG.md). Lo de abajo es el plan como se escribió antes de empezar.
+
 Escrito el 30/12/2026. **Todavía no se tocó nada del juego:** esto es solo el plan. Son las tareas 31 a 36 del [backlog](../BACKLOG.md).
 
 **Qué pidió Facundo**

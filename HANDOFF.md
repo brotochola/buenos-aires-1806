@@ -51,7 +51,7 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 - `preparar.mjs` pasa `mapa/mapa.json` a `trazos.js` (caminos, arroyos) y `datos.json` (parcelas, casas, árboles). **Correr `npm run oeste` cada vez que cambia el mapa.**
 - **Peso:** los animales cambian a una versión de lejos a los 16 m (`vida/lejos.bin`, sale de `blender/fauna/lejos.mjs`); si cambia un animal, hay que rehacerla. A más de 5 km de la plaza no se dibuja la ciudad.
 - **Al correr el taller** (`oeste/taller/taller.mjs`), descartar los cambios de `oeste/tex/` y `tex/`: las imágenes de hojas tienen un retoque hecho a mano.
-- `relieve.js`: lomadas, cauces, barranca y distancia al camino. `terreno.js` lo une con la plaza: `suelo(x, z)` sirve para cualquier lugar.
+- `relieve.js`: lomadas, cauces, barranca y distancia al camino. La forma de las orillas sale de `barranca_()`: `B.filo` y `B.pie` son el borde y el pie del corte, y `dobla` dice de qué lado come el agua. `orilla()`, `alFilo()` y `bordes()` se la pasan al dibujo. Después de tocarla, `node pruebas/orillas.mjs`: camina los arroyos y avisa si hay un tramo largo de donde no se puede salir. `terreno.js` lo une con la plaza: `suelo(x, z)` sirve para cualquier lugar.
 - `campo.js`: qué hay en cada pedazo. Lo leen el dibujo y la física, y a los dos les da lo mismo.
 - `oeste.js`: piso, agua, plantas (enteras hasta 34 m, simples hasta 120, y después una foto), casas, pasto y minimapa. `casas.js` arma las casas de material.
 - `habitantes.js`: vacas, caballos, gente de los ranchos, gallinas, carretas y jinetes. Son pocos cuerpos que cambian de lugar cuando no se ven. También las luces de noche. A la física le avisa dónde van las carretas (`viajan`).

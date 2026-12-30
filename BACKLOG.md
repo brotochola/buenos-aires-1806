@@ -16,7 +16,7 @@ Nada de esto frena el resto, salvo donde se aclara.
 
 | # | Qué | Para qué |
 |---|---|---|
-| 4 | **Decir cuántos cuadros por segundo da en tu notebook.** Se prende en Ajustes, o con la T. Vistas: "El mercado", "San Francisco", "Camino Real", "Pulpería de campo", y adentro de la pulpería de la plaza, de noche | Saber si hay que aligerar antes de sumar cosas. Desde la nube no se puede medir |
+| 37 | **Mirar las sombras y las orillas nuevas,** y decir si van. Están en la rama `ajustes-sombras-orillas`. Si con el panel encontrás valores que te gustan más, tocá "Copiar" y pasá el texto | Frena pasar la rama a `main` |
 | 5 | **Escuchar [la guitarra](sonido/guitarra.mp3)** y decir si va | Frena la 9. Vidal cuenta que se tocaban yaravíes, lentos y tristes, así que quizás haya que rehacerla |
 | 6 | **Elegir entre las 17 plantas** para patios, puertas y balcones | Frena la 18. Las opciones no están en el repo: hay que volver a mostrarlas |
 | 7 | **Subir imágenes de época** de la Aduana Vieja, el Coliseo, el Consulado y la Casa de la Virreina | Frena la 24. Se hicieron con descripciones escritas, porque desde la nube no se abren las fotos |
@@ -38,19 +38,6 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 19 | **Muelle de piedra y Alameda** | El muelle está al norte del Fuerte, y la Alameda tiene ombúes chicos y bancos de ladrillo |
 | 20 | **Dados o taba en la pulpería** | Hay parroquianos que juegan a algo más que los naipes |
 
-## Panel, sombras y orillas
-
-Pedido de Facundo del 30/12/2026. El plan completo, con lo que se midió, está en [planes/ajustes-sombras-orillas.md](planes/ajustes-sombras-orillas.md). Va en la rama `ajustes-sombras-orillas` y espera su visto bueno.
-
-| # | Tarea | Está lista cuando |
-|---|---|---|
-| 31 | **Panel con todos los parámetros** de sombras, imagen, gente y campo | Cada control cambia lo que dice sin recargar, y al lado se ve cuánto suma o resta en la placa |
-| 32 | **Que la sombra no vaya a los saltos** | Acompaña al cuerpo al caminar y al correr, y Facundo eligió cada cuánto se redibuja |
-| 33 | **Un mapa de sombras para lo quieto y otro para lo que se mueve** | Se probó contra la 32, y queda solo si ahorra 1 ms o se ve mejor al mismo costo |
-| 34 | **Sacar los triángulos de las orillas** | Se recorre el zanjón del sur sin ver uno, y los pies apoyan bien |
-| 35 | **Orillas como en las [fotos](referencias/zanjones.md)** | Facundo compara cuatro capturas con las fotos y le cierran, sin sumar más de 1 ms |
-| 36 | **Elegir los valores de cada calidad** con el panel | Los números que pasó Facundo son las calidades del juego |
-
 ## Para arreglar
 
 | # | Qué se ve mal | Está listo cuando |
@@ -58,6 +45,8 @@ Pedido de Facundo del 30/12/2026. El plan completo, con lo que se midió, está 
 | 21 | **Los pies del personaje se deslizan** al arrancar y al frenar | Cada pie queda clavado mientras pisa |
 | 22 | **El saco se infla atrás** al saltar | Cae como tela también en el aire |
 | 23 | **La gente de la plaza camina con los pasos viejos** | Usa las mismas capturas de movimiento que el personaje |
+| 38 | **El mercado y el arco van a 40 o 48 cuadros** en Alta y Media, en una GTX 1650. Pesan los materiales finos y la gente de cerca | Media da 60 en las dos vistas |
+| 39 | **Un tirón de un décimo de segundo** la primera vez que aparece algo nuevo en el campo | Corriendo un minuto no hay ningún cuadro de más de 40 ms |
 | 24 | **Aduana, Coliseo, Consulado y Casa de la Virreina,** sin comparar con imágenes | Se corrigieron mirando las imágenes de la tarea 7 |
 | 25 | **Pueden quedar franjas finas que vibran** en paredes de la plaza | Facundo recorre la plaza y no ve ninguna. Si ve una, sirve una captura |
 | 30 | **Ningún jinete revolea el lazo** en Miserere, como en la lámina de Vidal | Uno tiene el brazo en alto y el lazo girando |
@@ -80,7 +69,7 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **37**. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **40**. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).
