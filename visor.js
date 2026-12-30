@@ -272,7 +272,7 @@ let mapaC = null; function ponerMapa(edif) {
 }
 let ultM = ''; function mapita() {
   const c = MAPA; if (!mapaC || !E.mapa) return; const d = new THREE.Vector3(); cam.getWorldDirection(d); const p = E.orbita ? orb.target : cam.position, a = Math.atan2(d.z, d.x), k = [p.x.toFixed(1), p.z.toFixed(1), a.toFixed(2)].join(); if (k === ultM) return; ultM = k;
-  const x = c.getContext('2d'), W = c.width, m = E.orbita || E.dios ? 420 : 190, e = W / m, g = 1024 / AREA; x.fillStyle = '#96' + '7c5c'; x.fillRect(0, 0, W, W); // metros visibles: 190 a pie, 420 volando
+  const campo = Math.abs(p.x) > 330 || p.z < -290, x = c.getContext('2d'), W = c.width, m = E.orbita || E.dios ? (campo ? 900 : 420) : campo ? 340 : 190, e = W / m, g = 1024 / AREA; x.fillStyle = '#96' + '7c5c'; x.fillRect(0, 0, W, W); OE?.mapa(x, p.x, p.z, m, W); // metros visibles: 190 a pie, 420 volando; en el campo, el doble
   x.drawImage(mapaC, W / 2 - (p.z - CENTRO[1] + AREA / 2) * e, W / 2 - (CENTRO[0] + AREA / 2 - p.x) * e, AREA * e, AREA * e);
   x.save(); x.translate(W / 2, W / 2); x.rotate(a); x.fillStyle = '#a3401f'; x.strokeStyle = '#fff8ea'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, -15); x.lineTo(10, 11); x.lineTo(0, 5); x.lineTo(-10, 11); x.closePath(); x.stroke(); x.fill(); x.restore();
   x.fillStyle = '#2a1d14'; x.font = '700 22px Alegreya, serif'; x.textAlign = 'center'; x.fillText('N', W / 2, 24);
@@ -366,6 +366,7 @@ function leeSondas(t, top, ab) { const c = new OffscreenCanvas(960, 960), x = c.
 const CIERRA = .21; function acostumbra(dt, ya) {
   const pu = PUL?.adentro(cam.position) || 0; // con las velas tan cerca, el ojo se cierra
   const p = cam.position, i = ((p.x + 150) / 1.25) | 0, j = ((p.z + 170) / 1.25) | 0; let q = 1; if (OJO.d && U.kLuz.value && !E.orbita && i >= 1 && j >= 1 && i < 239 && j < 239 && p.y < 8) { let s = 0; const h = p.y < 1 ? 0 : p.y < 3.1 ? 1 : 2; for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) s += OJO.d[(h * 240 + j + b) * 240 + i + a]; q = clamp((OJO.ref * .62 / Math.max(s / 5, 1e-5)) ** .62, 1, 3.2); }
+  q *= 1 + .45 * suave(330, 700, Math.max(Math.abs(p.x), -p.z)) * suave(15.5, 16.8, E.hora) * suave(19, 17.5, E.hora); // en campo abierto, con el sol bajo, el ojo se abre un poco mas
   q += (CIERRA - q) * pu; OJO.k = ya ? q : OJO.k + (q - OJO.k) * (1 - Math.exp(-dt * (q > OJO.k ? .9 : 2.2))); R.toneMappingExposure = OJO.base * OJO.k;
 }
 let PUL = null, tablaLuz = null; const LUCES = { hay: -1, pide: -1 }, cualMomento = () => MOMENTOS.reduce((a, b, i) => Math.abs(b.hora - E.hora) < Math.abs(MOMENTOS[a].hora - E.hora) ? i : a, 0);

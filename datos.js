@@ -17,6 +17,11 @@ export const VISTAS = [
   { id: 'calle', n: 'Vereda norte', p: [76.4, 1.72, -90], a: [79.6, 2.9, -52], f: 64 },
   { id: 'rio', n: 'Desde la playa', p: [-52, -6, 282], a: [6, 4, 214], f: 62 },
   { id: 'fuerte', n: 'Puerta del Fuerte', p: [-6, 1.7, 66], a: [12, 4, 118], f: 60 },
+  { id: 'camino', n: 'Camino Real', p: [66, .2, -2560], a: [30, 0, -2790], f: 62 },
+  { id: 'vado', n: 'Vado del zanjón', p: [78, .75, -1392], a: [77, -1.2, -1439], f: 62 },
+  { id: 'puente', n: 'Puente de tablas', p: [-905, 1.65, -4], a: [-890, .3, -15], f: 62 },
+  { id: 'campo', n: 'Pulpería de campo', p: [-1836, 4.95, -8266], a: [-1850, 5.0, -8240], f: 60 },
+  { id: 'flores', n: 'Flores, 1806', p: [-1750, 60, -8080], a: [-1900, 0, -8420], f: 46, orb: 1 },
   { id: 'aire', n: 'Desde el aire', p: [150, 125, 285], a: [0, 0, 25], f: 42, orb: 1 },
   { id: 'planta', n: 'En planta', p: [0, 430, 41], a: [0, 0, 40], f: 42, orb: 1 },
 ];
@@ -29,6 +34,10 @@ export const FUENTES = [
   ['catedral', 'Catedral', 1, 'Sin fachada, según Vidal. Medidas estimadas.', 'catedral'],
   ['casas', 'Casas', 2, 'La línea de las calles sale del plano. Cada casa es inventada.', 'aire'],
   ['iglesias', 'Iglesias', 2, 'San Ignacio, San Francisco, Santo Domingo y La Merced, en su lugar aproximado. Las formas son supuestas.', 'aire'],
+  ['camino', 'Camino Real', 1, 'El trazado y las calles salen de los planos de 1800 a 1867. El ancho es supuesto.', 'camino'],
+  ['arroyos', 'Zanjones', 1, 'Por dónde corrían, según los planos. La hondura, los vados y las orillas son supuestos.', 'vado'],
+  ['quintas', 'Quintas y chacras', 2, 'La división de la tierra sigue el plano de c. 1809. Cada quinta, cerco y rancho es inventado.', 'campo'],
+  ['flores', 'Flores', 2, 'El pueblo es de 1806: había pocos ranchos y la chacra. La capilla empezó en noviembre.', 'flores'],
   ['mercado', 'Mercado', 1, 'Ranchos y toldos según Vidal, que dibujó diez años después.', 'mercado'],
 ];
 export const TONO = ['#3f7d4e', '#d39a2c', '#b8452a'];

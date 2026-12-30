@@ -2,7 +2,7 @@
 
 Acá queda anotado todo lo que se pidió, en orden, y en qué estado está. Lo que es solo una idea para algún día va en [IDEAS.md](IDEAS.md). Lo ya hecho se cuenta en [DEVLOG.md](DEVLOG.md).
 
-Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charcos en el piso, sin SharedArrayBuffer ni cabeceras COOP/COEP, sin ingleses, voces ni movimiento de bocas por ahora.
+Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charcos en el piso (los arroyos sí llevan agua, pedido del 30/12/2026), sin SharedArrayBuffer ni cabeceras COOP/COEP, sin ingleses, voces ni movimiento de bocas por ahora.
 
 ## Hecho hace poco
 - [x] Sacar del todo el cuadro de Vidal de la app
@@ -13,13 +13,15 @@ Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charc
 
 **Regla nueva (Facundo): antes de modelar algo de cero, buscar si ya existe un modelo libre y adaptarlo.** Catálogos en `blender/pulperia/baja.py`.
 
+- [x] **Camino Real hasta Flores, primer tramo**: se camina desde la plaza hasta el pago de Flores, con quintas, chacras, ranchos, cercos, corrales, arroyos y zanjones con agua, vados, puentes, vacas, carretas y jinetes. Sale del mapa (`mapa/mapa.json`). Pedido de Facundo: "arrancá también por el camino real hasta flores, y todo lo rural de los alrededores. y los arroyos"
+
 ## Después, en este orden
 1. **Piso**: huellas de carreta, senderos pisados, barro al pie de las paredes; yuyos escaneados en lugar del pasto pintado
 2. **Gente de cerca**: arrugas, costuras y mugre en la ropa; más caras; jinetes sin aspecto de jean
 3. **Cámara**: polvo a contraluz, brillo leve, más contraste y fondo desenfocado al conversar
 4. **Pulpería.** El primer modelo se descartó: estaba hecho de memoria y era feo. Se rehizo a partir de fuentes (inventarios, planos y pinturas):
    - [x] **La del centro:** en una esquina, con puerta a las dos calles y poste esquinero. La reja en el mostrador casi no aparece en los inventarios
-   - [ ] **La de campo,** para los alrededores de Flores: rancho de barro y paja, con un trapo de color en la punta de una caña como señal
+   - [x] **La de campo, por afuera:** hay tres en los caminos, con galería de tejas y un trapo de color en la punta de una caña. Falta poder entrar, y las velas de noche
    - [x] **De noche está abierta,** con las velas prendidas. **De día está cerrada.** (Antes la idea era verlo llegar y prender las velas de a una; se simplificó porque el juego no tiene ciclo de día y noche)
    - [ ] El pulpero detrás del mostrador
    - [ ] Parroquianos que toman, charlan, juegan a los naipes, a los dados o a la taba
@@ -34,8 +36,9 @@ Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charc
    - **Tiene que verse como [esta pintura](referencias/pueyrredon-un-alto-en-la-pulperia-c1860.jpg)** (Prilidiano Pueyrredón, *Un alto en la pulpería*, hacia 1860), que a Facundo le encanta: camino de tierra naranja en curva, lomadas verdes, nubes altas, una carreta con toldo de cuero y bueyes, la pulpería blanca con alero de tejas y revoque caído, cercos de cactus y vacas a lo lejos
    - **Gauchos de la época,** a pie y a caballo, como los de la pintura. Ojo: es de unos cincuenta años después, así que la ropa hay que ajustarla a 1806
    - Manzana por manzana según el [plano de la defensa](referencias/manzanas.json): edificadas, con huerta o chacra, y plazas
-   - Quintas con cercos de tuna, chacras de trigo, vacas y caballos, pampa, Miserere, el arroyo Maldonado y Flores
+   - [x] Quintas con cercos de tuna, chacras de trigo, vacas y caballos, pampa, Miserere, el arroyo Maldonado y Flores
    - Mapa que pasó Facundo: https://juegosdehistoria.blogspot.com/2012/07/invasiones-inglesas-buenos-aires.html
+   - **Falta en el campo:** hablar con la gente de los ranchos y de la pulpería, luces de noche, perros que ladran, choque con las carretas del camino, sembrados con más detalle y lomadas más marcadas, como en la pintura
 7. **Plantas** en patios, puertas y balcones. Falta que Facundo elija de las 17 que se le mostraron
 8. Muelle de piedra al norte del Fuerte, y la Alameda con sus ombúes chicos y bancos de ladrillo
 

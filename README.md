@@ -32,6 +32,8 @@ La Plaza Mayor y la Plaza del Fuerte de Buenos Aires en tiempos de las Invasione
 | `pruebas/` | Fotos automáticas de cualquier lugar y hora. |
 | `sonido/` | Loop de guitarra, todavía sin conectar. |
 | `blender/gente/` | Cómo se arma cada persona: cuerpo, tela simulada, esqueleto y versiones. |
+| `mapa/` | El mapa de 1806 en código, del río a Flores. |
+| `oeste/` | El campo: relieve, arroyos, quintas, chacras, ranchos y quién vive ahí. Sale del mapa. |
 | `referencias/` | Investigación con fuentes: el río, la naturaleza, el camino al oeste, la pulpería, planos y grabados. |
 | `HANDOFF.md` | Para retomar el proyecto en otro chat: estado, reglas y trampas conocidas. |
 | `PLAN.md` | Todo lo pedido, en orden y con su estado. |
@@ -43,6 +45,7 @@ pip install bpy numpy scipy trimesh embreex pillow   # Blender como módulo de P
 npm install
 npm run modelo         # arma la plaza, calcula la luz de los cuatro momentos (unos 15 min) y achica
 npm run pulperia       # baja los muebles, arma la pulpería y calcula la luz de las velas (unos 5 min)
+npm run oeste          # pasa el mapa (mapa/mapa.json) al campo del juego
 npm run ver            # http://localhost:8000
 ```
 
@@ -56,6 +59,8 @@ npm run ver            # http://localhost:8000
 | Catedral | Sin fachada, en ladrillo, con cúpula (Vidal) | Medidas |
 | Casas | Línea de las calles (plano de 1867) | Cada casa |
 | Iglesias | Lugar aproximado | Forma |
+| Caminos, calles y arroyos | Recorrido, según planos de 1800 a 1867 | Ancho, hondura, vados y puentes |
+| Quintas y chacras | Hasta dónde llegaban (plano de c. 1809) | Cada quinta, cerco, rancho y corral |
 | Mercado | Toldos y ranchos (Vidal, unos diez años después) | Ubicación exacta |
 | Gente | Ropa (Vidal), un tercio de población negra y mulata (censos de 1778 y 1810) | Caras, colores y cuántos hay de cada uno |
 

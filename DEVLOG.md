@@ -507,3 +507,40 @@ Tarda unos diez minutos para los cuatro momentos, sin placa de video. El sol dir
 - **El poste de afuera, negro.** Tomaba la luz de adentro.
 
 **Falta:** la gente, el payador y la música. Hay un loop de guitarra propio en `sonido/guitarra.mp3`, sin conectar.
+
+## 23. Del centro a Flores: el camino, las quintas y los arroyos
+
+Hasta acá el mundo terminaba a 330 metros de la Recova. Facundo pidió un mapa, y con el mapa hecho pidió lo que seguía: "arrancá también por el camino real hasta flores, y todo lo rural de los alrededores. y los arroyos".
+
+![El Camino Real](devlog/23-camino.jpg)
+
+**El mapa manda.** El mapa de 1806 está en código (`mapa/mapa.json`): calles, caminos, arroyos, quintas, chacras, ranchos y corrales. Un script lo pasa a lo que lee el juego. Si mañana se corre un arroyo en el mapa, se corre en el juego.
+
+**El problema: son 66 km².** No se puede modelar a mano ni tener entero en la memoria.
+- El piso son cuadros que se parten en cuatro cerca de la cámara: 64 metros al lado de uno, 2 kilómetros en el horizonte.
+- Todo lo demás se arma en pedazos de 128 metros. Cada pedazo sale siempre igual, porque el azar depende del lugar. Así el hilo que dibuja y el de la física no se tienen que mandar nada: hacen la misma cuenta.
+- Son 147 mil plantas. De cerca están enteras, a 34 metros pasan a una versión simple, y a 120 a una foto. En el campo se dibujan menos triángulos que en la plaza.
+
+![La pulpería de campo](devlog/23-pulperia.jpg)
+
+**Lo que es de julio.** Durazneros, higueras, sauces y ceibos están pelados; los naranjos, con fruta. El trigo recién nace. Los cercos son de tuna, pita, membrillo o tapia, y los corrales, de palo a pique.
+
+**Los arroyos.** Los zanjones bajaban al río cortando las calles. Se cruzan por vados, donde el camino baja hasta el agua, o por puentes de tablas sin baranda.
+
+![Un puente de tablas](devlog/23-puente.jpg)
+![Un zanjón junto al camino](devlog/23-arroyo.jpg)
+
+**El movimiento.** Por el camino van carretas con su boyero, jinetes y gente a pie. Hay vacas y caballos pastando, y en los ranchos, gente, gallinas y algún perro. Son pocos cuerpos: cuando uno queda atrás, pasa a otro lugar que todavía no se ve.
+
+![Las quintas desde el aire](devlog/23-aire.jpg)
+
+**De dónde salen los modelos.** Los árboles se armaron con EZ-Tree, un generador libre (MIT), y se achicaron. Ranchos, pulpería, pozos, hornos, parvas y corrales son propios: no se buscó en Poly Haven porque el entorno de trabajo no dejaba entrar.
+
+**Lo que salió mal**
+- **Puntitos negros en el camino.** Las huellas de rueda se calculaban comparando cada punto de la pantalla con el de al lado. Donde había un salto, quedaba un punto negro. Ahora la pendiente sale de la fórmula.
+- **Calles verdes.** Al exportar el mapa se salteaban las calles cercanas a la plaza, y ahí crecía pasto.
+- **Naranjos blancos al atardecer.** La luz que pasa a través de la hoja estaba tres veces más fuerte de lo debido.
+
+**Lo inventado.** El recorrido de calles, caminos y arroyos sale de planos. Cada quinta, rancho y cerco es supuesto. En julio de 1806 Flores no tenía capilla ni plaza: hay unos ranchos y la casa de la chacra.
+
+**Falta:** entrar a la pulpería de campo, luces de noche, hablar con la gente de los ranchos y chocar con las carretas del camino.
