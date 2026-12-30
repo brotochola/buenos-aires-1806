@@ -6,6 +6,7 @@ import { joinSync, clock } from './lib/sab-polyfill/index.js';
 import { cargarVida, alguien, HOMBRES, MUJERES, MANO } from './vida.js';
 import { ponerPulperia } from './pulperia.js';
 import { ponerCiudad } from './ciudad/ciudad.js';
+import { ponerParroquianos } from './parroquianos.js';
 import { materia as materiaFina, materiaSuelo, materiaGente, animaEnPlaca, tGente, U, RUIDO, tRuido, AREA, CENTRO, AREAV, CENTROV, NV, alCargar, cargaTextura } from './materia.js';
 import { FUERTE, BANDERA, FUENTES, TONO, M, DIOS, ORBITA, PIE, OJOS, ALTO, detras, MAXG, MAXC, D, ETAPAS_DIBUJO, T_DIBUJO, T_PLACA, T_LLEGADA, MOMENTOS, clamp, suave } from './datos.js';
 import { hacerRio, ponerBarcos, mueveRio } from './rio.js';
@@ -564,6 +565,8 @@ function jinetes(R1) {
   const col = [[1, 1, 1], [2.6, 1.5, .7], [.55, .8, 1.3], [3.4, 2.9, 2.1]].map(c => new THREE.Color(...c)); [[2, 0], [5, 0], [7, 1], [9, 1], [1, 0]].forEach(([r, i], k) => { const b = V.monta(V.animal('caballo', 'Walk'), col[k % 4]); b.caja.scale.setScalar(.93); const pts = R1[r].map(p => [p[0] + 2.5, p[1] + 1.8]), [x, z] = pts[i]; b.caja.position.set(x, piso(x, z), z); esc.add(b.caja); JINETES.push({ b, fis: { x, y: piso(x, z), z, g: 0, v: 1.25 + k * .05, pts, i: (i + 1) % pts.length, siempre: true, jinete: true } }); });
   const q = V.monta(V.animal('caballo', 'Idle'), col[1]); q.caja.scale.setScalar(.93); q.caja.position.set(21, piso(21, 42), 42); q.caja.rotation.y = 2.7; esc.add(q.caja); FIJOS.push([21, piso(21, 42), 42, 2.7, .3, 1.1, .95, 0, 1.1, 0]);
 }
+// ---------- los de la pulperia: se bajan la primera vez que se la ve abierta ----------
+let PARR = null; function parroquia(dt) { if (!PUL?.G[2].visible) return; if (PARR) return void PARR.actualiza?.(dt, cam.position); PARR = {}; ponerParroquianos({ V, grupo: PUL.G[2], lienzo }).then(p => { PARR = p; }).catch(e => { console.error(e); falla('No se pudo cargar la gente de la pulpería: ' + e.message); }); }
 const qa = new THREE.Quaternion();
 function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino entre los dos ultimos pasos
   if (!V) return; etapa(D.UBICA); if (ACT.gente[1] || ACT.gente[0]) {
@@ -576,9 +579,9 @@ function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino en
   for (const c of CERCANOS) { // de cada objeto se mandan a la placa solo los que estan cerca
     const a = c.M.instanceMatrix.array, t = c.todas, r = c.r * c.r; let n = 0; for (let i = 0; i < c.n; i++) { const k = i * 16; if ((t[k + 12] - cam.position.x) ** 2 + (t[k + 14] - cam.position.z) ** 2 > r) continue; for (let e = 0; e < 16; e++) a[n * 16 + e] = t[k + e]; n++; } c.M.count = n; c.M.visible = n > 0; c.M.instanceMatrix.needsUpdate = true; }
   tP += dt; for (const { M, L, o } of PICAN) { if (M.boundingSphere.center.distanceTo(cam.position) > 90) continue; const e = new THREE.Euler(); L.forEach((l, i) => { const k = Math.sin(tP * (.5 + (i % 5) * .09) + i * 2.4), c = k > .25 ? Math.max(0, Math.sin(tP * 7 + i)) * .55 : 0; v0.set(l[0], l[1], l[2]); qt.setFromEuler(e.set(c, l[3] + Math.sin(tP * .21 + i * 3) * .7, 0, 'YXZ')); v1.setScalar(l[4]); M.setMatrixAt(i, mt4.compose(v0, qt, v1).multiply(o.matrixWorld)); }); M.instanceMatrix.needsUpdate = true; }
-  if (V.propio) { // el cuerpo propio: el paso se elige por la velocidad, y va mas rapido o mas lento para que los pies no patinen
-    const s = V.propio, v = entre('yo', 1), n = ACT.yo[2] > .5 && ANT.yo[2] > .5 ? 'Jump_Loop' : v < .25 ? 'Idle_Loop' : v < 3 ? 'Walk_Loop' : v < 4.6 ? 'Jog_Fwd_Loop' : 'Sprint_Loop'; s.caja.position.set(YO.p.x, YO.pie, YO.p.z); s.caja.rotation.y = giro('yo', 0); s.fuera = !YO.va; s.sombra = YO.t < .02 || cam.position.distanceTo(YO.p) < .85; V.clip(s, n); V.ritmo(s, { Walk_Loop: v / 1.45, Jog_Fwd_Loop: v / 3.6, Sprint_Loop: v / 5.8 }[n] ?? 1); }
-  etapa(D.ANIMA); V.actualiza(dt, cam.position, E.gente); llevar();
+  if (V.propio) { // el cuerpo propio: vida.js mezcla los pasos segun la velocidad
+    const s = V.propio; s.caja.position.set(YO.p.x, YO.pie, YO.p.z); V.anda(s, dt, entre('yo', 1), ACT.yo[2] > .5 && ANT.yo[2] > .5, giro('yo', 0)); s.fuera = !YO.va; s.sombra = YO.t < .02 || cam.position.distanceTo(YO.p) < .85; }
+  etapa(D.ANIMA); V.actualiza(dt, cam.position, E.gente); llevar(); parroquia(dt);
 }
 
 // ---------- carga ----------
@@ -606,4 +609,4 @@ const PARED = []; function paredes() { // la fisica choca contra los mismos tria
   puerto.postMessage({ t: 'mundo', pos, ix }, [pos.buffer, ix.buffer]);
 }
 proximo(cuadro); empezar();
-self.__plaza = { get PUL() { return PUL; }, get OE() { return OE; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT };
+self.__plaza = { get PUL() { return PUL; }, get OE() { return OE; }, get PARR() { return PARR; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT };

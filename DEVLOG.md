@@ -509,4 +509,56 @@ Tarda unos diez minutos para los cuatro momentos, sin placa de video. El sol dir
 
 ![El Cabildo, otra vez entero](devlog/22-cabildo.jpg)
 
-**Falta:** la gente, el payador y la música. Hay un loop de guitarra propio en `sonido/guitarra.mp3`, sin conectar.
+**Falta:** la gente, el payador (los dos llegan en el capítulo 23) y la música. Hay un loop de guitarra propio en `sonido/guitarra.mp3`, sin conectar.
+
+## 23. La gente de la pulpería
+
+![Adentro, de noche](devlog/23-adentro.jpg)
+
+**Siete personas.** El pulpero con las manos en el mostrador, tres jugando a los naipes, uno acodado que cada tanto toma un trago, uno que escucha y el payador, que toca sin cantar. De día no están, porque la pulpería cierra.
+
+**De dónde sale cada uno**
+- **El pulpero en mangas de camisa:** así lo describe Wilde, y así lo pintaron Morel y Pallière.
+- **Acodados y con naipes:** en la litografía de Pallière los clientes están "apoyados al mostrador o sentados en el piso jugando naipes" ([Virgili, 2005](https://cdsa.aacademica.org/000-006/743.pdf), que también remarca el papel de los naipes adentro del local). Acá juegan en la mesa que ya estaba.
+- **El guitarrista:** según Parchappe, "los guitarristas y los cantores" eran "personajes principales e indispensables de estas reuniones". La postura, sentado y con la guitarra cruzada, es la del cuadro de Morel.
+- **Supuesto:** que sean tres con tres cartas cada uno, como en el truco. No apareció una fuente que diga a qué jugaban en 1806.
+
+![El payador](devlog/23-payador.jpg)
+
+**La guitarra** tiene las medidas de una de [José Pagés, Cádiz, 1798](https://collections.vam.ac.uk/item/O372398/guitar-pages-jose), del Victoria & Albert: 98 cm de largo, 45 de caja, cintura angosta, seis órdenes de cuerdas dobles y doce clavijas de palo. La de verdad tiene nácar; esta es la de una pulpería. Se buscó un modelo libre, pero los que aparecieron eran guitarras modernas o de pago.
+
+**Cómo se sientan.** Ninguna animación traía gente sentada. Se toma la de estar parado, que aporta la respiración, y a cada cuadro se le pone la cadera en el banco y se calcula dónde van rodillas, codos y manos. Se arma al cargar, sin pasar por Blender: mover una mano es cambiar un número en `posturas.js`.
+
+![Los naipes](devlog/23-naipes.jpg)
+
+**Lo que salió mal**
+- **Los ponchos.** Se habían simulado con la gente de pie: al sentarse dejaban los hombros al aire y atravesaban las piernas. Se simularon de nuevo, con cada uno sentándose de a poco con el poncho puesto.
+- **El que escuchaba, desplomado en la mesa.** Los giros de un cuadro se sumaban a los del anterior.
+- **Las caras, lilas.** La piel reflejaba el cielo de la noche a través del techo.
+
+**Falta:** hablar con ellos, y que la guitarra suene.
+
+## 24. Aprender a caminar
+
+"Mi personaje, en tercera persona, camina horrible", dijo Facundo, y que la ropa le hacía cosas raras. Mirándolo cuadro por cuadro aparecieron cinco problemas:
+
+1. **El paso era un clip de videojuego enderezado a mano.** Iba encorvado, con las piernas duras, y corría agachado.
+2. **El levitón tenía panza** y un vuelo torcido, porque la tela se había simulado en una sola postura.
+3. **La camisa, el chaleco y el forro del cuello atravesaban el saco** en la espalda y las axilas.
+4. **El faldón seguía al muslo como si fuera goma.**
+5. **Un error en la mezcla:** al pasar rápido de quieto a correr, la postura de estar parado nunca se apagaba del todo y quedaba mezclada con la corrida.
+
+![Caminando: arriba antes, abajo ahora](devlog/24-camina.jpg)
+![Corriendo: arriba antes, abajo ahora](devlog/24-corre.jpg)
+
+**Los pasos son de personas reales.** Salen de la base de capturas de movimiento de la universidad Carnegie Mellon, de uso libre: una caminata rápida, un trote y una corrida. `blender/gente/paso/paso.py` corta un ciclo, lo lleva al esqueleto y recalcula las piernas para que el pie apoyado quede clavado al piso.
+
+**El saco cae como tela.** Se ciñó al cuerpo, se emparejó el ruedo y se sacó lo de adentro que nunca se ve. El faldón tiene 33 huesos nuevos: once hileras que cuelgan de la cintura. Se simulan con peso, viento y choque contra las piernas, y el resultado queda guardado en cada paso. En el juego no cuesta nada.
+
+**En el juego,** `anda()` en `vida.js` mezcla quieto, paso, trote y corrida según la velocidad, siempre en la misma parte del ciclo. Al doblar corriendo, el cuerpo se inclina. Contra una pared, deja de caminar.
+
+**Error del camino: el ruedo serruchado.** Al correr, cada hilera chocaba sola con la pierna y el borde se rompía en picos. Ahora, cuando la pierna empuja una hilera, las vecinas y lo que cuelga abajo acompañan.
+
+![En la plaza](devlog/24-plaza.jpg)
+
+**Falta:** al arrancar y al frenar, los pies todavía se deslizan un poco. La gente de la plaza sigue con los pasos de antes.
