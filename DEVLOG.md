@@ -721,9 +721,27 @@ Facundo caminó hasta el borde oeste y no encontró Flores. Pidió un mapa "como
 - **Mover el mapa era pesado.** Son 770 KB de dibujo. Ahora, mientras se arrastra, se corre una imagen media pantalla más grande, y se dibuja de nuevo recién al frenar.
 - **La columna de chispas parecía un garabato.** Las chispas subían en orden y dibujaban un resorte. Se les mezcló el lugar.
 
-## 30. Carteles
+## 30. Un camino más corto, y un pueblo al final
 
-![La esquina de San Martín y San Carlos, hoy Defensa y Alsina](devlog/30-esquina.jpg)
+"Se me hace muy largo, y de hecho llegué hasta el límite occidental del mapa y no vi la plaza Flores", dijo Facundo. Eran más de siete kilómetros desde las últimas casas: una hora y media a pie. Y al final no había plaza, porque en julio de 1806 no existía.
+
+Se decidió esto: **la ciudad queda de tamaño real y el campo se acorta.** De las últimas cuadras a Miserere hay ahora 1 kilómetro, y de Miserere a Flores, 1,5.
+
+![El mapa nuevo, de la ciudad a Flores](devlog/30-mapa.jpg)
+
+**No se achicó nada.** Una casa sigue midiendo lo que medía. Entre la ciudad y Miserere se sacaron seis cuadras de quintas enteras, y lo de más allá se corrió. De ahí a Flores se juntaron los lugares: la quinta que fue de Liniers, la de Dos Santos Valente, dos pulperías y las lomadas.
+
+**El mapa guarda las dos medidas.** Se sigue escribiendo con las distancias de verdad, y un programa las pasa a las del juego (`mapa/acortar.mjs`). Un cartel puede decir las leguas reales aunque se camine menos.
+
+**Flores tiene pueblo.** Una plaza de tierra pelada con su pozo, una docena de casas y ranchos, y la capilla. La capilla salió dos veces: la primera, de azotea y con espadaña, seguía la fuente menos confiable. La que quedó sigue a las otras tres: un rancho de barro y paja de doce varas, con una sacristía pegada. La campana cuelga de unos palos, y eso es un supuesto.
+
+![La plaza de Flores](devlog/30-flores.jpg)
+
+**Es una licencia, y está anotada como tal:** la capilla se empezó en noviembre de 1806, cuatro meses después de lo que muestra el juego.
+
+## 31. Carteles
+
+![La esquina de San Martín y San Carlos, hoy Defensa y Alsina](devlog/31-esquina.jpg)
 
 Facundo pidió carteles de calles y de lugares, "aunque no hubiera en la época de verdad". ¿Qué habría sido creíble?
 
@@ -733,11 +751,11 @@ Facundo pidió carteles de calles y de lugares, "aunque no hubiera en la época 
 
 **Más de 400 tablillas, ninguna puesta a mano.** Un programa va a cada cruce del mapa y tira rayos contra las paredes hasta encontrar un pedazo liso, sin rejas, portales ni faroles. Elige dos esquinas enfrentadas, para que desde cualquier calle se vea una.
 
-![El café de Marco](devlog/30-marco.jpg)
+![El café de Marco](devlog/31-marco.jpg)
 
 **En los edificios** la tabla va al lado de la puerta: Cabildo, Catedral, Consulado, Aduana. El café de Marco, la fonda de los Tres Reyes y la pulpería tienen una muestra colgada de un hierro.
 
-![El cruce del Camino Real con el camino de las Tunas](devlog/30-cruce.jpg)
+![El poste de San José de Flores, con la carreta llegando por el Camino Real](devlog/31-flores.jpg)
 
 **En el campo** son postes con flechas de madera, escritas a la cal. Se ubican solos al borde del camino más cercano a cada quinta, capilla o pulpería, y esquivan casas, cercos y arroyos. Si el mapa cambia, se corren.
 

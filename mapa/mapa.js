@@ -2,6 +2,7 @@
 //
 // Coordenadas del juego: metros, x = norte, z = este (río), origen en el centro de la Recova. Todo punto es [x, z].
 // hoy(lat, lon) convierte un punto de Google Maps: sirve para ubicar cosas por la ciudad actual (error de unos 50 m).
+// OJO: acá van las medidas DE VERDAD. En el juego el camino a Flores es más corto: acortar.mjs hace la cuenta, y JUEGO (al final) tiene lo que se ubicó a mano para el juego.
 // c = certeza: 'seguro' (fuente o plano de época), 'probable' (fuente posterior), 'supuesto' (intuido).
 const GIRO = 3.5 * Math.PI / 180, COS = Math.cos(GIRO), SEN = Math.sin(GIRO); // la cuadrícula está girada 3,5 grados respecto del norte
 export const hoy = (lat, lon) => { const n = (lat + 34.6084) * 111000, e = (lon + 58.37195) * 91700; return [Math.round(n * COS - e * SEN), Math.round(e * COS + n * SEN)]; };
@@ -114,7 +115,7 @@ export const ABIERTOS = [
   { id: 'retiro', n: 'Campo del Retiro', t: 'plaza', c: 'seguro', nota: 'Descampado sobre la barranca, con la plaza de toros, el cuartel y el parque de artillería.', p: [[1400, -550], [1650, -545], [1640, -330], [1530, -130], [1425, -30], [1340, -20], [1290, -230], [1390, -420]] },
   { id: 'miserere', n: 'Corrales de Miserere', t: 'corrales', c: 'seguro', nota: 'Matadero y corrales de palo a pique, con cercos de tuna. Acá llegó Liniers el 10 de agosto de 1806.', p: [[42, -2870], [470, -2880], [500, -3290], [330, -3330], [-10, -3290], [30, -3127]] },
   { id: 'campo-norte', n: 'Campo abierto', t: 'hueco', c: 'seguro', nota: 'Claro grande que se ve arriba en el plano, con ranchos sueltos y huellas.', p: caja(480, 1120, -2745, -2385) },
-  { id: 'plaza-flores', n: 'Terreno de la plaza de Flores', t: 'hueco', c: 'probable', nota: 'Potrero y parada de carretas, sin árboles. La manzana estaba donada, pero todavía no había pueblo.', p: [[-1780, -8600], [-1660, -8600], [-1660, -8480], [-1780, -8480]] },
+  { id: 'plaza-flores', n: 'Plaza de Flores', t: 'plaza', c: 'probable', nota: 'LICENCIA: en julio de 1806 era un potrero donado para la plaza, con unos ranchos cerca. En el juego ya está el pueblo.', p: [[-1780, -8600], [-1660, -8600], [-1660, -8480], [-1780, -8480]] },
   { id: 'corral-flores', n: 'Corrales de Flores', t: 'corrales', c: 'probable', nota: 'Manzana donada para corrales y mataderos.', p: [[-2150, -8480], [-2030, -8480], [-2030, -8360], [-2150, -8360]] }];
 
 // los dos frentes que dan a la plaza por el sur, donde los tiene el juego: de = donde caería el damero, a = donde está el frente, z = desde y hasta dónde
@@ -174,7 +175,7 @@ export const LUGARES = [
   { id: 'galvez', n: 'Puente de Gálvez', t: 'puente', c: 'seguro', nota: 'De madera. Por acá entraron los ingleses en junio de 1806.', p: hoy(-34.6566, -58.3735), m: [70, 9] },
   { id: 'burgos', n: 'Paso de Burgos', t: 'puente', c: 'probable', nota: 'Vado, sin puente.', p: hoy(-34.6610, -58.4168), m: [50, 12] },
   { id: 'chacarita', n: 'Chacarita de los Colegiales', t: 'chacra', c: 'probable', nota: 'Chacra del Colegio de San Carlos: casas con galería de arcos, patio, capilla, graneros y hornos. Acá paró Liniers el 9 de agosto.', p: hoy(-34.5890, -58.4560), m: [70, 80] },
-  { id: 'capilla-flores', n: 'Capilla de San José de Flores', t: 'iglesia', c: 'probable', nota: 'OJO: se empezó en noviembre de 1806, así que en julio y agosto no estaba. Rancho de paja de unos 10 metros, con el frente al este.', p: [-1880, -8545], m: [6, 11] },
+  { id: 'capilla-flores', n: 'Capilla de San José de Flores', t: 'iglesia', c: 'probable', nota: 'LICENCIA: se empezó en noviembre de 1806, así que en julio y agosto no estaba. Unos 10 metros, con el frente al este.', p: [-1880, -8545], m: [6, 11] },
   { id: 'casa-flores', n: 'Casa de la chacra de Flores', t: 'chacra', c: 'probable', nota: 'De Ramón Francisco Flores. Lugar supuesto, cerca del camino.', p: [-1960, -8400], m: [28, 24] },
   { id: 'millan', n: 'Quinta de Millán', t: 'quinta', c: 'probable', nota: 'Cuatro cuadras zanjeadas y cercadas. Lugar supuesto.', p: [-1690, -8720], m: [18, 22] },
   { id: 'pulperia-almagro', n: 'Pulpería', t: 'pulperia', c: 'supuesto', p: [-505, -5180], m: [9, 16] },
@@ -187,3 +188,17 @@ export const RANCHOS_FLORES = [[-1925, -8630], [-1880, -8330], [-1935, -8300], [
 
 // rótulos grandes: [texto, x, z, tamaño en metros, giro]
 export const ROTULOS = [['RÍO DE LA PLATA', 700, 930, 300, 90], ['PAMPA', 3650, -9100, 300, 0], ['BAÑADO DE FLORES', -4650, -6900, 230, 0], ['BAÑADOS DEL RIACHUELO', -4400, -2350, 135, 0], ['BARRACAS', -2620, 330, 150, 0], ['CHACRAS DE FLORES', -700, -8500, 200, 0], ['QUINTAS', 1650, -2150, 0, 0], ['ALMAGRO', 900, -4850, 150, 0], ['CABALLITO', -200, -6500, 150, 0], ['PALERMO', 3500, -2950, 170, 0]];
+
+// ---------- lo que en el juego va en otro lado ----------
+// Medidas del juego, con el camino ya acortado (ver acortar.mjs). Lo que no está acá se corre solo.
+export const JUEGO = { z0: -5000,
+  arroyos: { manso: [[-560, -2217], [-200, -2177], [100, -2030], [470, -2040], [760, -2000], [1050, -1790], [1350, -1780], [1620, -2050], [1950, -2380], [2330, -2300], [2660, -2230], [3050, -2060], [3330, -1545]] },
+  caminos: { tunas: [[-1900, -1714], [1650, -1714]],
+    'real-oeste': [[76, 115], [76, -1714], [66, -1950], [22, -2344], [-54, -2580], [-90, -2680], [-151, -2925], [-255, -3063], [-313, -3155], [-415, -3311], [-520, -3470], [-605, -3620], [-655, -3740], [-668, -3840], [-672, -3960], [-720, -4200], [-848, -4565], [-894, -5625]] },
+  abiertos: { 'hueco-oeste': [[-606, -1714], [-470, -1714], [-470, -1530], [-606, -1530]], 'plaza-flores': [[-657, -3887], [-545, -3887], [-545, -3787], [-655, -3787]] },
+  rotulos: { 'PAMPA': [3050, -4600], 'CHACRAS DE FLORES': [150, -4350], 'CABALLITO': [420, -3200], 'ALMAGRO': [1000, -2700], 'PALERMO': [3400, -2950], 'BAÑADO DE FLORES': [-3350, -4150], 'BAÑADOS DEL RIACHUELO': [-4400, -2050] },
+  lugares: { 'horno-1': [-1450, -1640], 'capilla-flores': [-692, -3830] },
+  // las dos quintas con nombre, con su monte y su cerco: [polígono, cultivo, cerco]
+  quintas: [[[[-92, -2740], [45, -2740], [40, -2900], [-128, -2900]], 'durazneros', 'pita'], [[[-98, -2600], [-125, -2745], [-265, -2745], [-265, -2600]], 'frutales', 'tuna']],
+  // Flores con pueblo, a pedido de facu: en julio de 1806 había unos ranchos y nada más. Alrededor de la plaza y sobre el camino: [x, z, largo en x, largo en z, qué es]
+  flores: [[-532, -3870, 9, 18, 'casa'], [-532, -3838, 5.5, 10, 'rancho'], [-532, -3806, 9, 15, 'casa'], [-560, -3776, 10, 9, 'casa'], [-606, -3776, 8, 5, 'rancho'], [-560, -3898, 11, 9, 'casa'], [-618, -3898, 9, 5, 'rancho'], [-697, -3780, 9, 17, 'casa'], [-693, -3742, 5, 9, 'rancho'], [-700, -3896, 9, 14, 'casa'], [-705, -3942, 5, 9, 'rancho']] };

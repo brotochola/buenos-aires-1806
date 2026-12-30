@@ -19,11 +19,11 @@ export const VISTAS = [
   { id: 'fuerte', n: 'Puerta del Fuerte', p: [-6, 1.7, 66], a: [12, 4, 118], f: 60 },
   { id: 'francisco', n: 'San Francisco', p: [-206, 1.7, -18], a: [-236, 9, 2], f: 66 },
   { id: 'domingo', n: 'Santo Domingo', p: [-467, 1.7, -17], a: [-491, 9, 6], f: 66 },
-  { id: 'camino', n: 'Camino Real', p: [66, .2, -2560], a: [30, 0, -2790], f: 62 },
-  { id: 'vado', n: 'Vado del zanjón', p: [78, .75, -1392], a: [77, -1.2, -1439], f: 62 },
-  { id: 'puente', n: 'Puente de tablas', p: [-905, 1.65, -4], a: [-890, .3, -15], f: 62 },
-  { id: 'campo', n: 'Pulpería de campo', p: [-1836, 4.95, -8266], a: [-1850, 5.0, -8240], f: 60 },
-  { id: 'flores', n: 'Flores, 1806', p: [-1750, 60, -8080], a: [-1900, 0, -8420], f: 46, orb: 1 },
+  { id: 'camino', n: 'Camino Real', p: [66, 1.9, -1780], a: [40, -1, -2010], f: 62 },
+  { id: 'vado', n: 'Vado del zanjón', p: [78, -.35, -1392], a: [77, -2.4, -1439], f: 62 },
+  { id: 'puente', n: 'Puente de tablas', p: [-908, 1.65, -14.2], a: [-890, .3, -15.4], f: 62 },
+  { id: 'campo', n: 'Pulpería de campo', p: [-682, 17.3, -3562], a: [-696, 17.4, -3536], f: 60 },
+  { id: 'flores', n: 'Plaza de Flores', p: [-618, 14, -3800], a: [-690, 15, -3829], f: 60 },
   { id: 'aire', n: 'Desde el aire', p: [150, 125, 285], a: [0, 0, 25], f: 42, orb: 1 },
   { id: 'planta', n: 'En planta', p: [0, 430, 41], a: [0, 0, 40], f: 42, orb: 1 },
 ];
@@ -39,7 +39,7 @@ export const FUENTES = [
   ['camino', 'Camino Real', 1, 'El trazado y las calles salen de los planos de 1800 a 1867. El ancho es supuesto.', 'camino'],
   ['arroyos', 'Zanjones', 1, 'Por dónde corrían, según los planos. La hondura, los vados y las orillas son supuestos.', 'vado'],
   ['quintas', 'Quintas y chacras', 2, 'La división de la tierra sigue el plano de c. 1809. Cada quinta, cerco y rancho es inventado.', 'campo'],
-  ['flores', 'Flores', 2, 'El pueblo es de 1806: había pocos ranchos y la chacra. La capilla empezó en noviembre.', 'flores'],
+  ['flores', 'Flores', 2, 'La plaza y la capilla son una licencia: en julio de 1806 había unos ranchos, y la capilla se empezó en noviembre.', 'flores'],
   ['mercado', 'Mercado', 1, 'Ranchos y toldos según Vidal, que dibujó diez años después.', 'mercado'],
 ];
 export const TONO = ['#3f7d4e', '#d39a2c', '#b8452a'];

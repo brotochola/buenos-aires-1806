@@ -19,6 +19,10 @@ Actualizado el 30/12/2026, cuando el centro del juego pasó a salir de `mapa.jso
 
 - **Edificios con nombre:** Consulado, Coliseo Provisional, Ranchería, Real Colegio, Imprenta, Aduana, Casa de la Virreina Vieja y Hospital de Mujeres están en su lugar. Qué parte de su forma tiene fuente y cuál es supuesta: [`referencias/edificios.md`](../referencias/edificios.md).
 
+## El camino corto
+
+Mapa y juego coinciden, pero los dos son más cortos que la realidad entre la ciudad y Flores. Ver `LEEME.md`.
+
 ## Lo que no coincide
 
 | Qué | En el juego | En el mapa |
