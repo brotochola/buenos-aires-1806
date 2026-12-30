@@ -1,5 +1,7 @@
 # El oeste de Buenos Aires, de la Plaza Mayor a Flores (julio-agosto de 1806)
 
+> Las distancias de acá son las de verdad. En el juego el camino es más corto: ver `mapa/LEEME.md`.
+
 **SEGURO** = fuente de la época o muy cercana. **PROBABLE** = historiador posterior, o fuente de 1810-1830 llevada a 1806. **SUPUESTO** = deducción mía.
 Método: los planos y láminas de la sección 5 los miré yo. Los textos los leí con un lector automático que resume: conviene abrir el enlace antes de citar una frase. Distancias desde la esquina Bolívar y Rivadavia; 1 cuadra ≈ 130 m; 1 vara = 0,866 m; 1 legua ≈ 5,2 km. Coordenadas aproximadas, de memoria.
 
