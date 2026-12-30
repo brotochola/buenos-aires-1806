@@ -1,4 +1,4 @@
-# El forastero camina, trota y corre como una persona, y el saco cae como tela.
+# El forastero camina, trota, corre y salta como una persona, y el saco cae como tela.
 # Toma el .glb que sale de exporta.py + achica.mjs y le rehace cuatro cosas:
 #   1. los pasos, copiados de capturas de movimiento reales (capturas/*.bvh, base de datos de Carnegie Mellon, uso libre)
 #   2. las piernas, con cinematica inversa: el pie apoyado queda clavado al piso y la rodilla sale sola
@@ -142,8 +142,25 @@ DED=re.compile('index|middle|ring|pinky|thumb')
 idR,idP,_=quieta('Idle_Loop')
 MAPA={'pelvis':('Hips',0),'spine_01':('LowerBack',0),'spine_02':('Spine',0),'spine_03':('Spine1',0),'neck_01':('Neck',0),'head':('Head',0)}
 LAD={'l':'Left','r':'Right'}
+def posa_salto(P,R,SP,SR,pie,corre):
+    # alturas de la captura; en el aire se le saca la parabola, porque en el juego esa la pone la fisica
+    a,b,c=SALTO;n=len(P);h=SP['Hips'];med=(SP['LeftFoot']+SP['RightFoot'])/2*[1,0,1]
+    if corre: base=h*[1,0,1]
+    else: u=np.clip((np.arange(n)-a)/b,0,1)[:,None];base=med[a-1]*(1-u)+med[a+b]*u
+    P[:,PEL]=h-base+[0,.01,0];su={}
+    for l,L in LAD.items():
+        fo,ba=IX['foot_'+l],IX['ball_'+l];F=SR[L+'Foot'];hip=P[:,PEL]+np.einsum('fij,j->fi',R[:,PEL]@RR0[PEL].T,RP[IX['thigh_'+l]]-RP[PEL]);t=hip+(SP[L+'Foot']-SP[L+'UpLeg'])*[1,1,.74 if corre else 1]
+        if corre: d=hip[:,1]-t[:,1];t[:,1]-=suave(np.maximum(.60-d,0),3)*.9  # el talon de atras no sube hasta el saco
+        B=ME['botas'];z=(B['W'][:,fo]+B['W'][:,ba]>.9)&(B['pos'][:,1]<.035);V=B['pos'][z]-RP[fo];y=np.einsum('fij,vj->fvi',F,V)[:,:,1].min(1);pit=np.arcsin(np.clip(-np.einsum('fij,j->fi',F,Zz)[:,1],-1,1))
+        en=np.ones(n);en[a:a+b]=np.clip(np.abs(np.arange(b)-b/2)/(b/2)*1.6-.6,0,1);dob=np.clip(pit,0,np.radians(35))*np.maximum(en,.25)*np.clip(1-(t[:,1]+y-np.minimum(t[:,1]+y,9))*4,0,1)
+        Fb=F@np.stack([exp(np.array([-x,0,0])) for x in dob]);bo=RP[ba]-RP[fo];wb=B['W'][z][:,ba:ba+1];s1=np.einsum('fij,vj->fvi',F,V)*(1-wb)+(np.einsum('fij,vj->fvi',Fb,V-bo)+np.einsum('fij,j->fi',F,bo)[:,None])*wb
+        pie[l]=dict(F=F,Fb=Fb,H=SR[L+'UpLeg'],t=t);su[l]=t[:,1]+s1[:,:,1].min(1)
+    m=np.minimum(su['l'],su['r']);sh=-m;u=np.arange(b)/b;H=max(0,(h[a:a+b,1]-h[a,1]*(1-u)-h[a+b,1]*u).max());sh[a:a+b]=-m[a]*(1-u)-m[a+b]*u-4*H*u*(1-u)
+    print('   salto: sube %.2f'%H,'suela en el aire, respecto del piso de la fisica',np.round((m+sh)[a:a+b:4],2),'cadera',np.round((P[:,PEL,1]+sh)[::6],2))
+    P[:,PEL,1]+=sh
+    for q in pie.values(): q['t'][:,1]+=sh
 def marcha(bv,n24,zanc=1.,brazo=7,**o):
-    c=ciclo(BV+bv+'.bvh',n24);n=c['n'];SR,SP=c['R'],c['P'];R=np.zeros((n,len(JT),3,3));P=np.zeros((n,len(JT),3))
+    c=o['c'] if 'c' in o else ciclo(BV+bv+'.bvh',n24);n=c['n'];SR,SP=c['R'],c['P'];R=np.zeros((n,len(JT),3,3));P=np.zeros((n,len(JT),3))
     D={}
     inc=o.get('erguido',0);giro=o.get('cabeza',0)
     for h,(s,_) in MAPA.items(): D[h]=SR[s]
@@ -170,35 +187,38 @@ def marcha(bv,n24,zanc=1.,brazo=7,**o):
         R[:,i]=R[:,p]@(RR0[p].T@RR0[i])
     # piernas: el tobillo va donde lo llevo la captura, la rodilla se calcula
     pie={}
-    for l,L in LAD.items():
-        th,ca,fo,ba=(IX[x+l] for x in('thigh_','calf_','foot_','ball_'));d=SP[L+'Foot']-SP[L+'UpLeg'];F=SR[L+'Foot'];w=log(F);bajo=SP[L+'Foot'][:,1];z=SP[L+'Foot'][:,2];vz=(np.roll(z,-1)-np.roll(z,1))*c['n']/(n24/24)/2;ap=(vz<-c['v']*.72)&(bajo<bajo.min()+.05)
-        # apoyado de lleno, la suela esta a nivel
-        fr=np.einsum('fij,j->fi',F,Zz);pit=np.degrees(np.arcsin(fr[:,1]));yaw=np.degrees(np.arctan2(fr[:,0],fr[:,2]));cen=np.where(ap)[0];i0=min(cen,key=lambda i:abs(z[i]-(SP['Hips'][i,2]+.05))) if len(cen) else 0
-        pie[l]=dict(F=F@F[i0].T@exp(np.array([0,np.radians(yaw[i0]*.7+(3 if l=='l' else -3)),0])),z=z,x=SP[L+'Foot'][:,0],i0=i0,H=SR[L+'UpLeg'],y=bajo-bajo.min(),ap=ap)
-    # suela real de la bota
-    B=ME['botas'];
-    for l,q in pie.items():
-        fo,ba=IX['foot_'+l],IX['ball_'+l];z=(B['W'][:,fo]+B['W'][:,ba]>.9)&(B['pos'][:,1]<.035);V=B['pos'][z]-RP[fo];wb=B['W'][z][:,ba:ba+1];bo=RP[ba]-RP[fo];F=q['F'];pit=np.arcsin(np.clip(-np.einsum('fij,j->fi',F,Zz)[:,1],-1,1)) # + = talon arriba
-        dob=np.clip(pit,0,np.radians(38))*np.clip(1-q['y']*2.2,.35,1);q['bola']=dob;Fb=F@np.stack([exp(np.array([-a,0,0])) for a in dob])
-        a=np.einsum('fij,vj->fvi',F,V);b=np.einsum('fij,vj->fvi',Fb,V-bo)+np.einsum('fij,j->fi',F,bo)[:,None];su=a*(1-wb)+b*wb;q['su']=su;q['min']=su[:,:,1].min(1);q['Fb']=Fb
-    T=n24/24;vz=c['v']*zanc
-    for l,q in pie.items():
-        fo=IX['foot_'+l];lev=np.maximum(q['y']-.012,0);cont=suave(np.clip(1-(q['y']+q['min']-q['min'][q['i0']])/.05,0,1),2)
-        alt=q['y']+.0;suelo=-q['min'];y=np.maximum(alt+suelo[q['i0']],suelo);ap=(q['su'][:,:,1].min(1)+alt+suelo[q['i0']]<.012);y=np.where(ap,suelo,y);vw=(np.roll(q['z'],-1)-np.roll(q['z'],1))*n/T/2+c['v'];vu=np.clip((vw-.7)/1.2,0,1);y=np.maximum(y,suelo+.022*vu);y=np.maximum(suave(y,3),suelo);q['ap']=ap&(vw<.9)
-        z=q['z']*zanc+o.get('atras',0);x=q['x']*o.get('ancho',.75)+(.03 if l=='l' else -.03)*o.get('sep',1);q['t']=np.stack([x,y,z],1)
-    # caderas: tan altas como dejen las piernas
-    hip={l:np.einsum('fij,j->fi',R[:,PEL]@RR0[PEL].T,RP[IX['thigh_'+l]]-RP[PEL]) for l in pie};L1=np.linalg.norm(RP[IX['calf_l']]-RP[IX['thigh_l']]);L2=np.linalg.norm(RP[IX['foot_l']]-RP[IX['calf_l']]);mx=(L1+L2)*.997
-    P[:,PEL,1]=np.mean([SP[L+'UpLeg'][:,1]-SP[L+'Foot'][:,1].min()-pie[l]['min'][pie[l]['i0']]+RP[PEL,1]-RP[IX['thigh_'+l],1] for l,L in LAD.items()],0)+o.get('alto',0)
-    for _ in range(o.get('sube',10)):
-        d=max((np.linalg.norm(P[:,PEL]+hip[l]-pie[l]['t'],axis=1)-mx)[pie[l]['ap']&(pie[l]['bola']<.12)].max() for l in pie)
-        if abs(d)<.001: break
-        P[:,PEL,1]-=np.clip(d,-.004,.004)
-    
-    if o.get('estira',0):  # a mitad del apoyo la pierna casi se estira y el cuerpo sube, como en una persona
-        r=np.full(n,9.)
+    if 'c' in o: posa_salto(P,R,SP,SR,pie,o.get('corre'));vz=0;T=n/48
+    else:
+        for l,L in LAD.items():
+            th,ca,fo,ba=(IX[x+l] for x in('thigh_','calf_','foot_','ball_'));d=SP[L+'Foot']-SP[L+'UpLeg'];F=SR[L+'Foot'];w=log(F);bajo=SP[L+'Foot'][:,1];z=SP[L+'Foot'][:,2];vz=(np.roll(z,-1)-np.roll(z,1))*c['n']/(n24/24)/2;ap=(vz<-c['v']*.72)&(bajo<bajo.min()+.05)
+            # apoyado de lleno, la suela esta a nivel
+            fr=np.einsum('fij,j->fi',F,Zz);pit=np.degrees(np.arcsin(fr[:,1]));yaw=np.degrees(np.arctan2(fr[:,0],fr[:,2]));cen=np.where(ap)[0];i0=min(cen,key=lambda i:abs(z[i]-(SP['Hips'][i,2]+.05))) if len(cen) else 0
+            pie[l]=dict(F=F@F[i0].T@exp(np.array([0,np.radians(yaw[i0]*.7+(3 if l=='l' else -3)),0])),z=z,x=SP[L+'Foot'][:,0],i0=i0,H=SR[L+'UpLeg'],y=bajo-bajo.min(),ap=ap)
+        # suela real de la bota
+        B=ME['botas'];
         for l,q in pie.items():
-            H=P[:,PEL]+hip[l]-q['t'];h=np.sqrt(np.maximum((mx*.985)**2-H[:,0]**2-H[:,2]**2,.01))+q['t'][:,1]-hip[l][:,1];w=q['ap']&(q['bola']<.12);r=np.where(w,np.minimum(r,h),r)
-        ok=r<8;x=np.arange(n);r=np.interp(x,np.r_[x[ok]-n,x[ok],x[ok]+n],np.tile(r[ok],3));P[:,PEL,1]+=suave(o['estira']*np.maximum(r-P[:,PEL,1],0),4)
+            fo,ba=IX['foot_'+l],IX['ball_'+l];z=(B['W'][:,fo]+B['W'][:,ba]>.9)&(B['pos'][:,1]<.035);V=B['pos'][z]-RP[fo];wb=B['W'][z][:,ba:ba+1];bo=RP[ba]-RP[fo];F=q['F'];pit=np.arcsin(np.clip(-np.einsum('fij,j->fi',F,Zz)[:,1],-1,1)) # + = talon arriba
+            dob=np.clip(pit,0,np.radians(38))*np.clip(1-q['y']*2.2,.35,1);q['bola']=dob;Fb=F@np.stack([exp(np.array([-a,0,0])) for a in dob])
+            a=np.einsum('fij,vj->fvi',F,V);b=np.einsum('fij,vj->fvi',Fb,V-bo)+np.einsum('fij,j->fi',F,bo)[:,None];su=a*(1-wb)+b*wb;q['su']=su;q['min']=su[:,:,1].min(1);q['Fb']=Fb
+        T=n24/24;vz=c['v']*zanc
+        for l,q in pie.items():
+            fo=IX['foot_'+l];lev=np.maximum(q['y']-.012,0);cont=suave(np.clip(1-(q['y']+q['min']-q['min'][q['i0']])/.05,0,1),2)
+            alt=q['y']+.0;suelo=-q['min'];y=np.maximum(alt+suelo[q['i0']],suelo);ap=(q['su'][:,:,1].min(1)+alt+suelo[q['i0']]<.012);y=np.where(ap,suelo,y);vw=(np.roll(q['z'],-1)-np.roll(q['z'],1))*n/T/2+c['v'];vu=np.clip((vw-.7)/1.2,0,1);y=np.maximum(y,suelo+.022*vu);y=np.maximum(suave(y,3),suelo);q['ap']=ap&(vw<.9)
+            z=q['z']*zanc+o.get('atras',0);x=q['x']*o.get('ancho',.75)+(.03 if l=='l' else -.03)*o.get('sep',1);q['t']=np.stack([x,y,z],1)
+        # caderas: tan altas como dejen las piernas
+        hip={l:np.einsum('fij,j->fi',R[:,PEL]@RR0[PEL].T,RP[IX['thigh_'+l]]-RP[PEL]) for l in pie};L1=np.linalg.norm(RP[IX['calf_l']]-RP[IX['thigh_l']]);L2=np.linalg.norm(RP[IX['foot_l']]-RP[IX['calf_l']]);mx=(L1+L2)*.997
+        P[:,PEL,1]=np.mean([SP[L+'UpLeg'][:,1]-SP[L+'Foot'][:,1].min()-pie[l]['min'][pie[l]['i0']]+RP[PEL,1]-RP[IX['thigh_'+l],1] for l,L in LAD.items()],0)+o.get('alto',0)
+        for _ in range(o.get('sube',10)):
+            d=max((np.linalg.norm(P[:,PEL]+hip[l]-pie[l]['t'],axis=1)-mx)[pie[l]['ap']&(pie[l]['bola']<.12)].max() for l in pie)
+            if abs(d)<.001: break
+            P[:,PEL,1]-=np.clip(d,-.004,.004)
+        
+        if o.get('estira',0):  # a mitad del apoyo la pierna casi se estira y el cuerpo sube, como en una persona
+            r=np.full(n,9.)
+            for l,q in pie.items():
+                H=P[:,PEL]+hip[l]-q['t'];h=np.sqrt(np.maximum((mx*.985)**2-H[:,0]**2-H[:,2]**2,.01))+q['t'][:,1]-hip[l][:,1];w=q['ap']&(q['bola']<.12);r=np.where(w,np.minimum(r,h),r)
+            ok=r<8;x=np.arange(n);r=np.interp(x,np.r_[x[ok]-n,x[ok],x[ok]+n],np.tile(r[ok],3));P[:,PEL,1]+=suave(o['estira']*np.maximum(r-P[:,PEL,1],0),4)
+    L1=np.linalg.norm(RP[IX['calf_l']]-RP[IX['thigh_l']]);L2=np.linalg.norm(RP[IX['foot_l']]-RP[IX['calf_l']]);mx=(L1+L2)*.997
     # todo lo de arriba acompaña a la pelvis nueva
     for i in range(len(JT)):
         p=PA[i]
@@ -209,13 +229,14 @@ def marcha(bv,n24,zanc=1.,brazo=7,**o):
         def marco(a,f): y=nz(a);x=nz(np.cross(f,y)*-1);return np.stack([x,y,np.cross(x,y)],-1)
         def fr(i,j_,a): f0=marco(RP[j_]-RP[i],Zz);return marco(a,fw)@f0.T
         R[:,th]=fr(th,ca,kn-H)@RR0[th];R[:,ca]=fr(ca,fo,t-kn)@RR0[ca];P[:,ca]=kn;P[:,fo]=t;R[:,fo]=q['F']@RR0[fo];R[:,ba]=q['Fb']@RR0[ba];P[:,ba]=t+np.einsum('fij,j->fi',q['F'],RP[ba]-RP[fo])
+    if 'c' in o: return R,P,T,0
     # patinazo: cuanto se corre la suela apoyada respecto del piso, que va hacia atras a v
     for l,q in pie.items():
         rv=(np.roll(rz_,-1)-np.roll(rz_,1))*n/T/2 if (rz_:=q['z']*zanc) is not None else 0;pl=(abs(rv+vz)<.5)&q['ap']&(q['bola']<.12)&(np.roll(q['bola'],-1)<.12)&np.roll(q['ap'],-1);zt=P[:,IX['foot_'+l],2]+np.arange(n)*T/n*vz;d=np.roll(zt,-1)-zt;d[-1]+=T*vz;rz=q['z']+np.arange(n)*T/n*vz
         print('  ',bv,l,'v %.2f'%vz,'cuadros de pie plano',pl.sum(),'/',n,'patina %.2f m/s, deriva total %.3f m'%(abs(d[pl]).mean()*n/T,d[pl].sum()),'falta %.3f'%q['falta'],'cadera',round(P[:,PEL,1].min(),3),round(P[:,PEL,1].max(),3),'suela min %.3f'%(q['su'][:,:,1].min(1)+P[:,IX['foot_'+l],1]).min())
     return R,P,T,vz
 # ---- el faldon se simula como hileras colgadas de la cintura que chocan con las piernas ----
-def tela(R,P,T,v,vueltas=5):
+def tela(R,P,T,v,vueltas=5,salto=False):
     n=len(R);H=1/240;m=max(1,round(T/n/H));h=T/n/m;Dp=R[:,PEL]@RR0[PEL].T;off=Q-RP[PEL]
     def en(A,t): i=int(t)%n;f=t-int(t);return A[i]*(1-f)+A[(i+1)%n]*f
     cap=[(IX['thigh_'+l],IX['calf_'+l],.112,.092) for l in'lr']+[(IX['calf_'+l],IX['foot_'+l],.096,.06) for l in'lr']
@@ -229,7 +250,7 @@ def tela(R,P,T,v,vueltas=5):
     pos=lambda t:np.einsum('ij,klj->kli',orto(en(Dp,t)),off)+en(P[:,PEL],t)
     p=pos(0);pv=np.zeros_like(p);gr=np.array([0,-9.8,0])
     for paso in range(n*m*vueltas):
-        t=(paso+1)/m;met=pos(t);viento=np.array([0,0,-v]);f=gr+(met-p)*rig[None,:,None]+(viento-pv)*np.array([0,1.1,1.3,1.5])[None,:,None]*(.55+.09*np.linalg.norm(viento))-pv*1.8+tieso(p-met)
+        t=(paso+1)/m;met=pos(t);viento=np.array([0,0,-v]);u=(t%n-SALTO[0])/SALTO[1];vuela=salto and 0<=u<1;viento=np.array([0,-.9*(1-2*u),-v]) if vuela else viento;f=gr*(.75 if vuela else 1)+(met-p)*rig[None,:,None]+(viento-pv)*np.array([0,1.1,1.3,1.5])[None,:,None]*(.55+.09*np.linalg.norm(viento))-pv*1.8+tieso(p-met)
         q=p+pv*h+f*h*h;q[:,0]=met[:,0];toco=np.zeros(q.shape[:2],bool)
         for it in range(7):
             for l in range(1,4):
@@ -288,16 +309,15 @@ def endereza(R,P,esp,cab,junta=None):
         def marco(a,f): y=nz(a);x=nz(np.cross(f,y)*-1);return np.stack([x,y,np.cross(x,y)],-1)
         R[:,th]=marco(kn-H,fw)@marco(RP[ca]-RP[th],Zz).T@RR0[th];R[:,ca]=marco(t-kn,fw)@marco(RP[fo]-RP[ca],Zz).T@RR0[ca];P[:,ca]=kn;dp=t-P0[:,fo];P[:,fo]=t;P[:,ba]=P0[:,ba]+dp;R[:,fo]=R0[:,fo];R[:,ba]=R0[:,ba]
     return R,P
-def amansa(R,P,k):  # el salto de fabrica es de superheroe: se queda a k del camino entre estar parado y esa pose
-    n=len(R);S,Q_=R.copy(),P.copy();I0=CLIPS['Idle_Loop']
-    for i in range(len(JT)):
-        p=PA[i]
-        if p<0: continue
-        a=I0[0][0,p].T@I0[0][0,i];b=np.swapaxes(R[:,p],1,2)@R[:,i];l=np.stack([a@exp(k*log(orto(a.T@x))) for x in b]);S[:,i]=S[:,p]@l;ta=I0[0][0,p].T@(I0[1][0,i]-I0[1][0,p]);tb=np.einsum('fji,fj->fi',R[:,p],P[:,i]-P[:,p]);Q_[:,i]=Q_[:,p]+np.einsum('fij,fj->fi',S[:,p],ta*(1-k)+tb*k)
-    return S,Q_
 CLIPS={};VEL={}
 for nom,kw in PASOS.items() if (PASOS:=dict(Walk_Loop=dict(bv='08_08',n24=22,estira=.6),Jog_Fwd_Loop=dict(bv='35_20',n24=18,brazo=9),Sprint_Loop=dict(bv='16_46',n24=16,brazo=9,zanc=1.06))) else 0: R,P,T,v=marcha(**kw);CLIPS[nom]=(R,P,T,v);VEL[nom]=round(v,2)
-for nom in('Idle_Loop','Idle_Talking_Loop','Jump_Loop'): R,P,T=quieta(nom);CLIPS[nom]=(*(amansa(*endereza(R,P,9,8),.55) if nom=='Jump_Loop' else endereza(R,P,5,11,.38)),T,0)
+CAP=dict(Jump_Loop=dict(cap=('13_41',179,246,.19,.62)),Jump_Run_Loop=dict(cap=('49_05',41,111,.12,.3),corre=True,brazo=9))
+for nom,kw in CAP.items(): bv,*q=kw.pop('cap');R,P,T,v=marcha(bv,0,c=tramo(BV+bv+'.bvh',*q),**kw);CLIPS[nom]=(R,P,T,2.2 if kw.get('corre') else 0)
+# el que salto para la camara abria los brazos como un bailarin: se lo lleva hacia los brazos del que corre, con la misma pierna adelante
+R,P,T,v=CLIPS['Jump_Run_Loop'];Rc,Pc=CLIPS['Sprint_Loop'][:2];z=lambda Q,f:Q[f,IX['foot_l'],2]-Q[f,IX['foot_r'],2];mit=SALTO[0]+SALTO[1]//2;i=max(range(len(Rc)),key=lambda f:z(Pc,f)*np.sign(z(P,mit)));R0=R.copy();print('   adelante va la', 'izquierda' if z(P,mit)>0 else 'derecha','al caer apoya la','izquierda' if P[sum(SALTO[:2]),IX['foot_l'],1]<P[sum(SALTO[:2]),IX['foot_r'],1] else 'derecha')
+for q in range(len(JT)):
+    if q in BR: p_=PA[q];a=Rc[i,p_].T@Rc[i,q];R[:,q]=R[:,p_]@np.stack([a@exp(.4*log(orto(a.T@R0[f,p_].T@R0[f,q]))) for f in range(len(R))]) if re.match('upperarm|lowerarm',NOM[q]) else R[:,p_]@(R0[:,p_].swapaxes(1,2)@R0[:,q]);P[:,q]=P[:,p_]+np.einsum('fij,j->fi',R[:,p_]@RR0[p_].T,RP[q]-RP[p_])
+for nom in('Idle_Loop','Idle_Talking_Loop'): R,P,T=quieta(nom);CLIPS[nom]=(*endereza(R,P,5,11,.38),T,0)
 print('velocidades',VEL)
 # ---- se escribe todo ----
 j['animations']=[]
@@ -306,7 +326,7 @@ for k in range(K):
 FAL=np.tile(np.eye(4),(K*3,1,1));FAL[:,:3,3]=Q[:,:3].reshape(-1,3);RWt=np.concatenate([RW,FAL]);sk['joints']=JT
 sk['inverseBindMatrices']=g.pon(np.linalg.inv(RWt).transpose(0,2,1).reshape(-1,16),'MAT4');PAt=PA+[PEL if l==0 else nb+k*3+l-1 for k in range(K) for l in range(3)]
 for nom,(R,P,T,v) in CLIPS.items():
-    fR,fP=tela(R,P,T,v,5 if v else 3);Rt=np.concatenate([R,fR],1);n=len(R);per=np.r_[np.arange(n),0];ti=g.pon((np.arange(n+1)*T/n)[:,None],'SCALAR');a=dict(name=nom,channels=[],samplers=[])
+    fR,fP=tela(R,P,T,v,5 if v else 3,'Jump' in nom);Rt=np.concatenate([R,fR],1);n=len(R);per=np.r_[np.arange(n),0];ti=g.pon((np.arange(n+1)*T/n)[:,None],'SCALAR');a=dict(name=nom,channels=[],samplers=[])
     def canal(i,cam,d,tp): a['samplers'].append(dict(input=ti,output=g.pon(d,tp)));a['channels'].append(dict(sampler=len(a['samplers'])-1,target=dict(node=JT[i],path=cam)))
     for i in range(len(JT)):
         q=cuat(np.swapaxes(Rt[:,PAt[i]],1,2)@Rt[:,i] if PAt[i]>=0 else Rt[:,i])[per]
