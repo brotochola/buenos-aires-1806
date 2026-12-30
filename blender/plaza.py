@@ -337,6 +337,8 @@ rowr(f[2],f[1],30); rowr(f[0],f[4],24,post=True); rowr(f[4],f[3],30); rowr(f[3],
 g=[P67(965,312),P67(1290,316),P67(1290,630),P67(1070,622),P67(965,480)]
 rowr(g[0],g[1],30); rowr(g[1],g[2],34); rowr(g[2],g[3],30); rowr(g[3],g[4],26,post=True); rowr(g[4],g[0],30,.5,post=True)
 # de estas ocho manzanas para afuera, las casas salen de mapa/mapa.json y las arma el visor (ciudad.js)
+for x0_,x1_,y0_,y1_ in((-168,-112,56,106),(116,168,56,106),(-168,-120,186,238),(116,168,186,238),(-34,34,188,238),(-168,-122,-74,-28),(116,170,-72,-26)):   # frutales en el corazon de cada manzana
+    for i in range(9): ARB.append([round(R.uniform(x0_,x1_),1),round(-R.uniform(y0_,y1_),1),round(R.uniform(3,6.5),1),R.choice([0,0,1])])
 for sg in(-1,1):                                  # Recova: un farol en la puerta de cada dos cuartos, por los dos frentes
     for i in range(0,N,2):
         for fr_ in(-1,1): u=sg*(X0+MOD*(i+.5))+1.15; yy=(GAL-.35) if fr_<0 else (PROF-GAL+.35); FAR.append([round(u*K,2),2.6,round(-((yy-PROF/2)*K),2),0,(1 if fr_<0 else -1)])
@@ -430,6 +432,13 @@ def iglesia(x,y,rot,w,L,h,torres,ht,cup=True,m=CAL):
     A.wallh(m,F,[[(-w/2,0)]+arch(0,2.8,3.4,12)+[(w/2,0),(w/2,h),(w*.3,h+1.2),(0,h+3.6),(-w*.3,h+1.2),(-w/2,h)],[(-1.1,h*.62),(1.1,h*.62),(1.1,h*.62+2.4),(-1.1,h*.62+2.4)]],0,1.0); A.box(m,F,-w/2,w/2,1,L,0,h-1); A.box(MAD,F,-1.4,1.4,.7,.8,0,4.8); A.box(VID,F,-1.1,1.1,.7,.8,h*.62,h*.62+2.4)
     A.gable(TEJ,F,-w/2,w/2,1,L,h-1,2.6,'v',.3); moldura(F,-w/2,w/2,h,m,1.6); moldura(F,-w/2,w/2,h*.55,m,1.2)
     for q in(-w/2+.4,-w*.2,w*.2,w/2-.4): A.box(m,F,q-.4,q+.4,-.2,0,0,h-.6)
+    for q in(-w/2+.4,-w*.2,w*.2,w/2-.4):              # basas, capiteles y pinaculos
+        A.box(m,F,q-.62,q+.62,-.34,0,0,1.0); A.box(m,F,q-.58,q+.58,-.34,0,h*.55-1.1,h*.55-.65,True); A.box(m,F,q-.58,q+.58,-.34,0,h-1.1,h-.62,True); A.lathe(m,F(q,.35,h+(.2 if abs(q)>w*.3 else 1.5)),[(.42,0),(.42,.5),(.2,.7),(.4,1.3),(.3,1.8),(.05,2.6)],10)
+    A.wallh(m,F,[band(0,2.8,3.4,.42,14)],-.22,0); A.box(m,F,-2.5,2.5,-.42,0,5.35,5.7,True)                 # portada
+    for q in(-2.05,2.05): A.box(m,F,q-.3,q+.3,-.32,0,0,5.35); A.box(m,F,q-.42,q+.42,-.42,0,0,.7)
+    A.wallh(m,F,[[(-2.4,5.7),(2.4,5.7),(1.3,6.6),(0,7.2),(-1.3,6.6)]],-.3,0); A.wallh(m,F,[[(-1.5,h*.62-.4),(1.5,h*.62-.4),(1.5,h*.62+2.8),(-1.5,h*.62+2.8)],[(-1.1,h*.62),(1.1,h*.62),(1.1,h*.62+2.4),(-1.1,h*.62+2.4)]],-.16,0)
+    for q in(-1,1): A.wallh(VID,F,[arch(q*w*.35,1.5,5.4,10,1,2.6)],-.03,.0); A.wallh(m,F,[band(q*w*.35,1.5,5.4,.25,10)],-.15,0); A.box(m,F,q*w*.35-1,q*w*.35+1,-.2,0,2.35,2.6,True)  # nichos
+    A.box(HIE,F,-.06,.06,.4,.52,h+3.4,h+5.6); A.box(HIE,F,-.55,.55,.4,.52,h+4.6,h+4.72)
     for sd in(-1,1):                                  # costados: contrafuertes, ventanas altas y cornisa
         Fl=(lambda sd:lambda a,b,z:F(sd*(w/2+b*1.0),a,z))(sd); n_=max(2,int((L-9)/6.5)); pz=(L-9)/n_
         for k in range(n_):

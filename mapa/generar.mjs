@@ -59,7 +59,7 @@ for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) 
     while (u < a1 - 4) { let w = Math.min(az(9, 18), a1 - u); if (a1 - u - w < 7) w = a1 - u; const esq = ns && (u - a0 < 41 || a1 - u - w < 41), d = az(18, esq ? 29 : lejos < 700 ? 42 : 30), m = u + w / 2;
       const x = ns ? m : l === 1 ? x1 - d / 2 : x0 + d / 2, z = ns ? (l === 0 ? z0 + d / 2 : z1 - d / 2) : m;
       const agua = ARR.some(r => dLinea(x, z, r.p) < 16);
-      if (az() < lleno && !agua && !chocaLugar(x, z, Math.min(w, d) / 2)) { casa(x, z, ns ? w - .6 : d, ns ? d : w - .6, 'casa'); casas.at(-1).fr = 'ONSE'[l]; if (d > 24 && w > 9.6 && az() < (lejos < 800 ? .5 : .2)) { const f = l === 1 || l === 2 ? -1 : 1; pozo(x + (ns ? w * .1 : f * d * .06), z + (ns ? f * d * .06 : w * .1), lejos < 800 ? 'aljibe' : 'pozo'); }; }
+      if (az() < lleno && !agua && !chocaLugar(x, z, Math.min(w, d) / 2)) { casa(x, z, ns ? w - .6 : d, ns ? d : w - .6, 'casa'); casas.at(-1).fr = 'ONES'[l]; if (d > 24 && w > 9.6 && az() < (lejos < 800 ? .5 : .2)) { const f = l === 1 || l === 2 ? -1 : 1; pozo(x + (ns ? w * .1 : f * d * .06), z + (ns ? f * d * .06 : w * .1), lejos < 800 ? 'aljibe' : 'pozo'); }; }
       u += w; } }
 }
 // los frentes de la plaza, corridos hasta donde los tiene el juego, y los edificios que van en ellos

@@ -103,6 +103,8 @@ def main():
     V, F, b, kl, al, ve, ini = [gv], [gf], len(gv), [np.zeros(len(gf), np.int8)], [np.zeros((len(gf), 3))], [np.zeros(len(gf), bool)], []
     n0 = len(gf)
     for nom, v, c, _g, mat in P: ini.append(n0); n0 += len(c); V.append(v); F.append(c + b); b += len(v); kl.append(np.full(len(c), 2 if H.MENUDO.match(nom) else 1, np.int8)); al.append(np.tile(albedo(mat, col[mat]), (len(c), 1))); ve.append(np.full(len(c), mat == 'ventana_luz'))
+    cb = os.path.join(H.AQUI, 'ciudad.bin')                            # las casas de afuera (blender/ciudad.mjs): tapan luz y devuelven la del piso que tienen al pie
+    if os.path.exists(cb): v = np.fromfile(cb, np.float32).reshape(-1, 3); m = len(v) // 3; V.append(v); F.append(np.arange(m * 3).reshape(-1, 3) + b); b += len(v); kl.append(np.zeros(m, np.int8)); al.append(np.zeros((m, 3))); ve.append(np.zeros(m, bool))
     V, F, kl, al, ve = map(np.concatenate, (V, F, kl, al, ve)); O, C, UV, I = H.despliega(P); prim = np.array(ini)[O[:, 0]] + O[:, 1]; uvt = np.zeros((len(F), 3, 2), np.float32); uvt[prim] = UV; G.update(V=V, F=F, clase=kl, UV=uvt, LUCES=faroles()); print('faroles', len(G['LUCES']))
     t = time.time(); de, yy, xx, Qa, Na = pixeles(UV, C, I); ce = distance_transform_edt(de < 0, return_distances=False, return_indices=True); alA = np.zeros((C.max() + 1, 3)); alA[C] = al[prim]; alA = alA[de[yy, xx]].astype(np.float32); veA = np.zeros(C.max() + 1, bool); veA[C] = ve[prim]; veA = veA[de[yy, xx]]; print(f'{len(yy)/1e6:.1f} M pixeles de pared, {time.time()-t:.0f} s', flush=True)
     # piso: fino en la plaza, uno de cada cuatro mas lejos
