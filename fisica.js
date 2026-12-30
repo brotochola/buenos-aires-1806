@@ -2,11 +2,11 @@
 // Aca viven el que camina, la gente que va y viene, la carreta y los objetos sueltos. El dibujo solo recibe posiciones.
 import RAPIER from './lib/rapier.js';
 import { joinSync, clock } from './lib/sab-polyfill/index.js';
-import { M, PIE, DIOS, ORBITA, OJOS, PUENTE, MAXG, MAXC, ETAPAS_FISICA, T_FISICA, T_ENVIO, clamp } from './datos.js';
+import { M, PIE, DIOS, ORBITA, OJOS, ALTO, detras, PUENTE, MAXG, MAXC, ETAPAS_FISICA, T_FISICA, T_ENVIO, clamp } from './datos.js';
 import { suelo, piso, GRILLA } from './terreno.js';
 import { VECINOS, sale } from './vecinos.js';
 
-const H = 1 / 60, ANDA = 3.2, CORRE = 9, SALTO = 4.3, PESO = 12;
+const H = 1 / 60, ANDA = 2.1, CORRE = 5.8, SALTO = 4.3, PESO = 12;
 let S, m, mundo, cuerpo, tubo, pies, rayo; const f4 = new Float32Array(4);
 self.onmessage = ({ data }) => { if (data.t) return RECIBE[data.t]?.(data); S = joinSync(data.sync); m = S.cols.mando; data.puerto.onmessage = ({ data: d }) => RECIBE[d.t]?.(d); arranca().catch(e => postMessage({ t: 'falla', txt: 'No arrancó la física: ' + (e?.message || e) })); };
 const antes = [], RECIBE = { mundo: d => mundo ? paredes(d) : antes.push(d), vida: d => mundo ? vida(d) : antes.push(d), momento: d => { turno = d.k; G.length && muda(true); }, charla: d => { charla = d.id ? d : null; if (charla) charla.g = charla.n >= 0 ? G[charla.n] : null; } };
@@ -49,6 +49,15 @@ function yo() {
     if (vy > 0) pies.disableSnapToGround(); else pies.enableSnapToGround(.3); pies.computeColliderMovement(tubo, { x: vx * H, y: vy * H, z: vz * H }); empuja(); const q = pies.computedMovement(); enPiso = pies.computedGrounded() && vy <= 0;
     x = clamp(x + q.x, -329, 329); y += q.y; z = clamp(z + q.z, -280, 275); if (vy > 0 && q.y < vy * H * .3) vy = 0; if (enPiso) andado += Math.hypot(q.x, q.z); if (y < suelo(x, z) - 3) { y = suelo(x, z); vy = 0; } }
   cuerpo.setNextKinematicTranslation({ x, y, z }); ey += (y - ey) * (enPiso ? 1 - Math.exp(-H * 16) : 1); // los escalones se suben de golpe y la vista los suaviza
+}
+
+// ---------- tercera persona: el cuerpo se da vuelta hacia donde camina y la camara se acerca si hay una pared en el medio ----------
+let cara = 0, kCam = 1; const dC = [0, 0, 0];
+function cuerpoYCamara() {
+  const v = Math.hypot(vx, vz); let a = null; if (charla) { const q = charla.g || charla; a = Math.atan2(q.x - x, q.z - z); } else if (!m[M.TERCERA]) a = m[M.YAW] + Math.PI; else if (v > .3) a = Math.atan2(vx, vz); if (a !== null) [cara] = gira(cara, a, H * 9);
+  if (!m[M.TERCERA] || modo !== PIE || !firme) { kCam = 1; return; } const d = m[M.ZOOM]; detras(dC, m[M.YAW], m[M.PIT], d); const l = Math.hypot(...dC) || 1, r = .24, s = Math.sin(m[M.YAW]), c = Math.cos(m[M.YAW]); let k = 1;
+  rayo.origin.x = x; rayo.origin.y = ey + ALTO; rayo.origin.z = z; for (const [a_, b_] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const ex = dC[0] + c * a_, ey_ = dC[1] + b_, ez = dC[2] - s * a_; rayo.dir.x = ex; rayo.dir.y = ey_; rayo.dir.z = ez; const t = mundo.castRay(rayo, 1.08, true, RAPIER.QueryFilterFlags.ONLY_FIXED, undefined, tubo); if (t) k = Math.min(k, Math.max(.06, t.timeOfImpact - .22 / l)); }
+  kCam += (k - kCam) * (k < kCam ? .45 : .06); // se acerca de golpe y se aleja despacio
 }
 
 // ---------- gente, animales, carretas y cosas: la lista la arma el dibujo cuando los crea ----------
@@ -96,7 +105,7 @@ function carreta() { // dobla despacio; el boyero va al lado de la yunta. Si est
 // ---------- bucle: pasos fijos de 1/60. Si se atrasa recupera hasta cuatro; con la pestaña oculta descansa ----------
 let prox = 0, pasos = 0, tM = 0, tE = 0; const costo = new Float64Array(ETAPAS_FISICA.length), corta = k => { const t = performance.now(); costo[k] += t - tE; tE = t; }; // corta(k): lo que paso desde el corte anterior fue la etapa k
 function paso() {
-  tE = performance.now(); n++; yo(); corta(0); gente(); corta(1); carreta(); corta(2); mundo.step(); corta(3); for (let i = 0; i < COSAS.length; i++) { const b = COSAS[i]; if (!b.isSleeping()) { if (b.translation().y < -25) b.setTranslation({ x: b.translation().x, y: suelo(b.translation().x, b.translation().z) + 1, z: b.translation().z }, true); escribe(b, i); } }
+  tE = performance.now(); n++; yo(); cuerpoYCamara(); corta(0); gente(); corta(1); carreta(); corta(2); mundo.step(); corta(3); for (let i = 0; i < COSAS.length; i++) { const b = COSAS[i]; if (!b.isSleeping()) { if (b.translation().y < -25) b.setTranslation({ x: b.translation().x, y: suelo(b.translation().x, b.translation().z) + 1, z: b.translation().z }, true); escribe(b, i); } }
   corta(4); pasos++;
 }
 function informaEnvio(c, dt) { // sab-polyfill lleva la cuenta de cada canal
@@ -106,7 +115,7 @@ function bucle() {
   const t = clock(); if (m[M.VISTO] === 0) prox = t; else {
     let k = 0; while (prox <= t && k < 4) { paso(); prox += H * 1000; k++; } if (k) { tE = performance.now();
       const c = S.cols, g = c.gente; for (let i = 0, j = 0; i < G.length && i < MAXG; i++) { const q = G[i]; g[j++] = q.x; g[j++] = q.y; g[j++] = q.z; g[j++] = q.g; }
-      const hora = prox - H * 1000; c.reloj[0] = Math.floor(hora / 1000); c.reloj[1] = hora % 1000; c.reloj[2] = tele; c.ojo[0] = x; c.ojo[1] = ey + OJOS + (enPiso ? Math.sin(andado * 4.2) * .018 : 0); c.ojo[2] = z; corta(5); S.commit('reloj'); }
+      const hora = prox - H * 1000; c.reloj[0] = Math.floor(hora / 1000); c.reloj[1] = hora % 1000; c.reloj[2] = tele; c.ojo[0] = x; c.ojo[1] = ey + OJOS + (enPiso ? Math.sin(andado * 4.2) * .018 : 0); c.ojo[2] = z; c.ojo[3] = ey; c.yo[0] = cara; c.yo[1] = Math.hypot(vx, vz); c.yo[2] = enPiso ? 0 : 1; c.yo[3] = kCam; corta(5); S.commit('reloj'); }
     if (prox < t - 100) prox = t;
     if (t - tM > 250) { const c = S.cols.sitio; c[0] = x; c[1] = y + OJOS; c[2] = z; c[4] = 0; costo.forEach((v, i) => { v = pasos ? v / pasos : 0; c[T_FISICA + i] = v; c[4] += v; }); costo.fill(0); informaEnvio(c, t - tM); c[5] = pasos / (t - tM) * 1000; c[6] = mundo.bodies.len(); c[7] = COSAS.reduce((a, b) => a + !b.isSleeping(), 0); pasos = 0; tM = t; S.commit('sitio'); } }
   setTimeout(bucle, m[M.VISTO] === 0 ? 200 : Math.max(0, prox - clock()));

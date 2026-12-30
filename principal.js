@@ -8,7 +8,7 @@ import { VISTAS, FUENTES, TONO, COLUMNAS, M, PIE, DIOS, ORBITA, ETAPAS_FISICA, E
 import * as charla from './charla.js';
 
 const $ = id => document.getElementById(id), cv = $('c'), tactil = matchMedia('(pointer:coarse)').matches;
-const E = { vista: 'mercado', gente: 140, hora: 8.8, luz: 2, bruma: 8, barro: 45, luna: 3, fiesta: false, calidad: 'auto', foto: true, mapa: true, fps: false, tiempos: false, dios: false, plano: false, cierto: false, panel: false, p: null, yaw: 0, pit: 0, orb: null };
+const E = { vista: 'mercado', gente: 140, hora: 8.8, luz: 2, bruma: 8, barro: 45, luna: 3, fiesta: false, calidad: 'auto', mapa: true, fps: false, tiempos: false, tercera: true, zoom: 3.2, dios: false, plano: false, cierto: false, panel: false, p: null, yaw: 0, pit: 0, orb: null };
 try { const g = JSON.parse(localStorage.getItem('plaza1806') || '{}'); if (g.luz !== 2) { delete g.hora; g.luz = 2; } if (Array.isArray(g.orb)) g.orb = null; Object.assign(E, g); } catch { }
 E.hora = MOMENTOS.reduce((a, b) => Math.abs(b.hora - E.hora) < Math.abs(a.hora - E.hora) ? b : a).hora;
 
@@ -49,17 +49,17 @@ function envia(tele) {
   const t0 = performance.now();
   const k = (a, b) => (tecla[a] || tecla[b] ? 1 : 0);
   m[M.MODO] = modo; m[M.YAW] = yaw; m[M.PIT] = pit; m[M.F] = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') - palo[1]; m[M.L] = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + palo[0]; m[M.U] = k('Space', modo === DIOS ? 'KeyE' : 'Space') - k('KeyC', 'KeyQ');
-  m[M.CORRE] = k('ShiftLeft', 'ShiftRight'); m[M.TOPE] = E.gente; m[M.TX] = T[0]; m[M.TY] = T[1]; m[M.TZ] = T[2]; m[M.DIST] = dist; m[M.FOV] = fov; m[M.VISTO] = document.hidden ? 0 : 1;
+  m[M.CORRE] = k('ShiftLeft', 'ShiftRight'); m[M.TOPE] = E.gente; m[M.TX] = T[0]; m[M.TY] = T[1]; m[M.TZ] = T[2]; m[M.DIST] = dist; m[M.FOV] = fov; m[M.TERCERA] = E.tercera ? 1 : 0; m[M.ZOOM] = E.zoom; m[M.VISTO] = document.hidden ? 0 : 1;
   if (tele) { m[M.TELE] = (m[M.TELE] + 1) % 1e6; m[M.PX] = tele[0]; m[M.PY] = tele[1]; m[M.PZ] = tele[2]; }
   const t = clock(); m[M.SEG] = Math.floor(t / 1000); m[M.MS] = t % 1000; s.commit(); evento.ms += performance.now() - t0; evento.n++;
 }
 const ojo = () => { const h = Math.cos(pit); return [T[0] + Math.sin(yaw) * h * dist, T[1] - Math.sin(pit) * dist, T[2] + Math.cos(yaw) * h * dist]; }; // de donde mira la orbita
 function ir(id) {
   const v = VISTAS.find(o => o.id === id) || VISTAS[0], alta = innerWidth < innerHeight, d = v.a.map((a, i) => a - v.p[i]), h = Math.hypot(d[0], d[2]); E.vista = v.id; modo = v.orb ? ORBITA : PIE; fov = v.f + (alta ? 14 : 0);
-  yaw = Math.atan2(-d[0], -d[2]); pit = Math.atan2(d[1], h); if (v.orb) { T.splice(0, 3, ...v.a); dist = Math.hypot(h, d[1]) * (alta ? 1.5 : 1); } E.dios = false; envia(v.p); boton(); grabado(v.g); textosModo(); $('stick').classList.toggle('on', !v.orb); guardaLuego();
+  yaw = Math.atan2(-d[0], -d[2]); pit = Math.atan2(d[1], h); if (v.orb) { T.splice(0, 3, ...v.a); dist = Math.hypot(h, d[1]) * (alta ? 1.5 : 1); } E.dios = false; envia(v.p); boton(); textosModo(); $('stick').classList.toggle('on', !v.orb); guardaLuego();
 }
 function dios(si) {
-  const deOrbita = modo === ORBITA ? ojo() : null; if (deOrbita) { E.vista = ''; boton(); grabado(null); }
+  const deOrbita = modo === ORBITA ? ojo() : null; if (deOrbita) { E.vista = ''; boton(); }
   E.dios = si; modo = si ? DIOS : PIE; envia(deOrbita); textosModo(); guardaLuego(); // al bajar o despegar, el lugar lo busca la fisica
 }
 
@@ -68,20 +68,20 @@ let tg; function guarda() { const p = s.cols.sitio; if (lista) { E.p = modo === 
 function guardaLuego() { clearTimeout(tg); tg = setTimeout(guarda, 700); }
 
 // ---------- panel ----------
-let ultG = null, yaAyudo = false;
-function grabado(g) { const b = $('grab'); ultG = g; b.classList.toggle('on', !!g && E.foto); b.classList.remove('big'); if (g) { b.querySelector('img').src = g[0]; b.querySelector('img').alt = 'Grabado de la plaza por Vidal'; b.querySelector('span').textContent = g[1]; } }
+let yaAyudo = false;
 function boton() { for (const b of $('vistas').children) b.setAttribute('aria-pressed', b.dataset.v === E.vista); }
-function textosModo() { $('dios').setAttribute('aria-pressed', !!E.dios); $('mira').classList.toggle('on', modo === PIE && !tactil); }
+function tercera(si) { if (modo !== PIE) { if (modo === DIOS) dios(false); else return; } E.tercera = si; if (si && E.zoom < 1.8) E.zoom = 3.2; envia(); textosModo(); guardaLuego(); }
+function textosModo() { $('persona').textContent = E.tercera ? 'Primera persona (V)' : 'Tercera persona (V)';  $('dios').setAttribute('aria-pressed', !!E.dios); $('mira').classList.toggle('on', modo === PIE && !tactil && !E.tercera); }
 function textos() {
   for (const b of $('momentos').children) b.setAttribute('aria-pressed', +b.dataset.h === E.hora); $('v-bruma').textContent = E.bruma + '%'; $('v-barro').textContent = E.barro + '%'; $('v-luna').textContent = E.luna + '%'; $('v-gente').textContent = E.gente;
-  for (const k of ['bruma', 'barro', 'luna', 'gente']) $(k).value = E[k]; for (const [id, k] of [['fiesta', 'fiesta'], ['foto', 'foto'], ['verMapa', 'mapa'], ['verFps', 'fps'], ['verTiempos', 'tiempos'], ['plano', 'plano'], ['cierto', 'cierto']]) $(id).checked = E[k];
+  for (const k of ['bruma', 'barro', 'luna', 'gente']) $(k).value = E[k]; for (const [id, k] of [['fiesta', 'fiesta'], ['verMapa', 'mapa'], ['verFps', 'fps'], ['verTiempos', 'tiempos'], ['plano', 'plano'], ['cierto', 'cierto']]) $(id).checked = E[k];
   $('calidad').value = E.calidad; $('mapa').classList.toggle('on', E.mapa); $('fps').classList.toggle('on', E.fps); $('tiempos').classList.toggle('on', E.tiempos); document.body.classList.toggle('midiendo', E.tiempos); $('fuentes').classList.toggle('on', E.cierto);
 }
 const cambia = (k, v) => { E[k] = v; textos(); manda({ [k]: v }); guardaLuego(); };
 for (const k of ['bruma', 'barro', 'luna', 'gente']) $(k).addEventListener('input', e => { cambia(k, +e.target.value); if (k === 'gente') envia(); });
 $('plano').addEventListener('change', e => cambia('plano', e.target.checked)); $('cierto').addEventListener('change', e => cambia('cierto', e.target.checked)); $('calidad').addEventListener('change', e => cambia('calidad', e.target.value));
 $('fiesta').addEventListener('change', e => { if (e.target.checked && E.hora < 19) momento('noche', { fiesta: true }); else cambia('fiesta', e.target.checked); });
-$('foto').addEventListener('change', e => { E.foto = e.target.checked; grabado(ultG); guardaLuego(); }); $('verMapa').addEventListener('change', e => cambia('mapa', e.target.checked)); $('verFps').addEventListener('change', e => { E.fps = e.target.checked; textos(); mide(); guardaLuego(); });
+$('verMapa').addEventListener('change', e => cambia('mapa', e.target.checked)); $('verFps').addEventListener('change', e => { E.fps = e.target.checked; textos(); mide(); guardaLuego(); });
 // ---------- cambio de momento: fundido a negro, cambia la luz mientras no se ve, y vuelve. Lo puede llamar cualquier evento de la historia ----------
 let cambiando = null, luzLista = null;
 async function momento(id, mas = {}) {
@@ -91,11 +91,11 @@ async function momento(id, mas = {}) {
 const ahora = () => MOMENTOS.findIndex(q => q.hora === E.hora), espera = () => momento(MOMENTOS[(ahora() + 1) % 4].id); $('esperar').onclick = espera;
 for (const x of MOMENTOS) { const b = document.createElement('button'); b.type = 'button'; b.dataset.h = x.hora; b.textContent = x.n; b.onclick = () => momento(x.id); $('momentos').append(b); }
 $('verTiempos').addEventListener('change', e => { cambia('tiempos', e.target.checked); mide(); });
+$('persona').onclick = () => { tercera(!E.tercera); cv.focus({ preventScroll: true }); };
 $('dios').onclick = () => { dios(!E.dios); cv.focus({ preventScroll: true }); };
 $('panel').addEventListener('toggle', () => { E.panel = $('panel').open; mide(); guardaLuego(); });
 for (const v of VISTAS) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v.id; b.textContent = v.n; b.onclick = () => { ir(v.id); ayuda(!v.orb); }; $('vistas').append(b); }
 for (const [, n, t, d, v] of FUENTES) { const b = document.createElement('button'), i = document.createElement('i'), q = document.createElement('b'); b.type = 'button'; i.style.background = TONO[t]; q.textContent = n + '. '; b.append(i, q, d); b.onclick = () => ir(v); $('fuentes').append(b); }
-$('grab').onclick = () => $('grab').classList.toggle('big');
 function ayuda(si) { if (!si || yaAyudo) return; yaAyudo = true; const a = $('ayuda'); if (tactil) a.textContent = 'Arrastrá para mirar. Caminás con el círculo de la izquierda.'; a.style.opacity = 1; setTimeout(() => a.style.opacity = 0, 4200); }
 
 // ---------- medidas: cada hilo manda las suyas y aca solo se escriben, dos veces por segundo y si se estan viendo ----------
@@ -128,7 +128,7 @@ addEventListener('keydown', e => {
   if (charla.charlando()) { if (!e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); charla.tecla(e); } return; }
   if (!lista || e.target.matches?.('input[type=range],select') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'Escape' && $('libreta').open) return $('libreta').close();
-  if (!e.repeat) { if (e.code === 'KeyE' && modo === PIE) { e.preventDefault(); return habla(); } if (e.code === 'KeyL') return verLibreta(); if (e.code === 'KeyR') return espera(); if (e.code === 'KeyG') return dios(!E.dios); if (e.code === 'KeyF') { $('foto').click(); return; } if (e.code === 'KeyM') { $('verMapa').click(); return; } if (/^Digit[1-4]$/.test(e.code)) { momento(MOMENTOS[e.code[5] - 1].id); return; } if (e.code === 'KeyT') { $('verTiempos').click(); return; } }
+  if (!e.repeat) { if (e.code === 'KeyE' && modo === PIE) { e.preventDefault(); return habla(); } if (e.code === 'KeyL') return verLibreta(); if (e.code === 'KeyR') return espera(); if (e.code === 'KeyG') return dios(!E.dios); if (e.code === 'KeyV') return tercera(!E.tercera); if (e.code === 'KeyM') { $('verMapa').click(); return; } if (/^Digit[1-4]$/.test(e.code)) { momento(MOMENTOS[e.code[5] - 1].id); return; } if (e.code === 'KeyT') { $('verTiempos').click(); return; } }
   if (!/^(Key[WASDQEC]|Arrow|Space|Shift)/.test(e.code)) return; if (modo !== ORBITA && !e.code.startsWith('Shift')) e.preventDefault(); if (e.repeat) return;
   tecla[e.code] = 1; if (e.code === 'Space') m[M.SALTO] = (m[M.SALTO] + 1) % 1e6; envia(); if (modo !== ORBITA) { $('ayuda').style.opacity = 0; guardaLuego(); }
 });
@@ -142,7 +142,7 @@ const orbita = (dx, dy, corre) => { // un dedo o boton izquierdo gira; dos dedos
   if (!corre) { const k = 2 * Math.PI / innerHeight; yaw -= dx * k; pit = clamp(pit - dy * k, -1.5707, -.07); } else { const k = 2 * dist * Math.tan(fov * Math.PI / 360) / innerHeight, sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pit); T[0] += (-cy * dx + sy * sp * dy) * k; T[1] += Math.cos(pit) * dy * k; T[2] += (sy * dx + cy * sp * dy) * k; }
   envia(); guardaLuego();
 }, acerca = f => { dist = clamp(dist * f, 20, 700); envia(); guardaLuego(); };
-cv.addEventListener('pointerdown', e => { if (charla.charlando()) return; cv.focus({ preventScroll: true }); $('grab').classList.remove('big'); if (modo !== ORBITA && e.pointerType === 'mouse') { if (libre()) return; try { cv.requestPointerLock()?.catch?.(() => { }); } catch { } } dedos.set(e.pointerId, [e.clientX, e.clientY]); sep = 0; try { cv.setPointerCapture(e.pointerId); } catch { } });
+cv.addEventListener('pointerdown', e => { if (charla.charlando()) return; cv.focus({ preventScroll: true }); if (modo !== ORBITA && e.pointerType === 'mouse') { if (libre()) return; try { cv.requestPointerLock()?.catch?.(() => { }); } catch { } } dedos.set(e.pointerId, [e.clientX, e.clientY]); sep = 0; try { cv.setPointerCapture(e.pointerId); } catch { } });
 // un clic captura el mouse y Esc lo suelta; si el navegador no deja, se mira arrastrando
 document.addEventListener('mousemove', e => { if (libre() && modo !== ORBITA && !charla.charlando()) gira(clamp(e.movementX, -200, 200), clamp(e.movementY, -200, 200), .0022, 1.5); });
 document.addEventListener('pointerlockchange', () => { dedos.clear(); if (!libre()) suelta(); });
@@ -151,7 +151,7 @@ cv.addEventListener('pointermove', e => {
   if (dedos.size > 1) { const [p, q] = [...dedos.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (sep) acerca(sep / d); sep = d; orbita(dx / 2, dy / 2, true); } else orbita(dx, dy, e.buttons & 2);
 });
 for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { dedos.delete(e.pointerId); sep = 0; }); cv.addEventListener('contextmenu', e => e.preventDefault());
-cv.addEventListener('wheel', e => { if (modo !== ORBITA) return; e.preventDefault(); acerca(Math.pow(.95, -e.deltaY * .01)); }, { passive: false });
+cv.addEventListener('wheel', e => { if (charla.charlando()) return; if (modo === PIE) { e.preventDefault(); const z = (E.tercera ? E.zoom : 1.4) * Math.pow(1.12, Math.sign(e.deltaY)); if (z < 1.5) { if (E.tercera) tercera(false); } else if (E.tercera || e.deltaY > 0) { const antes = E.tercera; E.zoom = clamp(z, 1.5, 7); if (!antes) { E.zoom = 1.8; tercera(true); } envia(); guardaLuego(); } return; } if (modo !== ORBITA) return; e.preventDefault(); acerca(Math.pow(.95, -e.deltaY * .01)); }, { passive: false });
 { const q = $('stick'), i = q.firstElementChild; let id = null; const mv = e => { const r = q.getBoundingClientRect(); let x = (e.clientX - r.left - 58) / 48, y = (e.clientY - r.top - 58) / 48; const l = Math.max(1, Math.hypot(x, y)); palo = [x / l, y / l]; i.style.transform = `translate(${palo[0] * 38}px,${palo[1] * 38}px)`; envia(); };
   q.addEventListener('pointerdown', e => { id = e.pointerId; q.setPointerCapture(id); mv(e); }); q.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); }); for (const t of ['pointerup', 'pointercancel']) q.addEventListener(t, () => { id = null; palo = [0, 0]; i.style.transform = ''; envia(); guardaLuego(); }); }
 addEventListener('resize', () => pinta?.postMessage({ t: 'pantalla', d: pantalla() }));

@@ -10,20 +10,20 @@ const C = (...c) => new THREE.Color(...c);
 const MANTO = {
   hombre: [C(1, 1, 1), C(1.5, 1.35, 1.2), C(.55, .6, .8), C(1.25, .8, .65), C(.6, .55, .5)], mujer: [C(1, 1, 1), C(2.2, 1.25, .7), C(.5, .48, .45), C(3.8, 3.0, 1.9), C(1.7, .5, .4)],
   paisano: [C(1, 1, 1), C(.95, .82, .60), C(.58, .68, .88), C(.62, .50, .40), C(.80, .62, .50)], negro: [C(1, 1, 1), C(.45, 1.7, 2.4), C(1.2, 2.8, 1.7), C(.55, 1.4, 1.3), C(1.6, 3.4, 2.6)],
-  negra: [C(1, 1, 1), C(.32, 1.0, 5.2), C(1.15, .36, 1.1), C(1.5, 3.2, 9), C(.55, 1.5, 2.2)], senor: [C(1, 1, 1), C(2.3, .95, .34), C(.75, .42, .22), C(1.0, 1.35, .48), C(2.6, 1.5, .75)], senora: [C(1, 1, 1)] };
+  negra: [C(1, 1, 1), C(.32, 1.0, 5.2), C(1.15, .36, 1.1), C(1.5, 3.2, 9), C(.55, 1.5, 2.2)], senor: [C(1, 1, 1), C(2.3, .95, .34), C(.75, .42, .22), C(1.0, 1.35, .48), C(2.6, 1.5, .75)], senora: [C(1, 1, 1)], forastero: [C(1, 1, 1)] };
 const ABAJO = { hombre: [C(1, 1, 1), C(1.7, 1.5, 1.2), C(.9, 1.1, 1.6)], mujer: [C(1, 1, 1), C(.3, 1.4, 3.0), C(.6, 1.8, 1.1), C(1.25, 2.6, 1.3), C(.35, .95, .9)],
-  paisano: [C(1, 1, 1), C(.45, .55, .75), C(.8, .66, .5)], negro: [C(1, 1, 1), C(2.2, 1.8, 1.2), C(3.6, 3.2, 2.3)], negra: [C(1, 1, 1), C(.85, .32, .28), C(.40, .52, 1.0), C(1.9, 1.95, 2.1), C(.55, .35, .8)], senor: [C(1, 1, 1), C(.42, .42, .48), C(1.4, 1.5, 1.6)], senora: [C(1, 1, 1), C(1.6, .7, .8)] };
+  paisano: [C(1, 1, 1), C(.45, .55, .75), C(.8, .66, .5)], negro: [C(1, 1, 1), C(2.2, 1.8, 1.2), C(3.6, 3.2, 2.3)], negra: [C(1, 1, 1), C(.85, .32, .28), C(.40, .52, 1.0), C(1.9, 1.95, 2.1), C(.55, .35, .8)], senor: [C(1, 1, 1), C(.42, .42, .48), C(1.4, 1.5, 1.6)], senora: [C(1, 1, 1), C(1.6, .7, .8)], forastero: [C(1, 1, 1)] };
 // quienes son: un tercio de la ciudad era negra o mulata (censos de 1778 y 1810); ricos hay pocos
 export const GENTE = { hombre: .16, paisano: .20, negro: .19, negra: .15, mujer: .17, senor: .08, senora: .05 }, HOMBRES = ['hombre', 'paisano', 'negro', 'senor'], MUJERES = ['negra', 'mujer', 'senora'];
 export const alguien = (de = Object.keys(GENTE)) => { let t = azar() * de.reduce((a, q) => a + GENTE[q], 0); for (const q of de) if ((t -= GENTE[q]) <= 0) return q; return de[0]; };
 export const MANO = [-.157, 1.40, .536]; // donde queda la mano que lleva el farol
 const L = new GLTFLoader(), trae = u => L.loadAsync(new URL('vida/' + u + '.glb', import.meta.url).href), FPS = 24;
-export const CERCA = 9.5, LEJOS = 24, NADA = 220, RESERVA = { hombre: 4, mujer: 5, senor: 3, senora: 3 };
+export const CERCA = 9.5, LEJOS = 24, NADA = 220, RESERVA = { hombre: 4, mujer: 5, senor: 3, senora: 3, forastero: 1 };
 export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, max = 500 }) {
-  const n = [...Object.keys(GENTE), 'mestiza', 'vieja', 'jinete', 'carreta', 'rueda', 'buey', 'caballo', 'burro', 'perro', 'objetos'], g = Object.fromEntries((await Promise.all(n.map(trae))).map((x, i) => [n[i], x])), S = [], mats = {}, grupo = new THREE.Group(), tipos = {};
-  const caras = {}, PIEL = { negra: C(.96, 1.10, 1.18) }; await Promise.all(Object.keys(GENTE).map(async q => { try { const r = await fetch(new URL(`vida/cara_${q}.webp`, import.meta.url)), t = new THREE.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' })); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; t.needsUpdate = true; caras[q] = t; } catch (e) { console.warn('cara', q, e); } }));
+  const CUERPOS = [...Object.keys(GENTE), 'forastero'], n = [...CUERPOS, 'mestiza', 'vieja', 'jinete', 'carreta', 'rueda', 'buey', 'caballo', 'burro', 'perro', 'objetos'], g = Object.fromEntries((await Promise.all(n.map(trae))).map((x, i) => [n[i], x])), S = [], mats = {}, grupo = new THREE.Group(), tipos = {};
+  const caras = {}, PIEL = { negra: C(.96, 1.10, 1.18) }; await Promise.all(CUERPOS.map(async q => { try { const r = await fetch(new URL(`vida/cara_${q}.webp`, import.meta.url)), t = new THREE.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' })); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; t.needsUpdate = true; caras[q] = t; } catch (e) { console.warn('cara', q, e); } }));
   const mat = (q, m, o, k) => mats[q + m.name + k] ??= materiaGente(m, o); // un material por prenda y color, no por persona
-  for (const q in GENTE) tipos[q] = prepara(q);
+  for (const q of CUERPOS) tipos[q] = prepara(q);
 
   function prepara(q) {
     const raiz = g[q].scene, mallas = []; raiz.traverse(o => { if (o.isSkinnedMesh) mallas.push(o); }); const de = r => mallas.find(o => r.test(o.name) || r.test(o.parent.name));
@@ -49,6 +49,9 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
     const c = tipos[q].clips[clip] ? clip : 'Idle_Loop', caja = new THREE.Object3D(), r = [azar(), azar(), azar(), azar(), azar()]; caja.scale.setScalar(.95 + r[0] * .09);
     const s = { q, caja, clip: c, k: tipos[q].clips[c], get i() { return this.i_ % MANTO[q].length; }, set i(v) { this.i_ = v; }, i_: mas.i ?? Math.floor(r[1] * MANTO[q].length), j: mas.j ?? Math.floor(r[2] * ABAJO[q].length), fase: r[3] * 200, vel: .92 + r[4] * .16, d: 0, cu: null, rol: mas.rol, mz: 1, cab: [0, 0] }; S.push(s); return s;
   }
+  // el que maneja el jugador no va en la lista de los demas: se crea al final para no correrles la numeracion
+  let propio = null; function forastero() { propio = persona('forastero', 'Idle_Loop', { rol: 'yo' }); S.pop(); propio.caja.scale.setScalar(1); propio.fuera = true; return propio; }
+  const ritmo = (s, v) => { s.fase = (s.fase + T * FPS * (s.vel - v)) % 1e5; s.vel = v; }; // otro ritmo sin que el paso pegue un salto
   // cambia de animacion mezclando la vieja con la nueva durante un tercio de segundo
   function clip(s, n) { if (s.clip === n || !tipos[s.q].clips[n]) return; s.antes = s.clip; s.mz = 0; s.clip = n; s.k = tipos[s.q].clips[n]; if (s.cu) s.cu.ac[n].reset().play(); }
   // los que tienen farol lo llevan solo de noche: cambia el paso y el brazo
@@ -71,17 +74,17 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
   function actualiza(dt, ojo, tope = S.length) { // reparte a cada uno en su nivel segun la distancia
     for (const b of FIERAS) { b.caja.getWorldPosition(v); const d = v.distanceTo(ojo); b.caja.visible = d < NADA; if (b.som !== d < 65) { b.som = d < 65; b.caja.traverse(o => { if (o.isMesh) o.castShadow = b.som; }); } b.x += dt; if (d < 40 || (d < NADA && b.x > .1)) { b.mz.update(b.x); b.x = 0; } }
     T += dt; tGente.value = T; vista.length = 0; for (const t of Object.values(tipos)) for (const I of t.multitud) I.count = 0;
-    S.forEach((s, i) => { s.d = (i < tope || s.habla) && !s.fuera ? s.caja.position.distanceTo(ojo) : 1e9; if (s.cu && s.d > CERCA * 1.15) suelta(s); if (s.d < NADA) vista.push(s); }); vista.sort((a, b) => a.d - b.d);
+    (propio ? [...S, propio] : S).forEach((s, i) => { s.d = (i < tope || s.habla || s === propio) && !s.fuera ? s.caja.position.distanceTo(ojo) : 1e9; if (s.cu && s.d > CERCA * 1.15) suelta(s); if (s.d < NADA) vista.push(s); }); vista.sort((a, b) => a.d - b.d);
     const anota = (I, s) => { if (I.count >= max) return; const n = I.count++, { an, co, ba } = I.userData, m = MANTO[s.q][s.i], b = ABAJO[s.q][s.j]; I.setMatrixAt(n, s.caja.matrix); an.setXYZW(n, s.k.ini, s.k.n, s.fase % s.k.n, FPS * s.vel); co.setXYZ(n, m.r, m.g, m.b); ba.setXYZ(n, b.r, b.g, b.b); };
     for (const s of vista) { const t = tipos[s.q]; if (s.habla && !s.cu && !t.libres.length) { const o = vista.findLast(o => o.cu && o.q === s.q); if (o) suelta(o); } if (!s.cu && s.d < CERCA && t.libres.length) viste(t.libres.pop(), s); s.caja.updateMatrix();
-      if (s.d < 90) anota(t.multitud[2], s);
+      if (s.d < 90) anota(t.multitud[2], s); if (s.sombra) { if (s.cu) suelta(s); continue; } // en primera persona, de uno se ve solo la sombra
       if (s.cu) { const { r, mz, ac } = s.cu; r.position.copy(s.caja.position); r.quaternion.copy(s.caja.quaternion); r.scale.copy(s.caja.scale); const cu = T * FPS * s.vel + s.fase; if (s.mz < 1) { s.mz = Math.min(1, s.mz + dt * 3); const a = ac[s.antes], k = tipos[s.q].clips[s.antes]; a.enabled = true; a.play().setEffectiveWeight(1 - s.mz); a.time = (cu % k.n) / FPS; if (s.mz === 1) a.stop(); }
         ac[s.clip].setEffectiveWeight(s.mz); ac[s.clip].time = (cu % s.k.n) / FPS; for (const h of s.cu.cz || []) if (h.userData.quieto) h.quaternion.copy(h.userData.quieto); mz.update(0); if (s.habla || s.cab[0] || s.cab[1]) cabeza(s, dt, ojo); continue; }
       anota(t.multitud[s.d < LEJOS ? 0 : 1], s); }
     for (const t of Object.values(tipos)) for (const I of t.multitud) { I.visible = I.count > 0 && !I.userData.doble; I.instanceMatrix.needsUpdate = I.userData.an.needsUpdate = I.userData.co.needsUpdate = I.userData.ba.needsUpdate = true; }
   }
   // en las sombras no hace falta el cuerpo entero: se cambia a todos por su doble de 1.500 triangulos
-  let siendo = false; const dobles = si => { const antes = siendo; siendo = si; for (const t of Object.values(tipos)) { t.multitud.forEach(I => { I.visible = I.count > 0 && !!I.userData.doble === si; }); } for (const s of S) if (s.cu) s.cu.r.visible = !si; return antes; };
+  let siendo = false; const dobles = si => { const antes = siendo; siendo = si; for (const t of Object.values(tipos)) { t.multitud.forEach(I => { I.visible = I.count > 0 && !!I.userData.doble === si; }); } for (const s of propio ? [...S, propio] : S) if (s.cu) s.cu.r.visible = !si; return antes; };
   // la oclusion ambiental dibuja la escena con un material propio, que no sabe de huesos: se le presta uno que si
   const normales = si => { for (const t of Object.values(tipos)) for (const I of t.multitud) I.material = si ? I.userData.matN : I.userData.matL; };
   // animales: modelos de mint.gg (CC0) con el esqueleto y las animaciones de vinish.dev (CC BY); ver blender/fauna
@@ -90,12 +93,12 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
     const r = clone(g[t].scene), caja = new THREE.Group(), i = Math.floor(Math.random() * PELO[t].length); caja.add(r); caja.scale.setScalar(e * (.94 + Math.random() * .1)); r.traverse(o => { if (!o.isMesh) return; o.material = mats[t + i] ??= materiaGente(o.material, { tinte: PELO[t][i] }); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; });
     const mz = new THREE.AnimationMixer(r), c = g[t].animations.find(a => a.name === clip) || g[t].animations[0], a = mz.clipAction(c); a.timeScale = .9 + Math.random() * .2; a.play(); mz.setTime(Math.random() * c.duration); const b = { caja, mz, x: 0 }; FIERAS.push(b); return b;
   }
-  const objetos = {}; g.objetos.scene.updateMatrixWorld(true); g.objetos.scene.traverse(o => { if (!o.isMesh) return; o.material = materiaGente(o.material); objetos[o.name] = o; if (o.name === 'gallina') o.material.color.setRGB(.55, .58, .60); if (o.name === 'tuna') o.material.color.setRGB(.50, .50, .38); if (o.name === 'pita') o.material.color.setRGB(.62, .66, .60); if (o.name === 'galera') o.material.color.setRGB(.6, .55, .5); });
+  const objetos = {}; g.objetos.scene.updateMatrixWorld(true); g.objetos.scene.traverse(o => { if (!o.isMesh) return; o.material = materiaGente(o.material, { cosa: true }); objetos[o.name] = o; if (o.name === 'gallina') o.material.color.setRGB(.55, .58, .60); if (o.name === 'tuna') o.material.color.setRGB(.50, .50, .38); if (o.name === 'pita') o.material.color.setRGB(.62, .66, .60); if (o.name === 'galera') o.material.color.setRGB(.6, .55, .5); });
   function carreta(clip) { // con clip lleva su yunta; sin clip queda desuncida
     const G = new THREE.Group(), viste = o => { o.traverse(x => { if (x.isMesh) { x.material = mats['c' + x.material.name] ??= madera(x.material); x.castShadow = x.receiveShadow = true; } }); return o; }, c = viste(g.carreta.scene.clone()); c.rotation.y = -Math.PI / 2; G.add(c);
     const ruedas = [-1.02, 1.02].map(x => { const w = viste(g.rueda.scene.clone()), e = new THREE.Group(), q = new THREE.Group(); w.position.y = -1.15; q.add(w); q.rotation.y = -Math.PI / 2; e.add(q); e.position.set(x, 1.15, 0); e.rotation.x = Math.random() * 6; G.add(e); return e; });
     if (clip) for (const x of [-.62, .62]) { const b = animal('buey', clip); b.caja.position.set(x, 0, 5.0); b.mz.setTime(x > 0 ? .3 : .9); G.add(b.caja); } return { caja: G, ruedas };
   }
   const cuenta = () => ({ cerca: S.filter(s => s.cu).length, lejos: Object.values(tipos).reduce((a, t) => a + t.multitud[0].count, 0), muyLejos: Object.values(tipos).reduce((a, t) => a + t.multitud[1].count, 0) });
-  return { grupo, clip, deNoche, quieta, monta, persona, animal, objetos, carreta, actualiza, normales, dobles, FIERAS, cuenta, S };
+  return { grupo, clip, ritmo, forastero, get propio() { return propio; }, deNoche, quieta, monta, persona, animal, objetos, carreta, actualiza, normales, dobles, FIERAS, cuenta, S };
 }

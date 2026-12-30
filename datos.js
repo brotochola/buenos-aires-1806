@@ -10,8 +10,8 @@ export const BANDERA = [82.33, 123.98];
 // ---------- vistas ----------
 export const VISTAS = [
   { id: 'gente', n: 'Entre la gente', p: [10.5, 1.7, 27.5], a: [-6, 1.5, 22], f: 58 },
-  { id: 'mercado', n: 'Vidal: el mercado', p: [15, 1.7, 47], a: [-11, 6.2, 9], f: 60, g: ['vidal-mercado.jpg', 'E. E. Vidal, 1820. Tocá para agrandar'] },
-  { id: 'arco', n: 'Vidal: bajo el arco', p: [1.2, 1.9, 7.5], a: [-1.5, 6.5, -60], f: 62, g: ['vidal-arco.jpg', 'E. E. Vidal, 1820. La Pirámide es de 1811: acá no está'] },
+  { id: 'mercado', n: 'El mercado', p: [15, 1.7, 47], a: [-11, 6.2, 9], f: 60 },
+  { id: 'arco', n: 'Bajo el arco', p: [1.2, 1.9, 7.5], a: [-1.5, 6.5, -60], f: 62 },
   { id: 'cabildo', n: 'Cabildo', p: [-22, 1.7, -112], a: [-31, 8.5, -152], f: 62 },
   { id: 'catedral', n: 'Catedral', p: [36, 1.7, -82], a: [95, 11, -114], f: 62 },
   { id: 'calle', n: 'Vereda norte', p: [76.4, 1.72, -90], a: [79.6, 2.9, -52], f: 64 },
@@ -41,14 +41,18 @@ export const COLUMNAS = {
   mando: { len: 24, type: 'f32', writer: 'main', readers: ['fisica', 'pinta'] },            // teclas, mirada y modo (indices en M)
   reloj: { len: 3, type: 'f32', writer: 'fisica', readers: ['pinta'] },                    // hora del paso (segundos, milisegundos) y ultimo salto de vista atendido
   ojo: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },           // ojos del que camina
+  yo: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },            // en tercera persona: hacia donde mira el cuerpo, a que velocidad va, si esta en el aire y cuanto se puede alejar la camara (0 a 1)
   gente: { len: MAXG * 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },  // x y z giro
   carro: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },         // la carreta en viaje: x y z giro
   cosas: { len: MAXC * 7, type: 'f32', stride: 7, writer: 'fisica', readers: ['pinta'] },  // x y z + cuaternion
   sitio: { len: 32, type: 'f32', writer: 'fisica', readers: ['main'] },                    // cuatro veces por segundo: posicion para guardar y medidas
   medidas: { len: 48, type: 'f32', writer: 'pinta', readers: ['main'] },                   // dos veces por segundo: cuadros, tiempos, dibujos
 };
-export const M = { MODO: 0, YAW: 1, PIT: 2, F: 3, L: 4, U: 5, CORRE: 6, SALTO: 7, TOPE: 8, TELE: 9, PX: 10, PY: 11, PZ: 12, TX: 13, TY: 14, TZ: 15, DIST: 16, FOV: 17, VISTO: 18, SEG: 19, MS: 20 };
+export const M = { MODO: 0, YAW: 1, PIT: 2, F: 3, L: 4, U: 5, CORRE: 6, SALTO: 7, TOPE: 8, TELE: 9, PX: 10, PY: 11, PZ: 12, TX: 13, TY: 14, TZ: 15, DIST: 16, FOV: 17, VISTO: 18, SEG: 19, MS: 20, TERCERA: 21, ZOOM: 22 };
 export const PIE = 0, DIOS = 1, ORBITA = 2, OJOS = 1.68;
+// tercera persona: de donde cuelga la camara, a que altura y cuanto se corre hacia el hombro derecho. La fisica prueba el camino y el dibujo la pone
+export const HOMBRO = .42, ALTO = 1.52;
+export const detras = (o, yaw, pit, d) => { const h = Math.cos(pit), s = Math.sin(yaw), c = Math.cos(yaw), k = Math.min(1, d / 2); o[0] = c * HOMBRO * k + s * h * d; o[1] = -Math.sin(pit) * d; o[2] = -s * HOMBRO * k + c * h * d; return o; };
 
 // ---------- tiempos: en que se parte el trabajo de cada hilo. Cada hilo escribe sus milisegundos desde el lugar T_* de su columna ----------
 export const ETAPAS_FISICA = ['El que camina', 'Gente que camina', 'Carreta', 'Rapier: choques y empujones', 'Leer los objetos', 'Escribir las columnas'];
