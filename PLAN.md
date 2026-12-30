@@ -10,6 +10,8 @@ Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charc
 - [x] Luz que rebota, calculada para los cuatro momentos
 - [x] Río con olas, el *Justina* y la flota; playa con toscas, juncos, casitas, lavanderas y pescadores
 - [x] Pulpería del centro: edificio, muebles, velas, abierta de noche y cerrada de día. Se puede entrar
+- [x] Devolver al Cabildo las piezas que flotaban sobre la casa de al lado (reloj, pilares de la torre, escudo, puertas, vigas, patio)
+- [x] Que el personaje camine y corra bien, sin que la ropa haga cosas raras. Falta: que los pies no deslicen al arrancar y frenar, y llevar estos pasos a la gente de la plaza
 
 **Regla nueva (Facundo): antes de modelar algo de cero, buscar si ya existe un modelo libre y adaptarlo.** Catálogos en `blender/pulperia/baja.py`.
 
@@ -23,9 +25,10 @@ Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charc
    - [x] **La del centro:** en una esquina, con puerta a las dos calles y poste esquinero. La reja en el mostrador casi no aparece en los inventarios
    - [x] **La de campo, por afuera:** hay tres en los caminos, con galería de tejas y un trapo de color en la punta de una caña. Falta poder entrar, y las velas de noche
    - [x] **De noche está abierta,** con las velas prendidas. **De día está cerrada.** (Antes la idea era verlo llegar y prender las velas de a una; se simplificó porque el juego no tiene ciclo de día y noche)
-   - [ ] El pulpero detrás del mostrador
-   - [ ] Parroquianos que toman, charlan, juegan a los naipes, a los dados o a la taba
-   - [ ] Un payador con guitarra. Todavía no canta: solo toca
+   - [x] El pulpero detrás del mostrador, en mangas de camisa
+   - [x] Parroquianos: tres a los naipes, uno acodado que toma y uno que escucha
+   - [ ] Que se pueda hablar con ellos, y que jueguen también a los dados o a la taba
+   - [x] Un payador con guitarra. Todavía no canta: solo toca
    - [ ] Música de guitarra en loop, sin voz. O una grabación libre o una compuesta para el juego en el estilo de la época. Suena desde la guitarra: más fuerte al acercarse. Hay un primer loop en `sonido/guitarra.mp3`, sin conectar y sin opinión de Facundo; según Vidal se tocaban yaravíes, lentos y tristes, así que quizás haya que rehacerlo
    - [x] Adentro: mostrador, estantes con yerba, tabaco, aguardiente, telas y herramientas
    - Investigación: [`referencias/pulperia.md`](referencias/pulperia.md)

@@ -33,7 +33,9 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | Edificios | `blender/plaza.py` |
 | Luz horneada | `blender/hornear_luz.py` → `tex/luz_*` (imagen para paredes, imagen para piso, sondas en el aire) |
 | Gente y animales | `vida.js`, `vecinos.js`, `personas.js`, `blender/gente/` |
+| Cómo camina el jugador y su saco | `anda()` en `vida.js`, `blender/gente/paso/paso.py` (el uso está arriba del archivo). Si cambia un paso, copiar los metros por ciclo en `LARGO` |
 | Pulpería | `pulperia.js`, `pulperia/`, `blender/pulperia/` |
+| Gente de la pulpería | `parroquianos.js` (quién es, dónde y qué tiene en la mano), `posturas.js` (cómo se sientan y qué hacen), `pulperia/ropa.*` |
 | Río y playa | `rio.js`, `playa.js`, `blender/barcos.py`, `blender/playa.py` |
 | Campo, del centro a Flores | `oeste/` (ver abajo) |
 | Mapa | `mapa/` (`mapa.js` se edita, `mapa.json` lo lee el juego) |
@@ -65,10 +67,18 @@ Fotos automáticas, con Playwright instalado. Cada vista tarda unos 2 minutos si
 cd pruebas && FINO=1 LS='{"tercera":false,"mapa":false}' SALE=/tmp sh vistas.sh 8700 '["nombre",[x,y,z],[mirax,y,z],20.5]'
 ```
 
+Los ponchos de la pulpería se regeneran solo si cambia una postura o alguien se suma (un minuto y medio cada uno; hace falta la rama `fuentes-pesadas`):
+```
+cd blender/gente && node posturas.mjs /tmp/pos.json hombre:Naipes paisano:Naipes paisano:Acodado hombre:Escucha negro:Naipes
+python ropa_pulperia.py /tmp/pos.json /tmp/r1.npz hombre:Naipes     # uno por persona, se pueden correr de a cuatro
+python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
+```
+
 ## Trampas conocidas
 - **En las pruebas sin placa de video hay un cuadro por segundo:** esperar 10 segundos o más después de caminar, o se lee la posición vieja. Para cambiar la hora con todo (puertas, gente), usar las teclas 1 a 4 y no `__plaza.cambia`.
 - **No hornear y abrir el navegador a la vez:** con 8 GB se queda sin memoria.
 - `hornear_luz.py` guarda cada pase en `/tmp/luz_pases`. **Borrar esa carpeta si cambió el modelo.**
+- En `plaza.py` todas las variables son globales, y el Cabildo se arma en dos partes separadas por la pulpería. Antes de usar un nombre corto (`c0`, `y0`, `half`), buscar si ya existe: así se corrió medio Cabildo.
 - Después de tocar `plaza.py` hay que correr toda la cadena, o el modelo y su luz no coinciden.
 - Lo chico y curvo toma la luz de las sondas y no de la imagen: lo decide la expresión `MENUDO`, que está repetida en `visor.js` y `hornear.py`.
 - Si se cambia un material, cambiar también su `customProgramCacheKey`.
@@ -77,9 +87,8 @@ cd pruebas && FINO=1 LS='{"tercera":false,"mapa":false}' SALE=/tmp sh vistas.sh 
 - Wikimedia bloquea si se le piden varios archivos juntos.
 
 ## Lo que sigue
-1. **Gente en la pulpería, de noche:** el pulpero detrás del mostrador, dos o tres jugando a los naipes, alguno acodado y un payador que toca sin cantar. Las personas no tienen animación de estar sentadas. Camino propuesto: girar muslos y rodillas sobre `Idle_Loop` en `vida.js`, o traer los clips `Sitting` de Quaternius.
-   - Payador: banco en a = 3.75, b = 1.02, mirando hacia +b. Naipes: mesa en a = 7.0, b = 2.05. Pulpero: a = 3.9, b = 5.9.
-2. **La guitarra:** falta el modelo y conectar `sonido/guitarra.mp3` para que suene desde ahí. Todavía no opinó sobre la música.
+1. **Hablar con los de la pulpería:** ya están los siete (capítulo 23 del devlog), pero no contestan. Falta sumarlos a `HABLAN` en `visor.js` y escribirles qué decir: los saludos de noche que hay son para la calle.
+2. **La música:** la guitarra ya está en manos del payador. Falta conectar `sonido/guitarra.mp3` para que suene desde ahí (a = 3.75, b = 1.02). Todavía no opinó sobre la música.
 3. **Campo, segundo tramo:** entrar a la pulpería de campo, luces de noche, hablar con la gente de los ranchos, choque con las carretas del camino. La lista está en PLAN.md, punto 6.
 4. **Flores.** Se llega caminando. La referencia sigue siendo la pintura de Pueyrredón (`referencias/pueyrredon-un-alto-en-la-pulperia-c1860.jpg`).
    - **Falta contarle:** en julio de 1806 Flores todavía no tenía capilla ni plaza. La capilla empezó en noviembre y los lotes se vendieron desde 1808. Mostrarlos es adelantar unos meses. Hoy no están: hay ranchos y la casa de la chacra.
@@ -91,7 +100,7 @@ cd pruebas && FINO=1 LS='{"tercera":false,"mapa":false}' SALE=/tmp sh vistas.sh 
 
 ## Sin verificar
 - Cuántos cuadros por segundo da el campo en su notebook. Se dibuja entre 0,5 y 2,5 millones de triángulos, menos que la plaza (4 millones).
-- Cuántos cuadros por segundo da la pulpería en su notebook (GTX 1650). De noche suma unos 200 mil triángulos.
+- Cuántos cuadros por segundo da la pulpería en su notebook (GTX 1650). De noche suma unos 200 mil triángulos, y la gente de adentro unos 390 mil más cuando está a menos de 32 metros.
 - `plaza.py` ya tiene corregida una arista del techo interno de la pulpería. El modelo publicado es anterior, pero no se nota porque esa pieza no se dibuja.
 
 ## Para gastar menos

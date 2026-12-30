@@ -372,8 +372,8 @@ for F,L,vn in((Fp,8.6,(4.75,5.95)),(Fq,7.7,(4.3,5.4))):
     A.wallh(CAL,F,[o,[(vn[0],1.05),(vn[1],1.05),(vn[1],2.45),(vn[0],2.45)]],0,.60)
     for q0,q1 in((2.10,L),): A.box(GRIS,F,q0,q1,-.05,0,0,.55)
 A.box(CAL,Fp,8.2,8.6,.6,7.7,0,hp); A.box(CAL,Fp,.6,8.2,7.42,7.7,0,hp); A.box(PAT,Fq,7.7,10.1,0,.5,0,2.75); vereda(lambda u,v,z:Fq(u,v,z),7.7,10.1,True)
-su=.56; za=lambda d:hp+.13+d*su; c0=3.85; al=.46
-for q in([(-al,-al,za(-al)),(8.6,-al,za(-al)),(8.6-c0,c0,za(c0)),(c0,c0,za(c0))],[(8.6,7.7,za(0)),(-al,7.7,za(0)),(c0,c0,za(c0)),(8.6-c0,c0,za(c0))],[(-al,7.7,za(-al)),(-al,-al,za(-al)),(c0,c0,za(c0))],[(8.6,-al,za(0)),(8.6,7.7,za(0)),(8.6-c0,c0,za(c0))]): A.face(TEJ,[Fp(*v) for v in q])
+su=.56; za=lambda d:hp+.13+d*su; cu=3.85; al=.46
+for q in([(-al,-al,za(-al)),(8.6,-al,za(-al)),(8.6-cu,cu,za(cu)),(cu,cu,za(cu))],[(8.6,7.7,za(0)),(-al,7.7,za(0)),(cu,cu,za(cu)),(8.6-cu,cu,za(cu))],[(-al,7.7,za(-al)),(-al,-al,za(-al)),(cu,cu,za(cu))],[(8.6,-al,za(0)),(8.6,7.7,za(0)),(8.6-cu,cu,za(cu))]): A.face(TEJ,[Fp(*v) for v in q])
 vereda(Fp,-.87,8.6,True); vereda(lambda u,v,z:Fq(u,v,z),0,7.7,True); A.box(VER,Fp,0,8.6,0,7.7,-.2,.095)
 A.flush('pulperia')
 

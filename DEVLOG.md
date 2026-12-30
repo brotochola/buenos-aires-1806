@@ -505,14 +505,69 @@ Tarda unos diez minutos para los cuatro momentos, sin placa de video. El sol dir
 - **Demasiada luz.** De noche la imagen se aclara para que se vea la plaza, y adentro quedaba quemada: "¿no es mucha luz para lo que dan las velas?". Ahora las velas alumbran menos y el ojo se cierra al entrar.
 - **Los troncos, grises.** Tenían la cara mirando para adentro y recibían la luz del lado equivocado.
 - **El poste de afuera, negro.** Tomaba la luz de adentro.
+- **Un Cabildo repartido en dos.** "¿Qué demonios es esto flotando encima del techo?", preguntó Facundo. Eran los pilares de la torre, las horas del reloj y el escudo del propio Cabildo, 35 metros corridos al norte, junto con sus puertas, sus vigas y el patio del fondo. En `plaza.py`, `c0` es el centro del Cabildo, y el techo de la pulpería usó el mismo nombre para otra medida. Se le cambió el nombre y se recalculó la luz.
 
-**Falta:** la gente, el payador y la música. Hay un loop de guitarra propio en `sonido/guitarra.mp3`, sin conectar.
+![El Cabildo, otra vez entero](devlog/22-cabildo.jpg)
 
-## 23. Del centro a Flores: el camino, las quintas y los arroyos
+**Falta:** la gente, el payador (los dos llegan en el capítulo 23) y la música. Hay un loop de guitarra propio en `sonido/guitarra.mp3`, sin conectar.
+
+## 23. La gente de la pulpería
+
+![Adentro, de noche](devlog/23-adentro.jpg)
+
+**Siete personas.** El pulpero con las manos en el mostrador, tres jugando a los naipes, uno acodado que cada tanto toma un trago, uno que escucha y el payador, que toca sin cantar. De día no están, porque la pulpería cierra.
+
+**De dónde sale cada uno**
+- **El pulpero en mangas de camisa:** así lo describe Wilde, y así lo pintaron Morel y Pallière.
+- **Acodados y con naipes:** en la litografía de Pallière los clientes están "apoyados al mostrador o sentados en el piso jugando naipes" ([Virgili, 2005](https://cdsa.aacademica.org/000-006/743.pdf), que también remarca el papel de los naipes adentro del local). Acá juegan en la mesa que ya estaba.
+- **El guitarrista:** según Parchappe, "los guitarristas y los cantores" eran "personajes principales e indispensables de estas reuniones". La postura, sentado y con la guitarra cruzada, es la del cuadro de Morel.
+- **Supuesto:** que sean tres con tres cartas cada uno, como en el truco. No apareció una fuente que diga a qué jugaban en 1806.
+
+![El payador](devlog/23-payador.jpg)
+
+**La guitarra** tiene las medidas de una de [José Pagés, Cádiz, 1798](https://collections.vam.ac.uk/item/O372398/guitar-pages-jose), del Victoria & Albert: 98 cm de largo, 45 de caja, cintura angosta, seis órdenes de cuerdas dobles y doce clavijas de palo. La de verdad tiene nácar; esta es la de una pulpería. Se buscó un modelo libre, pero los que aparecieron eran guitarras modernas o de pago.
+
+**Cómo se sientan.** Ninguna animación traía gente sentada. Se toma la de estar parado, que aporta la respiración, y a cada cuadro se le pone la cadera en el banco y se calcula dónde van rodillas, codos y manos. Se arma al cargar, sin pasar por Blender: mover una mano es cambiar un número en `posturas.js`.
+
+![Los naipes](devlog/23-naipes.jpg)
+
+**Lo que salió mal**
+- **Los ponchos.** Se habían simulado con la gente de pie: al sentarse dejaban los hombros al aire y atravesaban las piernas. Se simularon de nuevo, con cada uno sentándose de a poco con el poncho puesto.
+- **El que escuchaba, desplomado en la mesa.** Los giros de un cuadro se sumaban a los del anterior.
+- **Las caras, lilas.** La piel reflejaba el cielo de la noche a través del techo.
+
+**Falta:** hablar con ellos, y que la guitarra suene.
+
+## 24. Aprender a caminar
+
+"Mi personaje, en tercera persona, camina horrible", dijo Facundo, y que la ropa le hacía cosas raras. Mirándolo cuadro por cuadro aparecieron cinco problemas:
+
+1. **El paso era un clip de videojuego enderezado a mano.** Iba encorvado, con las piernas duras, y corría agachado.
+2. **El levitón tenía panza** y un vuelo torcido, porque la tela se había simulado en una sola postura.
+3. **La camisa, el chaleco y el forro del cuello atravesaban el saco** en la espalda y las axilas.
+4. **El faldón seguía al muslo como si fuera goma.**
+5. **Un error en la mezcla:** al pasar rápido de quieto a correr, la postura de estar parado nunca se apagaba del todo y quedaba mezclada con la corrida.
+
+![Caminando: arriba antes, abajo ahora](devlog/24-camina.jpg)
+![Corriendo: arriba antes, abajo ahora](devlog/24-corre.jpg)
+
+**Los pasos son de personas reales.** Salen de la base de capturas de movimiento de la universidad Carnegie Mellon, de uso libre: una caminata rápida, un trote y una corrida. `blender/gente/paso/paso.py` corta un ciclo, lo lleva al esqueleto y recalcula las piernas para que el pie apoyado quede clavado al piso.
+
+**El saco cae como tela.** Se ciñó al cuerpo, se emparejó el ruedo y se sacó lo de adentro que nunca se ve. El faldón tiene 33 huesos nuevos: once hileras que cuelgan de la cintura. Se simulan con peso, viento y choque contra las piernas, y el resultado queda guardado en cada paso. En el juego no cuesta nada.
+
+**En el juego,** `anda()` en `vida.js` mezcla quieto, paso, trote y corrida según la velocidad, siempre en la misma parte del ciclo. Al doblar corriendo, el cuerpo se inclina. Contra una pared, deja de caminar.
+
+**Error del camino: el ruedo serruchado.** Al correr, cada hilera chocaba sola con la pierna y el borde se rompía en picos. Ahora, cuando la pierna empuja una hilera, las vecinas y lo que cuelga abajo acompañan.
+
+![En la plaza](devlog/24-plaza.jpg)
+
+**Falta:** al arrancar y al frenar, los pies todavía se deslizan un poco. La gente de la plaza sigue con los pasos de antes.
+
+## 25. Del centro a Flores: el camino, las quintas y los arroyos
 
 Hasta acá el mundo terminaba a 330 metros de la Recova. Facundo pidió un mapa, y con el mapa hecho pidió lo que seguía: "arrancá también por el camino real hasta flores, y todo lo rural de los alrededores. y los arroyos".
 
-![El Camino Real](devlog/23-camino.jpg)
+![El Camino Real](devlog/25-camino.jpg)
 
 **El mapa manda.** El mapa de 1806 está en código (`mapa/mapa.json`): calles, caminos, arroyos, quintas, chacras, ranchos y corrales. Un script lo pasa a lo que lee el juego. Si mañana se corre un arroyo en el mapa, se corre en el juego.
 
@@ -521,18 +576,18 @@ Hasta acá el mundo terminaba a 330 metros de la Recova. Facundo pidió un mapa,
 - Todo lo demás se arma en pedazos de 128 metros. Cada pedazo sale siempre igual, porque el azar depende del lugar. Así el hilo que dibuja y el de la física no se tienen que mandar nada: hacen la misma cuenta.
 - Son 147 mil plantas. De cerca están enteras, a 34 metros pasan a una versión simple, y a 120 a una foto. En el campo se dibujan menos triángulos que en la plaza.
 
-![La pulpería de campo](devlog/23-pulperia.jpg)
+![La pulpería de campo](devlog/25-pulperia.jpg)
 
 **Lo que es de julio.** Durazneros, higueras, sauces y ceibos están pelados; los naranjos, con fruta. El trigo recién nace. Los cercos son de tuna, pita, membrillo o tapia, y los corrales, de palo a pique.
 
 **Los arroyos.** Los zanjones bajaban al río cortando las calles. Se cruzan por vados, donde el camino baja hasta el agua, o por puentes de tablas sin baranda.
 
-![Un puente de tablas](devlog/23-puente.jpg)
-![Un zanjón junto al camino](devlog/23-arroyo.jpg)
+![Un puente de tablas](devlog/25-puente.jpg)
+![Un zanjón junto al camino](devlog/25-arroyo.jpg)
 
 **El movimiento.** Por el camino van carretas con su boyero, jinetes y gente a pie. Hay vacas y caballos pastando, y en los ranchos, gente, gallinas y algún perro. Son pocos cuerpos: cuando uno queda atrás, pasa a otro lugar que todavía no se ve.
 
-![Las quintas desde el aire](devlog/23-aire.jpg)
+![Las quintas desde el aire](devlog/25-aire.jpg)
 
 **De dónde salen los modelos.** Los árboles se armaron con EZ-Tree, un generador libre (MIT), y se achicaron. Ranchos, pulpería, pozos, hornos, parvas y corrales son propios: no se buscó en Poly Haven porque el entorno de trabajo no dejaba entrar.
 

@@ -78,6 +78,7 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 - Esqueleto y animaciones de buey, caballo, burro y perro: [Vinish.Dev](https://vinish.dev/free-3d-models), **CC BY 4.0** (pasados a otros modelos).
 - Estrellas y Vía Láctea: [d3-celestial](https://github.com/ofrohn/d3-celestial), de Olaf Frohn, BSD-3.
 - Animaciones de la gente: [Quaternius](https://quaternius.com), CC0.
+- Caminata, trote y corrida del forastero: capturas 08_08, 35_20 y 16_46 de la [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), uso libre, en la versión BVH de Bruce Hahne. *The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.*
 - Cuerpos, pieles, ojos y pelo corto: [MakeHuman / MPFB](https://static.makehumancommunity.org), CC0. Pieles de jartur69 y Mindfront (CC0).
 - Prendas base CC0: pantalón, pollera y zapatos de Margaret Toigo; botas de culturalibre.
 - Prendas base **CC-BY** (modificadas: simuladas y con otra tela): camisa "Boho top" y peinado "Braid bun" de Elvaerwyn; blusa "Lace-up blouse" de punkduck; camisa "Male shirt untucked" y blusa "Ruffle sleeve peasant blouse" de Elvaerwyn; pantalón "Male trousers 1" y saco "Cardigan long open front" de Mindfront.

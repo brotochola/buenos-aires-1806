@@ -36,7 +36,7 @@ function paredes({ pos, ix }) { mundo.createCollider(C.trimesh(pos, ix).setFrict
 let firme = false, campo = null; const LI = [0, 0], EN = (a, b) => { if (campo) return limite(LI, a, b); LI[0] = clamp(a, -329, 329); LI[1] = clamp(b, -280, 275); return LI; }; // hasta que llega el campo se anda solo por la plaza
 
 // ---------- el que camina: capsula de 1,70 m con el controlador de personajes de Rapier ----------
-let x = 0, y = 0, z = 0, vx = 0, vz = 0, vy = 0, ey = 0, tele = 0, modo = PIE, salto = 0, enPiso = true, andado = 0;
+let x = 0, y = 0, z = 0, vx = 0, vz = 0, vy = 0, ey = 0, tele = 0, modo = PIE, salto = 0, enPiso = true, andado = 0, va = 0; // va: a cuanto se mueve de verdad, para el paso; contra una pared es cero
 function abajo(px, py, pz, max = 600) { rayo.origin.x = px; rayo.origin.y = py; rayo.origin.z = pz; rayo.dir.x = rayo.dir.z = 0; rayo.dir.y = -1; const t = mundo.castRay(rayo, max, true, RAPIER.QueryFilterFlags.ONLY_FIXED, undefined, tubo); return t ? py - t.timeOfImpact : piso(px, pz); }
 // El controlador solo frena contra las cosas. Aca se las empuja: hasta 600 N, a la altura de la mano, y nunca mas rapido de lo que uno camina
 function empuja() {
@@ -45,7 +45,7 @@ function empuja() {
     const p = b.translation(), w = q.witness1; b.applyImpulseAtPoint({ x: dx * J, y: 0, z: dz * J }, { x: w.x, y: Math.min(y + .75, w.y + .1, p.y + .6), z: w.z }, true);
   }
 }
-function planta() { cuerpo.setTranslation({ x, y, z }, true); cuerpo.setNextKinematicTranslation({ x, y, z }); vx = vz = vy = 0; ey = y; enPiso = true; }
+function planta() { cuerpo.setTranslation({ x, y, z }, true); cuerpo.setNextKinematicTranslation({ x, y, z }); vx = vz = vy = va = 0; ey = y; enPiso = true; }
 function yo() {
   const mo = m[M.MODO]; if (m[M.TELE] !== tele) { tele = m[M.TELE]; x = m[M.PX]; y = m[M.PY] - OJOS; z = m[M.PZ]; if (mo === PIE) { campo?.(x, z); if (modo !== PIE && y > suelo(x, z) + 3) y = abajo(x, y + 1, z); } modo = mo; salto = m[M.SALTO]; planta(); }
   if (mo !== modo) { if (mo === DIOS && y < 12) y += 14; if (mo === PIE) { [x, z] = EN(x, z); campo?.(x, z); y = abajo(x, y + 1, z); } modo = mo; planta(); } // despega para que se note; al bajar, pisa lo que haya: la calle o una azotea
@@ -54,8 +54,8 @@ function yo() {
   if (!firme || !campo && (Math.abs(x) > 330 || z < -285)) return; campo?.(x, z); const n = Math.max(1, Math.hypot(f, l)), v = m[M.CORRE] ? CORRE : ANDA, k = 1 - Math.exp(-H * 9); vx += ((-s * f + c * l) / n * v - vx) * k; vz += ((-c * f - s * l) / n * v - vz) * k;
   if (charla) { const q = charla.g || charla, dx = q.x - x, dz = q.z - z, d = Math.hypot(dx, dz) || 1, w = clamp((d - charla.cerca) * 2.6, -1.3, 1.6); vx += (dx / d * w - vx) * k; vz += (dz / d * w - vz) * k; } // conversando, uno se arrima solo hasta la distancia de charla
   if (enPiso) { vy = -.6; if (!charla && (m[M.SALTO] !== salto || m[M.U] > 0)) vy = SALTO; } salto = m[M.SALTO]; vy -= PESO * H;
-  if (enPiso && vy < 0 && Math.hypot(vx, vz) < .004) { vx = vz = 0; } else {
-    if (vy > 0) pies.disableSnapToGround(); else pies.enableSnapToGround(.3); pies.computeColliderMovement(tubo, { x: vx * H, y: vy * H, z: vz * H }); empuja(); const q = pies.computedMovement(); enPiso = pies.computedGrounded() && vy <= 0;
+  if (enPiso && vy < 0 && Math.hypot(vx, vz) < .004) { vx = vz = va = 0; } else {
+    if (vy > 0) pies.disableSnapToGround(); else pies.enableSnapToGround(.3); pies.computeColliderMovement(tubo, { x: vx * H, y: vy * H, z: vz * H }); empuja(); const q = pies.computedMovement(); va += (Math.min(Math.hypot(q.x, q.z) / H, Math.hypot(vx, vz)) - va) * .3; enPiso = pies.computedGrounded() && vy <= 0;
     [x, z] = EN(x + q.x, z + q.z); y += q.y; if (vy > 0 && q.y < vy * H * .3) vy = 0; if (enPiso) andado += Math.hypot(q.x, q.z); if (y < suelo(x, z) - 3) { y = suelo(x, z); vy = 0; } }
   cuerpo.setNextKinematicTranslation({ x, y, z }); ey += (y - ey) * (enPiso ? 1 - Math.exp(-H * 16) : 1); // los escalones se suben de golpe y la vista los suaviza
 }
@@ -124,7 +124,7 @@ function bucle() {
   const t = clock(); if (m[M.VISTO] === 0) prox = t; else {
     let k = 0; while (prox <= t && k < 4) { paso(); prox += H * 1000; k++; } if (k) { tE = performance.now();
       const c = S.cols, g = c.gente; for (let i = 0, j = 0; i < G.length && i < MAXG; i++) { const q = G[i]; g[j++] = q.x; g[j++] = q.y; g[j++] = q.z; g[j++] = q.g; }
-      const hora = prox - H * 1000; c.reloj[0] = Math.floor(hora / 1000); c.reloj[1] = hora % 1000; c.reloj[2] = tele; c.ojo[0] = x; c.ojo[1] = ey + OJOS + (enPiso ? Math.sin(andado * 4.2) * .018 : 0); c.ojo[2] = z; c.ojo[3] = ey; c.yo[0] = cara; c.yo[1] = Math.hypot(vx, vz); c.yo[2] = enPiso ? 0 : 1; c.yo[3] = kCam; corta(5); S.commit('reloj'); }
+      const hora = prox - H * 1000; c.reloj[0] = Math.floor(hora / 1000); c.reloj[1] = hora % 1000; c.reloj[2] = tele; c.ojo[0] = x; c.ojo[1] = ey + OJOS + (enPiso ? Math.sin(andado * 4.2) * .018 : 0); c.ojo[2] = z; c.ojo[3] = ey; c.yo[0] = cara; c.yo[1] = modo === PIE ? va : 0; c.yo[2] = enPiso ? 0 : 1; c.yo[3] = kCam; corta(5); S.commit('reloj'); }
     if (prox < t - 100) prox = t;
     if (t - tM > 250) { const c = S.cols.sitio; c[0] = x; c[1] = y + OJOS; c[2] = z; c[4] = 0; costo.forEach((v, i) => { v = pasos ? v / pasos : 0; c[T_FISICA + i] = v; c[4] += v; }); costo.fill(0); informaEnvio(c, t - tM); c[5] = pasos / (t - tM) * 1000; c[6] = mundo.bodies.len(); c[7] = COSAS.reduce((a, b) => a + !b.isSleeping(), 0); pasos = 0; tM = t; S.commit('sitio'); } }
   setTimeout(bucle, m[M.VISTO] === 0 ? 200 : Math.max(0, prox - clock()));
