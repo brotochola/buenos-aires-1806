@@ -347,6 +347,8 @@ export function materiaSuelo(uso) {
       float lum=dot(g1,vec3(.33))/.0435;vec3 pasto=vp*1.3*mix(1.,clamp(lum,.35,1.9),.9*(1.-smoothstep(40.,200.,dist)));pasto=mix(pasto,vec3(.070,.088,.030)*(.7+.7*fino),vZona.x*(.55+.45*smoothstep(.4,.6,mch)));
       float claro=smoothstep(.61,.74,fbm(p*.09+41.)+(fino-.45)*.35)*.85;pas=(1.-max(tierra,claro))*(1.-arroyo*.85);pas=clamp(mix(pas,smoothstep(.30,.62,pas*.8+(fino-.45)*.55+h*.18),1.-smoothstep(60.,140.,dist)),0.,1.);
       col=mix(col,pasto,pas*.96);rug=mix(rug,.96,pas);
+      // hojas caidas de los frutales: manchitas ocres y pardas, mas juntas en algunos lugares
+      {float q=vn(p*13.)*.55+vn(p*29.+7.)*.45,le=1.-smoothstep(14.,45.,dist),den=us.a*(1.-tierra)*(.45+.9*fb3(p*.35+12.)),hj=mix(den*.55,smoothstep(.30,.42,q*den*1.5),le);col=mix(col,mix(vec3(.300,.165,.040),vec3(.150,.085,.035),vn(p*17.+3.))*(.7+.6*b),clamp(hj,0.,1.)*.80);}
       // tierra arada: surcos cada 70 cm; donde ya nacio el trigo, renglones verdes
       {float ar=max(us.g,us.b),en=smoothstep(.22,.42,ar)*(1.-tierra),dir=us.g>us.b?wP.x:wP.z,su=.5+.5*sin(dir*8.976+(fb3(p*.8)-.45)*1.6),bro=smoothstep(.62,.82,ar),le=1.-smoothstep(35.,110.,dist);su=mix(.5,su,le);
        vec3 ta=mix(m1,m2,.4)*vec3(1.05,.86,.72)*(.55+.75*b)*(.55+.75*su);ta=mix(ta,vec3(.075,.125,.028)*(.7+.6*fino),bro*mix(.5,smoothstep(.45,.8,su+(fino-.45)*.5),le)*.85);col=mix(col,ta,en);h=mix(h,su,en*.7);rug=mix(rug,.95,en);nt=normalize(mix(nt,nm,en));}
@@ -384,7 +386,7 @@ export function materiaSuelo(uso) {
       .replace('#include <lights_fragment_end>', LUZ)
       .replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => uso ? 'suelo20' : 'suelo14'; return m;
+  m.customProgramCacheKey = () => uso ? 'suelo21' : 'suelo14'; return m;
 }
 
 // ---------- rio ----------
@@ -426,10 +428,10 @@ export function materiaPlanta(map, { viento = .02, hoja = true, corte = .42, set
     {vec2 o=vec2(instanceMatrix[3].x,instanceMatrix[3].z);float f=dot(o,vec2(.13,.17)),k=ext.x*ext.x*${viento.toFixed(4)};float r=.55+.45*sin(t*.37+o.x*.013+o.y*.009);transformed.x+=k*r*(.6+sin(t*1.5+f+position.y*.6));transformed.z+=k*r*.6*sin(t*1.9+f*1.7+position.x);${viento > .1 ? 'transformed*=smoothstep(.9,1.9,distance(vec3(o.x,instanceMatrix[3].y+.6,o.y),cameraPosition));' : ''}} // la mata que queda pegada a la camara no se dibuja
     #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono;${hoja && viento < .1 ? 'varying vec3 vTo;' : ''}${COMUN}`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=.86+.3*vn(wP.xz*.7);' + (hoja && viento < .1 ? 'diffuseColor.rgb*=vTo;' : '') + 'diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);')
+      .replace('#include <color_fragment>', '#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=.86+.3*vn(wP.xz*.7);' + (hoja && viento < .1 ? 'diffuseColor.rgb*=vTo*.86;{vec2 d=fwidth(vMapUv)*vec2(1536.,1024.);diffuseColor.a*=1.+.55*max(0.,log2(max(max(d.x,d.y),1.)));}' /* de lejos la hoja chica se promedia con el aire y desaparecia: se le devuelve el cuerpo */ : '') + 'diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${hoja ? 'normal*=faceDirection;' : ''}nW=normalize(inverseTransformDirection(normal,viewMatrix));`)
       .replace('#include <lights_fragment_end>', LUZ.replace('vec3 nC=normalize(cN);if(dot(nC,nW)<0.)nC=-nC;', 'vec3 nC=nW;') + (hoja ? 'reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.1,1.15,.55)*solC*.045*pow(max(dot(normalize(wP-cameraPosition),sol),0.),3.)*vExt.y;' : '')).replace('#include <fog_fragment>', AIRE);
-  }; m.customProgramCacheKey = () => 'pl5' + (hoja ? 'h' : '') + viento; return m;
+  }; m.customProgramCacheKey = () => 'pl7' + (hoja ? 'h' : '') + viento; return m;
 }
 // cada arbol tiene su tono: unos mas verdes, otros mas amarillos. Sale del lugar donde esta, asi es el mismo de lejos y de cerca
 const TONO = 'vec3 tonoDe(vec2 o){vec2 q=fract(o*vec2(.1931,.2717));float a=fract((q.x+.37)*(q.y+.71)*43.7),b=fract((q.x+.11)*(q.y+.53)*91.3);return mix(vec3(.80,.94,.88),vec3(1.32,1.06,.62),a*a)*(.82+.36*b);}';
@@ -440,11 +442,11 @@ export function materiaLejos(map, desde, hasta) {
     Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#b8452a') } }); s.vertexShader = VERT(s.vertexShader).replace('#include <common>', '#include <common>\nattribute vec4 lugar,forma,celda;varying vec3 vTo;' + TONO).replace('#include <fog_vertex>', '#include <fog_vertex>\nvTo=tonoDe(lugar.xz);')
       .replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv=celda.xy+uv*celda.zw;')
       // forma: ancho, alto, giro, y si es un cerco (no gira). Dos fotos cruzadas para los arboles
-      .replace('#include <begin_vertex>', `vec3 transformed;{vec2 d=cameraPosition.xz-lugar.xz;float l=length(d),ver=step(${desde.toFixed(1)},l)*step(l,${hasta.toFixed(1)});vec2 e=forma.w>.5?vec2(cos(forma.z),-sin(forma.z)):normalize(vec2(d.y,-d.x));transformed=vec3(lugar.x+e.x*position.x*forma.x,lugar.y+position.y*forma.y,lugar.z+e.y*position.x*forma.x)*ver;if(ver<.5)transformed=vec3(0.,-9e3,0.);}`)
+      .replace('#include <begin_vertex>', `vec3 transformed;{vec2 d=cameraPosition.xz-lugar.xz;float l=length(d),ver=step(lugar.w,l)*step(l,${hasta.toFixed(1)});vec2 e=forma.w>.5?vec2(cos(forma.z),-sin(forma.z)):normalize(vec2(d.y,-d.x));transformed=vec3(lugar.x+e.x*position.x*forma.x,lugar.y+position.y*forma.y,lugar.z+e.y*position.x*forma.x)*ver;if(ver<.5)transformed=vec3(0.,-9e3,0.);}`)
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal;{vec2 d=normalize(cameraPosition.xz-lugar.xz),e=vec2(d.y,-d.x);objectNormal=normalize(vec3(d.x*.5+e.x*position.x*.8,.75,d.y*.5+e.y*position.x*.8));}');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono;varying vec3 vTo;${COMUN}`).replace('#include <color_fragment>', '#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=vTo*(.80+.42*vn(wP.xz*.21))*1.4;diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono;varying vec3 vTo;${COMUN}`).replace('#include <color_fragment>', '#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=vTo*(.80+.42*vn(wP.xz*.21))*1.2;diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);')
       .replace('#include <normal_fragment_maps>', 'nW=normalize(inverseTransformDirection(vNormal,viewMatrix));normal=normalize(vNormal);').replace('#include <lights_fragment_end>', LUZ.replace('vec3 nC=normalize(cN);if(dot(nC,nW)<0.)nC=-nC;', 'vec3 nC=nW;')).replace('#include <fog_fragment>', AIRE);
-  }; m.customProgramCacheKey = () => 'lj3' + desde + hasta; return m;
+  }; m.customProgramCacheKey = () => 'lj4' + desde + hasta; return m;
 }
 // El agua quieta y barrosa de los arroyos: refleja el cielo, con ondas chicas
 export function materiaArroyo() {

@@ -8,11 +8,7 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 30/12/2026.
 
 ## Ahora mismo
 
-| # | Tarea | Está lista cuando |
-|---|---|---|
-| 1 | **Árboles con hojas** | Casi todos tienen copa, algunos con menos hojas, y cada árbol se ve igual de lejos y de cerca |
-| 2 | **Suelo del campo variado** | Se ven pastos distintos, tierra pelada, yuyos y hojas caídas, y nada parece un charco |
-| 3 | **Miserere y el camino como en las dos láminas de Vidal** (*South Matadero*, 1817, y la carreta en el pantano, 1820) | Fotos del juego comparadas con las láminas, y a Facundo le gusta |
+Nada en curso.
 
 ## Le toca a Facundo
 
@@ -52,6 +48,7 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 23 | **La gente de la plaza camina con los pasos viejos** | Usa las mismas capturas de movimiento que el personaje |
 | 24 | **Aduana, Coliseo, Consulado y Casa de la Virreina,** sin comparar con imágenes | Se corrigieron mirando las imágenes de la tarea 7 |
 | 25 | **Pueden quedar franjas finas que vibran** en paredes de la plaza | Facundo recorre la plaza y no ve ninguna. Si ve una, sirve una captura |
+| 30 | **Ningún jinete revolea el lazo** en Miserere, como en la lámina de Vidal | Uno tiene el brazo en alto y el lazo girando |
 
 ## Para confirmar con fuentes
 
@@ -71,7 +68,7 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **30**. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **31**. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).

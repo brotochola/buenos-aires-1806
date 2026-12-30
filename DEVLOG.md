@@ -805,3 +805,41 @@ Los dos errores los encontró Facundo jugando: "hay paredes que vibran" y "hay c
 **Lo supuesto:** en qué lugar exacto se paraba cada uno. Y falta la comparación fina: las láminas de Vidal no se podían abrir desde donde trabaja Claude, así que se siguió lo que ya se había anotado de ellas.
 
 **Un error en el camino:** los cueros, apoyados en el suelo, de lejos parecían charcos. Ahora están levantados sobre las estacas, con un lado más alto.
+
+## 34. Los árboles con hojas
+
+"Cuando me acerco a los árboles se quedan sin hojas, ¿por qué?", preguntó Facundo, con una captura.
+
+**No las perdían: nunca las tuvieron.** El juego pasa en invierno, y los durazneros, higueras, sauces y ceibos estaban hechos pelados. De lejos cada árbol es una foto chica, y ahí las ramitas finas se empastaban y parecían una copa llena. Al acercarse aparecía el árbol de verdad.
+
+"Quiero que tengan hojas, no me importa que en invierno las pierdan. O algunos sí y otros no". Así que:
+
+- **Hojas nuevas** de duraznero y de sauce, y una ramita rala con pocas hojas amarillas. Hay tres durazneros: tupido, medio y casi pelado.
+- **La misma silueta en las tres distancias,** y un tono propio para cada árbol que sale del lugar donde está. Por eso no cambia al acercarse.
+- **De lejos la hoja chica se borraba,** porque se promediaba con el aire de alrededor. Ahora se le devuelve el cuerpo.
+
+![Un monte de durazneros, de cerca y de lejos](devlog/34-monte.jpg)
+
+**El suelo dejó de ser todo igual.** Hay manchones de pasto tierno, seco, rojizo y de trébol, tierra clara y tierra oscura, y hojas caídas abajo de los frutales.
+
+![El cerco de una quinta y el pasto](devlog/34-suelo.jpg)
+
+Que en julio tengan tantas hojas es una licencia: Facundo lo prefirió así.
+
+## 35. Miserere y el camino, mirando las láminas
+
+Facundo consiguió las dos láminas de Emeric Essex Vidal que faltaban. Están en `referencias/`.
+
+![South Matadero, Vidal, publicada en 1820](referencias/vidal-1820-matadero-del-sur.jpg)
+
+De la primera salió la escena del corral: un toro con un lazo en las guampas y otro en una pata, un jinete de cada lado, los que carnean, las reses en el suelo, las carretas atrás y los pájaros. También el suelo casi sin pasto, el corral más alto y desparejo, y las vacas manchadas.
+
+![El juego, con el mismo encuadre](devlog/35-matadero.jpg)
+
+![Travelling Waggon in a Pantano, Vidal, 1820](referencias/vidal-1820-carreta-en-un-pantano.jpg)
+
+De la segunda, las carretas: tres yuntas en lugar de una, la picana larga colgada del techo, leña atada arriba, y una carreta rota al borde del camino con su buey. El barro está seco, porque en el juego no hay agua en el piso.
+
+![Una carreta con tres yuntas](devlog/35-yuntas.jpg)
+
+**Lo que no es igual:** en la lámina un jinete revolea el lazo, y en el juego los dos lo tienen tirante, porque el modelo del jinete no levanta el brazo. Y la lámina es del matadero del sur, no de Miserere: que acá se trabajara igual es supuesto.
