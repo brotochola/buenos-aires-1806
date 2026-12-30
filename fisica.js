@@ -4,6 +4,7 @@ import RAPIER from './lib/rapier.js';
 import { joinSync, clock } from './lib/sab-polyfill/index.js';
 import { M, PIE, DIOS, ORBITA, OJOS, ALTO, detras, PUENTE, MAXG, MAXC, ETAPAS_FISICA, T_FISICA, T_ENVIO, clamp } from './datos.js';
 import { suelo, piso, GRILLA } from './terreno.js';
+import { choques, limite } from './oeste/choques.js';
 import { VECINOS, sale } from './vecinos.js';
 import { ESQUINA, CAJAS } from './pulperia/cajas.js';
 
@@ -23,6 +24,7 @@ async function arranca() {
   pies = mundo.createCharacterController(.02); pies.enableAutostep(.45, .12, false); pies.enableSnapToGround(.3); pies.setMaxSlopeClimbAngle(.92); pies.setMinSlopeSlideAngle(1.05); pies.setApplyImpulsesToDynamicBodies(false); // el empujon se hace a mano, ver empuja()
   for (const k in CAJAS) PULPE[k] = CAJAS[k].map(([a0, a1, b0, b1, h0, h1]) => mundo.createCollider(C.cuboid((b1 - b0) / 2, (h1 - h0) / 2, (a1 - a0) / 2).setTranslation(ESQUINA[0] - (b0 + b1) / 2, (h0 + h1) / 2, ESQUINA[1] - (a0 + a1) / 2))); puertas();
   for (const d of antes) RECIBE[d.t](d); prox = clock(); bucle();
+  choques(RAPIER, mundo).then(f => { campo = f; }).catch(e => { console.error(e); postMessage({ t: 'falla', txt: 'No se pudo cargar el campo: ' + (e?.message || e) }); });
 }
 // la pulperia: de dia las puertas cerradas; de noche abiertas, con los muebles. Si amanece con uno adentro, aparece en la vereda
 const PULPE = {}; function puertas() {
@@ -31,7 +33,7 @@ const PULPE = {}; function puertas() {
 }
 // las paredes son los mismos triangulos que se ven
 function paredes({ pos, ix }) { mundo.createCollider(C.trimesh(pos, ix).setFriction(.8)); firme = true; }
-let firme = false;
+let firme = false, campo = null; const LI = [0, 0], EN = (a, b) => { if (campo) return limite(LI, a, b); LI[0] = clamp(a, -329, 329); LI[1] = clamp(b, -280, 275); return LI; }; // hasta que llega el campo se anda solo por la plaza
 
 // ---------- el que camina: capsula de 1,70 m con el controlador de personajes de Rapier ----------
 let x = 0, y = 0, z = 0, vx = 0, vz = 0, vy = 0, ey = 0, tele = 0, modo = PIE, salto = 0, enPiso = true, andado = 0, va = 0; // va: a cuanto se mueve de verdad, para el paso; contra una pared es cero
@@ -45,16 +47,16 @@ function empuja() {
 }
 function planta() { cuerpo.setTranslation({ x, y, z }, true); cuerpo.setNextKinematicTranslation({ x, y, z }); vx = vz = vy = va = 0; ey = y; enPiso = true; }
 function yo() {
-  const mo = m[M.MODO]; if (m[M.TELE] !== tele) { tele = m[M.TELE]; x = m[M.PX]; y = m[M.PY] - OJOS; z = m[M.PZ]; if (mo === PIE && modo !== PIE && y > 3) y = abajo(x, y + 1, z); modo = mo; salto = m[M.SALTO]; planta(); }
-  if (mo !== modo) { if (mo === DIOS && y < 12) y += 14; if (mo === PIE) { x = clamp(x, -329, 329); z = clamp(z, -280, 275); y = abajo(x, y + 1, z); } modo = mo; planta(); } // despega para que se note; al bajar, pisa lo que haya: la calle o una azotea
+  const mo = m[M.MODO]; if (m[M.TELE] !== tele) { tele = m[M.TELE]; x = m[M.PX]; y = m[M.PY] - OJOS; z = m[M.PZ]; if (mo === PIE) { campo?.(x, z); if (modo !== PIE && y > suelo(x, z) + 3) y = abajo(x, y + 1, z); } modo = mo; salto = m[M.SALTO]; planta(); }
+  if (mo !== modo) { if (mo === DIOS && y < 12) y += 14; if (mo === PIE) { [x, z] = EN(x, z); campo?.(x, z); y = abajo(x, y + 1, z); } modo = mo; planta(); } // despega para que se note; al bajar, pisa lo que haya: la calle o una azotea
   if (modo === ORBITA) return; const f = charla ? 0 : m[M.F], l = charla ? 0 : m[M.L], s = Math.sin(m[M.YAW]), c = Math.cos(m[M.YAW]);
-  if (modo === DIOS) { const v = (m[M.CORRE] ? 90 : 24) * H, h = Math.cos(m[M.PIT]); x = clamp(x + (-s * h * f + c * l) * v, -900, 900); z = clamp(z + (-c * h * f - s * l) * v, -900, 900); y = clamp(y + (Math.sin(m[M.PIT]) * f + m[M.U]) * v, suelo(x, z) - 1.2, 500); ey = y; cuerpo.setNextKinematicTranslation({ x, y: y + 900, z }); return; } // volando no choca: la capsula se guarda lejos
-  if (!firme) return; const n = Math.max(1, Math.hypot(f, l)), v = m[M.CORRE] ? CORRE : ANDA, k = 1 - Math.exp(-H * 9); vx += ((-s * f + c * l) / n * v - vx) * k; vz += ((-c * f - s * l) / n * v - vz) * k;
+  if (modo === DIOS) { const v = (m[M.CORRE] ? 90 + Math.max(0, y - 40) * .8 : 24) * H, h = Math.cos(m[M.PIT]); x = clamp(x + (-s * h * f + c * l) * v, -3400, 3300); z = clamp(z + (-c * h * f - s * l) * v, -10100, 900); y = clamp(y + (Math.sin(m[M.PIT]) * f + m[M.U]) * v, suelo(x, z) - 1.2, 500); ey = y; cuerpo.setNextKinematicTranslation({ x, y: y + 900, z }); return; } // volando no choca: la capsula se guarda lejos
+  if (!firme || !campo && (Math.abs(x) > 330 || z < -285)) return; campo?.(x, z); const n = Math.max(1, Math.hypot(f, l)), v = m[M.CORRE] ? CORRE : ANDA, k = 1 - Math.exp(-H * 9); vx += ((-s * f + c * l) / n * v - vx) * k; vz += ((-c * f - s * l) / n * v - vz) * k;
   if (charla) { const q = charla.g || charla, dx = q.x - x, dz = q.z - z, d = Math.hypot(dx, dz) || 1, w = clamp((d - charla.cerca) * 2.6, -1.3, 1.6); vx += (dx / d * w - vx) * k; vz += (dz / d * w - vz) * k; } // conversando, uno se arrima solo hasta la distancia de charla
   if (enPiso) { vy = -.6; if (!charla && (m[M.SALTO] !== salto || m[M.U] > 0)) vy = SALTO; } salto = m[M.SALTO]; vy -= PESO * H;
   if (enPiso && vy < 0 && Math.hypot(vx, vz) < .004) { vx = vz = va = 0; } else {
     if (vy > 0) pies.disableSnapToGround(); else pies.enableSnapToGround(.3); pies.computeColliderMovement(tubo, { x: vx * H, y: vy * H, z: vz * H }); empuja(); const q = pies.computedMovement(); va += (Math.min(Math.hypot(q.x, q.z) / H, Math.hypot(vx, vz)) - va) * .3; enPiso = pies.computedGrounded() && vy <= 0;
-    x = clamp(x + q.x, -329, 329); y += q.y; z = clamp(z + q.z, -280, 275); if (vy > 0 && q.y < vy * H * .3) vy = 0; if (enPiso) andado += Math.hypot(q.x, q.z); if (y < suelo(x, z) - 3) { y = suelo(x, z); vy = 0; } }
+    [x, z] = EN(x + q.x, z + q.z); y += q.y; if (vy > 0 && q.y < vy * H * .3) vy = 0; if (enPiso) andado += Math.hypot(q.x, q.z); if (y < suelo(x, z) - 3) { y = suelo(x, z); vy = 0; } }
   cuerpo.setNextKinematicTranslation({ x, y, z }); ey += (y - ey) * (enPiso ? 1 - Math.exp(-H * 16) : 1); // los escalones se suben de golpe y la vista los suaviza
 }
 
