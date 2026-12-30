@@ -1,6 +1,6 @@
 // El relieve fuera de la plaza: lomadas suaves, arroyos y zanjones cavados, la barranca y el bañado del sur.
 // Son cuentas sin dibujo: las usan igual el hilo que dibuja y el de la fisica, asi se pisa lo mismo que se ve.
-import { CAMINOS, CALLES, HUELLAS, ARROYOS, LAGUNAS, RIACHUELO, BARRANCA, COSTA, PASOS, PUENTES } from './trazos.js';
+import { CAMINOS, CALLES, HUELLAS, ARROYOS, LAGUNAS, RIACHUELO, BARRANCA, COSTA, PASOS, PUENTES, PULPERIAS } from './trazos.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), suave = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, mix = (a, b, t) => a + (b - a) * t;
 
 // ---------- azar de cada lugar: el mismo punto da siempre lo mismo ----------
@@ -54,7 +54,10 @@ export const LAGOS = LAG;
 
 // ---------- alturas ----------
 const PLANO = { x: 480, z: -545 }; // hasta aca llega lo que se hizo en Blender: ahi el piso es plano
-export function lomas(x, z) {
+export function lomas(x, z) { // alrededor de las pulperias el piso esta emparejado: tienen piso de ladrillo y se entra
+  for (const p of PULPERIAS) { const a = x - p[0], b = z - p[1]; if (a * a + b * b < 1600) { const k = 1 - suave(14, 40, Math.sqrt(a * a + b * b)); return mix(lomada(x, z), p[2] ??= lomada(p[0], p[1]), k); } } return lomada(x, z);
+}
+function lomada(x, z) {
   const d = Math.hypot(Math.max(0, Math.abs(x) - PLANO.x), Math.max(0, PLANO.z - z)), f = suave(0, 420, d); if (!f) return 0; const campo = mix(.22, 1.5, suave(-1100, -3000, z));
   let y = (ruido(x / 620, z / 760, 1) - .5) * 8.4 + (ruido(x / 230 + 3, z / 260, 2) - .5) * 1.7 + (ruido(x / 60, z / 60 + 7, 3) - .5) * .38; y *= campo;
   const l = suave(-1300, -3200, z); if (l) y += l * suave(35, 300, arroyos.en(x, z)) * (ruido(x / 290 + 5, z / 330, 12) * 17 + ruido(x / 120, z / 140 + 3, 13) * 2.4); // las lomadas de la pintura de Pueyrredon: el agua corre por los bajos que quedan entre ellas

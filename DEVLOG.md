@@ -608,7 +608,19 @@ Hasta acá el mundo terminaba a 330 metros de la Recova. Facundo pidió un mapa,
 
 **Se habla con todos los del campo.** Quinteros, labradores, tamberos, horneros y tejedoras cuentan lo suyo, y tienen chismes que en la plaza no se oyen. Los ingleses, para ellos, son un ruido lejano. En cada lugar está siempre la misma persona.
 
-**Falta:** entrar a la pulpería de campo.
+**El campo pesa la mitad.** Medí qué se dibujaba en cada vista. Los bueyes que quedaban detrás de la cámara se dibujaban enteros, un cerco de tunas gastaba más que una casa, y desde Flores, a ocho kilómetros, se seguía dibujando la plaza. El Camino Real pasó de 1,66 a 0,93 millones de triángulos, y Flores de 1,20 a 0,70. También había tejidos y ojos repetidos en cada persona: ahora se cargan una sola vez.
+
+**Lomadas de verdad.** La primera versión seguía pareciendo una mesa. Ahora el camino sube y baja hasta diez metros, y los arroyos corren por los bajos. En la realidad Flores era más chato: esto se acerca a la pintura de Pueyrredón.
+
+![Una carreta en la cresta](devlog/25-lomada.jpg)
+
+**Se entra a la pulpería.** El mostrador es de adobe, como en un inventario de Quilmes de 1805, y no tiene reja: en los inventarios de la época casi no aparece. Los barriles, las tinajas y los estantes son los de la pulpería de la esquina.
+
+![Adentro, de día](devlog/25-pulperia-dia.jpg)
+
+![Adentro, de noche](devlog/25-pulperia-noche.jpg)
+
+**Falta:** hablar con los que van por el camino y medir cuántos cuadros por segundo da en la notebook.
 
 ## 26. El centro, según el mapa
 
