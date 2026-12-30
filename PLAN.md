@@ -26,6 +26,8 @@ Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charc
 
 - [x] **Mapa a pantalla completa con la M, para marcar a dónde ir, y brújula arriba, en español.** Pedido de Facundo: "como en el gta"
 - [ ] Que el mapa muestre por qué calles llegar a la marca (idea, no pedido)
+- [x] **Carteles de calles y de puntos de interés**, aunque no hubiera en la época: tablillas de madera en las esquinas, carteles y muestras en los edificios, postes con flechas en el campo ([`referencias/carteles.md`](referencias/carteles.md))
+- [ ] Confirmar los nombres dudosos de cinco calles con un plano de la época
 
 **Regla nueva (Facundo): antes de modelar algo de cero, buscar si ya existe un modelo libre y adaptarlo.** Catálogos en `blender/pulperia/baja.py`.
 

@@ -739,7 +739,50 @@ Se decidió esto: **la ciudad queda de tamaño real y el campo se acorta.** De l
 
 **Es una licencia, y está anotada como tal:** la capilla se empezó en noviembre de 1806, cuatro meses después de lo que muestra el juego.
 
-## 31. Miserere y el camino, como los pintaron
+## 31. Carteles
+
+![La esquina de San Martín y San Carlos, hoy Defensa y Alsina](devlog/31-esquina.jpg)
+
+Facundo pidió carteles de calles y de lugares, "aunque no hubiera en la época de verdad". ¿Qué habría sido creíble?
+
+**La respuesta estaba a dos años.** En 1808 Liniers les cambió el nombre a las calles, y los nuevos "se escribieron en tablillas de madera". Así que en la ciudad son tablas pintadas de blanco con letra negra. Los azulejos se usaban en España, pero no apareció ninguno en Buenos Aires. Las chapas azules son de 1867.
+
+**Las calles llevan el nombre de 1806.** Defensa es San Martín, por el santo de Tours. Rivadavia es de las Torres, y Alsina, San Carlos. La lista, con las dudas, está en [`referencias/carteles.md`](referencias/carteles.md).
+
+**Más de 400 tablillas, ninguna puesta a mano.** Un programa va a cada cruce del mapa y tira rayos contra las paredes hasta encontrar un pedazo liso, sin rejas, portales ni faroles. Elige dos esquinas enfrentadas, para que desde cualquier calle se vea una.
+
+![El café de Marco](devlog/31-marco.jpg)
+
+**En los edificios** la tabla va al lado de la puerta: Cabildo, Catedral, Consulado, Aduana. El café de Marco, la fonda de los Tres Reyes y la pulpería tienen una muestra colgada de un hierro.
+
+![El poste de San José de Flores, con la carreta llegando por el Camino Real](devlog/31-flores.jpg)
+
+**En el campo** son postes con flechas de madera, escritas a la cal. Se ubican solos al borde del camino más cercano a cada quinta, capilla o pulpería, y esquivan casas, cercos y arroyos. Si el mapa cambia, se corren.
+
+**Lo que salió mal**
+- **"Calle de AN CARLOS".** En algunas esquinas hay un pilar que sobresale medio metro y tapaba la primera letra. Ahora el cartel se aleja de lo que lo tape de costado.
+- **Un poste adentro de un membrillo.** El de la pulpería de Miserere no se veía. Ahora también esquiva las plantas.
+- **Flechas que no se leían de atrás.** El palo pasaba por delante de las letras. Ahora cada flecha son dos tablas, una de cada lado del palo.
+
+**Cuánto pesa:** dos imágenes y tres mallas, sin importar cuántos carteles haya.
+
+## 32. Paredes que vibran y casas con huecos
+
+Los dos errores los encontró Facundo jugando: "hay paredes que vibran" y "hay casas que sus paredes no encajan bien y dejan gaps".
+
+**Las que vibraban.** Cuando dos caras están exactamente en el mismo plano, la placa de video no sabe cuál va adelante y elige distinto en cada cuadro. La tapia del patio pasaba justo por encima de la pared de la casa, y eran casi todas las casas: 58.591 metros cuadrados encimados. Quedan 112, en tiras finas. En las manzanas de la plaza era otra cosa: en cada esquina había dos casas ocupando el mismo lugar. Ahora hay una sola, con ventanas a las dos calles.
+
+![Arriba, antes: en celeste, lo que titila al mover la cámara un centímetro. Abajo, ahora](devlog/32-vibra.jpg)
+
+**Los huecos.** El frente se arma aparte, con 36 centímetros de profundidad para las ventanas, y la pared del costado arrancaba recién después. Pegada a otra casa no se notaba; suelta, se veía el campo a través. Lo tenían las 1.919 casas.
+
+![Una casa suelta, antes y ahora](devlog/32-hueco.jpg)
+
+**Las sombras** también temblaban un poco al caminar: el mapa de sombras se corría de a fracciones de punto. Ahora se corre de a puntos enteros.
+
+**Para que no vuelva a pasar** hay dos pruebas nuevas que revisan todas las casas en segundos, sin abrir el juego: una tira casi dos millones de rayos buscando huecos y la otra busca caras encimadas.
+
+## 33. Miserere y el camino, como los pintaron
 
 "Buscá pinturas de cómo lucía Miserere, cómo lucía el Camino Real, y tratá de hacer que luzca parecido", pidió Facundo. Antes había preguntado si no tenía árboles, piedras y gente vendiendo.
 
@@ -747,14 +790,16 @@ Se decidió esto: **la ciudad queda de tamaño real y el campo se acorta.** De l
 
 **Árboles, no; piedras, tampoco; vendedores, sí.** A los costados había cercos de pita y de tuna con frutales atrás. Piedra no hay en toda la zona: se traía de una isla. Pero las *pulperías volantes*, unas carretas que vendían de todo, ya molestaban al Cabildo en 1775.
 
-![Las carretas paradas en Miserere](devlog/31-miserere.jpg)
+![Las carretas paradas en Miserere](devlog/33-miserere.jpg)
 
 - **Tropas de carretas** en Miserere, en Lorea y en la plaza de Flores: desuncidas, con la carga en el suelo, el fogón prendido de noche y los bueyes sueltos.
-- **Vendedoras** abajo de un toldo de cuero, y dos pulperías volantes que despachan por la culata.
+- **Vendedoras** abajo de un toldo, y dos pulperías volantes que despachan por la culata.
 - **Cueros estaqueados** al sol y huesos por el suelo, al lado de los corrales.
 - **Cercos y frutales** de los dos lados del camino, donde antes había campo abierto.
 - **Se les puede hablar.** El carretero viene de Mendoza: "Tres meses. El vino llegó mejor que yo".
 
-![Una pulpería volante al borde del camino](devlog/31-volante.jpg)
+![Una pulpería volante al borde del camino](devlog/33-volante.jpg)
 
 **Lo supuesto:** en qué lugar exacto se paraba cada uno. Y falta la comparación fina: las láminas de Vidal no se podían abrir desde donde trabaja Claude, así que se siguió lo que ya se había anotado de ellas.
+
+**Un error en el camino:** los cueros, apoyados en el suelo, de lejos parecían charcos. Ahora están levantados sobre las estacas, con un lado más alto.

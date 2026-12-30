@@ -6,6 +6,7 @@
     "modelo": "python blender/plaza.py && python blender/hornear.py && node blender/ciudad.mjs && python blender/hornear_luz.py 32 && node blender/chico.mjs",
     "pulperia": "python blender/pulperia/baja.py /tmp/ph && python blender/pulperia/pulperia.py /tmp/ph && python blender/pulperia/hornear.py 120 && python blender/pulperia/cosas.py && node blender/pulperia/achica.mjs /tmp/cosas.glb pulperia/cosas.glb",
     "oeste": "node oeste/preparar.mjs",
+    "carteles": "node carteles/ubicar.mjs",
     "ver": "python -m http.server 8000"
   },
   "devDependencies": {
