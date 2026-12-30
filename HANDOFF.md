@@ -108,6 +108,7 @@ python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
 **Está todo en [BACKLOG.md](BACKLOG.md), en orden y con número.** Acá va solo dónde se toca cada cosa:
 - **Los de la pulpería de la plaza:** lo que dicen está en `dialogos/pulperia.ink`, un nudo por persona, y sus nombres y saludos en `PULPERIA`, en `personas.js`. Los une el siete de oros (`falta_carta`, `pista_vaso`, `tiene_carta`, `carta_devuelta`).
 - **La guitarra** (9): conectar `sonido/guitarra.mp3` para que suene desde el payador (a = 3.75, b = 1.02).
+- **Lo que se mueve y hace sombra lleva `userData.mueve`** en su raíz, con los metros que ocupa a la redonda. Las sombras de lo quieto se guardan y no se vuelven a dibujar en cada cuadro (`dibujaSombras` en `visor.js`): sin esa marca, la sombra queda clavada donde estaba. Y si algo quieto cambia de lugar, hay que llamar a `cambiaQuieto()`. `node pruebas/quietos.mjs` compara el mapa punto por punto y avisa qué falta (un minuto).
 - **Desde el campo no se dibuja lo menudo del centro** (`alcance` en `visor.js`): a más de 1100 m de la plaza se apartan de capa. Lo que se agregue en el campo va en `DEL_CAMPO` o en el grupo de `oeste.js`; si va suelto en la escena, puede desaparecer.
 - **El campo** (10): lo que dice la gente de los ranchos está en `CAMPO` y `DEL_CAMPO`, en `personas.js`. La pulpería de campo por dentro está en `oeste/pulperia.js`, y sus paredes y mostrador en `oeste/taller/construye.js`.
 - **Flores:** `JUEGO.flores`, al final de `mapa/mapa.js`; la capilla está en `oeste/casas.js`.

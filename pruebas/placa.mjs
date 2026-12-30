@@ -28,7 +28,7 @@ export async function abre({ guardado = {}, ancho = 1920, alto = 950, consulta =
     const tecla = async (code, ms = 60) => { const k = { code, key: code.replace(/^Key/, '').toLowerCase(), windowsVirtualKeyCode: code.charCodeAt(code.length - 1) }; await cmd('Input.dispatchKeyEvent', { type: 'keyDown', ...k }, S); await espera(ms); await cmd('Input.dispatchKeyEvent', { type: 'keyUp', ...k }, S); };
     // lo que informa el hilo de dibujo cada medio segundo (medidas, en visor.js)
     const mide = async (seg = 2) => { await pg('__plaza.junta = []; 0'); await espera(seg * 1000); const L = await pg('__plaza.junta'), m = i => med(L.map(c => c[i])); return { n: L.length, fps: m(0), hilo: m(3), placa: m(4), sombras: m(28), escena: m(29), oclusion: m(30), final: m(31), hiloSombras: m(21), L }; };
-    return { pg, dib, fis, cmd, S, carga, foto, limpia, tecla, mide, errores, cierra, segundos: await carga() };
+    return { pg, dib, fis, cmd, S, dibS: () => hijos.findLast(h => /pinta/.test(h.u)).s, carga, foto, limpia, tecla, mide, errores, cierra, segundos: await carga() };
   } catch (e) { await cierra(); throw e; }
 }
 

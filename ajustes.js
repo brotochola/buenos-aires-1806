@@ -7,7 +7,8 @@ export const NIVELES = ['baja', 'media', 'alta', 'maxima'];
 const SI = 'si';
 export const GRUPOS = [
   ['Sombras del sol', [
-    { k: 'sombraHz', n: 'Se redibujan', op: [[15, '15 por segundo'], [30, '30 por segundo'], [60, '60 por segundo'], [0, 'En todos los cuadros']], valores: [15] },
+    { k: 'sombraHz', n: 'Se redibujan', op: [[15, '15 por segundo'], [30, '30 por segundo'], [60, '60 por segundo'], [240, 'En todos los cuadros']], valores: [30, 240, 240, 240], tactil: 30 },
+    { k: 'sombraGuarda', n: 'Guardar las de lo quieto', de: SI, valores: [1], rehace: 'sombra' }, // en cada cuadro se dibuja solo lo que se mueve, encima de lo guardado
     { k: 'sombraMapa', n: 'Puntos del mapa', op: [[1024, '1024'], [2048, '2048'], [4096, '4096'], [8192, '8192']], valores: [4096], tactil: 2048, rehace: 'sombra' },
     { k: 'sombraLejos', n: 'Hasta dónde llegan', de: [40, 200, 5], u: 'm', valores: [95], rehace: 'sombra' },
     { k: 'sombraGente', n: 'La gente hace sombra hasta', de: [0, 150, 5], u: 'm', valores: [90] },
