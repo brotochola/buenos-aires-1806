@@ -243,10 +243,10 @@ export function materiaGente(orig, { manto = null, tinte = null, lejos = false, 
        vec3 a=abs(vCn);vec2 q=vec2(a.x>a.z?vCu.z:vCu.x,vCu.y);float w=fb3(q*vec2(5.,9.)+3.),hh=fb3(vec2(q.x*7.+w*3.,q.y*17.+w*5.))*.7+fb3(vec2(q.x*30.,q.y*21.)+w)*.3;
        vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),R1=cross(sy,normal),R2=cross(normal,sx);float de=dot(sx,R1);vec3 gr=sign(de)*(dFdx(hh)*R1+dFdy(hh)*R2);normal=normalize(abs(de)*normal-gr*.013*ce);diffuseColor.rgb*=mix(1.,.80+.4*hh,ce);}}` : '#include <normal_fragment_maps>') + '\nnW=normalize(inverseTransformDirection(normal,viewMatrix));')
       // la piel deja pasar algo de luz roja en el borde de la sombra
-      .replace('#include <lights_fragment_end>', LUZ + (piel ? 'float ns=dot(nW,sol);reflectedLight.directDiffuse+=diffuseColor.rgb*solC*vec3(.10,.025,.012)*smoothstep(-.35,.1,ns)*(1.-smoothstep(.1,.5,ns));' : ''))
+      .replace('#include <lights_fragment_end>', LUZ + 'if(uPul.x>0.&&all(greaterThan(wP,airO))&&all(lessThan(wP,airO+airT)))reflectedLight.indirectSpecular*=.12;' /* adentro de la pulpería no se refleja el cielo */ + (piel ? 'float ns=dot(nW,sol);reflectedLight.directDiffuse+=diffuseColor.rgb*solC*vec3(.10,.025,.012)*smoothstep(-.35,.1,ns)*(1.-smoothstep(.1,.5,ns));' : ''))
       .replace('#include <fog_fragment>', (piel || ojo ? `gl_FragColor.rgb=mix(vec3(dot(gl_FragColor.rgb,vec3(.3,.59,.11)))*vec3(1.12,.98,.8),gl_FragColor.rgb,1.-${piel ? '.30' : '.5'}*min(vela,1.));` : '') + AIRE); // a la luz de la vela el ojo se acostumbra: la piel no se ve tan roja
   };
-  m.customProgramCacheKey = () => 'g9' + (lejos ? 'l' : '') + (piel ? 'p' : '') + (cara ? 'c' : '') + (ojo ? 'o' : '') + (ropa ? 'r' : ''); return m;
+  m.customProgramCacheKey = () => 'g10' + (lejos ? 'l' : '') + (piel ? 'p' : '') + (cara ? 'c' : '') + (ojo ? 'o' : '') + (ropa ? 'r' : ''); return m;
 }
 
 // ---------- cosas ----------
