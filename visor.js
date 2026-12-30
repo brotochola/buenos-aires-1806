@@ -14,6 +14,7 @@ import { ponerPlaya, LAVAN, pisoTosca } from './playa.js';
 import { azar, VECINOS, sale } from './vecinos.js';
 import { dFuerte, suelo, piso, GRILLA } from './terreno.js';
 import { ponerOeste } from './oeste/oeste.js';
+import { ponerHabitantes } from './oeste/habitantes.js';
 
 const { lienzo: LZ, mapa: MAPA, puerto, E, tactil, sync } = self.inicio, dice = (t, d) => postMessage({ t, ...d });
 let { pantalla } = self.inicio;
@@ -273,7 +274,7 @@ let mapaC = null; function ponerMapa(edif) {
 }
 let ultM = ''; function mapita() {
   const c = MAPA; if (!mapaC || !E.mapa) return; const d = new THREE.Vector3(); cam.getWorldDirection(d); const p = E.orbita ? orb.target : cam.position, a = Math.atan2(d.z, d.x), k = [p.x.toFixed(1), p.z.toFixed(1), a.toFixed(2)].join(); if (k === ultM) return; ultM = k;
-  const x = c.getContext('2d'), W = c.width, m = E.orbita || E.dios ? 420 : 190, e = W / m, g = 1024 / AREA; x.fillStyle = '#96' + '7c5c'; x.fillRect(0, 0, W, W); // metros visibles: 190 a pie, 420 volando
+  const campo = Math.abs(p.x) > 330 || p.z < -290, x = c.getContext('2d'), W = c.width, m = E.orbita || E.dios ? (campo ? 900 : 420) : campo ? 340 : 190, e = W / m, g = 1024 / AREA; x.fillStyle = '#96' + '7c5c'; x.fillRect(0, 0, W, W); OE?.mapa(x, p.x, p.z, m, W); // metros visibles: 190 a pie, 420 volando; en el campo, el doble
   x.drawImage(mapaC, W / 2 - (p.z - CENTRO[1] + AREA / 2) * e, W / 2 - (CENTRO[0] + AREA / 2 - p.x) * e, AREA * e, AREA * e);
   x.save(); x.translate(W / 2, W / 2); x.rotate(a); x.fillStyle = '#a3401f'; x.strokeStyle = '#fff8ea'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, -15); x.lineTo(10, 11); x.lineTo(0, 5); x.lineTo(-10, 11); x.closePath(); x.stroke(); x.fill(); x.restore();
   x.fillStyle = '#2a1d14'; x.font = '700 22px Alegreya, serif'; x.textAlign = 'center'; x.fillText('N', W / 2, 24);
@@ -367,6 +368,7 @@ function leeSondas(t, top, ab) { const c = new OffscreenCanvas(960, 960), x = c.
 const CIERRA = .21; function acostumbra(dt, ya) {
   const pu = PUL?.adentro(cam.position) || 0; // con las velas tan cerca, el ojo se cierra
   const p = cam.position, i = ((p.x + 150) / 1.25) | 0, j = ((p.z + 170) / 1.25) | 0; let q = 1; if (OJO.d && U.kLuz.value && !E.orbita && i >= 1 && j >= 1 && i < 239 && j < 239 && p.y < 8) { let s = 0; const h = p.y < 1 ? 0 : p.y < 3.1 ? 1 : 2; for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) s += OJO.d[(h * 240 + j + b) * 240 + i + a]; q = clamp((OJO.ref * .62 / Math.max(s / 5, 1e-5)) ** .62, 1, 3.2); }
+  q *= 1 + .45 * suave(330, 700, Math.max(Math.abs(p.x), -p.z)) * suave(15.5, 16.8, E.hora) * suave(19, 17.5, E.hora); // en campo abierto, con el sol bajo, el ojo se abre un poco mas
   q += (CIERRA - q) * pu; OJO.k = ya ? q : OJO.k + (q - OJO.k) * (1 - Math.exp(-dt * (q > OJO.k ? .9 : 2.2))); R.toneMappingExposure = OJO.base * OJO.k;
 }
 let PUL = null, tablaLuz = null; const LUCES = { hay: -1, pide: -1 }, cualMomento = () => MOMENTOS.reduce((a, b, i) => Math.abs(b.hora - E.hora) < Math.abs(MOMENTOS[a].hora - E.hora) ? i : a, 0);
@@ -525,6 +527,7 @@ async function poblar() {
   HABLAN.push(...V.S.map((s, n) => ({ id: s.id, n, q: s.q, rol: s.rol, s, alto: 1.60, cerca: 1.55, p: s.caja.position })), ...EN_PISO.map(([x, z, , lava], i) => ({ id: 'p' + i, n: -1, q: i % 3 === 2 ? 'vieja' : 'mestiza', rol: 'piso', alto: .93, cerca: 1.75, p: new THREE.Vector3(x, lava ? pisoTosca(x, z) : piso(x, z), z) })), ...JINETES.map((j, i) => ({ id: j.id, n: V.S.length + i, q: 'paisano', rol: 'jinete', alto: 2.44, cerca: 2.5, p: j.b.caja.position })));
   V.forastero(); dice('gente', { lista: HABLAN.map(({ id, n, q, rol }) => ({ id, n, q, rol })) }); turno(); V.deNoche(prende > .02);
   puerto.postMessage({ t: 'vida', gente: [...V.S.map(s => ({ id: s.id, rol: s.rol, farol: s.farol, x: s.caja.position.x, y: s.caja.position.y, z: s.caja.position.z, g: s.caja.rotation.y, boyero: s.boyero, ...s.ruta })), ...JINETES.map(j => j.fis)], fijos: FIJOS, troncos: TRONCOS, carro: CARRO.fis, cosas: SUELTAS.map(c => c.fis) });
+  if (OE) { HAB = ponerHabitantes({ esc, V }); V.deNoche(prende > .02); }
 }
 // ---------- vendedoras sin puesto: sentadas en el suelo con la mercaderia sobre una manta (Vidal las dibujo asi, con huevos, gallinas y mulitas) ----------
 const EN_PISO = [[-10.5, 27, .2], [-13.2, 27.6, -.2], [2.5, 31.5, .1], [11.5, 30.5, -.5], [-24, 24.2, .1], [-26.8, 24.8, -.15], [19, 26.5, .3], [-33, 41, 1.2], [-3, 50, 2.6], [21, 48, -1.1], ...LAVAN.map(([x, z, g]) => [x, z, g, 'lava'])];
@@ -581,7 +584,7 @@ function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino en
   tP += dt; for (const { M, L, o } of PICAN) { if (M.boundingSphere.center.distanceTo(cam.position) > 90) continue; const e = new THREE.Euler(); L.forEach((l, i) => { const k = Math.sin(tP * (.5 + (i % 5) * .09) + i * 2.4), c = k > .25 ? Math.max(0, Math.sin(tP * 7 + i)) * .55 : 0; v0.set(l[0], l[1], l[2]); qt.setFromEuler(e.set(c, l[3] + Math.sin(tP * .21 + i * 3) * .7, 0, 'YXZ')); v1.setScalar(l[4]); M.setMatrixAt(i, mt4.compose(v0, qt, v1).multiply(o.matrixWorld)); }); M.instanceMatrix.needsUpdate = true; }
   if (V.propio) { // el cuerpo propio: vida.js mezcla los pasos segun la velocidad
     const s = V.propio; s.caja.position.set(YO.p.x, YO.pie, YO.p.z); V.anda(s, dt, entre('yo', 1), ACT.yo[2] > .5 && ANT.yo[2] > .5, giro('yo', 0)); s.fuera = !YO.va; s.sombra = YO.t < .02 || cam.position.distanceTo(YO.p) < .85; }
-  etapa(D.ANIMA); V.actualiza(dt, cam.position, E.gente); llevar(); parroquia(dt);
+  HAB?.cuadro(cam.position, dt); etapa(D.ANIMA); V.actualiza(dt, cam.position, E.gente); llevar(); parroquia(dt);
 }
 
 // ---------- carga ----------
@@ -602,7 +605,7 @@ async function empezar() {
     paredes(); recibe(); camara(1); medirCalidad(); luz(); verPlano(); repartir(true); lista = true; dice('lista'); OE = await campo; OE?.cuadro(cam); await new Promise(r => setTimeout(r, 250)); afinar(); ponerPulperia({ esc, halo, falla }).then(p => { PUL = p; p.momento(cualMomento() === 3); }).catch(e => { console.error(e); falla('No se pudo cargar la pulpería: ' + e.message); }); poblar().catch(e => { console.error(e); falla('No se pudo cargar la gente: ' + e.message); });
   } catch (e) { console.error(e); falla('No se pudo cargar la plaza: ' + (e?.message || e)); }
 }
-let OE = null; // el campo, de la plaza a Flores: oeste/oeste.js
+let OE = null, HAB = null; // el campo, de la plaza a Flores: oeste/oeste.js
 const PARED = []; function paredes() { // la fisica choca contra los mismos triangulos que se dibujan: se juntan y se le TRANSFIEREN por el puerto directo
   let nv = 0, ni = 0; for (const o of PARED) { nv += o.geometry.attributes.position.count; ni += o.geometry.index.count; } const pos = new Float32Array(nv * 3), ix = new Uint32Array(ni), w = new THREE.Vector3(); let a = 0, b = 0;
   for (const o of PARED) { const p = o.geometry.attributes.position, q = o.geometry.index.array; for (let i = 0; i < p.count; i++) w.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).toArray(pos, (a + i) * 3); for (let i = 0; i < q.length; i++) ix[b + i] = q[i] + a; a += p.count; b += q.length; }

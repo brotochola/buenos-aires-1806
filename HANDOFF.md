@@ -18,7 +18,7 @@ Para retomar en un chat nuevo. Leé esto primero, después [PLAN.md](PLAN.md). E
 
 ## Límites que puso
 - Sin SharedArrayBuffer ni cabeceras COOP/COEP.
-- Sin agua ni charcos en el piso.
+- Sin agua ni charcos en el piso. Los arroyos y zanjones sí llevan agua.
 - Por ahora sin ingleses, sin voces y sin bocas que se mueven.
 - Sin ciclo de día y noche: cuatro momentos fijos (teclas 1 a 4).
 
@@ -38,9 +38,21 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | Pulpería | `pulperia.js`, `pulperia/`, `blender/pulperia/` |
 | Gente de la pulpería | `parroquianos.js` (quién es, dónde y qué tiene en la mano), `posturas.js` (cómo se sientan y qué hacen), `pulperia/ropa.*` |
 | Río y playa | `rio.js`, `playa.js`, `blender/barcos.py`, `blender/playa.py` |
+| Campo, del centro a Flores | `oeste/` (ver abajo) |
+| Mapa | `mapa/` (`mapa.js` se edita, `mapa.json` lo lee el juego) |
 | Investigación | `referencias/*.md` |
 
 **Pulpería:** la esquina está en x = −75, z = −20. Adentro se mide con `a` (hacia −z) y `b` (hacia −x). Los choques están en `pulperia/cajas.js`. La fuerza de las velas es `FUERZA` en `pulperia.js`, y cuánto se cierra el ojo al entrar es `CIERRA` en `visor.js`.
+
+**El campo (`oeste/`).** Nada está entero en memoria: se arma alrededor de donde se está, en pedazos de 128 m, y se suelta al alejarse.
+- `preparar.mjs` pasa `mapa/mapa.json` a `trazos.js` (caminos, arroyos) y `datos.json` (parcelas, casas, árboles). **Correr `npm run oeste` cada vez que cambia el mapa.**
+- `relieve.js`: lomadas, cauces, barranca y distancia al camino. `terreno.js` lo une con la plaza: `suelo(x, z)` sirve para cualquier lugar.
+- `campo.js`: qué hay en cada pedazo. Lo leen el dibujo y la física, y a los dos les da lo mismo.
+- `oeste.js`: piso, agua, plantas (enteras hasta 34 m, simples hasta 120, y después una foto), casas, pasto y minimapa. `casas.js` arma las casas de material.
+- `habitantes.js`: vacas, caballos, gente de los ranchos, gallinas, carretas y jinetes. Son pocos cuerpos que cambian de lugar cuando no se ven.
+- `choques.js`: piso y choques a 52 m a la redonda, y hasta dónde se puede andar.
+- `taller/`: donde se hicieron los árboles y ranchos (`oeste/modelos.bin`). Usa EZ-Tree (MIT), que se baja de npm.
+- El casco denso lo hace otro archivo. `CASCO.aparte` en `campo.js` decide si estas casas se dibujan acá o allá.
 
 ## Regenerar y probar
 ```
@@ -48,6 +60,7 @@ pip install bpy numpy scipy trimesh embreex pillow
 npm install
 npm run modelo      # plaza y su luz, unos 15 minutos
 npm run pulperia    # pulpería, unos 5 minutos
+npm run oeste       # del mapa al campo, un segundo
 npm run ver
 ```
 Fotos automáticas, con Playwright instalado. Cada vista tarda unos 2 minutos sin placa de video y la hora va de 0 a 24:
@@ -79,9 +92,9 @@ python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
 ## Lo que sigue
 1. **Hablar con los de la pulpería:** ya están los siete (capítulo 23 del devlog), pero no contestan. Falta sumarlos a `HABLAN` en `visor.js` y escribirles qué decir: los saludos de noche que hay son para la calle.
 2. **La música:** la guitarra ya está en manos del payador. Falta conectar `sonido/guitarra.mp3` para que suene desde ahí (a = 3.75, b = 1.02). Todavía no opinó sobre la música.
-3. **Pulpería de campo,** cerca de Flores, con ranchos de paja y gauchos.
-4. **Camino al oeste** hasta San José de Flores, como la pintura de Pueyrredón que le encanta (`referencias/pueyrredon-un-alto-en-la-pulperia-c1860.jpg`). Base: `referencias/oeste.md` y `referencias/manzanas.json`.
-   - **Falta contarle:** en julio de 1806 Flores todavía no tenía capilla ni plaza. La capilla empezó en noviembre y los lotes se vendieron desde 1808. Mostrarlos es adelantar unos meses.
+3. **Campo, segundo tramo:** entrar a la pulpería de campo, luces de noche, hablar con la gente de los ranchos, choque con las carretas del camino. La lista está en PLAN.md, punto 6.
+4. **Flores.** Se llega caminando. La referencia sigue siendo la pintura de Pueyrredón (`referencias/pueyrredon-un-alto-en-la-pulperia-c1860.jpg`).
+   - **Falta contarle:** en julio de 1806 Flores todavía no tenía capilla ni plaza. La capilla empezó en noviembre y los lotes se vendieron desde 1808. Mostrarlos es adelantar unos meses. Hoy no están: hay ranchos y la casa de la chacra.
 5. Piso con huellas y senderos, gente de cerca, cámara, tertulia. El orden completo está en PLAN.md.
 
 ## Probado
@@ -91,6 +104,7 @@ python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
 ## Sin verificar
 - Cuántos cuadros por segundo da el centro nuevo en su notebook: entre 600 y 1.100 llamadas de dibujo y entre 1,3 y 2 millones de triángulos por vista. Si anda lento, bajar `LEJOS` y `LEJISIMO` en `ciudad/ciudad.js`.
 - Si en 1806 San Ignacio ya tenía la segunda torre. La del sur es de 1686; la fecha de la otra no apareció.
+- Cuántos cuadros por segundo da el campo en su notebook. Se dibuja entre 0,5 y 2,5 millones de triángulos, menos que la plaza (4 millones).
 - Cuántos cuadros por segundo da la pulpería en su notebook (GTX 1650). De noche suma unos 200 mil triángulos, y la gente de adentro unos 390 mil más cuando está a menos de 32 metros.
 - `plaza.py` ya tiene corregida una arista del techo interno de la pulpería. El modelo publicado es anterior, pero no se nota porque esa pieza no se dibuja.
 

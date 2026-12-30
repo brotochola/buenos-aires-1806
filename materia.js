@@ -331,7 +331,7 @@ export function materiaSuelo(uso) {
       #ifdef USO
       // pasto de invierno: verde apagado, con manchones pajizos y algun claro de tierra
       float man=fbm(p*.011+3.),mch=fbm(p*.052+17.),fino=fb3(p*1.7);vec3 vp=mix(vec3(.088,.108,.030),vec3(.190,.155,.066),smoothstep(.36,.66,man*.55+mch*.5+(fino-.45)*.25))*(.62+.8*b);
-      float lum=dot(g1,vec3(.33))/.0435;vec3 pasto=vp*mix(1.,clamp(lum,.35,1.9),.9*(1.-smoothstep(40.,200.,dist)));pasto=mix(pasto,vec3(.070,.088,.030)*(.7+.7*fino),vZona.x*(.55+.45*smoothstep(.4,.6,mch)));
+      float lum=dot(g1,vec3(.33))/.0435;vec3 pasto=vp*1.3*mix(1.,clamp(lum,.35,1.9),.9*(1.-smoothstep(40.,200.,dist)));pasto=mix(pasto,vec3(.070,.088,.030)*(.7+.7*fino),vZona.x*(.55+.45*smoothstep(.4,.6,mch)));
       float claro=smoothstep(.64,.77,fbm(p*.09+41.)+(fino-.45)*.35)*.75;pas=(1.-max(tierra,claro))*(1.-arroyo*.85);pas=clamp(mix(pas,smoothstep(.30,.62,pas*.8+(fino-.45)*.55+h*.18),1.-smoothstep(60.,140.,dist)),0.,1.);
       col=mix(col,pasto,pas*.96);rug=mix(rug,.96,pas);
       // tierra arada: surcos cada 70 cm; donde ya nacio el trigo, renglones verdes
@@ -356,14 +356,22 @@ export function materiaSuelo(uso) {
       // los bajos quedan mas oscuros y humedos, pero sin agua
       float niv=(1.-fbm(p*.055+2.))*.62+(1.-b)*.38+(barro-.5)*.52-.600-emp*.045;col*=1.-.34*smoothstep(-.10,.10,niv-(h-.35)*.17)*llano*step(.03,barro);
       // sombra propia del relieve hacia el sol
-      if(cerca>.01&&sol.y>0.){vec2 ds=vec2(sol.x,-sol.z)/max(sol.y,.12);float so=0.;for(int i=1;i<=3;i++){float f=float(i)*.018;so=max(so,(alt(p+ds*f*.9,emp)-h)*.075-f*1.0);}col*=1.-clamp(so*42.,0.,.62)*cerca;}
-      oscuro=.42+.58*smoothstep(.05,.6,h);vec3 ba=normalize(cN);nW=normalize(vec3(nt.x,0.,-nt.y)+ba*nt.z);diffuseColor.rgb=col;`)
+      if(cerca>.01&&sol.y>0.){vec2 ds=vec2(sol.x,-sol.z)/max(sol.y,.12);float so=0.;for(int i=1;i<=3;i++){float f=float(i)*.018;so=max(so,(alt(p+ds*f*.9,emp)-h)*.075-f*1.0);}
+      #ifdef USO
+      so*=1.-.75*pas;
+      #endif
+      col*=1.-clamp(so*42.,0.,.62)*cerca;}
+      oscuro=.42+.58*smoothstep(.05,.6,h);
+      #ifdef USO
+      oscuro=mix(oscuro,1.,pas*.7);nt=normalize(mix(nt,vec3(0.,0.,1.),pas*.45));
+      #endif
+      vec3 ba=normalize(cN);nW=normalize(vec3(nt.x,0.,-nt.y)+ba*nt.z);diffuseColor.rgb=col;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rug;')
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(nW,0.)).xyz);')
       .replace('#include <lights_fragment_end>', LUZ)
       .replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => uso ? 'suelo16u' : 'suelo14'; return m;
+  m.customProgramCacheKey = () => uso ? 'suelo17u' : 'suelo14'; return m;
 }
 
 // ---------- rio ----------
