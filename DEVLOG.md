@@ -702,3 +702,21 @@ El Consulado, la Aduana o el teatro estaban en su lugar, pero eran una casa más
 ![En la plaza, posado en dos momentos del salto](devlog/28-plaza.jpg)
 
 **Falta:** en el aire, el ruedo del saco se infla un poco de más atrás.
+
+## 29. El mapa con la M y la brújula
+
+![El mapa a pantalla completa, con San Francisco marcado](devlog/29-mapa.jpg)
+
+Facundo caminó hasta el borde oeste y no encontró Flores. Pidió un mapa "como en el gta" y una brújula arriba, en español.
+
+- **La M abre el mapa** a pantalla completa y el juego espera. Se arrastra, se acerca con la rueda y se ve hacia dónde mira uno. Lo oscuro es adonde todavía no se puede caminar.
+- **Un clic marca a dónde ir.** Vale tocar el edificio o su nombre, y ahí mismo cuenta qué es. La marca se ve en la brújula con la distancia, en el minimapa y en el lugar, como una columna de chispas que asoma por encima de los techos. Al llegar se borra sola.
+- **La brújula** muestra 80 grados para cada lado. El oeste es O y el sudoeste, SO.
+
+![La brújula, mirando al oeste: la flecha roja dice que San Francisco queda a la izquierda](devlog/29-brujula.jpg)
+
+**Es el mismo mapa que usa el juego.** Se abre `mapa/mapa.svg` tal cual, así que si se acortan las distancias no hay que volver a dibujar nada: la marca de un lugar con nombre va adonde haya quedado ese lugar.
+
+**Lo que salió mal**
+- **Mover el mapa era pesado.** Son 770 KB de dibujo. Ahora, mientras se arrastra, se corre una imagen media pantalla más grande, y se dibuja de nuevo recién al frenar.
+- **La columna de chispas parecía un garabato.** Las chispas subían en orden y dibujaban un resorte. Se les mezcló el lugar.
