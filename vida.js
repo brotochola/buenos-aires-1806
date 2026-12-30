@@ -42,9 +42,12 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
     for (let i = 0; i < (RESERVA[q] || 4); i++) { const r = clone(raiz), P = {}, fuera = []; r.traverse(o => { if (!o.isMesh) return; if (o.userData.fuera) return fuera.push(o); o.frustumCulled = false; o.receiveShadow = true; o.castShadow = false; o.userData.m = o.material; (P[o.material.name] ??= []).push(o); }); fuera.forEach(o => o.removeFromParent()); r.visible = false; grupo.add(r); const mz = new THREE.AnimationMixer(r); libres.push({ r, P, mz, ac: Object.fromEntries(g[q].animations.map(a => [a.name, mz.clipAction(a)])) }); }
     return { clips, multitud, libres };
   }
-  function viste(cu, s) { for (const [n, os] of Object.entries(cu.P)) for (const o of os) { const m = o.userData.m; o.material = n === 'manto' ? mat(s.q, m, { manto: MANTO[s.q][s.i] }, s.i) : n === 'abajo' ? mat(s.q, m, { tinte: ABAJO[s.q][s.j] }, s.j) : mat(s.q, m, /^piel/.test(n) ? { cara: caras[s.q], tinte: PIEL[s.q] } : {}, ''); } cu.mz.stopAllAction(); cu.ac[s.clip].reset().play(); cu.r.visible = true; s.cu = cu; }
+  const tela = (q, n, m, i, j) => n === 'manto' ? mat(q, m, { manto: MANTO[q][i] }, i) : n === 'abajo' ? mat(q, m, { tinte: ABAJO[q][j] }, j) : mat(q, m, /^piel/.test(n) ? { cara: caras[q], tinte: PIEL[q] } : {}, '');
+  function viste(cu, s) { for (const [n, os] of Object.entries(cu.P)) for (const o of os) { const m = o.userData.m; o.material = tela(s.q, n, m, s.i, s.j); } cu.mz.stopAllAction(); cu.ac[s.clip].reset().play(); cu.r.visible = true; s.cu = cu; }
   function suelta(s) { s.cu.r.visible = false; tipos[s.q].libres.push(s.cu); s.cu = null; }
 
+  // un cuerpo aparte, siempre con esqueleto: para los que se quedan en su lugar con una postura propia (ver parroquianos.js)
+  function suelto(q, i = 0, j = 0) { const r = clone(g[q].scene), P = {}, fuera = []; r.traverse(o => { if (!o.isMesh) return; if (o.userData.fuera) return fuera.push(o); o.castShadow = false; o.receiveShadow = true; (P[o.material.name] ??= []).push(o); }); fuera.forEach(o => o.removeFromParent()); for (const [n, os] of Object.entries(P)) for (const o of os) o.material = tela(q, n, o.material, i, j); return { r, P }; }
   function persona(q, clip, mas = {}) { // mas: { rol, i, j }
     const c = tipos[q].clips[clip] ? clip : 'Idle_Loop', caja = new THREE.Object3D(), r = [azar(), azar(), azar(), azar(), azar()]; caja.scale.setScalar(.95 + r[0] * .09);
     const s = { q, caja, clip: c, k: tipos[q].clips[c], get i() { return this.i_ % MANTO[q].length; }, set i(v) { this.i_ = v; }, i_: mas.i ?? Math.floor(r[1] * MANTO[q].length), j: mas.j ?? Math.floor(r[2] * ABAJO[q].length), fase: r[3] * 200, vel: .92 + r[4] * .16, d: 0, cu: null, rol: mas.rol, mz: 1, cab: [0, 0] }; S.push(s); return s;
@@ -100,5 +103,5 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
     if (clip) for (const x of [-.62, .62]) { const b = animal('buey', clip); b.caja.position.set(x, 0, 5.0); b.mz.setTime(x > 0 ? .3 : .9); G.add(b.caja); } return { caja: G, ruedas };
   }
   const cuenta = () => ({ cerca: S.filter(s => s.cu).length, lejos: Object.values(tipos).reduce((a, t) => a + t.multitud[0].count, 0), muyLejos: Object.values(tipos).reduce((a, t) => a + t.multitud[1].count, 0) });
-  return { grupo, clip, ritmo, forastero, get propio() { return propio; }, deNoche, quieta, monta, persona, animal, objetos, carreta, actualiza, normales, dobles, FIERAS, cuenta, S };
+  return { grupo, modelo: q => g[q], suelto, clip, ritmo, forastero, get propio() { return propio; }, deNoche, quieta, monta, persona, animal, objetos, carreta, actualiza, normales, dobles, FIERAS, cuenta, S };
 }

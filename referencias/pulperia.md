@@ -28,8 +28,14 @@
 - **El gaucho, según Azara, a fines del XVIII** (en Moreno, p. 94): chiripá ceñido a la cintura, calzoncillos blancos, sombrero, poncho y botas de medio pie hechas con cuero de pata de caballo o de vaca. Los acomodados: chaqueta corta, chaleco, calzones. SEGURO
 - **El pulpero:** en mangas de camisa, sin chaleco, calzoncillos anchos con flecos, chiripá y chancletas (Wilde). PROBABLE
 
+- **Parados contra el mostrador, o en el piso con los naipes sobre un pañuelo:** la litografía de Pallière según [Virgili](https://cdsa.aacademica.org/000-006/743.pdf), que además nota que siempre hubo pocas sillas y mesas. PROBABLE
+- **Guitarristas y cantores,** "personajes principales e indispensables de estas reuniones" (Parchappe, en Virgili). PROBABLE
+- **Quiénes iban:** indios, negros, pardos y peones, "frecuentes visitantes de pulperías" ([estudio sobre la campaña](https://cdsa.aacademica.org/000-006/739.pdf)). SEGURO
+
 ## La música
 Yaravíes: lentos, tristes, monótonos, casi siempre de amor desgraciado (Vidal). El loop de guitarra tiene que ir más por ahí.
+
+**La guitarra:** seis órdenes dobles, 98 cm de largo, caja de 45, tiro de 64,5 ([José Pagés, Cádiz, 1798](https://collections.vam.ac.uk/item/O372398/guitar-pages-jose)). SEGURO para España; que una así llegara a una pulpería es SUPUESTO.
 
 ## Imágenes
 [Vidal 1820](vidal-1820-pulperia-de-campo.jpg) · [Morel c. 1840](morel-c1840-payada-en-una-pulperia.jpg) · [Pallière c. 1860](palliere-c1860-interior-de-pulperia.jpg) · [Panunzi 1860, foto](panunzi-1860-pulperia-de-campo-foto.jpg) · [Pueyrredón c. 1860](pueyrredon-un-alto-en-la-pulperia-c1860.jpg) · [Kronfuss c. 1920, esquina colonial del interior](kronfuss-c1920-esquina-colonial.jpg). Vidal es el único casi contemporáneo: los demás sirven para el ambiente, no para la ropa.

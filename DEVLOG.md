@@ -509,4 +509,31 @@ Tarda unos diez minutos para los cuatro momentos, sin placa de video. El sol dir
 
 ![El Cabildo, otra vez entero](devlog/22-cabildo.jpg)
 
-**Falta:** la gente, el payador y la música. Hay un loop de guitarra propio en `sonido/guitarra.mp3`, sin conectar.
+**Falta:** la gente, el payador (los dos llegan en el capítulo 23) y la música. Hay un loop de guitarra propio en `sonido/guitarra.mp3`, sin conectar.
+
+## 23. La gente de la pulpería
+
+![Adentro, de noche](devlog/23-adentro.jpg)
+
+**Siete personas.** El pulpero con las manos en el mostrador, tres jugando a los naipes, uno acodado que cada tanto toma un trago, uno que escucha y el payador, que toca sin cantar. De día no están, porque la pulpería cierra.
+
+**De dónde sale cada uno**
+- **El pulpero en mangas de camisa:** así lo describe Wilde, y así lo pintaron Morel y Pallière.
+- **Acodados y con naipes:** en la litografía de Pallière los clientes están "apoyados al mostrador o sentados en el piso jugando naipes" ([Virgili, 2005](https://cdsa.aacademica.org/000-006/743.pdf), que también remarca el papel de los naipes adentro del local). Acá juegan en la mesa que ya estaba.
+- **El guitarrista:** según Parchappe, "los guitarristas y los cantores" eran "personajes principales e indispensables de estas reuniones". La postura, sentado y con la guitarra cruzada, es la del cuadro de Morel.
+- **Supuesto:** que sean tres con tres cartas cada uno, como en el truco. No apareció una fuente que diga a qué jugaban en 1806.
+
+![El payador](devlog/23-payador.jpg)
+
+**La guitarra** tiene las medidas de una de [José Pagés, Cádiz, 1798](https://collections.vam.ac.uk/item/O372398/guitar-pages-jose), del Victoria & Albert: 98 cm de largo, 45 de caja, cintura angosta, seis órdenes de cuerdas dobles y doce clavijas de palo. La de verdad tiene nácar; esta es la de una pulpería. Se buscó un modelo libre, pero los que aparecieron eran guitarras modernas o de pago.
+
+**Cómo se sientan.** Ninguna animación traía gente sentada. Se toma la de estar parado, que aporta la respiración, y a cada cuadro se le pone la cadera en el banco y se calcula dónde van rodillas, codos y manos. Se arma al cargar, sin pasar por Blender: mover una mano es cambiar un número en `posturas.js`.
+
+![Los naipes](devlog/23-naipes.jpg)
+
+**Lo que salió mal**
+- **Los ponchos.** Se habían simulado con la gente de pie: al sentarse dejaban los hombros al aire y atravesaban las piernas. Se simularon de nuevo, con cada uno sentándose de a poco con el poncho puesto.
+- **El que escuchaba, desplomado en la mesa.** Los giros de un cuadro se sumaban a los del anterior.
+- **Las caras, lilas.** La piel reflejaba el cielo de la noche a través del techo.
+
+**Falta:** hablar con ellos, y que la guitarra suene.
