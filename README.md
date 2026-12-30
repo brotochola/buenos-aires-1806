@@ -35,6 +35,7 @@ La Plaza Mayor y la Plaza del Fuerte de Buenos Aires en tiempos de las Invasione
 | `mapa/` | El mapa de 1806 en código, del río a Flores. |
 | `ciudad/` | Las casas del centro, fuera de las manzanas de la plaza. Salen del mapa al cargar. |
 | `oeste/` | El campo: relieve, arroyos, quintas, chacras, ranchos y quién vive ahí. Sale del mapa. |
+| `plantas/` | Parrales, macetas, enredaderas y frutales del centro, y el dibujo de sus hojas. |
 | `referencias/` | Investigación con fuentes: el río, la naturaleza, el camino al oeste, la pulpería, planos y grabados. |
 | `HANDOFF.md` | Para retomar el proyecto en otro chat: estado, reglas y trampas conocidas. |
 | `BACKLOG.md` | Todo lo que falta hacer, en orden y con número. |
