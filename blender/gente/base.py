@@ -280,9 +280,20 @@ def flecos(o, largo=.055, mat_=None, paso=2):
     if mat_: m.materials.append(mat_)
     return q
 def recorta(o, f):
-    """Borra los vértices donde f(co) es verdadero."""
+    """Corta la tela donde f(co) es verdadero. Primero parte cada arista justo en el limite: el borde sale limpio, sin dientes."""
     import bmesh
-    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if f(v.co)], context='VERTS'); bm.to_mesh(o.data); bm.free()
+    bm = bmesh.new(); bm.from_mesh(o.data); fuera = {v: bool(f(v.co)) for v in bm.verts}; nu = []
+    for e in list(bm.edges):
+        a, b = e.verts
+        if fuera[a] == fuera[b]: continue
+        x0, x1 = 0., 1.
+        for _ in range(12):
+            m = (x0 + x1) / 2
+            if bool(f(a.co.lerp(b.co, m))) == fuera[a]: x0 = m
+            else: x1 = m
+        t = min(.97, max(.03, (x0 + x1) / 2)); _, v = bmesh.utils.edge_split(e, a, t); nu.append(v)
+    if nu: bmesh.ops.connect_verts(bm, verts=nu)
+    bmesh.ops.delete(bm, geom=[v for v, q in fuera.items() if q], context='VERTS'); bm.to_mesh(o.data); bm.free()
 
 def alisa(o, n=4, sub=1):
     m = o.modifiers.new('alisa', 'SMOOTH'); m.factor = .5; m.iterations = n

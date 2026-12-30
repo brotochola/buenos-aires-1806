@@ -4,11 +4,11 @@ import json, struct, io, os, sys, glob, numpy as np
 from PIL import Image
 R = os.path.dirname(os.path.abspath(__file__)) + '/../../vida/'; S = os.environ.get('PIELES', '/root/.config/blender/5.3/extensions/.user/user_default/mpfb/data/skins/')
 X0, X1, Y0, Y1 = .72, .985, .33, .70  # donde esta la cara en la textura (desde arriba a la izquierda)
-PIEL = json.loads(os.environ['CUALES']) if 'CUALES' in os.environ else {'paisano': 'jartur69_middleage_slavic_male_with_genitals_and_beard', 'negro': 'mindfront_skin_male_african_middleage', 'negra': 'middleage_african_female', 'senora': 'young_caucasian_female'}
+PIEL = json.loads(os.environ['CUALES']) if 'CUALES' in os.environ else {'paisano': 'jartur69_middleage_slavic_male_with_genitals_and_beard', 'negro': 'mindfront_skin_male_african_middleage', 'negra': 'middleage_african_female', 'senora': 'young_caucasian_female', 'forastero': 'jartur69_middleage_slavic_male_with_genitals_and_beard'}
 def saca(n):
     b = open(R + n + '.glb', 'rb').read(); l = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + l]); o = 28 + l; m = next(m for m in j['materials'] if m['name'].startswith('piel')); t = j['textures'][m['pbrMetallicRoughness']['baseColorTexture']['index']]; i = t.get('source', t.get('extensions', {}).get('EXT_texture_webp', {}).get('source')); v = j['bufferViews'][j['images'][i]['bufferView']]; p = o + v.get('byteOffset', 0); return Image.open(io.BytesIO(b[p:p + v['byteLength']])).convert('RGB')
 todas = {d: next((f for f in sorted(glob.glob(S + d + '/*.png')) if not any(k in f.lower() for k in ('norm', 'nrm', 'spec'))), None) for d in os.listdir(S)}
-for n in ('hombre', 'paisano', 'negro', 'negra', 'mujer', 'senor', 'senora'):
+for n in ('forastero', 'hombre', 'paisano', 'negro', 'negra', 'mujer', 'senor', 'senora'):
     a = np.asarray(saca(n).resize((256, 256))).astype(float); mejor = None; zona = np.s_[int(Y0 * 256):int(Y1 * 256), int(X0 * 256):int(X1 * 256)]
     for d, f in ([(PIEL[n], todas[PIEL[n]])] if n in PIEL else todas.items()):  # si no se sabe de que piel salio, es la que mejor calza
         if not f: continue

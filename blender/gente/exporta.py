@@ -65,7 +65,11 @@ for o in sorted(MS, key=lambda o: o.name == 'flecos'):
     n = o.name
     for m in list(o.modifiers):
         if m.type in ('COLLISION', 'SUBSURF', 'SOLIDIFY'): o.modifiers.remove(m)
-    aplica(o); cubre = {v.index for v in o.data.vertices if ((o.matrix_world @ v.co).z > NZ * (.82 if H_ else .52) and tapada(o.matrix_world @ v.co, v.normal)) or bajo_pollera(o.matrix_world @ v.co, v.normal)} if n == 'camisa' and not SACO else set()
+    aplica(o); cubre = {v.index for v in o.data.vertices if ((o.matrix_world @ v.co).z > NZ * (.5 if SACO else .82 if H_ else .52) and tapada(o.matrix_world @ v.co, v.normal)) or bajo_pollera(o.matrix_world @ v.co, v.normal)} if n == 'camisa' else set()
+    if cubre:  # se saca solo lo que esta bien adentro: si se corta justo en el borde del manto, asoma un serrucho
+        V_ = {}
+        for e in o.data.edges: a_, b_ = e.vertices; V_.setdefault(a_, []).append(b_); V_.setdefault(b_, []).append(a_)
+        for _ in range(3): cubre = {v for v in cubre if all(q in cubre for q in V_.get(v, []))}
     if n in ('camisa', 'abajo') and not SACO:  # lo que queda debajo del manto se mete unos milimetros
         for v, d in [(v, v.normal * (.007 if H_ else .016)) for v in o.data.vertices if CUB.ray_cast(CUBm @ v.co - v.normal * .01, v.normal, .09)[0] is not None]: v.co -= d
     if 'Human.001' in n or n == 'fijo_piel': k = 'piel'; m = simple('piel', color_png(tx(o), CF['tono'], lado=1024 if NUEVO else 2048, nombre='piel')[0], mini(tx(o, 1), 1024 if NUEVO else 2048), CF['nrm'], .52)
@@ -188,11 +192,12 @@ sc.render.fps = 24
 if r.animation_data: r.animation_data_clear()
 CL = {1: ['Walk_Loop', 'Walk_Formal_Loop', 'Idle_Loop', 'Idle_Talking_Loop']}
 FAROL = {}
+if CF.get('corre'): CL[1] += ['Jog_Fwd_Loop', 'Sprint_Loop', 'Jump_Loop']
 if CF.get('farol'):  # el brazo que sostiene el farol sale de otra animacion y se le pone al paso comun
     a = carga_clips(2); A = alineacion(a, r); a.hide_viewport = False; pose(a, r, A, 'Idle_Lantern_Loop', 5); LADO = max('lr', key=lambda l: r.pose.bones['hand_' + l].head.z); FAROL = {p.name: p.matrix_basis.to_quaternion() for p in r.pose.bones if p.name.endswith('_' + LADO) and p.name.split('_')[0] in ('clavicle', 'upperarm', 'lowerarm', 'hand', 'index', 'middle', 'ring', 'pinky', 'thumb')}; CL[1] += ['Walk_Farol', 'Idle_Farol']
     for o in [a] + [o for o in bpy.data.objects if o.parent == a]: bpy.data.objects.remove(o)
 DE = {'Walk_Farol': 'Walk_Loop', 'Idle_Farol': 'Idle_Loop'}
-BRAZO = {'Walk_Loop': .5, 'Walk_Formal_Loop': .55, 'Idle_Talking_Loop': .05, 'Idle_Loop': .8, 'Idle_Tired_Loop': .4}; REPOSO = None
+BRAZO = {'Walk_Loop': .5, 'Walk_Formal_Loop': .55, 'Idle_Talking_Loop': .05, 'Idle_Loop': .8, 'Idle_Tired_Loop': .4, 'Jog_Fwd_Loop': .6, 'Sprint_Loop': .7, 'Jump_Loop': .5}; REPOSO = None
 for o in L0 + [far, mini_]: o.hide_viewport = True
 for cual, ns in CL.items():
     antes = set(bpy.data.actions); a = carga_clips(cual); A = alineacion(a, r); a.hide_viewport = False
