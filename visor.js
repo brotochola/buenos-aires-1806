@@ -12,6 +12,7 @@ import { ponerPlaya, LAVAN, pisoTosca } from './playa.js';
 import { azar, VECINOS, sale } from './vecinos.js';
 import { dFuerte, suelo, piso, GRILLA } from './terreno.js';
 import { ponerOeste } from './oeste/oeste.js';
+import { ponerHabitantes } from './oeste/habitantes.js';
 
 const { lienzo: LZ, mapa: MAPA, puerto, E, tactil, sync } = self.inicio, dice = (t, d) => postMessage({ t, ...d });
 let { pantalla } = self.inicio;
@@ -523,6 +524,7 @@ async function poblar() {
   HABLAN.push(...V.S.map((s, n) => ({ id: s.id, n, q: s.q, rol: s.rol, s, alto: 1.60, cerca: 1.55, p: s.caja.position })), ...EN_PISO.map(([x, z, , lava], i) => ({ id: 'p' + i, n: -1, q: i % 3 === 2 ? 'vieja' : 'mestiza', rol: 'piso', alto: .93, cerca: 1.75, p: new THREE.Vector3(x, lava ? pisoTosca(x, z) : piso(x, z), z) })), ...JINETES.map((j, i) => ({ id: j.id, n: V.S.length + i, q: 'paisano', rol: 'jinete', alto: 2.44, cerca: 2.5, p: j.b.caja.position })));
   V.forastero(); dice('gente', { lista: HABLAN.map(({ id, n, q, rol }) => ({ id, n, q, rol })) }); turno(); V.deNoche(prende > .02);
   puerto.postMessage({ t: 'vida', gente: [...V.S.map(s => ({ id: s.id, rol: s.rol, farol: s.farol, x: s.caja.position.x, y: s.caja.position.y, z: s.caja.position.z, g: s.caja.rotation.y, boyero: s.boyero, ...s.ruta })), ...JINETES.map(j => j.fis)], fijos: FIJOS, troncos: TRONCOS, carro: CARRO.fis, cosas: SUELTAS.map(c => c.fis) });
+  if (OE) { HAB = ponerHabitantes({ esc, V }); V.deNoche(prende > .02); }
 }
 // ---------- vendedoras sin puesto: sentadas en el suelo con la mercaderia sobre una manta (Vidal las dibujo asi, con huevos, gallinas y mulitas) ----------
 const EN_PISO = [[-10.5, 27, .2], [-13.2, 27.6, -.2], [2.5, 31.5, .1], [11.5, 30.5, -.5], [-24, 24.2, .1], [-26.8, 24.8, -.15], [19, 26.5, .3], [-33, 41, 1.2], [-3, 50, 2.6], [21, 48, -1.1], ...LAVAN.map(([x, z, g]) => [x, z, g, 'lava'])];
@@ -577,7 +579,7 @@ function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino en
   tP += dt; for (const { M, L, o } of PICAN) { if (M.boundingSphere.center.distanceTo(cam.position) > 90) continue; const e = new THREE.Euler(); L.forEach((l, i) => { const k = Math.sin(tP * (.5 + (i % 5) * .09) + i * 2.4), c = k > .25 ? Math.max(0, Math.sin(tP * 7 + i)) * .55 : 0; v0.set(l[0], l[1], l[2]); qt.setFromEuler(e.set(c, l[3] + Math.sin(tP * .21 + i * 3) * .7, 0, 'YXZ')); v1.setScalar(l[4]); M.setMatrixAt(i, mt4.compose(v0, qt, v1).multiply(o.matrixWorld)); }); M.instanceMatrix.needsUpdate = true; }
   if (V.propio) { // el cuerpo propio: el paso se elige por la velocidad, y va mas rapido o mas lento para que los pies no patinen
     const s = V.propio, v = entre('yo', 1), n = ACT.yo[2] > .5 && ANT.yo[2] > .5 ? 'Jump_Loop' : v < .25 ? 'Idle_Loop' : v < 3 ? 'Walk_Loop' : v < 4.6 ? 'Jog_Fwd_Loop' : 'Sprint_Loop'; s.caja.position.set(YO.p.x, YO.pie, YO.p.z); s.caja.rotation.y = giro('yo', 0); s.fuera = !YO.va; s.sombra = YO.t < .02 || cam.position.distanceTo(YO.p) < .85; V.clip(s, n); V.ritmo(s, { Walk_Loop: v / 1.45, Jog_Fwd_Loop: v / 3.6, Sprint_Loop: v / 5.8 }[n] ?? 1); }
-  etapa(D.ANIMA); V.actualiza(dt, cam.position, E.gente); llevar();
+  HAB?.cuadro(cam.position, dt); etapa(D.ANIMA); V.actualiza(dt, cam.position, E.gente); llevar();
 }
 
 // ---------- carga ----------
@@ -598,7 +600,7 @@ async function empezar() {
     paredes(); recibe(); camara(1); medirCalidad(); luz(); verPlano(); repartir(true); lista = true; dice('lista'); OE = await campo; OE?.cuadro(cam); await new Promise(r => setTimeout(r, 250)); afinar(); ponerPulperia({ esc, halo, falla }).then(p => { PUL = p; p.momento(cualMomento() === 3); }).catch(e => { console.error(e); falla('No se pudo cargar la pulpería: ' + e.message); }); poblar().catch(e => { console.error(e); falla('No se pudo cargar la gente: ' + e.message); });
   } catch (e) { console.error(e); falla('No se pudo cargar la plaza: ' + (e?.message || e)); }
 }
-let OE = null; // el campo, de la plaza a Flores: oeste/oeste.js
+let OE = null, HAB = null; // el campo, de la plaza a Flores: oeste/oeste.js
 const PARED = []; function paredes() { // la fisica choca contra los mismos triangulos que se dibujan: se juntan y se le TRANSFIEREN por el puerto directo
   let nv = 0, ni = 0; for (const o of PARED) { nv += o.geometry.attributes.position.count; ni += o.geometry.index.count; } const pos = new Float32Array(nv * 3), ix = new Uint32Array(ni), w = new THREE.Vector3(); let a = 0, b = 0;
   for (const o of PARED) { const p = o.geometry.attributes.position, q = o.geometry.index.array; for (let i = 0; i < p.count; i++) w.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).toArray(pos, (a + i) * 3); for (let i = 0; i < q.length; i++) ix[b + i] = q[i] + a; a += p.count; b += q.length; }

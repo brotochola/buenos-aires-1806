@@ -49,6 +49,8 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
     const c = tipos[q].clips[clip] ? clip : 'Idle_Loop', caja = new THREE.Object3D(), r = [azar(), azar(), azar(), azar(), azar()]; caja.scale.setScalar(.95 + r[0] * .09);
     const s = { q, caja, clip: c, k: tipos[q].clips[c], get i() { return this.i_ % MANTO[q].length; }, set i(v) { this.i_ = v; }, i_: mas.i ?? Math.floor(r[1] * MANTO[q].length), j: mas.j ?? Math.floor(r[2] * ABAJO[q].length), fase: r[3] * 200, vel: .92 + r[4] * .16, d: 0, cu: null, rol: mas.rol, mz: 1, cab: [0, 0] }; S.push(s); return s;
   }
+  // los del campo tampoco van en la lista: no los mueve la fisica (ver oeste/habitantes.js)
+  const EXTRA = [], extra = (q, clip) => { const s = persona(q, clip); S.pop(); s.extra = true; EXTRA.push(s); return s; };
   // el que maneja el jugador no va en la lista de los demas: se crea al final para no correrles la numeracion
   let propio = null; function forastero() { propio = persona('forastero', 'Idle_Loop', { rol: 'yo' }); S.pop(); propio.caja.scale.setScalar(1); propio.fuera = true; return propio; }
   const ritmo = (s, v) => { s.fase = (s.fase + T * FPS * (s.vel - v)) % 1e5; s.vel = v; }; // otro ritmo sin que el paso pegue un salto
@@ -72,9 +74,9 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
   }
   const q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion();
   function actualiza(dt, ojo, tope = S.length) { // reparte a cada uno en su nivel segun la distancia
-    for (const b of FIERAS) { b.caja.getWorldPosition(v); const d = v.distanceTo(ojo); b.caja.visible = d < NADA; if (b.som !== d < 65) { b.som = d < 65; b.caja.traverse(o => { if (o.isMesh) o.castShadow = b.som; }); } b.x += dt; if (d < 40 || (d < NADA && b.x > .1)) { b.mz.update(b.x); b.x = 0; } }
+    for (const b of FIERAS) { if (b.fuera) { b.caja.visible = false; continue; } b.caja.getWorldPosition(v); const d = v.distanceTo(ojo); b.caja.visible = d < NADA; if (b.som !== d < 65) { b.som = d < 65; b.caja.traverse(o => { if (o.isMesh) o.castShadow = b.som; }); } b.x += dt; if (d < 40 || (d < NADA && b.x > .1)) { b.mz.update(b.x); b.x = 0; } }
     T += dt; tGente.value = T; vista.length = 0; for (const t of Object.values(tipos)) for (const I of t.multitud) I.count = 0;
-    (propio ? [...S, propio] : S).forEach((s, i) => { s.d = (i < tope || s.habla || s === propio) && !s.fuera ? s.caja.position.distanceTo(ojo) : 1e9; if (s.cu && s.d > CERCA * 1.15) suelta(s); if (s.d < NADA) vista.push(s); }); vista.sort((a, b) => a.d - b.d);
+    [...S, ...EXTRA, ...(propio ? [propio] : [])].forEach((s, i) => { s.d = (i < tope || s.extra || s.habla || s === propio) && !s.fuera ? s.caja.position.distanceTo(ojo) : 1e9; if (s.cu && s.d > CERCA * 1.15) suelta(s); if (s.d < NADA) vista.push(s); }); vista.sort((a, b) => a.d - b.d);
     const anota = (I, s) => { if (I.count >= max) return; const n = I.count++, { an, co, ba } = I.userData, m = MANTO[s.q][s.i], b = ABAJO[s.q][s.j]; I.setMatrixAt(n, s.caja.matrix); an.setXYZW(n, s.k.ini, s.k.n, s.fase % s.k.n, FPS * s.vel); co.setXYZ(n, m.r, m.g, m.b); ba.setXYZ(n, b.r, b.g, b.b); };
     for (const s of vista) { const t = tipos[s.q]; if (s.habla && !s.cu && !t.libres.length) { const o = vista.findLast(o => o.cu && o.q === s.q); if (o) suelta(o); } if (!s.cu && s.d < CERCA && t.libres.length) viste(t.libres.pop(), s); s.caja.updateMatrix();
       if (s.d < 90) anota(t.multitud[2], s); if (s.sombra) { if (s.cu) suelta(s); continue; } // en primera persona, de uno se ve solo la sombra
@@ -84,7 +86,7 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
     for (const t of Object.values(tipos)) for (const I of t.multitud) { I.visible = I.count > 0 && !I.userData.doble; I.instanceMatrix.needsUpdate = I.userData.an.needsUpdate = I.userData.co.needsUpdate = I.userData.ba.needsUpdate = true; }
   }
   // en las sombras no hace falta el cuerpo entero: se cambia a todos por su doble de 1.500 triangulos
-  let siendo = false; const dobles = si => { const antes = siendo; siendo = si; for (const t of Object.values(tipos)) { t.multitud.forEach(I => { I.visible = I.count > 0 && !!I.userData.doble === si; }); } for (const s of propio ? [...S, propio] : S) if (s.cu) s.cu.r.visible = !si; return antes; };
+  let siendo = false; const dobles = si => { const antes = siendo; siendo = si; for (const t of Object.values(tipos)) { t.multitud.forEach(I => { I.visible = I.count > 0 && !!I.userData.doble === si; }); } for (const s of [...S, ...EXTRA, ...(propio ? [propio] : [])]) if (s.cu) s.cu.r.visible = !si; return antes; };
   // la oclusion ambiental dibuja la escena con un material propio, que no sabe de huesos: se le presta uno que si
   const normales = si => { for (const t of Object.values(tipos)) for (const I of t.multitud) I.material = si ? I.userData.matN : I.userData.matL; };
   // animales: modelos de mint.gg (CC0) con el esqueleto y las animaciones de vinish.dev (CC BY); ver blender/fauna
@@ -100,5 +102,5 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
     if (clip) for (const x of [-.62, .62]) { const b = animal('buey', clip); b.caja.position.set(x, 0, 5.0); b.mz.setTime(x > 0 ? .3 : .9); G.add(b.caja); } return { caja: G, ruedas };
   }
   const cuenta = () => ({ cerca: S.filter(s => s.cu).length, lejos: Object.values(tipos).reduce((a, t) => a + t.multitud[0].count, 0), muyLejos: Object.values(tipos).reduce((a, t) => a + t.multitud[1].count, 0) });
-  return { grupo, clip, ritmo, forastero, get propio() { return propio; }, deNoche, quieta, monta, persona, animal, objetos, carreta, actualiza, normales, dobles, FIERAS, cuenta, S };
+  return { grupo, clip, ritmo, forastero, get propio() { return propio; }, deNoche, quieta, monta, persona, extra, animal, objetos, carreta, actualiza, normales, dobles, FIERAS, cuenta, S };
 }
