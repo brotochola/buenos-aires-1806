@@ -14,6 +14,7 @@ import { ponerPlaya, LAVAN, pisoTosca } from './playa.js';
 import { azar, VECINOS, sale } from './vecinos.js';
 import { dFuerte, suelo, piso, GRILLA } from './terreno.js';
 import { ponerOeste } from './oeste/oeste.js';
+import { ponerCarteles } from './carteles/carteles.js';
 import { nivelAgua } from './oeste/relieve.js';
 import { ponerHabitantes } from './oeste/habitantes.js';
 import { ponerMarca } from './marca.js';
@@ -474,7 +475,7 @@ async function papeles() {
   const o = new THREE.Vector3(), n = new THREE.Vector3(), pega = ([x, y, z, nx, nz, g, k, giro]) => { const [m, w, h] = (g ? G : P)[k % (g ? G : P).length], q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); n.set(nx, 0, nz); q.position.set(x, y, z).addScaledVector(n, .012); q.lookAt(o.copy(q.position).add(n)); q.rotateZ(giro); q.receiveShadow = true; esc.add(q); };
   for (const l of await (await fetch('papeles.json')).json()) { pega(l); PEGADOS.push(l); }
 }
-const PEGADOS = [];
+const PEGADOS = []; let CARTELES = null;
 // ---------- cosas tiradas y en uso: cada lugar tiene lo suyo ----------
 function trastos() {
   const L = {}, pon = (n, x, z, e = 1, y = 0, vuelco = 0, g = az() * 6.28) => { if (!V.objetos[n]) return; (L[n] ??= []).push([x, piso(x, z) + y, z, g, e * (.88 + az() * .24), vuelco]); }, cerca = (x, z, r) => { const a = az() * 6.28, d = r * (.45 + az() * .55); return [x + Math.cos(a) * d, z + Math.sin(a) * d]; };
@@ -520,7 +521,7 @@ async function poblar() {
   for (const [x, z, g] of [[-50, 60, .5], [-41, 66, 1.1]]) { const c = V.carreta(); c.caja.position.set(x, piso(x, z), z); c.caja.rotation.y = g; esc.add(c.caja); FIJOS.push([x, piso(x, z), z, g, 1.15, 1.5, 2.0, 0, 1.5, 0]); } for (const [x, z, g] of [[-46, 55.5, 2], [-44.2, 57.5, .7], [-36, 61, 4.4]]) bicho('buey', 'Graze', x, z, g);
   { const c = V.carreta('Idle'); c.caja.position.set(34, piso(34, 60), 60); c.caja.rotation.y = 2.2; esc.add(c.caja); FIJOS.push([34, piso(34, 60), 60, 2.2, 1.15, 1.5, 2.0, 0, 1.5, 0], [34, piso(34, 60), 60, 2.2, 1.0, .75, 1.2, 0, .75, 5]); }
   { const c = V.carreta('Walk'), h = V.persona('hombre', 'Walk_Loop'); h.vel = .74; h.boyero = true; esc.add(c.caja); CARRO = { c, px: null, fis: { x: -20, z: 52, g: 0, v: .72, h: V.S.length - 1, pts: [[-55, 51], [28, 53], [52, 47], [44, 71], [-20, 76], [-58, 70]] } }; }
-  await ponerBarcos(esc, materiaFina, FIJOS).catch(e => console.error('barcos', e)); await ponerPlaya(esc, { materia: materiaFina, materiaGente, lod, lienzo, fijos: FIJOS, V }).catch(e => console.error('playa', e)); trastos(); papeles().catch(e => console.error('papeles', e));
+  await ponerBarcos(esc, materiaFina, FIJOS).catch(e => console.error('barcos', e)); await ponerPlaya(esc, { materia: materiaFina, materiaGente, lod, lienzo, fijos: FIJOS, V }).catch(e => console.error('playa', e)); trastos(); papeles().then(() => ponerCarteles({ esc, suelo })).then(c => { CARTELES = c; puerto.postMessage({ t: 'palos', L: c.palos }); }).catch(e => console.error('papeles', e)); /* los carteles usan la letra que baja papeles() */
   // los que caminan: van y vienen por rutas de puntos. Se crean todos y el control "Gente" decide cuantos se ven
   const R1 = [[[-50, 26], [0, 30], [0, -30], [-50, -40]], [[70, -30], [74, -80], [30, -70]], [[0, 60], [0, -100], [-20, -140]], [[-66, -20], [-66, -130]], [[40, 14], [60, 40], [10, 52]], [[8.7, 95], [0, 60], [0, 20]], [[70, 20], [66, 62], [20, 62]], [[-10, -146], [60, -146], [60, -100]], [[-68, 28], [-40, 62], [-10, 55]], [[30, -30], [-40, -25], [-50, -100], [20, -120]]], al = (a, b) => a + azar() * (b - a);
   for (let n = 0; V.S.length < 396; n++) {
@@ -617,4 +618,4 @@ const PARED = []; function paredes() { // la fisica choca contra los mismos tria
   puerto.postMessage({ t: 'mundo', pos, ix }, [pos.buffer, ix.buffer]);
 }
 proximo(cuadro); empezar();
-self.__plaza = { get PUL() { return PUL; }, get PARR() { return PARR; }, get OE() { return OE; }, get HAB() { return HAB; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT };
+self.__plaza = { get CARTELES() { return CARTELES; }, get PUL() { return PUL; }, get PARR() { return PARR; }, get OE() { return OE; }, get HAB() { return HAB; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT };
