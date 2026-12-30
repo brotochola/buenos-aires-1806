@@ -103,7 +103,7 @@ python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
 3. **Campo, segundo tramo:** hablar con los que van por el camino, perros que ladran, sembrados con más detalle. A la pulpería de campo ya se entra: muebles, choques y gente están en `oeste/pulperia.js`, y paredes y mostrador en `oeste/taller/construye.js`. Con la gente de los ranchos ya se habla: lo que dicen está en `CAMPO` y `DEL_CAMPO`, en `personas.js`. La lista está en PLAN.md, punto 6.
 4. **Flores.** Ya tiene plaza, capilla y unas casas (`JUEGO.flores`, al final de `mapa/mapa.js`; la capilla está en `oeste/casas.js`). Es una licencia aprobada por facu: en julio de 1806 no había pueblo.
    - **El camino está acortado:** 1 km de la ciudad a Miserere y 1,5 km de ahí a Flores. La cuenta la hace `mapa/acortar.mjs`; en `mapa.js` van las medidas de verdad.
-   - **Lo que pidió después:** que Miserere y el camino se parezcan a las pinturas de época (`referencias/imagenes.md` y `referencias/oeste.md`, parte 5).
+   - **Las paradas** (carretas, vendedoras, pulperías volantes, cueros): qué hay y dónde está en `oeste/paradas.js`, y el dibujo en `oeste/tropas.js`. Para sumar una alcanza con una línea en `LISTA`. Siguen las pinturas de `referencias/oeste.md`, parte 5.
 5. Piso con huellas y senderos, gente de cerca, cámara, tertulia. El orden completo está en PLAN.md.
 
 ## Probado

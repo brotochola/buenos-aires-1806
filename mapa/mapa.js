@@ -199,6 +199,6 @@ export const JUEGO = { z0: -5000,
   rotulos: { 'PAMPA': [3050, -4600], 'CHACRAS DE FLORES': [150, -4350], 'CABALLITO': [420, -3200], 'ALMAGRO': [1000, -2700], 'PALERMO': [3400, -2950], 'BAÑADO DE FLORES': [-3350, -4150], 'BAÑADOS DEL RIACHUELO': [-4400, -2050] },
   lugares: { 'horno-1': [-1450, -1640], 'capilla-flores': [-692, -3830] },
   // las dos quintas con nombre, con su monte y su cerco: [polígono, cultivo, cerco]
-  quintas: [[[[-92, -2740], [45, -2740], [40, -2900], [-128, -2900]], 'durazneros', 'pita'], [[[-98, -2600], [-125, -2745], [-265, -2745], [-265, -2600]], 'frutales', 'tuna']],
+  quintas: [[[[-92, -2740], [45, -2740], [40, -2900], [-128, -2900]], 'durazneros', 'pita'], [[[-32, -2570], [140, -2570], [140, -2728], [-84, -2728]], 'durazneros', 'membrillo'], [[[-195, -2960], [-308, -3120], [-470, -3120], [-440, -2960]], 'frutales', 'pita'], [[[-98, -2600], [-125, -2745], [-265, -2745], [-265, -2600]], 'frutales', 'tuna']],
   // Flores con pueblo, a pedido de facu: en julio de 1806 había unos ranchos y nada más. Alrededor de la plaza y sobre el camino: [x, z, largo en x, largo en z, qué es]
   flores: [[-532, -3870, 9, 18, 'casa'], [-532, -3838, 5.5, 10, 'rancho'], [-532, -3806, 9, 15, 'casa'], [-560, -3776, 10, 9, 'casa'], [-606, -3776, 8, 5, 'rancho'], [-560, -3898, 11, 9, 'casa'], [-618, -3898, 9, 5, 'rancho'], [-697, -3780, 9, 17, 'casa'], [-693, -3742, 5, 9, 'rancho'], [-700, -3896, 9, 14, 'casa'], [-705, -3942, 5, 9, 'rancho']] };

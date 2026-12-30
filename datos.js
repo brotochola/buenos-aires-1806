@@ -20,6 +20,7 @@ export const VISTAS = [
   { id: 'francisco', n: 'San Francisco', p: [-206, 1.7, -18], a: [-236, 9, 2], f: 66 },
   { id: 'domingo', n: 'Santo Domingo', p: [-467, 1.7, -17], a: [-491, 9, 6], f: 66 },
   { id: 'camino', n: 'Camino Real', p: [66, 1.9, -1780], a: [40, -1, -2010], f: 62 },
+  { id: 'miserere', n: 'Corrales de Miserere', p: [62, -3, -2104], a: [96, -2.6, -2140], f: 62 },
   { id: 'vado', n: 'Vado del zanjón', p: [78, -.35, -1392], a: [77, -2.4, -1439], f: 62 },
   { id: 'puente', n: 'Puente de tablas', p: [-908, 1.65, -14.2], a: [-890, .3, -15.4], f: 62 },
   { id: 'campo', n: 'Pulpería de campo', p: [-682, 17.3, -3562], a: [-696, 17.4, -3536], f: 60 },

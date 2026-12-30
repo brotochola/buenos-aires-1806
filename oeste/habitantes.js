@@ -4,6 +4,8 @@ import * as THREE from '../lib/three.js';
 import { suelo } from '../terreno.js';
 import { H2, CAMINOS, aLaVia, cruceDe, cauce, banado, llano, PASOS } from './relieve.js';
 import { GENTE, VELAS, PISO, enPiso } from './pulperia.js';
+import { paradas } from './paradas.js';
+import { ponerTropas } from './tropas.js';
 import { pedazo, LADO, RANCHO, parcelaEn, enCasa, hechoEnPlaza, delCasco } from './campo.js';
 const VE = 215; // de ahi para afuera nadie se dibuja
 export function ponerHabitantes({ esc, V, halo, avisa }) {
@@ -19,8 +21,9 @@ export function ponerHabitantes({ esc, V, halo, avisa }) {
       else if (c.que === 'capilla') { hay(c.f * .5 + 3.2, -1.6, 'gente', 2.6, .2); hay(c.f * .5 + 4.3, -.6, 'gente', -.7, .5); hay(c.f * .5 + 5.5, 3.4, 'gente', 3.0, .75); hay(c.f * .5 + 6.4, 2.2, 'perro', 2.2); }
       else if (ran) { if (f(0) < .6) hay(c.f * .5 + 1.6 + f(1) * 2.5, (f(2) - .5) * c.l * .7, 'gente', (f(3) - .5) * 1.6, f(4)); if (f(0) < .22) hay(c.f * .5 + 3.4 + f(1), (f(2) - .5) * c.l * .7 + 1, 'gente', Math.PI + (f(5) - .5), f(6)); if (f(7) < .6) for (let e = 0; e < 5; e++) hay(c.f * .5 + 2 + H2(e, n, 3) * 6, (H2(e, n, 4) - .5) * 11, 'gallina', H2(e, n, 5) * 6.28, H2(e, i, 6)); if (f(8) < .4) hay(c.f * .5 + 2.4, -c.l * .42, 'perro', f(5)); if (f(10) < .3) hay(-c.f * .5 - 4, 3, 'caballo', 1.2, .96); }
       else if (c.z < -1000 && f(0) < .3) hay(c.f * .5 + 4 + f(1) * 3, (f(2) - .5) * c.l * .5, 'gente', (f(3) - .5) * 2, f(4)); });
+    for (const r of paradas()) { if (Math.abs(r.x - x0) > 260 || Math.abs(r.z - z0) > 260) continue; const mio = (x, z) => x >= x0 && x < x0 + LADO && z >= z0 && z < z0 + LADO; for (const [x, z, g, q, de] of r.gente) if (mio(x, z)) L.gente.push([x, z, g, H2(x * 9, z * 9, 3), 0, q, null, de]); for (const [x, z, g, t] of r.bichos) if (mio(x, z)) L[t].push([x, z, g, H2(x * 9, z * 9, 8)]); }
     return L; }
-  const cuerpos = { vaca: [], caballo: [], gente: [], perro: [] }; // cada uno: { o: donde va, sitio }
+  const tropas = ponerTropas({ esc, V, COLOR }), cuerpos = { vaca: [], caballo: [], gente: [], perro: [] }; // cada uno: { o: donde va, sitio }
   for (let i = 0; i < 16; i++) cuerpos.vaca.push(fiera('buey', i % 5 === 4 ? 'Idle' : 'Graze', .82 + (i % 4) * .05)); for (let i = 0; i < 9; i++) cuerpos.caballo.push(fiera('caballo', i % 3 === 2 ? 'Idle' : 'Graze', .92)); for (let i = 0; i < 3; i++) cuerpos.perro.push(fiera('perro', 'Idle', 1));
   function fiera(t, clip, e) { const b = V.animal(t, clip, e); esc.add(b.caja); b.fuera = true; return { o: b.caja, b, s: null }; }
   const QUIEN = ['paisano', 'mujer', 'negra', 'paisano', 'negro', 'mujer', 'hombre', 'paisano', 'negra', 'negro', 'mujer', 'paisano']; QUIEN.forEach((q, i) => { const s = V.extra(q, i % 3 === 1 ? 'Idle_Talking_Loop' : 'Idle_Loop'); s.fuera = true; cuerpos.gente.push({ o: s.caja, b: s, s: null }); });
@@ -30,12 +33,13 @@ export function ponerHabitantes({ esc, V, halo, avisa }) {
   const uL = new THREE.Vector3(1e9, 0, 0); function reparte(c, salto) {
     const T = { vaca: [], caballo: [], gente: [], gallina: [], perro: [] }; hablan.length = 0; for (let i = Math.floor((c.x - VE) / LADO); i <= Math.floor((c.x + VE) / LADO); i++) for (let j = Math.floor((c.z - VE) / LADO); j <= Math.floor((c.z + VE) / LADO); j++) { const L = sitiosDe(i, j); for (const k in T) for (const s of L[k]) { const d = Math.hypot(s[0] - c.x, s[1] - c.z); if (d < VE) T[k].push([d, s]); } }
     for (const k in cuerpos) { const N = T[k].sort((a, b) => a[0] - b[0]).slice(0, cuerpos[k].length).map(a => a[1]), quiere = new Set(N); for (const q of cuerpos[k]) if (q.s) { if (quiere.has(q.s)) quiere.delete(q.s); else { q.s = null; q.b.fuera = true; } } for (const s of quiere) { const q = cuerpos[k].find(q => !q.s && (k !== 'gente' || q.b.q === quienEs(s))); if (!q) { if (k === 'gente') continue; break; } q.s = s; q.b.fuera = false; q.o.position.set(s[0], suelo(s[0], s[1]) + (s[4] && enPiso(s[6], s[0], s[1]) ? PISO : 0), s[1]); q.o.rotation.y = s[2]; } }
-    for (const { b, s } of cuerpos.gente) if (s) hablan.push({ id: `c-${s[5] === 'hombre' ? 'pulpero' : b.q}_${Math.round(s[0])}_${Math.round(s[1])}`, n: -1, q: b.q, rol: 'campo', antes: s[5] === 'hombre' ? .8 : 0, s: b, alto: 1.6, cerca: s[5] === 'hombre' ? 2.5 : 1.55, p: b.caja.position, g: s[2] });
+    for (const { b, s } of cuerpos.gente) if (s) hablan.push({ id: `c-${s[7] ? s[7] + '-' : ''}${s[5] === 'hombre' ? 'pulpero' : b.q}_${Math.round(s[0])}_${Math.round(s[1])}`, n: -1, q: b.q, rol: 'campo', antes: s[5] === 'hombre' ? .8 : 0, s: b, alto: 1.6, cerca: s[5] === 'hombre' ? 2.5 : 1.55, p: b.caja.position, g: s[2] });
     gs = T.gallina.filter(a => a[0] < 90).slice(0, 40).map(a => a[1]);
   }
   // ---------- de noche: faroles en la galeria de las pulperias, y velas en algunas puertas ----------
   const luces = halo(Array.from({ length: 220 }, () => [0, -500, 0]), 1.9, 1); luces.visible = false; let LU = [], prendidas = false; const uN = new THREE.Vector3(1e9, 0, 0), LV = 900;
   function enciende(c) { uN.copy(c); const L = []; for (let i = Math.floor((c.x - LV) / LADO); i <= Math.floor((c.x + LV) / LADO); i++) for (let j = Math.floor((c.z - LV) / LADO); j <= Math.floor((c.z + LV) / LADO); j++) for (const q of pedazo(i, j).casas) { if (delCasco(q.x, q.z)) continue; const d = Math.hypot(q.x - c.x, q.z - c.z), pul = q.que === 'pulperia', h = H2(q.x * 3, q.z * 3, 61); if (d > LV || !pul && h > (q.t === RANCHO ? .5 : .3)) continue; const s = Math.sin(q.g), k = Math.cos(q.g), y = suelo(q.x, q.z), P = (a, b, l) => L.push([d, q.x + s * a + k * l, y + b, q.z + k * a - s * l, h % 1 * .9 + .03 + l * .001]); if (pul) { P(q.f * .5 + .3, 1.95, -3); P(q.f * .5 + .3, 1.95, 2.6); for (const [l, h, a] of VELAS) P(a * q.f / 9, h, l * q.l / 13); } else P(q.f * .5 + .45, q.t === RANCHO ? 1.45 : 1.8, q.t === RANCHO ? .9 : 1.1); }
+    for (const r of paradas()) for (const [x, z] of r.fogones) { const d = Math.hypot(x - c.x, z - c.z); if (d < LV) L.push([d, x, suelo(x, z) + .45, z, H2(x * 3, z * 3, 62)]); }
     LU = L.sort((a, b) => a[0] - b[0]).slice(0, 220); const p = luces.geometry.attributes.position; for (let i = 0; i < 220; i++) LU[i] ? p.setXYZ(i, LU[i][1], LU[i][2], LU[i][3]) : p.setXYZ(i, 0, -500, 0); p.needsUpdate = true; }
   // las que alumbran de verdad: las que estan a menos de 60 m
   const alumbran = (c, C) => { if (prendidas) for (const l of LU) { if (l[0] > 200) break; const d = Math.hypot(l[1] - c.x, l[3] - c.z); if (d < 60) C.push([d, l[1], l[2], l[3], l[4]]); } };
@@ -57,7 +61,7 @@ export function ponerHabitantes({ esc, V, halo, avisa }) {
     if (hora - tA > .08) { tA = hora; let n = 0; for (const w of VIAJAN) if (w.t !== 'pie') { const o = w.o; AV.set(o.visible ? [o.position.x, o.position.y, o.position.z, w.gi, w.t === 'carreta' ? 1 : 2] : [0, 0, 0, 0, 0], n++ * 5); } if (AV.some((v, i) => i % 5 === 4 && v) || avisa.hubo) { avisa.hubo = AV.some((v, i) => i % 5 === 4 && v); avisa(AV); } } }
   return { cuerpos, VIAJAN, hablan, alumbran, luces, cuadro(c, dt, yo, volando, k, noche) {
     luces.visible = prendidas = noche; if (noche) { if (Math.hypot(c.x - uN.x, c.z - uN.z) > 40) enciende(c); luces.material.uniforms.k.value = k; }
-    if (Math.hypot(c.x - uL.x, c.z - uL.z) > 14) { reparte(c); uL.copy(c); } for (const h of hablan) { const o = h.s.caja, a = h.s.habla ? Math.atan2(yo.x - o.position.x, yo.z - o.position.z) : h.g, d = Math.atan2(Math.sin(a - o.rotation.y), Math.cos(a - o.rotation.y)); if (Math.abs(d) > .01) o.rotation.y += Math.sign(d) * Math.min(Math.abs(d), dt * 3); } // se dan vuelta hacia el que les habla
+    if (Math.hypot(c.x - uL.x, c.z - uL.z) > 14) { reparte(c); tropas(c); uL.copy(c); } for (const h of hablan) { const o = h.s.caja, a = h.s.habla ? Math.atan2(yo.x - o.position.x, yo.z - o.position.z) : h.g, d = Math.atan2(Math.sin(a - o.rotation.y), Math.cos(a - o.rotation.y)); if (Math.abs(d) > .01) o.rotation.y += Math.sign(d) * Math.min(Math.abs(d), dt * 3); } // se dan vuelta hacia el que les habla
     viaja(c, dt, yo, volando); let n = 0; for (const [i, s] of gs.entries()) { const t = hora * (.5 + (i % 5) * .09) + i * 2.4, k = Math.sin(t) > .25 ? Math.max(0, Math.sin(hora * 7 + i)) * .55 : 0; q4.setFromEuler(eu.set(k, s[2] + Math.sin(hora * .21 + i * 3) * .7, 0, 'YXZ')); m4.compose(v3.set(s[0], suelo(s[0], s[1]), s[1]), q4, e3.setScalar(.9 + s[3] * .25)).multiply(oG.matrixWorld); gal.setMatrixAt(n++, m4); } gal.count = n; gal.visible = n > 0; gal.instanceMatrix.needsUpdate = true;
   } };
 }

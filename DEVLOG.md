@@ -781,3 +781,27 @@ Los dos errores los encontró Facundo jugando: "hay paredes que vibran" y "hay c
 **Las sombras** también temblaban un poco al caminar: el mapa de sombras se corría de a fracciones de punto. Ahora se corre de a puntos enteros.
 
 **Para que no vuelva a pasar** hay dos pruebas nuevas que revisan todas las casas en segundos, sin abrir el juego: una tira casi dos millones de rayos buscando huecos y la otra busca caras encimadas.
+
+## 33. Miserere y el camino, como los pintaron
+
+"Buscá pinturas de cómo lucía Miserere, cómo lucía el Camino Real, y tratá de hacer que luzca parecido", pidió Facundo. Antes había preguntado si no tenía árboles, piedras y gente vendiendo.
+
+**De Miserere no apareció ninguna pintura de la época.** Lo más parecido es *South Matadero*, de Emeric Essex Vidal (1817), que muestra el matadero del sur: suelo pelado, corrales de palos, jinetes con lazo y carretas cargadas de cueros. Las fuentes escritas y los enlaces están en [`referencias/oeste.md`](referencias/oeste.md).
+
+**Árboles, no; piedras, tampoco; vendedores, sí.** A los costados había cercos de pita y de tuna con frutales atrás. Piedra no hay en toda la zona: se traía de una isla. Pero las *pulperías volantes*, unas carretas que vendían de todo, ya molestaban al Cabildo en 1775.
+
+![Las carretas paradas en Miserere](devlog/33-miserere.jpg)
+
+- **Tropas de carretas** en Miserere, en Lorea y en la plaza de Flores: desuncidas, con la carga en el suelo, el fogón prendido de noche y los bueyes sueltos.
+- **Vendedoras** abajo de un toldo, y dos pulperías volantes que despachan por la culata.
+- **Cueros estaqueados** al sol y huesos por el suelo, al lado de los corrales.
+- **Cercos y frutales** de los dos lados del camino, donde antes había campo abierto.
+- **Se les puede hablar.** El carretero viene de Mendoza: "Tres meses. El vino llegó mejor que yo".
+
+![De noche, los carreteros alrededor del fogón](devlog/33-noche.jpg)
+
+![Una pulpería volante al borde del camino](devlog/33-volante.jpg)
+
+**Lo supuesto:** en qué lugar exacto se paraba cada uno. Y falta la comparación fina: las láminas de Vidal no se podían abrir desde donde trabaja Claude, así que se siguió lo que ya se había anotado de ellas.
+
+**Un error en el camino:** los cueros, apoyados en el suelo, de lejos parecían charcos. Ahora están levantados sobre las estacas, con un lado más alto.

@@ -19,7 +19,8 @@ Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charc
 - [x] Acortar el camino: 1 km del fin de la ciudad a Miserere y 1,5 km de ahí a Flores. Pedido de Facundo: "se me hace muy largo"
 - [x] Plaza y capilla de Flores, aunque en julio de 1806 no estaban
 - [x] Arreglar cómo se veía el vado del zanjón
-- [ ] Que Miserere y el Camino Real se parezcan a las pinturas de época, con gente que vende y carretas paradas
+- [x] Que Miserere y el Camino Real se parezcan a las pinturas de época, con gente que vende y carretas paradas
+- [ ] Compararlos con *South Matadero* y *Travelling Waggon in a Pantano*, de Vidal, cuando se puedan abrir
 - [ ] Compararlos con las fotos de época, que desde la nube no se pudieron abrir ([`referencias/edificios.md`](referencias/edificios.md))
 - [ ] Lo que queda del centro: la orilla del río (en el juego está de 25 a 55 m más cerca que en el mapa), y gente en las calles alejadas de la plaza
 
