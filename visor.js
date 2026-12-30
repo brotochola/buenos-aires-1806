@@ -584,7 +584,7 @@ function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino en
     const a = c.M.instanceMatrix.array, t = c.todas, r = c.r * c.r; let n = 0; for (let i = 0; i < c.n; i++) { const k = i * 16; if ((t[k + 12] - cam.position.x) ** 2 + (t[k + 14] - cam.position.z) ** 2 > r) continue; for (let e = 0; e < 16; e++) a[n * 16 + e] = t[k + e]; n++; } c.M.count = n; c.M.visible = n > 0; c.M.instanceMatrix.needsUpdate = true; }
   tP += dt; for (const { M, L, o } of PICAN) { if (M.boundingSphere.center.distanceTo(cam.position) > 90) continue; const e = new THREE.Euler(); L.forEach((l, i) => { const k = Math.sin(tP * (.5 + (i % 5) * .09) + i * 2.4), c = k > .25 ? Math.max(0, Math.sin(tP * 7 + i)) * .55 : 0; v0.set(l[0], l[1], l[2]); qt.setFromEuler(e.set(c, l[3] + Math.sin(tP * .21 + i * 3) * .7, 0, 'YXZ')); v1.setScalar(l[4]); M.setMatrixAt(i, mt4.compose(v0, qt, v1).multiply(o.matrixWorld)); }); M.instanceMatrix.needsUpdate = true; }
   if (V.propio) { // el cuerpo propio: vida.js mezcla los pasos segun la velocidad
-    const s = V.propio; s.caja.position.set(YO.p.x, YO.pie, YO.p.z); V.anda(s, dt, entre('yo', 1), ACT.yo[2] > .5 && ANT.yo[2] > .5, giro('yo', 0)); s.fuera = !YO.va; s.sombra = YO.t < .02 || cam.position.distanceTo(YO.p) < .85; }
+    const s = V.propio; s.caja.position.set(YO.p.x, YO.pie, YO.p.z); V.anda(s, dt, entre('yo', 1), ACT.yo[2], giro('yo', 0)); s.fuera = !YO.va; s.sombra = YO.t < .02 || cam.position.distanceTo(YO.p) < .85; }
   HAB?.cuadro(cam.position, dt, YO.p, E.dios || E.orbita, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), prende > .02); etapa(D.ANIMA); V.actualiza(dt, cam.position, E.gente); llevar(); parroquia(dt);
 }
 
