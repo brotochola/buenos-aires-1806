@@ -18,11 +18,12 @@ Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charc
 4. **Pulpería de noche.** El primer modelo se descartó: estaba hecho de memoria y era feo. Se rehace a partir de fuentes (inventarios, planos y pinturas), en dos versiones:
    - [ ] **La del centro:** en una esquina, con puerta a las dos calles y poste esquinero. La reja en el mostrador casi no aparece en los inventarios
    - [ ] **La de campo,** para los alrededores de Flores: rancho de barro y paja, con un trapo de color en la punta de una caña como señal
-   - [ ] Ya oscuro, llega el pulpero, abre la puerta y va prendiendo las lámparas o velas, una por una
-   - [ ] Van llegando parroquianos: toman, charlan, juegan a los naipes, a los dados o a la taba
+   - [ ] **De noche está abierta,** con el pulpero adentro, las velas prendidas y gente. **De día está cerrada.** (Antes la idea era verlo llegar y prender las velas de a una; se simplificó porque el juego no tiene ciclo de día y noche)
+   - [ ] Parroquianos que toman, charlan, juegan a los naipes, a los dados o a la taba
    - [ ] Un payador con guitarra. Todavía no canta: solo toca
    - [ ] Música de guitarra en loop, sin voz. O una grabación libre o una compuesta para el juego en el estilo de la época. Suena desde la guitarra: más fuerte al acercarse
-   - [ ] De día, mostrador con yerba, tabaco, ginebra, telas y herramientas
+   - [ ] Adentro: mostrador, estantes con yerba, tabaco, aguardiente, telas y herramientas
+   - Investigación: [`referencias/pulperia.md`](referencias/pulperia.md)
    - Ojo con las fechas: el acordeón se inventó en 1829, así que en 1806 no va. Guitarra sí. Revisar qué se tocaba de verdad en 1806 (el cielito y la vidalita podrían ser un poco posteriores)
    - Fuente que pasó Facundo: https://actosenlaescuela.com/vida-en-buenos-aires-en-1810/
 5. **Tertulia** en una casa rica, con sala, velas y gente bailando minué (del mismo texto; para cuando se pueda entrar a las casas)
