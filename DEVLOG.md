@@ -798,6 +798,8 @@ Los dos errores los encontró Facundo jugando: "hay paredes que vibran" y "hay c
 - **Cercos y frutales** de los dos lados del camino, donde antes había campo abierto.
 - **Se les puede hablar.** El carretero viene de Mendoza: "Tres meses. El vino llegó mejor que yo".
 
+![De noche, los carreteros alrededor del fogón](devlog/33-noche.jpg)
+
 ![Una pulpería volante al borde del camino](devlog/33-volante.jpg)
 
 **Lo supuesto:** en qué lugar exacto se paraba cada uno. Y falta la comparación fina: las láminas de Vidal no se podían abrir desde donde trabaja Claude, así que se siguió lo que ya se había anotado de ellas.
