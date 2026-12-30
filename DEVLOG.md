@@ -721,17 +721,35 @@ Facundo caminó hasta el borde oeste y no encontró Flores. Pidió un mapa "como
 - **Mover el mapa era pesado.** Son 770 KB de dibujo. Ahora, mientras se arrastra, se corre una imagen media pantalla más grande, y se dibuja de nuevo recién al frenar.
 - **La columna de chispas parecía un garabato.** Las chispas subían en orden y dibujaban un resorte. Se les mezcló el lugar.
 
-## 30. Paredes que vibran y casas con huecos
+## 30. Un camino más corto, y un pueblo al final
+
+"Se me hace muy largo, y de hecho llegué hasta el límite occidental del mapa y no vi la plaza Flores", dijo Facundo. Eran más de siete kilómetros desde las últimas casas: una hora y media a pie. Y al final no había plaza, porque en julio de 1806 no existía.
+
+Se decidió esto: **la ciudad queda de tamaño real y el campo se acorta.** De las últimas cuadras a Miserere hay ahora 1 kilómetro, y de Miserere a Flores, 1,5.
+
+![El mapa nuevo, de la ciudad a Flores](devlog/30-mapa.jpg)
+
+**No se achicó nada.** Una casa sigue midiendo lo que medía. Entre la ciudad y Miserere se sacaron seis cuadras de quintas enteras, y lo de más allá se corrió. De ahí a Flores se juntaron los lugares: la quinta que fue de Liniers, la de Dos Santos Valente, dos pulperías y las lomadas.
+
+**El mapa guarda las dos medidas.** Se sigue escribiendo con las distancias de verdad, y un programa las pasa a las del juego (`mapa/acortar.mjs`). Un cartel puede decir las leguas reales aunque se camine menos.
+
+**Flores tiene pueblo.** Una plaza de tierra pelada con su pozo, una docena de casas y ranchos, y la capilla. La capilla salió dos veces: la primera, de azotea y con espadaña, seguía la fuente menos confiable. La que quedó sigue a las otras tres: un rancho de barro y paja de doce varas, con una sacristía pegada. La campana cuelga de unos palos, y eso es un supuesto.
+
+![La plaza de Flores](devlog/30-flores.jpg)
+
+**Es una licencia, y está anotada como tal:** la capilla se empezó en noviembre de 1806, cuatro meses después de lo que muestra el juego.
+
+## 31. Paredes que vibran y casas con huecos
 
 Los dos errores los encontró Facundo jugando: "hay paredes que vibran" y "hay casas que sus paredes no encajan bien y dejan gaps".
 
 **Las que vibraban.** Cuando dos caras están exactamente en el mismo plano, la placa de video no sabe cuál va adelante y elige distinto en cada cuadro. La tapia del patio pasaba justo por encima de la pared de la casa, y eran casi todas las casas: 58.591 metros cuadrados encimados. Quedan 112, en tiras finas. En las manzanas de la plaza era otra cosa: en cada esquina había dos casas ocupando el mismo lugar. Ahora hay una sola, con ventanas a las dos calles.
 
-![Arriba, antes: en celeste, lo que titila al mover la cámara un centímetro. Abajo, ahora](devlog/30-vibra.jpg)
+![Arriba, antes: en celeste, lo que titila al mover la cámara un centímetro. Abajo, ahora](devlog/31-vibra.jpg)
 
 **Los huecos.** El frente se arma aparte, con 36 centímetros de profundidad para las ventanas, y la pared del costado arrancaba recién después. Pegada a otra casa no se notaba; suelta, se veía el campo a través. Lo tenían las 1.919 casas.
 
-![Una casa suelta, antes y ahora](devlog/30-hueco.jpg)
+![Una casa suelta, antes y ahora](devlog/31-hueco.jpg)
 
 **Las sombras** también temblaban un poco al caminar: el mapa de sombras se corría de a fracciones de punto. Ahora se corre de a puntos enteros.
 
