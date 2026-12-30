@@ -14,6 +14,7 @@ import { ponerPlaya, LAVAN, pisoTosca } from './playa.js';
 import { azar, VECINOS, sale } from './vecinos.js';
 import { dFuerte, suelo, piso, GRILLA } from './terreno.js';
 import { ponerOeste } from './oeste/oeste.js';
+import { nivelAgua } from './oeste/relieve.js';
 import { ponerHabitantes } from './oeste/habitantes.js';
 
 const { lienzo: LZ, mapa: MAPA, puerto, E, tactil, sync } = self.inicio, dice = (t, d) => postMessage({ t, ...d });
@@ -314,7 +315,7 @@ function camara(dt) {
   else cam.position.set(entre('ojo', 0), entre('ojo', 1), entre('ojo', 2));
   // tercera persona: la camara cuelga detras del hombro. Al conversar vuelve a los ojos, y el cuerpo propio no se dibuja
   const enOjos = saltoAct !== m[M.TELE]; YO.p.copy(cam.position); YO.pie = enOjos ? cam.position.y - OJOS : entre('ojo', 3); YO.va = mo === PIE; const quiere = YO.va && m[M.TERCERA] ? 1 : 0; YO.t = corte ? quiere : clamp(YO.t + (quiere - YO.t) * (1 - Math.exp(-dt * 9)), 0, 1); if (Math.abs(quiere - YO.t) < .004) YO.t = quiere;
-  if (YO.t && YO.va) { const z_ = lis.zoom = corte ? m[M.ZOOM] : lis.zoom + (m[M.ZOOM] - lis.zoom) * (1 - Math.exp(-dt * 10)); detras(YO.d, lis.yaw, lis.pit, z_); const k = YO.t * (1 - suave(0, .8, CH.k)) * clamp(entre('yo', 3), .05, 1); cam.position.x += YO.d[0] * k; cam.position.y += (ALTO - OJOS) * YO.t * (1 - CH.k) + YO.d[1] * k; cam.position.z += YO.d[2] * k; cam.position.y = Math.max(cam.position.y, suelo(cam.position.x, cam.position.z) + .22); }
+  if (YO.t && YO.va) { const z_ = lis.zoom = corte ? m[M.ZOOM] : lis.zoom + (m[M.ZOOM] - lis.zoom) * (1 - Math.exp(-dt * 10)); detras(YO.d, lis.yaw, lis.pit, z_); const k = YO.t * (1 - suave(0, .8, CH.k)) * clamp(entre('yo', 3), .05, 1); cam.position.x += YO.d[0] * k; cam.position.y += (ALTO - OJOS) * YO.t * (1 - CH.k) + YO.d[1] * k; cam.position.z += YO.d[2] * k; cam.position.y = Math.max(cam.position.y, suelo(cam.position.x, cam.position.z) + .22, OE ? nivelAgua(cam.position.x, cam.position.z) + .25 : -99); }
   if (corte || E.orbita || E.dios) CH.k = 0; else encuadra(dt);
   lis.salto = m[M.TELE]; if (corte || antes !== E.orbita) sombra(true);
 }

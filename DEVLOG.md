@@ -622,6 +622,10 @@ Hasta acá el mundo terminaba a 330 metros de la Recova. Facundo pidió un mapa,
 
 **Falta:** hablar con los que van por el camino y medir cuántos cuadros por segundo da en la notebook.
 
+**El zanjón estaba mal.** Facundo mandó dos capturas: en una el agua le llegaba a la cintura y en la otra flotaban unas paletas marrones gigantes. Eran tres errores juntos. La laguna era un plano horizontal sobre un terreno en pendiente y tapaba todo; el arroyo que entraba en ella dejaba un pozo de 2,6 metros; y las totoras tenían la espiga separada del tallo. Ahora el piso de la laguna es parejo, el agua llega a la rodilla, la cámara no se mete abajo y las matas pegadas a la cámara no se dibujan.
+
+![La laguna del zanjón](devlog/25-laguna.jpg)
+
 ## 26. El centro, según el mapa
 
 ![El centro desde el sur: San Francisco adelante, la plaza y el Fuerte atrás](devlog/26-aire.jpg)
