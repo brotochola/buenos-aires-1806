@@ -127,7 +127,12 @@ const LUZ = `#include <lights_fragment_end>
  if(kLuz>.5){B=texture2D(tLuz,vHorno).rgb;B*=B*lTop.x;fijas=false;}
  else B=lAb*(.25+.75*cielo(wP,nW))*(.85+.2*nW.y);
  #elif defined(HORNO_PISO)
- vec2 uH=(wP.xz-vec2(${CENTRO[0]}.,${CENTRO[1]}.))/${AREA}.+.5;if(kLuz>.5&&uH.x>.002&&uH.y>.002&&uH.x<.998&&uH.y<.998){B=texture2D(tLuzP,uH).rgb;B*=B*lTop.x;fijas=false;}
+ #ifdef CAMPO
+ vec2 pH=wP.xz+nW.xz*2.;bool techo=vExt.x>2.&&nW.y>.6; // una pared toma la luz del piso que tiene adelante, no la de abajo de la casa; un techo, la del cielo abierto
+ #else
+ vec2 pH=wP.xz;const bool techo=false;
+ #endif
+ vec2 uH=(pH-vec2(${CENTRO[0]}.,${CENTRO[1]}.))/${AREA}.+.5;if(!techo&&kLuz>.5&&uH.x>.002&&uH.y>.002&&uH.x<.998&&uH.y<.998){B=texture2D(tLuzP,uH).rgb;B*=B*lTop.x;fijas=false;}
  else B=lAb;
  #ifdef CAMPO
  B*=vExt.y*(.74+.30*nW.y);
