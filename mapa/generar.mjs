@@ -1,8 +1,8 @@
 // Lee mapa.js (lo que se edita a mano) y calco.json (manzanas y casas calcadas del plano), inventa el resto con una semilla fija
 // y escribe mapa.json (datos para el juego), mapa.svg y ver.html (visor con zoom).   node mapa/generar.mjs
-import fs from 'node:fs';
-import * as M from './mapa.js';
-const aca = f => new URL(f, import.meta.url), calco = JSON.parse(fs.readFileSync(aca('calco.json'))), { MARCO } = M;
+import fs from 'node:fs'; // las posiciones ya vienen con el camino acortado: ver acortar.mjs
+import { mapaCorto, pasa, TRAMOS } from './acortar.mjs';
+const aca = f => new URL(f, import.meta.url), { m: M, calco } = mapaCorto(JSON.parse(fs.readFileSync(aca('calco.json')))), { MARCO } = M;
 let sem = 1806; const az = (a = 0, b = 1) => { sem = (sem + 0x6D2B79F5) | 0; let t = Math.imul(sem ^ sem >>> 15, 1 | sem); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return a + ((t ^ t >>> 14) >>> 0) / 4294967296 * (b - a); };
 const elige = l => { let s = 0; for (const [, p] of l) s += p; let r = az(0, s); for (const [v, p] of l) if ((r -= p) <= 0) return v; return l[0][0]; };
 
@@ -20,7 +20,7 @@ const girado = (x, z, w, d, g = 0) => { const c = Math.cos(g * Math.PI / 180), s
 const COSTA = curva(M.COSTA, 5), BARR = curva(M.BARRANCA, 5), RIACH = vuelta(M.RIACHUELO, 38, 150, 22);
 const ARR = M.ARROYOS.map(a => ({ ...a, p: a.fijo ? curva(a.p, 4) : a.ancho > 7 ? vuelta(a.p, 28, 75) : vuelta(a.p, 9, 45) })), CAM = M.CAMINOS.map(c => ({ ...c, p: curva(c.p, c.id === 'tunas' || c.id === 'bajo-norte' ? 4 : 5) }));
 const SENDAS = M.SENDAS.map(l => curva(l, 4));
-const FIRME = [...BARR, [MARCO.x1 + 900, -5400], [MARCO.x1 + 900, MARCO.z0 - 900], [BARR[0][0], MARCO.z0 - 900]]; // tierra alta: al oeste de la barranca
+const FIRME = [...BARR, [MARCO.x1 + 900, BARR.at(-1)[1] - 1500], [MARCO.x1 + 900, MARCO.z0 - 900], [BARR[0][0], MARCO.z0 - 900]]; // tierra alta: al oeste de la barranca
 const real = CAM.find(c => c.id === 'real-oeste').p, larga = CAM.find(c => c.id === 'larga-barracas').p;
 const ABI = M.ABIERTOS, LUG = M.LUGARES, PLAZAF = ABI.find(a => a.id === 'plaza-flores');
 const enAbierto = (x, z, m = 0) => ABI.some(a => m ? (dentro(x, z, a.p) || dLinea(x, z, [...a.p, a.p[0]]) < m) : dentro(x, z, a.p));
@@ -54,7 +54,7 @@ for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) 
   const [x0, x1, z0, z1] = [xs[i] + 5.5, xs[i + 1] - 5.5, zs[j] + 5.5, zs[j + 1] - 5.5], cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; if (tipo(i, j) !== 'E' || cx < -2100 || z1 < -1200 || cx > 1400) continue;
   if (enAbierto(cx, cz)) { usado.add(i + ',' + j); continue; }
   usado.add(i + ',' + j); const lejos = Math.hypot(cx, cz), lleno = Math.max(.72, 1.04 - lejos / 4200), p = rect(x0, x1, z0, z1); cuadras.push({ p, t: 'edificada' });
-  for (let l = 0; l < 4; l++) { sem = Math.imul(i * 64 + j * 4 + l + 1, 0x9E3779B1) | 0; // cada frente tiene su propio azar: mover un edificio no cambia las casas de otra cuadra. Casas pegadas por los cuatro frentes; adentro, patios y huerta
+  for (let l = 0; l < 4; l++) { sem = Math.imul(i * 64 + calco.fila[j] * 4 + l + 1, 0x9E3779B1) | 0; // cada frente tiene su propio azar: mover un edificio no cambia las casas de otra cuadra. Casas pegadas por los cuatro frentes; adentro, patios y huerta
     const ns = l % 2 === 0, a0 = ns ? x0 : z0 + 30, a1 = ns ? x1 : z1 - 30; let u = a0;
     while (u < a1 - 4) { let w = Math.min(az(9, 18), a1 - u); if (a1 - u - w < 7) w = a1 - u; const esq = ns && (u - a0 < 41 || a1 - u - w < 41), d = az(18, esq ? 29 : lejos < 700 ? 42 : 30), m = u + w / 2;
       const x = ns ? m : l === 1 ? x1 - d / 2 : x0 + d / 2, z = ns ? (l === 0 ? z0 + d / 2 : z1 - d / 2) : m;
@@ -77,7 +77,7 @@ sem = -497031224;
 // manzanas cercadas con huerta, y quintas de una a seis manzanas al alejarse
 const partir = (p, n, fn) => { if (n <= 0) return fn(p); const [a, b, c, d] = p, t = az(.38, .62), m = (u, v) => [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t]; if (Math.hypot(a[0] - b[0], a[1] - b[1]) > Math.hypot(b[0] - c[0], b[1] - c[1])) { partir([a, m(a, b), m(d, c), d], n - 1, fn); partir([m(a, b), b, c, m(d, c)], n - 1, fn); } else { partir([a, b, m(b, c), m(a, d)], n - 1, fn); partir([m(a, d), m(b, c), c, d], n - 1, fn); } };
 for (let j = zs.length - 2; j >= 0; j--) for (let i = 0; i < xs.length - 1; i++) {
-  if (usado.has(i + ',' + j) || tipo(i, j) === 'o' && zs[j] > -2700) continue; const lejos = Math.max(0, -zs[j] - 900, xs[i] - 1200, -xs[i] - 1500);
+  if (usado.has(i + ',' + j) || tipo(i, j) === 'o' && zs[j] > -1917) continue; const lejos = Math.max(0, -zs[j] - 900, xs[i] - 1200, -xs[i] - 1500);
   if (dentro((xs[i] + xs[i + 1]) / 2, (zs[j] + zs[j + 1]) / 2, M.DIAGONALES)) { usado.add(i + ',' + j); continue; }
   // una quinta ocupa todas las manzanas que el plano no separa con calles
   const { callesEO: EO, callesNS: NS } = calco, vale = (a, b) => { for (let u = 0; u < a; u++) for (let v = 0; v < b; v++) { if (i + u >= xs.length - 1 || j - v < 0 || usado.has(`${i + u},${j - v}`) || tipo(i + u, j - v) !== 'q') return false; if (u && EO[j - v][i + u] === '1' || v && NS[j - v + 1][i + u] === '1') return false; } return true; };
@@ -93,7 +93,7 @@ for (let j = zs.length - 2; j >= 0; j--) for (let i = 0; i < xs.length - 1; i++)
 const enCuadra = (x, z) => cuadras.some(c => dentro(x, z, c.p));
 const RIO = [...COSTA, [MARCO.x1 + 900, 4000], [MARCO.x0 - 900, 4000]], correr = (v, ejes, m) => { for (const e of ejes) if (Math.abs(v - e) < m) return e + (v < e ? -m : m); return v; };
 for (let [x, z, w, h, n] of calco.casas) {
-  if (z < 115 && z > -2740 && !dentro(x, z, M.DIAGONALES)) { const m = n > 14 ? 17 : 11; x = correr(x, xs, m); z = correr(z, zs, m); } // el punto del plano es grueso: que no pise la calle
+  if (z < 115 && z > -1957 && !dentro(x, z, M.DIAGONALES)) { const m = n > 14 ? 17 : 11; x = correr(x, xs, m); z = correr(z, zs, m); } // el punto del plano es grueso: que no pise la calle
   if (x < -2080 && z > -700 || enCuadra(x, z) || chocaLugar(x, z, 6) || CAM.some(c => dLinea(x, z, c.p) < c.ancho / 2 + 5) || SENDAS.some(l => dLinea(x, z, l) < 9) || ARR.some(a => dLinea(x, z, a.p) < 9) || ABI.some(a => a.t === 'plaza' && dentro(x, z, a.p)) || dLinea(x, z, COSTA) < 50 || dentro(x, z, RIO)) continue;
   const g = n > 14; casa(x, z, g ? az(12, 20) : az(5, 9), g ? az(12, 22) : az(7, 12), n > 5 ? 'casa' : 'rancho', dentro(x, z, M.DIAGONALES) ? 35 : 0, 1);
 }
@@ -101,38 +101,46 @@ for (let [x, z, w, h, n] of calco.casas) {
 const MALD = ARR.find(a => a.id === 'maldonado').p;
 function franja(z1, z0, v0, v1, lado, zona, pedazos) { const X = (z, v) => en(real, z) + lado * v; const p = lado > 0 ? [[X(z0, v0), z0], [X(z0, v1), z0], [X(z1, v1), z1], [X(z1, v0), z1]] : [[X(z0, v1), z0], [X(z0, v0), z0], [X(z1, v0), z1], [X(z1, v1), z1]]; if (!libre(p, { agua: zona === 'quinta' ? 16 : 45 })) return 0; partir(p, pedazos, r => parcela(mete(r, 2), zona, zona === 'chacra' ? CULT_CHACRA : CULT_QUINTA)); return p; }
 for (const lado of [1, -1]) {
-  for (let z = -2775; z > -5300;) { const an = az(170, 290); let v = 14; for (let k = 0; k < 9 && v < (z > -4300 ? 2300 : 1500); k++) { const l = az(170, 330) * (1 + v / 1800); if (az() > v / 3600) { const p = franja(z - 5, z - an + 5, v, v + l - 9, lado, 'quinta', v > 1100 ? 1 : Math.floor(az(1, 2.7))); if (p && az() < .72) poblar(p, 'quinta'); } v += l; } z -= an; }
-  for (let z = -5310; z > MARCO.z0 - 400;) { const an = az(300, 430); let v = 16, primera = true; while (v < 3000) { const l = az(260, 620) * (1 + v / 3000), p = az() > .1 + v / 5200 ? franja(z - 6, z - an + 6, v, v + l - 10, lado, 'chacra', Math.floor(az(0, 2.6))) : 0; if (p && (primera ? az() < .85 : az() < .3)) { poblar(p, 'chacra'); primera = false; } v += l; } z -= an; }
+  let z = -1992; for (; z > -2990;) { const an = az(170, 290); let v = 14; for (let k = 0; k < 9 && v < (z > -2700 ? 2300 : 1500); k++) { const l = az(170, 330) * (1 + v / 1800); if (az() > v / 3600) { const p = franja(z - 5, z - an + 5, v, v + l - 9, lado, 'quinta', v > 1100 ? 1 : Math.floor(az(1, 2.7))); if (p && az() < .72) poblar(p, 'quinta'); } v += l; } z -= an; }
+  for (z -= 10; z > MARCO.z0 - 400;) { const an = az(210, 320); let v = 16, primera = true; while (v < 3000) { const l = az(260, 620) * (1 + v / 3000), p = az() > .1 + v / 5200 ? franja(z - 6, z - an + 6, v, v + l - 10, lado, 'chacra', Math.floor(az(0, 2.6))) : 0; if (p && (primera ? az() < .85 : az() < .3)) { poblar(p, 'chacra'); primera = false; } v += l; } z -= an; }
 }
 // lo que queda entre medio: potreros y quintas sueltas, cada vez más ralos
 const cajaDe = p => [Math.min(...p.map(a => a[0])), Math.max(...p.map(a => a[0])), Math.min(...p.map(a => a[1])), Math.max(...p.map(a => a[1]))];
 const pisa = p => { const b = cajaDe(p); return parcelas.some(q => { const d = cajaDe(q.p); return b[0] < d[1] && d[0] < b[1] && b[2] < d[3] && d[2] < b[3] && (muestras(p).some(m => dentro(m[0], m[1], q.p)) || muestras(q.p).some(m => dentro(m[0], m[1], p))); }); };
 function relleno([ox, oz], ang, dx, dz, nx, nz, zona, prob) { const c = Math.cos(ang), s = Math.sin(ang); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const P = (a, b) => [ox + a * c - b * s, oz - (a * s + b * c)], a0 = i * dx, b0 = j * dz, p = [P(a0 + 4, b0 + dz - 4), P(a0 + dx - 4, b0 + dz - 4), P(a0 + dx - 4, b0 + 4), P(a0 + 4, b0 + 4)]; if (az() >= prob(...centro(p))) continue; if (!libre(p, { agua: 14 }) || pisa(p)) { continue; } { partir(p, Math.floor(az(0, 2.5)), r => parcela(mete(r, 2), zona, zona === 'chacra' ? CULT_CHACRA : CULT_QUINTA)); if (az() < .45) poblar(p, zona); } } }
 for (const p of M.QUINTAS_DIAGONALES) { const q = mete(p, 7), una = r => parcela(r, 'quinta', CULT_QUINTA); if (q.length === 4) partir(q, Math.floor(az(1, 2.6)), r => una(mete(r, 1.5))); else una(q); if (!calco.casas.some(([x, z]) => dentro(x, z, p)) || az() < .3) poblar(q, 'quinta'); }
-relleno([-3700, -250], -.14, 180, 210, 11, 20, 'quinta', (x, z) => .95 + z / 9000);
-relleno([-3500, -4100], .05, 300, 330, 8, 5, 'chacra', () => .5);
-relleno([480, -2790], .06, 190, 230, 15, 9, 'quinta', (x, z) => .95 - (-z - 2700) / 3200);
-relleno([1100, -4300], .2, 330, 340, 8, 7, 'chacra', () => .5);
+relleno([-3300, -250], -.14, 180, 210, 9, 14, 'quinta', (x, z) => .95 + z / 9000);
+relleno([-3000, -2950], .05, 300, 330, 7, 6, 'chacra', () => .5);
+relleno([480, -2007], .06, 190, 230, 15, 5, 'quinta', (x, z) => .95 - (-z - 1917) / 3200);
+relleno([1100, -3000], .2, 330, 340, 7, 6, 'chacra', () => .5);
 // Barracas: quintas a los dos lados de la calle Larga, sobre tierra baja
 for (const lado of [1, -1]) for (let x = -2330; x > -5150;) { const an = az(110, 190); let v = 13; for (let k = 0; k < 4; k++) { const l = az(130, 230), z = en(larga.map(a => [a[1], a[0]]), x), z2 = en(larga.map(a => [a[1], a[0]]), x - an), p = lado > 0 ? [[x - an + 4, z2 + v], [x - 4, z + v], [x - 4, z + v + l - 8], [x - an + 4, z2 + v + l - 8]] : [[x - an + 4, z2 - v - l + 8], [x - 4, z - v - l + 8], [x - 4, z - v], [x - an + 4, z2 - v]]; if (az() < (x > -3700 ? 1 : .7) - k * .09 && libre(p, { firme: false }) && !pisa(p) && muestras(p).every(q => !dentro(q[0], q[1], FIRME) && dLinea(q[0], q[1], BARR) > 25 && dLinea(q[0], q[1], COSTA) > 300)) { partir(p, 1, r => parcela(mete(r, 2), 'quinta', CULT_QUINTA)); if (k === 0 || az() < .4) poblar(p, 'quinta'); } v += l; } x -= an; }
 for (let i = 0; i < 13; i++) { const t = i / 13; casa(-5080 - i * 12 + az(-20, 20), -468 + (i % 2 ? 40 : -45) + az(-10, 10), az(9, 14), az(20, 38), 'barraca'); } // depósitos de cueros junto al Riachuelo
 // norte: chacras perpendiculares al río, a los dos lados del Maldonado
 { const a = [.60, -.80], b = [-.80, -.60], o = [2660, -2420]; for (let u = 0; u < 5200;) { const an = az(280, 400); for (let v = 60; v < 7600;) { const l = az(330, 700), P = (s, t) => [o[0] + a[0] * s + b[0] * t, o[1] + a[1] * s + b[1] * t], p = [P(u + 6, v), P(u + an - 6, v), P(u + an - 6, v + l - 10), P(u + 6, v + l - 10)], c = centro(p);
   const tapado = parcelas.some(q => { const k = centro(q.p); return Math.hypot(k[0] - c[0], k[1] - c[1]) < 900 && (muestras(p).some(m => dentro(m[0], m[1], q.p)) || q.p.some(m => dentro(m[0], m[1], p))); });
-  if (!tapado && az() > .12 + v / 16000 && c[0] < MARCO.x1 + 100 && libre(p, { agua: 50 })) { partir(p, Math.floor(az(0, 2.5)), r => parcela(mete(r, 2), 'chacra', CULT_CHACRA)); if (v < 500 || az() < .28) poblar(p, 'chacra'); } v += l; } u += an; } }
+  if (!tapado && az() > .12 + v / 16000 && c[0] < MARCO.x1 + 100 && c[1] > MARCO.z0 - 400 && libre(p, { agua: 50 })) { partir(p, Math.floor(az(0, 2.5)), r => parcela(mete(r, 2), 'chacra', CULT_CHACRA)); if (v < 500 || az() < .28) poblar(p, 'chacra'); } v += l; } u += an; } }
+for (const [p, cultivo, cerco] of M.JUEGO.quintas) { for (let i = parcelas.length - 1; i >= 0; i--) if (muestras(parcelas[i].p).some(m => dentro(...m, p)) || muestras(p).some(m => dentro(...m, parcelas[i].p))) parcelas.splice(i, 1); parcelas.push({ p, zona: 'quinta', cultivo, cerco }); }
+{ const [[x0, z0], , [x1, z1]] = PLAZAF.p; huellas.push([[x0 + 2, z0 + 2], [x1 - 4, z0 + 2], [x1 - 4, z1 - 2], [x0 + 2, z1 - 2]]);  pozos.push({ p: [-575, -3815], t: 'pozo' }); } // la vuelta de la plaza
+for (const [x, z, w, d, t] of M.JUEGO.flores) casa(x, z, w, d, t);
 for (const [x, z] of M.RANCHOS_FLORES) { casa(x, z, 5, 9, 'rancho', az(-10, 10)); if (az() < .6) pozo(x + 14, z + 10, 'pozo'); }
 // ranchos y pescadores del bajo, al sur del Fuerte
 for (let i = 0; i < 26; i++) { const x = az(-840, -130); casa(x, en(BARR.filter(a => a[0] < 300 && a[0] > -2000).map(a => [a[1], a[0]]), x) + az(24, 52), az(4, 5), az(6, 8), 'rancho', az(-8, 8)); }
 // corrales de Miserere: palo a pique
-for (const [x, z, r] of [[190, -2960, 34], [280, -2985, 28], [205, -3050, 30], [300, -3080, 38], [215, -3150, 26], [390, -3000, 24]]) corrales.push({ p: [x, z], r });
-for (const [x, z, r] of [[-1960, -990, 26], [-2010, -1050, 24], [-2090, -8420, 20]]) corrales.push({ p: [x, z], r });
+for (const [x, z, r] of [[190, -2960, 34], [280, -2985, 28], [205, -3050, 30], [300, -3080, 38], [215, -3150, 26], [390, -3000, 24]]) corrales.push({ p: pasa([x, z]).map(Math.round), r });
+for (const [x, z, r] of [[-1960, -990, 26], [-2010, -1050, 24], [-2090, -8420, 20]]) corrales.push({ p: pasa([x, z]).map(Math.round), r });
 // árboles: Alameda y camino del Bajo, ombúes y sauces
 { const l = CAM.find(c => c.id === 'bajo-norte').p; let acc = 0; for (let i = 1; i < l.length; i++) { const [a, b] = [l[i - 1], l[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; for (; acc < L; acc += 22) for (const s of [-13, 13]) { const x = a[0] + (b[0] - a[0]) * acc / L + n[0] * s, z = a[1] + (b[1] - a[1]) * acc / L + n[1] * s; if (x < 2700 && dLinea(x, z, COSTA) > 25) arbol(x, z, x < 800 ? 'ombu' : 'sauce'); } acc -= L; } }
 for (const a of ARR.filter(a => a.ancho > 7 || a.id === 'manso')) for (const [x, z] of a.p) for (let k = 0; k < 2; k++) if (az() < .5) arbol(x + az(-30, 30), z + az(-30, 30), elige([['sauce', 3], ['ceibo', 1], ['tala', 1]]));
 for (const [x, z] of RIACH) if (az() < .4) arbol(x + az(-70, 70), z + az(50, 90) * (az() < .5 ? 1 : -1), 'sauce');
 // huellas de carreta en los campos abiertos
-const huella = (a, b, c) => huellas.push([a, c, b]);
+const huella = (...l) => { const [a, b, c] = l.map(p => pasa(p)); huellas.push([a, c, b]); };
 huella([42, -2900], [470, -3270], [180, -3120]); huella([30, -3127], [490, -2900], [300, -3010]); huella([1120, -2700], [480, -2400], [860, -2620]); huella([500, -2740], [1110, -2400], [760, -2520]); huella([-470, -1560], [-600, -1960], [-560, -1700]); huella([-600, -1540], [-475, -1960], [-500, -1700]); huella([1630, -540], [1350, -40], [1440, -260]); huella([1410, -540], [1530, -140], [1520, -400]); huella([-73, -140], [70, 85], [-40, -30]); huella([-60, 85], [66, -140], [30, 20]); huella([731, -940], [731, -1186], [736, -1017]); huella([1258, -278], [1400, -300], [1300, -262]); huella([-1835, -8590], [-1720, -8490], [-1790, -8520]);
+
+// lo inventado no pisa un lugar con nombre, ni la plaza o la gente de Flores, ni un camino
+{ const F = M.JUEGO.flores, calcadas = new Set(F.map(f => f[0] + ',' + f[1])), pisa = (x, z, r) => LUG.some(l => l.p[1] < -1500 && Math.hypot(x - l.p[0], z - l.p[1]) < Math.hypot(...l.m) / 2 + r) || enAbierto(x, z, r) && z < -1500 || CAM.some(c => dLinea(x, z, c.p) < c.ancho / 2 + r) || z < -3400 && F.some(f => Math.hypot(x - f[0], z - f[1]) < 14 + r);
+  for (let i = casas.length - 1; i >= 0; i--) { const c = casas[i]; if (c.p[1] < -1500 && !calcadas.has(c.p + '') && pisa(...c.p, Math.max(...c.m) / 2 + 1)) casas.splice(i, 1); }
+  for (const [l, r] of [[pozos, 3], [arboles, 4]]) for (let i = l.length - 1; i >= 0; i--) if (l[i].p[1] < -1500 && !(l === pozos && dentro(...l[i].p, PLAZAF.p)) && pisa(...l[i].p, r)) l.splice(i, 1); }
 
 // ---------- calles y cruces ----------
 // Cada tramo de calle existe solo si el plano lo dibuja. Donde el zanjón ocupa la calle, el tramo se corta. Donde la cruza: puente, tablones o vado.
@@ -148,7 +156,7 @@ console.log('calles: tramos', tramos.length, 'ocupados por zanjón', tramos.filt
 
 // ---------- mapa.json ----------
 const R = l => l.map(([x, z]) => [Math.round(x), Math.round(z)]);
-const datos = { nota: 'Hecho por generar.mjs: no editar a mano, editar mapa.js. Metros, [x norte, z este], origen en el centro de la Recova. m = [medida en x, medida en z], g = giro en grados.', marco: MARCO, costa: R(COSTA), barranca: R(BARR), riachuelo: R(RIACH), arroyos: ARR.map(a => ({ ...a, p: R(a.p) })), lagunas: M.LAGUNAS, caminos: CAM.map(a => ({ ...a, p: R(a.p) })), calles: tramos, sendas: SENDAS.map(R), cruces, puentes, abiertos: ABI, mercado: M.MERCADO, lugares: LUG, manzanas: cuadras.map(c => R(c.p)), parcelas, casas, pozos, corrales, arboles, huellas };
+const datos = { nota: 'Hecho por generar.mjs: no editar a mano, editar mapa.js. Metros, [x norte, z este], origen en el centro de la Recova. m = [medida en x, medida en z], g = giro en grados.', marco: MARCO, tramos: TRAMOS, costa: R(COSTA), barranca: R(BARR), riachuelo: R(RIACH), arroyos: ARR.map(a => ({ ...a, p: R(a.p) })), lagunas: M.LAGUNAS, caminos: CAM.map(a => ({ ...a, p: R(a.p) })), calles: tramos, sendas: SENDAS.map(R), cruces, puentes, abiertos: ABI, mercado: M.MERCADO, lugares: LUG, manzanas: cuadras.map(c => R(c.p)), parcelas, casas, pozos, corrales, arboles, huellas };
 fs.writeFileSync(aca('mapa.json'), JSON.stringify(datos).replace(/,"(costa|barranca|riachuelo|arroyos|lagunas|caminos|calles|sendas|cruces|puentes|abiertos|mercado|lugares|manzanas|parcelas|casas|pozos|corrales|arboles|huellas)":/g, ',\n"$1":').replace(/\},\{/g, '},\n{'));
 const { svg, visor } = await import('./dibujar.mjs'); const s = svg({ ...datos, M, girado });
 fs.writeFileSync(aca('mapa.svg'), s); fs.writeFileSync(aca('ver.html'), visor(s));

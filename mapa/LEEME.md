@@ -1,10 +1,16 @@
 # El mapa
 
-Buenos Aires en 1806, del río a San José de Flores: 11,8 km de este a oeste y 10,2 de norte a sur, en las mismas coordenadas del juego (metros, x = norte, z = este, origen en el centro de la Recova).
+Buenos Aires en 1806, del río a San José de Flores, en las mismas coordenadas del juego (metros, x = norte, z = este, origen en el centro de la Recova).
+
+**El camino a Flores está acortado a propósito.** La ciudad es de tamaño real. Del fin de las cuadras edificadas a Miserere hay 1 km (eran 1,8), y de Miserere a la plaza de Flores, 1,5 km (eran 5,5). Se hizo para que caminarlo no canse. `mapa.js` sigue escrito con las medidas de verdad y `acortar.mjs` hace la cuenta:
+- Entre la ciudad y Miserere se sacan seis cuadras de quintas (de z = -1714 a -2497). Lo demás se corre, sin achicarse.
+- De Miserere a Flores se juntan los lugares, cada uno con su tamaño.
+- `mapa.json` trae `tramos` (pares [z del juego, z de verdad]), y cada lugar corrido trae `real`, su posición verdadera. Sirven para decir las leguas de verdad en un cartel.
 
 | Archivo | Qué es |
 |---|---|
 | `mapa.js` | **Lo que se edita a mano:** costa, barranca, arroyos, caminos, plazas, edificios, rótulos. |
+| `acortar.mjs` | Pasa las medidas de verdad a las del juego. Lo ubicado a mano para el juego está en `JUEGO`, al final de `mapa.js`. |
 | `calco.json` | Manzanas y casas sueltas calcadas del plano de c. 1809. |
 | `generar.mjs` | Inventa quintas, chacras, casas, pozos y árboles, siempre igual (semilla 1806). |
 | `dibujar.mjs` | Colores, tramas y visor. |
@@ -32,6 +38,6 @@ Buenos Aires en 1806, del río a San José de Flores: 11,8 km de este a oeste y 
 
 ## Ojo
 
-- En julio y agosto de 1806 la capilla de Flores no existía: se empezó en noviembre.
+- **Flores con pueblo es una licencia,** pedida por facu: en julio de 1806 había unos ranchos y un potrero. La capilla se empezó en noviembre.
 - El plano deforma el borde sur. De San Telmo para abajo (Barracas, Riachuelo) el mapa sigue la geografía real.
 - Los nombres de las calles son los de hoy.

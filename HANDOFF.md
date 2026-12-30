@@ -96,8 +96,9 @@ python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
 1. **Hablar con los de la pulpería:** ya están los siete (capítulo 23 del devlog), pero no contestan. Falta sumarlos a `HABLAN` en `visor.js` y escribirles qué decir: los saludos de noche que hay son para la calle.
 2. **La música:** la guitarra ya está en manos del payador. Falta conectar `sonido/guitarra.mp3` para que suene desde ahí (a = 3.75, b = 1.02). Todavía no opinó sobre la música.
 3. **Campo, segundo tramo:** hablar con los que van por el camino, perros que ladran, sembrados con más detalle. A la pulpería de campo ya se entra: muebles, choques y gente están en `oeste/pulperia.js`, y paredes y mostrador en `oeste/taller/construye.js`. Con la gente de los ranchos ya se habla: lo que dicen está en `CAMPO` y `DEL_CAMPO`, en `personas.js`. La lista está en PLAN.md, punto 6.
-4. **Flores.** Se llega caminando. La referencia sigue siendo la pintura de Pueyrredón (`referencias/pueyrredon-un-alto-en-la-pulperia-c1860.jpg`).
-   - **Falta contarle:** en julio de 1806 Flores todavía no tenía capilla ni plaza. La capilla empezó en noviembre y los lotes se vendieron desde 1808. Mostrarlos es adelantar unos meses. Hoy no están: hay ranchos y la casa de la chacra.
+4. **Flores.** Ya tiene plaza, capilla y unas casas (`JUEGO.flores`, al final de `mapa/mapa.js`; la capilla está en `oeste/casas.js`). Es una licencia aprobada por facu: en julio de 1806 no había pueblo.
+   - **El camino está acortado:** 1 km de la ciudad a Miserere y 1,5 km de ahí a Flores. La cuenta la hace `mapa/acortar.mjs`; en `mapa.js` van las medidas de verdad.
+   - **Lo que pidió después:** que Miserere y el camino se parezcan a las pinturas de época (`referencias/imagenes.md` y `referencias/oeste.md`, parte 5).
 5. Piso con huellas y senderos, gente de cerca, cámara, tertulia. El orden completo está en PLAN.md.
 
 ## Probado

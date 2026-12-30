@@ -342,7 +342,7 @@ export function materiaSuelo(uso) {
       // tierra arada: surcos cada 70 cm; donde ya nacio el trigo, renglones verdes
       {float ar=max(us.g,us.b),en=smoothstep(.22,.42,ar)*(1.-tierra),dir=us.g>us.b?wP.x:wP.z,su=.5+.5*sin(dir*8.976+(fb3(p*.8)-.45)*1.6),bro=smoothstep(.62,.82,ar),le=1.-smoothstep(35.,110.,dist);su=mix(.5,su,le);
        vec3 ta=mix(m1,m2,.4)*vec3(1.05,.86,.72)*(.55+.75*b)*(.55+.75*su);ta=mix(ta,vec3(.075,.125,.028)*(.7+.6*fino),bro*mix(.5,smoothstep(.45,.8,su+(fino-.45)*.5),le)*.85);col=mix(col,ta,en);h=mix(h,su,en*.7);rug=mix(rug,.95,en);nt=normalize(mix(nt,nm,en));}
-      nt=normalize(mix(nt,vec3(0.,0.,1.),.92*smoothstep(50.,220.,dist))); // de lejos, sin el dibujo que se repite
+      nt=normalize(mix(nt,vec3(0.,0.,1.),.20+.34*smoothstep(2.,16.,dist)+.38*smoothstep(50.,220.,dist))); // con el sol bajo, los terrones se veian como rayas negras; de lejos, sin el dibujo que se repite
       // orillas y fondo de los arroyos: barro
       col=mix(col,moj*vec3(.80,.72,.62)*(.65+.6*b),arroyo*.92);rug=mix(rug,.42,arroyo*smoothstep(.7,1.,vZona.y));
       #else
@@ -376,7 +376,7 @@ export function materiaSuelo(uso) {
       .replace('#include <lights_fragment_end>', LUZ)
       .replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => uso ? 'suelo19u' : 'suelo14'; return m;
+  m.customProgramCacheKey = () => uso ? 'suelo19v' : 'suelo14'; return m;
 }
 
 // ---------- rio ----------

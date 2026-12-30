@@ -20,7 +20,7 @@ const T = {
   HUELLAS: [...m.sendas, ...m.huellas].map(p => pts(afina(p, 2))),
   ARROYOS: m.arroyos.map(a => ({ id: a.id, a: a.ancho, z: ZANJON.has(a.id) ? 1 : 0, p: pts(a.p) })),
   LAGUNAS: m.lagunas.map(l => l.p), RIACHUELO: pts(afina(m.riachuelo, 6)), BARRANCA: pts(afina(m.barranca, 2)), COSTA: pts(afina(m.costa, 2)),
-  PASOS: m.cruces.map(c => [r1(c.p[0]), r1(c.p[1]), c.g, c.largo, c.ancho || 1, c.t === 'vado' ? 0 : 1]), PULPERIAS: m.lugares.filter(l => l.t === 'pulperia' && l.m[0] < 20).map(l => l.p), PUENTES: m.puentes.map(c => [r1(c.p[0]), r1(c.p[1]), c.g, c.largo]),
+  PASOS: m.cruces.map(c => [r1(c.p[0]), r1(c.p[1]), c.g, c.largo, c.ancho || 1, c.t === 'vado' ? 0 : 1]), LLANOS: [...m.lugares.filter(l => l.t === 'pulperia' && l.m[0] < 20).map(l => [...l.p, 14, 40]), ...m.abiertos.filter(a => a.id === 'plaza-flores').map(a => [(a.p[0][0] + a.p[2][0]) / 2 - 30, (a.p[0][1] + a.p[2][1]) / 2, 115, 230])], PUENTES: m.puentes.map(c => [r1(c.p[0]), r1(c.p[1]), c.g, c.largo]),
 };
 fs.writeFileSync(aca + 'trazos.js', '// Hecho por preparar.mjs a partir del mapa: no editar a mano. Cada trazo es una lista x, z, x, z... en metros\n' + Object.entries(T).map(([k, v]) => `export const ${k} = ${JSON.stringify(v)};`).join('\n') + '\n');
 const Z = ['quinta', 'huerta', 'chacra'], C = ['durazneros', 'frutales', 'trigo', 'pasto', 'huerta', 'alfalfa', 'rastrojo'], K = ['ninguno', 'membrillo', 'tuna', 'pita', 'tapia', 'zanja'], A = ['ombu', 'higuera', 'sauce', 'naranjo', 'tala', 'ceibo'], F = 'NSEO';
