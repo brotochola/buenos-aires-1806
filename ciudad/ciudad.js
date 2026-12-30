@@ -1,10 +1,11 @@
-// Pone en escena las casas del centro que salen del mapa (casas.js). De cerca, con todo; a mas de LEJOS metros, cajas.
+// Pone en escena las casas del centro que salen del mapa (casas.js). De cerca, con todo; a mas de A.ciudadCerca metros, cajas.
 import * as THREE from '../lib/three.js';
 import { armar } from './casas.js';
 import { suelo } from '../terreno.js';
 import { cruceDe } from '../oeste/relieve.js';
+import { A } from '../ajustes.js';
 
-const LEJOS = 235, LEJISIMO = 520, SUPER = 4; // de ahi en mas, de a 4 x 4 bloques en una sola malla
+const SUPER = 4; // a mas de A.ciudadCajas metros, de a 4 x 4 bloques en una sola malla
 const BASE = { teja: [.42, .17, .09], azotea: [.45, .30, .22] }; // los demas traen el color en cada punto
 const RADIO = { reja: 75, reja_luz: 75, balcon: 95, puerta: 80, puerta_v: 80, puerta_a: 80, portal: 120, portal_f: 100, pinaculo: 90, gargola: 55, poste: 90, chimenea: 130, aljibe: 140, balaustre: 70 };
 export async function ponerCiudad({ esc, materia, lod, PZ, tono }) {
@@ -17,5 +18,5 @@ export async function ponerCiudad({ esc, materia, lod, PZ, tono }) {
   esc.add(grupo);
   const M4 = new THREE.Matrix4(), qt = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3();
   for (const k in INS) { if (!PZ[k]) continue; const L = INS[k], M = new Float32Array(L.length * 16); L.forEach((l, i) => { p.set(l[0], l[1], l[2]); s.set(l[4], l[5], 1); M4.compose(p, qt.setFromAxisAngle(Y, l[3]), s).toArray(M, i * 16); }); lod(PZ[k].map(([g, m]) => [g, m, k !== 'gargola']), [], M, L.length, RADIO[k] || 80); }
-  return { grupo, solidos, arboles, reparte(c) { for (const s of Z) { const B = s.b.map(b => Math.max(Math.abs(b.x - c.x), Math.abs(b.z - c.z)) - 65), le = Math.min(...B) > LEJISIMO; s.m.visible = le; s.b.forEach((b, i) => { if (le) { b.c.visible = b.l.visible = false; return; } const d = Math.max(Math.abs(b.x - c.x), Math.abs(b.z - c.z)) - 65, cerca = d < LEJOS - 65 && c.y < 90; b.c.visible = cerca; b.l.visible = !cerca; }); } } };
+  return { grupo, solidos, arboles, reparte(c) { for (const s of Z) { const B = s.b.map(b => Math.max(Math.abs(b.x - c.x), Math.abs(b.z - c.z)) - 65), le = Math.min(...B) > A.ciudadCajas; s.m.visible = le; s.b.forEach((b, i) => { if (le) { b.c.visible = b.l.visible = false; return; } const d = Math.max(Math.abs(b.x - c.x), Math.abs(b.z - c.z)) - 65, cerca = d < A.ciudadCerca - 65 && c.y < 90; b.c.visible = cerca; b.l.visible = !cerca; }); } } };
 }

@@ -7,7 +7,9 @@
     "pulperia": "python blender/pulperia/baja.py /tmp/ph && python blender/pulperia/pulperia.py /tmp/ph && python blender/pulperia/hornear.py 120 && python blender/pulperia/cosas.py && node blender/pulperia/achica.mjs /tmp/cosas.glb pulperia/cosas.glb",
     "oeste": "node oeste/preparar.mjs",
     "carteles": "node carteles/ubicar.mjs",
-    "ver": "python -m http.server 8000"
+    "ver": "python -m http.server 8000",
+    "dev": "python -m http.server 8000",
+    "start": "python -m http.server 8000"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.0.0",

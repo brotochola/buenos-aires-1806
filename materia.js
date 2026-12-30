@@ -46,6 +46,8 @@ export const U = {
   tAirA: { value: hueco }, tAirD: { value: hueco }, airO: { value: new THREE.Vector3() }, airT: { value: new THREE.Vector3(1, 1, 1) }, airN: { value: new THREE.Vector3(2, 2, 2) }, uPul: { value: new THREE.Vector4(0, 1, 1, 1) }, uLla: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) }, // la pulperia: luz en el aire, prendida o no, maximos y parpadeo, y donde esta cada llama
   tLuz: { value: vacia }, tLuzP: { value: vacia }, tSon: { value: vacia }, kLuz: { value: 0 }, lTop: { value: new THREE.Vector2(1, 1) }, tOlaA: { value: vacia }, tOlaB: { value: vacia }, // la luz horneada del momento: paredes, piso y sondas en el aire; si ya llego, y el valor maximo de cada una. lAb: la luz de cielo a campo abierto
 };
+// lo que sale del panel de ajustes: hasta donde se ve el relieve del suelo, y desde y hasta donde las plantas son una foto
+Object.assign(U, { uRel: { value: 20 }, uFoto: { value: new THREE.Vector2(112, 1100) } });
 export const AREA = 720, CENTRO = [0, -10], AREAV = 440, CENTROV = [0, -10], NV = 512;
 
 export const RUIDO = `
@@ -294,7 +296,7 @@ export function materiaSuelo(uso) {
     s.vertexShader = VERT(s.vertexShader); if (uso) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 via;attribute vec2 zona;varying vec4 vVia;varying vec2 vZona;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvVia=via;vZona=zona;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       flat varying vec3 cN;${COMUN}
-      uniform sampler2D tC,tN,bC,bN,pC,pN,gC,hN;
+      uniform sampler2D tC,tN,bC,bN,pC,pN,gC,hN;uniform float uRel;
       #ifdef USO
       varying vec4 vVia;varying vec2 vZona;uniform sampler2D tUso;uniform vec4 cajaUso;
       // dos ruedas a 1,70 m una de otra, y varias huellas que se cruzan y se abren
@@ -316,7 +318,7 @@ export function materiaSuelo(uso) {
       #endif
       float dr=caja(p,vec2(0.),vec2(66.6,16.8+3.5*(b-.5)));float emp=(1.-smoothstep(-1.2,1.2,dr+2.6*(fb3(p*.7)-.42)))*llano;
       // relieve por paralaje: se corre la textura segun la altura que ve el ojo
-      float cerca=1.-smoothstep(9.,20.,dist);if(cerca>.01){vec2 pa=vec2(V.x,-V.z)/max(V.y,.16)*.075*cerca;float hh=1.;vec2 q=p;for(int i=0;i<7;i++){hh-=1./7.;q-=pa/7.;if(alt(q,emp)>=hh)break;}p=q;}
+      float cerca=uRel>0.?1.-smoothstep(uRel*.45,uRel,dist):0.;if(cerca>.01){vec2 pa=vec2(V.x,-V.z)/max(V.y,.16)*.075*cerca;float hh=1.;vec2 q=p;for(int i=0;i<7;i++){hh-=1./7.;q-=pa/7.;if(alt(q,emp)>=hh)break;}p=q;}
       vec3 t1=leer(tC,p,${M('tierra')}).rgb,t2=leer(tC,GI*p,${(1 / T.tierra.m * .37).toFixed(4)}).rgb,n1=leer(tN,p,${M('tierra')}).rgb,n2=leer(tN,GI*p,${(1 / T.tierra.m * .37).toFixed(4)}).rgb;
       vec3 m1=leer(bC,p,${M('barro')}).rgb,k1=leer(bN,p,${M('barro')}).rgb,m2=leer(bC,GI*p,${(1 / T.barro.m * .31).toFixed(4)}).rgb,k2=leer(bN,GI*p,${(1 / T.barro.m * .31).toFixed(4)}).rgb;
       float mz=smoothstep(.35,.65,fb3(p*.31+3.));
@@ -386,7 +388,7 @@ export function materiaSuelo(uso) {
       .replace('#include <lights_fragment_end>', LUZ)
       .replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => uso ? 'suelo21' : 'suelo14'; return m;
+  m.customProgramCacheKey = () => uso ? 'suelo22' : 'suelo15'; return m;
 }
 
 // ---------- rio ----------
@@ -435,18 +437,18 @@ export function materiaPlanta(map, { viento = .02, hoja = true, corte = .42, set
 }
 // cada arbol tiene su tono: unos mas verdes, otros mas amarillos. Sale del lugar donde esta, asi es el mismo de lejos y de cerca
 const TONO = 'vec3 tonoDe(vec2 o){vec2 q=fract(o*vec2(.1931,.2717));float a=fract((q.x+.37)*(q.y+.71)*43.7),b=fract((q.x+.11)*(q.y+.53)*91.3);return mix(vec3(.80,.94,.88),vec3(1.32,1.06,.62),a*a)*(.82+.36*b);}';
-// Las de muy lejos son una foto parada que gira hacia la camara. Aparecen recien pasado 'desde', donde dejan de dibujarse las de verdad
-export function materiaLejos(map, desde, hasta) {
+// Las de muy lejos son una foto parada que gira hacia la camara. Aparecen recien pasado uFoto.x metros, donde dejan de dibujarse las de verdad
+export function materiaLejos(map) {
   const m = new THREE.MeshStandardMaterial({ map, roughness: .95, side: THREE.DoubleSide, alphaTest: .4 }); m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; m.alphaToCoverage = true; m.envMapIntensity = .4;
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#b8452a') } }); s.vertexShader = VERT(s.vertexShader).replace('#include <common>', '#include <common>\nattribute vec4 lugar,forma,celda;varying vec3 vTo;' + TONO).replace('#include <fog_vertex>', '#include <fog_vertex>\nvTo=tonoDe(lugar.xz);')
+    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#b8452a') } }); s.vertexShader = VERT(s.vertexShader).replace('#include <common>', '#include <common>\nattribute vec4 lugar,forma,celda;uniform vec2 uFoto;varying vec3 vTo;' + TONO).replace('#include <fog_vertex>', '#include <fog_vertex>\nvTo=tonoDe(lugar.xz);')
       .replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv=celda.xy+uv*celda.zw;')
       // forma: ancho, alto, giro, y si es un cerco (no gira). Dos fotos cruzadas para los arboles
-      .replace('#include <begin_vertex>', `vec3 transformed;{vec2 d=cameraPosition.xz-lugar.xz;float l=length(d),ver=step(lugar.w,l)*step(l,${hasta.toFixed(1)});vec2 e=forma.w>.5?vec2(cos(forma.z),-sin(forma.z)):normalize(vec2(d.y,-d.x));transformed=vec3(lugar.x+e.x*position.x*forma.x,lugar.y+position.y*forma.y,lugar.z+e.y*position.x*forma.x)*ver;if(ver<.5)transformed=vec3(0.,-9e3,0.);}`)
+      .replace('#include <begin_vertex>', `vec3 transformed;{vec2 d=cameraPosition.xz-lugar.xz;float l=length(d),ver=step(min(lugar.w,uFoto.x),l)*step(l,uFoto.y);vec2 e=forma.w>.5?vec2(cos(forma.z),-sin(forma.z)):normalize(vec2(d.y,-d.x));transformed=vec3(lugar.x+e.x*position.x*forma.x,lugar.y+position.y*forma.y,lugar.z+e.y*position.x*forma.x)*ver;if(ver<.5)transformed=vec3(0.,-9e3,0.);}`)
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal;{vec2 d=normalize(cameraPosition.xz-lugar.xz),e=vec2(d.y,-d.x);objectNormal=normalize(vec3(d.x*.5+e.x*position.x*.8,.75,d.y*.5+e.y*position.x*.8));}');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono;varying vec3 vTo;${COMUN}`).replace('#include <color_fragment>', '#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=vTo*(.80+.42*vn(wP.xz*.21))*1.2;diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);')
       .replace('#include <normal_fragment_maps>', 'nW=normalize(inverseTransformDirection(vNormal,viewMatrix));normal=normalize(vNormal);').replace('#include <lights_fragment_end>', LUZ.replace('vec3 nC=normalize(cN);if(dot(nC,nW)<0.)nC=-nC;', 'vec3 nC=nW;')).replace('#include <fog_fragment>', AIRE);
-  }; m.customProgramCacheKey = () => 'lj4' + desde + hasta; return m;
+  }; m.customProgramCacheKey = () => 'lj5'; return m;
 }
 // El agua quieta y barrosa de los arroyos: refleja el cielo, con ondas chicas
 export function materiaArroyo() {

@@ -33,6 +33,7 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | Edificios de la plaza, sus ocho manzanas y las iglesias | `blender/plaza.py` |
 | El resto de las casas del centro | `ciudad/casas.js` (qué forma tiene cada una) y `ciudad/ciudad.js` (qué se dibuja según la distancia). Salen de `mapa/mapa.json` al cargar, sin Blender |
 | Luz horneada | `blender/hornear_luz.py` → `tex/luz_*` (imagen para paredes, imagen para piso, sondas en el aire) |
+| Parámetros del dibujo y calidades | `ajustes.js`: la tabla con el valor de cada calidad. Un control nuevo es un renglón ahí y leer `A.clave` donde haga falta; si hay que rehacer algo cuando cambia, va en `REHACE`, en `visor.js`. `panel.js` arma los controles solo |
 | Gente y animales | `vida.js`, `vecinos.js`, `personas.js`, `blender/gente/` |
 | Cómo camina el jugador y su saco | `anda()` en `vida.js`, `blender/gente/paso/paso.py` (el uso está arriba del archivo). Si cambia un paso, copiar los metros por ciclo en `LARGO` |
 | Pulpería | `pulperia.js`, `pulperia/`, `blender/pulperia/` |
@@ -67,6 +68,12 @@ npm run pulperia    # pulpería, unos 5 minutos
 npm run oeste       # del mapa al campo, un segundo
 npm run carteles    # busca pared para cada cartel de la ciudad, 5 segundos
 npm run ver
+```
+`npm run dev` y `npm start` hacen lo mismo que `ver`: http://localhost:8000.
+
+Cuánto trabaja la placa de esta computadora con cada configuración, sin instalar nada (un minuto y medio; los ajustes se escriben como los copia el panel):
+```
+node pruebas/placa.mjs mercado,vado "alta" "alta sombraHz:30" "maxima"
 ```
 Fotos automáticas, con Playwright instalado. Cada vista tarda unos 2 minutos sin placa de video y la hora va de 0 a 24:
 ```

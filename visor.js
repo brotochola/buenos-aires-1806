@@ -18,9 +18,10 @@ import { ponerCarteles } from './carteles/carteles.js';
 import { nivelAgua } from './oeste/relieve.js';
 import { ponerHabitantes } from './oeste/habitantes.js';
 import { ponerMarca } from './marca.js';
+import { A, AJUSTES, calcula } from './ajustes.js';
 
 const { lienzo: LZ, mapa: MAPA, puerto, E, tactil, sync } = self.inicio, dice = (t, d) => postMessage({ t, ...d });
-let { pantalla } = self.inicio;
+let { pantalla } = self.inicio; Object.assign(A, calcula(E.calidad, E.toques, tactil)); // los ajustes del dibujo: ajustes.js
 // lo que manda la fisica se lee sin copiar ('hold'): se agarra el ultimo buffer y se devuelve en el mismo cuadro
 const S = joinSync(sync, { hold: ['reloj'] }), mando = S.cols.mando;
 
@@ -32,10 +33,10 @@ const materia = (n, c, t, x, h) => conFina(new THREE.MeshStandardMaterial({ colo
 const R = new THREE.WebGLRenderer({ canvas: LZ, antialias: false, powerPreference: 'high-performance' });
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false;
 R.toneMapping = THREE.AgXToneMapping; R.toneMappingExposure = 1.28;
-let DPR = Math.min(pantalla.dpr, tactil ? 1.25 : 1.5);
+const puntos = () => Math.min(pantalla.dpr, A.puntos) * A.resolucion / 100; let DPR = puntos();
 const esc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, .15, 6000);
 const orb = { target: new THREE.Vector3() }; // centro de la vista desde el aire
-const sol = new THREE.DirectionalLight(0xffffff, 3); sol.castShadow = true; sol.shadow.mapSize.setScalar(tactil ? 2048 : 4096); sol.shadow.bias = -.00012; sol.shadow.normalBias = .03; esc.add(sol, sol.target);
+const sol = new THREE.DirectionalLight(0xffffff, 3); sol.castShadow = true; sol.shadow.mapSize.setScalar(A.sombraMapa); sol.shadow.bias = -.00012; sol.shadow.normalBias = .03; esc.add(sol, sol.target);
 const cielo = new THREE.HemisphereLight(0xffffff, 0x7a5b40, .5); esc.add(cielo);
 esc.fog = new THREE.FogExp2(0xc9bda8, .002);
 
@@ -133,7 +134,7 @@ function luz() {
 const luzDir = new THREE.Vector3(0, 1, 0);
 const uls = new THREE.Vector3(1e9, 0, 0); let ulr = 0;
 function sombra(ya) {
-  const c = E.orbita ? orb.target : cam.position, r = E.orbita ? clamp(cam.position.distanceTo(orb.target) * .75, 120, 300) : E.dios ? clamp(Math.round(cam.position.y / 20) * 32, 95, 300) : 95;
+  const c = E.orbita ? orb.target : cam.position, r = E.orbita ? clamp(cam.position.distanceTo(orb.target) * .75, 120, 300) : E.dios ? clamp(Math.round(cam.position.y / 20) * 32, 95, 300) : A.sombraLejos;
   if (!ya && uls.distanceTo(c) < r * .22 && r === ulr) return; uls.copy(c); ulr = r; const f = new THREE.Vector3(); cam.getWorldDirection(f); f.y = 0; const m = c.clone().addScaledVector(f, E.orbita ? 0 : r * .55); m.y = 0;
   // el mapa de sombras se corre de a puntos enteros: si no, al caminar los bordes de las sombras tiemblan
   { const p = 2 * r / sol.shadow.mapSize.x, z = luzDir, a = new THREE.Vector3(0, 1, 0).cross(z).normalize(), b = z.clone().cross(a), da = m.dot(a), db = m.dot(b); m.addScaledVector(a, Math.round(da / p) * p - da).addScaledVector(b, Math.round(db / p) * p - db); }
@@ -219,11 +220,11 @@ function ponerVerde(ARB) {
   // las piedritas tienen 20 triangulos y no hacen sombra; las que pasan de 10 cm, 80
   const chica = new THREE.IcosahedronGeometry(1, 0); { const q = chica.attributes.position; for (let i = 0; i < q.count; i++) { const f = .82 + .36 * ((Math.sin(q.getX(i) * 7 + q.getY(i) * 5) + 1) / 2); q.setXYZ(i, q.getX(i) * f, q.getY(i) * f * .62, q.getZ(i) * f); } chica.deleteAttribute('uv'); chica.setIndex([...Array(q.count).keys()]); chica.computeVertexNormals(); }
   const mS = materia('losa', new THREE.Color(.30, .27, .23), '#b8452a'), ubica = S => matrices(S, l => { v0.set(l[0], l[1], l[2]); qt.setFromEuler(new THREE.Euler(az() * .5, az() * 6, az() * .5)); v1.set(l[3] * (.7 + az() * .7), l[3], l[3]); }), S1 = S.filter(l => l[3] < .1), S2 = S.filter(l => l[3] >= .1); lod([[chica, mS, 0]], null, ubica(S1), S1.length, 34); lod([[pi, mS, 1]], null, ubica(S2), S2.length, 60);
-  const NP = nivel === 0 ? 0 : 5200, LP = 26, B = new Float32Array(NP * 5); for (let i = 0; i < NP; i++) { const g = az(); B.set([az() * LP, az() * LP, .006 + g ** 6 * .055 + az() * .007, az() * 6.28, az()], i * 5); }
+  const NP = 8000, LP = 26, B = new Float32Array(NP * 5); for (let i = 0; i < NP; i++) { const g = az(); B.set([az() * LP, az() * LP, .006 + g ** 6 * .055 + az() * .007, az() * 6.28, az()], i * 5); }
   const canto = new THREE.OctahedronGeometry(1, 0); canto.deleteAttribute('uv'); canto.scale(1, .62, .85); canto.setIndex([...Array(24).keys()]); // miden uno o dos centimetros: con ocho caras alcanza
   const im = new THREE.InstancedMesh(canto, materia('losa', new THREE.Color(.33, .25, .175), '#b8452a'), NP); im.frustumCulled = false; im.receiveShadow = true; esc.add(im);  const ulP = new THREE.Vector2(1e9, 0), eu = new THREE.Euler();
-  piedritas = () => { const c = cam.position; if (E.orbita || c.y - piso(c.x, c.z) > 12) { im.visible = false; return; } im.visible = true; if (Math.hypot(c.x - ulP.x, c.z - ulP.y) < 1.5) return; ulP.set(c.x, c.z);
-    for (let i = 0; i < NP; i++) { const p = i * 5, x = c.x - LP / 2 + ((B[p] - c.x) % LP + LP) % LP, z = c.z - LP / 2 + ((B[p + 1] - c.z) % LP + LP) % LP, d = Math.hypot(x - c.x, z - c.z), k = clamp((LP / 2 - d) / 3, 0, 1), e = B[p + 2] * k, y = piso(x, z); v0.set(x, y - e * .12, z); qt.setFromEuler(eu.set(B[p + 4] * .6, B[p + 3], 0)); v1.set(e * (.8 + B[p + 4] * .7), e, e); if (k <= 0 || (Math.abs(x) < 66 && Math.abs(z) < 17)) v1.setScalar(0); im.setMatrixAt(i, mt4.compose(v0, qt, v1)); } im.instanceMatrix.needsUpdate = true; };
+  piedritas = ya => { const c = cam.position; if (E.orbita || !A.piedritas || c.y - piso(c.x, c.z) > 12) { im.visible = false; return; } im.visible = true; if (!ya && Math.hypot(c.x - ulP.x, c.z - ulP.y) < 1.5) return; im.count = Math.min(NP, A.piedritas); ulP.set(c.x, c.z);
+    for (let i = 0; i < im.count; i++) { const p = i * 5, x = c.x - LP / 2 + ((B[p] - c.x) % LP + LP) % LP, z = c.z - LP / 2 + ((B[p + 1] - c.z) % LP + LP) % LP, d = Math.hypot(x - c.x, z - c.z), k = clamp((LP / 2 - d) / 3, 0, 1), e = B[p + 2] * k, y = piso(x, z); v0.set(x, y - e * .12, z); qt.setFromEuler(eu.set(B[p + 4] * .6, B[p + 3], 0)); v1.set(e * (.8 + B[p + 4] * .7), e, e); if (k <= 0 || (Math.abs(x) < 66 && Math.abs(z) < 17)) v1.setScalar(0); im.setMatrixAt(i, mt4.compose(v0, qt, v1)); } im.instanceMatrix.needsUpdate = true; };
 }
 const cercaMuro = (x, z) => { for (const [a, b] of [[1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]]) if (choca(x + a, z + b)) return !choca(x, z); return false; };
 
@@ -363,8 +364,8 @@ function mira(ah) { // diez veces por segundo: el mas centrado de los que estan 
 
 // ---------- composicion ----------
 let comp, ao, fin; function armar() {
-  const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }); comp = new EffectComposer(R, rt); comp.addPass(new RenderPass(esc, cam));
-  if (!tactil) { ao = new GTAOPass(esc, cam, 4, 4); ao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 10 }); ao.blendIntensity = .9; comp.addPass(ao); }
+  const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: A.bordes }); comp = new EffectComposer(R, rt); comp.addPass(new RenderPass(esc, cam));
+  if (!tactil) { ao = new GTAOPass(esc, cam, 4, 4); ao.updateGtaoMaterial({ radius: A.oclRadio, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: A.oclMuestras }); const mide = ao.setSize.bind(ao); ao.setSize = (w, h) => { const k = A.oclMitad ? .5 : 1; mide(Math.ceil(w * k), Math.ceil(h * k)); }; comp.addPass(ao); }
   comp.addPass(new OutputPass());
   fin = new ShaderPass({ uniforms: { tDiffuse: { value: null }, t: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse;uniform float t;
     float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -374,13 +375,13 @@ let comp, ao, fin; function armar() {
 function medir() { const { w, h } = pantalla; cam.aspect = w / h; cam.updateProjectionMatrix(); R.setPixelRatio(DPR); R.setSize(w, h, false); comp.setPixelRatio(DPR); comp.setSize(w, h); }
 
 // ---------- calidad ----------
-let fino = false, nivel = 2, avisos = []; // nivel: 0 liviana, 1 media, 2 alta (mas resolucion), 3 maxima (oclusion calculada en vivo)
+let fino = false, nivel = A.finos, avisos = []; // fino: ya estan preparados los materiales finos. nivel: 1 si se usan, 0 los simples
 const falla = t => { avisos.push(t); dice('falla', { txt: t }); };
 const gl = R.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info'), PLACA = (dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'desconocida').replace(/^ANGLE \((.*)\)$/, '$1');
 R.debug.onShaderError = (g, p, a, b) => { const l = (g.getShaderInfoLog(b) || g.getShaderInfoLog(a) || g.getProgramInfoLog(p) || 'sin detalle').trim().slice(0, 300); console.error('shader', l); falla('Un material no compiló en esta placa: ' + l); };
 R.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); lista = false; dice('perdida'); });
 let pasoFino = '', diagUl = '';
-function diag() { const t = `Placa: ${PLACA}. Calidad ${['liviana', 'media', 'alta', 'máxima'][nivel]}${DPR < 1 && E.calidad === 'auto' ? ', con menos resolución para ganar velocidad' : ''}. ${pasoFino}${avisos.length ? ' ' + avisos[avisos.length - 1] : ''}`; if (t !== diagUl) dice('diag', { txt: diagUl = t }); }
+function diag() { const t = `Placa: ${PLACA}. Calidad ${{ baja: 'liviana', media: 'media', alta: 'alta', maxima: 'máxima' }[E.calidad] || 'automática'}${Object.keys(E.toques || {}).length ? ', con cambios' : ''}${A.solo && DPR < puntos() ? ', con menos resolución para ganar velocidad' : ''}. ${pasoFino}${avisos.length ? ' ' + avisos[avisos.length - 1] : ''}`; if (t !== diagUl) dice('diag', { txt: diagUl = t }); }
 // la luz horneada: tres imagenes por momento del dia. Solo queda en la placa la del momento que se esta viendo
 // el ojo se acostumbra: segun la luz horneada del lugar donde esta la camara, la imagen se aclara de a poco (hasta tres veces) o vuelve a la normalidad
 const OJO = { base: 1.42, k: 1, d: null, ref: 1, n: 0 };
@@ -399,9 +400,17 @@ function traeLuz() { // devuelve si ya esta la del momento actual; si no, la va 
     U.lTop.value.set(tb[id].top, tb[id].sondas); U.lAb.value.setRGB(...tb[id].abierto); U.kLuz.value = 1; LUCES.hay = k; leeSondas(c, tb[id].sondas, tb[id].abierto); OJO.ya = true; pide.luz = true;
   }).catch(e => { console.warn('luz horneada', e); LUCES.hay = k; U.kLuz.value = 0; pide.luz = true; }); return false;
 }
-function medirCalidad() {
-  nivel = { baja: 0, media: 1, alta: 2, maxima: 3, auto: tactil ? 1 : 2 }[E.calidad] ?? 2; DPR = Math.min(pantalla.dpr, nivel >= 2 ? (tactil ? 1.25 : 1.5) : 1); if (ao) ao.enabled = nivel === 3; medir();
-  esc.traverse(o => { if (o.isMesh && o.userData.fina) o.material = nivel ? o.userData.fina : o.userData.simple; }); if (nivel && !fino && lista) afinar(); diag();
+// cuando cambia un ajuste se rehace solo lo que depende de el (el campo `rehace` de la tabla, en ajustes.js)
+const REHACE = {
+  imagen() { DPR = puntos(); for (const t of [comp.renderTarget1, comp.renderTarget2]) if (t.samples !== A.bordes) { t.samples = A.bordes; t.dispose(); } medir(); },
+  oclusion() { if (!ao) return; ao.enabled = !!A.ocl; ao.updateGtaoMaterial({ radius: A.oclRadio, samples: A.oclMuestras }); ao.blendIntensity = A.oclFuerza / 100; medir(); },
+  sombra() { const s = sol.shadow; if (s.mapSize.x !== A.sombraMapa) { s.mapSize.setScalar(A.sombraMapa); s.map?.dispose(); s.map = null; } s.radius = A.sombraBorde; s.intensity = A.sombraFuerza / 100; sombra(true); },
+  materiales() { nivel = A.finos; esc.traverse(o => { if (o.isMesh && o.userData.fina) o.material = nivel ? o.userData.fina : o.userData.simple; }); if (nivel && !fino && lista) afinar(); },
+  relieve() { U.uRel.value = A.relieve; }, campo() { OE?.rehace(); }, ciudad() { repartir(true); }, piedritas() { piedritas?.(true); },
+};
+function ajusta(todo) { // todo: tambien lo que no cambio (al arrancar, y al cambiar el tamaño de la ventana)
+  const B = calcula(E.calidad, E.toques, tactil), H = new Set(todo || A.solo || B.solo ? ['imagen', 'materiales'] : []); for (const q of AJUSTES) { if (q.rehace && (todo || A[q.k] !== B[q.k])) H.add(q.rehace); A[q.k] = B[q.k]; }
+  for (const h of H) REHACE[h](); lentos = cuenta = 0; diag();
 }
 let afinando = false; async function afinar() { // prepara cada material fino sin frenar la pagina y lo cambia cuando esta listo
   if (afinando || fino || !nivel) return; afinando = true; const G = new Map(); esc.traverse(o => { if (o.isMesh && o.material?.userData?.hacer) { if (!G.has(o.material)) G.set(o.material, []); G.get(o.material).push(o); } });
@@ -432,9 +441,9 @@ const durante = (k, f) => (...a) => { const antes = act; etapa(k); f(...a); etap
 function juntaPlaca() {
   if (!ext) return; if (cola.length && gl.getParameter(ext.GPU_DISJOINT_EXT)) { for (const [q] of cola.splice(0)) if (q) gl.deleteQuery(q); gpu.fill(0); nPlaca = 0; } // la placa cambio de velocidad: esos tiempos no valen
   while (cola.length) { const [q, k] = cola[0]; if (!q) { nPlaca++; cola.shift(); continue; } if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) break; gpu[k] += gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; libres.push(q); cola.shift(); }
-  midePlaca = E.tiempos && cola.length < 60; // solo si se estan mirando
+  midePlaca = (E.tiempos || E.mide) && cola.length < 60; // solo si se estan mirando
 }
-{ const f = R.shadowMap.render.bind(R.shadowMap); R.shadowMap.render = (...a) => { if (!R.shadowMap.needsUpdate) return f(...a); const antes = V?.dobles(true); durante(D.SOMBRAS, f)(...a); V?.dobles(antes); }; } // three las dibuja en el medio de otra etapa
+{ const f = R.shadowMap.render.bind(R.shadowMap); R.shadowMap.render = (...a) => { if (!A.sombraFuerza) R.shadowMap.needsUpdate = false; if (!R.shadowMap.needsUpdate || !a[0].length) return f(...a); const antes = V?.dobles(true); durante(D.SOMBRAS, f)(...a); V?.dobles(antes); }; } // three las dibuja en el medio de otra etapa
 function cronometra() { comp.passes.forEach((p, i) => { p.render = durante(i === 0 ? D.ESCENA : p === ao ? D.OCLUSION : D.FINAL, p.render.bind(p)); }); }
 function informa(ah) {
   const r = reloj, dt = ah - r.t; if (dt < 500 || !r.n) return; const c = S.cols.medidas; let s = 0; c[0] = r.n / dt * 1000; c[1] = dt / r.n; c[2] = r.peor; cpu.forEach((v, i) => { c[T_DIBUJO + i] = v / r.n; s += v / r.n; }); c[3] = s;
@@ -447,23 +456,23 @@ function informa(ah) {
 const pide = { luz: false, calidad: false, plano: false, pantalla: false, mapa: false };
 function atiende({ t, d }) {
   if (t === 'pantalla') { pantalla = d; pide.pantalla = true; return; } if (t === 'charla') return charlar(d); if (t !== 'E') return; Object.assign(E, d);
-  for (const k in d) { if (/hora|bruma|barro|luna|fiesta/.test(k)) pide.luz = true; if (k === 'calidad') pide.calidad = true; if (k === 'plano') pide.plano = true; if (k === 'mapa') pide.mapa = true; if (k === 'cierto') U.cierto.value = d[k] ? 1 : 0; }
+  for (const k in d) { if (/hora|bruma|barro|luna|fiesta/.test(k)) pide.luz = true; if (k === 'calidad' || k === 'toques') pide.calidad = true; if (k === 'plano') pide.plano = true; if (k === 'mapa') pide.mapa = true; if (k === 'cierto') U.cierto.value = d[k] ? 1 : 0; }
 }
 self.onmessage = ({ data }) => atiende(data); for (const d of self.cola.splice(0)) atiende(d);
-function aplica() { const p = pide; if (p.pantalla || p.calidad) { medirCalidad(); lentos = cuenta = 0; } const falta = p.luz && !traeLuz() && LUCES.hay >= 0; if (p.luz && !falta) { luz(); turno(); PUL?.momento(cualMomento() === 3); if (E.aviso) { avisaLuz = 2; } } if (p.plano) verPlano(); if (p.mapa) ultM = ''; for (const k in p) p[k] = false; p.luz = falta; }
+function aplica() { const p = pide; if (p.calidad) ajusta(); if (p.pantalla) { REHACE.imagen(); lentos = cuenta = 0; } const falta = p.luz && !traeLuz() && LUCES.hay >= 0; if (p.luz && !falta) { luz(); turno(); PUL?.momento(cualMomento() === 3); if (E.aviso) { avisaLuz = 2; } } if (p.plano) verPlano(); if (p.mapa) ultM = ''; for (const k in p) p[k] = false; p.luz = falta; }
 
 // ---------- bucle ----------
 let MARCA = null; // el destino marcado en el mapa
 let avisaLuz = 0, ulS = 0, ult = performance.now(), lentos = 0, cuenta = 0, lista = false, vMando = 0; const proximo = self.requestAnimationFrame ? f => self.requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
 function cuadro() {
-  proximo(cuadro); const ah = performance.now(), real = ah - ult, dt = Math.min(.1, real / 1000); ult = ah; if (!lista || mando[M.VISTO] === 0) { reloj.t = ah; reloj.n = 0; cpu.fill(0); return; }
+  proximo(cuadro); const ah = performance.now(), real = ah - ult; if (A.tope && lista && real < 1000 / A.tope - 3) return; const dt = Math.min(.1, real / 1000); ult = ah; if (!lista || mando[M.VISTO] === 0) { reloj.t = ah; reloj.n = 0; cpu.fill(0); return; }
   juntaPlaca(); etapa(D.RECIBE); recibe(); etapa(D.CAMARA); aplica(); camara(dt); acostumbra(dt, OJO.ya || mando[M.TELE] !== OJO.salto); OJO.ya = false; OJO.salto = mando[M.TELE]; R.info.reset();
   U.t.value = uC.t.value = ah / 1000; fin.uniforms.t.value = (ah / 1000) % 10; domo.position.copy(cam.position); PUL?.cuadro(ah / 1000); (MARCA ??= ponerMarca(esc, piso))(E.destino || null, ah / 1000, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), E.hora > 19);
   if (bandera) { const p = bandera.geometry.attributes.position, b = bandera.userData.b; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 1.7 - ah * .006) * .11 * x; p.array[i * 3 + 1] = b[i * 3 + 1] - x * x * .018; } p.needsUpdate = true; }
-  etapa(D.DETALLE); repartir(false); if (OE?.cuadro(cam)) R.shadowMap.needsUpdate = true; vive(dt); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > (E.orbita || E.dios ? 400 : 60)) { ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
+  etapa(D.DETALLE); repartir(false); if (OE?.cuadro(cam)) R.shadowMap.needsUpdate = true; vive(dt); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > (E.orbita || E.dios ? 400 : A.sombraHz ? 1000 / A.sombraHz - 4 : 0)) { /* 4 ms de changüí: los cuadros no caen justo */ ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
   { const v = cam.position.z > -2900; if (scene_ && scene_.visible !== v) scene_.visible = suelito.visible = v; } etapa(D.ESCENA); mueveRio(R, ah / 1000, dt, cam); comp.render(); if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
   const v = mando[M.SEG] * 1000 + mando[M.MS]; if (v !== vMando) { vMando = v; const l = clock() - v; if (l < 1000) reloj.lat = reloj.lat ? reloj.lat * .9 + l * .1 : l; } reloj.n++; reloj.total = (reloj.total || 0) + 1; reloj.peor = Math.max(reloj.peor, real); informa(ah);
-  if (E.calidad === 'auto' && fino && real < 400 && ++cuenta > 12) { lentos = lentos ? lentos * .96 + real * .04 : real; if (cuenta > 100 && lentos > 36) { if (DPR > .8) { DPR = Math.max(.75, DPR * .8); medir(); } else if (nivel) { nivel = 0; esc.traverse(o => { if (o.isMesh && o.userData.simple) o.material = o.userData.simple; }); } cuenta = lentos = 0; } }
+  if (A.solo && fino && real < 400 && ++cuenta > 12) { lentos = lentos ? lentos * .96 + real * .04 : real; if (cuenta > 100 && lentos > 36) { if (DPR > .8) { DPR = Math.max(.75, DPR * .8); medir(); } else if (nivel) { nivel = 0; esc.traverse(o => { if (o.isMesh && o.userData.simple) o.material = o.userData.simple; }); } cuenta = lentos = 0; } }
 }
 
 // ---------- vida: gente, caballos y carretas ----------
@@ -623,7 +632,7 @@ async function empezar() {
     const { scene } = await new GLTFLoader().parseAsync(glb, ''); scene_ = scene; const far = await (await fetch('faroles.json')).json(); alCargar(() => { }, Math.min(8, R.capabilities.getMaxAnisotropy())); const cache = {}, tono = Object.fromEntries(FUENTES.map(f => [f[0], TONO[f[2]]]));
     scene.updateMatrixWorld(true); const PZ = {}, INS = await (await fetch('piezas.json')).json(), ARB = await (await fetch('arboles.json')).json(), sacar = []; scene.traverse(o => { if (!o.isMesh) return; const [ed, mt] = (o.name.includes('__') ? o.name : o.parent.name).split('__'); if (ed === 'costa') return void sacar.push(o); /* los barcos viejos */ if (ed.startsWith('pz_')) { const k = ed.slice(3); (PZ[k] ??= []).push([plana(o), cache['pz' + mt] ??= materia(o.material.name, o.material.color, TONO[2])]); sacar.push(o); return; } const n = (o.material.name || mt), k = ed + n; o.material = cache[k + (MENUDO.test(`${ed}__${n}`) ? 1 : 0)] ??= materia(n, o.material.color, tono[ed] || '#888', null, !!o.geometry.attributes.uv && !MENUDO.test(`${ed}__${n}`)); o.castShadow = true; o.receiveShadow = true; if (ed === 'pulperia' && n === 'teja') o.material = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }); /* tapa la luz, no se ve: encima van las tejas */ cortar(o); if (!/^(fruta|urna)/.test(n)) PARED.push(o); });
     for (const o of sacar) o.removeFromParent(); dice('paso', { txt: 'Levantando la ciudad' }); CIUDAD = await ponerCiudad({ esc, materia, lod, PZ, tono: TONO[2] }); PARED.push(...CIUDAD.solidos); scene.add(CIUDAD.grupo); esc.add(scene); CIUDAD.reparte({ x: 0, y: 200, z: 0 }); mapaAlturas(scene); ponerMapa(scene); for (const o of CIUDAD.solidos) cortar(o); terreno(); const campo = ponerOeste({ esc, falla }).catch(e => { console.error(e); falla('No se pudo cargar el campo: ' + (e?.message || e)); return null; }); ponerManchas(); hacerRio(esc, conFina); flamea(); ponerFaroles(luces(far), 7); ponerPiezas(PZ, INS); ponerVerde([...ARB, ...CIUDAD.arboles]); armar();
-    paredes(); recibe(); camara(1); medirCalidad(); luz(); verPlano(); repartir(true); lista = true; dice('lista'); OE = await campo; OE?.cuadro(cam); await new Promise(r => setTimeout(r, 250)); afinar(); ponerPulperia({ esc, halo, falla }).then(p => { PUL = p; p.momento(cualMomento() === 3); }).catch(e => { console.error(e); falla('No se pudo cargar la pulpería: ' + e.message); }); poblar().catch(e => { console.error(e); falla('No se pudo cargar la gente: ' + e.message); });
+    paredes(); recibe(); camara(1); ajusta(true); luz(); verPlano(); repartir(true); lista = true; dice('lista'); OE = await campo; OE?.cuadro(cam); await new Promise(r => setTimeout(r, 250)); afinar(); ponerPulperia({ esc, halo, falla }).then(p => { PUL = p; p.momento(cualMomento() === 3); }).catch(e => { console.error(e); falla('No se pudo cargar la pulpería: ' + e.message); }); poblar().catch(e => { console.error(e); falla('No se pudo cargar la gente: ' + e.message); });
   } catch (e) { console.error(e); falla('No se pudo cargar la plaza: ' + (e?.message || e)); }
 }
 let OE = null, HAB = null; // el campo, de la plaza a Flores: oeste/oeste.js
@@ -633,4 +642,4 @@ const PARED = []; function paredes() { // la fisica choca contra los mismos tria
   puerto.postMessage({ t: 'mundo', pos, ix }, [pos.buffer, ix.buffer]);
 }
 proximo(cuadro); empezar();
-self.__plaza = { get CARTELES() { return CARTELES; }, get PUL() { return PUL; }, get PARR() { return PARR; }, get OE() { return OE; }, get HAB() { return HAB; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT };
+self.__plaza = { get CARTELES() { return CARTELES; }, get PUL() { return PUL; }, get PARR() { return PARR; }, get OE() { return OE; }, get HAB() { return HAB; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT, A };

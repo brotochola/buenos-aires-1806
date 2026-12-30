@@ -11,6 +11,7 @@ La Plaza Mayor y la Plaza del Fuerte de Buenos Aires en tiempos de las Invasione
 | Dónde | Qué |
 |---|---|
 | `index.html`, `principal.js` | La página y el hilo principal: teclado, mouse y panel. Sin build. |
+| `ajustes.js`, `panel.js` | Todos los parámetros del dibujo en una tabla, y el panel que se arma con ella. |
 | `pinta.js`, `visor.js`, `materia.js` | El hilo de dibujo: three.js sobre un OffscreenCanvas, y los materiales. |
 | `rio.js`, `playa.js` | El agua, las olas, los barcos, y todo lo que hay en la costa. |
 | `pulperia.js`, `pulperia/` | La pulpería de la esquina: modelo, luz de las velas, puertas de día y de noche, y contra qué se choca. |
