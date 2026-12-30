@@ -5,7 +5,7 @@ import { suelo } from '../terreno.js';
 import { H2, CAMINOS, aLaVia, cruceDe, cauce, banado, llano, PASOS } from './relieve.js';
 import { pedazo, LADO, RANCHO, parcelaEn, enCasa, hechoEnPlaza, delCasco } from './campo.js';
 const VE = 215; // de ahi para afuera nadie se dibuja
-export function ponerHabitantes({ esc, V }) {
+export function ponerHabitantes({ esc, V, halo, avisa }) {
   const COLOR = [[1, 1, 1], [2.6, 1.5, .7], [.55, .8, 1.3], [3.4, 2.9, 2.1]].map(c => new THREE.Color(...c));
   // ---------- quietos: cada pedazo de 128 m dice que hay en el, siempre lo mismo ----------
   const sitios = new Map(); function sitiosDe(i, j) {
@@ -28,6 +28,12 @@ export function ponerHabitantes({ esc, V }) {
     for (const k in cuerpos) { const N = T[k].sort((a, b) => a[0] - b[0]).slice(0, cuerpos[k].length).map(a => a[1]), quiere = new Set(N); for (const q of cuerpos[k]) if (q.s) { if (quiere.has(q.s)) quiere.delete(q.s); else { q.s = null; q.b.fuera = true; } } for (const s of quiere) { const q = cuerpos[k].find(q => !q.s); if (!q) break; q.s = s; q.b.fuera = false; q.o.position.set(s[0], suelo(s[0], s[1]), s[1]); q.o.rotation.y = s[2]; } }
     gs = T.gallina.filter(a => a[0] < 90).slice(0, 40).map(a => a[1]);
   }
+  // ---------- de noche: faroles en la galeria de las pulperias, y velas en algunas puertas ----------
+  const luces = halo(Array.from({ length: 220 }, () => [0, -500, 0]), 1.9, 1); luces.visible = false; let LU = [], prendidas = false; const uN = new THREE.Vector3(1e9, 0, 0), LV = 900;
+  function enciende(c) { uN.copy(c); const L = []; for (let i = Math.floor((c.x - LV) / LADO); i <= Math.floor((c.x + LV) / LADO); i++) for (let j = Math.floor((c.z - LV) / LADO); j <= Math.floor((c.z + LV) / LADO); j++) for (const q of pedazo(i, j).casas) { if (delCasco(q.x, q.z)) continue; const d = Math.hypot(q.x - c.x, q.z - c.z), pul = q.que === 'pulperia', h = H2(q.x * 3, q.z * 3, 61); if (d > LV || !pul && h > (q.t === RANCHO ? .5 : .3)) continue; const s = Math.sin(q.g), k = Math.cos(q.g), y = suelo(q.x, q.z), P = (a, b, l) => L.push([d, q.x + s * a + k * l, y + b, q.z + k * a - s * l, h % 1 * .9 + .03 + l * .001]); if (pul) { P(q.f * .5 + .3, 1.95, -3); P(q.f * .5 + .3, 1.95, 2.6); } else P(q.f * .5 + .45, q.t === RANCHO ? 1.45 : 1.8, q.t === RANCHO ? .9 : 1.1); }
+    LU = L.sort((a, b) => a[0] - b[0]).slice(0, 220); const p = luces.geometry.attributes.position; for (let i = 0; i < 220; i++) LU[i] ? p.setXYZ(i, LU[i][1], LU[i][2], LU[i][3]) : p.setXYZ(i, 0, -500, 0); p.needsUpdate = true; }
+  // las que alumbran de verdad: las que estan a menos de 60 m
+  const alumbran = (c, C) => { if (prendidas) for (const l of LU) { if (l[0] > 200) break; const d = Math.hypot(l[1] - c.x, l[3] - c.z); if (d < 60) C.push([d, l[1], l[2], l[3], l[4]]); } };
   // ---------- en viaje por el Camino Real: carretas con su boyero, jinetes y algun caminante ----------
   const R = CAMINOS.find(c => c.id === 'real-oeste').p, S = [0]; for (let i = 2; i < R.length; i += 2) S.push(S.at(-1) + Math.hypot(R[i] - R[i - 2], R[i + 1] - R[i - 1])); const LARGO = S.at(-1);
   const enCamino = (s, o) => { s = Math.min(LARGO - .1, Math.max(0, s)); let a = 0, b = S.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (S[m] <= s) a = m; else b = m; } const k = (s - S[a]) / (S[b] - S[a]), dx = R[b * 2] - R[a * 2], dz = R[b * 2 + 1] - R[a * 2 + 1], l = Math.hypot(dx, dz); o.x = R[a * 2] + dx * k; o.z = R[a * 2 + 1] + dz * k; o.tx = dx / l; o.tz = dz / l; return o; };
@@ -38,12 +44,14 @@ export function ponerHabitantes({ esc, V }) {
   for (let i = 0; i < 4; i++) { const s = V.extra(['negra', 'paisano', 'mujer', 'negro'][i], 'Walk_Loop'); s.vel = .95; VIAJAN.push({ t: 'pie', o: s.caja, b: s, v: (i % 2 ? 1 : -1) * 1.2, s: 90 + i * 131, lado: 5.4 }); }
   const D0 = 330, p = {}, q = {}; let hora = 0; // antes de los 330 m el camino es de la ciudad, y ahi ya anda la gente de la plaza
   // un puente o el fondo de un vado: la altura sale del medio de los dos ejes, para que la carreta se incline
-  function viaja(c, dt) { hora += dt; const [s0, d] = cercano(c), lejos = d > VE + 20 || s0 < D0 - VE; for (const w of VIAJAN) {
-      w.s += w.v * dt; let s = s0 + ((w.s - s0) % AM + AM * 1.5) % AM - AM / 2; const ver = !lejos && s > D0 && s < LARGO - 4 && Math.abs(s - s0) < VE + 40; if (w.b) w.b.fuera = !ver; if (w.h) w.h.fuera = !ver; w.o.visible = ver; if (!ver) continue;
+  let tA = 0; const AV = new Float32Array(8 * 5); function viaja(c, dt, yo, volando) { hora += dt; const [s0, d] = cercano(c), lejos = d > VE + 20 || s0 < D0 - VE; for (const w of VIAJAN) {
+      const cerca_ = w.o.visible ? (yo.x - w.o.position.x) * Math.sin(w.gi || 0) + (yo.z - w.o.position.z) * Math.cos(w.gi || 0) : 99, ancho = w.o.visible ? Math.abs((yo.x - w.o.position.x) * Math.cos(w.gi || 0) - (yo.z - w.o.position.z) * Math.sin(w.gi || 0)) : 99, tapa = !volando && cerca_ > 0 && cerca_ < (w.t === 'carreta' ? 8.6 : 3) && ancho < (w.t === 'carreta' ? 1.6 : 1); w.anda = (w.anda ?? 1) + ((tapa ? 0 : 1) - (w.anda ?? 1)) * Math.min(1, dt * 4); w.s += w.v * dt * w.anda; let s = s0 + ((w.s - s0) % AM + AM * 1.5) % AM - AM / 2; const ver = !lejos && s > D0 && s < LARGO - 4 && Math.abs(s - s0) < VE + 40; if (w.b) w.b.fuera = !ver; if (w.h) w.h.fuera = !ver; w.o.visible = ver; if (!ver) continue;
       const g = Math.sign(w.v), l = w.lado; enCamino(s, p); const x = p.x - p.tz * g * l, z = p.z + p.tx * g * l, gx = p.tx * g, gz = p.tz * g, y0 = suelo(x - gx * 1, z - gz * 1), y1 = suelo(x + gx * 5, z + gz * 5), a = Math.atan2(gx, gz); w.gi = w.gi === undefined || Math.abs(w.sx - s) > 20 ? a : w.gi + Math.atan2(Math.sin(a - w.gi), Math.cos(a - w.gi)) * Math.min(1, dt * .8); w.sx = s;
-      if (w.t === 'carreta') { w.o.position.set(x, y0 + (y1 - y0) / 6, z); w.o.rotation.set(-Math.atan2(y1 - y0, 6), w.gi, 0, 'YXZ'); for (const r of w.ruedas) r.rotation.x += Math.abs(w.v) * dt / 1.15; const hx = x + gx * 5.4 + gz * 1.75, hz = z + gz * 5.4 - gx * 1.75; w.h.caja.position.set(hx, suelo(hx, hz), hz); w.h.caja.rotation.y = w.gi; }
-      else { w.o.position.set(x, suelo(x, z), z); w.o.rotation.y = w.gi; } } }
-  return { cuerpos, VIAJAN, cuadro(c, dt) {
-    if (Math.hypot(c.x - uL.x, c.z - uL.z) > 14) { reparte(c); uL.copy(c); } viaja(c, dt); let n = 0; for (const [i, s] of gs.entries()) { const t = hora * (.5 + (i % 5) * .09) + i * 2.4, k = Math.sin(t) > .25 ? Math.max(0, Math.sin(hora * 7 + i)) * .55 : 0; q4.setFromEuler(eu.set(k, s[2] + Math.sin(hora * .21 + i * 3) * .7, 0, 'YXZ')); m4.compose(v3.set(s[0], suelo(s[0], s[1]), s[1]), q4, e3.setScalar(.9 + s[3] * .25)).multiply(oG.matrixWorld); gal.setMatrixAt(n++, m4); } gal.count = n; gal.visible = n > 0; gal.instanceMatrix.needsUpdate = true;
+      if (w.t === 'carreta') { w.o.position.set(x, y0 + (y1 - y0) / 6, z); w.o.rotation.set(-Math.atan2(y1 - y0, 6), w.gi, 0, 'YXZ'); for (const r of w.ruedas) r.rotation.x += Math.abs(w.v) * w.anda * dt / 1.15; const hx = x + gx * 5.4 + gz * 1.75, hz = z + gz * 5.4 - gx * 1.75; w.h.caja.position.set(hx, suelo(hx, hz), hz); w.h.caja.rotation.y = w.gi; }
+      else { w.o.position.set(x, suelo(x, z), z); w.o.rotation.y = w.gi; } }
+    if (hora - tA > .08) { tA = hora; let n = 0; for (const w of VIAJAN) if (w.t !== 'pie') { const o = w.o; AV.set(o.visible ? [o.position.x, o.position.y, o.position.z, w.gi, w.t === 'carreta' ? 1 : 2] : [0, 0, 0, 0, 0], n++ * 5); } if (AV.some((v, i) => i % 5 === 4 && v) || avisa.hubo) { avisa.hubo = AV.some((v, i) => i % 5 === 4 && v); avisa(AV); } } }
+  return { cuerpos, VIAJAN, alumbran, luces, cuadro(c, dt, yo, volando, k, noche) {
+    luces.visible = prendidas = noche; if (noche) { if (Math.hypot(c.x - uN.x, c.z - uN.z) > 40) enciende(c); luces.material.uniforms.k.value = k; }
+    if (Math.hypot(c.x - uL.x, c.z - uL.z) > 14) { reparte(c); uL.copy(c); } viaja(c, dt, yo, volando); let n = 0; for (const [i, s] of gs.entries()) { const t = hora * (.5 + (i % 5) * .09) + i * 2.4, k = Math.sin(t) > .25 ? Math.max(0, Math.sin(hora * 7 + i)) * .55 : 0; q4.setFromEuler(eu.set(k, s[2] + Math.sin(hora * .21 + i * 3) * .7, 0, 'YXZ')); m4.compose(v3.set(s[0], suelo(s[0], s[1]), s[1]), q4, e3.setScalar(.9 + s[3] * .25)).multiply(oG.matrixWorld); gal.setMatrixAt(n++, m4); } gal.count = n; gal.visible = n > 0; gal.instanceMatrix.needsUpdate = true;
   } };
 }
