@@ -14,7 +14,7 @@ export const calle = n => /^Santísima/.test(n) ? ['Calle de la Santísima', 'TR
 
 // Lugares de la ciudad: id en mapa/mapa.js, hacia donde mira la puerta, y que dice. cuelga: muestra colgada de un hierro. poste: va en un poste, en ese punto. en: el frente donde ponerlo, si en el juego la casa no esta donde dice el mapa. Ortografia de la epoca (quartel, mugeres, virreyna)
 export const LUGARES = [
-  { id: 'cabildo', hacia: 'E', t: ['Casas del', 'CABILDO', 'y Real Cárcel'] },
+  { id: 'cabildo', hacia: 'E', poste: [-33.6, -149.6], t: ['Casas del', 'CABILDO', 'y Real Cárcel'] },
   { id: 'catedral', hacia: 'S', t: ['Santa Iglesia', 'CATEDRAL'] },
   { id: 'fuerte', hacia: 'O', poste: [12.4, 96.6], t: ['Real Fuerte de', 'S. JUAN BALTASAR'] },
   { id: 'san-ignacio', hacia: 'E', t: ['Iglesia de', 'SAN IGNACIO'] },
