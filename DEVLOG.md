@@ -606,8 +606,6 @@ Hasta acá el mundo terminaba a 330 metros de la Recova. Facundo pidió un mapa,
 
 **Falta:** entrar a la pulpería de campo y hablar con la gente de los ranchos.
 
-**Falta:** entrar a la pulpería de campo, luces de noche, hablar con la gente de los ranchos y chocar con las carretas del camino.
-
 ## 26. El centro, según el mapa
 
 ![El centro desde el sur: San Francisco adelante, la plaza y el Fuerte atrás](devlog/26-aire.jpg)
