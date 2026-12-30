@@ -246,7 +246,7 @@ def vereda(F,u0,u1,post=False):              # "apenas una vara de ancho" (Wilde
     if post:
         k=max(1,int((u1-u0)/3.4))
         for i in range(k): poner('poste',F,u0+(u1-u0)*(i+.5)/k,0,1,R.uniform(.92,1.05),v=-1.22)
-def house(F,u0,u1,floors,m,dep,shop=False,arc=False,detail=True,post=False):
+def house(F,u0,u1,floors,m,dep,shop=False,arc=False,detail=True,post=False,esq=False):   # esq: del lado u1 hay otra calle, y ese costado tambien lleva ventanas
     w=u1-u0; hg=4.75; h=(R.uniform(4.2,4.7) if shop else R.uniform(4.7,5.5))+(floors-1)*4.5; fd=min(7,dep*.4); teja=floors==1 and not arc and R.random()<(.5 if shop else .2)
     if not detail:
         A.box(m,F,u0,u1,0,fd,0,h); n=max(1,int(w/3.4)); 
@@ -257,7 +257,9 @@ def house(F,u0,u1,floors,m,dep,shop=False,arc=False,detail=True,post=False):
     else:
         n=max(1,int(w/(3.0 if shop else 3.25))); d=n//2
         s,n=frente(F,u0,u1,h,floors,m,hg,tuple(range(n)) if shop or arc else (d,),n,arc,port=not shop)
-        A.box(m,F,u0,u1,.36,fd,0,h-.02); moldura(F,u0,u1,h); A.box(R.choice([m,GRIS,CAL]),F,u0,u1,-.06,0,0,.62); vereda(F,u0,u1,post)
+        A.box(m,F,u0,u1-(.36 if esq else 0),.36,fd,0,h-.02)
+        if esq: F2=lambda a,v,z:F(u1-v,a,z); frente(F2,0,fd,h,floors,m,hg,(),2); A.box(GRIS,F2,0,fd,-.06,0,0,.62); vereda(F2,-1,fd); (teja or moldura(F2,0,fd,h))
+        moldura(F,u0,u1,h); A.box(R.choice([m,GRIS,CAL]),F,u0,u1,-.06,0,0,.62); vereda(F,u0,u1,post)
         if R.random()<.35:
             for q in(u0+.02,u1-.42): A.box(CAL,F,q,q+.4,-.09,0,.62,h-.4)
         if shop or arc: [farol(F,u0+s*(i+1),2.45,-.45) for i in range(0,max(1,n-1),2) if R.random()<.8]
@@ -279,7 +281,7 @@ def house(F,u0,u1,floors,m,dep,shop=False,arc=False,detail=True,post=False):
     if d2>16:
         aw_=min(4.5,w*.38); hh=min(h,4.6); izq=R.random()<.5; s0=u0 if izq else u1-aw_
         A.box(m,F,s0,s0+aw_,fd,d2*.75,0,hh-.4); A.box(AZO,F,s0+.2,s0+aw_-.2,fd,d2*.75,hh-.4,hh-.36); A.box(m,F,u0,u1,d2*.42,d2*.42+5,0,hh); A.box(PAT,F,u0-.12,u0+.12,fd,d2,0,2.6); A.box(PAT,F,u0,u1,d2-.12,d2+.12,0,2.4)
-        A.box(VER,F,u0,u1,fd,d2*.42,-.2,.04)
+        A.box(VER,F,u0+.03,u1-.03,fd+.02,d2*.42-.02,-.2,.04)
         G=(lambda s0,aw_,izq:(lambda u,v,z:F(s0+aw_+v*-1 if izq else s0+v,u,z)))(s0,aw_,izq)
         if detail:
             for i in range(int((d2*.42-fd)/2.6)): poner('puerta' if i%2 else 'reja',(lambda sg,x0:(lambda u,v,z:F(x0-sg*v,u,z)))(1 if izq else -1,s0+aw_ if izq else s0),fd+1.6+i*2.6,.0 if i%2 else .95,1,.8,v=-.28)
@@ -295,17 +297,24 @@ def sin_dejar(fn):                                 # corre fn sin que quede nada
     for k,v in INS.items(): del v[n[k]:]
 def vecina(F,u0,u1,m):                             # lo que queda del lote al lado de la pulperia
     r=R.getstate(); R.seed(int(abs(u0*10))); house(F,u0,u1,1,m,16,post=True); R.setstate(r)
-def row(p,q,dep=36,style='mix',lo=8,hi=17,detail=True,two=.18,post=False):
+ESQ=6.4                                            # fondo de la casa de esquina. La cuadra que sigue arranca recien ahi: antes las dos casas ocupaban el mismo lugar y las paredes titilaban
+def esquina(hace,F,u,w,ini,fin,fl,m,dep,**k):      # hace: como era. Se corre igual, sin dejar nada, para no mover los sorteos del resto de la ciudad
+    a=R.getstate(); sin_dejar(hace); b=R.getstate(); R.setstate(a); u0=u+(ESQ if ini else 0); u1=u+w
+    if u1-u0<3: A.box(m,F,u0,u1,0,5,0,4.5); A.box(AZO,F,u0,u1,0,5,4.5,4.55); moldura(F,u0,u1,4.5); vereda(F,u0,u1)
+    else: house(F,u0,u1,fl,m,16 if fin else dep,esq=fin,**k)
+    R.setstate(b)
+def row(p,q,dep=36,style='mix',lo=8,hi=17,detail=True,two=.18,post=False,ini=True,fin=True):   # ini, fin: si en esa punta hay esquina con otra cuadra
     F,L=frame(p,q); u=0
     while u<L-.5:
         w=R.uniform(lo,hi)
         if L-u-w<lo*.8: w=L-u
         PU=0 if (p==(xa,W1) and u==0) else 1 if (q==(xa,W1) and u+w>L-.01) else None      # las dos casas que tocan la esquina de la pulperia
         m=R.choice([CAL,CAL,CAL,GRIS,ROSA,OCRE,LAD]) if style!='shop' else R.choice([CAL,GRIS,OCRE,CAL])
-        if R.random()<.05 and style=='mix' and w<14 and detail: A.box(PAT,F,u,u+w,0,.5,0,2.7); vereda(F,u,u+w); p_=F(u+w/2,6,0); ARB.append([round(p_[0],1),round(-p_[1],1),6.5,0])
+        if R.random()<.05 and style=='mix' and w<14 and detail and not(ini and u==0) and not(fin and u+w>L-.01): A.box(PAT,F,u,u+w,0,.5,0,2.7); vereda(F,u,u+w); p_=F(u+w/2,6,0); ARB.append([round(p_[0],1),round(-p_[1],1),6.5,0])
         else:
             fl=2 if (R.random()<two and style!='shop') else 1; f_=lambda: house(F,u,u+w,fl,m,dep,style=='shop',False,detail,post)
-            if PU is None: f_()
+            if PU is None and (ini and u==0 or fin and u+w>L-.01): esquina(f_,F,u,w,ini and u==0,fin and u+w>L-.01,fl,m,dep,shop=style=='shop',detail=detail,post=post)
+            elif PU is None: f_()
             else:
                 sin_dejar(f_); print('pulperia',PU,'lote',round(w,2)); resto=w-(8.6 if PU==0 else 7.7)
                 if resto>3: vecina(F,*((8.6,w) if PU==0 else (L-w,L-7.7)),GRIS if PU==0 else CAL)
@@ -315,7 +324,10 @@ def rowr(p,q,dep=26,two=.15,detail=True,post=False):   # el interior queda a la 
     while u<L-.5:
         w=R.uniform(8,16)
         if L-u-w<7: w=L-u
-        house(FF,u,u+w,2 if R.random()<two else 1,R.choice([CAL,CAL,GRIS,ROSA,OCRE,LAD]),dep,detail=detail,post=post); u+=w
+        fl=2 if R.random()<two else 1; m=R.choice([CAL,CAL,GRIS,ROSA,OCRE,LAD]); i_,f_=u==0,u+w>L-.01
+        if i_ or f_: esquina(lambda: house(FF,u,u+w,fl,m,dep,detail=detail,post=post),FF,u,w,i_,f_,fl,m,dep,detail=detail,post=post)
+        else: house(FF,u,u+w,fl,m,dep,detail=detail,post=post)
+        u+=w
 def block(pts,skip=(),detail=(),dep=40):
     n=len(pts)
     for i in range(n):
@@ -323,14 +335,14 @@ def block(pts,skip=(),detail=(),dep=40):
 def rect(xa,xb,ya,yb): return [(xa,ya),(xb,ya),(xb,yb),(xa,yb)]      # lados: 0 este, 1 norte, 2 oeste, 3 sur
 xa,xb=-75.,80.; W1,W2=20.,143.
 F,L=frame((1.5,152),(70,152)); u=0
-for w,f,m in((13,2,ROSA),(17,2,CAL),(12,1,OCRE),(14,1,CAL),(12.5,2,CAL)): house(F,u,u+w,f,m,38,post=True); u+=w
-row((-73.5,152),(-61.2,152),30,lo=6,hi=13,post=True); row((70,152),(70,272),34); row((70,272),(-73.5,272),34); row((-73.5,272),(-73.5,152),34)
+for w,f,m in((13,2,ROSA),(17,2,CAL),(12,1,OCRE),(14,1,CAL),(12.5,2,CAL)): house(F,u,u+w,f,m,16 if w==12.5 else 38,post=True,esq=w==12.5); u+=w
+row((-73.5,152),(-61.2,152),30,lo=6,hi=13,post=True,fin=False); row((70,152),(70,272),34); row((70,272),(-73.5,272),34); row((-73.5,272),(-73.5,152),34)
 block(rect(82,202,152,272),detail=(0,1,2,3)); block(rect(-204,-84,152,272),detail=(0,1,2,3))
-row((xa,W1),(xa,W2),30,'shop',9,18,post=True)
-row((-204,W1),(xa,W1),30); row((-204,W2),(-204,W1),34); row((xa,W2),(-204,W2),34)
+row((xa,W1),(xa,W2),30,'shop',9,18,post=True,ini=False)
+row((-204,W1),(xa,W1),30,fin=False); row((-204,W2),(-204,W1),34); row((xa,W2),(-204,W2),34)
 F,L=frame((xb,94),(xb,W1-4)); u=0
 for w,f,m in((15,2,CAL),(16,2,CAL),(13,1,ROSA),(17,2,OCRE),(17,2,CAL)): house(F,u,min(u+w,L),f,m,34,post=True); u+=w
-row((202,W1-4),(202,W2),34); row((xb+34,W1-4),(202,W1-4),30); row((202,W2),(xb+64,W2),34)
+row((202,W1-4),(202,W2),34); row((xb+34,W1-4),(202,W1-4),30,ini=False); row((202,W2),(xb+64,W2),34,fin=False)
 f=[P67(585,465),P67(577,300),(-204.,P67(285,290)[1]),(-204.,P67(285,610)[1]),P67(455,607)]   # hacia Alsina, hasta la calle del mapa
 G_,L=frame(f[1],f[0]); house(lambda u,v,z:G_(u,-v,z),0,L,2,GRIS,30,arc=True,post=True)      # Altos de Escalada
 rowr(f[2],f[1],30); rowr(f[0],f[4],24,post=True); rowr(f[4],f[3],30); rowr(f[3],f[2],34)
