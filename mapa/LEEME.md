@@ -1,0 +1,37 @@
+# El mapa
+
+Buenos Aires en 1806, del río a San José de Flores: 11,8 km de este a oeste y 10,2 de norte a sur, en las mismas coordenadas del juego (metros, x = norte, z = este, origen en el centro de la Recova).
+
+| Archivo | Qué es |
+|---|---|
+| `mapa.js` | **Lo que se edita a mano:** costa, barranca, arroyos, caminos, plazas, edificios, rótulos. |
+| `calco.json` | Manzanas y casas sueltas calcadas del plano de c. 1809. |
+| `generar.mjs` | Inventa quintas, chacras, casas, pozos y árboles, siempre igual (semilla 1806). |
+| `dibujar.mjs` | Colores, tramas y visor. |
+| `DIFERENCIAS.md` | En qué difieren hoy el mapa y el juego. |
+| `mapa.json`, `mapa.svg`, `ver.html` | Resultado. No se editan: `node mapa/generar.mjs` los vuelve a hacer. |
+
+`mapa.json` es lo que puede leer el juego: cada casa es `p` [x, z], `m` [largo en x, largo en z] y `g` giro; cada parcela tiene polígono, cultivo y cerco.
+
+## De dónde sale cada cosa
+
+- **Calcado:** damero, qué manzanas estaban edificadas, unas 650 casas sueltas, huecos, calles, dos terceros, costa y barranca, de Retiro a San Telmo y hasta la cuadra 20. Plano: *Plan de la Ville de Buenos-Ayres*, [c. 1809](https://kingscollections.org/exhibitions/specialcollections/latin-america/colonialism).
+- **Del oeste:** `referencias/oeste.md`. El trazado del camino, el Maldonado, la barranca sur y el Riachuelo siguen la ciudad de hoy: error estimado de 50 a 200 m.
+- **Terceros:** [Pulpería Argentina](https://pulperia.ar/arroyos-de-buenos-aires-terceros-en-discordia/) y [Junta de Parque Patricios](https://buenosaireshistoria.org/juntas/geografia-de-la-ciudad-asiento-de-parque-de-los-patricios/). **Huecos y plaza de toros:** [Barriada](https://www.barriada.com.ar/las-plazas-de-buenos-aires-y-su-historia/). **Chacarita:** [La Nación](https://www.lanacion.com.ar/economia/campo/la-chacarita-de-los-padres-el-corazon-rural-que-latia-en-buenos-aires-nid10012026/).
+- **Copiado del juego:** contorno del Fuerte, pulpería de la Plaza, Altos de Escalada, puestos del mercado (`MERCADO`) y los dos frentes que dan a la plaza por el sur (`FRENTES`). Si se mueven en el juego, hay que moverlos acá.
+- **Iglesias y edificios:** puestos por la esquina donde están o estuvieron, de conocimiento general, sin una fuente por cada uno. El tamaño es supuesto.
+- **Inventado:** cada casa de las manzanas, cada quinta y chacra, qué se cultivaba en cada una, aljibes, pozos, corrales, ranchos y árboles.
+
+## Calles y cruces
+
+- **Qué calles existen:** cada tramo está solo si el plano lo dibuja (`callesEO` y `callesNS` en `calco.json`). Donde no lo dibuja, la quinta ocupa varias manzanas. En la Recoleta las calles van en diagonal, como en el plano.
+- **Los zanjones** corren por donde los dibuja el plano. En doce tramos ocupan la calle misma, que ahí queda cortada (`t: "zanjon"` en `mapa.json`). El recorrido del Tercero del Medio coincide con el que da la [Junta Central de Estudios Históricos](https://buenosaireshistoria.org/juntas/la-ciudad-vieja-servicio-urbano-en-el-ano-1774/): Tucumán, Cerrito, Viamonte, Suipacha, Paraguay y Florida.
+- **Puentes:** eran de tablas, sin baranda, mantenidos por el Cabildo y los vecinos ([Junta](https://buenosaireshistoria.org/juntas/la-ciudad-vieja-servicio-urbano-en-el-ano-1774/), [Barriada](https://www.barriada.com.ar/el-agua-en-la-epoca-colonial-2da-parte-por-mabel-crego/)). Los lugares salen de [un blog sobre el zanjón](http://zanjon-de-granados.blogspot.com/) y [El arcón de la historia](https://elarcondelahistoria.com/los-terceros-y-las-inundaciones-en-el-viejo-buenos-aires/). Ninguna fuente da fecha. El de los Suspiros es dudoso: tres lo ponen en Viamonte y Suipacha, una en Lavalle y Libertad, y una dice que es de mediados del siglo XIX.
+- **Los demás cruces son supuestos:** vado de barro, con un tablón para la gente a pie donde hay casas.
+- **Empedrado:** hacia 1796 había 36 cuadras del centro ([Junta](https://buenosaireshistoria.org/juntas/la-ciudad-de-buenos-aires-y-la-domesticacion-de-sus-calles/)), pero no encontré cuáles, salvo Bolívar entre Yrigoyen y Alsina. No está marcado.
+
+## Ojo
+
+- En julio y agosto de 1806 la capilla de Flores no existía: se empezó en noviembre.
+- El plano deforma el borde sur. De San Telmo para abajo (Barracas, Riachuelo) el mapa sigue la geografía real.
+- Los nombres de las calles son los de hoy.
