@@ -398,3 +398,80 @@ La oclusión calculada en vivo sigue en la calidad **Máxima**, para fotos y vid
 **Qué es dato:** el reclamo ante el Defensor de Pobres para tasar un precio justo, la esclavitud "a jornal", y que los ingleses no liberaron a nadie aunque muchos lo esperaban. **Qué es inventado:** los personajes, sus nombres y lo que dicen.
 
 **Falta:** voces, bocas que se muevan y más caras. Hoy todos los de un mismo tipo comparten la misma.
+
+## 19. Tercera persona
+
+**La idea:** ver al personaje de atrás, con la opción de volver a los ojos.
+
+![Caminando por el mercado](devlog/19-tercera-persona.jpg)
+
+- **El forastero.** El que juega es un extranjero recién desembarcado: levitón, chaleco, corbatín, botas y coleta. Está hecho con las mismas piezas que el resto de la gente (`blender/gente/tipos.py`) y suma tres movimientos: trotar, correr y saltar.
+- **La cámara.** Cuelga detrás del hombro derecho. La física tira cinco rayos por cuadro desde la cabeza hacia la cámara, y si hay una pared en el medio la acerca de golpe. Al salir se aleja despacio, porque si vuelve rápido marea.
+- **Los pies.** El paso se elige por la velocidad, y la animación va más rápido o más lento para que los pies no patinen.
+- **Primera persona:** con **V**, con el botón o acercando la rueda. El cuerpo no se dibuja, pero la sombra sí.
+- **Al conversar** la cámara vuelve a los ojos, como antes.
+
+**Un cambio de escala.** Antes se caminaba a 3,2 m/s y se corría a 9, más que un atleta. Sin ver el cuerpo no se notaba. Al ver las piernas, sí: ahora son 2,1 y 5,8.
+
+**Los bordes de la ropa.** Salían dentados porque el recorte borraba vértices enteros. Ahora corta cada arista justo en el límite, como una tijera.
+
+**Se fue el cuadro de Vidal** que estaba en la esquina. Sigue como fuente, en `referencias/`.
+
+## 20. La luz que rebota
+
+**El problema:** la sombra era gris y pareja. En la realidad, el sol pega en el ladrillo del piso y ese color sube y tiñe la pared de al lado.
+
+![La Recova antes y después](devlog/20-luz-antes-despues.jpg)
+
+**Por qué no en vivo:** calcularlo en cada cuadro es caro hasta para una placa buena. Pero la plaza no se mueve y los momentos del día son cuatro. Entonces se calcula una sola vez y se guarda.
+
+**Cómo** (`blender/hornear_luz.py`):
+1. Las paredes y los techos ya estaban desplegados en una imagen de 4096 × 4096. Son 9,6 millones de puntos.
+2. De cada punto salen rayos en todas direcciones. El que se escapa trae el color del cielo. El que choca trae el color de lo que tocó, según cuánta luz le llega a eso.
+3. Se repite tres veces, y así la luz va dando vueltas.
+4. De noche entran además los 127 faroles, con sus sombras, y las ventanas prendidas.
+
+Tarda unos diez minutos para los cuatro momentos, sin placa de video. El sol directo queda afuera a propósito: lo sigue haciendo la placa, con sombras nítidas.
+
+**¿Y la gente, que se mueve?** Para eso hay 230.000 sondas: puntos en el aire, cada 1,25 m y a cuatro alturas, que guardan cuánta luz llega y de qué lado. Cada persona, toldo o canasta toma la luz de las que tiene cerca.
+
+**El ojo se acostumbra.** Con luz de verdad, la galería al atardecer quedaba casi negra. Es correcto, y a la vez nadie la ve así: el ojo se adapta. Ahora la imagen se aclara de a poco según las sondas del lugar donde está la cámara.
+
+**Lo que salió mal**
+- **Las puertas, negras.** Leían la sonda de adentro del cuarto cerrado. Ahora preguntan 75 cm más adelante, hacia donde mira la cara.
+- **Los toldos, naranjas.** Lo chico no tiene lugar en la imagen grande y estaba leyendo un pedazo vacío.
+- **La memoria.** Horneado y navegador juntos no entraban en 8 GB. Ahora cada pase queda guardado y, si se corta, sigue desde ahí.
+
+**Mugre para todos.** Una pregunta buena: ¿no conviene una sola textura de ruido para que todo se vea viejo? Sí, y ya existía, pero solo la usaban paredes y pisos. Ahora hay una función, `mugre()`, que con esa única textura da manchas, madera descolorida, chorreaduras, polvo y barro a maderas, telas, barcos y ropa. Cada material dice cuánto le toca.
+
+**Cuánto pesa:** unos 3 MB por momento, y solo baja el que se está viendo.
+
+## 21. El río y la playa
+
+**Antes de modelar, investigar.** Los informes completos, con fuentes y grado de certeza, están en [`referencias/rio.md`](referencias/rio.md), [`referencias/naturaleza.md`](referencias/naturaleza.md) y [`referencias/oeste.md`](referencias/oeste.md). Sirvieron sobre todo dos vistas de Fernando Brambila de 1794, las láminas de Vidal y un daguerrotipo de la ribera de 1852.
+
+![El atardecer en la orilla](devlog/21-rio.jpg)
+
+**El agua**
+- Setenta y dos olas que suman. Cada una viaja a la velocidad que le corresponde en dos metros de agua. La placa las calcula una vez por cuadro en dos texturas de 256 × 256 que se repiten sin costura.
+- Cerca de la orilla la ola se frena, sigue las curvas del fondo y rompe. La fase no está dibujada: sale del tiempo que tarda en llegar según la profundidad.
+- Es agua con barro: a los treinta centímetros ya no se ve el fondo.
+- Los barcos leen las mismas olas. Los chicos cabecean, los grandes apenas rolan.
+
+**Los barcos** (`blender/barcos.py`)
+
+![La flota](devlog/21-barcos.jpg)
+
+- **El *Justina*.** Era un mercante inglés armado con 26 cañones. El 12 de agosto de 1806, en plena Reconquista, una bajante lo dejó varado y lo tomó gente de caballería. La historia dice que fue Güemes. Eso es tradición: la fuente inglesa habla de caballería sin nombrarlo.
+- **Balandras,** la embarcación más común del río; una goleta, lanchones cargados de cueros y un bote inglés copiado de la lámina de Vidal, con su franja verde.
+- **Supuesto:** las medidas y los colores del *Justina*. No apareció ninguna fuente directa, así que salen de mercantes del mismo tamaño.
+
+**La playa**
+
+![Casitas al pie de la barranca](devlog/21-playa.jpg)
+
+- **¿Había chozas?** Casitas, sí: en 1783 el virrey mandó desalojar la ribera, y en la vista de 1794 están otra vez, al pie de la barranca y al sur del Fuerte. **¿Carpas?** No apareció ninguna prueba, y no están.
+- **La única piedra natural es la tosca:** planchas pardas y bajas, con pozos. Ahí se arrodillaban a lavar las lavanderas, y tendían la ropa sobre el pasto.
+- **El desembarco** era en carretillas de ruedas de 2,4 m que entraban al agua, porque ningún bote llegaba a la orilla.
+- **Los pescadores** no usaban botes: dos jinetes se metían al río y abrían la red.
+- **Plantas:** juncos y totoras. Había sauces y se fueron: no hay registro de sauces frente al Fuerte.

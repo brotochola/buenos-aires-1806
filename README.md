@@ -4,7 +4,7 @@ La Plaza Mayor y la Plaza del Fuerte de Buenos Aires en tiempos de las Invasione
 
 **Verla:** https://brotochola.github.io/buenos-aires-1806/
 
-Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio salta. De 1 a 4 cambia el momento del día. G es el modo Dios: vuelo libre, Espacio sube y C baja. T muestra cuánto tarda cada proceso, M el minimapa y F el grabado de Vidal. En Ajustes están el momento del día, la bruma, el barro, la luna, la noche de luminarias, el plano de 1867 sobre el piso y la calidad.
+**V** (o la rueda del mouse) cambia entre tercera y primera persona. Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio salta, E habla, L abre la libreta. De 1 a 4 cambia el momento del día y R deja pasar el tiempo. G es el modo Dios: vuelo libre, Espacio sube y C baja. T muestra cuánto tarda cada proceso y M el minimapa.
 
 ## Qué hay en cada carpeta
 
@@ -12,6 +12,7 @@ Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio 
 |---|---|
 | `index.html`, `principal.js` | La página y el hilo principal: teclado, mouse y panel. Sin build. |
 | `pinta.js`, `visor.js`, `materia.js` | El hilo de dibujo: three.js sobre un OffscreenCanvas, y los materiales. |
+| `rio.js`, `playa.js` | El agua, las olas, los barcos, y todo lo que hay en la costa. |
 | `fisica.js` | El hilo de física: Rapier (WASM). |
 | `datos.js`, `terreno.js` | Lo que comparten los tres: medidas, vistas, columnas y la forma del piso. |
 | `lib/` | three.js, Rapier y sab-polyfill, listos para importar desde un worker. `armar.mjs` los vuelve a generar. |
@@ -27,7 +28,8 @@ Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio 
 | `blender/fauna/` | Animales y objetos: cómo se les pasa el esqueleto y se achican. |
 | `cielo/` | Estrellas reales y Vía Láctea, y el código que las arma. |
 | `blender/gente/` | Cómo se arma cada persona: cuerpo, tela simulada, esqueleto y versiones. |
-| `referencias/` | Grabados de Vidal y planos usados. |
+| `referencias/` | Investigación con fuentes: el río, la naturaleza, el camino al oeste, planos y grabados. |
+| `PLAN.md` | Todo lo pedido, en orden y con su estado. |
 
 ## Cambiar algo y regenerar
 
