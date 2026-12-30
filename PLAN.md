@@ -14,7 +14,9 @@ Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charc
 - [x] Que el personaje camine y corra bien, sin que la ropa haga cosas raras. Falta: que los pies no deslicen al arrancar y frenar, y llevar estos pasos a la gente de la plaza
 
 - [x] Que el centro sea el del mapa: calles, manzanas y casas de `mapa.json`, iglesias en su vereda y edificios con nombre
-- [ ] Lo que queda del centro: la orilla del río (en el juego está de 25 a 55 m más cerca que en el mapa), dibujar mejor los edificios con nombre a partir de imágenes, y gente en las calles alejadas de la plaza
+- [x] Edificios con nombre, según lo que describen las fuentes: Aduana Vieja, Coliseo Provisional, Casa de la Virreina, Consulado, Colegio, Ranchería
+- [ ] Compararlos con las fotos de época, que desde la nube no se pudieron abrir ([`referencias/edificios.md`](referencias/edificios.md))
+- [ ] Lo que queda del centro: la orilla del río (en el juego está de 25 a 55 m más cerca que en el mapa), y gente en las calles alejadas de la plaza
 
 **Regla nueva (Facundo): antes de modelar algo de cero, buscar si ya existe un modelo libre y adaptarlo.** Catálogos en `blender/pulperia/baja.py`.
 

@@ -652,4 +652,30 @@ El mapa de 1806 ya estaba en código, pero el centro del juego se había dibujad
 
 **Lo que quedó igual:** la orilla del río, que en el juego está de 25 a 55 metros más cerca que en el mapa. El plano de donde sale no es tan preciso, y el río subía y bajaba.
 
-**Falta:** medir cuántos cuadros por segundo da en la notebook, dibujar mejor los edificios con nombre a partir de imágenes y poner gente en las calles alejadas de la plaza.
+**Falta:** medir cuántos cuadros por segundo da en la notebook, dibujar mejor los edificios con nombre (capítulo 27) y poner gente en las calles alejadas de la plaza.
+
+## 27. Los edificios con nombre
+
+![La Aduana Vieja, con su galería hacia el río](devlog/27-aduana.jpg)
+
+El Consulado, la Aduana o el teatro estaban en su lugar, pero eran una casa más. Se buscó qué dice de cada uno quien los vio o los estudió. Las citas y los enlaces están en [`referencias/edificios.md`](referencias/edificios.md).
+
+- **La Aduana Vieja** medía 65 metros de frente por 84 de fondo. Tenía columnas en la puerta, un frontón curvo con tres jarrones y una galería de arcos con techo de tejas mirando al río.
+- **El Coliseo Provisional,** el teatro de 1804, es lo contrario: "Su frente, que durante muchos años ni revocado fue siquiera", con "un simple portón de pino, más propio para una cochera que para un teatro".
+- **La Casa de la Virreina Vieja** tenía un pretil calado con ojos redondos, pináculos y un escudo sobre la puerta.
+- **El Consulado** tenía "balconada" y "un importante portal de acceso".
+
+![El Coliseo Provisional](devlog/27-coliseo.jpg)
+![La Casa de la Virreina Vieja](devlog/27-virreina.jpg)
+![El Consulado](devlog/27-consulado.jpg)
+
+**Cinco estaban corridos en el mapa.** El Consulado iba en la vereda de enfrente de San Martín, y la Casa de la Virreina, del otro lado de Perú. La Aduana era de un cuarto de su tamaño. También se movieron la Imprenta y el Coliseo.
+
+**Ojo con esto:** no se copiaron de fotos. Existen, pero desde la máquina donde trabaja Claude no se podían abrir esos sitios. Están hechos con lo que se describe por escrito; las alturas, la cantidad de ventanas y el dibujo fino son supuestos.
+
+**Lo que salió mal**
+- **Las molduras, negras de costado.** El canto de una columna mira a lo largo de la pared, y ahí tomaba la luz de adentro de la casa. Ahora mira a los dos lados y se queda con la de la calle.
+- **El Colegio, atrás de una tapia.** Estaba siete metros adentro de la línea de la calle, y el juego cierra los huecos con un muro.
+- **Mover un edificio cambiaba todas las casas.** Cada cuadra tiene ahora su propio azar.
+
+**Cuánto pesa:** casi lo mismo que antes. Desde el atrio de San Francisco se dibujan 1,63 millones de triángulos en 648 llamadas; antes eran 1,75 en 629. Todo el detalle se apaga a los 235 metros.

@@ -17,7 +17,7 @@ Actualizado el 30/12/2026, cuando el centro del juego pasó a salir de `mapa.jso
 | Santo Domingo | Este de Defensa, frente al norte, una sola torre | La cuadra donde está hoy. La segunda torre es posterior: de 1849 o de 1859, según la fuente ([Schávelzon](https://cau.iaa.fadu.uba.ar/wp-content/uploads/2022/03/Informe_rescate_arqueologico_Santo_Domingo.pdf)) |
 | La Merced | Este de Reconquista, frente al oeste | La cuadra donde está hoy, por la numeración de la calle |
 
-- **Edificios con nombre:** Consulado, Coliseo Provisional, Ranchería, Real Colegio, Imprenta, Aduana, Casa de la Virreina Vieja y Hospital de Mujeres están en su lugar. Su forma es supuesta.
+- **Edificios con nombre:** Consulado, Coliseo Provisional, Ranchería, Real Colegio, Imprenta, Aduana, Casa de la Virreina Vieja y Hospital de Mujeres están en su lugar. Qué parte de su forma tiene fuente y cuál es supuesta: [`referencias/edificios.md`](../referencias/edificios.md).
 
 ## Lo que no coincide
 
