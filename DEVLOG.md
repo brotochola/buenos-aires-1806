@@ -599,3 +599,35 @@ Hasta acá el mundo terminaba a 330 metros de la Recova. Facundo pidió un mapa,
 **Lo inventado.** El recorrido de calles, caminos y arroyos sale de planos. Cada quinta, rancho y cerco es supuesto. En julio de 1806 Flores no tenía capilla ni plaza: hay unos ranchos y la casa de la chacra.
 
 **Falta:** entrar a la pulpería de campo, luces de noche, hablar con la gente de los ranchos y chocar con las carretas del camino.
+
+## 26. El centro, según el mapa
+
+![El centro desde el sur: San Francisco adelante, la plaza y el Fuerte atrás](devlog/26-aire.jpg)
+
+El mapa de 1806 ya estaba en código, pero el centro del juego se había dibujado antes y no coincidía. "Hasta que quede increíble el juego con el mapa", pidió Facundo.
+
+**Las iglesias estaban en la vereda equivocada.** El juego tenía San Francisco, Santo Domingo y La Merced del lado que no era.
+- **San Francisco:** en el plano de 1867 que ya estaba en el repo, el número 44 cae al este de Defensa y al sur de Alsina, con el atrio en la esquina. La [página de la Ciudad](https://buenosaires.gob.ar/cultura/casco-historico/iglesia-y-convento-de-san-francisco) da esa misma manzana.
+- **San Roque:** es el número 43, al lado, sobre el mismo atrio. No estaba en el juego.
+- **Santo Domingo:** pasó al este de Defensa y perdió una torre. La segunda es posterior a 1806: de 1849 o de 1859, según [quién lo cuente](https://cau.iaa.fadu.uba.ar/wp-content/uploads/2022/03/Informe_rescate_arqueologico_Santo_Domingo.pdf).
+- **La Merced:** pasó al este de Reconquista, por la numeración de la calle.
+
+![San Francisco y San Roque](devlog/26-san-francisco.jpg)
+![Santo Domingo, con una sola torre](devlog/26-santo-domingo.jpg)
+
+**Las casas salen del mapa.** Son 1.967, en 131 manzanas. `ciudad/casas.js` lee cada una de `mapa.json` al cargar y le arma frente, rejas, cornisa, vereda, patio, tapias y aljibe. No pasan por Blender: si se mueve una casa en el mapa, se mueve en el juego. El Consulado, la Aduana, el Real Colegio, la Ranchería y otros edificios con nombre están en su lugar, con forma supuesta. Las ocho manzanas que rodean la plaza siguen hechas a mano, con más detalle.
+
+![Una calle del centro](devlog/26-calle.jpg)
+
+**Para que no pese,** cada manzana tiene dos versiones: la completa de cerca, y cajas a partir de los 235 metros. A más de 520 metros se dibujan de a dieciséis manzanas juntas. Como las casas lindantes le hacen sombra a la plaza, también entran en el cálculo de la luz.
+
+**Lo que salió mal**
+- **Casas de costado.** El mapa tenía cambiados el este y el sur al decir para dónde mira cada casa, y las tapias les tapaban la puerta. En el dibujo del mapa no se notaba.
+- **Mover una iglesia cambió el campo.** Los números al azar del mapa salen en fila: al sacar una casa de la ciudad, 79 quintas de las afueras cambiaban de forma. Ahora el campo arranca su propia fila.
+- **Frentes negros.** Cada pared tomaba la luz del piso que tiene justo abajo, que es el de adentro de la casa. Ahora la toma de la vereda.
+
+![Alsina, de noche](devlog/26-noche.jpg)
+
+**Lo que quedó igual:** la orilla del río, que en el juego está de 25 a 55 metros más cerca que en el mapa. El plano de donde sale no es tan preciso, y el río subía y bajaba.
+
+**Falta:** medir cuántos cuadros por segundo da en la notebook, dibujar mejor los edificios con nombre a partir de imágenes y poner gente en las calles alejadas de la plaza.
