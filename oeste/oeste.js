@@ -125,7 +125,7 @@ export async function ponerOeste({ esc, falla, sombra }) {
     if (hojas.size > 14) hojas.delete(hojas.keys().next().value); hojas.set(k, c); return c; }
   // dibuja el pedazo de mapa que se ve: x es el lienzo, (px, pz) el centro, m los metros de lado, W los puntos
   function mapa(x, px, pz, m, W) { const e = W / m, L = 512; for (let i = Math.floor((px - m / 2) / L); i <= Math.floor((px + m / 2) / L); i++) for (let j = Math.floor((pz - m / 2) / L); j <= Math.floor((pz + m / 2) / L); j++) x.drawImage(hoja(i, j), W / 2 + (j * L - pz) * e, W / 2 - (i * L + L - px) * e, L * e + .5, L * e + .5); }
-  return { G, mapa, adentro: p => puesta && p.y < suelo(puesta.x, puesta.z) + 3.7 ? adentroDe(puesta, p.x, p.z) : 0, grupos, cuadro: cuadroOeste, materiales, plano, CU, paso, BOLSAS, MOD, cuenta: () => ({ cuadros: cuadros.size, fotos: fotos.size, casitas: casitas.size, bolsas: Object.fromEntries(Object.entries(BOLSAS).map(([k, L]) => [k, L[0]?.count])) }) };
+  return { G, mapa, get puesta() { return puesta; }, adentro: p => puesta && p.y < suelo(puesta.x, puesta.z) + 3.7 ? adentroDe(puesta, p.x, p.z) : 0, grupos, cuadro: cuadroOeste, materiales, plano, CU, paso, BOLSAS, MOD, cuenta: () => ({ cuadros: cuadros.size, fotos: fotos.size, casitas: casitas.size, bolsas: Object.fromEntries(Object.entries(BOLSAS).map(([k, L]) => [k, L[0]?.count])) }) };
 }
 
 // ---------- pasto, juncos, cardos y brotes: matas alrededor de los pies, en casilleros de 12 m ----------

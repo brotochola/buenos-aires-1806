@@ -106,6 +106,8 @@ python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
 - **El campo** (10): lo que dice la gente de los ranchos está en `CAMPO` y `DEL_CAMPO`, en `personas.js`. La pulpería de campo por dentro está en `oeste/pulperia.js`, y sus paredes y mostrador en `oeste/taller/construye.js`.
 - **Flores:** `JUEGO.flores`, al final de `mapa/mapa.js`; la capilla está en `oeste/casas.js`.
 - **El largo del camino:** la cuenta la hace `mapa/acortar.mjs`; en `mapa.js` van las medidas de verdad.
+- **Los que van por el camino** están en `VIAJAN`, en `oeste/habitantes.js`. Lo que dicen va en `PARADA`, en `personas.js` (`viaja`, `tropero`, `jinete`). Los naipes y la guitarra de la pulpería de campo son `LARGOS`, en `parroquianos.js`.
+- **El sonido** está en `sonido.js`, en el hilo principal. El dibujo avisa con `dice('ladra', …)`, a qué distancia y de qué lado.
 - **Las paradas** (carretas, vendedoras, pulperías volantes, cueros): qué hay y dónde está en `oeste/paradas.js`, y el dibujo en `oeste/tropas.js`. Para sumar una alcanza con una línea en `LISTA`. Siguen las pinturas de `referencias/oeste.md`, parte 5.
    - **Árboles:** se arman con `oeste/taller/taller.mjs` (necesita el paquete ez-tree). Cada especie sale en tres versiones: de cerca, media y foto. Si se cambia una, correr el taller entero para que las tres coincidan. Van con hojas aunque sea invierno: lo pidió Facundo.
 
