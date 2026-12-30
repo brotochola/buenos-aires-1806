@@ -343,22 +343,23 @@ const HABLAN = [], PISO = [], CH = { con: null, k: 0, baja: 0, fov: 36, c: new T
 function turno() { if (!V) return; const k = cualMomento(); for (const s of V.S) s.fuera = !sale(s.id, s.rol, k, s.farol); PISO.noche = k === 3; for (const o of PISO) o.layers.set(k === 3 ? 31 : 0);
   for (const v of VECINOS) { const s = V.S.find(q => q.id === v.id), r = v.rutina[k]; if (s && r) { s.reposo = r.pts ? 'Walk_Loop' : 'Idle_Loop'; V.clip(s, s.reposo); } } }
 function charlar({ id, dice: habla, fin }) {
-  if (fin) { if (CH.con?.b) CH.con.b.habla = null; if (CH.con) { lis.yaw = CH.y; lis.pit = CH.i; dice('mirada', { yaw: CH.y, pit: CH.i }); } const s = CH.con?.s; if (s) { s.habla = null; V.clip(s, s.farol && prende > .02 ? 'Walk_Farol' : s.vuelve); } CH.con = null; return; }
-  const h = HABLAN.find(q => q.id === id) || HAB?.hablan.find(q => q.id === id); if (!h) return; if (CH.con !== h) { CH.con = h; if (h.s) h.s.vuelve = h.s.farol ? h.s.dia : h.s.clip; }
-  if (h.b) h.b.habla = habla ? 'dice' : 'oye'; // el de la pulperia sigue en lo suyo, pero levanta la cabeza
+  if (fin) { if (CH.con?.w) CH.con.w.habla = false; if (CH.con?.b) CH.con.b.habla = null; if (CH.con) { lis.yaw = CH.y; lis.pit = CH.i; dice('mirada', { yaw: CH.y, pit: CH.i }); } const s = CH.con?.s; if (s) { s.habla = null; V.clip(s, s.farol && prende > .02 ? 'Walk_Farol' : s.vuelve); } CH.con = null; return; }
+  const h = HABLAN.find(q => q.id === id) || HAB?.hablan.find(q => q.id === id) || MESA?.hablan.find(q => q.id === id); if (!h) return; if (CH.con !== h) { CH.con = h; if (h.s) h.s.vuelve = h.s.farol ? h.s.dia : h.s.clip; }
+  if (h.w) h.w.habla = true; if (h.b) h.b.habla = habla ? 'dice' : 'oye'; // el de la pulperia sigue en lo suyo, pero levanta la cabeza
   if (h.s) { h.s.habla = habla ? 'dice' : 'oye'; V.clip(h.s, h.s.farol && prende > .02 ? 'Idle_Farol' : habla ? 'Idle_Talking_Loop' : 'Idle_Loop'); }
 }
 function encuadra(dt) {
   if (CH.con) { const h = CH.con, p = h.p, f = h.s ? h.s.caja.scale.y : 1; CH.c.set(p.x, p.y + h.alto * f, p.z); CH.fov = h.rol === 'jinete' || h.rol === 'piso' ? 40 : 37; }
   CH.k = clamp(CH.k + (CH.con ? dt / .9 : -dt / .7), 0, 1); if (!CH.k) return; const k = suave(0, 1, CH.k), c = cam.position; if (CH.con?.rol === 'piso') CH.baja = .5; else if (CH.con) CH.baja = 0; c.y -= CH.baja * k; // frente a las que estan sentadas uno se agacha
+  const jo = CH.con?.rol === 'jinete' ? CH.con.o : null; if (jo) { const g = jo.rotation.y, cx = Math.cos(g), cz = -Math.sin(g), l = (c.x - CH.c.x) * cx + (c.z - CH.c.z) * cz; CH.cx = cx; CH.cz = cz; CH.corre = (l < 0 ? -1 : 1) * Math.max(0, 1.7 - Math.abs(l)); } else if (CH.con) CH.corre = 0; if (CH.corre) { c.x += CH.cx * CH.corre * k; c.z += CH.cz * CH.corre * k; } // de frente, la cabeza del caballo tapa al jinete: uno se corre a un costado
    const d = Math.hypot(CH.c.x - c.x, CH.c.z - c.z);
   if (CH.con) { const y = Math.atan2(-(CH.c.x - c.x), -(CH.c.z - c.z)), i = Math.atan2(CH.c.y - .17 - c.y, d); CH.y = y; CH.i = i; } // la cara queda arriba del centro: abajo va el texto
   const a = Math.atan2(Math.sin(CH.y - lis.yaw), Math.cos(CH.y - lis.yaw)); cam.rotation.set(lis.pit + (CH.i - lis.pit) * k, lis.yaw + a * k, 0, 'YXZ');
 }
 function mira(ah) { // diez veces por segundo: el mas centrado de los que estan a menos de tres metros
   if (ah - tCerca < 100 || !HABLAN.length) return; tCerca = ah; let m = null, mv = 1e9; if (!E.orbita && !E.dios && !CH.con) { cam.getWorldDirection(v0); const l = Math.hypot(v0.x, v0.z) || 1, ex = v0.x / l, ez = v0.z / l;
-    for (const h of HAB ? [...HABLAN, ...HAB.hablan] : HABLAN) { if (h.s ? h.s.fuera || h.n >= E.gente && h.rol !== 'vecino' : h.rol === 'piso' && PISO.noche || h.rol === 'pulperia' && !PUL?.G[2].visible) continue; const dx = h.p.x - YO.p.x, dz = h.p.z - YO.p.z, d = Math.hypot(dx, dz), t = (h.rol === 'jinete' ? 4 : 3.1) - YO.t * .4; if (d > t || d < .1) continue; const c = Math.max((dx * ex + dz * ez) / d, YO.t > .5 ? (dx * Math.sin(ACT.yo[0]) + dz * Math.cos(ACT.yo[0])) / d - .05 : -1); if (c < (YO.t > .5 ? .55 : .86)) continue; const v = d - c * (YO.t > .5 ? 2.5 : 6) - (h.antes || 0); if (v < mv) { mv = v; m = h; } } }
-  const id = m?.id ?? null; if (id !== enfrente) { enfrente = id; dice('cerca', { id, n: m?.n, x: m?.p.x, z: m?.p.z, cerca: m?.cerca }); }
+    for (const h of [...HABLAN, ...HAB?.hablan || [], ...MESA?.hablan || []]) { if (h.s ? h.s.fuera || h.n >= E.gente && h.rol !== 'vecino' : h.rol === 'piso' && PISO.noche || h.rol === 'pulperia' && !PUL?.G[2].visible || h.w && !h.w.o.visible) continue; const dx = h.p.x - YO.p.x, dz = h.p.z - YO.p.z, d = Math.hypot(dx, dz), t = (h.rol === 'jinete' ? 4 : 3.1) - YO.t * .4; if (d > t || d < .1) continue; const c = Math.max((dx * ex + dz * ez) / d, YO.t > .5 ? (dx * Math.sin(ACT.yo[0]) + dz * Math.cos(ACT.yo[0])) / d - .05 : -1); if (c < (YO.t > .5 ? .55 : .86)) continue; const v = d - c * (YO.t > .5 ? 2.5 : 6) - (h.antes || 0); if (v < mv) { mv = v; m = h; } } }
+  const id = m?.id ?? null; if (id !== enfrente || m && Math.hypot(m.p.x - mira.x, m.p.z - mira.z) > .5) { enfrente = id; mira.x = m?.p.x; mira.z = m?.p.z; /* los que andan cambian de lugar */ dice('cerca', { id, n: m?.n, x: m?.p.x, z: m?.p.z, cerca: m?.cerca }); }
 }
 
 // ---------- composicion ----------
@@ -545,10 +546,10 @@ async function poblar() {
   }
   { const n = esc.children.length; enElPiso(); PISO.push(...esc.children.slice(n)); } cargas(); jinetes(R1); V.S.forEach((s, i) => { s.id = 's' + i; s.rol ??= 'camina'; }); JINETES.forEach((j, i) => { j.id = 'j' + i; });
   // la lista de con quien se puede hablar: los que caminan, los que venden en el piso y los jinetes
-  HABLAN.push(...V.S.map((s, n) => ({ id: s.id, n, q: s.q, rol: s.rol, s, alto: 1.60, cerca: 1.55, p: s.caja.position })), ...EN_PISO.map(([x, z, , lava], i) => ({ id: 'p' + i, n: -1, q: i % 3 === 2 ? 'vieja' : 'mestiza', rol: 'piso', alto: .93, cerca: 1.75, p: new THREE.Vector3(x, lava ? pisoTosca(x, z) : piso(x, z), z) })), ...JINETES.map((j, i) => ({ id: j.id, n: V.S.length + i, q: 'paisano', rol: 'jinete', alto: 2.44, cerca: 2.5, p: j.b.caja.position })));
+  HABLAN.push(...V.S.map((s, n) => ({ id: s.id, n, q: s.q, rol: s.rol, s, alto: 1.60, cerca: 1.55, p: s.caja.position })), ...EN_PISO.map(([x, z, , lava], i) => ({ id: 'p' + i, n: -1, q: i % 3 === 2 ? 'vieja' : 'mestiza', rol: 'piso', alto: .93, cerca: 1.75, p: new THREE.Vector3(x, lava ? pisoTosca(x, z) : piso(x, z), z) })), ...JINETES.map((j, i) => ({ id: j.id, n: V.S.length + i, q: 'paisano', rol: 'jinete', alto: 2.28, cerca: 2.5, p: j.b.caja.position, o: j.b.caja })));
   V.forastero(); dice('gente', { lista: HABLAN.map(({ id, n, q, rol }) => ({ id, n, q, rol })) }); turno(); V.deNoche(prende > .02);
   puerto.postMessage({ t: 'vida', gente: [...V.S.map(s => ({ id: s.id, rol: s.rol, farol: s.farol, x: s.caja.position.x, y: s.caja.position.y, z: s.caja.position.z, g: s.caja.rotation.y, boyero: s.boyero, ...s.ruta })), ...JINETES.map(j => j.fis)], fijos: FIJOS, troncos: TRONCOS, carro: CARRO.fis, cosas: SUELTAS.map(c => c.fis) });
-  if (OE) { esc.add(DEL_CAMPO); HAB = ponerHabitantes({ esc: DEL_CAMPO, V, halo, avisa: L => puerto.postMessage({ t: 'viajan', L }) }); V.deNoche(prende > .02); }
+  if (OE) { esc.add(DEL_CAMPO); HAB = ponerHabitantes({ esc: DEL_CAMPO, V, halo, avisa: L => puerto.postMessage({ t: 'viajan', L }), ladra: (x, z, i, h) => { const dx = x - cam.position.x, dz = z - cam.position.z, d = Math.hypot(dx, dz); dice('ladra', { d, lado: d > .5 ? (dx * Math.cos(lis.yaw) - dz * Math.sin(lis.yaw)) / d : 0, i, h }); } }); V.deNoche(prende > .02); }
 }
 // ---------- vendedoras sin puesto: sentadas en el suelo con la mercaderia sobre una manta (Vidal las dibujo asi, con huevos, gallinas y mulitas) ----------
 const EN_PISO = [[-10.5, 27, .2], [-13.2, 27.6, -.2], [2.5, 31.5, .1], [11.5, 30.5, -.5], [-24, 24.2, .1], [-26.8, 24.8, -.15], [19, 26.5, .3], [-33, 41, 1.2], [-3, 50, 2.6], [21, 48, -1.1], ...LAVAN.map(([x, z, g]) => [x, z, g, 'lava'])];
@@ -590,6 +591,11 @@ function jinetes(R1) {
   const q = V.monta(V.animal('caballo', 'Idle'), col[1]); q.caja.scale.setScalar(.93); q.caja.position.set(21, piso(21, 42), 42); q.caja.rotation.y = 2.7; esc.add(q.caja); FIJOS.push([21, piso(21, 42), 42, 2.7, .3, 1.1, .95, 0, 1.1, 0]);
 }
 // ---------- los de la pulperia: se bajan la primera vez que se la ve abierta ----------
+let MESA = null; function mesa(dt) { // los naipes y la guitarra de la pulperia de campo que se tenga cerca
+  const c = OE?.puesta; if (!MESA) { if (!c || !V) return; const G = new THREE.Group(); G.visible = false; DEL_CAMPO.add(G); MESA = { G, hablan: [] }; ponerParroquianos({ V, grupo: G, lienzo, campo: true }).then(p => { MESA.p = p; }).catch(e => { console.error(e); falla('No se pudo cargar la gente de la pulpería de campo: ' + e.message); }); }
+  if (!MESA.p) return; MESA.G.visible = !!c; if (!c) { MESA.hablan.length = 0; MESA.c = null; return; }
+  if (MESA.c !== c) { MESA.c = c; MESA.p.muda(c, suelo(c.x, c.z)); MESA.hablan = MESA.p.T.map(s => ({ id: `c-${s.id}-${s.q}_${Math.round(s.cara.x)}_${Math.round(s.cara.z)}`, n: -1, q: s.q, rol: 'campo', alto: s.cara.y - s.piso, cerca: 1.4, p: new THREE.Vector3(s.cara.x, s.piso, s.cara.z), b: s })); }
+  MESA.p.actualiza(dt, cam.position); }
 let PARR = null; function parroquia(dt) { if (!PUL?.G[2].visible) return; if (PARR) return void PARR.actualiza?.(dt, cam.position); PARR = {}; ponerParroquianos({ V, grupo: PUL.G[2], lienzo }).then(p => { PARR = p; HABLAN.push(...p.T.map(s => ({ id: 'b-' + s.id, n: -1, q: s.q, rol: 'pulperia', alto: s.cara.y - s.caja.position.y, cerca: s.cerca || 1.5, p: new THREE.Vector3(s.cara.x, s.caja.position.y, s.cara.z), b: s }))); dice('gente', { lista: PARR.T.map(s => ({ id: 'b-' + s.id, n: -1, q: s.q, rol: 'pulperia' })) }); }).catch(e => { console.error(e); falla('No se pudo cargar la gente de la pulpería: ' + e.message); }); }
 const qa = new THREE.Quaternion();
 function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino entre los dos ultimos pasos
@@ -605,7 +611,7 @@ function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino en
   tP += dt; for (const { M, L, o } of PICAN) { if (M.boundingSphere.center.distanceTo(cam.position) > 90) continue; const e = new THREE.Euler(); L.forEach((l, i) => { const k = Math.sin(tP * (.5 + (i % 5) * .09) + i * 2.4), c = k > .25 ? Math.max(0, Math.sin(tP * 7 + i)) * .55 : 0; v0.set(l[0], l[1], l[2]); qt.setFromEuler(e.set(c, l[3] + Math.sin(tP * .21 + i * 3) * .7, 0, 'YXZ')); v1.setScalar(l[4]); M.setMatrixAt(i, mt4.compose(v0, qt, v1).multiply(o.matrixWorld)); }); M.instanceMatrix.needsUpdate = true; }
   if (V.propio) { // el cuerpo propio: vida.js mezcla los pasos segun la velocidad
     const s = V.propio; s.caja.position.set(YO.p.x, YO.pie, YO.p.z); V.anda(s, dt, entre('yo', 1), ACT.yo[2], giro('yo', 0)); s.fuera = !YO.va; s.sombra = YO.t < .02 || cam.position.distanceTo(YO.p) < .85; }
-  HAB?.cuadro(cam.position, dt, YO.p, E.dios || E.orbita, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), prende > .02); etapa(D.ANIMA); V.actualiza(dt, cam.position, E.gente); llevar(); parroquia(dt);
+  HAB?.cuadro(cam.position, dt, YO.p, E.dios || E.orbita, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), prende > .02); etapa(D.ANIMA); V.actualiza(dt, cam.position, E.gente); llevar(); parroquia(dt); mesa(dt);
 }
 
 // ---------- carga ----------
@@ -633,4 +639,4 @@ const PARED = []; function paredes() { // la fisica choca contra los mismos tria
   puerto.postMessage({ t: 'mundo', pos, ix }, [pos.buffer, ix.buffer]);
 }
 proximo(cuadro); empezar();
-self.__plaza = { get CARTELES() { return CARTELES; }, get PUL() { return PUL; }, get PARR() { return PARR; }, get OE() { return OE; }, get HAB() { return HAB; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT };
+self.__plaza = { get CARTELES() { return CARTELES; }, get PUL() { return PUL; }, get PARR() { return PARR; }, get OE() { return OE; }, get HAB() { return HAB; }, get MESA() { return MESA; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT };

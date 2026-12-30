@@ -861,3 +861,19 @@ De noche, los siete de la pulpería de la plaza contestan. Cada uno sigue en lo 
 **El mercado que se dibujaba desde Miserere.** La vista "Enlazando en Miserere" pesaba 1,9 millones de triángulos, y un tercio no era de ahí: eran la fruta, los toldos y los animales de la plaza, a dos kilómetros. Ahora, desde el campo, del centro se dibujan solo las paredes, los techos y las torres. Quedó en 1,26 millones y se ve igual.
 
 La primera versión también borró a los jinetes y a la carreta. Se notó porque la foto con el arreglo y la foto sin el arreglo se sacaron con el mismo encuadre.
+
+## 37. El camino contesta
+
+Hasta ahora, los que iban por el Camino Real pasaban de largo. Ahora se paran si uno se les pone adelante, y contestan: los que van a pie, los jinetes y los que llevan las carretas. Uno va a cobrar la deuda de un muerto a otro muerto. Otro tiene un buey que se llama Virrey.
+
+![Uno que va por el camino](devlog/37-camino.jpg)
+
+**Cuando paran, paran de verdad.** Antes, si uno se cruzaba, seguían caminando en el lugar. Ahora las patas van con el paso.
+
+**A los jinetes se les habla de costado.** De frente, la cabeza del caballo les tapaba la cara, así que la cámara se corre sola.
+
+**Los perros ladran.** Es el primer sonido del juego. Se dan vuelta hacia uno, ladran de a dos o tres, y al rato se cansan. De noche ladran desde más lejos. Se apaga en Ajustes. Los ladridos son grabaciones libres: se buscaron antes de fabricarlos.
+
+**En la pulpería de campo hay naipes y guitarra.** Son las posturas y la ropa que ya estaban hechas para la pulpería de la plaza. Los mismos tres se mudan a la pulpería que uno tenga cerca, porque de una no se ve la otra.
+
+![La guitarra en la pulpería de campo](devlog/37-guitarra-campo.jpg)

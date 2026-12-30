@@ -4,9 +4,10 @@ export const PISO = .14;
 export const CAJAS = [ // [x0, x1, y0, y1, z0, z1]
   [-6, 6, -.6, PISO, -3.2, 6.3], [-6, -1.6, 0, 4.2, 2.76, 3.2], [-.4, 6, 0, 4.2, 2.76, 3.2], [-1.6, -.4, 2.35, 4.2, 2.76, 3.2], [-6, 6, 0, 4.2, -3.2, -2.76], [-6, -5.56, 0, 4.2, -2.76, 2.76], [5.56, 6, 0, 4.2, -2.76, 2.76], [-6, 6, 3.65, 3.8, -3, 3],
   ...[-5.6, -1.9, 1.9, 5.6].map(x => [x - .3, x + .3, 0, 2.5, 5.55, 6.1]), [-5.3, -2.2, 0, .62, 5.7, 6], [2.2, 5.3, 0, .62, 5.7, 6], [-1.8, -1.52, 0, 2.3, 1.5, 2.76], // la galeria y la hoja abierta
-  [1.3, 1.5, 0, 3.7, -2.76, 2.76], [-4.3, 1.3, 0, 1.1, -1.1, -.45], [-4.75, -3.15, 0, .9, 1.05, 1.85], [.86, 1.2, 0, .6, .85, 2.55], [-4.6, 1.3, 0, 2.2, -2.76, -2.2], [-5.56, -4.75, 0, 1.0, -.75, .85] ];
-// quienes estan: [z, x, giro, tipo]. El pulpero detras del mostrador, dos acodados de este lado y uno junto a la mesa
-export const GENTE = [[-1.45, -1.6, 0, 'hombre'], [.02, -3.5, 2.7, 'paisano'], [.05, .1, 3.5, 'negro'], [1.5, -2.7, -1.5, 'paisano']];
+  [1.3, 1.5, 0, 3.7, -2.76, 2.76], [-4.3, 1.3, 0, 1.1, -1.1, -.45], [-4.75, -3.15, 0, .9, 1.05, 1.85], [.86, 1.2, 0, .6, .85, 2.55], [-4.6, 1.3, 0, 2.2, -2.76, -2.2], [-5.56, -4.75, 0, 1.0, -.75, .85],
+  [-4.62, -4.1, 0, 1.4, .42, .96], [-3.76, -3.24, 0, 1.4, 1.98, 2.52], [.72, 1.32, 0, 1.4, 1.35, 2.05] ]; // los dos de los naipes y el de la guitarra (parroquianos.js)
+// quienes estan: [z, x, giro, tipo]. El pulpero detras del mostrador, dos acodados de este lado y uno que escucha la guitarra. Los sentados (naipes y guitarra) estan en parroquianos.js
+export const GENTE = [[-1.45, -1.6, 0, 'hombre'], [.02, -3.5, 2.7, 'paisano'], [.05, .1, 3.5, 'negro'], [.62, -.45, 1.1, 'paisano']];
 export const adentroDe = (c, x, z) => { const s = Math.sin(c.g), k = Math.cos(c.g), a = x - c.x, b = z - c.z, u = (a * k - b * s) / (c.l / 13), v = (a * s + b * k) / (c.f / 9), f = (d, m) => Math.max(0, Math.min(1, d / m)); return f(5.56 - Math.abs(u), .5) * f(3.0 - v, .8) * f(v + 2.8, .4); };
 export const enPiso = (c, x, z) => { const s = Math.sin(c.g), k = Math.cos(c.g), a = x - c.x, b = z - c.z, u = (a * k - b * s) / (c.l / 13), v = (a * s + b * k) / (c.f / 9); return Math.abs(u) < 6 && v > -3.2 && v < 6.3; };
 
