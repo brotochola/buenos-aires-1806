@@ -293,9 +293,9 @@ export function materiaSuelo(uso) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }), M = k => (1 / T[k].m).toFixed(4);
   m.defines = { ...m.defines, HORNO_PISO: '', ...(uso ? { USO: '' } : {}) }; m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, { tC: tex('tierra', '_c'), tN: tex('tierra', '_n'), bC: tex('barro', '_c'), bN: tex('barro', '_n'), pC: tex('piedra', '_c'), pN: tex('piedra', '_n'), gC: tex('pasto', '_c'), hN: tex('huella', '_n') }, uso || {});
-    s.vertexShader = VERT(s.vertexShader); if (uso) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 via;attribute vec2 zona;varying vec4 vVia;varying vec2 vZona;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvVia=via;vZona=zona;');
+    s.vertexShader = VERT(s.vertexShader).replace('flat varying vec3 cN', 'varying vec3 cN'); /* la luz se suaviza entre punto y punto: con una sola por triangulo, se veian los triangulos */ if (uso) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 via;attribute vec2 zona;varying vec4 vVia;varying vec2 vZona;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvVia=via;vZona=zona;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      flat varying vec3 cN;${COMUN}
+      varying vec3 cN;${COMUN}
       uniform sampler2D tC,tN,bC,bN,pC,pN,gC,hN;uniform float uRel;
       #ifdef USO
       varying vec4 vVia;varying vec2 vZona;uniform sampler2D tUso;uniform vec4 cajaUso;
@@ -388,7 +388,7 @@ export function materiaSuelo(uso) {
       .replace('#include <lights_fragment_end>', LUZ)
       .replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => uso ? 'suelo22' : 'suelo15'; return m;
+  m.customProgramCacheKey = () => uso ? 'suelo23' : 'suelo16'; return m;
 }
 
 // ---------- rio ----------

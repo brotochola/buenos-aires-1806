@@ -3,15 +3,15 @@ import { suelo, GRILLA } from '../terreno.js';
 import { cargaCampo, pedazo, LADO, PLANTAS, MEMBRILLO, TRONCO, TAPIA, RANCHO, OESTE } from './campo.js';
 import { CAJAS } from './pulperia.js';
 import { paradas } from './paradas.js';
-import { llano, alaCosta, H2 } from './relieve.js';
-const T = 96, P = 2.4, R = 52, CADA = 10; // cuadros de piso de 96 m, y lo demas a 52 m a la redonda, revisado cada 10 m que se camina
+import { llano, alaCosta, hayOrilla, H2 } from './relieve.js';
+const T = 24, P = 2.4, FINO = .6, R = 52, CADA = 10; // cuadros de piso de 24 m, con un punto cada 2,4 m, o cada 60 cm si hay una orilla; y lo demas a 52 m a la redonda, revisado cada 10 m que se camina
 // medidas de cada cosa: [medio ancho, medio alto, medio fondo, corrido x, alto del centro, corrido z]
 const CAJA = { horno: [[1.0, .9, 1.0, 0, .9, 0]], parva: [[1.7, 1.6, 1.7, 0, 1.6, 0]], pique: [[1.05, 1.35, .18, 0, 1.35, 0]], pozo: [[.72, .5, .72, 0, .45, 0]], aljibe: [[.72, .5, .72, 0, .45, 0]], ladrillera: [[2.8, 1.8, 2.3, 0, 1.8, 0]], puente: [[1.6, .1, .55, 0, -.1, 0], [.08, .5, .55, -1.55, .5, 0], [.08, .5, .55, 1.55, .5, 0]], ramada: [[.1, 1.1, .1, -1.9, 1.1, -1.3], [.1, 1.1, .1, 1.9, 1.1, -1.3], [.1, 1.1, .1, -1.9, 1.1, 1.3], [.1, 1.1, .1, 1.9, 1.1, 1.3]] };
 const CARRO = [1.15, 1.5, 2.0, 0, 1.5, 0], DURO = { barril: [.36, .45, .36, 0, .45, 0], barrica: [.31, .4, .31, 0, .4, 0], cajon: [.36, .27, .32, 0, .27, 0], fogon: [.4, .22, .4, 0, .22, 0], banco: [.16, .2, .18, 0, .2, 0] };
 export async function choques(RAPIER, mundo) {
   await cargaCampo(); const C = RAPIER.ColliderDesc, pisos = new Map(); let cosas = [], ux = 1e9, uz = 1e9;
   const adentroPlaza = (i, j) => i * T >= GRILLA.x0 && (i + 1) * T <= GRILLA.x1 && j * T >= GRILLA.z0 && (j + 1) * T <= GRILLA.z1;
-  function piso(i, j) { const n = T / P, x0 = i * T, z0 = j * T, h = new Float32Array((n + 1) * (n + 1)); for (let a = 0; a <= n; a++) for (let b = 0; b <= n; b++) { const x = x0 + a * P, z = z0 + b * P; h[a * (n + 1) + b] = suelo(x, z) - (x > GRILLA.x0 + 1 && x < GRILLA.x1 - 1 && z > GRILLA.z0 + 1 && z < GRILLA.z1 - 1 ? .4 : 0); } return mundo.createCollider(C.heightfield(n, n, h, { x: T, y: 1, z: T }).setTranslation(x0 + T / 2, 0, z0 + T / 2).setFriction(.9)); }
+  function piso(i, j) { const x0 = i * T, z0 = j * T, P_ = hayOrilla(x0, z0, T) ? FINO : P, n = Math.round(T / P_), h = new Float32Array((n + 1) * (n + 1)); for (let a = 0; a <= n; a++) for (let b = 0; b <= n; b++) { const x = x0 + a * P_, z = z0 + b * P_; h[a * (n + 1) + b] = suelo(x, z) - (x > GRILLA.x0 + 1 && x < GRILLA.x1 - 1 && z > GRILLA.z0 + 1 && z < GRILLA.z1 - 1 ? .4 : 0); } return mundo.createCollider(C.heightfield(n, n, h, { x: T, y: 1, z: T }).setTranslation(x0 + T / 2, 0, z0 + T / 2).setFriction(.9)); }
   const caja = (x, y, z, g, [hx, hy, hz, ox, oy, oz], e = 1) => cosas.push(mundo.createCollider(C.cuboid(hx * e, hy * e, hz * e).setTranslation(x + (ox * Math.cos(g) + oz * Math.sin(g)) * e, y + oy * e, z + (oz * Math.cos(g) - ox * Math.sin(g)) * e).setRotation({ x: 0, y: Math.sin(g / 2), z: 0, w: Math.cos(g / 2) }))), cerca = (x, z, r) => (x - ux) ** 2 + (z - uz) ** 2 < r * r;
   // con esto se revisa si hace falta rehacer. Tras un salto de vista el piso queda listo en el mismo paso
   return function alrededor(x, z) {

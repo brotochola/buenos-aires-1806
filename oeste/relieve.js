@@ -47,6 +47,8 @@ export function cauce(x, z) {
   const P = pasos.get(Math.floor(x / 64) * 4096 + Math.floor(z / 64)); if (P) for (const [px, pz, an, la, ta] of P) { if (ta) continue; const lejos = Math.hypot(px - x, pz - z); if (lejos < 26) vado = Math.max(vado, 1 - suave(an + 1, an + 9, Math.abs((x - px) * Q.s.dx + (z - pz) * Q.s.dz))); }
   const k = 1 - suave(w * .45, w * mix(pl, o.z ? 4.2 : 3.2, vado), d); return k * h * mix(1, .62, vado);
 }
+// si en un cuadro de L metros de lado hay orilla: ahi el piso se dibuja, y se pisa, con mas detalle
+export function hayOrilla(x0, z0, L) { const m = L / 4; for (const a of [m, 3 * m]) for (const b of [m, 3 * m]) { cauces.busca(x0 + a, z0 + b, Q); if (Q.s && Q.d < m * 1.42 + Q.s.o.a * .9 + 1) return true; } return false; }
 export const cruceDe = (x, z, r = 3) => { cauces.busca(x, z, Q); return Q.s && Q.d < Q.s.o.a * .5 * 1.7 + r; };
 const LAG = LAGUNAS.map(([x, z, a, b]) => [x, z, a, b]);
 export const laguna = (x, z) => { let k = 0; for (const [a, b, r, s] of LAG) { const d = Math.hypot((x - a) / r, (z - b) / s); if (d < 1.5) k = Math.max(k, 1 - suave(.55, 1.15, d + (ruido(x * .06, z * .06, 9) - .5) * .4)); } return k * .62; };

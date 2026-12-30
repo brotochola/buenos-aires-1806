@@ -36,6 +36,7 @@ export const GRUPOS = [
     { k: 'genteNada', n: 'Se ve hasta', de: [40, 400, 10], u: 'm', valores: [220] },
   ]],
   ['Campo', [
+    { k: 'pisoAgua', n: 'Suelo junto al agua, un punto cada', op: [[2, '2 metros'], [1, '1 metro'], [.5, '50 cm'], [.25, '25 cm']], valores: [1, .5, .5, .5], rehace: 'campo' },
     { k: 'plantaEntera', n: 'Plantas enteras, hasta', de: [0, 70, 1], u: 'm', valores: [34], rehace: 'campo' },
     { k: 'plantaSimple', n: 'Plantas simples, hasta', de: [40, 180, 5], u: 'm', valores: [120], rehace: 'campo' },
     { k: 'plantaFoto', n: 'Plantas en foto, hasta', de: [200, 2000, 50], u: 'm', valores: [1100], rehace: 'campo' },
