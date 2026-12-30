@@ -72,6 +72,8 @@ for (const l of LUG.filter(l => l.tarde)) { const [x0, x1, z0, z1] = [l.p[0] - l
     casas.splice(i, 1); const queda = (p0, p1, q0, q1, fr) => { if (p1 - p0 > 4 && q1 - q0 > 4) { casa((p0 + p1) / 2, (q0 + q1) / 2, p1 - p0, q1 - q0, 'casa'); casas.at(-1).fr = fr; } };
     if (c.fr !== 'N') { queda(a0, x0 - .4, b0, b1, c.fr); queda(Math.max(a0, x0), a1, b0, z0 - .4, 'N'); } }
   for (let i = pozos.length - 1; i >= 0; i--) { const [x, z] = pozos[i].p; if (x > x0 - 3 && x < x1 + 3 && z > z0 - 3 && z < z1 + 3) pozos.splice(i, 1); } }
+// el azar de las quintas arranca siempre del mismo lugar: mover un edificio de la ciudad no cambia el campo
+sem = -497031224;
 // manzanas cercadas con huerta, y quintas de una a seis manzanas al alejarse
 const partir = (p, n, fn) => { if (n <= 0) return fn(p); const [a, b, c, d] = p, t = az(.38, .62), m = (u, v) => [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t]; if (Math.hypot(a[0] - b[0], a[1] - b[1]) > Math.hypot(b[0] - c[0], b[1] - c[1])) { partir([a, m(a, b), m(d, c), d], n - 1, fn); partir([m(a, b), b, c, m(d, c)], n - 1, fn); } else { partir([a, b, m(b, c), m(a, d)], n - 1, fn); partir([m(a, d), m(b, c), c, d], n - 1, fn); } };
 for (let j = zs.length - 2; j >= 0; j--) for (let i = 0; i < xs.length - 1; i++) {
