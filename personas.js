@@ -66,6 +66,7 @@ const CAMPO = {
     ['tejedora', 'Tejo ponchos. El que lleva puesto el vecino me lo debe desde Pascua.', 'La lana la ponen ellos. Yo pongo los ojos.', 'Cardar, mientras hay silencio.', 'Tejer afuera, que adentro no se ve nada.', 'Teñir. Hoy toca azul, no me dé la mano.', 'Hilar. Eso se hace sin luz.']],
   negro: [['peón de quinta', 'Trabajo en la quinta. La dueña vive en el centro y viene a decirme lo que ya hice.', 'Tengo un pedazo de huerta que es mío los domingos.', 'Sacar agua del pozo. Cuarenta baldes.', 'Zanjear. Acá todo se arregla con una zanja.', 'Cerrar las tranqueras, una por una.', 'Tocar un poco el tambor, bajito.']],
   negra: [['cocinera de quinta', 'Cocino para los peones. Son nueve y comen por veinte.', 'Vendo pasteles en el camino. Eso el ama no lo sabe. Ahora lo sabe usted.', 'Prender el horno.', 'Pelar zapallo. ¿Tiene cuchillo?', 'Ver qué sobró. Nunca sobra.', 'Sentarme. Recién.']] };
+const PULPERO = [['pulpero de campo', 'Vendo caña, yerba y sal. El que quiere otra cosa, que camine dos leguas.', 'Fío hasta la cosecha. La cosecha no sabe nada de esto.', 'Abrir y barrer. El que duerme en la galería se despierta solo.', 'Medir caña. Mido bien, no se apure.', 'Hacer la cuenta de los vasos. Siempre falta uno.', 'Atrancar la puerta cuando se vaya el último. El último es siempre el mismo.']];
 const DEL_CAMPO = {
   ingleses: ['Por acá no vino ninguno. Se ve que el barro no les gusta.', 'Oí los tiros en junio, allá por Barracas. Las vacas ni levantaron la cabeza.', 'Compran carne y pagan. Lo raro es que pagan.', 'Dicen que en Perdriel se está juntando gente. Yo digo que no oí nada.', 'Pasó el Virrey por este camino, y rápido. Los caballos iban mejor vestidos que yo.'],
   origen: ['Nací en ese rancho. Bueno, en el que había antes, que se cayó.', 'De Luján. Vine por la cosecha y me quedé por la deuda.', 'De Santiago del Estero. Vine con una tropa de carretas y la tropa siguió.', 'De por acá. Al centro voy dos veces por año, y me alcanza.'],
@@ -97,12 +98,12 @@ export const DONDE = { juana: ['Al amanecer, contra la Recova.', 'De mañana est
 
 export function persona(p) { // p: { id, q, rol }
   const { id, q } = p, tipo = p.rol === 'piso' || p.rol === 'puesto' || p.rol === 'jinete' ? p.rol : q, campo = p.rol === 'campo', s = /^(negra|mujer|senora|mestiza|vieja)$/.test(q) ? F : M, rico = q === 'senor' || q === 'senora', negro = q === 'negro' || q === 'negra' || q === 'vieja', clase = rico ? 'rico' : negro ? 'negro' : 'pueblo';
-  const nom = uno(NOMBRES[s], id, 1), ape = uno(rico ? APELLIDOS.don : negro && revuelve(id, 2) < .5 ? APELLIDOS.nacion : APELLIDOS.pueblo, id, 3), nombre = `${rico ? (s ? 'Doña ' : 'Don ') : ''}${nom} ${ape}`, g = GENIOS[Math.floor(revuelve(id, 4) * GENIOS.length)], o = uno(campo && CAMPO[q] || OFICIOS[tipo] || OFICIOS[q], id, 5);
+  const nom = uno(NOMBRES[s], id, 1), ape = uno(rico ? APELLIDOS.don : negro && revuelve(id, 2) < .5 ? APELLIDOS.nacion : APELLIDOS.pueblo, id, 3), nombre = `${rico ? (s ? 'Doña ' : 'Don ') : ''}${nom} ${ape}`, g = GENIOS[Math.floor(revuelve(id, 4) * GENIOS.length)], o = uno(campo && (/^c-pulpero_/.test(id) ? PULPERO : CAMPO[q]) || OFICIOS[tipo] || OFICIOS[q], id, 5);
   return { ...p, s, nombre, corto: rico ? `${s ? 'doña' : 'don'} ${nom}` : nom, g, o, clase, oficio: s && o[0] === 'comerciante' ? 'comerciante' : o[0] };
 }
 // lo que se ve sin conocerla: así la nombra la pantalla hasta que uno le pregunta el nombre
 const VISTO = { hombre: 'el del sombrero', paisano: 'el del poncho', negro: 'el de la chaqueta', negra: 'la del pañuelo', mujer: 'la del rebozo', senor: 'el señor de levita', senora: 'la señora de mantilla', jinete: 'el jinete', piso: 'la vendedora de la manta', puesto: 'la del puesto' };
-export const aspecto = p => VISTO[p.rol] || VISTO[p.q];
+export const aspecto = p => /^c-pulpero_/.test(p.id) ? 'el pulpero' : VISTO[p.rol] || VISTO[p.q];
 // las variables que pide dialogos/gente.ink
 export function frases(p, { k, f, s, oidos, veces, conoce, ultimo }) {
   const g = p.g, v = L => { const t = uno(L, p.id, 20 + veces).split('|'); return t[p.s] ?? t[0]; }, campo = p.rol === 'campo', C = [...campo ? DEL_CAMPO.chismes.map(c => [...c, () => true]) : [], ...CHISMES].filter(c => !oidos.includes(c[0]) && c[2]({ f, s })), nuevos = C.filter(c => /recado|tasacion|firma|perdriel|desembarco/.test(c[0]) || campo && DEL_CAMPO.chismes.some(d => d[0] === c[0])), c = nuevos.length && revuelve(p.id, f * 4 + k) < .6 ? nuevos[0] : C.length ? C[Math.floor(revuelve(p.id, 50 + oidos.length) * C.length)] : null;

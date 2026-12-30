@@ -28,7 +28,8 @@ Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charc
 3. **Cámara**: polvo a contraluz, brillo leve, más contraste y fondo desenfocado al conversar
 4. **Pulpería.** El primer modelo se descartó: estaba hecho de memoria y era feo. Se rehizo a partir de fuentes (inventarios, planos y pinturas):
    - [x] **La del centro:** en una esquina, con puerta a las dos calles y poste esquinero. La reja en el mostrador casi no aparece en los inventarios
-   - [x] **La de campo, por afuera:** hay tres en los caminos, con galería de tejas y un trapo de color en la punta de una caña. De noche tienen faroles en la galería. Falta poder entrar
+   - [x] **La de campo, por afuera:** hay tres en los caminos, con galería de tejas y un trapo de color en la punta de una caña. De noche tienen faroles en la galería.
+   - [x] **La de campo, por adentro:** se entra de día y de noche. Mostrador de adobe sin reja, estantes con tinajas, barriles, mesa y el pulpero
    - [x] **De noche está abierta,** con las velas prendidas. **De día está cerrada.** (Antes la idea era verlo llegar y prender las velas de a una; se simplificó porque el juego no tiene ciclo de día y noche)
    - [x] El pulpero detrás del mostrador, en mangas de camisa
    - [x] Parroquianos: tres a los naipes, uno acodado que toma y uno que escucha
@@ -46,7 +47,7 @@ Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charc
    - Manzana por manzana según el [plano de la defensa](referencias/manzanas.json): edificadas, con huerta o chacra, y plazas
    - [x] Quintas con cercos de tuna, chacras de trigo, vacas y caballos, pampa, Miserere, el arroyo Maldonado y Flores
    - Mapa que pasó Facundo: https://juegosdehistoria.blogspot.com/2012/07/invasiones-inglesas-buenos-aires.html
-   - **Falta en el campo:** entrar a la pulpería, hablar con los que van por el camino, perros que ladran, sembrados con más detalle y lomadas más marcadas, como en la pintura
+   - **Falta en el campo:** hablar con los que van por el camino, perros que ladran, sembrados con más detalle, naipes o guitarra en la pulpería y entrar a los ranchos
 7. **Plantas** en patios, puertas y balcones. Falta que Facundo elija de las 17 que se le mostraron
 8. Muelle de piedra al norte del Fuerte, y la Alameda con sus ombúes chicos y bancos de ladrillo
 

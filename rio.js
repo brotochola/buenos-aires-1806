@@ -54,7 +54,7 @@ export async function ponerBarcos(esc, materia, fijos) {
   const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; const gb = new THREE.PlaneGeometry(4.6, 2.3, 26, 8); gb.translate(2.3, -1.2, 0); pabellon = new THREE.Mesh(gb, new THREE.MeshStandardMaterial({ map: tx, side: THREE.DoubleSide, roughness: .9 })); pabellon.userData.b = gb.attributes.position.array.slice(); const j = flotan.find(f => f.n === 'justina').o; pabellon.position.set(-17.5, 15.4, 0); j.add(pabellon);
 }
 export function mueveRio(R, t, dt, cam) {
-  if (!paso || !agua) return; const lejos = cam.position.z < 60 && cam.position.y < 12 && !agua.visible; // desde la plaza el rio casi no se ve: alcanza con lo que ya hay
+  if (!paso || !agua) return; agua.visible = cam.position.z > -6200; if (cam.position.z < -1500 && paso.hubo) return; paso.hubo = 1; // desde el campo no se distinguen las olas
   const antes = R.getRenderTarget(), au = R.shadowMap.autoUpdate; for (const { O, m, rt } of paso.L) { m.uniforms.o.value.forEach((v, i) => { v.w = (O[i].w * t + O[i].f) % TAU; }); paso.q.material = m; R.setRenderTarget(rt); R.render(paso.esc, paso.cam); } R.setRenderTarget(antes); R.shadowMap.autoUpdate = au;
   for (const f of flotan) { // cada barco sube y baja con el agua que tiene debajo, y rola a su propio ritmo: los grandes, lento
     const s = Math.sin(f.g), c = Math.cos(f.g), l = f.largo * .38, w = l * .3, h = (a, b) => alturaOla(f.x + c * a + s * b, f.z - s * a + c * b, t), a = h(l, 0), b = h(-l, 0), d = h(0, w), e = h(0, -w), T = 2.1 + f.largo * .16, k = 1.3 / Math.sqrt(f.largo);

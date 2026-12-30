@@ -1,6 +1,6 @@
 // El relieve fuera de la plaza: lomadas suaves, arroyos y zanjones cavados, la barranca y el bañado del sur.
 // Son cuentas sin dibujo: las usan igual el hilo que dibuja y el de la fisica, asi se pisa lo mismo que se ve.
-import { CAMINOS, CALLES, HUELLAS, ARROYOS, LAGUNAS, RIACHUELO, BARRANCA, COSTA, PASOS, PUENTES } from './trazos.js';
+import { CAMINOS, CALLES, HUELLAS, ARROYOS, LAGUNAS, RIACHUELO, BARRANCA, COSTA, PASOS, PUENTES, PULPERIAS } from './trazos.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), suave = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, mix = (a, b, t) => a + (b - a) * t;
 
 // ---------- azar de cada lugar: el mismo punto da siempre lo mismo ----------
@@ -32,7 +32,9 @@ function lejania(p, x, z) { let d = 1e12; for (let i = 0; i + 3 < p.length; i +=
 export const adentro = (p, x, z) => { let s = false; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) if ((p[i + 1] > z) !== (p[j + 1] > z) && x < (p[j] - p[i]) * (z - p[i + 1]) / (p[j + 1] - p[i + 1]) + p[i]) s = !s; return s; };
 
 const LEJOS = 20000, BARR = [-5200, -14500, ...BARRANCA, 9200, -14500], MESETA = [BARR[0], -LEJOS, ...BARR, BARR.at(-2), -LEJOS], TIERRA = [-LEJOS, COSTA[1], ...COSTA, LEJOS, COSTA.at(-1), LEJOS, -LEJOS, -LEJOS, -LEJOS];
-const barranca = new Lejos(BARR, 32, (x, z) => adentro(MESETA, x, z)), costa = new Lejos(COSTA, 32, (x, z) => adentro(TIERRA, x, z)), maldonado = new Lejos(ARROYOS.find(a => a.id === 'maldonado').p, 128);
+// lo mismo para muchas lineas juntas: a que distancia esta el arroyo mas cercano
+class LejosDeTodos extends Lejos { nudo(i, j) { const id = (i + 2048) * 4096 + j + 2048; let v = this.m.get(id); if (v === undefined) { v = 1e9; for (const p of this.p) v = Math.min(v, lejania(p, i * this.k, j * this.k)); this.m.set(id, v); } return v; } }
+const barranca = new Lejos(BARR, 32, (x, z) => adentro(MESETA, x, z)), costa = new Lejos(COSTA, 32, (x, z) => adentro(TIERRA, x, z)), maldonado = new Lejos(ARROYOS.find(a => a.id === 'maldonado').p, 128), arroyos = new LejosDeTodos(ARROYOS.map(a => a.p), 96);
 export const aLaBarranca = (x, z) => barranca.en(x, z), alaCosta = (x, z) => costa.en(x, z); // negativas arriba de la meseta y en tierra
 
 // ---------- arroyos ----------
@@ -52,9 +54,14 @@ export const LAGOS = LAG;
 
 // ---------- alturas ----------
 const PLANO = { x: 480, z: -545 }; // hasta aca llega lo que se hizo en Blender: ahi el piso es plano
-export function lomas(x, z) {
+export function lomas(x, z) { // alrededor de las pulperias el piso esta emparejado: tienen piso de ladrillo y se entra
+  for (const p of PULPERIAS) { const a = x - p[0], b = z - p[1]; if (a * a + b * b < 1600) { const k = 1 - suave(14, 40, Math.sqrt(a * a + b * b)); return mix(lomada(x, z), p[2] ??= lomada(p[0], p[1]), k); } } return lomada(x, z);
+}
+function lomada(x, z) {
   const d = Math.hypot(Math.max(0, Math.abs(x) - PLANO.x), Math.max(0, PLANO.z - z)), f = suave(0, 420, d); if (!f) return 0; const campo = mix(.22, 1.5, suave(-1100, -3000, z));
-  let y = (ruido(x / 620, z / 760, 1) - .5) * 8.4 + (ruido(x / 230 + 3, z / 260, 2) - .5) * 1.7 + (ruido(x / 60, z / 60 + 7, 3) - .5) * .38; y *= campo; y += (ruido(x / 13, z / 13, 4) - .5) * .12;
+  let y = (ruido(x / 620, z / 760, 1) - .5) * 8.4 + (ruido(x / 230 + 3, z / 260, 2) - .5) * 1.7 + (ruido(x / 60, z / 60 + 7, 3) - .5) * .38; y *= campo;
+  const l = suave(-1300, -3200, z); if (l) y += l * suave(35, 300, arroyos.en(x, z)) * (ruido(x / 290 + 5, z / 330, 12) * 17 + ruido(x / 120, z / 140 + 3, 13) * 2.4); // las lomadas de la pintura de Pueyrredon: el agua corre por los bajos que quedan entre ellas
+  y += (ruido(x / 13, z / 13, 4) - .5) * .12;
   const m = maldonado.en(x, z); return f * (y + 1.2 * suave(-1500, -4200, z) - 3.0 * Math.exp(-((m / 420) ** 2)) * suave(-1500, -3000, z)); // el camino va por lo alto, entre las dos cuencas
 }
 // sin los arroyos: sirve tambien para saber a que altura corre el agua

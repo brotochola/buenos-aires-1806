@@ -1,10 +1,12 @@
 // Todo lo que se ve mas alla de la plaza: el piso con sus caminos, los arroyos, las casas, las quintas y las plantas, de la plaza a San Jose de Flores.
 // Nada de esto esta en memoria entero: se arma alrededor de donde se esta, de a poco en cada cuadro, y se suelta al alejarse.
 import * as THREE from '../lib/three.js';
-import { materia, materiaSuelo, materiaPlanta, materiaLejos, materiaArroyo, cargaTextura } from '../materia.js';
+import { GLTFLoader } from '../lib/three.js';
+import { ponerInterior, adentroDe } from './pulperia.js';
+import { materia, materiaSuelo, materiaPlanta, materiaLejos, materiaArroyo, materiaCosa, cargaTextura } from '../materia.js';
 import { suelo, GRILLA } from '../terreno.js';
 import { via, banado, cauce, hondura, AGUA, llano, sueloCampo, lomas, H2, ruido, aLaVia, ARROYOS, LAGOS, RIACHUELO, CAMINOS, CALLES, HUELLAS, alaCosta } from './relieve.js';
-import { COSTA } from './trazos.js';
+import { COSTA, PULPERIAS } from './trazos.js';
 import { cargaCampo, datos, pedazo, LADO, PLANTAS, TAPIA, RANCHO, hechoEnPlaza, parcelaEn, enCasa } from './campo.js';
 import { casa, Molde } from './casas.js';
 const NE = PLANTAS.length, M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), V3 = new THREE.Vector3(), E3 = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
@@ -23,6 +25,7 @@ export async function ponerOeste({ esc, falla, sombra }) {
   D.parcelas.forEach((p, i) => { const c = D.cultivos[p[1]], P = p.slice(3), dir = H2(i, 3) < .5, v = c === 'trigo' ? 150 + H2(i, 4) * 105 : c === 'rastrojo' ? 130 : c === 'huerta' ? 175 + H2(i, 4) * 60 : 0; if (!v) return; poli(P); x.fillStyle = dir ? `rgb(0,${v | 0},0)` : `rgb(0,0,${v | 0})`; x.fill(); });
   for (const p of D.manzanas) { poli(p); x.fillStyle = '#b00000'; x.fill(); } for (const a of D.abiertos) { poli(a.p); x.fillStyle = a.t === 'corrales' ? '#d00000' : '#780000'; x.fill(); }
   for (const p of HUELLAS) linea(p, 4.5, '#c00000'); for (const p of CALLES) linea(p, 9.5, '#ff0000'); for (const c of CAMINOS) linea(c.p, c.a, '#ff0000'); for (const [t, a, b, mx, mz] of D.casas) { x.fillStyle = 'rgba(190,0,0,.75)'; x.beginPath(); x.ellipse(a, b, mx * .5 + 4, mz * .5 + 4, 0, 0, 7); x.fill(); } for (const [a, b, r] of D.corrales) { x.fillStyle = '#e00000'; x.beginPath(); x.arc(a, b, r + 1, 0, 7); x.fill(); }
+  for (const [a, b] of PULPERIAS) { x.fillStyle = 'rgba(200,0,0,.9)'; x.beginPath(); x.arc(a, b, 13, 0, 7); x.fill(); } // la tierra pisada de la puerta
   const px = x.getImageData(0, 0, w, h).data, tUso = new THREE.DataTexture(new Uint8Array(px.buffer.slice(0)), w, h); tUso.magFilter = THREE.LinearFilter; tUso.minFilter = THREE.LinearMipmapLinearFilter; tUso.generateMipmaps = true; tUso.anisotropy = 8; tUso.needsUpdate = true;
   const usoEn = (a, b) => { const i = Math.floor((b - CU.z0) / paso), j = Math.floor((a - CU.x0) / paso); return i < 0 || j < 0 || i >= w || j >= h ? 0 : (j * w + i) * 4; };
 
@@ -69,11 +72,12 @@ export async function ponerOeste({ esc, falla, sombra }) {
   const TOPE = { a: n => /durazno|tuna|membrillo|pita/.test(n) ? 420 : 90, b: n => /durazno|tuna|membrillo|pita/.test(n) ? 2600 : 420 }; for (const n of PLANTAS) for (const v of 'ab') bolsa(n, v, TOPE[v](n)); for (const n of ['rancho0', 'rancho1', 'pulperia', 'pozo', 'aljibe', 'pique', 'tranquera', 'ramada', 'parva', 'horno', 'ladrillera', 'puente']) { bolsa(n, 'a', n === 'pique' ? 260 : n === 'puente' ? 60 : 26); if (GEO[n].b) bolsa(n, 'b', n === 'pique' ? 700 : 260); } bolsa('tapia', 'a', 900);
   const RADIO = { rancho0: 60, rancho1: 60, pulperia: 90, pozo: 50, aljibe: 50, pique: 55, tranquera: 50, ramada: 60, parva: 70, horno: 45, ladrillera: 90, puente: 200 }, FIN = { rancho0: 1500, rancho1: 1500, pulperia: 2500, pozo: 380, aljibe: 380, pique: 700, tranquera: 260, ramada: 600, parva: 900, horno: 300, ladrillera: 1200, puente: 200 };
   function pon(n, x_, y, z, g, e, d) { if (d > FIN[n]) return; const v = d < RADIO[n] || !GEO[n].b ? 'a' : 'b'; Q4.setFromAxisAngle(Y, g); M4.compose(V3.set(x_, y, z), Q4, typeof e === 'number' ? E3.setScalar(e) : E3.set(...e)); mete(BOLSAS[n + v]); }
-  function llena(c) {
+  let interior = null, puesta = null; const muebles = q => { puesta = q; if (typeof interior === 'function') interior(q); else if (q && !interior) { interior = 1; ponerInterior({ THREE, GLTFLoader, materiaCosa, grupo: grupos.cosas, suelo }).then(f => { interior = f; f(puesta); }).catch(e => { console.error(e); falla('No se pudo cargar la pulpería de campo: ' + e.message); }); } }; // lo de adentro se baja recien al acercarse
+  function llena(c) { let pul = null;
     for (const L of Object.values(BOLSAS)) for (const o of L) o.count = 0; const a0 = Math.floor((c.x - MEDIA) / LADO), a1 = Math.floor((c.x + MEDIA) / LADO), b0 = Math.floor((c.z - MEDIA) / LADO), b1 = Math.floor((c.z + MEDIA) / LADO);
-    for (let i = a0; i <= a1; i++) for (let j = b0; j <= b1; j++) { const P = pedazo(i, j).plantas; for (let k = 0; k < P.length; k += 6) { const dx = P[k] - c.x, dz = P[k + 2] - c.z, d2 = dx * dx + dz * dz; if (d2 > MEDIA * MEDIA) continue; const m = P[k + 3], e = P[k + 4]; Q4.setFromAxisAngle(Y, P[k + 5]); if (m === TAPIA) { M4.compose(V3.set(P[k], P[k + 1], P[k + 2]), Q4, E3.set(e, 1, 1)); mete(BOLSAS.tapiaa); continue; } M4.compose(V3.set(P[k], P[k + 1], P[k + 2]), Q4, m >= 9 ? E3.set(e, .82 + H2(P[k] * 9, P[k + 2] * 9) * .4, 1) : E3.setScalar(e)); const r = m < 2 ? 70 : m === 3 ? 55 : CERCA; mete(BOLSAS[PLANTAS[m] + (d2 < r * r ? 'a' : 'b')]); } }
-    const R = 1536; for (let i = Math.floor((c.x - R) / LADO); i <= Math.floor((c.x + R) / LADO); i++) for (let j = Math.floor((c.z - R) / LADO); j <= Math.floor((c.z + R) / LADO); j++) { const p = pedazo(i, j); for (const q of p.casas) { const d = Math.hypot(q.x - c.x, q.z - c.z); if (q.que === 'pulperia') pon('pulperia', q.x, suelo(q.x, q.z), q.z, q.g, [q.l / 13, 1, q.f / 9], d); else if (q.t === RANCHO) pon(q.s < (q.z > -3000 ? .5 : .75) ? 'rancho0' : 'rancho1', q.x, suelo(q.x, q.z), q.z, q.g, [q.l / 7.4, .92 + q.s * .16, q.f / 4.6], d); } for (const [n, a, b, g, e] of p.cosas) pon(n, a, n === 'puente' ? llano(a, b) + .02 : suelo(a, b), b, g, e, Math.hypot(a - c.x, b - c.z)); }
-    for (const L of Object.values(BOLSAS)) for (const o of L) { o.visible = o.count > 0; o.instanceMatrix.needsUpdate = true; }
+    for (let i = a0; i <= a1; i++) for (let j = b0; j <= b1; j++) { const P = pedazo(i, j).plantas; for (let k = 0; k < P.length; k += 6) { const dx = P[k] - c.x, dz = P[k + 2] - c.z, d2 = dx * dx + dz * dz; if (d2 > MEDIA * MEDIA) continue; const m = P[k + 3], e = P[k + 4]; Q4.setFromAxisAngle(Y, P[k + 5]); if (m === TAPIA) { M4.compose(V3.set(P[k], P[k + 1], P[k + 2]), Q4, E3.set(e, 1, 1)); mete(BOLSAS.tapiaa); continue; } M4.compose(V3.set(P[k], P[k + 1], P[k + 2]), Q4, m >= 9 ? E3.set(e, .82 + H2(P[k] * 9, P[k + 2] * 9) * .4, 1) : E3.setScalar(e)); const r = m < 2 ? 70 : m === 3 ? 55 : m === 10 ? 19 : CERCA; mete(BOLSAS[PLANTAS[m] + (d2 < r * r ? 'a' : 'b')]); } }
+    const R = 1536; for (let i = Math.floor((c.x - R) / LADO); i <= Math.floor((c.x + R) / LADO); i++) for (let j = Math.floor((c.z - R) / LADO); j <= Math.floor((c.z + R) / LADO); j++) { const p = pedazo(i, j); for (const q of p.casas) { const d = Math.hypot(q.x - c.x, q.z - c.z); if (q.que === 'pulperia' && d < 85) pul = q; if (q.que === 'pulperia') pon('pulperia', q.x, suelo(q.x, q.z), q.z, q.g, [q.l / 13, 1, q.f / 9], d); else if (q.t === RANCHO) pon(q.s < (q.z > -3000 ? .5 : .75) ? 'rancho0' : 'rancho1', q.x, suelo(q.x, q.z), q.z, q.g, [q.l / 7.4, .92 + q.s * .16, q.f / 4.6], d); } for (const [n, a, b, g, e] of p.cosas) pon(n, a, n === 'puente' ? llano(a, b) + .02 : suelo(a, b), b, g, e, Math.hypot(a - c.x, b - c.z)); }
+    muebles(pul); for (const L of Object.values(BOLSAS)) for (const o of L) { o.visible = o.count > 0; o.instanceMatrix.needsUpdate = true; }
   }
 
   // ---------- lo que esta lejos: una foto por planta, un dibujo por pedazo ----------
@@ -114,7 +118,7 @@ export async function ponerOeste({ esc, falla, sombra }) {
     if (hojas.size > 14) hojas.delete(hojas.keys().next().value); hojas.set(k, c); return c; }
   // dibuja el pedazo de mapa que se ve: x es el lienzo, (px, pz) el centro, m los metros de lado, W los puntos
   function mapa(x, px, pz, m, W) { const e = W / m, L = 512; for (let i = Math.floor((px - m / 2) / L); i <= Math.floor((px + m / 2) / L); i++) for (let j = Math.floor((pz - m / 2) / L); j <= Math.floor((pz + m / 2) / L); j++) x.drawImage(hoja(i, j), W / 2 + (j * L - pz) * e, W / 2 - (i * L + L - px) * e, L * e + .5, L * e + .5); }
-  return { G, mapa, grupos, cuadro: cuadroOeste, materiales, plano, CU, paso, BOLSAS, MOD, cuenta: () => ({ cuadros: cuadros.size, fotos: fotos.size, casitas: casitas.size, bolsas: Object.fromEntries(Object.entries(BOLSAS).map(([k, L]) => [k, L[0]?.count])) }) };
+  return { G, mapa, adentro: p => puesta && p.y < suelo(puesta.x, puesta.z) + 3.7 ? adentroDe(puesta, p.x, p.z) : 0, grupos, cuadro: cuadroOeste, materiales, plano, CU, paso, BOLSAS, MOD, cuenta: () => ({ cuadros: cuadros.size, fotos: fotos.size, casitas: casitas.size, bolsas: Object.fromEntries(Object.entries(BOLSAS).map(([k, L]) => [k, L[0]?.count])) }) };
 }
 
 // ---------- pasto, juncos, cardos y brotes: matas alrededor de los pies, en casilleros de 12 m ----------

@@ -72,7 +72,7 @@ let estrellas; fetch('cielo/estrellas.json').then(r => r.json()).then(L => {
 const pmrem = new THREE.PMREMGenerator(R), escCielo = new THREE.Scene(); let env = null;
 
 // ---------- terreno: plaza a nivel, foso, barranca y playa ----------
-let suelito;
+let suelito, scene_; // el piso y las casas de la ciudad: a mas de 5 km los tapa la bruma y no se dibujan
 function terreno() {
   const eje = (a, b, p, far) => { const v = []; for (let k = far; k > 8; k /= 1.45) v.push(a - k); for (let x = a; x <= b; x += p) v.push(x); for (let k = 8; k < far; k *= 1.45) v.push(b + k); return v.sort((m, n) => m - n); };
   const X = eje(GRILLA.x0, GRILLA.x1, GRILLA.p, 8), Z = eje(GRILLA.z0, GRILLA.z1, GRILLA.p, 8), nx = X.length, nz = Z.length, pos = new Float32Array(nx * nz * 3), ix = new Uint32Array((nx - 1) * (nz - 1) * 6);
@@ -84,7 +84,7 @@ function terreno() {
     else for (let j = J; j < w; j++) for (let i = I; i < u; i++) { const a = j * nx + i; pone(a, a + nx, a + 1, a + 1, a + nx, a + nx + 1); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(ix.slice(0, k), 1)); g.computeVertexNormals();
   const m = conFina(new THREE.MeshStandardMaterial({ color: '#7d624a', roughness: 1 }), materiaSuelo);
-  const t = new THREE.Mesh(g, m); t.receiveShadow = true; t.frustumCulled = false; suelito = t; esc.add(t);
+  const t = new THREE.Mesh(g, m); t.receiveShadow = true; suelito = t; esc.add(t);
 }
 // ---------- bandera de 1785 ----------
 let bandera; function flamea() {
@@ -203,7 +203,8 @@ function ponerVerde(ARB) {
   const chica = new THREE.IcosahedronGeometry(1, 0); { const q = chica.attributes.position; for (let i = 0; i < q.count; i++) { const f = .82 + .36 * ((Math.sin(q.getX(i) * 7 + q.getY(i) * 5) + 1) / 2); q.setXYZ(i, q.getX(i) * f, q.getY(i) * f * .62, q.getZ(i) * f); } chica.deleteAttribute('uv'); chica.setIndex([...Array(q.count).keys()]); chica.computeVertexNormals(); }
   const mS = materia('losa', new THREE.Color(.30, .27, .23), '#b8452a'), ubica = S => matrices(S, l => { v0.set(l[0], l[1], l[2]); qt.setFromEuler(new THREE.Euler(az() * .5, az() * 6, az() * .5)); v1.set(l[3] * (.7 + az() * .7), l[3], l[3]); }), S1 = S.filter(l => l[3] < .1), S2 = S.filter(l => l[3] >= .1); lod([[chica, mS, 0]], null, ubica(S1), S1.length, 34); lod([[pi, mS, 1]], null, ubica(S2), S2.length, 60);
   const NP = nivel === 0 ? 0 : 5200, LP = 26, B = new Float32Array(NP * 5); for (let i = 0; i < NP; i++) { const g = az(); B.set([az() * LP, az() * LP, .006 + g ** 6 * .055 + az() * .007, az() * 6.28, az()], i * 5); }
-  const im = new THREE.InstancedMesh(chica, materia('losa', new THREE.Color(.33, .25, .175), '#b8452a'), NP); im.frustumCulled = false; im.receiveShadow = true; esc.add(im);  const ulP = new THREE.Vector2(1e9, 0), eu = new THREE.Euler();
+  const canto = new THREE.OctahedronGeometry(1, 0); canto.deleteAttribute('uv'); canto.scale(1, .62, .85); canto.setIndex([...Array(24).keys()]); // miden uno o dos centimetros: con ocho caras alcanza
+  const im = new THREE.InstancedMesh(canto, materia('losa', new THREE.Color(.33, .25, .175), '#b8452a'), NP); im.frustumCulled = false; im.receiveShadow = true; esc.add(im);  const ulP = new THREE.Vector2(1e9, 0), eu = new THREE.Euler();
   piedritas = () => { const c = cam.position; if (E.orbita || c.y - piso(c.x, c.z) > 12) { im.visible = false; return; } im.visible = true; if (Math.hypot(c.x - ulP.x, c.z - ulP.y) < 1.5) return; ulP.set(c.x, c.z);
     for (let i = 0; i < NP; i++) { const p = i * 5, x = c.x - LP / 2 + ((B[p] - c.x) % LP + LP) % LP, z = c.z - LP / 2 + ((B[p + 1] - c.z) % LP + LP) % LP, d = Math.hypot(x - c.x, z - c.z), k = clamp((LP / 2 - d) / 3, 0, 1), e = B[p + 2] * k, y = piso(x, z); v0.set(x, y - e * .12, z); qt.setFromEuler(eu.set(B[p + 4] * .6, B[p + 3], 0)); v1.set(e * (.8 + B[p + 4] * .7), e, e); if (k <= 0 || (Math.abs(x) < 66 && Math.abs(z) < 17)) v1.setScalar(0); im.setMatrixAt(i, mt4.compose(v0, qt, v1)); } im.instanceMatrix.needsUpdate = true; };
 }
@@ -337,7 +338,7 @@ function encuadra(dt) {
 }
 function mira(ah) { // diez veces por segundo: el mas centrado de los que estan a menos de tres metros
   if (ah - tCerca < 100 || !HABLAN.length) return; tCerca = ah; let m = null, mv = 1e9; if (!E.orbita && !E.dios && !CH.con) { cam.getWorldDirection(v0); const l = Math.hypot(v0.x, v0.z) || 1, ex = v0.x / l, ez = v0.z / l;
-    for (const h of HAB ? [...HABLAN, ...HAB.hablan] : HABLAN) { if (h.s ? h.s.fuera || h.n >= E.gente && h.rol !== 'vecino' : h.rol === 'piso' && PISO.noche) continue; const dx = h.p.x - YO.p.x, dz = h.p.z - YO.p.z, d = Math.hypot(dx, dz), t = (h.rol === 'jinete' ? 4 : 3.1) - YO.t * .4; if (d > t || d < .1) continue; const c = Math.max((dx * ex + dz * ez) / d, YO.t > .5 ? (dx * Math.sin(ACT.yo[0]) + dz * Math.cos(ACT.yo[0])) / d - .05 : -1); if (c < (YO.t > .5 ? .55 : .86)) continue; const v = d - c * (YO.t > .5 ? 2.5 : 6); if (v < mv) { mv = v; m = h; } } }
+    for (const h of HAB ? [...HABLAN, ...HAB.hablan] : HABLAN) { if (h.s ? h.s.fuera || h.n >= E.gente && h.rol !== 'vecino' : h.rol === 'piso' && PISO.noche) continue; const dx = h.p.x - YO.p.x, dz = h.p.z - YO.p.z, d = Math.hypot(dx, dz), t = (h.rol === 'jinete' ? 4 : 3.1) - YO.t * .4; if (d > t || d < .1) continue; const c = Math.max((dx * ex + dz * ez) / d, YO.t > .5 ? (dx * Math.sin(ACT.yo[0]) + dz * Math.cos(ACT.yo[0])) / d - .05 : -1); if (c < (YO.t > .5 ? .55 : .86)) continue; const v = d - c * (YO.t > .5 ? 2.5 : 6) - (h.antes || 0); if (v < mv) { mv = v; m = h; } } }
   const id = m?.id ?? null; if (id !== enfrente) { enfrente = id; dice('cerca', { id, n: m?.n, x: m?.p.x, z: m?.p.z, cerca: m?.cerca }); }
 }
 
@@ -366,10 +367,10 @@ function diag() { const t = `Placa: ${PLACA}. Calidad ${['liviana', 'media', 'al
 const OJO = { base: 1.42, k: 1, d: null, ref: 1, n: 0 };
 function leeSondas(t, top, ab) { const c = new OffscreenCanvas(960, 960), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(t.image, 0, 0); const d = x.getImageData(0, 0, 240, 960).data, L = new Float32Array(240 * 960); for (let i = 0; i < L.length; i++) { const f = q => (d[i * 4 + q] / 255) ** 2; L[i] = (f(0) + f(1) + f(2)) / 3 * top; } OJO.d = L; OJO.ref = (ab[0] + ab[1] + ab[2]) / 3; }
 const CIERRA = .21; function acostumbra(dt, ya) {
-  const pu = PUL?.adentro(cam.position) || 0; // con las velas tan cerca, el ojo se cierra
+  const pu = PUL?.adentro(cam.position) || 0, pc = OE?.adentro(cam.position) || 0; // con las velas tan cerca, el ojo se cierra
   const p = cam.position, i = ((p.x + 150) / 1.25) | 0, j = ((p.z + 170) / 1.25) | 0; let q = 1; if (OJO.d && U.kLuz.value && !E.orbita && i >= 1 && j >= 1 && i < 239 && j < 239 && p.y < 8) { let s = 0; const h = p.y < 1 ? 0 : p.y < 3.1 ? 1 : 2; for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) s += OJO.d[(h * 240 + j + b) * 240 + i + a]; q = clamp((OJO.ref * .62 / Math.max(s / 5, 1e-5)) ** .62, 1, 3.2); }
   q *= 1 + .45 * suave(330, 700, Math.max(Math.abs(p.x), -p.z)) * suave(15.5, 16.8, E.hora) * suave(19, 17.5, E.hora); // en campo abierto, con el sol bajo, el ojo se abre un poco mas
-  q += (CIERRA - q) * pu; OJO.k = ya ? q : OJO.k + (q - OJO.k) * (1 - Math.exp(-dt * (q > OJO.k ? .9 : 2.2))); R.toneMappingExposure = OJO.base * OJO.k;
+  q += (CIERRA - q) * pu; q *= 1 + (prende > .02 ? -.42 : 2.2) * pc; OJO.k = ya ? q : OJO.k + (q - OJO.k) * (1 - Math.exp(-dt * (q > OJO.k ? .9 : 2.2))); R.toneMappingExposure = OJO.base * OJO.k;
 }
 let PUL = null, tablaLuz = null; const LUCES = { hay: -1, pide: -1 }, cualMomento = () => MOMENTOS.reduce((a, b, i) => Math.abs(b.hora - E.hora) < Math.abs(MOMENTOS[a].hora - E.hora) ? i : a, 0);
 function traeLuz() { // devuelve si ya esta la del momento actual; si no, la va a buscar
@@ -440,7 +441,7 @@ function cuadro() {
   U.t.value = uC.t.value = ah / 1000; fin.uniforms.t.value = (ah / 1000) % 10; domo.position.copy(cam.position); PUL?.cuadro(ah / 1000);
   if (bandera) { const p = bandera.geometry.attributes.position, b = bandera.userData.b; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 1.7 - ah * .006) * .11 * x; p.array[i * 3 + 1] = b[i * 3 + 1] - x * x * .018; } p.needsUpdate = true; }
   etapa(D.DETALLE); repartir(false); if (OE?.cuadro(cam)) R.shadowMap.needsUpdate = true; vive(dt); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > (E.orbita || E.dios ? 400 : 60)) { ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
-  etapa(D.ESCENA); mueveRio(R, ah / 1000, dt, cam); comp.render(); if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
+  { const v = cam.position.z > -5200; if (scene_ && scene_.visible !== v) scene_.visible = suelito.visible = v; } etapa(D.ESCENA); mueveRio(R, ah / 1000, dt, cam); comp.render(); if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
   const v = mando[M.SEG] * 1000 + mando[M.MS]; if (v !== vMando) { vMando = v; const l = clock() - v; if (l < 1000) reloj.lat = reloj.lat ? reloj.lat * .9 + l * .1 : l; } reloj.n++; reloj.total = (reloj.total || 0) + 1; reloj.peor = Math.max(reloj.peor, real); informa(ah);
   if (E.calidad === 'auto' && fino && real < 400 && ++cuenta > 12) { lentos = lentos ? lentos * .96 + real * .04 : real; if (cuenta > 100 && lentos > 36) { if (DPR > .8) { DPR = Math.max(.75, DPR * .8); medir(); } else if (nivel) { nivel = 0; esc.traverse(o => { if (o.isMesh && o.userData.simple) o.material = o.userData.simple; }); } cuenta = lentos = 0; } }
 }
@@ -599,7 +600,7 @@ const MENUDO = /^(mercado__(?!ladrillo|teja)|.*__(urna|hierro|bronce|tela|fruta|
 async function empezar() {
   try {
     const glb = await traer('plaza.glb', 14.6e6); dice('paso', { txt: 'Armando la plaza' });
-    const { scene } = await new GLTFLoader().parseAsync(glb, ''); const far = await (await fetch('faroles.json')).json(); alCargar(() => { }, Math.min(8, R.capabilities.getMaxAnisotropy())); const cache = {}, tono = Object.fromEntries(FUENTES.map(f => [f[0], TONO[f[2]]]));
+    const { scene } = await new GLTFLoader().parseAsync(glb, ''); scene_ = scene; const far = await (await fetch('faroles.json')).json(); alCargar(() => { }, Math.min(8, R.capabilities.getMaxAnisotropy())); const cache = {}, tono = Object.fromEntries(FUENTES.map(f => [f[0], TONO[f[2]]]));
     scene.updateMatrixWorld(true); const PZ = {}, INS = await (await fetch('piezas.json')).json(), ARB = await (await fetch('arboles.json')).json(), sacar = []; scene.traverse(o => { if (!o.isMesh) return; const [ed, mt] = (o.name.includes('__') ? o.name : o.parent.name).split('__'); if (ed === 'costa') return void sacar.push(o); /* los barcos viejos */ if (ed.startsWith('pz_')) { const k = ed.slice(3); (PZ[k] ??= []).push([plana(o), cache['pz' + mt] ??= materia(o.material.name, o.material.color, TONO[2])]); sacar.push(o); return; } const n = (o.material.name || mt), k = ed + n; o.material = cache[k + (MENUDO.test(`${ed}__${n}`) ? 1 : 0)] ??= materia(n, o.material.color, tono[ed] || '#888', null, !!o.geometry.attributes.uv && !MENUDO.test(`${ed}__${n}`)); o.castShadow = true; o.receiveShadow = true; if (ed === 'pulperia' && n === 'teja') o.material = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }); /* tapa la luz, no se ve: encima van las tejas */ cortar(o); if (!/^(fruta|urna)/.test(n)) PARED.push(o); });
     for (const o of sacar) o.removeFromParent(); dice('paso', { txt: 'Levantando la ciudad' }); CIUDAD = await ponerCiudad({ esc, materia, lod, PZ, tono: TONO[2] }); PARED.push(...CIUDAD.solidos); scene.add(CIUDAD.grupo); esc.add(scene); CIUDAD.reparte({ x: 0, y: 200, z: 0 }); mapaAlturas(scene); ponerMapa(scene); for (const o of CIUDAD.solidos) cortar(o); terreno(); const campo = ponerOeste({ esc, falla }).catch(e => { console.error(e); falla('No se pudo cargar el campo: ' + (e?.message || e)); return null; }); ponerManchas(); hacerRio(esc, conFina); flamea(); ponerFaroles(luces(far), 7); ponerPiezas(PZ, INS); ponerVerde([...ARB, ...CIUDAD.arboles]); armar();
     paredes(); recibe(); camara(1); medirCalidad(); luz(); verPlano(); repartir(true); lista = true; dice('lista'); OE = await campo; OE?.cuadro(cam); await new Promise(r => setTimeout(r, 250)); afinar(); ponerPulperia({ esc, halo, falla }).then(p => { PUL = p; p.momento(cualMomento() === 3); }).catch(e => { console.error(e); falla('No se pudo cargar la pulpería: ' + e.message); }); poblar().catch(e => { console.error(e); falla('No se pudo cargar la gente: ' + e.message); });

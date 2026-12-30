@@ -1,6 +1,7 @@
 // Con que se choca en el campo. Lo usa el hilo de la fisica: arma y desarma lo que hay alrededor del que camina, para no tener miles de cuerpos en el mundo.
 import { suelo, GRILLA } from '../terreno.js';
 import { cargaCampo, pedazo, LADO, PLANTAS, TRONCO, TAPIA, RANCHO, OESTE } from './campo.js';
+import { CAJAS } from './pulperia.js';
 import { llano, alaCosta, H2 } from './relieve.js';
 const T = 96, P = 2.4, R = 52, CADA = 10; // cuadros de piso de 96 m, y lo demas a 52 m a la redonda, revisado cada 10 m que se camina
 // medidas de cada cosa: [medio ancho, medio alto, medio fondo, corrido x, alto del centro, corrido z]
@@ -18,7 +19,7 @@ export async function choques(RAPIER, mundo) {
     for (const c of cosas) mundo.removeCollider(c, false); cosas = [];
     for (let i = Math.floor((x - R - 30) / LADO); i <= Math.floor((x + R + 30) / LADO); i++) for (let j = Math.floor((z - R - 30) / LADO); j <= Math.floor((z + R + 30) / LADO); j++) { const q = pedazo(i, j), A = q.plantas;
       for (let k = 0; k < A.length; k += 6) { if (!cerca(A[k], A[k + 2], R)) continue; const m = A[k + 3], e = A[k + 4]; if (m === TAPIA) caja(A[k], A[k + 1], A[k + 2], A[k + 5], [1.5 * e, .92, .24, 0, .9, 0]); else if (m >= 9) caja(A[k], A[k + 1], A[k + 2], A[k + 5], [1.5 * e, .8, PLANTAS[m] === 'tuna0' ? .5 : .32, 0, .8, 0]); else cosas.push(mundo.createCollider(C.cylinder(1.5, TRONCO[m] * e).setTranslation(A[k], A[k + 1] + 1.4, A[k + 2]))); }
-      for (const c of q.casas) if (cerca(c.x, c.z, R + 30)) { const ran = c.t === RANCHO, y = suelo(c.x, c.z); if (c.que === 'pulperia') caja(c.x, y, c.z, c.g, [c.l * 12 / 13 / 2, 2.4, c.f * 6.4 / 9 / 2, 0, 2.3, 0]); else caja(c.x, y, c.z, c.g, [c.l / 2, ran ? 1.6 : 2.6, c.f / 2, 0, ran ? 1.4 : 2.4, 0]); }
+      for (const c of q.casas) if (cerca(c.x, c.z, R + 30)) { const ran = c.t === RANCHO, y = suelo(c.x, c.z); if (c.que === 'pulperia') { const a = c.l / 13, b = c.f / 9; for (const [x0, x1, y0, y1, z0, z1] of CAJAS) caja(c.x, y, c.z, c.g, [(x1 - x0) / 2 * a, (y1 - y0) / 2, (z1 - z0) / 2 * b, (x0 + x1) / 2 * a, (y0 + y1) / 2, (z0 + z1) / 2 * b]); } else caja(c.x, y, c.z, c.g, [c.l / 2, ran ? 1.6 : 2.6, c.f / 2, 0, ran ? 1.4 : 2.4, 0]); }
       for (const [n, a, b, g, e] of q.cosas) if (CAJA[n] && cerca(a, b, R)) for (const k of CAJA[n]) caja(a, n === 'puente' ? llano(a, b) + .02 : suelo(a, b), b, g, k, n === 'puente' || n === 'pique' ? 1 : e); }
     return true;
   };

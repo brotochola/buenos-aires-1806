@@ -46,6 +46,8 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 
 **El campo (`oeste/`).** Nada está entero en memoria: se arma alrededor de donde se está, en pedazos de 128 m, y se suelta al alejarse.
 - `preparar.mjs` pasa `mapa/mapa.json` a `trazos.js` (caminos, arroyos) y `datos.json` (parcelas, casas, árboles). **Correr `npm run oeste` cada vez que cambia el mapa.**
+- **Peso:** los animales cambian a una versión de lejos a los 16 m (`vida/lejos.bin`, sale de `blender/fauna/lejos.mjs`); si cambia un animal, hay que rehacerla. A más de 5 km de la plaza no se dibuja la ciudad.
+- **Al correr el taller** (`oeste/taller/taller.mjs`), descartar los cambios de `oeste/tex/` y `tex/`: las imágenes de hojas tienen un retoque hecho a mano.
 - `relieve.js`: lomadas, cauces, barranca y distancia al camino. `terreno.js` lo une con la plaza: `suelo(x, z)` sirve para cualquier lugar.
 - `campo.js`: qué hay en cada pedazo. Lo leen el dibujo y la física, y a los dos les da lo mismo.
 - `oeste.js`: piso, agua, plantas (enteras hasta 34 m, simples hasta 120, y después una foto), casas, pasto y minimapa. `casas.js` arma las casas de material.
@@ -93,7 +95,7 @@ python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
 ## Lo que sigue
 1. **Hablar con los de la pulpería:** ya están los siete (capítulo 23 del devlog), pero no contestan. Falta sumarlos a `HABLAN` en `visor.js` y escribirles qué decir: los saludos de noche que hay son para la calle.
 2. **La música:** la guitarra ya está en manos del payador. Falta conectar `sonido/guitarra.mp3` para que suene desde ahí (a = 3.75, b = 1.02). Todavía no opinó sobre la música.
-3. **Campo, segundo tramo:** entrar a la pulpería de campo y hablar con los que van por el camino. Con la gente de los ranchos ya se habla: lo que dicen está en `CAMPO` y `DEL_CAMPO`, en `personas.js`. La lista está en PLAN.md, punto 6.
+3. **Campo, segundo tramo:** hablar con los que van por el camino, perros que ladran, sembrados con más detalle. A la pulpería de campo ya se entra: muebles, choques y gente están en `oeste/pulperia.js`, y paredes y mostrador en `oeste/taller/construye.js`. Con la gente de los ranchos ya se habla: lo que dicen está en `CAMPO` y `DEL_CAMPO`, en `personas.js`. La lista está en PLAN.md, punto 6.
 4. **Flores.** Se llega caminando. La referencia sigue siendo la pintura de Pueyrredón (`referencias/pueyrredon-un-alto-en-la-pulperia-c1860.jpg`).
    - **Falta contarle:** en julio de 1806 Flores todavía no tenía capilla ni plaza. La capilla empezó en noviembre y los lotes se vendieron desde 1808. Mostrarlos es adelantar unos meses. Hoy no están: hay ranchos y la casa de la chacra.
 5. Piso con huellas y senderos, gente de cerca, cámara, tertulia. El orden completo está en PLAN.md.
