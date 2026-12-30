@@ -26,7 +26,6 @@ Nada de esto frena el resto, salvo donde se aclara.
 | # | Tarea | Está lista cuando |
 |---|---|---|
 | 9 | **Que suene la guitarra** | Sale del payador, en loop y sin voz, y se oye más fuerte al acercarse |
-| 10 | **Sembrados con más detalle** | De cerca, en las quintas se distingue qué hay plantado |
 | 11 | **Entrar a los ranchos** | Se entra al menos a uno, con sus cosas adentro |
 | 12 | **Piso con huellas** | Hay huellas de carreta, senderos pisados y barro al pie de las paredes, y yuyos escaneados en lugar del pasto pintado |
 | 13 | **Gente mejor de cerca** | La ropa tiene arrugas, costuras y mugre, hay más caras, y los jinetes no parecen de jean |

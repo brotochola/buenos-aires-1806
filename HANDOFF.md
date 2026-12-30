@@ -52,10 +52,10 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 - **Al correr el taller** (`oeste/taller/taller.mjs`), descartar los cambios de `oeste/tex/` y `tex/`: las imágenes de hojas tienen un retoque hecho a mano.
 - `relieve.js`: lomadas, cauces, barranca y distancia al camino. `terreno.js` lo une con la plaza: `suelo(x, z)` sirve para cualquier lugar.
 - `campo.js`: qué hay en cada pedazo. Lo leen el dibujo y la física, y a los dos les da lo mismo.
-- `oeste.js`: piso, agua, plantas (enteras hasta 34 m, simples hasta 120, y después una foto), casas, pasto y minimapa. `casas.js` arma las casas de material.
+- `oeste.js`: piso, agua, plantas (enteras hasta 34 m, simples hasta 120, y después una foto), casas, pasto y minimapa. `sembrados.js`: las hileras de las quintas y los trigales. `casas.js` arma las casas de material.
 - `habitantes.js`: vacas, caballos, gente de los ranchos, gallinas, carretas y jinetes. Son pocos cuerpos que cambian de lugar cuando no se ven. También las luces de noche. A la física le avisa dónde van las carretas (`viajan`).
 - `choques.js`: piso y choques a 52 m a la redonda, y hasta dónde se puede andar.
-- `taller/`: donde se hicieron los árboles y ranchos (`oeste/modelos.bin`). Usa EZ-Tree (MIT), que se baja de npm.
+- `taller/`: donde se hicieron los árboles y ranchos (`oeste/modelos.bin`). Usa EZ-Tree (MIT), que se baja de npm. Las verduras y el trigo (`oeste/huerta.json`, `oeste/tex/huerta.webp`) se hacen aparte, sin EZ-Tree: `CUAL=huerta node oeste/taller/taller.mjs`.
 - El casco denso lo hace otro archivo. `CASCO.aparte` en `campo.js` decide si estas casas se dibujan acá o allá.
 
 ## Regenerar y probar
@@ -102,7 +102,7 @@ python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
 - **Los de la pulpería de la plaza:** lo que dicen está en `dialogos/pulperia.ink`, un nudo por persona, y sus nombres y saludos en `PULPERIA`, en `personas.js`. Los une el siete de oros (`falta_carta`, `pista_vaso`, `tiene_carta`, `carta_devuelta`).
 - **La guitarra** (9): conectar `sonido/guitarra.mp3` para que suene desde el payador (a = 3.75, b = 1.02).
 - **Desde el campo no se dibuja lo menudo del centro** (`alcance` en `visor.js`): a más de 1100 m de la plaza se apartan de capa. Lo que se agregue en el campo va en `DEL_CAMPO` o en el grupo de `oeste.js`; si va suelto en la escena, puede desaparecer.
-- **El campo** (10): lo que dice la gente de los ranchos está en `CAMPO` y `DEL_CAMPO`, en `personas.js`. La pulpería de campo por dentro está en `oeste/pulperia.js`, y sus paredes y mostrador en `oeste/taller/construye.js`.
+- **El campo** (11): lo que dice la gente de los ranchos está en `CAMPO` y `DEL_CAMPO`, en `personas.js`. La pulpería de campo por dentro está en `oeste/pulperia.js`, y sus paredes y mostrador en `oeste/taller/construye.js`.
 - **Flores:** `JUEGO.flores`, al final de `mapa/mapa.js`; la capilla está en `oeste/casas.js`.
 - **El largo del camino:** la cuenta la hace `mapa/acortar.mjs`; en `mapa.js` van las medidas de verdad.
 - **Los que van por el camino** están en `VIAJAN`, en `oeste/habitantes.js`. Lo que dicen va en `PARADA`, en `personas.js` (`viaja`, `tropero`, `jinete`). Los naipes y la guitarra de la pulpería de campo son `LARGOS`, en `parroquianos.js`.

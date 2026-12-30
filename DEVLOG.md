@@ -877,3 +877,25 @@ Hasta ahora, los que iban por el Camino Real pasaban de largo. Ahora se paran si
 **En la pulpería de campo hay naipes y guitarra.** Son las posturas y la ropa que ya estaban hechas para la pulpería de la plaza. Los mismos tres se mudan a la pulpería que uno tenga cerca, porque de una no se ve la otra.
 
 ![La guitarra en la pulpería de campo](devlog/37-guitarra-campo.jpg)
+
+## 38. Qué hay plantado
+
+De cerca, las quintas eran surcos con la misma planta plana repetida, y los trigales, tierra casi pelada. Ahora se ve qué crece: repollo, lechuga, cebolla y habas en canteros de seis surcos, con uno libre para pasar, y trigo recién nacido en los trigales.
+
+![Repollos en una quinta](devlog/38-repollos-cerca.jpg)
+
+**Las hojas están pintadas punto por punto,** con sus nervios, lo abollado entre nervio y nervio y el borde ondulado. Se buscó un modelo libre antes de hacerlas, pero los sitios que los tienen no se abren desde la nube.
+
+![Habas, con la cebolla al lado](devlog/38-habas.jpg)
+
+**Cada planta tiene tres versiones.** A los pies va entera, a unos pasos una más simple, y más lejos una foto de un metro veinte de hilera. Así una quinta entera cuesta poco.
+
+![Cebollas](devlog/38-cebollas.jpg)
+
+**El trigo tiene fuente, las verduras no.** Se sembraba en mayo y junio, así que en julio recién asomaba. De las verduras no apareció nada escrito para esa fecha: se eligieron por la estación, y así está anotado en [`referencias/oeste.md`](referencias/oeste.md).
+
+![Trigo recién nacido](devlog/38-trigo.jpg)
+
+**El caminito que no existía.** Entre los surcos aparecía una raya de tierra anaranjada, siempre a 30 metros de alguna calle. A esa distancia el cálculo del camino más cercano podía saltar de un lado al otro, y en el salto el piso dibujaba un camino finito. Ya no.
+
+![Lechugas a la tarde](devlog/38-lechugas-tarde.jpg)
