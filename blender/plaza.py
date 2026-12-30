@@ -324,39 +324,19 @@ def rect(xa,xb,ya,yb): return [(xa,ya),(xb,ya),(xb,yb),(xa,yb)]      # lados: 0 
 xa,xb=-75.,80.; W1,W2=20.,143.
 F,L=frame((1.5,152),(70,152)); u=0
 for w,f,m in((13,2,ROSA),(17,2,CAL),(12,1,OCRE),(14,1,CAL),(12.5,2,CAL)): house(F,u,u+w,f,m,38,post=True); u+=w
-row((-73.5,152),(-61.2,152),30,lo=6,hi=13,post=True); row((70,152),(70,272),34); row((-73.5,272),(-73.5,152),34)
-block(rect(82,205,152,272),detail=(0,3)); block(rect(-205,-84,152,272),detail=(0,1))
+row((-73.5,152),(-61.2,152),30,lo=6,hi=13,post=True); row((70,152),(70,272),34); row((70,272),(-73.5,272),34); row((-73.5,272),(-73.5,152),34)
+block(rect(82,202,152,272),detail=(0,1,2,3)); block(rect(-204,-84,152,272),detail=(0,1,2,3))
 row((xa,W1),(xa,W2),30,'shop',9,18,post=True)
-row((-196,W1),(xa,W1),30); row((-196,W2),(-196,W1),34,detail=False); row((xa,W2),(-196,W2),34)
+row((-204,W1),(xa,W1),30); row((-204,W2),(-204,W1),34); row((xa,W2),(-204,W2),34)
 F,L=frame((xb,94),(xb,W1-4)); u=0
 for w,f,m in((15,2,CAL),(16,2,CAL),(13,1,ROSA),(17,2,OCRE),(17,2,CAL)): house(F,u,min(u+w,L),f,m,34,post=True); u+=w
-row((204,W1-4),(204,W2),34,detail=False); row((xb+34,W1-4),(204,W1-4),30); row((204,W2),(xb+64,W2),34)
-f=[P67(585,465),P67(577,300),P67(285,290),P67(285,610),P67(455,607)]
+row((202,W1-4),(202,W2),34); row((xb+34,W1-4),(202,W1-4),30); row((202,W2),(xb+64,W2),34)
+f=[P67(585,465),P67(577,300),(-204.,P67(285,290)[1]),(-204.,P67(285,610)[1]),P67(455,607)]   # hacia Alsina, hasta la calle del mapa
 G_,L=frame(f[1],f[0]); house(lambda u,v,z:G_(u,-v,z),0,L,2,GRIS,30,arc=True,post=True)      # Altos de Escalada
-rowr(f[2],f[1],30); rowr(f[0],f[4],24,post=True); rowr(f[4],f[3],30); rowr(f[3],f[2],34,detail=False)
+rowr(f[2],f[1],30); rowr(f[0],f[4],24,post=True); rowr(f[4],f[3],30); rowr(f[3],f[2],34)
 g=[P67(965,312),P67(1290,316),P67(1290,630),P67(1070,622),P67(965,480)]
-rowr(g[0],g[1],30); rowr(g[1],g[2],34,detail=False); rowr(g[2],g[3],30); rowr(g[3],g[4],26,post=True); rowr(g[4],g[0],30,.5,post=True)
-for q in([(262,630),(425,640),(425,800),(262,790)],[(1095,645),(1290,655),(1290,768),(1110,725)],[(70,625),(238,630),(238,800),(100,800)],[(1312,655),(1428,660),(1428,780),(1312,770)]):
-    q=[P67(*p) for p in q]
-    for i in range(4): rowr(q[i],q[(i+1)%4],20,detail=i in(0,1))
-for q in([(70,290),(190,290),(240,350),(240,600),(70,600)],[(1312,322),(1428,326),(1428,630),(1312,632)]):
-    q=[P67(*p) for p in q]
-    for i in range(len(q)): rowr(q[i],q[(i+1)%len(q)],28,detail=False)
-for r in(rect(-330,-207,20,143),rect(215,335,16,143),rect(-330,-215,152,272),rect(215,335,152,272)): block(r)
-# orillas: manzanas cada vez mas ralas, con huertas
-for bx in(-470,-338,-205,-73,80,215,346):
-    for by in(20,152,283,415):
-        if by<280 and -340<bx<336: continue
-        ral=.35 if by>300 or abs(bx)>400 else .18
-        r=rect(bx+4,bx+124,by,by+122)
-        for i in range(4):
-            F,L=frame(r[i],r[(i+1)%4]); u=0
-            while u<L-6:
-                w=R.uniform(9,18); w=min(w,L-u)
-                if R.random()<ral: A.box(PAT,F,u,u+w,0,.4,0,1.9)
-                else: house(F,u,u+w,1,R.choice([CAL,GRIS,CAL,PAT,LAD]),24,detail=False)
-                u+=w
-        for i in range(5): ARB.append([round(R.uniform(bx+30,bx+98),1),round(-R.uniform(by+30,by+92),1),round(R.uniform(4,8),1),R.choice([0,1])])
+rowr(g[0],g[1],30); rowr(g[1],g[2],34); rowr(g[2],g[3],30); rowr(g[3],g[4],26,post=True); rowr(g[4],g[0],30,.5,post=True)
+# de estas ocho manzanas para afuera, las casas salen de mapa/mapa.json y las arma el visor (ciudad.js)
 for sg in(-1,1):                                  # Recova: un farol en la puerta de cada dos cuartos, por los dos frentes
     for i in range(0,N,2):
         for fr_ in(-1,1): u=sg*(X0+MOD*(i+.5))+1.15; yy=(GAL-.35) if fr_<0 else (PROF-GAL+.35); FAR.append([round(u*K,2),2.6,round(-((yy-PROF/2)*K),2),0,(1 if fr_<0 else -1)])
@@ -450,13 +430,50 @@ def iglesia(x,y,rot,w,L,h,torres,ht,cup=True,m=CAL):
     A.wallh(m,F,[[(-w/2,0)]+arch(0,2.8,3.4,12)+[(w/2,0),(w/2,h),(w*.3,h+1.2),(0,h+3.6),(-w*.3,h+1.2),(-w/2,h)],[(-1.1,h*.62),(1.1,h*.62),(1.1,h*.62+2.4),(-1.1,h*.62+2.4)]],0,1.0); A.box(m,F,-w/2,w/2,1,L,0,h-1); A.box(MAD,F,-1.4,1.4,.7,.8,0,4.8); A.box(VID,F,-1.1,1.1,.7,.8,h*.62,h*.62+2.4)
     A.gable(TEJ,F,-w/2,w/2,1,L,h-1,2.6,'v',.3); moldura(F,-w/2,w/2,h,m,1.6); moldura(F,-w/2,w/2,h*.55,m,1.2)
     for q in(-w/2+.4,-w*.2,w*.2,w/2-.4): A.box(m,F,q-.4,q+.4,-.2,0,0,h-.6)
+    for sd in(-1,1):                                  # costados: contrafuertes, ventanas altas y cornisa
+        Fl=(lambda sd:lambda a,b,z:F(sd*(w/2+b*1.0),a,z))(sd); n_=max(2,int((L-9)/6.5)); pz=(L-9)/n_
+        for k in range(n_):
+            u=8+pz*(k+.5); A.box(m,Fl,u-pz/2-.45,u-pz/2+.45,0,1.0,0,h*.72); A.face(TEJ,[Fl(u-pz/2-.55,1.1,h*.72),Fl(u-pz/2+.55,1.1,h*.72),Fl(u-pz/2+.55,0,h*.84),Fl(u-pz/2-.55,0,h*.84)])
+            A.wallh(HIE,Fl,[arch(u,1.4,h*.66,8,1,h*.5)],.02,.05); A.wallh(m,Fl,[band(u,1.4,h*.66,.22,8)],0,.16); A.box(m,Fl,u-.95,u+.95,0,.22,h*.5-.2,h*.5,True)
+        A.box(m,Fl,1,L,0,.28,h-1.35,h-1.0,True); A.box(GRIS,Fl,5.2,L,0,.07,0,.9)
     for s in torres:
         cx=s*(w/2+2.4); A.box(m,F,cx-2.7,cx+2.7,-.3,5.1,0,ht*.62); moldura(F,cx-2.7,cx+2.7,ht*.62,m,1.3); z=ht*.62
         for q in range(4):
             a_=q*math.pi/2; G=(lambda ca2,sa2,cx:lambda u,v,z:F(cx+u*ca2-v*sa2,2.4+u*sa2+v*ca2,z))(round(math.cos(a_)),round(math.sin(a_)),cx); A.wallh(m,G,[[(-2.3,z),(2.3,z),(2.3,z+ht*.24),(-2.3,z+ht*.24)],arch(0,1.6,z+ht*.13,10,1,z+1)],-2.3,-1.7)
         A.box(m,F,cx-2.6,cx+2.6,-.2,5.0,z+ht*.24,z+ht*.24+.4,True); A.lathe(AZJ,F(cx,2.4,z+ht*.24+.4),[(2.3,0),(2.2,.8),(1.7,1.8),(.8,2.5),(.5,2.8),(.5,3.4),(.12,4.0),(.05,5.6)],8)
     if cup: p=F(0,L*.72,h); A.lathe(m,p,[(w*.33,0),(w*.33,3.2),(w*.35,3.4)],20); A.lathe(AZJ,(p[0],p[1],p[2]+3.4),[(w*.34*math.cos(i/9*1.45),w*.36*math.sin(i/9*1.45)) for i in range(10)],20); A.lathe(m,(p[0],p[1],p[2]+3.4+w*.355),[(.9,0),(.8,1.6),(.2,2.3),(.05,3.6)],8)
-iglesia(-232,151.5,0,19,52,17,(-1,1),34); iglesia(-226,19.5,0,20,58,18,(-1,1),31); iglesia(-486,19.5,0,19,56,17,(1,),32); iglesia(352,19.5,0,18,50,17,(-1,),30); iglesia(480,152,0,14,40,13,(1,),23,False)
+# San Ignacio mira al este. San Francisco (44) y San Roque (43) salen del plano de 1867: al este de Defensa, con el atrio en la esquina de Alsina.
+# Santo Domingo mira al norte y en 1806 tenia una sola torre, la del este (la otra es de mediados del siglo XIX). La Merced mira al oeste.
+iglesia(-232,151.5,0,19,52,17,(-1,1),34); iglesia(-234,-8,90,20,56,18,(-1,1),31); iglesia(-489,-6,90,19,56,17,(-1,),32); iglesia(361,5,180,18,48,17,(1,),30)
+iglesia(-222.5,-26,180,12,34,9,(),0,False)
+FQ=lambda u,v,z:(-222.5-u,-26-v,z)                                  # la espadaña de San Roque
+A.wallh(CAL,FQ,[[(-2,10),(2,10),(2,14.6),(0,16.2),(-2,14.6)],arch(0,1.5,12.9,10,1,11.2)],0,.9); A.lathe(HIE,FQ(0,.45,16.1),[(.06,0),(.05,1.2)],6)
+def claustro(x0,x1,y0,y1,h=5.4,dep=6.5,ga=3.3):
+    """cuatro alas alrededor de un patio, con galeria de arcos hacia adentro"""
+    r_=rect(x0,x1,y0,y1)
+    for i in range(4):
+        F,L=frame(r_[i],r_[(i+1)%4]); n=max(2,int(L/4.2)); frente(F,0,L,h,1,CAL,puertas=(n//2,),n=n,luz=.12); moldura(F,0,L,h); A.box(GRIS,F,0,L,-.06,0,0,.6)
+        A.box(CAL,F,.36,L-.36,.36,dep,0,h-.02); A.box(AZO,F,.3,L-.3,.3,dep-.3,h-.02,h+.03); A.box(CAL,F,0,L,0,.3,h,h+.8); A.box(CAL,F,dep,L-dep,dep-.3,dep,h,h+.8)
+        q=dep+ga; m=max(2,round((L-2*q)/3.5)); s_=(L-2*q)/m; o=[(q,0)]
+        for k in range(m): o+=arch(q+s_*(k+.5),s_-.85,2.6,10)
+        A.wallh(CAL,F,[o+[(L-q,0),(L-q,4.5),(q,4.5)]],q-.5,q); A.box(VER,F,dep,L-dep,dep,q,-.2,.12); A.box(CAL,F,q-.6,L-q+.6,q-.6,q+.08,4.5,4.7,True)
+        A.face(TEJ,[F(dep,dep,5.3),F(L-dep,dep,5.3),F(L-q+.4,q+.4,4.55),F(q-.4,q+.4,4.55)]); A.face(MAD,[F(dep,dep,5.2),F(L-dep,dep,5.2),F(L-q+.3,q+.3,4.48),F(q-.3,q+.3,4.48)])
+        for k in range(m): poner('puerta',F,q+s_*(k+.5),.12,.8,.85,v=dep) if k%2 else None
+    cx_,cy_=(x0+x1)/2,(y0+y1)/2; poner('aljibe',lambda u,v,z:(cx_+u,cy_+v,z),0,0,1.25,1.1)
+    for a_ in(-1,1):
+        for b_ in(-1,1): ARB.append([round(cx_+a_*(x1-x0)*.16,1),round(-(cy_+b_*(y1-y0)*.16),1),round(R.uniform(3.4,4.8),1),0])
+def tapial(*pts,h=3.1,m=PAT):                       # el muro que cierra la manzana del convento
+    for p,q in zip(pts,pts[1:]): F,L=frame(p,q); A.box(m,F,0,L,-.28,.28,-.2,h); A.box(TEJ,F,-.1,L+.1,-.42,.42,h,h+.12,True); vereda(lambda u,v,z:F(u,-v+.0,z) if False else F(u,v-.28,z),0,L)
+def huerta_(x0,x1,y0,y1,paso=7.5):
+    x=x0
+    while x<=x1:
+        y=y0
+        while y<=y1: ARB.append([round(x+R.uniform(-1.2,1.2),1),round(-(y+R.uniform(-1.2,1.2)),1),round(R.uniform(3,5.2),1),R.choice([0,0,1])]); y+=paso
+        x+=paso
+# los tres conventos: la forma es supuesta; que tuvieran la manzana, no (Schavelzon, rescate en Santo Domingo; GCBA, San Francisco)
+claustro(-292,-245,-77,-27); tapial((-334,-109),(-215,-109),(-215,-62)); tapial((-290,9),(-334,9),(-334,-109)); huerta_(-325,-300,-100,-15); huerta_(-288,-228,-100,-86)
+claustro(-547,-500,-79,-29); tapial((-595,-109),(-475,-109),(-475,-30)); tapial((-545,9),(-595,9),(-595,-109)); huerta_(-586,-556,-100,-15); huerta_(-540,-485,-100,-88)
+claustro(378,424,-62,-14); tapial((344,-109),(464,-109),(464,9),(424,9)); tapial((344,-6),(344,-109)); huerta_(434,456,-100,-10); huerta_(355,420,-100,-72)
 A.flush('iglesias')
 
 # ================= FUERTE =================
