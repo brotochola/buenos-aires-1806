@@ -91,9 +91,11 @@ def limpia(M, de, pasos=(1, 2, 3)):                                  # saca el g
             q = np.roll(M, (dy, dx), (0, 1)); w = (np.roll(de, (dy, dx), (0, 1)) == de) * np.exp(-np.abs(np.roll(lu, (dy, dx), (0, 1)) - lu) / (lu * .30 + 1e-4)) * (.7 if dy and dx else 1); S += q * w[..., None]; W += w
         M = S / W[..., None]
     return M
+def velas_pulperia():                                                # las velas de adentro: por la puerta abierta, la luz sale a la vereda
+    return [[x, z, -y] for x, y, z in json.load(open(os.path.join(H.AQUI, 'pulperia/planos.json')))['velas']]
 def faroles():                                                       # los mismos que luces() en visor.js
     L = json.load(open(os.path.join(RAIZ, 'faroles.json'))); q = [l[:3] for i, l in enumerate(L) if (i % 2 if abs(l[2]) < 17.5 and abs(l[0]) < 67 else (i * .6180339) % 1 < .58)]
-    q += [[x + math.cos(g) * 1.45 - math.sin(g) * 1.6, 1.95, z - math.sin(g) * 1.45 - math.cos(g) * 1.6] for x, z, g in ((-50, 60, .5), (-41, 66, 1.1), (34, 60, 2.2))] + [[x, .5, z] for x, z in ((-45.5, 63), (31, 64.5), (12, 58))]; return np.array(q) - [0, .04, 0]
+    q += [[x + math.cos(g) * 1.45 - math.sin(g) * 1.6, 1.95, z - math.sin(g) * 1.45 - math.cos(g) * 1.6] for x, z, g in ((-50, 60, .5), (-41, 66, 1.1), (34, 60, 2.2))] + [[x, .5, z] for x, z in ((-45.5, 63), (31, 64.5), (12, 58))]; q += velas_pulperia(); return np.array(q) - [0, .04, 0]
 
 def main():
     P = H.cargar(); f = H.suelo(); g = np.arange(-340, 341, 2.); X, Z = np.meshgrid(g, np.arange(-300, 341, 2.), indexing='ij'); gv = np.stack([X, f(X, Z), Z], 2).reshape(-1, 3); nz = X.shape[1]; i = (np.arange(X.shape[0] - 1)[:, None] * nz + np.arange(nz - 1)).ravel(); gf = np.concatenate([np.stack([i, i + 1, i + nz], 1), np.stack([i + 1, i + nz + 1, i + nz], 1)])

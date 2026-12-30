@@ -289,14 +289,26 @@ def house(F,u0,u1,floors,m,dep,shop=False,arc=False,detail=True,post=False):
         if R.random()<.55: A.gable(TEJ,F,u0,u1,d2*.42,d2*.42+5,hh,1.4)
         else: A.box(AZO,F,u0+.2,u1-.2,d2*.42+.2,d2*.42+4.8,hh,hh+.05)
         if R.random()<.7: p=F(R.uniform(u0+2,u1-2),d2*R.uniform(.72,.92),0); ARB.append([round(p[0],1),round(-p[1],1),round(R.uniform(3.5,7),1),R.choice([0,0,1])])
+def sin_dejar(fn):                                 # corre fn sin que quede nada: los sorteos siguen igual, asi el resto de la ciudad no cambia
+    global A
+    a,A=A,Acc(); n={k:len(v) for k,v in INS.items()}; f,t=len(FAR),len(ARB); fn(); A=a; del FAR[f:]; del ARB[t:]
+    for k,v in INS.items(): del v[n[k]:]
+def vecina(F,u0,u1,m):                             # lo que queda del lote al lado de la pulperia
+    r=R.getstate(); R.seed(int(abs(u0*10))); house(F,u0,u1,1,m,16,post=True); R.setstate(r)
 def row(p,q,dep=36,style='mix',lo=8,hi=17,detail=True,two=.18,post=False):
     F,L=frame(p,q); u=0
     while u<L-.5:
         w=R.uniform(lo,hi)
         if L-u-w<lo*.8: w=L-u
+        PU=0 if (p==(xa,W1) and u==0) else 1 if (q==(xa,W1) and u+w>L-.01) else None      # las dos casas que tocan la esquina de la pulperia
         m=R.choice([CAL,CAL,CAL,GRIS,ROSA,OCRE,LAD]) if style!='shop' else R.choice([CAL,GRIS,OCRE,CAL])
         if R.random()<.05 and style=='mix' and w<14 and detail: A.box(PAT,F,u,u+w,0,.5,0,2.7); vereda(F,u,u+w); p_=F(u+w/2,6,0); ARB.append([round(p_[0],1),round(-p_[1],1),6.5,0])
-        else: house(F,u,u+w,2 if (R.random()<two and style!='shop') else 1,m,dep,style=='shop',False,detail,post)
+        else:
+            fl=2 if (R.random()<two and style!='shop') else 1; f_=lambda: house(F,u,u+w,fl,m,dep,style=='shop',False,detail,post)
+            if PU is None: f_()
+            else:
+                sin_dejar(f_); print('pulperia',PU,'lote',round(w,2)); resto=w-(8.6 if PU==0 else 7.7)
+                if resto>3: vecina(F,*((8.6,w) if PU==0 else (L-w,L-7.7)),GRIS if PU==0 else CAL)
         u+=w
 def rowr(p,q,dep=26,two=.15,detail=True,post=False):   # el interior queda a la derecha de p->q
     F,L=frame(p,q); FF=lambda u,v,z:F(u,-v,z); u=0
@@ -352,6 +364,18 @@ for i in(-4,-1,1,4): FAR.append([round(-31+i*5.4+2.7,2),2.9,-151.35,0,1])
 for q in(-1.1,1.1): FAR.append([79.6,3.0,round(-(113+q*2.6),2),-1,0])
 for q in(-3.1,3.1): FAR.append([round(8.7+q,2),2.9,115.2,0,-1])
 A.flush('casas')
+
+# ================= PULPERIA: la cascara. El techo de tejas, las puertas y todo lo de adentro salen de pulperia/pulperia.py =================
+A=Acc(); Fp=lambda a,b,z:(xa-b,W1+a,z); Fq=lambda b,a,z:(xa-b,W1+a,z); hp=4.15          # a: por la vereda de las tiendas; b: por la otra calle
+for F,L,vn in((Fp,8.6,(4.75,5.95)),(Fq,7.7,(4.3,5.4))):
+    o=[(.60 if F is Fq else 0,2.90),(2.10,2.90),(2.10,0),(L,0),(L,hp),(.60 if F is Fq else 0,hp)]
+    A.wallh(CAL,F,[o,[(vn[0],1.05),(vn[1],1.05),(vn[1],2.45),(vn[0],2.45)]],0,.60)
+    for q0,q1 in((2.10,L),): A.box(GRIS,F,q0,q1,-.05,0,0,.55)
+A.box(CAL,Fp,8.2,8.6,.6,7.7,0,hp); A.box(CAL,Fp,.6,8.2,7.42,7.7,0,hp); A.box(PAT,Fq,7.7,10.1,0,.5,0,2.75); vereda(lambda u,v,z:Fq(u,v,z),7.7,10.1,True)
+su=.56; za=lambda d:hp+.13+d*su; c0=3.85; al=.46
+for q in([(-al,-al,za(-al)),(8.6,-al,za(-al)),(8.6-c0,c0,za(c0)),(c0,c0,za(c0))],[(8.6,7.7,za(0)),(-al,7.7,za(0)),(c0,c0,za(c0)),(8.6-c0,c0,za(c0))],[(-al,7.7,za(-al)),(-al,-al,za(-al)),(c0,c0,za(c0))],[(8.6,-al,za(0)),(8.6,7.7,za(0)),(8.6-c0,c0,za(c0))]): A.face(TEJ,[Fp(*v) for v in q])
+vereda(Fp,-.87,8.6,True); vereda(lambda u,v,z:Fq(u,v,z),0,7.7,True); A.box(VER,Fp,0,8.6,0,7.7,-.2,.095)
+A.flush('pulperia')
 
 # ================= detalle de RECOVA, CABILDO y CATEDRAL =================
 A=Acc(); FR=lambda u,v,z:(u*K,(v-PROF/2)*K,z*K); FRb=lambda u,v,z:(-u*K,(PROF/2-v)*K,z*K)
