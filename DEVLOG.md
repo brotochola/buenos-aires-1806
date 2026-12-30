@@ -505,5 +505,8 @@ Tarda unos diez minutos para los cuatro momentos, sin placa de video. El sol dir
 - **Demasiada luz.** De noche la imagen se aclara para que se vea la plaza, y adentro quedaba quemada: "¿no es mucha luz para lo que dan las velas?". Ahora las velas alumbran menos y el ojo se cierra al entrar.
 - **Los troncos, grises.** Tenían la cara mirando para adentro y recibían la luz del lado equivocado.
 - **El poste de afuera, negro.** Tomaba la luz de adentro.
+- **Un Cabildo repartido en dos.** "¿Qué demonios es esto flotando encima del techo?", preguntó Facundo. Eran los pilares de la torre, las horas del reloj y el escudo del propio Cabildo, 35 metros corridos al norte, junto con sus puertas, sus vigas y el patio del fondo. En `plaza.py`, `c0` es el centro del Cabildo, y el techo de la pulpería usó el mismo nombre para otra medida. Se le cambió el nombre y se recalculó la luz.
+
+![El Cabildo, otra vez entero](devlog/22-cabildo.jpg)
 
 **Falta:** la gente, el payador y la música. Hay un loop de guitarra propio en `sonido/guitarra.mp3`, sin conectar.
