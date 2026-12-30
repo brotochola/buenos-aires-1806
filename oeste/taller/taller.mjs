@@ -1,4 +1,5 @@
 // Hace los modelos del campo: oeste/modelos.bin y .json, y las texturas de oeste/tex/.  node oeste/taller/taller.mjs
+// Lo de los surcos (repollos, trigo...) se hace aparte:  CUAL=huerta node oeste/taller/taller.mjs   y no necesita EZ-Tree
 // Necesita Playwright y el paquete @dgreenheck/ez-tree (MIT): npm pack @dgreenheck/ez-tree, descomprimir y pasar la carpeta en EZ
 import pw from 'playwright'; import http from 'http'; import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process';
 const aca = path.dirname(new URL(import.meta.url).pathname), W = path.resolve(aca, '../..'), EZ = process.env.EZ, PU = +(process.env.PUERTO || 8790), mime = { html: 'text/html', js: 'text/javascript', jpg: 'image/jpeg', png: 'image/png' };
@@ -7,4 +8,4 @@ const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swift
 pg.on('console', m => { if (!/GPU stall|GL Driver/.test(m.text())) console.log(m.text().slice(0, 400)); }); pg.on('pageerror', e => console.log('ERROR', e.stack.slice(0, 600)));
 fs.mkdirSync(W + '/oeste/tex', { recursive: true }); const SAL = process.env.SALE || '/tmp';
 await pg.exposeFunction('guarda', (n, b64) => { const f = n.startsWith('/') ? SAL + n : path.join(W, 'oeste', n); fs.writeFileSync(f, Buffer.from(b64, 'base64')); console.log('escrito', f, (fs.statSync(f).size / 1024).toFixed(0) + ' KB'); });
-await pg.goto(`http://localhost:${PU}/oeste/taller/taller.html`); await pg.waitForFunction(() => self.LISTO, null, { timeout: 280000 }).catch(e => console.log('no termino', e.message.slice(0, 100))); await b.close(); srv.close();
+await pg.goto(`http://localhost:${PU}/oeste/taller/${process.env.CUAL || 'taller'}.html`); await pg.waitForFunction(() => self.LISTO, null, { timeout: 280000 }).catch(e => console.log('no termino', e.message.slice(0, 100))); await b.close(); srv.close();
