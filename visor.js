@@ -15,6 +15,7 @@ import { azar, VECINOS, sale } from './vecinos.js';
 import { dFuerte, suelo, piso, GRILLA } from './terreno.js';
 import { ponerOeste } from './oeste/oeste.js';
 import { ponerCarteles } from './carteles/carteles.js';
+import { ponerPlantas, FRUTAL } from './plantas/plantas.js';
 import { nivelAgua } from './oeste/relieve.js';
 import { ponerHabitantes } from './oeste/habitantes.js';
 import { ponerMarca } from './marca.js';
@@ -145,12 +146,12 @@ const LODS = [], mt4 = new THREE.Matrix4(), qt = new THREE.Quaternion(), ejeY = 
 function lod(cerca, lejos, M, n, radio) { // cerca/lejos: [geometria, material, haceSombra]
   const arma = L => (L || []).map(([g, m, s]) => { const o = new THREE.InstancedMesh(g, m, n); o.frustumCulled = false; o.castShadow = !!s; o.receiveShadow = true; o.count = 0; esc.add(o); return o; }); const q = { a: arma(cerca), b: arma(lejos), M, n, radio }; LODS.push(q); return q.a;
 }
-let piedritas = null, CIUDAD = null; const ulL = new THREE.Vector3(1e9, 0, 0);
+let piedritas = null, CIUDAD = null, PLA = null; const ulL = new THREE.Vector3(1e9, 0, 0);
 // desde el campo no se ve la fruta del mercado, pero se dibujaba igual, a dos kilometros: 600 mil triangulos por cuadro. Lo menudo del centro se aparta
 // (cambiando de capa, porque `visible` lo maneja cada cual). Quedan las paredes, los techos y las torres, que son la silueta de la ciudad
 const DEL_CAMPO = new THREE.Group(), LEJISIMO = 900, SILUETA = /__(cal|teja|azulejo|ladrillo)/, bola = new THREE.Sphere();
 function alcance(lejos, c) {
-  if (!lejos && !alcance.hay) return; alcance.hay = lejos; const alto = c.y > 60, no = new Set([OE?.G, DEL_CAMPO, V?.grupo, CIUDAD?.grupo, suelito, domo, ...PISO]);
+  if (!lejos && !alcance.hay) return; alcance.hay = lejos; const alto = c.y > 60, no = new Set([OE?.G, DEL_CAMPO, V?.grupo, CIUDAD?.grupo, PLA?.G, suelito, domo, ...PISO]);
   const ve = o => { if (no.has(o)) return; if (o.isMesh || o.isPoints) {
       o.updateWorldMatrix(true, false); if (o.isSkinnedMesh) { bola.center.setFromMatrixPosition(o.matrixWorld); bola.radius = 2; } else { const g = o.isInstancedMesh ? o : o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); bola.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); }
       const q = lejos && !alto && bola.radius < 260 && bola.center.z > -700 && !SILUETA.test(o.name) && !SILUETA.test(o.parent.name) && bola.center.distanceTo(c) - bola.radius > LEJISIMO;
@@ -160,7 +161,7 @@ function alcance(lejos, c) {
 }
 function repartir(ya) {
   piedritas?.();
-  if (!ya && ulL.distanceTo(cam.position) < 5) return; ulL.copy(cam.position); const c = cam.position, lejos = Math.hypot(c.x, c.z) > 1100; if (lejos !== repartir.lejos) { repartir.lejos = lejos; for (const l of LODS) for (const o of [...l.a, ...l.b]) o.visible = !lejos; } alcance(lejos, c); if (lejos) return; CIUDAD?.reparte(c);
+  if (!ya && ulL.distanceTo(cam.position) < 5) return; ulL.copy(cam.position); const c = cam.position, lejos = Math.hypot(c.x, c.z) > 1100; if (lejos !== repartir.lejos) { repartir.lejos = lejos; for (const l of LODS) for (const o of [...l.a, ...l.b]) o.visible = !lejos; } alcance(lejos, c); PLA?.reparte(c, lejos); if (lejos) return; CIUDAD?.reparte(c);
   for (const l of LODS) {
     let i = 0, j = 0; const r2 = l.radio * l.radio; for (let k = 0; k < l.n; k++) {
       const q = k * 16, d = (l.M[q + 12] - c.x) ** 2 + (l.M[q + 13] - c.y) ** 2 + (l.M[q + 14] - c.z) ** 2;
@@ -183,6 +184,7 @@ function ponerPiezas(PZ, INS) {
 }
 // hojas y pastos: tarjetas dibujadas en canvas
 function lienzo(w, h, f) { const c = new OffscreenCanvas(w, h); f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+const FRUTALES = []; // las matrices de naranjos, limoneros, y los de hoja caduca
 const TRONCOS = []; // x y z radio alto: para que la fisica no deje atravesar los arboles
 let sem = 7; const az = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
 function ponerVerde(ARB) {
@@ -194,8 +196,8 @@ function ponerVerde(ARB) {
   const fruta = c => lienzo(256, 256, (x, w, h) => { x.drawImage(hoja.image, 0, 0); for (let i = 0; i < 9; i++) { const a = az() * 6.283, r = az() * 78, px = w / 2 + Math.cos(a) * r, py = h / 2 + Math.sin(a) * r, R = 9 + az() * 5, g = x.createRadialGradient(px - R * .35, py - R * .35, 1, px, py, R); g.addColorStop(0, c[0]); g.addColorStop(1, c[1]); x.fillStyle = g; x.beginPath(); x.arc(px, py, R, 0, 7); x.fill(); } });
   const mn = materia('hoja', new THREE.Color(1, 1, 1), '#b8452a', { map: fruta(['#ffb04a', '#c25a0c']), alphaTest: .45, roughness: .6 }), ml = materia('hoja', new THREE.Color(1, 1, 1), '#b8452a', { map: fruta(['#ffe97a', '#c9a41c']), alphaTest: .45, roughness: .6 });
   const plantar = (L, r = .035) => matrices(L, l => { TRONCOS.push([l[0], suelo(l[0], l[1]), l[1], r * l[2] * (l[4] || 1), 2.2]); v0.set(l[0], suelo(l[0], l[1]), l[1]); qt.setFromAxisAngle(ejeY, az() * 6.28); v1.set(l[2] * (l[4] || 1), l[2], l[2] * (l[4] || 1)); }), T0 = ARB.filter(a => a[3] === 0).map(a => [a[0], a[1], Math.min(a[2], 4.6), 0]), T1 = ARB.filter(a => a[3] === 1).map(a => [a[0], a[1], Math.min(a[2], 4.8), 1]);
-  [mn, ml].forEach((m, k) => { const L = T0.filter((_, i) => (i % 3 === 2 ? 1 : 0) === k); lod([[copa(230, .085), m, 1], [rama(6, 0), tr, 1]], [[copa(46, .17), m, 1], [rama(3, 0), tr, 0]], plantar(L), L.length, 70); });
-  lod([[rama(7, 1), tr, 1]], [[rama(9, 0), tr, 0]], plantar(T1), T1.length, 70);
+  // de cerca los dibuja plantas/plantas.js, con ramas y hojas de verdad; esto es lo que se ve a mas de FRUTAL metros. Todos con hojas, tambien los que en julio las pierden
+  [mn, ml, mh].forEach((m, k) => { const L = k < 2 ? T0.filter((_, i) => (i % 3 === 2 ? 1 : 0) === k) : T1, M = plantar(L); lod(null, [[copa(46, .17), m, 1], [rama(3, 0), tr, 0]], M, L.length, FRUTAL); FRUTALES[k] = M; });
   // ombues ralos de la Alameda, al norte del Fuerte, y alguno suelto: tronco ancho, con raices a la vista
   { const t = new THREE.CylinderGeometry(.058, .135, .36, 18, 8, true), p = t.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) + .18, a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + (.34 * Math.max(0, 1 - y / .16) + .07) * Math.sin(a * 5 + 1) + .10 * Math.sin(a * 3 + y * 20), f = y < .16 ? .55 + .75 * (1 - y / .16) ** 2 : .55 + (y - .16) * .5; p.setXYZ(i, Math.cos(a) * .115 * k * f * 1.15, y - .02, Math.sin(a) * .115 * k * f * 1.15); } t.deleteAttribute('uv'); t.computeVertexNormals();
     const L = []; for (let x = 112; x < 226; x += 8.5) if (az() < .72 && !choca(x, 180)) L.push([x + az() * 2 - 1, 180 + az() * 2.4 - 1.2, 3.2 + az() ** 2 * 5, 0, 1.25]); L.push([-104, 172, 9.5, 0, 1.35], [150, 168, 8.6, 0, 1.3], [-150, 205, 7.8, 0, 1.3]); const cor = materia('madera', new THREE.Color(.17, .145, .115), '#b8452a'); const monton = (n, t) => mergeGeometries([[0, 0, .02, .86], [.25, .1, -.05, .66], [-.17, .22, -.02, .7], [-.12, -.25, .05, .62], [.13, -.2, -.08, .58]].map(([a, b, y, e]) => { const g = copa(n, t / e); g.translate(0, -.66, 0); g.scale(e, e * .82, e); g.translate(a, .66 + y, b); return g; }));
@@ -628,8 +630,8 @@ async function empezar() {
     const glb = await traer('plaza.glb', 14.6e6); dice('paso', { txt: 'Armando la plaza' });
     const { scene } = await new GLTFLoader().parseAsync(glb, ''); scene_ = scene; const far = await (await fetch('faroles.json')).json(); alCargar(() => { }, Math.min(8, R.capabilities.getMaxAnisotropy())); const cache = {}, tono = Object.fromEntries(FUENTES.map(f => [f[0], TONO[f[2]]]));
     scene.updateMatrixWorld(true); const PZ = {}, INS = await (await fetch('piezas.json')).json(), ARB = await (await fetch('arboles.json')).json(), sacar = []; scene.traverse(o => { if (!o.isMesh) return; const [ed, mt] = (o.name.includes('__') ? o.name : o.parent.name).split('__'); if (ed === 'costa') return void sacar.push(o); /* los barcos viejos */ if (ed.startsWith('pz_')) { const k = ed.slice(3); (PZ[k] ??= []).push([plana(o), cache['pz' + mt] ??= materia(o.material.name, o.material.color, TONO[2])]); sacar.push(o); return; } const n = (o.material.name || mt), k = ed + n; o.material = cache[k + (MENUDO.test(`${ed}__${n}`) ? 1 : 0)] ??= materia(n, o.material.color, tono[ed] || '#888', null, !!o.geometry.attributes.uv && !MENUDO.test(`${ed}__${n}`)); o.castShadow = true; o.receiveShadow = true; if (ed === 'pulperia' && n === 'teja') o.material = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }); /* tapa la luz, no se ve: encima van las tejas */ cortar(o); if (!/^(fruta|urna)/.test(n)) PARED.push(o); });
-    for (const o of sacar) o.removeFromParent(); dice('paso', { txt: 'Levantando la ciudad' }); CIUDAD = await ponerCiudad({ esc, materia, lod, PZ, tono: TONO[2] }); PARED.push(...CIUDAD.solidos); scene.add(CIUDAD.grupo); esc.add(scene); CIUDAD.reparte({ x: 0, y: 200, z: 0 }); mapaAlturas(scene); ponerMapa(scene); for (const o of CIUDAD.solidos) cortar(o); terreno(); const campo = ponerOeste({ esc, falla }).catch(e => { console.error(e); falla('No se pudo cargar el campo: ' + (e?.message || e)); return null; }); ponerManchas(); hacerRio(esc, conFina); flamea(); ponerFaroles(luces(far), 7); ponerPiezas(PZ, INS); ponerVerde([...ARB, ...CIUDAD.arboles]); armar();
-    paredes(); recibe(); camara(1); medirCalidad(); luz(); verPlano(); repartir(true); lista = true; dice('lista'); OE = await campo; OE?.cuadro(cam); await new Promise(r => setTimeout(r, 250)); afinar(); ponerPulperia({ esc, halo, falla }).then(p => { PUL = p; p.momento(cualMomento() === 3); }).catch(e => { console.error(e); falla('No se pudo cargar la pulpería: ' + e.message); }); poblar().catch(e => { console.error(e); falla('No se pudo cargar la gente: ' + e.message); });
+    for (const o of sacar) o.removeFromParent(); dice('paso', { txt: 'Levantando la ciudad' }); CIUDAD = await ponerCiudad({ esc, materia, lod, PZ, tono: TONO[2] }); PARED.push(...CIUDAD.solidos); scene.add(CIUDAD.grupo); esc.add(scene); CIUDAD.reparte({ x: 0, y: 200, z: 0 }); mapaAlturas(scene); ponerMapa(scene); for (const o of CIUDAD.solidos) cortar(o); terreno(); const campo = ponerOeste({ esc, falla }).catch(e => { console.error(e); falla('No se pudo cargar el campo: ' + (e?.message || e)); return null; }); ponerManchas(); hacerRio(esc, conFina); flamea(); ponerFaroles(luces(far), 7); ponerPiezas(PZ, INS); ponerVerde([...ARB, ...CIUDAD.arboles]); const verde = ponerPlantas({ esc, INS, CIU: CIUDAD.piezas, frutales: FRUTALES, choca, troncos: TRONCOS }).catch(e => { console.error(e); falla('No se pudieron cargar las plantas: ' + (e?.message || e)); return null; }); armar();
+    paredes(); recibe(); camara(1); medirCalidad(); luz(); verPlano(); repartir(true); lista = true; dice('lista'); PLA = await verde; if (PLA) repartir(true); OE = await campo; OE?.cuadro(cam); await new Promise(r => setTimeout(r, 250)); afinar(); ponerPulperia({ esc, halo, falla }).then(p => { PUL = p; p.momento(cualMomento() === 3); }).catch(e => { console.error(e); falla('No se pudo cargar la pulpería: ' + e.message); }); poblar().catch(e => { console.error(e); falla('No se pudo cargar la gente: ' + e.message); });
   } catch (e) { console.error(e); falla('No se pudo cargar la plaza: ' + (e?.message || e)); }
 }
 let OE = null, HAB = null; // el campo, de la plaza a Flores: oeste/oeste.js
@@ -639,4 +641,4 @@ const PARED = []; function paredes() { // la fisica choca contra los mismos tria
   puerto.postMessage({ t: 'mundo', pos, ix }, [pos.buffer, ix.buffer]);
 }
 proximo(cuadro); empezar();
-self.__plaza = { get CARTELES() { return CARTELES; }, get PUL() { return PUL; }, get PARR() { return PARR; }, get OE() { return OE; }, get HAB() { return HAB; }, get MESA() { return MESA; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT };
+self.__plaza = { get CARTELES() { return CARTELES; }, get PUL() { return PUL; }, get PLA() { return PLA; }, get PARR() { return PARR; }, get OE() { return OE; }, get HAB() { return HAB; }, get MESA() { return MESA; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT };

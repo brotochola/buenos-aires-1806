@@ -878,24 +878,49 @@ Hasta ahora, los que iban por el Camino Real pasaban de largo. Ahora se paran si
 
 ![La guitarra en la pulpería de campo](devlog/37-guitarra-campo.jpg)
 
-## 38. Qué hay plantado
+## 38. Plantas en patios, puertas y balcones
+
+![Claveles en un balcón](devlog/38-balcon-claveles.jpg)
+
+Facundo eligió siete entre 18, mirando fotos: parra, naranjo, limonero, clavel, rosa criolla, jazmín del país y madreselva. Todas salen de fuentes (Vidal, Wilde y Concolorcorvo, en [`referencias/naturaleza.md`](referencias/naturaleza.md)).
+
+- **Claveles** en macetas de barro, en balcones y puertas. **Rosales** en medios toneles.
+- **Jazmín y madreselva** en las paredes de los patios, y asomados por arriba de las tapias hacia la calle.
+- **Parrales** de palo a pique en los patios, con naranjos y limoneros.
+
+![Rosales en una puerta](devlog/38-puerta-rosales.jpg)
+![Madreselva sobre una tapia](devlog/38-tapia-madreselva.jpg)
+![Un parral](devlog/38-patio-parra.jpg)
+
+**Las hojas están dibujadas con código,** una por una: `plantas/dibuja.mjs` pinta doce ramitas con sus nervaduras y sus flores, y la sombra de cada hoja cae sobre la de abajo. Los sitios de texturas libres no se abren desde la máquina donde trabaja Claude.
+
+**Los frutales pelados del centro** ahora tienen hojas, como los del campo.
+
+**Lo que salió mal**
+- **Demasiadas flores.** La primera madreselva parecía una pared de flores. Ahora siete de cada diez ramitas van sin flor.
+- **Naranjas de 15 centímetros,** con hojas igual de grandes. Se achicaron en el dibujo.
+- **Hojas negras.** Un arreglo para que las dos caras de la hoja recibieran la misma luz hizo lo contrario: three.js ya las daba vuelta solo.
+
+**Es supuesto:** qué casa tiene cada planta y que hubiera macetas en los balcones. Las fuentes las ponen en patios, sobre bancos. Y en julio varias no tendrían flores ni hojas: es una licencia de Facundo.
+
+## 39. Qué hay plantado
 
 De cerca, las quintas eran surcos con la misma planta plana repetida, y los trigales, tierra casi pelada. Ahora se ve qué crece: repollo, lechuga, cebolla y habas en canteros de seis surcos, con uno libre para pasar, y trigo recién nacido en los trigales.
 
-![Repollos en una quinta](devlog/38-repollos-cerca.jpg)
+![Repollos en una quinta](devlog/39-repollos-cerca.jpg)
 
 **Las hojas están pintadas punto por punto,** con sus nervios, lo abollado entre nervio y nervio y el borde ondulado. Se buscó un modelo libre antes de hacerlas, pero los sitios que los tienen no se abren desde la nube.
 
-![Habas, con la cebolla al lado](devlog/38-habas.jpg)
+![Habas, con la cebolla al lado](devlog/39-habas.jpg)
 
 **Cada planta tiene tres versiones.** A los pies va entera, a unos pasos una más simple, y más lejos una foto de un metro veinte de hilera. Así una quinta entera cuesta poco.
 
-![Cebollas](devlog/38-cebollas.jpg)
+![Cebollas](devlog/39-cebollas.jpg)
 
 **El trigo tiene fuente, las verduras no.** Se sembraba en mayo y junio, así que en julio recién asomaba. De las verduras no apareció nada escrito para esa fecha: se eligieron por la estación, y así está anotado en [`referencias/oeste.md`](referencias/oeste.md).
 
-![Trigo recién nacido](devlog/38-trigo.jpg)
+![Trigo recién nacido](devlog/39-trigo.jpg)
 
 **El caminito que no existía.** Entre los surcos aparecía una raya de tierra anaranjada, siempre a 30 metros de alguna calle. A esa distancia el cálculo del camino más cercano podía saltar de un lado al otro, y en el salto el piso dibujaba un camino finito. Ya no.
 
-![Lechugas a la tarde](devlog/38-lechugas-tarde.jpg)
+![Lechugas a la tarde](devlog/39-lechugas-tarde.jpg)
