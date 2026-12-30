@@ -1,12 +1,12 @@
 // Con que se choca en el campo. Lo usa el hilo de la fisica: arma y desarma lo que hay alrededor del que camina, para no tener miles de cuerpos en el mundo.
 import { suelo, GRILLA } from '../terreno.js';
-import { cargaCampo, pedazo, LADO, PLANTAS, TRONCO, TAPIA, RANCHO, OESTE } from './campo.js';
+import { cargaCampo, pedazo, LADO, PLANTAS, MEMBRILLO, TRONCO, TAPIA, RANCHO, OESTE } from './campo.js';
 import { CAJAS } from './pulperia.js';
 import { paradas } from './paradas.js';
 import { llano, alaCosta, H2 } from './relieve.js';
 const T = 96, P = 2.4, R = 52, CADA = 10; // cuadros de piso de 96 m, y lo demas a 52 m a la redonda, revisado cada 10 m que se camina
 // medidas de cada cosa: [medio ancho, medio alto, medio fondo, corrido x, alto del centro, corrido z]
-const CAJA = { horno: [[1.0, .9, 1.0, 0, .9, 0]], parva: [[1.7, 1.6, 1.7, 0, 1.6, 0]], pique: [[1.05, 1.0, .16, 0, 1.0, 0]], pozo: [[.72, .5, .72, 0, .45, 0]], aljibe: [[.72, .5, .72, 0, .45, 0]], ladrillera: [[2.8, 1.8, 2.3, 0, 1.8, 0]], puente: [[1.6, .1, .55, 0, -.1, 0], [.08, .5, .55, -1.55, .5, 0], [.08, .5, .55, 1.55, .5, 0]], ramada: [[.1, 1.1, .1, -1.9, 1.1, -1.3], [.1, 1.1, .1, 1.9, 1.1, -1.3], [.1, 1.1, .1, -1.9, 1.1, 1.3], [.1, 1.1, .1, 1.9, 1.1, 1.3]] };
+const CAJA = { horno: [[1.0, .9, 1.0, 0, .9, 0]], parva: [[1.7, 1.6, 1.7, 0, 1.6, 0]], pique: [[1.05, 1.35, .18, 0, 1.35, 0]], pozo: [[.72, .5, .72, 0, .45, 0]], aljibe: [[.72, .5, .72, 0, .45, 0]], ladrillera: [[2.8, 1.8, 2.3, 0, 1.8, 0]], puente: [[1.6, .1, .55, 0, -.1, 0], [.08, .5, .55, -1.55, .5, 0], [.08, .5, .55, 1.55, .5, 0]], ramada: [[.1, 1.1, .1, -1.9, 1.1, -1.3], [.1, 1.1, .1, 1.9, 1.1, -1.3], [.1, 1.1, .1, -1.9, 1.1, 1.3], [.1, 1.1, .1, 1.9, 1.1, 1.3]] };
 const CARRO = [1.15, 1.5, 2.0, 0, 1.5, 0], DURO = { barril: [.36, .45, .36, 0, .45, 0], barrica: [.31, .4, .31, 0, .4, 0], cajon: [.36, .27, .32, 0, .27, 0], fogon: [.4, .22, .4, 0, .22, 0], banco: [.16, .2, .18, 0, .2, 0] };
 export async function choques(RAPIER, mundo) {
   await cargaCampo(); const C = RAPIER.ColliderDesc, pisos = new Map(); let cosas = [], ux = 1e9, uz = 1e9;
@@ -20,10 +20,10 @@ export async function choques(RAPIER, mundo) {
     for (const [k, c] of pisos) if (!quedan.has(k)) { mundo.removeCollider(c, false); pisos.delete(k); }
     for (const c of cosas) mundo.removeCollider(c, false); cosas = [];
     for (let i = Math.floor((x - R - 30) / LADO); i <= Math.floor((x + R + 30) / LADO); i++) for (let j = Math.floor((z - R - 30) / LADO); j <= Math.floor((z + R + 30) / LADO); j++) { const q = pedazo(i, j), A = q.plantas;
-      for (let k = 0; k < A.length; k += 6) { if (!cerca(A[k], A[k + 2], R)) continue; const m = A[k + 3], e = A[k + 4]; if (m === TAPIA) caja(A[k], A[k + 1], A[k + 2], A[k + 5], [1.5 * e, .92, .24, 0, .9, 0]); else if (m >= 9) caja(A[k], A[k + 1], A[k + 2], A[k + 5], [1.5 * e, .8, PLANTAS[m] === 'tuna0' ? .5 : .32, 0, .8, 0]); else cosas.push(mundo.createCollider(C.cylinder(1.5, TRONCO[m] * e).setTranslation(A[k], A[k + 1] + 1.4, A[k + 2]))); }
+      for (let k = 0; k < A.length; k += 6) { if (!cerca(A[k], A[k + 2], R)) continue; const m = A[k + 3], e = A[k + 4]; if (m === TAPIA) caja(A[k], A[k + 1], A[k + 2], A[k + 5], [1.5 * e, .92, .24, 0, .9, 0]); else if (m >= MEMBRILLO) caja(A[k], A[k + 1], A[k + 2], A[k + 5], [1.5 * e, .8, PLANTAS[m] === 'tuna0' ? .5 : .32, 0, .8, 0]); else cosas.push(mundo.createCollider(C.cylinder(1.5, TRONCO[m] * e).setTranslation(A[k], A[k + 1] + 1.4, A[k + 2]))); }
       for (const c of q.casas) if (cerca(c.x, c.z, R + 30)) { const ran = c.t === RANCHO, y = suelo(c.x, c.z); if (c.que === 'pulperia') { const a = c.l / 13, b = c.f / 9; for (const [x0, x1, y0, y1, z0, z1] of CAJAS) caja(c.x, y, c.z, c.g, [(x1 - x0) / 2 * a, (y1 - y0) / 2, (z1 - z0) / 2 * b, (x0 + x1) / 2 * a, (y0 + y1) / 2, (z0 + z1) / 2 * b]); } else caja(c.x, y, c.z, c.g, [c.l / 2, ran ? 1.6 : 2.6, c.f / 2, 0, ran ? 1.4 : 2.4, 0]); }
       for (const [n, a, b, g, e] of q.cosas) if (CAJA[n] && cerca(a, b, R)) for (const k of CAJA[n]) caja(a, n === 'puente' ? llano(a, b) + .02 : suelo(a, b), b, g, k, n === 'puente' || n === 'pique' ? 1 : e); }
-    for (const r of paradas()) if (cerca(r.x, r.z, R + 60)) { for (const [a, b, g] of r.carretas) if (cerca(a, b, R)) caja(a, suelo(a, b), b, g, CARRO); for (const [a, b, g, t, e] of r.cosas) if (DURO[t] && cerca(a, b, R)) caja(a, suelo(a, b), b, g, DURO[t], e); for (const [a, b, g] of r.jinetes) if (cerca(a, b, R)) caja(a, suelo(a, b), b, g, [.3, 1.1, .95, 0, 1.1, 0]); }
+    for (const r of paradas()) if (cerca(r.x, r.z, R + 60)) { for (const [a, b, g] of r.carretas) if (cerca(a, b, R)) caja(a, suelo(a, b), b, g, CARRO); for (const [a, b, g, t, e] of r.cosas) if (DURO[t] && cerca(a, b, R)) caja(a, suelo(a, b), b, g, DURO[t], e); for (const [a, b, g, e] of r.reses) if (cerca(a, b, R)) caja(a, suelo(a, b), b, g, [.6, .3, 1.0, 0, .3, 0], e); for (const [a, b, g] of r.enlace) if (cerca(a, b, R)) caja(a, suelo(a, b), b, g, [.4, .75, 1.1, 0, .75, 0]); for (const [a, b, g] of r.jinetes) if (cerca(a, b, R)) caja(a, suelo(a, b), b, g, [.3, 1.1, .95, 0, 1.1, 0]); }
     return true;
   };
 }

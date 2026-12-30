@@ -105,6 +105,7 @@ python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
 - **Flores:** `JUEGO.flores`, al final de `mapa/mapa.js`; la capilla está en `oeste/casas.js`.
 - **El largo del camino:** la cuenta la hace `mapa/acortar.mjs`; en `mapa.js` van las medidas de verdad.
 - **Las paradas** (carretas, vendedoras, pulperías volantes, cueros): qué hay y dónde está en `oeste/paradas.js`, y el dibujo en `oeste/tropas.js`. Para sumar una alcanza con una línea en `LISTA`. Siguen las pinturas de `referencias/oeste.md`, parte 5.
+   - **Árboles:** se arman con `oeste/taller/taller.mjs` (necesita el paquete ez-tree). Cada especie sale en tres versiones: de cerca, media y foto. Si se cambia una, correr el taller entero para que las tres coincidan. Van con hojas aunque sea invierno: lo pidió Facundo.
 
 ## Probado
 - Entrar caminando de noche, chocar con la puerta cerrada de día, y que lo saque a la vereda si amanece con él adentro (`pruebas/entra.mjs`).
