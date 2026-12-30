@@ -23,6 +23,9 @@ Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charc
 - [ ] Compararlos con las fotos de época, que desde la nube no se pudieron abrir ([`referencias/edificios.md`](referencias/edificios.md))
 - [ ] Lo que queda del centro: la orilla del río (en el juego está de 25 a 55 m más cerca que en el mapa), y gente en las calles alejadas de la plaza
 
+- [x] **Mapa a pantalla completa con la M, para marcar a dónde ir, y brújula arriba, en español.** Pedido de Facundo: "como en el gta"
+- [ ] Que el mapa muestre por qué calles llegar a la marca (idea, no pedido)
+
 **Regla nueva (Facundo): antes de modelar algo de cero, buscar si ya existe un modelo libre y adaptarlo.** Catálogos en `blender/pulperia/baja.py`.
 
 - [x] **Camino Real hasta Flores, primer tramo**: se camina desde la plaza hasta el pago de Flores, con quintas, chacras, ranchos, cercos, corrales, arroyos y zanjones con agua, vados, puentes, vacas, carretas y jinetes. Sale del mapa (`mapa/mapa.json`). Pedido de Facundo: "arrancá también por el camino real hasta flores, y todo lo rural de los alrededores. y los arroyos"
