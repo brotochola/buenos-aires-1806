@@ -1,6 +1,6 @@
 # Handoff
 
-Para retomar en un chat nuevo. Leé esto primero, después [PLAN.md](PLAN.md). El [DEVLOG.md](DEVLOG.md) es largo: abrí solo el capítulo que haga falta.
+Para retomar en un chat nuevo. Leé esto primero, después [BACKLOG.md](BACKLOG.md) (lo que falta) y [PLAN.md](PLAN.md) (reglas y decisiones). El [DEVLOG.md](DEVLOG.md) es largo: abrí solo el capítulo que haga falta.
 
 - **Repo:** https://github.com/brotochola/buenos-aires-1806
 - **Online:** https://brotochola.github.io/buenos-aires-1806/ (GitHub Pages, se publica solo con cada push a `main`)
@@ -12,7 +12,7 @@ Para retomar en un chat nuevo. Leé esto primero, después [PLAN.md](PLAN.md). E
 - **Antes de modelar de cero, buscar un modelo libre** y adaptarlo.
 - **Realista, nada de low poly.** Si algo se puede hacer fácil, hacerlo fácil.
 - **Mostrar imágenes del avance** seguido, y contar qué se hace. No mandar renders grises ni sin textura.
-- **Anotar todo lo que pide** en PLAN.md. Ideas lejanas, en IDEAS.md.
+- **Anotar todo lo que pide** en BACKLOG.md, con el número siguiente. Lo que se decide, en PLAN.md. Ideas lejanas, en IDEAS.md.
 - **Commits chicos y explicados,** devlog completo con imágenes: va a hacer un video de YouTube.
 - Habla en rioplatense. Es desarrollador web senior.
 
@@ -98,13 +98,13 @@ python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
 - Wikimedia bloquea si se le piden varios archivos juntos.
 
 ## Lo que sigue
-1. **Hablar con los de la pulpería:** ya están los siete (capítulo 23 del devlog), pero no contestan. Falta sumarlos a `HABLAN` en `visor.js` y escribirles qué decir: los saludos de noche que hay son para la calle.
-2. **La música:** la guitarra ya está en manos del payador. Falta conectar `sonido/guitarra.mp3` para que suene desde ahí (a = 3.75, b = 1.02). Todavía no opinó sobre la música.
-3. **Campo, segundo tramo:** hablar con los que van por el camino, perros que ladran, sembrados con más detalle. A la pulpería de campo ya se entra: muebles, choques y gente están en `oeste/pulperia.js`, y paredes y mostrador en `oeste/taller/construye.js`. Con la gente de los ranchos ya se habla: lo que dicen está en `CAMPO` y `DEL_CAMPO`, en `personas.js`. La lista está en PLAN.md, punto 6.
-4. **Flores.** Ya tiene plaza, capilla y unas casas (`JUEGO.flores`, al final de `mapa/mapa.js`; la capilla está en `oeste/casas.js`). Es una licencia aprobada por facu: en julio de 1806 no había pueblo.
-   - **El camino está acortado:** 1 km de la ciudad a Miserere y 1,5 km de ahí a Flores. La cuenta la hace `mapa/acortar.mjs`; en `mapa.js` van las medidas de verdad.
-   - **Las paradas** (carretas, vendedoras, pulperías volantes, cueros): qué hay y dónde está en `oeste/paradas.js`, y el dibujo en `oeste/tropas.js`. Para sumar una alcanza con una línea en `LISTA`. Siguen las pinturas de `referencias/oeste.md`, parte 5.
-5. Piso con huellas y senderos, gente de cerca, cámara, tertulia. El orden completo está en PLAN.md.
+**Está todo en [BACKLOG.md](BACKLOG.md), en orden y con número.** Acá va solo dónde se toca cada cosa:
+- **Hablar con los de la pulpería** (tarea 8): sumarlos a `HABLAN` en `visor.js` y escribirles qué decir. Los saludos de noche que hay son para la calle.
+- **La guitarra** (9): conectar `sonido/guitarra.mp3` para que suene desde el payador (a = 3.75, b = 1.02).
+- **El campo** (10): lo que dice la gente de los ranchos está en `CAMPO` y `DEL_CAMPO`, en `personas.js`. La pulpería de campo por dentro está en `oeste/pulperia.js`, y sus paredes y mostrador en `oeste/taller/construye.js`.
+- **Flores:** `JUEGO.flores`, al final de `mapa/mapa.js`; la capilla está en `oeste/casas.js`.
+- **El largo del camino:** la cuenta la hace `mapa/acortar.mjs`; en `mapa.js` van las medidas de verdad.
+- **Las paradas** (carretas, vendedoras, pulperías volantes, cueros): qué hay y dónde está en `oeste/paradas.js`, y el dibujo en `oeste/tropas.js`. Para sumar una alcanza con una línea en `LISTA`. Siguen las pinturas de `referencias/oeste.md`, parte 5.
 
 ## Probado
 - Entrar caminando de noche, chocar con la puerta cerrada de día, y que lo saque a la vereda si amanece con él adentro (`pruebas/entra.mjs`).
@@ -119,5 +119,5 @@ python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
 
 ## Para gastar menos
 - Un chat por tema (por ejemplo, "gente de la pulpería"), con este archivo cargado en el proyecto.
-- Al terminar cada tema, pedir que se actualicen HANDOFF.md y PLAN.md, y abrir otro chat.
+- Al terminar cada tema, pedir que se actualicen BACKLOG.md y HANDOFF.md, y abrir otro chat.
 - Para ajustes de luz, colores o posiciones, decir el archivo y el valor: evita que se relea todo.

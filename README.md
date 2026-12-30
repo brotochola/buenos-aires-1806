@@ -37,7 +37,8 @@ La Plaza Mayor y la Plaza del Fuerte de Buenos Aires en tiempos de las Invasione
 | `oeste/` | El campo: relieve, arroyos, quintas, chacras, ranchos y quién vive ahí. Sale del mapa. |
 | `referencias/` | Investigación con fuentes: el río, la naturaleza, el camino al oeste, la pulpería, planos y grabados. |
 | `HANDOFF.md` | Para retomar el proyecto en otro chat: estado, reglas y trampas conocidas. |
-| `PLAN.md` | Todo lo pedido, en orden y con su estado. |
+| `BACKLOG.md` | Todo lo que falta hacer, en orden y con número. |
+| `PLAN.md` | Las reglas del juego y las decisiones ya tomadas. |
 
 ## Cambiar algo y regenerar
 
