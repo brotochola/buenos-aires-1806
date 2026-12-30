@@ -709,7 +709,7 @@ Facundo caminó hasta el borde oeste y no encontró Flores. Pidió un mapa "como
 - **Un clic marca a dónde ir.** Vale tocar el edificio o su nombre, y ahí mismo cuenta qué es. La marca se ve en la brújula con la distancia, en el minimapa y en el lugar, como una columna de chispas que asoma por encima de los techos. Al llegar se borra sola.
 - **La brújula** muestra 80 grados para cada lado. El oeste es O y el sudoeste, SO.
 
-![La brújula, mirando al sur](devlog/29-brujula.jpg)
+![La brújula, mirando al oeste: la flecha roja dice que San Francisco queda a la izquierda](devlog/29-brujula.jpg)
 
 **Es el mismo mapa que usa el juego.** Se abre `mapa/mapa.svg` tal cual, así que si se acortan las distancias no hay que volver a dibujar nada: la marca de un lugar con nombre va adonde haya quedado ese lugar.
 
