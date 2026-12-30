@@ -11,6 +11,7 @@ import { hacerRio, ponerBarcos, mueveRio } from './rio.js';
 import { ponerPlaya, LAVAN, pisoTosca } from './playa.js';
 import { azar, VECINOS, sale } from './vecinos.js';
 import { dFuerte, suelo, piso, GRILLA } from './terreno.js';
+import { ponerOeste } from './oeste/oeste.js';
 
 const { lienzo: LZ, mapa: MAPA, puerto, E, tactil, sync } = self.inicio, dice = (t, d) => postMessage({ t, ...d });
 let { pantalla } = self.inicio;
@@ -71,7 +72,7 @@ const pmrem = new THREE.PMREMGenerator(R), escCielo = new THREE.Scene(); let env
 let suelito;
 function terreno() {
   const eje = (a, b, p, far) => { const v = []; for (let k = far; k > 8; k /= 1.45) v.push(a - k); for (let x = a; x <= b; x += p) v.push(x); for (let k = 8; k < far; k *= 1.45) v.push(b + k); return v.sort((m, n) => m - n); };
-  const X = eje(GRILLA.x0, GRILLA.x1, GRILLA.p, 3500), Z = eje(GRILLA.z0, GRILLA.z1, GRILLA.p, 3500), nx = X.length, nz = Z.length, pos = new Float32Array(nx * nz * 3), ix = new Uint32Array((nx - 1) * (nz - 1) * 6);
+  const X = eje(GRILLA.x0, GRILLA.x1, GRILLA.p, 8), Z = eje(GRILLA.z0, GRILLA.z1, GRILLA.p, 8), nx = X.length, nz = Z.length, pos = new Float32Array(nx * nz * 3), ix = new Uint32Array((nx - 1) * (nz - 1) * 6);
   let k = 0; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { pos[k++] = X[i]; pos[k++] = suelo(X[i], Z[j]); pos[k++] = Z[j]; }
   // donde el piso es plano, de a bloques de 8 x 8: un abanico desde el centro (32 triangulos en vez de 128). El borde conserva sus puntos, asi no quedan rendijas
   k = 0; const pone = (...v) => { for (const q of v) ix[k++] = q; }, B = 8; for (let J = 0; J < nz - 1; J += B) for (let I = 0; I < nx - 1; I += B) {
@@ -139,7 +140,7 @@ function lod(cerca, lejos, M, n, radio) { // cerca/lejos: [geometria, material, 
 let piedritas = null; const ulL = new THREE.Vector3(1e9, 0, 0);
 function repartir(ya) {
   piedritas?.();
-  if (!ya && ulL.distanceTo(cam.position) < 5) return; ulL.copy(cam.position); const c = cam.position;
+  if (!ya && ulL.distanceTo(cam.position) < 5) return; ulL.copy(cam.position); const c = cam.position, lejos = Math.hypot(c.x, c.z) > 1100; if (lejos !== repartir.lejos) { repartir.lejos = lejos; for (const l of LODS) for (const o of [...l.a, ...l.b]) o.visible = !lejos; } if (lejos) return;
   for (const l of LODS) {
     let i = 0, j = 0; const r2 = l.radio * l.radio; for (let k = 0; k < l.n; k++) {
       const q = k * 16, d = (l.M[q + 12] - c.x) ** 2 + (l.M[q + 13] - c.y) ** 2 + (l.M[q + 14] - c.z) ** 2;
@@ -392,7 +393,7 @@ let afinando = false; async function afinar() { // prepara cada material fino si
     } catch (e) { console.error(e); falla('No se pudo preparar un material: ' + (e?.message || e)); break; }
     await new Promise(r => setTimeout(r, 30));
   }
-  afinando = false; if (avisos.length > ant) { esc.traverse(o => { if (o.isMesh && o.userData.simple) o.material = o.userData.simple; }); nivel = 0; } else { fino = true; dice('nota', {}); } pasoFino = `Materiales listos en ${((performance.now() - t0) / 1000).toFixed(1)} s.`; diag();
+  afinando = false; if (avisos.length > ant) { esc.traverse(o => { if (o.isMesh && o.userData.simple) o.material = o.userData.simple; }); nivel = 0; } else { fino = true; OE?.materiales(); dice('nota', {}); } pasoFino = `Materiales listos en ${((performance.now() - t0) / 1000).toFixed(1)} s.`; diag();
 }
 
 // ---------- medidas para el panel ----------
@@ -434,7 +435,7 @@ function cuadro() {
   juntaPlaca(); etapa(D.RECIBE); recibe(); etapa(D.CAMARA); aplica(); camara(dt); acostumbra(dt, OJO.ya || mando[M.TELE] !== OJO.salto); OJO.ya = false; OJO.salto = mando[M.TELE]; R.info.reset();
   U.t.value = uC.t.value = ah / 1000; fin.uniforms.t.value = (ah / 1000) % 10; domo.position.copy(cam.position); PUL?.cuadro(ah / 1000);
   if (bandera) { const p = bandera.geometry.attributes.position, b = bandera.userData.b; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 1.7 - ah * .006) * .11 * x; p.array[i * 3 + 1] = b[i * 3 + 1] - x * x * .018; } p.needsUpdate = true; }
-  etapa(D.DETALLE); repartir(false); vive(dt); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > (E.orbita || E.dios ? 400 : 60)) { ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
+  etapa(D.DETALLE); repartir(false); if (OE?.cuadro(cam)) R.shadowMap.needsUpdate = true; vive(dt); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > (E.orbita || E.dios ? 400 : 60)) { ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
   etapa(D.ESCENA); mueveRio(R, ah / 1000, dt, cam); comp.render(); if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
   const v = mando[M.SEG] * 1000 + mando[M.MS]; if (v !== vMando) { vMando = v; const l = clock() - v; if (l < 1000) reloj.lat = reloj.lat ? reloj.lat * .9 + l * .1 : l; } reloj.n++; reloj.total = (reloj.total || 0) + 1; reloj.peor = Math.max(reloj.peor, real); informa(ah);
   if (E.calidad === 'auto' && fino && real < 400 && ++cuenta > 12) { lentos = lentos ? lentos * .96 + real * .04 : real; if (cuenta > 100 && lentos > 36) { if (DPR > .8) { DPR = Math.max(.75, DPR * .8); medir(); } else if (nivel) { nivel = 0; esc.traverse(o => { if (o.isMesh && o.userData.simple) o.material = o.userData.simple; }); } cuenta = lentos = 0; } }
@@ -593,14 +594,15 @@ async function empezar() {
     const glb = await traer('plaza.glb', 14.6e6); dice('paso', { txt: 'Armando la plaza' });
     const { scene } = await new GLTFLoader().parseAsync(glb, ''); const far = await (await fetch('faroles.json')).json(); alCargar(() => { }, Math.min(8, R.capabilities.getMaxAnisotropy())); const cache = {}, tono = Object.fromEntries(FUENTES.map(f => [f[0], TONO[f[2]]]));
     scene.updateMatrixWorld(true); const PZ = {}, INS = await (await fetch('piezas.json')).json(), ARB = await (await fetch('arboles.json')).json(), sacar = []; scene.traverse(o => { if (!o.isMesh) return; const [ed, mt] = (o.name.includes('__') ? o.name : o.parent.name).split('__'); if (ed === 'costa') return void sacar.push(o); /* los barcos viejos */ if (ed.startsWith('pz_')) { const k = ed.slice(3); (PZ[k] ??= []).push([plana(o), cache['pz' + mt] ??= materia(o.material.name, o.material.color, TONO[2])]); sacar.push(o); return; } const n = (o.material.name || mt), k = ed + n; o.material = cache[k + (MENUDO.test(`${ed}__${n}`) ? 1 : 0)] ??= materia(n, o.material.color, tono[ed] || '#888', null, !!o.geometry.attributes.uv && !MENUDO.test(`${ed}__${n}`)); o.castShadow = true; o.receiveShadow = true; if (ed === 'pulperia' && n === 'teja') o.material = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }); /* tapa la luz, no se ve: encima van las tejas */ cortar(o); if (!/^(fruta|urna)/.test(n)) PARED.push(o); });
-    for (const o of sacar) o.removeFromParent(); esc.add(scene); mapaAlturas(scene); ponerMapa(scene); terreno(); ponerManchas(); hacerRio(esc, conFina); flamea(); ponerFaroles(luces(far), 7); ponerPiezas(PZ, INS); ponerVerde(ARB); armar();
-    paredes(); recibe(); camara(1); medirCalidad(); luz(); verPlano(); repartir(true); lista = true; dice('lista'); await new Promise(r => setTimeout(r, 250)); afinar(); ponerPulperia({ esc, halo, falla }).then(p => { PUL = p; p.momento(cualMomento() === 3); }).catch(e => { console.error(e); falla('No se pudo cargar la pulpería: ' + e.message); }); poblar().catch(e => { console.error(e); falla('No se pudo cargar la gente: ' + e.message); });
+    for (const o of sacar) o.removeFromParent(); esc.add(scene); mapaAlturas(scene); ponerMapa(scene); terreno(); const campo = ponerOeste({ esc, falla }).catch(e => { console.error(e); falla('No se pudo cargar el campo: ' + (e?.message || e)); return null; }); ponerManchas(); hacerRio(esc, conFina); flamea(); ponerFaroles(luces(far), 7); ponerPiezas(PZ, INS); ponerVerde(ARB); armar();
+    paredes(); recibe(); camara(1); medirCalidad(); luz(); verPlano(); repartir(true); lista = true; dice('lista'); OE = await campo; OE?.cuadro(cam); await new Promise(r => setTimeout(r, 250)); afinar(); ponerPulperia({ esc, halo, falla }).then(p => { PUL = p; p.momento(cualMomento() === 3); }).catch(e => { console.error(e); falla('No se pudo cargar la pulpería: ' + e.message); }); poblar().catch(e => { console.error(e); falla('No se pudo cargar la gente: ' + e.message); });
   } catch (e) { console.error(e); falla('No se pudo cargar la plaza: ' + (e?.message || e)); }
 }
+let OE = null; // el campo, de la plaza a Flores: oeste/oeste.js
 const PARED = []; function paredes() { // la fisica choca contra los mismos triangulos que se dibujan: se juntan y se le TRANSFIEREN por el puerto directo
   let nv = 0, ni = 0; for (const o of PARED) { nv += o.geometry.attributes.position.count; ni += o.geometry.index.count; } const pos = new Float32Array(nv * 3), ix = new Uint32Array(ni), w = new THREE.Vector3(); let a = 0, b = 0;
   for (const o of PARED) { const p = o.geometry.attributes.position, q = o.geometry.index.array; for (let i = 0; i < p.count; i++) w.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).toArray(pos, (a + i) * 3); for (let i = 0; i < q.length; i++) ix[b + i] = q[i] + a; a += p.count; b += q.length; }
   puerto.postMessage({ t: 'mundo', pos, ix }, [pos.buffer, ix.buffer]);
 }
 proximo(cuadro); empezar();
-self.__plaza = { get PUL() { return PUL; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT };
+self.__plaza = { get PUL() { return PUL; }, get OE() { return OE; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT };
