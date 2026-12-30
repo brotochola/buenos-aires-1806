@@ -82,10 +82,11 @@ const tejado2 = (M, F, u0, u1, v0, v1, h, alto) => { const m = (u0 + u1) / 2; M.
 const COMO = { colegio: { pisos: 2 }, rancheria: { pisos: 1, teja: true }, imprenta: { pisos: 1 }, comedias: { pisos: 1, teja: true }, consulado: { pisos: 2 }, aduana: { pisos: 2, teja: false }, virreina: { pisos: 2 }, 'hospital-mujeres': { pisos: 1, teja: true } };
 
 // arma todo lo que cae en el casco. suelo(x, z) da la altura. Devuelve bloques de 131 m: { x, z, cerca, lejos } y las piezas repetidas
-export function armar(mapa, suelo) {
+// saltea(x, z): donde cruza un zanjon no se construye
+export function armar(mapa, suelo, saltea = () => false) {
   const B = new Map(), PZ = {}, bloque = (x, z, y) => { const i = Math.floor(x / 131), j = Math.floor(z / 131), k = i + ',' + j; if (!B.has(k)) B.set(k, { x: (i + .5) * 131, z: (j + .5) * 131, cerca: new Malla(), lejos: new Malla() }); const b = B.get(k); b.cerca.y = b.lejos.y = y; return b; };
   const mio = ([x, z]) => Math.abs(x) < CASCO.x && z > CASCO.z && !aparte(x, z); let casas = 0;
-  for (const c of mapa.casas) { const [x, z] = c.p; if (!mio(c.p) || (!c.fr && (Math.abs(x) > 480 || z < 0))) continue; // sin calle (fr) son casas sueltas: aca solo las del bajo
+  for (const c of mapa.casas) { const [x, z] = c.p; if (!mio(c.p) || saltea(x, z) || (c.t === 'rancho' && (Math.abs(x) > 480 || z < -545))) continue; // los ranchos sueltos de mas afuera los pone oeste/
     const fr = c.fr || 'O', [ox, oz] = HACIA[fr], ns = ox !== 0, L = (ns ? c.m[1] : c.m[0]) + (c.fr ? .6 : 0), fondo = ns ? c.m[0] : c.m[1], fx = x + ox * fondo / 2, fz = z + oz * fondo / 2, y = suelo(fx + ox * 1.2, fz + oz * 1.2), b = bloque(x, z, y), F = marco(fx - (-oz) * L / 2, fz - ox * L / 2, ox, oz, y), r = dado(x, z); casas++;
     const baja = Math.max(0, y - Math.min(suelo(x - c.m[0] / 2, z - c.m[1] / 2), suelo(x + c.m[0] / 2, z - c.m[1] / 2), suelo(x - c.m[0] / 2, z + c.m[1] / 2), suelo(x + c.m[0] / 2, z + c.m[1] / 2)));
     if (c.t === 'rancho') rancho(F, L, fondo, r, b.cerca, b.lejos); else casa(c, F, L, fondo, r, b.cerca, b.lejos, PZ, { lejos: Math.hypot(x, z) > 620 || !c.fr, baja }); }
@@ -93,10 +94,11 @@ export function armar(mapa, suelo) {
     const m = mapa.manzanas.find(m => x > m[0][0] && x < m[2][0] && z > m[0][1] && z < m[2][1]) || [[-1e4, z - l.m[1] / 2], 0, [1e4, 1e4]], lados = [['S', x - l.m[0] / 2 - m[0][0]], ['N', m[2][0] - x - l.m[0] / 2], ['O', z - l.m[1] / 2 - m[0][1]], ['E', m[2][1] - z - l.m[1] / 2]].filter(([f]) => l.t !== 'iglesia' || ('NS'.includes(f) === l.m[0] > l.m[1])).sort((a, b) => a[1] - b[1]);
     const [ox, oz] = HACIA[lados[0][0]], ns = ox !== 0, L = ns ? l.m[1] : l.m[0], fondo = ns ? l.m[0] : l.m[1], fx = x + ox * fondo / 2, fz = z + oz * fondo / 2, F = marco(fx + oz * L / 2, fz - ox * L / 2, ox, oz, suelo(fx + ox, fz + oz)), b = bloque(x, z, suelo(fx + ox, fz + oz)), r = dado(x, z);
     l.t === 'iglesia' ? iglesia(F, L, fondo, r, b.cerca, b.lejos, PZ, { torre: l.id === 'capuchinas' ? 0 : 1, cupula: l.id !== 'capuchinas' }) : casa(l, F, L, fondo, r, b.cerca, b.lejos, PZ, { baja: 1, ...COMO[l.id] }); }
+  for (const q of mapa.pozos) if (mio(q.p) && !saltea(...q.p)) (PZ.aljibe ??= []).push([q.p[0], suelo(...q.p), q.p[1], dado(...q.p)() * 6.28, q.t === 'aljibe' ? 1 : .85, 1]);
   // donde la manzana no tiene casa, una tapia: el frente queda cerrado
   for (const m of mapa.manzanas) { const X = m.map(p => p[0]), Z = m.map(p => p[1]), x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z); if (!mio([(x0 + x1) / 2, (z0 + z1) / 2]) || m.length !== 4) continue;
     for (const [fr, a, b, fijo] of [['O', x0, x1, z0], ['E', x0, x1, z1], ['N', z0, z1, x1], ['S', z0, z1, x0]]) { const ns = fr === 'N' || fr === 'S', [ox, oz] = HACIA[fr], T = [];
       for (const c of [...mapa.casas.filter(c => c.p[0] > x0 && c.p[0] < x1 && c.p[1] > z0 && c.p[1] < z1), ...mapa.lugares.filter(l => l.m && l.p[0] > x0 && l.p[0] < x1 && l.p[1] > z0 && l.p[1] < z1)]) { const cara = ns ? c.p[0] + ox * c.m[0] / 2 : c.p[1] + oz * c.m[1] / 2; if (Math.abs(cara - fijo) < 6) { const k = ns ? 1 : 0; T.push([c.p[k] - c.m[k] / 2 - .4, c.p[k] + c.m[k] / 2 + .4]); } }
-      T.sort((p, q) => p[0] - q[0]); let u = a; for (const [p, q] of [...T, [b, b]]) { for (let w = u; p - w > .3;) { const l = Math.min(p - w, 16), k = w + l / 2, x = ns ? fijo : k, z = ns ? k : fijo, F = marco(x + oz * l / 2, z - ox * l / 2, ox, oz, suelo(x, z)), bl = bloque(x - ox * 3, z - oz * 3, suelo(x, z)); for (const M of [bl.cerca, bl.lejos]) { caja(M, 'tapia', F, 0, l, -1.6, 2.5, 0, .45, [.40, .29, .19]); caja(M, 'teja', F, 0, l, 2.5, 2.58, -.1, .55, [.42, .17, .09]); } w += l; } u = Math.max(u, q); } } }
+      T.sort((p, q) => p[0] - q[0]); let u = a; for (const [p, q] of [...T, [b, b]]) { for (let w = u; p - w > .3;) { const l = Math.min(p - w, 16), k = w + l / 2, x = ns ? fijo : k, z = ns ? k : fijo; if (saltea(x, z)) { w += l; continue; } const F = marco(x + oz * l / 2, z - ox * l / 2, ox, oz, suelo(x, z)), bl = bloque(x - ox * 3, z - oz * 3, suelo(x, z)); for (const M of [bl.cerca, bl.lejos]) { caja(M, 'tapia', F, 0, l, -1.6, 2.5, 0, .45, [.40, .29, .19]); caja(M, 'teja', F, 0, l, 2.5, 2.58, -.1, .55, [.42, .17, .09]); } w += l; } u = Math.max(u, q); } } }
   return { bloques: [...B.values()], PZ, casas };
 }

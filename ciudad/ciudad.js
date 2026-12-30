@@ -2,11 +2,12 @@
 import * as THREE from '../lib/three.js';
 import { armar } from './casas.js';
 import { suelo } from '../terreno.js';
+import { cruceDe } from '../oeste/relieve.js';
 
 const LEJOS = 235;
-const RADIO = { reja: 75, reja_luz: 75, balcon: 95, puerta: 80, puerta_v: 80, puerta_a: 80, portal: 120, portal_f: 100, pinaculo: 90, gargola: 55, poste: 90, chimenea: 130, balaustre: 70 };
+const RADIO = { reja: 75, reja_luz: 75, balcon: 95, puerta: 80, puerta_v: 80, puerta_a: 80, portal: 120, portal_f: 100, pinaculo: 90, gargola: 55, poste: 90, chimenea: 130, aljibe: 140, balaustre: 70 };
 export async function ponerCiudad({ esc, materia, lod, PZ, tono }) {
-  const mapa = await (await fetch('mapa/mapa.json')).json(), { bloques, PZ: INS } = armar(mapa, suelo), mats = {}, mat = n => mats[n] ??= materia(n, new THREE.Color(1, 1, 1), tono, { vertexColors: true, campo: true });
+  const mapa = await (await fetch('mapa/mapa.json')).json(), { bloques, PZ: INS } = armar(mapa, suelo, (x, z) => cruceDe(x, z, 2)), mats = {}, mat = n => mats[n] ??= materia(n, new THREE.Color(1, 1, 1), tono, { vertexColors: true, campo: true });
   const malla = (n, L, sombra) => { let nv = 0, ni = 0; for (const g of L) { nv += g.p.length; ni += g.i.length; } const P = new Float32Array(nv), N = new Float32Array(nv), C = new Float32Array(nv), E = new Float32Array(nv / 3 * 2), I = new Uint32Array(ni); let a = 0, b = 0; for (const g of L) { P.set(g.p, a); N.set(g.n, a); C.set(g.c, a); E.set(g.e, a / 3 * 2); for (let k = 0; k < g.i.length; k++) I[b + k] = g.i[k] + a / 3; a += g.p.length; b += g.i.length; }
     const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(P, 3)); q.setAttribute('normal', new THREE.BufferAttribute(N, 3)); q.setAttribute('color', new THREE.BufferAttribute(C, 3)); q.setAttribute('ext', new THREE.BufferAttribute(E, 2)); q.setIndex(new THREE.BufferAttribute(I, 1)); q.computeBoundingSphere(); const o = new THREE.Mesh(q, mat(n)); o.castShadow = sombra; o.receiveShadow = true; o.matrixAutoUpdate = false; return o; };
   const grupo = new THREE.Group(), solidos = [], Z = [];

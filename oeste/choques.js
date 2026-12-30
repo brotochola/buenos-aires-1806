@@ -1,0 +1,27 @@
+// Con que se choca en el campo. Lo usa el hilo de la fisica: arma y desarma lo que hay alrededor del que camina, para no tener miles de cuerpos en el mundo.
+import { suelo, GRILLA } from '../terreno.js';
+import { cargaCampo, pedazo, LADO, PLANTAS, TRONCO, TAPIA, RANCHO, OESTE } from './campo.js';
+import { llano, alaCosta, H2 } from './relieve.js';
+const T = 96, P = 2.4, R = 52, CADA = 10; // cuadros de piso de 96 m, y lo demas a 52 m a la redonda, revisado cada 10 m que se camina
+// medidas de cada cosa: [medio ancho, medio alto, medio fondo, corrido x, alto del centro, corrido z]
+const CAJA = { horno: [[1.0, .9, 1.0, 0, .9, 0]], parva: [[1.7, 1.6, 1.7, 0, 1.6, 0]], pique: [[1.05, 1.0, .16, 0, 1.0, 0]], pozo: [[.72, .5, .72, 0, .45, 0]], aljibe: [[.72, .5, .72, 0, .45, 0]], ladrillera: [[2.8, 1.8, 2.3, 0, 1.8, 0]], puente: [[1.6, .1, .55, 0, -.1, 0], [.08, .5, .55, -1.55, .5, 0], [.08, .5, .55, 1.55, .5, 0]], ramada: [[.1, 1.1, .1, -1.9, 1.1, -1.3], [.1, 1.1, .1, 1.9, 1.1, -1.3], [.1, 1.1, .1, -1.9, 1.1, 1.3], [.1, 1.1, .1, 1.9, 1.1, 1.3]] };
+export async function choques(RAPIER, mundo) {
+  await cargaCampo(); const C = RAPIER.ColliderDesc, pisos = new Map(); let cosas = [], ux = 1e9, uz = 1e9;
+  const adentroPlaza = (i, j) => i * T >= GRILLA.x0 && (i + 1) * T <= GRILLA.x1 && j * T >= GRILLA.z0 && (j + 1) * T <= GRILLA.z1;
+  function piso(i, j) { const n = T / P, x0 = i * T, z0 = j * T, h = new Float32Array((n + 1) * (n + 1)); for (let a = 0; a <= n; a++) for (let b = 0; b <= n; b++) { const x = x0 + a * P, z = z0 + b * P; h[a * (n + 1) + b] = suelo(x, z) - (x > GRILLA.x0 + 1 && x < GRILLA.x1 - 1 && z > GRILLA.z0 + 1 && z < GRILLA.z1 - 1 ? .4 : 0); } return mundo.createCollider(C.heightfield(n, n, h, { x: T, y: 1, z: T }).setTranslation(x0 + T / 2, 0, z0 + T / 2).setFriction(.9)); }
+  const caja = (x, y, z, g, [hx, hy, hz, ox, oy, oz], e = 1) => cosas.push(mundo.createCollider(C.cuboid(hx * e, hy * e, hz * e).setTranslation(x + (ox * Math.cos(g) + oz * Math.sin(g)) * e, y + oy * e, z + (oz * Math.cos(g) - ox * Math.sin(g)) * e).setRotation({ x: 0, y: Math.sin(g / 2), z: 0, w: Math.cos(g / 2) }))), cerca = (x, z, r) => (x - ux) ** 2 + (z - uz) ** 2 < r * r;
+  // con esto se revisa si hace falta rehacer. Tras un salto de vista el piso queda listo en el mismo paso
+  return function alrededor(x, z) {
+    if ((x - ux) ** 2 + (z - uz) ** 2 < CADA * CADA) return false; ux = x; uz = z; const quedan = new Set();
+    for (let i = Math.floor((x - 60) / T); i <= Math.floor((x + 60) / T); i++) for (let j = Math.floor((z - 60) / T); j <= Math.floor((z + 60) / T); j++) { if (adentroPlaza(i, j)) continue; const k = i + ',' + j; quedan.add(k); if (!pisos.has(k)) pisos.set(k, piso(i, j)); }
+    for (const [k, c] of pisos) if (!quedan.has(k)) { mundo.removeCollider(c, false); pisos.delete(k); }
+    for (const c of cosas) mundo.removeCollider(c, false); cosas = [];
+    for (let i = Math.floor((x - R - 30) / LADO); i <= Math.floor((x + R + 30) / LADO); i++) for (let j = Math.floor((z - R - 30) / LADO); j <= Math.floor((z + R + 30) / LADO); j++) { const q = pedazo(i, j), A = q.plantas;
+      for (let k = 0; k < A.length; k += 6) { if (!cerca(A[k], A[k + 2], R)) continue; const m = A[k + 3], e = A[k + 4]; if (m === TAPIA) caja(A[k], A[k + 1], A[k + 2], A[k + 5], [1.5 * e, .92, .24, 0, .9, 0]); else if (m >= 9) caja(A[k], A[k + 1], A[k + 2], A[k + 5], [1.5 * e, .8, PLANTAS[m] === 'tuna0' ? .5 : .32, 0, .8, 0]); else cosas.push(mundo.createCollider(C.cylinder(1.5, TRONCO[m] * e).setTranslation(A[k], A[k + 1] + 1.4, A[k + 2]))); }
+      for (const c of q.casas) if (cerca(c.x, c.z, R + 30)) { const ran = c.t === RANCHO, y = suelo(c.x, c.z); if (c.que === 'pulperia') caja(c.x, y, c.z, c.g, [c.l * 12 / 13 / 2, 2.4, c.f * 6.4 / 9 / 2, 0, 2.3, 0]); else caja(c.x, y, c.z, c.g, [c.l / 2, ran ? 1.6 : 2.6, c.f / 2, 0, ran ? 1.4 : 2.4, 0]); }
+      for (const [n, a, b, g, e] of q.cosas) if (CAJA[n] && cerca(a, b, R)) for (const k of CAJA[n]) caja(a, n === 'puente' ? llano(a, b) + .02 : suelo(a, b), b, g, k, n === 'puente' || n === 'pique' ? 1 : e); }
+    return true;
+  };
+}
+// hasta donde se puede andar: el campo del mapa por el oeste, y el agua del rio por el este
+export function limite(o, x, z) { o[0] = Math.min(OESTE.x1, Math.max(OESTE.x0, x)); o[1] = Math.min(OESTE.z1, Math.max(OESTE.z0, z)); if (Math.abs(x) > 320 && o[1] > -900) { const d = alaCosta(o[0], o[1]); if (d > -6) o[1] -= d + 6; } return o; }
