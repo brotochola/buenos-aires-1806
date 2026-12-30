@@ -47,12 +47,16 @@ export function prepara(j) {
 }
 export let enCasa = () => null;
 
-// un pedazo del campo, con todo lo que tiene. plantas: [x, y, z, modelo, tamaño, giro]...
+// un pedazo del campo, con todo lo que tiene. plantas: [x, y, z, modelo, tamaño, giro]... se calculan recien cuando alguien las pide
+// Se guardan todos los que haya (son unos 2000): cada vez que uno camina 5 metros se miran los 625 de alrededor, y rehacerlos traba el juego un decimo de segundo
 export function pedazo(i, j) {
-  const k = id(i, j); let r = hechos.get(k); if (r) return r; const e = enPedazo?.get(k), pl = [], x0 = i * LADO, z0 = j * LADO; r = { i, j, x: x0, z: z0, plantas: null, casas: e?.casas || [], cosas: e?.cosas || [], parcelas: e?.parcelas || [] };
-  if (e) { for (const s of e.setos) pl.push(setos[s], suelo(setos[s], setos[s + 1]), setos[s + 1], setos[s + 2], setos[s + 3], setos[s + 4]); for (const [x, z, m, t, g] of e.arboles) if (!enCasa(x, z, 1.5)) pl.push(x, suelo(x, z), z, m, t, g);
+  const k = id(i, j); let r = hechos.get(k); if (r) return r; const e = enPedazo?.get(k), x0 = i * LADO, z0 = j * LADO; let P = null; r = { i, j, x: x0, z: z0, get plantas() { return P ??= plantasDe(e, x0, z0); }, casas: e?.casas || [], cosas: e?.cosas || [], parcelas: e?.parcelas || [] };
+  if (hechos.size > 4000) hechos.delete(hechos.keys().next().value); hechos.set(k, r); return r;
+}
+function plantasDe(e, x0, z0) {
+  const pl = []; if (e) { for (const s of e.setos) pl.push(setos[s], suelo(setos[s], setos[s + 1]), setos[s + 1], setos[s + 2], setos[s + 3], setos[s + 4]); for (const [x, z, m, t, g] of e.arboles) if (!enCasa(x, z, 1.5)) pl.push(x, suelo(x, z), z, m, t, g);
     for (const p of e.parcelas) monte(p, x0, z0, pl); }
-  r.plantas = new Float32Array(pl); if (hechos.size > 500) hechos.delete(hechos.keys().next().value); hechos.set(k, r); return r;
+  return new Float32Array(pl);
 }
 // los frutales van en hileras, a lo largo del primer lado de la quinta
 function monte(p, x0, z0, pl) {
