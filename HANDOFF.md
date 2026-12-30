@@ -40,6 +40,7 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | Río y playa | `rio.js`, `playa.js`, `blender/barcos.py`, `blender/playa.py` |
 | Campo, del centro a Flores | `oeste/` (ver abajo) |
 | Brújula, mapa con la M y destino | `guia.js` (todo eso, en el hilo principal) y `marca.js` (la columna de chispas en el lugar). Lee `mapa/mapa.svg` y `OESTE` de `oeste/campo.js`: si cambian las distancias, no hay que tocar nada. Prueba: `pruebas/mapa.mjs` |
+| Plantas del centro | `plantas/plantas.js` (modelos, y dónde van en las manzanas de la plaza), `plantasDelPatio()` y `plantasDelFrente()` en `ciudad/casas.js` (dónde van en el resto). Las hojas y flores se dibujan con `node plantas/dibuja.mjs` |
 | Carteles | `carteles/` (`nombres.js` dice qué dice cada uno y qué calle es cada eje; `ubicar.mjs` busca la pared; `carteles.js` los dibuja). Fuentes en `referencias/carteles.md` |
 | Mapa | `mapa/` (`mapa.js` se edita, `mapa.json` lo lee el juego) |
 | Investigación | `referencias/*.md` |
@@ -109,6 +110,7 @@ python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
    - **Árboles:** se arman con `oeste/taller/taller.mjs` (necesita el paquete ez-tree). Cada especie sale en tres versiones: de cerca, media y foto. Si se cambia una, correr el taller entero para que las tres coincidan. Van con hojas aunque sea invierno: lo pidió Facundo.
 
 ## Probado
+- Caminar por la vereda contra una maceta: se la esquiva sin trabarse.
 - Entrar caminando de noche, chocar con la puerta cerrada de día, y que lo saque a la vereda si amanece con él adentro (`pruebas/entra.mjs`).
 - El sitio online es igual al repo.
 
