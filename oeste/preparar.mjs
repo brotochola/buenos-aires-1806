@@ -16,7 +16,7 @@ function afina(p, e) {
 const ZANJON = new Set(['tercero-medio', 'tercero-sur', 'sur-a', 'sur-b', 'sur-independencia', 'tercero-constitucion']);
 const T = {
   CAMINOS: m.caminos.map(c => ({ id: c.id, a: c.ancho, p: pts(c.p) })),
-  CALLES: m.calles.filter(c => c.t === 'calle' && !(c.p.every(hecho))).map(c => pts(c.p)),
+  CALLES: m.calles.filter(c => c.t === 'calle').map(c => pts(c.p)),
   HUELLAS: [...m.sendas, ...m.huellas].map(p => pts(afina(p, 2))),
   ARROYOS: m.arroyos.map(a => ({ id: a.id, a: a.ancho, z: ZANJON.has(a.id) ? 1 : 0, p: pts(a.p) })),
   LAGUNAS: m.lagunas.map(l => l.p), RIACHUELO: pts(afina(m.riachuelo, 6)), BARRANCA: pts(afina(m.barranca, 2)), COSTA: pts(afina(m.costa, 2)),

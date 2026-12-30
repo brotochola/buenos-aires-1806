@@ -298,8 +298,8 @@ export function materiaSuelo(uso) {
       vec2 p=vec2(wP.x,-wP.z),p0=p;gx=dFdx(p);gy=dFdy(p);vec3 V=normalize(cameraPosition-wP);float dist=length(cameraPosition-wP);
       float a=fbm(p*.035),b=fbm(p*.23+4.);
       #ifdef USO
-      float llano=1.;vec4 us=texture2D(tUso,vec2((wP.z-cajaUso.x)/cajaUso.z,(wP.x-cajaUso.y)/cajaUso.w));float lat=abs(vVia.x),cercaV=1.-smoothstep(170.,300.,dist),borde=lat-vVia.z+(fb3(p*.33+2.)-.45)*2.6+(fb3(p*1.3)-.45)*.9;
-      float tierra=max(mix(us.r,(1.-smoothstep(-.7,.9,borde))*step(.1,vVia.z),cercaV*step(lat,vVia.z+4.5)),smoothstep(.35,.70,us.r+(fb3(p*.4+6.)-.45)*.5)*step(vVia.z+2.,lat)),arroyo=smoothstep(.45,.85,vZona.y+(b-.45)*.3);
+      float llano=1.;vec4 us=texture2D(tUso,vec2((wP.z-cajaUso.x)/cajaUso.z,(wP.x-cajaUso.y)/cajaUso.w));float lat=abs(vVia.x),cercaV=1.-smoothstep(170.,300.,dist),borde=lat-vVia.z+.9+(fbm(p*.06+5.)-.5)*9.+(fb3(p*.33+2.)-.45)*3.6+(fb3(p*1.5)-.45)*1.6;
+      float tierra=max(mix(us.r,(1.-smoothstep(-.9,1.3,borde))*step(.1,vVia.z),cercaV*step(lat,vVia.z+4.5)),smoothstep(.35,.70,us.r+(fb3(p*.4+6.)-.45)*.5)*step(vVia.z+2.,lat)),arroyo=smoothstep(.45,.85,vZona.y+(b-.45)*.3);
       #else
       float llano=smoothstep(-.7,-.1,wP.y);
       #endif
@@ -317,7 +317,7 @@ export function materiaSuelo(uso) {
       #ifdef USO
       col*=mix(vec3(1.),vec3(1.12,.94,.76),tierra*(1.-hum*.6)); // tierra colorada del camino, como la de Pueyrredon
       {float fz=cercaV*vVia.w*step(.1,vVia.z)*(1.-smoothstep(-.4,.6,borde));vec2 su2=surcoRueda(vVia.x,vVia.y,vVia.z,floor(vVia.z))*fz;float sur=min(su2.x,1.);vec2 ax=dFdx(wP.xz),ay=dFdy(wP.xz);float lx=dFdx(vVia.x),ly=dFdy(vVia.x),de=ax.x*ay.y-ax.y*ay.x;
-       if(abs(de)>1e-12){vec2 gl_=vec2(lx*ay.y-ly*ax.y,ly*ax.x-lx*ay.x)/de;gl_/=max(1.,length(gl_));float pe=clamp(su2.y*.075,-.8,.8)*(1.-smoothstep(25.,70.,dist));nt=normalize(nt+vec3(gl_.x*pe,-gl_.y*pe,0.));}h=mix(h,h*.35,sur);col*=1.-.42*sur;rug=mix(rug,.72,sur*barro);}
+       if(abs(de)>1e-12){vec2 gv=vec2(lx*ay.y-ly*ax.y,ly*ax.x-lx*ay.x)/de;gv/=max(1.,length(gv));float pe=clamp(su2.y*.075,-.8,.8)*(1.-smoothstep(25.,70.,dist));nt=normalize(nt+vec3(gv.x*pe,-gv.y*pe,0.));}h=mix(h,h*.35,sur);col*=1.-.42*sur;rug=mix(rug,.72,sur*barro);}
       #endif
       {vec2 r=mat2(.97,.24,-.24,.97)*p;float ma=smoothstep(.50,.66,fbm(vec2(r.x*.11,r.y*.022)+13.))*(1.-emp)*llano;vec3 k=leer(hN,r,${M('huella')}).rgb;nt=normalize(nt+vec3((k.xy*2.-1.)*1.5*ma,0.));h=mix(h,k.z,ma*.6);col*=1.-ma*(.55-k.z)*.6;}
       // pasto ralo en bordes, foso y barranca
@@ -358,7 +358,7 @@ export function materiaSuelo(uso) {
       .replace('#include <lights_fragment_end>', LUZ)
       .replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => uso ? 'suelo15u' : 'suelo14'; return m;
+  m.customProgramCacheKey = () => uso ? 'suelo16u' : 'suelo14'; return m;
 }
 
 // ---------- rio ----------
@@ -402,8 +402,8 @@ export function materiaPlanta(map, { viento = .02, hoja = true, corte = .42, set
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono;${COMUN}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=.86+.3*vn(wP.xz*.7);diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${hoja ? 'normal*=faceDirection;' : ''}nW=normalize(inverseTransformDirection(normal,viewMatrix));`)
-      .replace('#include <lights_fragment_end>', LUZ.replace('vec3 nC=normalize(cN);if(dot(nC,nW)<0.)nC=-nC;', 'vec3 nC=nW;') + (hoja ? 'reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.1,1.15,.55)*solC*.16*pow(max(dot(normalize(wP-cameraPosition),sol),0.),3.)*vExt.y;' : '')).replace('#include <fog_fragment>', AIRE);
-  }; m.customProgramCacheKey = () => 'pl1' + (hoja ? 'h' : '') + viento; return m;
+      .replace('#include <lights_fragment_end>', LUZ.replace('vec3 nC=normalize(cN);if(dot(nC,nW)<0.)nC=-nC;', 'vec3 nC=nW;') + (hoja ? 'reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.1,1.15,.55)*solC*.045*pow(max(dot(normalize(wP-cameraPosition),sol),0.),3.)*vExt.y;' : '')).replace('#include <fog_fragment>', AIRE);
+  }; m.customProgramCacheKey = () => 'pl2' + (hoja ? 'h' : '') + viento; return m;
 }
 // Las de muy lejos son una foto parada que gira hacia la camara. Aparecen recien pasado 'desde', donde dejan de dibujarse las de verdad
 export function materiaLejos(map, desde, hasta) {
