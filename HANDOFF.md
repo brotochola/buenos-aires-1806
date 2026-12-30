@@ -81,6 +81,7 @@ python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
 - `hornear_luz.py` guarda cada pase en `/tmp/luz_pases`. **Borrar esa carpeta si cambió el modelo.**
 - En `plaza.py` todas las variables son globales, y el Cabildo se arma en dos partes separadas por la pulpería. Antes de usar un nombre corto (`c0`, `y0`, `half`), buscar si ya existe: así se corrió medio Cabildo.
 - **Mover una casa o una calle de afuera de la plaza:** se toca `mapa/mapa.js`, se corre `node mapa/generar.mjs` y listo. Si el cambio está a menos de unos 100 m de la plaza, correr también `npm run modelo`, porque esas casas le hacen sombra (`blender/ciudad.mjs` se las pasa al horneado).
+- **Edificios con nombre** (Aduana, Consulado y otros): cómo es cada uno está en `COMO`, en `ciudad/casas.js`; dónde está, en `mapa/mapa.js`; de dónde sale, en `referencias/edificios.md`.
 - **Mover una iglesia es en dos lugares:** `mapa/mapa.js` y la llamada a `iglesia()` en `plaza.py`.
 - Después de tocar `plaza.py` hay que correr toda la cadena, o el modelo y su luz no coinciden.
 - Lo chico y curvo toma la luz de las sondas y no de la imagen: lo decide la expresión `MENUDO`, que está repetida en `visor.js` y `hornear.py`.

@@ -132,7 +132,12 @@ const LUZ = `#include <lights_fragment_end>
  #else
  vec2 pH=wP.xz;const bool techo=false;
  #endif
- vec2 uH=(pH-vec2(${CENTRO[0]}.,${CENTRO[1]}.))/${AREA}.+.5;if(!techo&&kLuz>.5&&uH.x>.002&&uH.y>.002&&uH.x<.998&&uH.y<.998){B=texture2D(tLuzP,uH).rgb;B*=B*lTop.x;fijas=false;}
+ vec2 uH=(pH-vec2(${CENTRO[0]}.,${CENTRO[1]}.))/${AREA}.+.5;if(!techo&&kLuz>.5&&uH.x>.002&&uH.y>.002&&uH.x<.998&&uH.y<.998){B=texture2D(tLuzP,uH).rgb;
+ #ifdef CAMPO
+ // el canto de una moldura mira a lo largo de la pared: a los costados tiene la calle de un lado y la casa del otro. Vale la calle
+ vec2 la=(abs(nW.x)+abs(nW.z)>.2?normalize(vec2(-nW.z,nW.x)):vec2(1.,0.))*(1.7/${AREA}.);B=max(B,.85*max(textureLod(tLuzP,uH+la,0.).rgb,textureLod(tLuzP,uH-la,0.).rgb));
+ #endif
+ B*=B*lTop.x;fijas=false;}
  else B=lAb;
  #ifdef CAMPO
  B*=vExt.y*(.74+.30*nW.y);
