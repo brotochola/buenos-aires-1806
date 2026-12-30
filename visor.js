@@ -527,7 +527,7 @@ async function poblar() {
   HABLAN.push(...V.S.map((s, n) => ({ id: s.id, n, q: s.q, rol: s.rol, s, alto: 1.60, cerca: 1.55, p: s.caja.position })), ...EN_PISO.map(([x, z, , lava], i) => ({ id: 'p' + i, n: -1, q: i % 3 === 2 ? 'vieja' : 'mestiza', rol: 'piso', alto: .93, cerca: 1.75, p: new THREE.Vector3(x, lava ? pisoTosca(x, z) : piso(x, z), z) })), ...JINETES.map((j, i) => ({ id: j.id, n: V.S.length + i, q: 'paisano', rol: 'jinete', alto: 2.44, cerca: 2.5, p: j.b.caja.position })));
   V.forastero(); dice('gente', { lista: HABLAN.map(({ id, n, q, rol }) => ({ id, n, q, rol })) }); turno(); V.deNoche(prende > .02);
   puerto.postMessage({ t: 'vida', gente: [...V.S.map(s => ({ id: s.id, rol: s.rol, farol: s.farol, x: s.caja.position.x, y: s.caja.position.y, z: s.caja.position.z, g: s.caja.rotation.y, boyero: s.boyero, ...s.ruta })), ...JINETES.map(j => j.fis)], fijos: FIJOS, troncos: TRONCOS, carro: CARRO.fis, cosas: SUELTAS.map(c => c.fis) });
-  if (OE) { HAB = ponerHabitantes({ esc, V }); V.deNoche(prende > .02); }
+  if (OE) { HAB = ponerHabitantes({ esc, V, halo, avisa: L => puerto.postMessage({ t: 'viajan', L }) }); V.deNoche(prende > .02); }
 }
 // ---------- vendedoras sin puesto: sentadas en el suelo con la mercaderia sobre una manta (Vidal las dibujo asi, con huevos, gallinas y mulitas) ----------
 const EN_PISO = [[-10.5, 27, .2], [-13.2, 27.6, -.2], [2.5, 31.5, .1], [11.5, 30.5, -.5], [-24, 24.2, .1], [-26.8, 24.8, -.15], [19, 26.5, .3], [-33, 41, 1.2], [-3, 50, 2.6], [21, 48, -1.1], ...LAVAN.map(([x, z, g]) => [x, z, g, 'lava'])];
@@ -560,7 +560,7 @@ function llevar() {
   const u = U.uMano.value; if (!halosMano) return; halosMano.visible = deNoche; if (!deNoche) { u[0].w = 0; return; }
   const p = halosMano.geometry.attributes.position, C = []; halosMano.userData.L.forEach((s, i) => { if (s.d > 200) { p.setXYZ(i, 0, -50, 0); return; } v0.set(MANO[0], MANO[1] - .27, MANO[2]).applyMatrix4(s.caja.matrix); p.setXYZ(i, v0.x, v0.y, v0.z); C.push([s.d, v0.x, v0.y, v0.z, (i * .6180339) % 1 * .98 + .01]); }); p.needsUpdate = true;
   if (CH.k > .1) { const c = cam.position, dx = c.x - CH.c.x, dz = c.z - CH.c.z, l = Math.hypot(dx, dz) || 1; C.push([-1, CH.c.x + dx / l * .85 + dz / l * .5, CH.c.y - .05, CH.c.z + dz / l * .85 - dx / l * .5, .37]); } // de noche, uno levanta su farol para verle la cara al que habla
-  C.sort((a, b) => a[0] - b[0]); for (let i = 0; i < 6; i++) C[i] ? u[i].set(...C[i].slice(1)) : u[i].w = 0;
+  HAB?.alumbran(cam.position, C); C.sort((a, b) => a[0] - b[0]); for (let i = 0; i < 6; i++) C[i] ? u[i].set(...C[i].slice(1)) : u[i].w = 0;
 }
 // ---------- jinetes: van y vienen al paso; los que venden en la puerta de la pulperia esperan montados ----------
 const JINETES = [];
@@ -584,7 +584,7 @@ function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino en
   tP += dt; for (const { M, L, o } of PICAN) { if (M.boundingSphere.center.distanceTo(cam.position) > 90) continue; const e = new THREE.Euler(); L.forEach((l, i) => { const k = Math.sin(tP * (.5 + (i % 5) * .09) + i * 2.4), c = k > .25 ? Math.max(0, Math.sin(tP * 7 + i)) * .55 : 0; v0.set(l[0], l[1], l[2]); qt.setFromEuler(e.set(c, l[3] + Math.sin(tP * .21 + i * 3) * .7, 0, 'YXZ')); v1.setScalar(l[4]); M.setMatrixAt(i, mt4.compose(v0, qt, v1).multiply(o.matrixWorld)); }); M.instanceMatrix.needsUpdate = true; }
   if (V.propio) { // el cuerpo propio: vida.js mezcla los pasos segun la velocidad
     const s = V.propio; s.caja.position.set(YO.p.x, YO.pie, YO.p.z); V.anda(s, dt, entre('yo', 1), ACT.yo[2] > .5 && ANT.yo[2] > .5, giro('yo', 0)); s.fuera = !YO.va; s.sombra = YO.t < .02 || cam.position.distanceTo(YO.p) < .85; }
-  HAB?.cuadro(cam.position, dt); etapa(D.ANIMA); V.actualiza(dt, cam.position, E.gente); llevar(); parroquia(dt);
+  HAB?.cuadro(cam.position, dt, YO.p, E.dios || E.orbita, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), prende > .02); etapa(D.ANIMA); V.actualiza(dt, cam.position, E.gente); llevar(); parroquia(dt);
 }
 
 // ---------- carga ----------
@@ -612,4 +612,4 @@ const PARED = []; function paredes() { // la fisica choca contra los mismos tria
   puerto.postMessage({ t: 'mundo', pos, ix }, [pos.buffer, ix.buffer]);
 }
 proximo(cuadro); empezar();
-self.__plaza = { get PUL() { return PUL; }, get OE() { return OE; }, get PARR() { return PARR; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT };
+self.__plaza = { get PUL() { return PUL; }, get PARR() { return PARR; }, get OE() { return OE; }, get HAB() { return HAB; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT };

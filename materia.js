@@ -303,7 +303,7 @@ export function materiaSuelo(uso) {
       vec2 p=vec2(wP.x,-wP.z),p0=p;gx=dFdx(p);gy=dFdy(p);vec3 V=normalize(cameraPosition-wP);float dist=length(cameraPosition-wP);
       float a=fbm(p*.035),b=fbm(p*.23+4.);
       #ifdef USO
-      float llano=1.;vec4 us=texture2D(tUso,vec2((wP.z-cajaUso.x)/cajaUso.z,(wP.x-cajaUso.y)/cajaUso.w));float lat=abs(vVia.x),cercaV=1.-smoothstep(170.,300.,dist),borde=lat-vVia.z+.9+(fbm(p*.06+5.)-.5)*9.+(fb3(p*.33+2.)-.45)*3.6+(fb3(p*1.5)-.45)*1.6;
+      float llano=1.;vec4 us=texture2D(tUso,vec2((wP.z-cajaUso.x)/cajaUso.z,(wP.x-cajaUso.y)/cajaUso.w));float lat=abs(vVia.x),cercaV=1.-smoothstep(170.,300.,dist),borde=lat-vVia.z+.9+(fbm(p*.06+5.)-.5)*9.+(fb3(p*.22+2.)-.45)*7.+(fb3(p*1.5)-.45)*2.4;
       float tierra=max(mix(us.r,(1.-smoothstep(-.9,1.3,borde))*step(.1,vVia.z),cercaV*step(lat,vVia.z+4.5)),smoothstep(.35,.70,us.r+(fb3(p*.4+6.)-.45)*.5)*step(vVia.z+2.,lat)),arroyo=smoothstep(.45,.85,vZona.y+(b-.45)*.3);
       #else
       float llano=smoothstep(-.7,-.1,wP.y);
@@ -371,7 +371,7 @@ export function materiaSuelo(uso) {
       .replace('#include <lights_fragment_end>', LUZ)
       .replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => uso ? 'suelo17u' : 'suelo14'; return m;
+  m.customProgramCacheKey = () => uso ? 'suelo18u' : 'suelo14'; return m;
 }
 
 // ---------- rio ----------

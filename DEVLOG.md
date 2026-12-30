@@ -598,6 +598,14 @@ Hasta acá el mundo terminaba a 330 metros de la Recova. Facundo pidió un mapa,
 
 **Lo inventado.** El recorrido de calles, caminos y arroyos sale de planos. Cada quinta, rancho y cerco es supuesto. En julio de 1806 Flores no tenía capilla ni plaza: hay unos ranchos y la casa de la chacra.
 
+![La pulpería de campo, de noche](devlog/25-noche.jpg)
+
+**De noche** las pulperías tienen dos faroles en la galería, y en algunas puertas hay una vela que se ve desde lejos. Alumbran de verdad las seis luces más cercanas.
+
+**Las carretas no se atraviesan.** Si uno se para adelante, frenan.
+
+**Falta:** entrar a la pulpería de campo y hablar con la gente de los ranchos.
+
 **Falta:** entrar a la pulpería de campo, luces de noche, hablar con la gente de los ranchos y chocar con las carretas del camino.
 
 ## 26. El centro, según el mapa

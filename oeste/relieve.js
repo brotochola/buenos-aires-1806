@@ -9,14 +9,15 @@ export function ruido(x, y, s = 0) { const i = Math.floor(x), j = Math.floor(y),
 
 // ---------- lineas en casilleros de 64 m: para saber rapido cual es la mas cercana ----------
 class Lineas {
-  constructor(L, r) { // L: [{ p: [x, z...], ...datos }]
+  constructor(L, r, borde) { // borde: cuenta la distancia desde el borde de cada linea y no desde el eje, asi una huella pegada a un camino ancho no le gana
+    this.w = borde ? 1 : 0; // L: [{ p: [x, z...], ...datos }]
     this.S = []; this.C = new Map(); this.r = r; L.forEach((l, id) => { let s0 = l.s0 || 0; for (let i = 0; i + 3 < l.p.length; i += 2) { const [ax, az, bx, bz] = l.p.slice(i, i + 4), l_ = Math.hypot(bx - ax, bz - az); if (!l_) continue; const s = { ax, az, dx: (bx - ax) / l_, dz: (bz - az) / l_, l: l_, s0, id: l.id ?? id, o: l }; s0 += l_; this.S.push(s);
       for (let a = Math.floor((Math.min(ax, bx) - r) / 64); a <= Math.floor((Math.max(ax, bx) + r) / 64); a++) for (let b = Math.floor((Math.min(az, bz) - r) / 64); b <= Math.floor((Math.max(az, bz) + r) / 64); b++) { const k = a * 4096 + b; if (!this.C.has(k)) this.C.set(k, []); this.C.get(k).push(s); } } });
   }
   // la mas cercana, y a que distancia esta la siguiente que no sea la misma. Deja el resultado en q
   busca(x, z, q) {
-    q.d = 1e9; q.d2 = 1e9; q.s = null; const L = this.C.get(Math.floor(x / 64) * 4096 + Math.floor(z / 64)); if (!L) return q;
-    for (const s of L) { const wx = x - s.ax, wz = z - s.az, t = clamp(wx * s.dx + wz * s.dz, 0, s.l), ex = wx - s.dx * t, ez = wz - s.dz * t, d = Math.sqrt(ex * ex + ez * ez); if (d < q.d) { if (q.s && q.s.id !== s.id) q.d2 = q.d; q.d = d; q.s = s; q.t = t; q.lado = (s.dx * wz - s.dz * wx) < 0 ? -1 : 1; } else if (d < q.d2 && s.id !== q.s.id) q.d2 = d; }
+    q.d = 1e9; q.d2 = 1e9; q.s = null; let m = 1e9; const w = this.w, L = this.C.get(Math.floor(x / 64) * 4096 + Math.floor(z / 64)); if (!L) return q;
+    for (const s of L) { const wx = x - s.ax, wz = z - s.az, t = clamp(wx * s.dx + wz * s.dz, 0, s.l), ex = wx - s.dx * t, ez = wz - s.dz * t, d = Math.sqrt(ex * ex + ez * ez), v = w ? d - s.o.a / 2 : d; if (v < m) { if (q.s && q.s.id !== s.id) q.d2 = m; m = v; q.d = d; q.s = s; q.t = t; q.lado = (s.dx * wz - s.dz * wx) < 0 ? -1 : 1; } else if (v < q.d2 && s.id !== q.s.id) q.d2 = v; }
     return q;
   }
 }
@@ -68,8 +69,8 @@ export const banado = (x, z) => suave(-6, 20, barranca.en(x, z)) * suave(-60, -1
 
 // ---------- caminos: por donde pasa el centro, a que distancia, y cuanto miden de ancho ----------
 const eje = p => p.length === 4 && (p[0] === p[2] ? 'x' + p[0] : Math.abs(p[1] - p[3]) < 2 ? 'z' + p[1] : null); // los tramos de una misma calle cuentan como una sola
-const vias = new Lineas([...CAMINOS.map(c => ({ ...c })), ...CALLES.map((p, i) => { const e = eje(p); return { id: e || 'c' + i, a: 9.5, p, s0: e ? (e[0] === 'x' ? p[1] : p[0]) : 0 }; }), ...HUELLAS.map((p, i) => ({ id: 'h' + i, a: 4.5, p }))], 30);
+const vias = new Lineas([...CAMINOS.map(c => ({ ...c })), ...CALLES.map((p, i) => { const e = eje(p); return { id: e || 'c' + i, a: 9.5, p, s0: e ? (e[0] === 'x' ? p[1] : p[0]) : 0 }; }), ...HUELLAS.map((p, i) => ({ id: 'h' + i, a: 4.5, p }))], 30, true);
 // [distancia con signo al eje, metros recorridos, medio ancho, cuanto falta para otro camino]
-export function via(x, z, o, k) { vias.busca(x, z, Q); if (!Q.s || Q.d > 30) { o[k] = 30; o[k + 1] = 0; o[k + 2] = 0; o[k + 3] = 1; return; } o[k] = Q.d * Q.lado; o[k + 1] = Q.s.s0 + Q.t; o[k + 2] = Q.s.o.a / 2; o[k + 3] = suave(5, 16, Q.d2); }
+export function via(x, z, o, k) { vias.busca(x, z, Q); if (!Q.s || Q.d > 30) { o[k] = 30; o[k + 1] = 0; o[k + 2] = 0; o[k + 3] = 1; return; } o[k] = Q.d * Q.lado; o[k + 1] = Q.s.s0 + Q.t; o[k + 2] = Q.s.o.a / 2; o[k + 3] = suave(0, 11, Q.d2); }
 const V4 = [0, 0, 0, 0]; export const aLaVia = (x, z) => { via(x, z, V4, 0); return Math.abs(V4[0]) - V4[2]; }; // metros hasta el borde del camino mas cercano (negativo encima)
 export { CAMINOS, CALLES, HUELLAS, ARROYOS, RIACHUELO, PASOS, PUENTES };
