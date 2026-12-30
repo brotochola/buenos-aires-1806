@@ -537,3 +537,28 @@ Tarda unos diez minutos para los cuatro momentos, sin placa de video. El sol dir
 - **Las caras, lilas.** La piel reflejaba el cielo de la noche a través del techo.
 
 **Falta:** hablar con ellos, y que la guitarra suene.
+
+## 24. Aprender a caminar
+
+"Mi personaje, en tercera persona, camina horrible", dijo Facundo, y que la ropa le hacía cosas raras. Mirándolo cuadro por cuadro aparecieron cinco problemas:
+
+1. **El paso era un clip de videojuego enderezado a mano.** Iba encorvado, con las piernas duras, y corría agachado.
+2. **El levitón tenía panza** y un vuelo torcido, porque la tela se había simulado en una sola postura.
+3. **La camisa, el chaleco y el forro del cuello atravesaban el saco** en la espalda y las axilas.
+4. **El faldón seguía al muslo como si fuera goma.**
+5. **Un error en la mezcla:** al pasar rápido de quieto a correr, la postura de estar parado nunca se apagaba del todo y quedaba mezclada con la corrida.
+
+![Caminando: arriba antes, abajo ahora](devlog/24-camina.jpg)
+![Corriendo: arriba antes, abajo ahora](devlog/24-corre.jpg)
+
+**Los pasos son de personas reales.** Salen de la base de capturas de movimiento de la universidad Carnegie Mellon, de uso libre: una caminata rápida, un trote y una corrida. `blender/gente/paso/paso.py` corta un ciclo, lo lleva al esqueleto y recalcula las piernas para que el pie apoyado quede clavado al piso.
+
+**El saco cae como tela.** Se ciñó al cuerpo, se emparejó el ruedo y se sacó lo de adentro que nunca se ve. El faldón tiene 33 huesos nuevos: once hileras que cuelgan de la cintura. Se simulan con peso, viento y choque contra las piernas, y el resultado queda guardado en cada paso. En el juego no cuesta nada.
+
+**En el juego,** `anda()` en `vida.js` mezcla quieto, paso, trote y corrida según la velocidad, siempre en la misma parte del ciclo. Al doblar corriendo, el cuerpo se inclina. Contra una pared, deja de caminar.
+
+**Error del camino: el ruedo serruchado.** Al correr, cada hilera chocaba sola con la pierna y el borde se rompía en picos. Ahora, cuando la pierna empuja una hilera, las vecinas y lo que cuelga abajo acompañan.
+
+![En la plaza](devlog/24-plaza.jpg)
+
+**Falta:** al arrancar y al frenar, los pies todavía se deslizan un poco. La gente de la plaza sigue con los pasos de antes.

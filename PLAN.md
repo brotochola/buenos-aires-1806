@@ -11,6 +11,7 @@ Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charc
 - [x] Río con olas, el *Justina* y la flota; playa con toscas, juncos, casitas, lavanderas y pescadores
 - [x] Pulpería del centro: edificio, muebles, velas, abierta de noche y cerrada de día. Se puede entrar
 - [x] Devolver al Cabildo las piezas que flotaban sobre la casa de al lado (reloj, pilares de la torre, escudo, puertas, vigas, patio)
+- [x] Que el personaje camine y corra bien, sin que la ropa haga cosas raras. Falta: que los pies no deslicen al arrancar y frenar, y llevar estos pasos a la gente de la plaza
 
 **Regla nueva (Facundo): antes de modelar algo de cero, buscar si ya existe un modelo libre y adaptarlo.** Catálogos en `blender/pulperia/baja.py`.
 
