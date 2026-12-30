@@ -18,7 +18,6 @@ Nada de esto frena el resto, salvo donde se aclara.
 |---|---|---|
 | 4 | **Decir cuántos cuadros por segundo da en tu notebook.** Se prende en Ajustes, o con la T. Vistas: "El mercado", "San Francisco", "Camino Real", "Pulpería de campo", y adentro de la pulpería de la plaza, de noche | Saber si hay que aligerar antes de sumar cosas. Desde la nube no se puede medir |
 | 5 | **Escuchar [la guitarra](sonido/guitarra.mp3)** y decir si va | Frena la 9. Vidal cuenta que se tocaban yaravíes, lentos y tristes, así que quizás haya que rehacerla |
-| 6 | **Elegir entre las 17 plantas** para patios, puertas y balcones | Frena la 18. Las opciones no están en el repo: hay que volver a mostrarlas |
 | 7 | **Subir imágenes de época** de la Aduana Vieja, el Coliseo, el Consulado y la Casa de la Virreina | Frena la 24. Se hicieron con descripciones escritas, porque desde la nube no se abren las fotos |
 
 ## Lo próximo, en este orden
@@ -34,7 +33,6 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 15 | **Cámara** | Hay polvo a contraluz, brillo leve y más contraste, y el fondo se desenfoca al conversar |
 | 16 | **Gente en las calles alejadas de la plaza** | Al caminar por el centro no se siente vacío |
 | 17 | **Tertulia en una casa rica** | Se entra a una sala con velas y gente que baila minué |
-| 18 | **Plantas** en patios, puertas y balcones | Están puestas las que eligió Facundo (tarea 6) |
 | 19 | **Muelle de piedra y Alameda** | El muelle está al norte del Fuerte, y la Alameda tiene ombúes chicos y bancos de ladrillo |
 | 20 | **Dados o taba en la pulpería** | Hay parroquianos que juegan a algo más que los naipes |
 

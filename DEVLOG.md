@@ -877,3 +877,28 @@ Hasta ahora, los que iban por el Camino Real pasaban de largo. Ahora se paran si
 **En la pulpería de campo hay naipes y guitarra.** Son las posturas y la ropa que ya estaban hechas para la pulpería de la plaza. Los mismos tres se mudan a la pulpería que uno tenga cerca, porque de una no se ve la otra.
 
 ![La guitarra en la pulpería de campo](devlog/37-guitarra-campo.jpg)
+
+## 38. Plantas en patios, puertas y balcones
+
+![Claveles en un balcón](devlog/38-balcon-claveles.jpg)
+
+Facundo eligió siete entre 18, mirando fotos: parra, naranjo, limonero, clavel, rosa criolla, jazmín del país y madreselva. Todas salen de fuentes (Vidal, Wilde y Concolorcorvo, en [`referencias/naturaleza.md`](referencias/naturaleza.md)).
+
+- **Claveles** en macetas de barro, en balcones y puertas. **Rosales** en medios toneles.
+- **Jazmín y madreselva** en las paredes de los patios, y asomados por arriba de las tapias hacia la calle.
+- **Parrales** de palo a pique en los patios, con naranjos y limoneros.
+
+![Rosales en una puerta](devlog/38-puerta-rosales.jpg)
+![Madreselva sobre una tapia](devlog/38-tapia-madreselva.jpg)
+![Un parral](devlog/38-patio-parra.jpg)
+
+**Las hojas están dibujadas con código,** una por una: `plantas/dibuja.mjs` pinta doce ramitas con sus nervaduras y sus flores, y la sombra de cada hoja cae sobre la de abajo. Los sitios de texturas libres no se abren desde la máquina donde trabaja Claude.
+
+**Los frutales pelados del centro** ahora tienen hojas, como los del campo.
+
+**Lo que salió mal**
+- **Demasiadas flores.** La primera madreselva parecía una pared de flores. Ahora siete de cada diez ramitas van sin flor.
+- **Naranjas de 15 centímetros,** con hojas igual de grandes. Se achicaron en el dibujo.
+- **Hojas negras.** Un arreglo para que las dos caras de la hoja recibieran la misma luz hizo lo contrario: three.js ya las daba vuelta solo.
+
+**Es supuesto:** qué casa tiene cada planta y que hubiera macetas en los balcones. Las fuentes las ponen en patios, sobre bancos. Y en julio varias no tendrían flores ni hojas: es una licencia de Facundo.
