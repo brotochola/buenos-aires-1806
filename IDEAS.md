@@ -1,5 +1,7 @@
 # Ideas para después
 
+Ideas sueltas, sin orden ni compromiso. Lo que sí se va a hacer está en [BACKLOG.md](BACKLOG.md).
+
 ## Vida
 - Muchas caras con el mismo cuerpo: cabezas separadas, tonos de piel, alturas. Ancianos y niños.
 - Oficios: lavanderas en la orilla, aguateros con bueyes, vendedores de velas y mazamorra, curas, milicianos, señoras con mantilla. Mostrar la población africana y esclavizada.
@@ -9,7 +11,7 @@
 
 ## Lugares
 - Casas a las que se pueda entrar, con muebles y luz de vela.
-- Patios con huerta, gallinas, aljibe y parra. Una pulpería.
+- Patios con huerta, gallinas, aljibe y parra.
 
 ## Plantas
 - Ombúes, sauces, ceibos y juncos en la barranca y la orilla. Naranjos, parras e higueras (sin hojas en agosto) en los patios.
@@ -21,7 +23,7 @@
 
 ## Los ingleses (más adelante)
 - Regimiento 71 de Highlanders. Verificar uniforme de 1806: gorro cilíndrico, coleta, polainas; y si usaban kilt.
-- 27 de junio (entrada de Beresford) y 12 de agosto (Reconquista).
+- 27 de junio (entrada de Beresford) y 12 de agosto (Reconquista), con el *Justina* varado en la orilla.
 
 ## Video
 - Repetir las mismas cámaras en cada etapa para el antes y después.
@@ -57,10 +59,6 @@
 - Que la gente reaccione si la empujan o le tiran algo.
 - Carretas con el controlador de vehículos de Rapier: que se hundan en el barro.
 - Puertas que se abran, toldos con viento.
-
-## Imagen: lo próximo
-- **Paredes que titilan a lo lejos:** hay casas con dos paredes en el mismo lugar. Sacar las repetidas en `blender/plaza.py`.
-- **Hornear la luz completa** de los cuatro momentos: rebotes bajo la Recova, sombras blandas, velas. Probar primero solo con la Recova.
 
 ## Diálogos
 - **Escribir más vecinos:** el pulpero, un cura, la partera, un soldado inglés que se escapó, una dueña de casa.
