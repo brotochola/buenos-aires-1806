@@ -17,6 +17,8 @@ export const VISTAS = [
   { id: 'calle', n: 'Vereda norte', p: [76.4, 1.72, -90], a: [79.6, 2.9, -52], f: 64 },
   { id: 'rio', n: 'Desde la playa', p: [-52, -6, 282], a: [6, 4, 214], f: 62 },
   { id: 'fuerte', n: 'Puerta del Fuerte', p: [-6, 1.7, 66], a: [12, 4, 118], f: 60 },
+  { id: 'francisco', n: 'San Francisco', p: [-208, 1.7, -22], a: [-236, 9, 2], f: 66 },
+  { id: 'domingo', n: 'Santo Domingo', p: [-458, 1.7, -22], a: [-491, 9, 6], f: 66 },
   { id: 'aire', n: 'Desde el aire', p: [150, 125, 285], a: [0, 0, 25], f: 42, orb: 1 },
   { id: 'planta', n: 'En planta', p: [0, 430, 41], a: [0, 0, 40], f: 42, orb: 1 },
 ];
@@ -27,8 +29,8 @@ export const FUENTES = [
   ['fuerte', 'Fuerte', 1, 'Planta del plano de 1800. Las alturas son supuestas.', 'fuerte'],
   ['cabildo', 'Cabildo', 1, 'Once arcos y torre según Vidal. Medidas estimadas.', 'cabildo'],
   ['catedral', 'Catedral', 1, 'Sin fachada, según Vidal. Medidas estimadas.', 'catedral'],
-  ['casas', 'Casas', 2, 'La línea de las calles sale del plano. Cada casa es inventada.', 'aire'],
-  ['iglesias', 'Iglesias', 2, 'San Ignacio, San Francisco, Santo Domingo y La Merced, en su lugar aproximado. Las formas son supuestas.', 'aire'],
+  ['casas', 'Casas', 2, 'Las calles salen del plano de c. 1809. Cada casa es inventada, salvo el lugar de las que tienen nombre: Consulado, Aduana, Real Colegio y otras.', 'aire'],
+  ['iglesias', 'Iglesias', 2, 'San Francisco y San Roque, según el plano de 1867. San Ignacio, Santo Domingo y La Merced, en la cuadra donde están hoy. Las formas son supuestas.', 'aire'],
   ['mercado', 'Mercado', 1, 'Ranchos y toldos según Vidal, que dibujó diez años después.', 'mercado'],
 ];
 export const TONO = ['#3f7d4e', '#d39a2c', '#b8452a'];

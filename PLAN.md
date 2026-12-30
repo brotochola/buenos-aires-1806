@@ -13,6 +13,9 @@ Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charc
 - [x] Devolver al Cabildo las piezas que flotaban sobre la casa de al lado (reloj, pilares de la torre, escudo, puertas, vigas, patio)
 - [x] Que el personaje camine y corra bien, sin que la ropa haga cosas raras. Falta: que los pies no deslicen al arrancar y frenar, y llevar estos pasos a la gente de la plaza
 
+- [x] Que el centro sea el del mapa: calles, manzanas y casas de `mapa.json`, iglesias en su vereda y edificios con nombre
+- [ ] Lo que queda del centro: la orilla del río (en el juego está de 25 a 55 m más cerca que en el mapa), dibujar mejor los edificios con nombre a partir de imágenes, y gente en las calles alejadas de la plaza
+
 **Regla nueva (Facundo): antes de modelar algo de cero, buscar si ya existe un modelo libre y adaptarlo.** Catálogos en `blender/pulperia/baja.py`.
 
 ## Después, en este orden

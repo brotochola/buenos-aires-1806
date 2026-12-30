@@ -19,7 +19,7 @@ Buenos Aires en 1806, del río a San José de Flores: 11,8 km de este a oeste y 
 - **Del oeste:** `referencias/oeste.md`. El trazado del camino, el Maldonado, la barranca sur y el Riachuelo siguen la ciudad de hoy: error estimado de 50 a 200 m.
 - **Terceros:** [Pulpería Argentina](https://pulperia.ar/arroyos-de-buenos-aires-terceros-en-discordia/) y [Junta de Parque Patricios](https://buenosaireshistoria.org/juntas/geografia-de-la-ciudad-asiento-de-parque-de-los-patricios/). **Huecos y plaza de toros:** [Barriada](https://www.barriada.com.ar/las-plazas-de-buenos-aires-y-su-historia/). **Chacarita:** [La Nación](https://www.lanacion.com.ar/economia/campo/la-chacarita-de-los-padres-el-corazon-rural-que-latia-en-buenos-aires-nid10012026/).
 - **Copiado del juego:** contorno del Fuerte, pulpería de la Plaza, Altos de Escalada, puestos del mercado (`MERCADO`) y los dos frentes que dan a la plaza por el sur (`FRENTES`). Si se mueven en el juego, hay que moverlos acá.
-- **Iglesias y edificios:** puestos por la esquina donde están o estuvieron, de conocimiento general, sin una fuente por cada uno. El tamaño es supuesto.
+- **Iglesias y edificios:** puestos por la esquina donde están o estuvieron, de conocimiento general, sin una fuente por cada uno. San Francisco y San Roque sí salen del plano de 1867 (números 43 y 44). El tamaño es supuesto.
 - **Inventado:** cada casa de las manzanas, cada quinta y chacra, qué se cultivaba en cada una, aljibes, pozos, corrales, ranchos y árboles.
 
 ## Calles y cruces
