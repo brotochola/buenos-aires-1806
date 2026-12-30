@@ -46,7 +46,7 @@ Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charc
    - Manzana por manzana según el [plano de la defensa](referencias/manzanas.json): edificadas, con huerta o chacra, y plazas
    - [x] Quintas con cercos de tuna, chacras de trigo, vacas y caballos, pampa, Miserere, el arroyo Maldonado y Flores
    - Mapa que pasó Facundo: https://juegosdehistoria.blogspot.com/2012/07/invasiones-inglesas-buenos-aires.html
-   - **Falta en el campo:** hablar con la gente de los ranchos y de la pulpería, perros que ladran, sembrados con más detalle y lomadas más marcadas, como en la pintura
+   - **Falta en el campo:** entrar a la pulpería, hablar con los que van por el camino, perros que ladran, sembrados con más detalle y lomadas más marcadas, como en la pintura
 7. **Plantas** en patios, puertas y balcones. Falta que Facundo elija de las 17 que se le mostraron
 8. Muelle de piedra al norte del Fuerte, y la Alameda con sus ombúes chicos y bancos de ladrillo
 

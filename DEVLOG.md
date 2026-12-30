@@ -604,7 +604,11 @@ Hasta acá el mundo terminaba a 330 metros de la Recova. Facundo pidió un mapa,
 
 **Las carretas no se atraviesan.** Si uno se para adelante, frenan.
 
-**Falta:** entrar a la pulpería de campo y hablar con la gente de los ranchos.
+![Hablar con un tambero](devlog/25-charla.jpg)
+
+**Se habla con todos los del campo.** Quinteros, labradores, tamberos, horneros y tejedoras cuentan lo suyo, y tienen chismes que en la plaza no se oyen. Los ingleses, para ellos, son un ruido lejano. En cada lugar está siempre la misma persona.
+
+**Falta:** entrar a la pulpería de campo.
 
 ## 26. El centro, según el mapa
 
