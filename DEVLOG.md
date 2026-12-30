@@ -738,3 +738,23 @@ Se decidió esto: **la ciudad queda de tamaño real y el campo se acorta.** De l
 ![La plaza de Flores](devlog/30-flores.jpg)
 
 **Es una licencia, y está anotada como tal:** la capilla se empezó en noviembre de 1806, cuatro meses después de lo que muestra el juego.
+
+## 31. Miserere y el camino, como los pintaron
+
+"Buscá pinturas de cómo lucía Miserere, cómo lucía el Camino Real, y tratá de hacer que luzca parecido", pidió Facundo. Antes había preguntado si no tenía árboles, piedras y gente vendiendo.
+
+**De Miserere no apareció ninguna pintura de la época.** Lo más parecido es *South Matadero*, de Emeric Essex Vidal (1817), que muestra el matadero del sur: suelo pelado, corrales de palos, jinetes con lazo y carretas cargadas de cueros. Las fuentes escritas y los enlaces están en [`referencias/oeste.md`](referencias/oeste.md).
+
+**Árboles, no; piedras, tampoco; vendedores, sí.** A los costados había cercos de pita y de tuna con frutales atrás. Piedra no hay en toda la zona: se traía de una isla. Pero las *pulperías volantes*, unas carretas que vendían de todo, ya molestaban al Cabildo en 1775.
+
+![Las carretas paradas en Miserere](devlog/31-miserere.jpg)
+
+- **Tropas de carretas** en Miserere, en Lorea y en la plaza de Flores: desuncidas, con la carga en el suelo, el fogón prendido de noche y los bueyes sueltos.
+- **Vendedoras** abajo de un toldo de cuero, y dos pulperías volantes que despachan por la culata.
+- **Cueros estaqueados** al sol y huesos por el suelo, al lado de los corrales.
+- **Cercos y frutales** de los dos lados del camino, donde antes había campo abierto.
+- **Se les puede hablar.** El carretero viene de Mendoza: "Tres meses. El vino llegó mejor que yo".
+
+![Una pulpería volante al borde del camino](devlog/31-volante.jpg)
+
+**Lo supuesto:** en qué lugar exacto se paraba cada uno. Y falta la comparación fina: las láminas de Vidal no se podían abrir desde donde trabaja Claude, así que se siguió lo que ya se había anotado de ellas.

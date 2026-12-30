@@ -9,6 +9,7 @@ import { laguna, aguaLaguna, via, banado, cauce, hondura, AGUA, llano, sueloCamp
 import { COSTA, LLANOS } from './trazos.js';
 import { cargaCampo, datos, pedazo, LADO, PLANTAS, TAPIA, RANCHO, hechoEnPlaza, parcelaEn, enCasa } from './campo.js';
 import { casa, Molde } from './casas.js';
+import { paradas } from './paradas.js';
 const NE = PLANTAS.length, M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), V3 = new THREE.Vector3(), E3 = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
 const CERCA = 34, MEDIA = 120, LEJOS = 1100, CASAS = 1700; // metros: planta entera, planta simple, foto; y hasta donde se ven las casas
 const conFina = (s, f) => { s.userData.hacer = f; return s; };
@@ -26,6 +27,7 @@ export async function ponerOeste({ esc, falla, sombra }) {
   for (const p of D.manzanas) { poli(p); x.fillStyle = '#b00000'; x.fill(); } for (const a of D.abiertos) { poli(a.p); x.fillStyle = a.t === 'corrales' ? '#d00000' : a.id === 'plaza-flores' ? '#c00000' : '#780000'; x.fill(); }
   for (const p of HUELLAS) linea(p, 4.5, '#c00000'); for (const p of CALLES) linea(p, 9.5, '#ff0000'); for (const c of CAMINOS) linea(c.p, c.a, '#ff0000'); for (const [t, a, b, mx, mz] of D.casas) { x.fillStyle = 'rgba(190,0,0,.75)'; x.beginPath(); x.ellipse(a, b, mx * .5 + 4, mz * .5 + 4, 0, 0, 7); x.fill(); } for (const [a, b, r] of D.corrales) { x.fillStyle = '#e00000'; x.beginPath(); x.arc(a, b, r + 1, 0, 7); x.fill(); }
   for (const [a, b, r] of LLANOS) { if (r > 20) continue; x.fillStyle = 'rgba(200,0,0,.9)'; x.beginPath(); x.arc(a, b, 13, 0, 7); x.fill(); } // la tierra pisada de la puerta
+  for (const r of paradas()) for (const [a, b, m] of [...r.carretas.map(q => [q[0], q[1], 6]), ...r.fogones.map(q => [q[0], q[1], 5]), ...r.toldos.map(q => [q[0], q[1], 4.5]), ...r.cueros.map(q => [q[0], q[1], 3])]) { x.fillStyle = 'rgba(205,0,0,.8)'; x.beginPath(); x.arc(a, b, m, 0, 7); x.fill(); }
   const px = x.getImageData(0, 0, w, h).data, tUso = new THREE.DataTexture(new Uint8Array(px.buffer.slice(0)), w, h); tUso.magFilter = THREE.LinearFilter; tUso.minFilter = THREE.LinearMipmapLinearFilter; tUso.generateMipmaps = true; tUso.anisotropy = 8; tUso.needsUpdate = true;
   const usoEn = (a, b) => { const i = Math.floor((b - CU.z0) / paso), j = Math.floor((a - CU.x0) / paso); return i < 0 || j < 0 || i >= w || j >= h ? 0 : (j * w + i) * 4; };
 
