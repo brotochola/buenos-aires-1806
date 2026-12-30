@@ -319,13 +319,15 @@ def row(p,q,dep=36,style='mix',lo=8,hi=17,detail=True,two=.18,post=False,ini=Tru
                 sin_dejar(f_); print('pulperia',PU,'lote',round(w,2)); resto=w-(8.6 if PU==0 else 7.7)
                 if resto>3: vecina(F,*((8.6,w) if PU==0 else (L-w,L-7.7)),GRIS if PU==0 else CAL)
         u+=w
-def rowr(p,q,dep=26,two=.15,detail=True,post=False):   # el interior queda a la derecha de p->q
+def rowr(p,q,dep=26,two=.15,detail=True,post=False,ini=True,fin=True,corta=0):   # en las esquinas en diagonal, ini o fin van en False: ahi las dos casas se cruzan sin compartir plano, y separarlas dejaria un hueco. corta: metros que ocupa al final un edificio de la otra calle
+    # el interior queda a la derecha de p->q
     F,L=frame(p,q); FF=lambda u,v,z:F(u,-v,z); u=0
     while u<L-.5:
         w=R.uniform(8,16)
         if L-u-w<7: w=L-u
-        fl=2 if R.random()<two else 1; m=R.choice([CAL,CAL,GRIS,ROSA,OCRE,LAD]); i_,f_=u==0,u+w>L-.01
-        if i_ or f_: esquina(lambda: house(FF,u,u+w,fl,m,dep,detail=detail,post=post),FF,u,w,i_,f_,fl,m,dep,detail=detail,post=post)
+        fl=2 if R.random()<two else 1; m=R.choice([CAL,CAL,GRIS,ROSA,OCRE,LAD]); i_,f_=ini and u==0,fin and u+w>L-.01
+        if corta and u+w>L-.01: esquina(lambda: house(FF,u,u+w,fl,m,dep,detail=detail,post=post),FF,u,w-corta,i_,False,fl,m,dep,detail=detail,post=post)
+        elif i_ or f_: esquina(lambda: house(FF,u,u+w,fl,m,dep,detail=detail,post=post),FF,u,w,i_,f_,fl,m,dep,detail=detail,post=post)
         else: house(FF,u,u+w,fl,m,dep,detail=detail,post=post)
         u+=w
 def block(pts,skip=(),detail=(),dep=40):
@@ -345,9 +347,9 @@ for w,f,m in((15,2,CAL),(16,2,CAL),(13,1,ROSA),(17,2,OCRE),(17,2,CAL)): house(F,
 row((202,W1-4),(202,W2),34); row((xb+34,W1-4),(202,W1-4),30,ini=False); row((202,W2),(xb+64,W2),34,fin=False)
 f=[P67(585,465),P67(577,300),(-204.,P67(285,290)[1]),(-204.,P67(285,610)[1]),P67(455,607)]   # hacia Alsina, hasta la calle del mapa
 G_,L=frame(f[1],f[0]); house(lambda u,v,z:G_(u,-v,z),0,L,2,GRIS,30,arc=True,post=True)      # Altos de Escalada
-rowr(f[2],f[1],30); rowr(f[0],f[4],24,post=True); rowr(f[4],f[3],30); rowr(f[3],f[2],34)
+rowr(f[2],f[1],30,fin=False,corta=7); rowr(f[0],f[4],24,post=True,ini=False,fin=False); rowr(f[4],f[3],30,ini=False); rowr(f[3],f[2],34)
 g=[P67(965,312),P67(1290,316),P67(1290,630),P67(1070,622),P67(965,480)]
-rowr(g[0],g[1],30); rowr(g[1],g[2],34); rowr(g[2],g[3],30); rowr(g[3],g[4],26,post=True); rowr(g[4],g[0],30,.5,post=True)
+rowr(g[0],g[1],30); rowr(g[1],g[2],34); rowr(g[2],g[3],30,fin=False); rowr(g[3],g[4],26,post=True,ini=False,fin=False); rowr(g[4],g[0],30,.5,post=True,ini=False)
 # de estas ocho manzanas para afuera, las casas salen de mapa/mapa.json y las arma el visor (ciudad.js)
 for x0_,x1_,y0_,y1_ in((-168,-112,56,106),(116,168,56,106),(-168,-120,186,238),(116,168,186,238),(-34,34,188,238),(-168,-122,-74,-28),(116,170,-72,-26)):   # frutales en el corazon de cada manzana
     for i in range(9): ARB.append([round(R.uniform(x0_,x1_),1),round(-R.uniform(y0_,y1_),1),round(R.uniform(3,6.5),1),R.choice([0,0,1])])

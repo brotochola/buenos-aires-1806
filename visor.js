@@ -14,7 +14,9 @@ import { ponerPlaya, LAVAN, pisoTosca } from './playa.js';
 import { azar, VECINOS, sale } from './vecinos.js';
 import { dFuerte, suelo, piso, GRILLA } from './terreno.js';
 import { ponerOeste } from './oeste/oeste.js';
+import { nivelAgua } from './oeste/relieve.js';
 import { ponerHabitantes } from './oeste/habitantes.js';
+import { ponerMarca } from './marca.js';
 
 const { lienzo: LZ, mapa: MAPA, puerto, E, tactil, sync } = self.inicio, dice = (t, d) => postMessage({ t, ...d });
 let { pantalla } = self.inicio;
@@ -276,9 +278,10 @@ let mapaC = null; function ponerMapa(edif) {
   mapaC = new OffscreenCanvas(n, n); mapaC.getContext('2d').putImageData(im, 0, 0);
 }
 let ultM = ''; function mapita() {
-  const c = MAPA; if (!mapaC || !E.mapa) return; const d = new THREE.Vector3(); cam.getWorldDirection(d); const p = E.orbita ? orb.target : cam.position, a = Math.atan2(d.z, d.x), k = [p.x.toFixed(1), p.z.toFixed(1), a.toFixed(2)].join(); if (k === ultM) return; ultM = k;
+  const c = MAPA; if (!mapaC || !E.mapa) return; const d = new THREE.Vector3(); cam.getWorldDirection(d); const p = E.orbita ? orb.target : cam.position, a = Math.atan2(d.z, d.x), k = [p.x.toFixed(1), p.z.toFixed(1), a.toFixed(2), E.destino?.x, E.destino?.z].join(); if (k === ultM) return; ultM = k;
   const campo = Math.abs(p.x) > 330 || p.z < -290, x = c.getContext('2d'), W = c.width, m = E.orbita || E.dios ? (campo ? 900 : 420) : campo ? 340 : 190, e = W / m, g = 1024 / AREA; x.fillStyle = '#96' + '7c5c'; x.fillRect(0, 0, W, W); OE?.mapa(x, p.x, p.z, m, W); // metros visibles: 190 a pie, 420 volando; en el campo, el doble
   x.drawImage(mapaC, W / 2 - (p.z - CENTRO[1] + AREA / 2) * e, W / 2 - (CENTRO[0] + AREA / 2 - p.x) * e, AREA * e, AREA * e);
+  if (E.destino) { const q = E.destino, u = (q.z - p.z) * e, v = (p.x - q.x) * e, l = Math.max(1, Math.hypot(u, v) / (W / 2 - 16)); x.fillStyle = '#e2603a'; x.strokeStyle = '#fff8ea'; x.lineWidth = 3; x.beginPath(); x.arc(W / 2 + u / l, W / 2 + v / l, 9, 0, 7); x.stroke(); x.fill(); } // el destino; si no entra, en el borde
   x.save(); x.translate(W / 2, W / 2); x.rotate(a); x.fillStyle = '#a3401f'; x.strokeStyle = '#fff8ea'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, -15); x.lineTo(10, 11); x.lineTo(0, 5); x.lineTo(-10, 11); x.closePath(); x.stroke(); x.fill(); x.restore();
   x.fillStyle = '#2a1d14'; x.font = '700 22px Alegreya, serif'; x.textAlign = 'center'; x.fillText('N', W / 2, 24);
 }
@@ -316,7 +319,7 @@ function camara(dt) {
   else cam.position.set(entre('ojo', 0), entre('ojo', 1), entre('ojo', 2));
   // tercera persona: la camara cuelga detras del hombro. Al conversar vuelve a los ojos, y el cuerpo propio no se dibuja
   const enOjos = saltoAct !== m[M.TELE]; YO.p.copy(cam.position); YO.pie = enOjos ? cam.position.y - OJOS : entre('ojo', 3); YO.va = mo === PIE; const quiere = YO.va && m[M.TERCERA] ? 1 : 0; YO.t = corte ? quiere : clamp(YO.t + (quiere - YO.t) * (1 - Math.exp(-dt * 9)), 0, 1); if (Math.abs(quiere - YO.t) < .004) YO.t = quiere;
-  if (YO.t && YO.va) { const z_ = lis.zoom = corte ? m[M.ZOOM] : lis.zoom + (m[M.ZOOM] - lis.zoom) * (1 - Math.exp(-dt * 10)); detras(YO.d, lis.yaw, lis.pit, z_); const k = YO.t * (1 - suave(0, .8, CH.k)) * clamp(entre('yo', 3), .05, 1); cam.position.x += YO.d[0] * k; cam.position.y += (ALTO - OJOS) * YO.t * (1 - CH.k) + YO.d[1] * k; cam.position.z += YO.d[2] * k; cam.position.y = Math.max(cam.position.y, suelo(cam.position.x, cam.position.z) + .22); }
+  if (YO.t && YO.va) { const z_ = lis.zoom = corte ? m[M.ZOOM] : lis.zoom + (m[M.ZOOM] - lis.zoom) * (1 - Math.exp(-dt * 10)); detras(YO.d, lis.yaw, lis.pit, z_); const k = YO.t * (1 - suave(0, .8, CH.k)) * clamp(entre('yo', 3), .05, 1); cam.position.x += YO.d[0] * k; cam.position.y += (ALTO - OJOS) * YO.t * (1 - CH.k) + YO.d[1] * k; cam.position.z += YO.d[2] * k; cam.position.y = Math.max(cam.position.y, suelo(cam.position.x, cam.position.z) + .22, OE ? nivelAgua(cam.position.x, cam.position.z) + .25 : -99); }
   if (corte || E.orbita || E.dios) CH.k = 0; else encuadra(dt);
   lis.salto = m[M.TELE]; if (corte || antes !== E.orbita) sombra(true);
 }
@@ -436,11 +439,12 @@ self.onmessage = ({ data }) => atiende(data); for (const d of self.cola.splice(0
 function aplica() { const p = pide; if (p.pantalla || p.calidad) { medirCalidad(); lentos = cuenta = 0; } const falta = p.luz && !traeLuz() && LUCES.hay >= 0; if (p.luz && !falta) { luz(); turno(); PUL?.momento(cualMomento() === 3); if (E.aviso) { avisaLuz = 2; } } if (p.plano) verPlano(); if (p.mapa) ultM = ''; for (const k in p) p[k] = false; p.luz = falta; }
 
 // ---------- bucle ----------
+let MARCA = null; // el destino marcado en el mapa
 let avisaLuz = 0, ulS = 0, ult = performance.now(), lentos = 0, cuenta = 0, lista = false, vMando = 0; const proximo = self.requestAnimationFrame ? f => self.requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
 function cuadro() {
   proximo(cuadro); const ah = performance.now(), real = ah - ult, dt = Math.min(.1, real / 1000); ult = ah; if (!lista || mando[M.VISTO] === 0) { reloj.t = ah; reloj.n = 0; cpu.fill(0); return; }
   juntaPlaca(); etapa(D.RECIBE); recibe(); etapa(D.CAMARA); aplica(); camara(dt); acostumbra(dt, OJO.ya || mando[M.TELE] !== OJO.salto); OJO.ya = false; OJO.salto = mando[M.TELE]; R.info.reset();
-  U.t.value = uC.t.value = ah / 1000; fin.uniforms.t.value = (ah / 1000) % 10; domo.position.copy(cam.position); PUL?.cuadro(ah / 1000);
+  U.t.value = uC.t.value = ah / 1000; fin.uniforms.t.value = (ah / 1000) % 10; domo.position.copy(cam.position); PUL?.cuadro(ah / 1000); (MARCA ??= ponerMarca(esc, piso))(E.destino || null, ah / 1000, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), E.hora > 19);
   if (bandera) { const p = bandera.geometry.attributes.position, b = bandera.userData.b; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 1.7 - ah * .006) * .11 * x; p.array[i * 3 + 1] = b[i * 3 + 1] - x * x * .018; } p.needsUpdate = true; }
   etapa(D.DETALLE); repartir(false); if (OE?.cuadro(cam)) R.shadowMap.needsUpdate = true; vive(dt); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > (E.orbita || E.dios ? 400 : 60)) { ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
   { const v = cam.position.z > -5200; if (scene_ && scene_.visible !== v) scene_.visible = suelito.visible = v; } etapa(D.ESCENA); mueveRio(R, ah / 1000, dt, cam); comp.render(); if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
@@ -586,7 +590,7 @@ function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino en
     const a = c.M.instanceMatrix.array, t = c.todas, r = c.r * c.r; let n = 0; for (let i = 0; i < c.n; i++) { const k = i * 16; if ((t[k + 12] - cam.position.x) ** 2 + (t[k + 14] - cam.position.z) ** 2 > r) continue; for (let e = 0; e < 16; e++) a[n * 16 + e] = t[k + e]; n++; } c.M.count = n; c.M.visible = n > 0; c.M.instanceMatrix.needsUpdate = true; }
   tP += dt; for (const { M, L, o } of PICAN) { if (M.boundingSphere.center.distanceTo(cam.position) > 90) continue; const e = new THREE.Euler(); L.forEach((l, i) => { const k = Math.sin(tP * (.5 + (i % 5) * .09) + i * 2.4), c = k > .25 ? Math.max(0, Math.sin(tP * 7 + i)) * .55 : 0; v0.set(l[0], l[1], l[2]); qt.setFromEuler(e.set(c, l[3] + Math.sin(tP * .21 + i * 3) * .7, 0, 'YXZ')); v1.setScalar(l[4]); M.setMatrixAt(i, mt4.compose(v0, qt, v1).multiply(o.matrixWorld)); }); M.instanceMatrix.needsUpdate = true; }
   if (V.propio) { // el cuerpo propio: vida.js mezcla los pasos segun la velocidad
-    const s = V.propio; s.caja.position.set(YO.p.x, YO.pie, YO.p.z); V.anda(s, dt, entre('yo', 1), ACT.yo[2] > .5 && ANT.yo[2] > .5, giro('yo', 0)); s.fuera = !YO.va; s.sombra = YO.t < .02 || cam.position.distanceTo(YO.p) < .85; }
+    const s = V.propio; s.caja.position.set(YO.p.x, YO.pie, YO.p.z); V.anda(s, dt, entre('yo', 1), ACT.yo[2], giro('yo', 0)); s.fuera = !YO.va; s.sombra = YO.t < .02 || cam.position.distanceTo(YO.p) < .85; }
   HAB?.cuadro(cam.position, dt, YO.p, E.dios || E.orbita, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), prende > .02); etapa(D.ANIMA); V.actualiza(dt, cam.position, E.gente); llevar(); parroquia(dt);
 }
 

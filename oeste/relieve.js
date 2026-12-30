@@ -49,8 +49,8 @@ export function cauce(x, z) {
 }
 export const cruceDe = (x, z, r = 3) => { cauces.busca(x, z, Q); return Q.s && Q.d < Q.s.o.a * .5 * 1.7 + r; };
 const LAG = LAGUNAS.map(([x, z, a, b]) => [x, z, a, b]);
-const laguna = (x, z) => { let k = 0; for (const [a, b, r, s] of LAG) { const d = Math.hypot((x - a) / r, (z - b) / s); if (d < 1.5) k = Math.max(k, 1 - suave(.55, 1.15, d + (ruido(x * .06, z * .06, 9) - .5) * .4)); } return k * 1.1; };
-export const LAGOS = LAG;
+export const laguna = (x, z) => { let k = 0; for (const [a, b, r, s] of LAG) { const d = Math.hypot((x - a) / r, (z - b) / s); if (d < 1.5) k = Math.max(k, 1 - suave(.55, 1.15, d + (ruido(x * .06, z * .06, 9) - .5) * .4)); } return k * .62; };
+export const LAGOS = LAG, enLaguna = (x, z) => LAG.some(q => Math.hypot((x - q[0]) / q[2], (z - q[1]) / q[3]) < 1.12);
 
 // ---------- alturas ----------
 const PLANO = { x: 480, z: -545 }; // hasta aca llega lo que se hizo en Blender: ahi el piso es plano
@@ -65,12 +65,22 @@ function lomada(x, z) {
   const m = maldonado.en(x, z); return f * (y + 1.2 * suave(-1500, -4200, z) - 3.0 * Math.exp(-((m / 420) ** 2)) * suave(-1500, -3000, z)); // el camino va por lo alto, entre las dos cuencas
 }
 // sin los arroyos: sirve tambien para saber a que altura corre el agua
-export function llano(x, z) {
+export function llano(x, z) { // el piso de una laguna y sus orillas es parejo: el agua no puede ir en pendiente
+  for (const q of LAG) { const d = Math.hypot((x - q[0]) / q[2], (z - q[1]) / q[3]); if (d < 2.2) return mix(q[4] ??= base(q[0], q[1]), base(x, z), suave(1.25, 2.2, d)); } return base(x, z);
+}
+export const aguaLaguna = q => llano(q[0], q[1]) - .26;
+// a que altura esta el agua en un lugar, o muy abajo si no hay
+export function nivelAgua(x, z) {
+  for (const q of LAG) if (Math.hypot((x - q[0]) / q[2], (z - q[1]) / q[3]) < 1.1) return aguaLaguna(q);
+  cauces.busca(x, z, Q); if (!Q.s || Q.d > Q.s.o.a * .8) return -99; const o = Q.s.o; return llano(x, z) - hondura(o) + AGUA(o);
+}
+function base(x, z) {
   const s = barranca.en(x, z) + (ruido(x * .013, z * .013, 6) - .5) * 26 + (ruido(x * .06, z * .06, 7) - .5) * 5, k = suave(-22, 24, s), c = costa.en(x, z); let y = lomas(x, z) * (1 - k) - 7.6 * k;
   if (k > 0) y += k * (ruido(x / 40, z / 40, 8) - .5) * .5 * suave(-40, -160, c) - 1.2 * suave(-58, 46, c + (ruido(x * .05, z * .05, 10) - .5) * 9); return y;
 }
 export function sueloCampo(x, z) {
-  let y = llano(x, z) - cauce(x, z) - laguna(x, z); if (x < -2700) { rio.busca(x, z, Q); if (Q.s && Q.d < 60) y -= 2.6 * (1 - suave(14, 44, Q.d + (ruido(x * .04, z * .04, 11) - .5) * 10)); } return y;
+  let l = 1; for (const q of LAG) { const d = Math.hypot((x - q[0]) / q[2], (z - q[1]) / q[3]); if (d < 1.5) l = Math.min(l, suave(1.1, 1.5, d)); } // el arroyo que entra a una laguna se pierde en ella: si no, queda un pozo
+  let y = llano(x, z) - (l && cauce(x, z) * l) - laguna(x, z); if (x < -2700) { rio.busca(x, z, Q); if (Q.s && Q.d < 60) y -= 2.6 * (1 - suave(14, 44, Q.d + (ruido(x * .04, z * .04, 11) - .5) * 10)); } return y;
 }
 export const banado = (x, z) => suave(-6, 20, barranca.en(x, z)) * suave(-60, -190, costa.en(x, z)); // tierra baja y mojada, lejos de la playa
 

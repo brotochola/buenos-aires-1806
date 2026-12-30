@@ -622,6 +622,10 @@ Hasta acá el mundo terminaba a 330 metros de la Recova. Facundo pidió un mapa,
 
 **Falta:** hablar con los que van por el camino y medir cuántos cuadros por segundo da en la notebook.
 
+**El zanjón estaba mal.** Facundo mandó dos capturas: en una el agua le llegaba a la cintura y en la otra flotaban unas paletas marrones gigantes. Eran tres errores juntos. La laguna era un plano horizontal sobre un terreno en pendiente y tapaba todo; el arroyo que entraba en ella dejaba un pozo de 2,6 metros; y las totoras tenían la espiga separada del tallo. Ahora el piso de la laguna es parejo, el agua llega a la rodilla, la cámara no se mete abajo y las matas pegadas a la cámara no se dibujan.
+
+![La laguna del zanjón](devlog/25-laguna.jpg)
+
 ## 26. El centro, según el mapa
 
 ![El centro desde el sur: San Francisco adelante, la plaza y el Fuerte atrás](devlog/26-aire.jpg)
@@ -680,17 +684,54 @@ El Consulado, la Aduana o el teatro estaban en su lugar, pero eran una casa más
 
 **Cuánto pesa:** casi lo mismo que antes. Desde el atrio de San Francisco se dibujan 1,63 millones de triángulos en 648 llamadas; antes eran 1,75 en 629. Todo el detalle se apaga a los 235 metros.
 
-## 28. Paredes que vibran y casas con huecos
+## 28. Saltar como una persona
+
+"Mi personaje salta muy raro", dijo Facundo. Tenía razón: era una sola postura congelada que subía 77 centímetros, sin tomar impulso ni amortiguar la caída. Con la barra apretada rebotaba como una pelota.
+
+![Saltar parado: flexiona, sube con los brazos, cae y se endereza](devlog/28-parado.jpg)
+![Saltar corriendo: es una zancada larga, y al caer sigue corriendo](devlog/28-corriendo.jpg)
+
+**Son dos saltos de personas reales,** de la misma base que los pasos (Carnegie Mellon): uno en el lugar y uno a la carrera. El juego elige o mezcla según a qué velocidad se despega. Cada uno tiene tres partes: impulso, vuelo y caída.
+
+**La física marca el tiempo.** El dibujo no corre por su cuenta: en el aire, el cuadro sale de la velocidad vertical. Así los pies llegan al suelo justo cuando el cuerpo toca, aunque se salte desde un escalón.
+
+**Los números:** sube 47 centímetros y está medio segundo en el aire. Parado, flexiona un octavo de segundo antes de despegar; corriendo, casi nada. Cada apretón de la barra es un salto solo. Bajar un cordón ya no cuenta como salto.
+
+**El saco también salta:** el faldón se simuló con el aire que empuja desde arriba al subir y desde abajo al caer.
+
+![En la plaza, posado en dos momentos del salto](devlog/28-plaza.jpg)
+
+**Falta:** en el aire, el ruedo del saco se infla un poco de más atrás.
+
+## 29. El mapa con la M y la brújula
+
+![El mapa a pantalla completa, con San Francisco marcado](devlog/29-mapa.jpg)
+
+Facundo caminó hasta el borde oeste y no encontró Flores. Pidió un mapa "como en el gta" y una brújula arriba, en español.
+
+- **La M abre el mapa** a pantalla completa y el juego espera. Se arrastra, se acerca con la rueda y se ve hacia dónde mira uno. Lo oscuro es adonde todavía no se puede caminar.
+- **Un clic marca a dónde ir.** Vale tocar el edificio o su nombre, y ahí mismo cuenta qué es. La marca se ve en la brújula con la distancia, en el minimapa y en el lugar, como una columna de chispas que asoma por encima de los techos. Al llegar se borra sola.
+- **La brújula** muestra 80 grados para cada lado. El oeste es O y el sudoeste, SO.
+
+![La brújula, mirando al oeste: la flecha roja dice que San Francisco queda a la izquierda](devlog/29-brujula.jpg)
+
+**Es el mismo mapa que usa el juego.** Se abre `mapa/mapa.svg` tal cual, así que si se acortan las distancias no hay que volver a dibujar nada: la marca de un lugar con nombre va adonde haya quedado ese lugar.
+
+**Lo que salió mal**
+- **Mover el mapa era pesado.** Son 770 KB de dibujo. Ahora, mientras se arrastra, se corre una imagen media pantalla más grande, y se dibuja de nuevo recién al frenar.
+- **La columna de chispas parecía un garabato.** Las chispas subían en orden y dibujaban un resorte. Se les mezcló el lugar.
+
+## 30. Paredes que vibran y casas con huecos
 
 Los dos errores los encontró Facundo jugando: "hay paredes que vibran" y "hay casas que sus paredes no encajan bien y dejan gaps".
 
 **Las que vibraban.** Cuando dos caras están exactamente en el mismo plano, la placa de video no sabe cuál va adelante y elige distinto en cada cuadro. La tapia del patio pasaba justo por encima de la pared de la casa, y eran casi todas las casas: 58.591 metros cuadrados encimados. Quedan 112, en tiras finas. En las manzanas de la plaza era otra cosa: en cada esquina había dos casas ocupando el mismo lugar. Ahora hay una sola, con ventanas a las dos calles.
 
-![Arriba, antes: en celeste, lo que titila al mover la cámara un centímetro. Abajo, ahora](devlog/28-vibra.jpg)
+![Arriba, antes: en celeste, lo que titila al mover la cámara un centímetro. Abajo, ahora](devlog/30-vibra.jpg)
 
 **Los huecos.** El frente se arma aparte, con 36 centímetros de profundidad para las ventanas, y la pared del costado arrancaba recién después. Pegada a otra casa no se notaba; suelta, se veía el campo a través. Lo tenían las 1.919 casas.
 
-![Una casa suelta, antes y ahora](devlog/28-hueco.jpg)
+![Una casa suelta, antes y ahora](devlog/30-hueco.jpg)
 
 **Las sombras** también temblaban un poco al caminar: el mapa de sombras se corría de a fracciones de punto. Ahora se corre de a puntos enteros.
 

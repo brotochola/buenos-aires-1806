@@ -12,11 +12,15 @@ Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charc
 - [x] Pulpería del centro: edificio, muebles, velas, abierta de noche y cerrada de día. Se puede entrar
 - [x] Devolver al Cabildo las piezas que flotaban sobre la casa de al lado (reloj, pilares de la torre, escudo, puertas, vigas, patio)
 - [x] Que el personaje camine y corra bien, sin que la ropa haga cosas raras. Falta: que los pies no deslicen al arrancar y frenar, y llevar estos pasos a la gente de la plaza
+- [x] Que el personaje salte bien: impulso, vuelo y caída, parado y corriendo. Falta: que el ruedo del saco no se infle atrás en el aire
 
 - [x] Que el centro sea el del mapa: calles, manzanas y casas de `mapa.json`, iglesias en su vereda y edificios con nombre
 - [x] Edificios con nombre, según lo que describen las fuentes: Aduana Vieja, Coliseo Provisional, Casa de la Virreina, Consulado, Colegio, Ranchería
 - [ ] Compararlos con las fotos de época, que desde la nube no se pudieron abrir ([`referencias/edificios.md`](referencias/edificios.md))
 - [ ] Lo que queda del centro: la orilla del río (en el juego está de 25 a 55 m más cerca que en el mapa), y gente en las calles alejadas de la plaza
+
+- [x] **Mapa a pantalla completa con la M, para marcar a dónde ir, y brújula arriba, en español.** Pedido de Facundo: "como en el gta"
+- [ ] Que el mapa muestre por qué calles llegar a la marca (idea, no pedido)
 
 **Regla nueva (Facundo): antes de modelar algo de cero, buscar si ya existe un modelo libre y adaptarlo.** Catálogos en `blender/pulperia/baja.py`.
 
