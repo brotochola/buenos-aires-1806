@@ -11,7 +11,7 @@ import { ESQUINA, CAJAS } from './pulperia/cajas.js';
 const H = 1 / 60, ANDA = 2.1, CORRE = 5.8, SALTO = 3.3, PESO = 11; // sube 50 cm, como una persona con buenas piernas
 let S, m, mundo, cuerpo, tubo, pies, rayo; const f4 = new Float32Array(4);
 self.onmessage = ({ data }) => { if (data.t) return RECIBE[data.t]?.(data); S = joinSync(data.sync); m = S.cols.mando; data.puerto.onmessage = ({ data: d }) => RECIBE[d.t]?.(d); arranca().catch(e => postMessage({ t: 'falla', txt: 'No arrancó la física: ' + (e?.message || e) })); };
-const antes = [], RECIBE = { mundo: d => mundo ? paredes(d) : antes.push(d), vida: d => mundo ? vida(d) : antes.push(d), viajan: d => mundo && viajan(d.L), palos: d => { for (const [a, b, c, r, h] of d.L) mundo?.createCollider(C.cylinder(h / 2, r).setTranslation(a, b + h / 2, c)); }, /* los postes de los carteles */ momento: d => { turno = d.k; G.length && muda(true); puertas(); }, charla: d => { charla = d.id ? d : null; if (charla) charla.g = charla.n >= 0 ? G[charla.n] : null; } };
+const antes = [], RECIBE = { mundo: d => mundo ? paredes(d) : antes.push(d), vida: d => mundo ? vida(d) : antes.push(d), viajan: d => mundo && viajan(d.L), palos: d => { if (!mundo) return antes.push(d); for (const [a, b, c, r, h] of d.L) mundo.createCollider(C.cylinder(h / 2, r).setTranslation(a, b + h / 2, c)); }, /* los postes de los carteles */ momento: d => { turno = d.k; G.length && muda(true); puertas(); }, charla: d => { charla = d.id ? d : null; if (charla) charla.g = charla.n >= 0 ? G[charla.n] : null; } };
 let turno = 1, charla = null; // en que momento del dia estamos, y con quien se esta conversando // lo que llega antes que la WASM espera su turno
 const C = RAPIER.ColliderDesc, B = RAPIER.RigidBodyDesc;
 

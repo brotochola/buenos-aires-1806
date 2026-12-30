@@ -39,6 +39,7 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | Gente de la pulpería | `parroquianos.js` (quién es, dónde y qué tiene en la mano), `posturas.js` (cómo se sientan y qué hacen), `pulperia/ropa.*` |
 | Río y playa | `rio.js`, `playa.js`, `blender/barcos.py`, `blender/playa.py` |
 | Campo, del centro a Flores | `oeste/` (ver abajo) |
+| Brújula, mapa con la M y destino | `guia.js` (todo eso, en el hilo principal) y `marca.js` (la columna de chispas en el lugar). Lee `mapa/mapa.svg` y `OESTE` de `oeste/campo.js`: si cambian las distancias, no hay que tocar nada. Prueba: `pruebas/mapa.mjs` |
 | Carteles | `carteles/` (`nombres.js` dice qué dice cada uno y qué calle es cada eje; `ubicar.mjs` busca la pared; `carteles.js` los dibuja). Fuentes en `referencias/carteles.md` |
 | Mapa | `mapa/` (`mapa.js` se edita, `mapa.json` lo lee el juego) |
 | Investigación | `referencias/*.md` |

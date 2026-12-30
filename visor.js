@@ -17,6 +17,7 @@ import { ponerOeste } from './oeste/oeste.js';
 import { ponerCarteles } from './carteles/carteles.js';
 import { nivelAgua } from './oeste/relieve.js';
 import { ponerHabitantes } from './oeste/habitantes.js';
+import { ponerMarca } from './marca.js';
 
 const { lienzo: LZ, mapa: MAPA, puerto, E, tactil, sync } = self.inicio, dice = (t, d) => postMessage({ t, ...d });
 let { pantalla } = self.inicio;
@@ -276,9 +277,10 @@ let mapaC = null; function ponerMapa(edif) {
   mapaC = new OffscreenCanvas(n, n); mapaC.getContext('2d').putImageData(im, 0, 0);
 }
 let ultM = ''; function mapita() {
-  const c = MAPA; if (!mapaC || !E.mapa) return; const d = new THREE.Vector3(); cam.getWorldDirection(d); const p = E.orbita ? orb.target : cam.position, a = Math.atan2(d.z, d.x), k = [p.x.toFixed(1), p.z.toFixed(1), a.toFixed(2)].join(); if (k === ultM) return; ultM = k;
+  const c = MAPA; if (!mapaC || !E.mapa) return; const d = new THREE.Vector3(); cam.getWorldDirection(d); const p = E.orbita ? orb.target : cam.position, a = Math.atan2(d.z, d.x), k = [p.x.toFixed(1), p.z.toFixed(1), a.toFixed(2), E.destino?.x, E.destino?.z].join(); if (k === ultM) return; ultM = k;
   const campo = Math.abs(p.x) > 330 || p.z < -290, x = c.getContext('2d'), W = c.width, m = E.orbita || E.dios ? (campo ? 900 : 420) : campo ? 340 : 190, e = W / m, g = 1024 / AREA; x.fillStyle = '#96' + '7c5c'; x.fillRect(0, 0, W, W); OE?.mapa(x, p.x, p.z, m, W); // metros visibles: 190 a pie, 420 volando; en el campo, el doble
   x.drawImage(mapaC, W / 2 - (p.z - CENTRO[1] + AREA / 2) * e, W / 2 - (CENTRO[0] + AREA / 2 - p.x) * e, AREA * e, AREA * e);
+  if (E.destino) { const q = E.destino, u = (q.z - p.z) * e, v = (p.x - q.x) * e, l = Math.max(1, Math.hypot(u, v) / (W / 2 - 16)); x.fillStyle = '#e2603a'; x.strokeStyle = '#fff8ea'; x.lineWidth = 3; x.beginPath(); x.arc(W / 2 + u / l, W / 2 + v / l, 9, 0, 7); x.stroke(); x.fill(); } // el destino; si no entra, en el borde
   x.save(); x.translate(W / 2, W / 2); x.rotate(a); x.fillStyle = '#a3401f'; x.strokeStyle = '#fff8ea'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, -15); x.lineTo(10, 11); x.lineTo(0, 5); x.lineTo(-10, 11); x.closePath(); x.stroke(); x.fill(); x.restore();
   x.fillStyle = '#2a1d14'; x.font = '700 22px Alegreya, serif'; x.textAlign = 'center'; x.fillText('N', W / 2, 24);
 }
@@ -436,11 +438,12 @@ self.onmessage = ({ data }) => atiende(data); for (const d of self.cola.splice(0
 function aplica() { const p = pide; if (p.pantalla || p.calidad) { medirCalidad(); lentos = cuenta = 0; } const falta = p.luz && !traeLuz() && LUCES.hay >= 0; if (p.luz && !falta) { luz(); turno(); PUL?.momento(cualMomento() === 3); if (E.aviso) { avisaLuz = 2; } } if (p.plano) verPlano(); if (p.mapa) ultM = ''; for (const k in p) p[k] = false; p.luz = falta; }
 
 // ---------- bucle ----------
+let MARCA = null; // el destino marcado en el mapa
 let avisaLuz = 0, ulS = 0, ult = performance.now(), lentos = 0, cuenta = 0, lista = false, vMando = 0; const proximo = self.requestAnimationFrame ? f => self.requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
 function cuadro() {
   proximo(cuadro); const ah = performance.now(), real = ah - ult, dt = Math.min(.1, real / 1000); ult = ah; if (!lista || mando[M.VISTO] === 0) { reloj.t = ah; reloj.n = 0; cpu.fill(0); return; }
   juntaPlaca(); etapa(D.RECIBE); recibe(); etapa(D.CAMARA); aplica(); camara(dt); acostumbra(dt, OJO.ya || mando[M.TELE] !== OJO.salto); OJO.ya = false; OJO.salto = mando[M.TELE]; R.info.reset();
-  U.t.value = uC.t.value = ah / 1000; fin.uniforms.t.value = (ah / 1000) % 10; domo.position.copy(cam.position); PUL?.cuadro(ah / 1000);
+  U.t.value = uC.t.value = ah / 1000; fin.uniforms.t.value = (ah / 1000) % 10; domo.position.copy(cam.position); PUL?.cuadro(ah / 1000); (MARCA ??= ponerMarca(esc, piso))(E.destino || null, ah / 1000, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), E.hora > 19);
   if (bandera) { const p = bandera.geometry.attributes.position, b = bandera.userData.b; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 1.7 - ah * .006) * .11 * x; p.array[i * 3 + 1] = b[i * 3 + 1] - x * x * .018; } p.needsUpdate = true; }
   etapa(D.DETALLE); repartir(false); if (OE?.cuadro(cam)) R.shadowMap.needsUpdate = true; vive(dt); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > (E.orbita || E.dios ? 400 : 60)) { ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
   { const v = cam.position.z > -5200; if (scene_ && scene_.visible !== v) scene_.visible = suelito.visible = v; } etapa(D.ESCENA); mueveRio(R, ah / 1000, dt, cam); comp.render(); if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
