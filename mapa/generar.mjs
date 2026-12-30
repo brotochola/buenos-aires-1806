@@ -54,7 +54,7 @@ for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) 
   const [x0, x1, z0, z1] = [xs[i] + 5.5, xs[i + 1] - 5.5, zs[j] + 5.5, zs[j + 1] - 5.5], cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; if (tipo(i, j) !== 'E' || cx < -2100 || z1 < -1200 || cx > 1400) continue;
   if (enAbierto(cx, cz)) { usado.add(i + ',' + j); continue; }
   usado.add(i + ',' + j); const lejos = Math.hypot(cx, cz), lleno = Math.max(.72, 1.04 - lejos / 4200), p = rect(x0, x1, z0, z1); cuadras.push({ p, t: 'edificada' });
-  for (let l = 0; l < 4; l++) { // casas pegadas por los cuatro frentes; adentro, patios y huerta
+  for (let l = 0; l < 4; l++) { sem = Math.imul(i * 64 + j * 4 + l + 1, 0x9E3779B1) | 0; // cada frente tiene su propio azar: mover un edificio no cambia las casas de otra cuadra. Casas pegadas por los cuatro frentes; adentro, patios y huerta
     const ns = l % 2 === 0, a0 = ns ? x0 : z0 + 30, a1 = ns ? x1 : z1 - 30; let u = a0;
     while (u < a1 - 4) { let w = Math.min(az(9, 18), a1 - u); if (a1 - u - w < 7) w = a1 - u; const esq = ns && (u - a0 < 41 || a1 - u - w < 41), d = az(18, esq ? 29 : lejos < 700 ? 42 : 30), m = u + w / 2;
       const x = ns ? m : l === 1 ? x1 - d / 2 : x0 + d / 2, z = ns ? (l === 0 ? z0 + d / 2 : z1 - d / 2) : m;
