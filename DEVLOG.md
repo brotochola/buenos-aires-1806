@@ -843,3 +843,21 @@ De la segunda, las carretas: tres yuntas en lugar de una, la picana larga colgad
 ![Una carreta con tres yuntas](devlog/35-yuntas.jpg)
 
 **Lo que no es igual:** en la lámina un jinete revolea el lazo, y en el juego los dos lo tienen tirante, porque el modelo del jinete no levanta el brazo. Y la lámina es del matadero del sur, no de Miserere: que acá se trabajara igual es supuesto.
+
+## 36. Se habla en la pulpería
+
+De noche, los siete de la pulpería de la plaza contestan. Cada uno sigue en lo suyo: el que toca no suelta la guitarra y los de la mesa no sueltan las cartas. Lo único que hacen es levantar la cabeza y mirar al que les habla.
+
+![El de la guitarra](devlog/36-guitarrero.jpg)
+
+**Cada uno tiene su vida.** Baltasar fía y guarda prendas. Pascual es esclavo, sale a jornal y junta para comprar su libertad. Cipriano sabe la copla de Sobremonte y jura que no la escribió. Mucho sale de los estudios que ya estaban en [`referencias/pulperia.md`](referencias/pulperia.md): la guitarra que el pulpero hacía circular al anochecer, la jarra que era ofensa rechazar, las patrullas de noche. De las prendas y los clientes esclavos cuentan [Cabrejas, Mayo y Miranda](https://aportesdelahistoria.com.ar/anatomia-de-la-pulperia-portena-por-laura-cabrejas-carlos-a-mayo-y-julieta-miranda/).
+
+![Pascual, el que está de espaldas a la puerta](devlog/36-naipes.jpg)
+
+**Hay algo para resolver.** Al mazo le falta el siete de oros. Uno pierde por eso, otro gana por eso, y alguien sabe dónde está pero nadie le preguntó.
+
+**A qué juegan, no se dice.** No se encontró una fuente que nombre un juego en una pulpería porteña de esos años, así que el que pierde contesta otra cosa.
+
+**El mercado que se dibujaba desde Miserere.** La vista "Enlazando en Miserere" pesaba 1,9 millones de triángulos, y un tercio no era de ahí: eran la fruta, los toldos y los animales de la plaza, a dos kilómetros. Ahora, desde el campo, del centro se dibujan solo las paredes, los techos y las torres. Quedó en 1,26 millones y se ve igual.
+
+La primera versión también borró a los jinetes y a la carreta. Se notó porque la foto con el arreglo y la foto sin el arreglo se sacaron con el mismo encuadre.

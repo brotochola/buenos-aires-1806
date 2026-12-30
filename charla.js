@@ -28,7 +28,7 @@ async function libreto(n) {
   ink ??= await import('./lib/ink.js'); if (!libretos[n]) { const r = await fetch(`dialogos/${n}.ink`, { cache: 'no-cache' }); if (!r.ok) throw new Error(`No se pudo bajar dialogos/${n}.ink`); const malos = [], c = new ink.Compiler(await r.text(), { errorHandler: (m, t) => { if (t > 1) malos.push(m); else console.warn(n, m); } }); const h = c.Compile(); if (malos.length) throw new Error(`${n}.ink: ${malos[0]}`); libretos[n] = h.ToJson(); }
   return new ink.Story(libretos[n]);
 }
-export const precarga = () => { for (const n of ['gente', 'juana', 'tomasa', 'anselmo', 'ramon']) libreto(n).catch(e => console.error(e)); };
+export const precarga = () => { for (const n of ['gente', 'pulperia', 'juana', 'tomasa', 'anselmo', 'ramon']) libreto(n).catch(e => console.error(e)); };
 
 // ---------- la conversacion ----------
 let act = null; // { id, p, h: el libreto, avisa, lineas }
@@ -36,10 +36,10 @@ export const charlando = () => !!act;
 export async function empieza(id, avisa) { // avisa({ dice }) mientras dura y avisa({ fin }) al terminar
   const p = de(id); if (!p || act) return; act = { id, p, avisa, cola: [], opciones: [], fase: 'espera' }; const q = P.quien[id] ??= { veces: 0, notas: [] }; let h;
   document.body.classList.add('charlando'); $('ch-dice').textContent = ''; $('ch-op').replaceChildren(); $('charla').style.setProperty('--voz', COLOR[Math.floor(revuelve(id, 3) * COLOR.length)]); $('ch-quien').textContent = q.nombre ? p.nombre : ''; $('charla').classList.add('on'); avisa({ dice: false });
-  try { h = await libreto(p.clave || 'gente'); } catch (e) { console.error(e); act.cola = [{ t: 'Ahora no puedo hablar. ' + e.message }]; act.roto = true; return sigue(); }
+  try { h = await libreto(p.clave || p.libro || 'gente'); } catch (e) { console.error(e); act.cola = [{ t: 'Ahora no puedo hablar. ' + e.message }]; act.roto = true; return sigue(); }
   if (!act || act.id !== id) return; if (q.estado) try { h.state.LoadJson(q.estado); } catch (e) { console.warn('memoria vieja', e); }
   const F = { veces: () => q.veces, momento: () => P.k, sabe, tras: hace, dias, aprende, conoce, dia: () => 22 + P.dia }; for (const k in F) try { h.BindExternalFunction(k, F[k], k !== 'aprende'); } catch { } h.allowExternalFunctionFallbacks = false; h.onError = m => console.error(p.clave || 'gente', m);
-  if (!p.clave) { const s = d => hace(d); s.gente = Object.values(P.quien).filter(x => x.veces).length; const f = frases(p, { k: P.k, f: 22 + P.dia, s, oidos: P.oidos, veces: q.veces, conoce, ultimo: q.rumor }); act.frases = f; for (const k in f) h.variablesState[k] = f[k]; }
+  if (!p.clave) { const s = d => hace(d); s.gente = Object.values(P.quien).filter(x => x.veces).length; const f = frases(p, { k: P.k, f: 22 + P.dia, s, oidos: P.oidos, veces: q.veces, conoce, ultimo: q.rumor }); act.frases = f; for (const k in f) h.variablesState[k] = f[k]; if (p.quien) h.variablesState.quien = p.quien; }
   act.h = h; h.ChoosePathString('hola'); setTimeout(() => act?.id === id && saca(), 620); // la camara llega primero
 }
 function etiquetas(L) {
@@ -80,7 +80,7 @@ $('charla').addEventListener('pointerdown', e => { if (!e.target.closest('button
 export function libreta() {
   const c = $('lb-lista'), L = Object.entries(P.quien).filter(([id, q]) => q.veces && de(id)).sort((a, b) => (b[1].notas.length > 0) - (a[1].notas.length > 0) || b[1].paso - a[1].paso); $('lb-fecha').textContent = `${fecha()} de 1806`;
   if (!L.length) { const p = document.createElement('p'); p.textContent = 'Todavía no hablaste con nadie. Acercate a alguien y apretá E.'; c.replaceChildren(p); return; }
-  c.replaceChildren(...L.map(([id, q]) => { const p = de(id), s = document.createElement('section'), h = document.createElement('h3'), i = document.createElement('p'); h.textContent = q.nombre ? p.nombre : comoLoLlamo(id)[0].toUpperCase() + comoLoLlamo(id).slice(1); const donde = p.clave && DONDE[p.clave][P.k]; i.textContent = [q.oficio || p.clave ? p.oficio[0].toUpperCase() + p.oficio.slice(1) : 'No sé a qué se dedica', donde && `Ahora: ${donde[0].toLowerCase()}${donde.slice(1)}`].filter(Boolean).join('. ').replace(/\.\. /g, '. '); s.append(h, i); if (q.notas.length) { const u = document.createElement('ul'); u.append(...q.notas.map(n => { const l = document.createElement('li'); l.textContent = n; return l; })); s.append(u); } return s; }));
+  c.replaceChildren(...L.map(([id, q]) => { const p = de(id), s = document.createElement('section'), h = document.createElement('h3'), i = document.createElement('p'); h.textContent = q.nombre ? p.nombre : comoLoLlamo(id)[0].toUpperCase() + comoLoLlamo(id).slice(1); const donde = p.clave ? DONDE[p.clave][P.k] : p.libro && P.k === 3 ? 'En la pulpería de la esquina.' : ''; i.textContent = [q.oficio || p.clave ? p.oficio[0].toUpperCase() + p.oficio.slice(1) : 'No sé a qué se dedica', donde && `Ahora: ${donde[0].toLowerCase()}${donde.slice(1)}`].filter(Boolean).join('. ').replace(/\.\. /g, '. '); s.append(h, i); if (q.notas.length) { const u = document.createElement('ul'); u.append(...q.notas.map(n => { const l = document.createElement('li'); l.textContent = n; return l; })); s.append(u); } return s; }));
 }
 export const deNuevo = () => { P = { ...nueva(), k: P.k }; guarda(); };
 self.__charla = { get P() { return P; }, get act() { return act; }, GENTE, empieza, elige, avanza, aprende };
