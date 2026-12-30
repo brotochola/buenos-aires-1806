@@ -702,3 +702,29 @@ El Consulado, la Aduana o el teatro estaban en su lugar, pero eran una casa más
 ![En la plaza, posado en dos momentos del salto](devlog/28-plaza.jpg)
 
 **Falta:** en el aire, el ruedo del saco se infla un poco de más atrás.
+
+## 29. Carteles
+
+![La esquina de San Martín y San Carlos, hoy Defensa y Alsina](devlog/30-esquina.jpg)
+
+Facundo pidió carteles de calles y de lugares, "aunque no hubiera en la época de verdad". ¿Qué habría sido creíble?
+
+**La respuesta estaba a dos años.** En 1808 Liniers les cambió el nombre a las calles, y los nuevos "se escribieron en tablillas de madera". Así que en la ciudad son tablas pintadas de blanco con letra negra. Los azulejos se usaban en España, pero no apareció ninguno en Buenos Aires. Las chapas azules son de 1867.
+
+**Las calles llevan el nombre de 1806.** Defensa es San Martín, por el santo de Tours. Rivadavia es de las Torres, y Alsina, San Carlos. La lista, con las dudas, está en [`referencias/carteles.md`](referencias/carteles.md).
+
+**Más de 400 tablillas, ninguna puesta a mano.** Un programa va a cada cruce del mapa y tira rayos contra las paredes hasta encontrar un pedazo liso, sin rejas, portales ni faroles. Elige dos esquinas enfrentadas, para que desde cualquier calle se vea una.
+
+![El café de Marco](devlog/30-marco.jpg)
+
+**En los edificios** la tabla va al lado de la puerta: Cabildo, Catedral, Consulado, Aduana. El café de Marco, la fonda de los Tres Reyes y la pulpería tienen una muestra colgada de un hierro.
+
+![El cruce del Camino Real con el camino de las Tunas](devlog/30-cruce.jpg)
+
+**En el campo** son postes con flechas de madera, escritas a la cal. Se ubican solos al borde del camino más cercano a cada quinta, capilla o pulpería, y esquivan casas, cercos y arroyos. Si el mapa cambia, se corren.
+
+**Lo que salió mal**
+- **"Calle de AN CARLOS".** En algunas esquinas hay un pilar que sobresale medio metro y tapaba la primera letra. Ahora el cartel se aleja de lo que lo tape de costado.
+- **Un poste adentro de un membrillo.** El de la pulpería de Miserere no se veía. Ahora también esquiva las plantas.
+
+**Cuánto pesa:** dos imágenes y tres mallas, sin importar cuántos carteles haya.

@@ -19,6 +19,9 @@ Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charc
 - [ ] Compararlos con las fotos de época, que desde la nube no se pudieron abrir ([`referencias/edificios.md`](referencias/edificios.md))
 - [ ] Lo que queda del centro: la orilla del río (en el juego está de 25 a 55 m más cerca que en el mapa), y gente en las calles alejadas de la plaza
 
+- [x] **Carteles de calles y de puntos de interés**, aunque no hubiera en la época: tablillas de madera en las esquinas, carteles y muestras en los edificios, postes con flechas en el campo ([`referencias/carteles.md`](referencias/carteles.md))
+- [ ] Confirmar los nombres dudosos de cinco calles con un plano de la época
+
 **Regla nueva (Facundo): antes de modelar algo de cero, buscar si ya existe un modelo libre y adaptarlo.** Catálogos en `blender/pulperia/baja.py`.
 
 - [x] **Camino Real hasta Flores, primer tramo**: se camina desde la plaza hasta el pago de Flores, con quintas, chacras, ranchos, cercos, corrales, arroyos y zanjones con agua, vados, puentes, vacas, carretas y jinetes. Sale del mapa (`mapa/mapa.json`). Pedido de Facundo: "arrancá también por el camino real hasta flores, y todo lo rural de los alrededores. y los arroyos"

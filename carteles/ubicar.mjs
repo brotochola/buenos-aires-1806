@@ -27,7 +27,8 @@ function rayo(x, y, z, dx, dz, max) {
 }
 // un cartel de w x h con el centro a la altura y, mirando desde (x, z) hacia (dx, dz). null si la pared no es lisa ahi
 export function apoya(x, y, z, dx, dz, w, h, max = 14) {
-  const c = rayo(x, y, z, dx, dz, max); if (!c || Math.abs(c.n[0] * dx + c.n[2] * dz) < .985) return null; for (const a of [-1, -.5, 0, .5, 1]) for (const b of [-1, 0, 1]) { if (!a && !b) continue; const u = a * (w / 2 + .06), q = rayo(x + Math.abs(dz) * u, y + b * (h / 2 + .04), z + Math.abs(dx) * u, dx, dz, max); if (!q || Math.abs(q.d - c.d) > .035) return null; }
+  const c = rayo(x, y, z, dx, dz, max); if (!c || Math.abs(c.n[0] * dx + c.n[2] * dz) < .985) return null; for (const a of [-1, -.88, -.75, -.5, -.25, 0, .25, .5, .75, .88, 1]) for (const b of [-1, 0, 1]) { if (!a && !b) continue; const u = a * (w / 2 + .06), q = rayo(x + Math.abs(dz) * u, y + b * (h / 2 + .04), z + Math.abs(dx) * u, dx, dz, max); if (!q || Math.abs(q.d - c.d) > .012) return null; }
+  for (const a of [-1, 1]) for (const e of [.15, .35, .55]) { const u = a * (w / 2 + e), q = rayo(x + Math.abs(dz) * u, y - h / 2, z + Math.abs(dx) * u, dx, dz, max); if (q && q.d < c.d - .2) return null; } // un pilar pegado al borde lo taparia de costado
   const px = x + dx * c.d, pz = z + dz * c.d; return tapado(px, pz, y - h / 2, y + h / 2, w) ? null : [px, y, pz, -dx, -dz];
 }
 const r3 = v => Math.round(v * 1000) / 1000, SALE = { calles: [], lugares: [], sin: [] };

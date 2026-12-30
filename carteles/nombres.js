@@ -1,7 +1,7 @@
 // Que dice cada cartel. Solo datos: sirve tambien para el mapa. De donde sale cada nombre, en referencias/carteles.md
 // Calles con el nombre que tenian de 1769 a 1808. La clave es el eje en mapa/mapa.js (ESTE_OESTE y NORTE_SUR), en metros
 // ancho y alto en metros: tablilla de calle, cartel de edificio, muestra colgada y flecha del campo
-export const TAM = { calle: [1.5, .5], lugar: [1.9, .7], cuelga: [1.3, .66], flecha: [1.5, .42] };
+export const TAM = { calle: [1.5, .5], lugar: [1.9, .7], cuelga: [1.3, .66], flecha: [1.6, .42] };
 export const ESTE_OESTE = { // x del eje: van del rio al campo
   '-862': 'San Andrés', '-732': 'San Bartolomé', '-601': 'del Rosario', '-470': 'Santo Domingo', '-340': 'San Francisco', '-210': 'San Carlos', '-79': 'del Cabildo', '76': 'de las Torres',
   '210': 'de la Piedad', '340': 'de la Merced', '470': 'Santa Lucía', '600': 'San Nicolás', '731': 'Santa Teresa', '862': 'Santiago',

@@ -39,6 +39,7 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | Gente de la pulpería | `parroquianos.js` (quién es, dónde y qué tiene en la mano), `posturas.js` (cómo se sientan y qué hacen), `pulperia/ropa.*` |
 | Río y playa | `rio.js`, `playa.js`, `blender/barcos.py`, `blender/playa.py` |
 | Campo, del centro a Flores | `oeste/` (ver abajo) |
+| Carteles | `carteles/` (`nombres.js` dice qué dice cada uno y qué calle es cada eje; `ubicar.mjs` busca la pared; `carteles.js` los dibuja). Fuentes en `referencias/carteles.md` |
 | Mapa | `mapa/` (`mapa.js` se edita, `mapa.json` lo lee el juego) |
 | Investigación | `referencias/*.md` |
 
@@ -63,6 +64,7 @@ npm install
 npm run modelo      # plaza y su luz, unos 15 minutos
 npm run pulperia    # pulpería, unos 5 minutos
 npm run oeste       # del mapa al campo, un segundo
+npm run carteles    # busca pared para cada cartel de la ciudad, 5 segundos
 npm run ver
 ```
 Fotos automáticas, con Playwright instalado. Cada vista tarda unos 2 minutos sin placa de video y la hora va de 0 a 24:
@@ -84,6 +86,7 @@ python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
 - En `plaza.py` todas las variables son globales, y el Cabildo se arma en dos partes separadas por la pulpería. Antes de usar un nombre corto (`c0`, `y0`, `half`), buscar si ya existe: así se corrió medio Cabildo.
 - **Mover una casa o una calle de afuera de la plaza:** se toca `mapa/mapa.js`, se corre `node mapa/generar.mjs` y listo. Si el cambio está a menos de unos 100 m de la plaza, correr también `npm run modelo`, porque esas casas le hacen sombra (`blender/ciudad.mjs` se las pasa al horneado).
 - **Edificios con nombre** (Aduana, Consulado y otros): cómo es cada uno está en `COMO`, en `ciudad/casas.js`; dónde está, en `mapa/mapa.js`; de dónde sale, en `referencias/edificios.md`.
+- **Carteles:** los de la ciudad tienen su lugar guardado en `carteles/ciudad.json`. Si cambian las casas del mapa, `ciudad/casas.js` o `plaza.glb`, correr `npm run carteles`, o quedan en el aire. Los del campo se ubican solos al cargar, por el `id` del lugar en el mapa.
 - **Mover una iglesia es en dos lugares:** `mapa/mapa.js` y la llamada a `iglesia()` en `plaza.py`.
 - Después de tocar `plaza.py` hay que correr toda la cadena, o el modelo y su luz no coinciden.
 - Lo chico y curvo toma la luz de las sondas y no de la imagen: lo decide la expresión `MENUDO`, que está repetida en `visor.js` y `hornear.py`.
