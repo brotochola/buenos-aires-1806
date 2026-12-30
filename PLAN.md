@@ -15,7 +15,9 @@ Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charc
 1. **Piso**: huellas de carreta, senderos pisados, barro al pie de las paredes; yuyos escaneados en lugar del pasto pintado
 2. **Gente de cerca**: arrugas, costuras y mugre en la ropa; más caras; jinetes sin aspecto de jean
 3. **Cámara**: polvo a contraluz, brillo leve, más contraste y fondo desenfocado al conversar
-4. **Pulpería de noche**
+4. **Pulpería de noche.** El primer modelo se descartó: estaba hecho de memoria y era feo. Se rehace a partir de fuentes (inventarios, planos y pinturas), en dos versiones:
+   - [ ] **La del centro:** en una esquina, con puerta a las dos calles y poste esquinero. La reja en el mostrador casi no aparece en los inventarios
+   - [ ] **La de campo,** para los alrededores de Flores: rancho de barro y paja, con un trapo de color en la punta de una caña como señal
    - [ ] Ya oscuro, llega el pulpero, abre la puerta y va prendiendo las lámparas o velas, una por una
    - [ ] Van llegando parroquianos: toman, charlan, juegan a los naipes, a los dados o a la taba
    - [ ] Un payador con guitarra. Todavía no canta: solo toca
@@ -25,6 +27,8 @@ Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charc
    - Fuente que pasó Facundo: https://actosenlaescuela.com/vida-en-buenos-aires-en-1810/
 5. **Tertulia** en una casa rica, con sala, velas y gente bailando minué (del mismo texto; para cuando se pueda entrar a las casas)
 6. **Hacia el oeste**: todo lo que había al alejarse del centro, hasta San José de Flores con su plaza y su capilla
+   - **Tiene que verse como [esta pintura](referencias/pueyrredon-un-alto-en-la-pulperia-c1860.jpg)** (Prilidiano Pueyrredón, *Un alto en la pulpería*, hacia 1860), que a Facundo le encanta: camino de tierra naranja en curva, lomadas verdes, nubes altas, una carreta con toldo de cuero y bueyes, la pulpería blanca con alero de tejas y revoque caído, cercos de cactus y vacas a lo lejos
+   - **Gauchos de la época,** a pie y a caballo, como los de la pintura. Ojo: es de unos cincuenta años después, así que la ropa hay que ajustarla a 1806
    - Manzana por manzana según el [plano de la defensa](referencias/manzanas.json): edificadas, con huerta o chacra, y plazas
    - Quintas con cercos de tuna, chacras de trigo, vacas y caballos, pampa, Miserere, el arroyo Maldonado y Flores
    - Mapa que pasó Facundo: https://juegosdehistoria.blogspot.com/2012/07/invasiones-inglesas-buenos-aires.html
