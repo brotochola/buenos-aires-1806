@@ -12,6 +12,7 @@ Reglas que valen siempre: aspecto realista (nada de low poly), sin agua ni charc
 - [x] Pulpería del centro: edificio, muebles, velas, abierta de noche y cerrada de día. Se puede entrar
 - [x] Devolver al Cabildo las piezas que flotaban sobre la casa de al lado (reloj, pilares de la torre, escudo, puertas, vigas, patio)
 - [x] Que el personaje camine y corra bien, sin que la ropa haga cosas raras. Falta: que los pies no deslicen al arrancar y frenar, y llevar estos pasos a la gente de la plaza
+- [x] Que el personaje salte bien: impulso, vuelo y caída, parado y corriendo. Falta: que el ruedo del saco no se infle atrás en el aire
 
 - [x] Que el centro sea el del mapa: calles, manzanas y casas de `mapa.json`, iglesias en su vereda y edificios con nombre
 - [x] Edificios con nombre, según lo que describen las fuentes: Aduana Vieja, Coliseo Provisional, Casa de la Virreina, Consulado, Colegio, Ranchería

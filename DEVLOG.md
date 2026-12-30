@@ -622,6 +622,10 @@ Hasta acá el mundo terminaba a 330 metros de la Recova. Facundo pidió un mapa,
 
 **Falta:** hablar con los que van por el camino y medir cuántos cuadros por segundo da en la notebook.
 
+**El zanjón estaba mal.** Facundo mandó dos capturas: en una el agua le llegaba a la cintura y en la otra flotaban unas paletas marrones gigantes. Eran tres errores juntos. La laguna era un plano horizontal sobre un terreno en pendiente y tapaba todo; el arroyo que entraba en ella dejaba un pozo de 2,6 metros; y las totoras tenían la espiga separada del tallo. Ahora el piso de la laguna es parejo, el agua llega a la rodilla, la cámara no se mete abajo y las matas pegadas a la cámara no se dibujan.
+
+![La laguna del zanjón](devlog/25-laguna.jpg)
+
 ## 26. El centro, según el mapa
 
 ![El centro desde el sur: San Francisco adelante, la plaza y el Fuerte atrás](devlog/26-aire.jpg)
@@ -679,3 +683,22 @@ El Consulado, la Aduana o el teatro estaban en su lugar, pero eran una casa más
 - **Mover un edificio cambiaba todas las casas.** Cada cuadra tiene ahora su propio azar.
 
 **Cuánto pesa:** casi lo mismo que antes. Desde el atrio de San Francisco se dibujan 1,63 millones de triángulos en 648 llamadas; antes eran 1,75 en 629. Todo el detalle se apaga a los 235 metros.
+
+## 28. Saltar como una persona
+
+"Mi personaje salta muy raro", dijo Facundo. Tenía razón: era una sola postura congelada que subía 77 centímetros, sin tomar impulso ni amortiguar la caída. Con la barra apretada rebotaba como una pelota.
+
+![Saltar parado: flexiona, sube con los brazos, cae y se endereza](devlog/28-parado.jpg)
+![Saltar corriendo: es una zancada larga, y al caer sigue corriendo](devlog/28-corriendo.jpg)
+
+**Son dos saltos de personas reales,** de la misma base que los pasos (Carnegie Mellon): uno en el lugar y uno a la carrera. El juego elige o mezcla según a qué velocidad se despega. Cada uno tiene tres partes: impulso, vuelo y caída.
+
+**La física marca el tiempo.** El dibujo no corre por su cuenta: en el aire, el cuadro sale de la velocidad vertical. Así los pies llegan al suelo justo cuando el cuerpo toca, aunque se salte desde un escalón.
+
+**Los números:** sube 47 centímetros y está medio segundo en el aire. Parado, flexiona un octavo de segundo antes de despegar; corriendo, casi nada. Cada apretón de la barra es un salto solo. Bajar un cordón ya no cuenta como salto.
+
+**El saco también salta:** el faldón se simuló con el aire que empuja desde arriba al subir y desde abajo al caer.
+
+![En la plaza, posado en dos momentos del salto](devlog/28-plaza.jpg)
+
+**Falta:** en el aire, el ruedo del saco se infla un poco de más atrás.

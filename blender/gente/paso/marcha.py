@@ -40,3 +40,12 @@ def ciclo(p,n24,T=None,sub=2):
     i0=int(np.argmax(PP['LeftFoot'][:,2]-PP['Hips'][:,2]));PP={q:np.roll(A,-i0,0) for q,A in PP.items()};RR={q:np.roll(A,-i0,0) for q,A in RR.items()}
     v=np.hypot(d[0],d[2])*k/(n24/24)
     return dict(P=PP,R=RR,v=v,n=n,T=L*dt,e=e,v0=np.hypot(d[0],d[2])*k/(L*dt))
+# un salto no se repite: tiene impulso, vuelo y caida. Cada tramo de la captura se estira para durar lo mismo que en el juego
+SALTO=(6,28,20)  # cuadros de cada tramo, a 48 por segundo; vida.js tiene los mismos tiempos en SALTO
+def tramo(p,ini,fin,antes,despues):
+    """ini y fin: cuadros de la captura donde se despega y se apoya. antes y despues: cuantos segundos se toman a cada lado."""
+    m=lee(p);P=m['P'];R=m['R'];dt=m['dt'];k=.902/(np.linalg.norm(m['rest']['LeftLeg']-m['rest']['LeftUpLeg'])+np.linalg.norm(m['rest']['LeftFoot']-m['rest']['LeftLeg']));a,b,c=SALTO
+    t=np.concatenate([ini-antes/dt*(1-np.arange(a)/a),ini+(fin-ini)*np.arange(b)/b,fin+despues/dt*np.arange(c)/(c-1)]);t=np.clip(t,0,m['F']-1.01);i=t.astype(int);f=(t-i)[:,None];n=len(t)
+    fr=(R['Hips'][ini]+R['Hips'][fin])@Zz;g=-np.arctan2(fr[0],fr[2]);cg,sg=np.cos(g),np.sin(g);Q=np.array([[cg,0,sg],[0,1,0],[-sg,0,cg]]);o=P['Hips'][ini]*[1,0,1]
+    PP={q:((P[q][i]*(1-f)+P[q][i+1]*f-o)@Q.T)*k for q in P};RR={q:Q@(R[q][i]@exp(f*log(np.swapaxes(R[q][i],1,2)@R[q][i+1])))@Q.T for q in HS}
+    return dict(P=PP,R=RR,v=0,n=n)
