@@ -287,7 +287,7 @@ export function materiaSuelo(uso) {
       #ifdef USO
       varying vec4 vVia;varying vec2 vZona;uniform sampler2D tUso;uniform vec4 cajaUso;
       // dos ruedas a 1,70 m una de otra, y varias huellas que se cruzan y se abren
-      float surcoRueda(float l,float s,float w,float n){float r=0.;for(int i=0;i<3;i++){float k=float(i),c=(fb3(vec2(s*.021+k*9.3,k*3.7+n))-.45)*w*2.6,a=.09+.05*k;r=max(r,(exp(-pow((l-c-.85)/a,2.))+exp(-pow((l-c+.85)/a,2.)))*(.95-.22*k)*smoothstep(.30,.48,fb3(vec2(s*.05,k*5.+n))));}return min(r,1.);}
+      vec2 surcoRueda(float l,float s,float w,float n){vec2 r=vec2(0.);for(int i=0;i<3;i++){float k=float(i),c=(fb3(vec2(s*.021+k*9.3,k*3.7+n))-.45)*w*2.6,a=.09+.05*k,u=(l-c-.85)/a,v=(l-c+.85)/a,eu=exp(-u*u),ev=exp(-v*v),z=(.95-.22*k)*smoothstep(.30,.48,fb3(vec2(s*.05,k*5.+n)));if((eu+ev)*z>r.x)r=vec2(eu+ev,-2.*(u*eu+v*ev)/a)*z;}return r;}
       #endif
       float caja(vec2 p,vec2 c,vec2 h){vec2 d=abs(p-c)-h;return length(max(d,0.))+min(max(d.x,d.y),0.);}
       vec2 gx,gy;const mat2 GI=mat2(.82,.57,-.57,.82);
@@ -316,7 +316,8 @@ export function materiaSuelo(uso) {
       // huellas de rueda y pisadas, solo como relieve
       #ifdef USO
       col*=mix(vec3(1.),vec3(1.12,.94,.76),tierra*(1.-hum*.6)); // tierra colorada del camino, como la de Pueyrredon
-      {float sur=surcoRueda(vVia.x,vVia.y,vVia.z,floor(vVia.z))*cercaV*vVia.w*step(.1,vVia.z)*(1.-smoothstep(-.4,.6,borde));vec3 sx=dFdx(wP),sy=dFdy(wP),N0=normalize(cN),R1=cross(sy,N0),R2=cross(N0,sx);float de=dot(sx,R1);vec3 gr=sign(de)*(dFdx(sur)*R1+dFdy(sur)*R2)*(1.-smoothstep(25.,70.,dist));vec3 nu=abs(de)*N0+gr*.10;if(dot(nu,nu)>1e-14){nu=normalize(nu);nt=normalize(nt+vec3(nu.x-N0.x,-(nu.z-N0.z),0.)*1.6);}h=mix(h,h*.35,sur);col*=1.-.42*sur;rug=mix(rug,.72,sur*barro);}
+      {float fz=cercaV*vVia.w*step(.1,vVia.z)*(1.-smoothstep(-.4,.6,borde));vec2 su2=surcoRueda(vVia.x,vVia.y,vVia.z,floor(vVia.z))*fz;float sur=min(su2.x,1.);vec2 ax=dFdx(wP.xz),ay=dFdy(wP.xz);float lx=dFdx(vVia.x),ly=dFdy(vVia.x),de=ax.x*ay.y-ax.y*ay.x;
+       if(abs(de)>1e-12){vec2 gl_=vec2(lx*ay.y-ly*ax.y,ly*ax.x-lx*ay.x)/de;gl_/=max(1.,length(gl_));float pe=clamp(su2.y*.075,-.8,.8)*(1.-smoothstep(25.,70.,dist));nt=normalize(nt+vec3(gl_.x*pe,-gl_.y*pe,0.));}h=mix(h,h*.35,sur);col*=1.-.42*sur;rug=mix(rug,.72,sur*barro);}
       #endif
       {vec2 r=mat2(.97,.24,-.24,.97)*p;float ma=smoothstep(.50,.66,fbm(vec2(r.x*.11,r.y*.022)+13.))*(1.-emp)*llano;vec3 k=leer(hN,r,${M('huella')}).rgb;nt=normalize(nt+vec3((k.xy*2.-1.)*1.5*ma,0.));h=mix(h,k.z,ma*.6);col*=1.-ma*(.55-k.z)*.6;}
       // pasto ralo en bordes, foso y barranca
@@ -325,12 +326,13 @@ export function materiaSuelo(uso) {
       #ifdef USO
       // pasto de invierno: verde apagado, con manchones pajizos y algun claro de tierra
       float man=fbm(p*.011+3.),mch=fbm(p*.052+17.),fino=fb3(p*1.7);vec3 vp=mix(vec3(.088,.108,.030),vec3(.190,.155,.066),smoothstep(.36,.66,man*.55+mch*.5+(fino-.45)*.25))*(.62+.8*b);
-      float lum=dot(g1,vec3(.33))/.0435;vec3 pasto=vp*mix(1.,clamp(lum,.35,1.9),.75*(1.-smoothstep(40.,160.,dist))+.15);pasto=mix(pasto,vec3(.070,.088,.030)*(.7+.7*fino),vZona.x*(.55+.45*smoothstep(.4,.6,mch)));
-      float claro=smoothstep(.60,.72,fbm(p*.09+41.)+(fino-.45)*.35)*.75;pas=(1.-max(tierra,claro))*(1.-arroyo*.85);pas=clamp(mix(pas,smoothstep(.30,.62,pas*.8+(fino-.45)*.55+h*.18),1.-smoothstep(60.,140.,dist)),0.,1.);
+      float lum=dot(g1,vec3(.33))/.0435;vec3 pasto=vp*mix(1.,clamp(lum,.35,1.9),.9*(1.-smoothstep(40.,200.,dist)));pasto=mix(pasto,vec3(.070,.088,.030)*(.7+.7*fino),vZona.x*(.55+.45*smoothstep(.4,.6,mch)));
+      float claro=smoothstep(.64,.77,fbm(p*.09+41.)+(fino-.45)*.35)*.75;pas=(1.-max(tierra,claro))*(1.-arroyo*.85);pas=clamp(mix(pas,smoothstep(.30,.62,pas*.8+(fino-.45)*.55+h*.18),1.-smoothstep(60.,140.,dist)),0.,1.);
       col=mix(col,pasto,pas*.96);rug=mix(rug,.96,pas);
       // tierra arada: surcos cada 70 cm; donde ya nacio el trigo, renglones verdes
       {float ar=max(us.g,us.b),en=smoothstep(.22,.42,ar)*(1.-tierra),dir=us.g>us.b?wP.x:wP.z,su=.5+.5*sin(dir*8.976+(fb3(p*.8)-.45)*1.6),bro=smoothstep(.62,.82,ar),le=1.-smoothstep(35.,110.,dist);su=mix(.5,su,le);
        vec3 ta=mix(m1,m2,.4)*vec3(1.05,.86,.72)*(.55+.75*b)*(.55+.75*su);ta=mix(ta,vec3(.075,.125,.028)*(.7+.6*fino),bro*mix(.5,smoothstep(.45,.8,su+(fino-.45)*.5),le)*.85);col=mix(col,ta,en);h=mix(h,su,en*.7);rug=mix(rug,.95,en);nt=normalize(mix(nt,nm,en));}
+      nt=normalize(mix(nt,vec3(0.,0.,1.),.92*smoothstep(50.,220.,dist))); // de lejos, sin el dibujo que se repite
       // orillas y fondo de los arroyos: barro
       col=mix(col,moj*vec3(.80,.72,.62)*(.65+.6*b),arroyo*.92);rug=mix(rug,.42,arroyo*smoothstep(.7,1.,vZona.y));
       #else
@@ -356,7 +358,7 @@ export function materiaSuelo(uso) {
       .replace('#include <lights_fragment_end>', LUZ)
       .replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => uso ? 'suelo14u' : 'suelo14'; return m;
+  m.customProgramCacheKey = () => uso ? 'suelo15u' : 'suelo14'; return m;
 }
 
 // ---------- rio ----------
@@ -399,7 +401,7 @@ export function materiaPlanta(map, { viento = .02, hoja = true, corte = .42, set
     #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono;${COMUN}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=.86+.3*vn(wP.xz*.7);diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);')
-      .replace('#include <normal_fragment_maps>', `${hoja ? 'normal*=faceDirection;' : ''}#include <normal_fragment_maps>\nnW=normalize(inverseTransformDirection(normal,viewMatrix));`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${hoja ? 'normal*=faceDirection;' : ''}nW=normalize(inverseTransformDirection(normal,viewMatrix));`)
       .replace('#include <lights_fragment_end>', LUZ.replace('vec3 nC=normalize(cN);if(dot(nC,nW)<0.)nC=-nC;', 'vec3 nC=nW;') + (hoja ? 'reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.1,1.15,.55)*solC*.16*pow(max(dot(normalize(wP-cameraPosition),sol),0.),3.)*vExt.y;' : '')).replace('#include <fog_fragment>', AIRE);
   }; m.customProgramCacheKey = () => 'pl1' + (hoja ? 'h' : '') + viento; return m;
 }
