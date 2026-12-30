@@ -415,13 +415,13 @@ export function materiaPlanta(map, { viento = .02, hoja = true, corte = .42, set
     Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#b8452a') } }); s.vertexShader = VERT(s.vertexShader).replace('#include <common>', '#include <common>\nuniform float t;');
     if (viento) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
     #ifdef USE_INSTANCING
-    {vec2 o=vec2(instanceMatrix[3].x,instanceMatrix[3].z);float f=dot(o,vec2(.13,.17)),k=ext.x*ext.x*${viento.toFixed(4)};float r=.55+.45*sin(t*.37+o.x*.013+o.y*.009);transformed.x+=k*r*(.6+sin(t*1.5+f+position.y*.6));transformed.z+=k*r*.6*sin(t*1.9+f*1.7+position.x);}
+    {vec2 o=vec2(instanceMatrix[3].x,instanceMatrix[3].z);float f=dot(o,vec2(.13,.17)),k=ext.x*ext.x*${viento.toFixed(4)};float r=.55+.45*sin(t*.37+o.x*.013+o.y*.009);transformed.x+=k*r*(.6+sin(t*1.5+f+position.y*.6));transformed.z+=k*r*.6*sin(t*1.9+f*1.7+position.x);${viento > .1 ? 'transformed*=smoothstep(.9,1.9,distance(vec3(o.x,instanceMatrix[3].y+.6,o.y),cameraPosition));' : ''}} // la mata que queda pegada a la camara no se dibuja
     #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono;${COMUN}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=.86+.3*vn(wP.xz*.7);diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${hoja ? 'normal*=faceDirection;' : ''}nW=normalize(inverseTransformDirection(normal,viewMatrix));`)
       .replace('#include <lights_fragment_end>', LUZ.replace('vec3 nC=normalize(cN);if(dot(nC,nW)<0.)nC=-nC;', 'vec3 nC=nW;') + (hoja ? 'reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.1,1.15,.55)*solC*.045*pow(max(dot(normalize(wP-cameraPosition),sol),0.),3.)*vExt.y;' : '')).replace('#include <fog_fragment>', AIRE);
-  }; m.customProgramCacheKey = () => 'pl3' + (hoja ? 'h' : '') + viento; return m;
+  }; m.customProgramCacheKey = () => 'pl4' + (hoja ? 'h' : '') + viento; return m;
 }
 // Las de muy lejos son una foto parada que gira hacia la camara. Aparecen recien pasado 'desde', donde dejan de dibujarse las de verdad
 export function materiaLejos(map, desde, hasta) {
@@ -440,7 +440,7 @@ export function materiaLejos(map, desde, hasta) {
 export function materiaArroyo() {
   const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(.105, .075, .042), roughness: .10, transparent: true }); m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' };
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = VERT(s.vertexShader); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform sampler2D tOlaB;${COMUN}`)
-    .replace('#include <color_fragment>', `#include <color_fragment>\n{vec2 p=wP.xz;vec4 a=texture2D(tOlaB,p/9.3+t*.004),b=texture2D(tOlaB,mat2(.8,.6,-.6,.8)*p/21.7-t*.003);vec2 pe=(a.yz*.16+b.yz*.20);oscuro=1.;nW=normalize(vec3(-pe.x,1.,-pe.y));float ve=smoothstep(.56,.72,fb3(p*.45+3.)+vExt.x*.25);diffuseColor.rgb=mix(diffuseColor.rgb*(.8+.4*fbm(p*.08)),vec3(.050,.066,.022),ve*.7);diffuseColor.a=.94*smoothstep(1.,.82,vExt.x);rug=mix(.09,.6,ve);}`)
+    .replace('#include <color_fragment>', `#include <color_fragment>\n{vec2 p=wP.xz;vec4 a=texture2D(tOlaB,p/9.3+t*.004),b=texture2D(tOlaB,mat2(.8,.6,-.6,.8)*p/21.7-t*.003);vec2 pe=(a.yz*.16+b.yz*.20);oscuro=1.;nW=normalize(vec3(-pe.x,1.,-pe.y));float ve=smoothstep(.62,.80,fb3(p*.9+3.)+vExt.x*.34-.16);diffuseColor.rgb=mix(diffuseColor.rgb*(.8+.4*fbm(p*.08)),vec3(.050,.066,.022),ve*.7);diffuseColor.a=.94*smoothstep(1.,.82,vExt.x);rug=mix(.09,.6,ve);}`)
     .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rug;').replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(nW,0.)).xyz);').replace('#include <lights_fragment_end>', LUZ).replace('#include <fog_fragment>', AIRE); };
-  m.customProgramCacheKey = () => 'ar1'; return m;
+  m.customProgramCacheKey = () => 'ar2'; return m;
 }
