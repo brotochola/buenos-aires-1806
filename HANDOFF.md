@@ -99,8 +99,9 @@ python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
 
 ## Lo que sigue
 **Está todo en [BACKLOG.md](BACKLOG.md), en orden y con número.** Acá va solo dónde se toca cada cosa:
-- **Hablar con los de la pulpería** (tarea 8): sumarlos a `HABLAN` en `visor.js` y escribirles qué decir. Los saludos de noche que hay son para la calle.
+- **Los de la pulpería de la plaza:** lo que dicen está en `dialogos/pulperia.ink`, un nudo por persona, y sus nombres y saludos en `PULPERIA`, en `personas.js`. Los une el siete de oros (`falta_carta`, `pista_vaso`, `tiene_carta`, `carta_devuelta`).
 - **La guitarra** (9): conectar `sonido/guitarra.mp3` para que suene desde el payador (a = 3.75, b = 1.02).
+- **Desde el campo no se dibuja lo menudo del centro** (`alcance` en `visor.js`): a más de 1100 m de la plaza se apartan de capa. Lo que se agregue en el campo va en `DEL_CAMPO` o en el grupo de `oeste.js`; si va suelto en la escena, puede desaparecer.
 - **El campo** (10): lo que dice la gente de los ranchos está en `CAMPO` y `DEL_CAMPO`, en `personas.js`. La pulpería de campo por dentro está en `oeste/pulperia.js`, y sus paredes y mostrador en `oeste/taller/construye.js`.
 - **Flores:** `JUEGO.flores`, al final de `mapa/mapa.js`; la capilla está en `oeste/casas.js`.
 - **El largo del camino:** la cuenta la hace `mapa/acortar.mjs`; en `mapa.js` van las medidas de verdad.

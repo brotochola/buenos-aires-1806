@@ -1,6 +1,6 @@
 // La gente de la pulperia, de noche: el pulpero, tres a los naipes, uno acodado en el mostrador, uno que escucha y el que toca la guitarra.
 // Son los mismos cuerpos de la plaza con otras posturas (posturas.js) y otra ropa: el poncho se volvio a simular con cada uno ya en su lugar
-// (blender/gente/ropa_pulperia.py). No caminan ni pasan por la fisica: las cajas con que se los choca estan en pulperia/cajas.js.
+// (blender/gente/ropa_pulperia.py). Hablan (dialogos/pulperia.ink) sin dejar lo que hacen: solo levantan la cabeza. No caminan ni pasan por la fisica: las cajas con que se los choca estan en pulperia/cajas.js.
 import * as THREE from './lib/three.js';
 import { mergeGeometries } from './lib/three.js';
 import { materiaCosa } from './materia.js';
@@ -30,6 +30,14 @@ export async function ponerParroquianos({ V, grupo, lienzo }) {
     for (let i = 0; i < nv; i++) { v.set(...[0, 1, 2].map(e => r.min[e] + q[i * 4 + e] / 65535 * r.esc[e])).applyMatrix4(D).toArray(po, i * 3); u2.set(r.uv[0] + w[i * 2] / 65535 * r.uv[2], r.uv[1] + w[i * 2 + 1] / 65535 * r.uv[3]).applyMatrix3(U).toArray(uv, i * 2); for (let e = 0; e < 4; e++) ju[i * 4 + e] = lleva[j[i * 4 + e]]; }
     g.setAttribute('position', new THREE.BufferAttribute(po, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(bin, r.n, nv * 4), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('skinIndex', new THREE.BufferAttribute(ju, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(bin, r.w, nv * 4), 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(bin, r.i, r.ni), 1)); return g;
   }
+  // al que le hablan levanta la cabeza y mira a la cara; mientras dice algo, la mueve un poco. Cuello y cabeza se reparten el giro
+  const giro = new THREE.Quaternion(), deP = new THREE.Quaternion(), eY = new THREE.Vector3(0, 1, 0), costado = new THREE.Vector3(), va = new THREE.Vector3(), al = new THREE.Vector3(), tope = (x, m) => Math.max(-m, Math.min(m, x));
+  function levanta(s, dt, ojo) {
+    s.atiende = tope(Math.max(0, s.atiende + (s.habla ? dt / .7 : -dt / .9)), 1); if (!s.atiende) return; const k = s.atiende * s.atiende * (3 - 2 * s.atiende), h = s.habla === 'dice' ? k : 0; s.caja.updateMatrixWorld(true);
+    va.copy(s.frente).applyQuaternion(s.testa.getWorldQuaternion(giro)); s.testa.getWorldPosition(al); al.y += .09; al.subVectors(ojo, al).normalize();
+    const g0 = Math.atan2(va.x, va.z), d = Math.atan2(al.x, al.z) - g0, g = tope(Math.atan2(Math.sin(d), Math.cos(d)), 1.2) * k + Math.sin(t * 1.7) * .05 * h, baja = tope(Math.asin(va.y) - Math.asin(al.y), .6) * k + (Math.sin(t * 5.1) * .035 + Math.sin(t * 2.3) * .03) * h;
+    for (const b of [s.cuello, s.testa]) { costado.set(Math.cos(g0), 0, -Math.sin(g0)); b.parent.getWorldQuaternion(deP); b.getWorldQuaternion(b.quaternion); b.quaternion.premultiply(giro.setFromAxisAngle(costado, baja / 2)).premultiply(giro.setFromAxisAngle(eY, g / 2)).premultiply(deP.invert()); b.updateMatrixWorld(true); }
+  }
   function medida(o) { return new THREE.Matrix4().multiplyMatrices(o.skeleton.bones[1].matrixWorld, o.skeleton.boneInverses[1]); } // con el cuerpo en reposo: de la medida comprimida a metros
   // la piel que quedo debajo de la camisa se saca: con los brazos adelante asoma por los hombros
   function pelada(o, k) {
@@ -39,6 +47,7 @@ export async function ponerParroquianos({ V, grupo, lienzo }) {
   }
   function arma(k, clip) {
     const { r, P: M } = V.suelto(k.q, k.poncho ?? 0, k.pantalon ?? 0), caja = new THREE.Group(), tl = `${k.q}_${k.c}`; r.updateMatrixWorld(true);
+    const cuello = r.getObjectByName('neck_01'), testa = r.getObjectByName('head'), frente = new THREE.Vector3(0, 0, 1).applyQuaternion(testa.getWorldQuaternion(new THREE.Quaternion()).invert()); // con el cuerpo en reposo mira hacia +z
     for (const o of M['piel'] || Object.entries(M).filter(([n]) => /^piel/.test(n)).flatMap(e => e[1])) o.geometry = pelada(o, k);
     if (J.telas['camisa_' + k.q]) for (const o of M.camisa) o.geometry = tela('camisa_' + k.q, o);
     if (k.ponchoDe) { const m = V.suelto(k.ponchoDe, k.poncho, 0).P.manto[0].material, [s] = M.manto, fl = s.clone(); M.cuello?.forEach(o => { o.visible = false; }); fl.name = 'flecos'; s.name = 'sim'; s.parent.add(fl); M.manto = [s, fl]; for (const o of M.manto) o.material = m; } // el de la chaqueta, con poncho prestado
@@ -49,9 +58,9 @@ export async function ponerParroquianos({ V, grupo, lienzo }) {
     const cuelga = (o, h, m) => { const b = r.getObjectByName(h); o.matrixAutoUpdate = false; o.matrix.copy(b.matrixWorld).invert().multiply(m); b.add(o); }, hu = n => new THREE.Vector3().setFromMatrixPosition(r.getObjectByName(n).matrixWorld);
     if (k.cartas) { const a = hu('index_02_l').lerp(hu('thumb_03_l'), .5), m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-.42, P + .25, .10, 'YXZ')).setPosition(a.x - .004, a.y + .012, a.z); cuelga(mazo.clone(), 'hand_l', m); }
     if (k.vaso) { const a = hu('middle_02_r').lerp(hu('thumb_03_r'), .5); cuelga(vaso.clone(), 'hand_r', new THREE.Matrix4().makeTranslation(a.x, a.y - .045, a.z)); }
-    caja.add(r); if (k.guitarra) caja.add(guitarra); caja.position.set(ESQUINA[0] - k.b, PISO + (k.sube || 0), ESQUINA[1] - k.a); caja.rotation.y = HACIA[k.mira] + (k.gira || 0); grupo.add(caja); return { ...k, caja, r, mz, dura: clip.duration, fase: (k.fase || 0) * clip.duration };
+    caja.add(r); if (k.guitarra) caja.add(guitarra); caja.position.set(ESQUINA[0] - k.b, PISO + (k.sube || 0), ESQUINA[1] - k.a); caja.rotation.y = HACIA[k.mira] + (k.gira || 0); grupo.add(caja); caja.updateMatrixWorld(true); const cara = testa.getWorldPosition(new THREE.Vector3()); cara.y += .09; return { ...k, cuello, testa, frente, cara, limpio: [cuello, testa].map(b => b.quaternion.clone()), atiende: 0, habla: null, caja, r, mz, dura: clip.duration, fase: (k.fase || 0) * clip.duration };
   }
-  return { T, actualiza(dt, ojo) { t += dt; for (const s of T) { const d = s.caja.position.distanceTo(ojo); s.caja.visible = d < LEJOS; if (s.caja.visible) s.mz.setTime((t + s.fase) % s.dura); } } };
+  return { T, actualiza(dt, ojo) { t += dt; for (const s of T) { const d = s.caja.position.distanceTo(ojo); s.caja.visible = d < LEJOS; if (s.caja.visible) { const H = [s.cuello, s.testa]; H.forEach((b, i) => b.quaternion.copy(s.limpio[i])); s.mz.setTime((t + s.fase) % s.dura); H.forEach((b, i) => s.limpio[i].copy(b.quaternion)); levanta(s, dt, ojo); } } } };
 }
 
 // ---------- lo que tienen en las manos ----------

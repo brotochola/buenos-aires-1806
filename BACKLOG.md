@@ -25,7 +25,6 @@ Nada de esto frena el resto, salvo donde se aclara.
 
 | # | Tarea | Está lista cuando |
 |---|---|---|
-| 8 | **Hablar con la gente de la pulpería de la plaza** | De noche, los siete contestan con la E y cada uno tiene frases propias |
 | 9 | **Que suene la guitarra** | Sale del payador, en loop y sin voz, y se oye más fuerte al acercarse |
 | 10 | **Campo más vivo** | Se puede hablar con los que van por el camino, los perros ladran, los sembrados tienen más detalle, y en la pulpería de campo hay naipes o guitarra |
 | 11 | **Entrar a los ranchos** | Se entra al menos a uno, con sus cosas adentro |
