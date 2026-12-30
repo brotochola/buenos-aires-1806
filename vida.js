@@ -51,7 +51,17 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
   }
   // el que maneja el jugador no va en la lista de los demas: se crea al final para no correrles la numeracion
   let propio = null; function forastero() { propio = persona('forastero', 'Idle_Loop', { rol: 'yo' }); S.pop(); propio.caja.scale.setScalar(1); propio.fuera = true; return propio; }
-  const ritmo = (s, v) => { s.fase = (s.fase + T * FPS * (s.vel - v)) % 1e5; s.vel = v; }; // otro ritmo sin que el paso pegue un salto
+  // Como anda el jugador: quieto, paso, trote y corrida se mezclan segun la velocidad, todos en la misma parte del ciclo (0 a 1, arranca con el pie izquierdo adelante).
+  // LARGO es cuantos metros avanza cada ciclo: con eso el pie apoyado no patina. Los numeros los da blender/gente/paso/paso.py
+  const LARGO = { Walk_Loop: 1.80, Jog_Fwd_Loop: 2.65, Sprint_Loop: 3.18 }, sube = (v, a, b) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  function anda(s, dt, v, aire, g) {
+    const p = s.paso ??= { ciclo: 0, g, lado: 0, w: { Idle_Loop: 1, Walk_Loop: 0, Jog_Fwd_Loop: 0, Sprint_Loop: 0, Jump_Loop: 0 } }, m = sube(v, .1, .9), t = sube(v, 2.3, 3.3), c = sube(v, 3.7, 4.7), q = { Idle_Loop: 1 - m, Walk_Loop: m * (1 - t), Jog_Fwd_Loop: m * t * (1 - c), Sprint_Loop: m * c, Jump_Loop: 0 }; if (aire) for (const n in q) q[n] = n === 'Jump_Loop' ? 1 : 0;
+    const k = 1 - Math.exp(-dt * 16); let suma = 0, largo = 0, x = 0; for (const n in q) { p.w[n] += (q[n] - p.w[n]) * k; if (p.w[n] < .002) p.w[n] = 0; suma += p.w[n]; if (LARGO[n]) { largo += LARGO[n] * p.w[n]; x += p.w[n]; } } for (const n in q) p.w[n] /= suma;
+    if (p.w.Idle_Loop > .97) p.ciclo = .2; // arranca con los pies casi juntos, como esta parado
+    p.ciclo = (p.ciclo + dt * v / (x > .001 ? largo / x : LARGO.Walk_Loop) * (aire ? .25 : 1)) % 1;
+    const d = Math.atan2(Math.sin(g - p.g), Math.cos(g - p.g)); p.g = g; if (dt > 0) p.lado += (Math.max(-.11, Math.min(.11, -d / dt * v * .012)) - p.lado) * (1 - Math.exp(-dt * 7)); s.caja.rotation.set(0, g, aire ? 0 : p.lado, 'YXZ'); // al doblar corriendo, el cuerpo se inclina hacia adentro
+    s.clip = Object.keys(p.w).reduce((a, b) => p.w[b] > p.w[a] ? b : a); s.k = tipos[s.q].clips[s.clip]; s.vel = 0; s.fase = (LARGO[s.clip] ? p.ciclo : (T * FPS / s.k.n) % 1) * s.k.n; // la sombra usa el paso que mas pesa
+  }
   // cambia de animacion mezclando la vieja con la nueva durante un tercio de segundo
   function clip(s, n) { if (s.clip === n || !tipos[s.q].clips[n]) return; s.antes = s.clip; s.mz = 0; s.clip = n; s.k = tipos[s.q].clips[n]; if (s.cu) s.cu.ac[n].reset().play(); }
   // los que tienen farol lo llevan solo de noche: cambia el paso y el brazo
@@ -78,7 +88,8 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
     const anota = (I, s) => { if (I.count >= max) return; const n = I.count++, { an, co, ba } = I.userData, m = MANTO[s.q][s.i], b = ABAJO[s.q][s.j]; I.setMatrixAt(n, s.caja.matrix); an.setXYZW(n, s.k.ini, s.k.n, s.fase % s.k.n, FPS * s.vel); co.setXYZ(n, m.r, m.g, m.b); ba.setXYZ(n, b.r, b.g, b.b); };
     for (const s of vista) { const t = tipos[s.q]; if (s.habla && !s.cu && !t.libres.length) { const o = vista.findLast(o => o.cu && o.q === s.q); if (o) suelta(o); } if (!s.cu && s.d < CERCA && t.libres.length) viste(t.libres.pop(), s); s.caja.updateMatrix();
       if (s.d < 90) anota(t.multitud[2], s); if (s.sombra) { if (s.cu) suelta(s); continue; } // en primera persona, de uno se ve solo la sombra
-      if (s.cu) { const { r, mz, ac } = s.cu; r.position.copy(s.caja.position); r.quaternion.copy(s.caja.quaternion); r.scale.copy(s.caja.scale); const cu = T * FPS * s.vel + s.fase; if (s.mz < 1) { s.mz = Math.min(1, s.mz + dt * 3); const a = ac[s.antes], k = tipos[s.q].clips[s.antes]; a.enabled = true; a.play().setEffectiveWeight(1 - s.mz); a.time = (cu % k.n) / FPS; if (s.mz === 1) a.stop(); }
+      if (s.cu) { const { r, mz, ac } = s.cu; r.position.copy(s.caja.position); r.quaternion.copy(s.caja.quaternion); r.scale.copy(s.caja.scale); if (s.paso) { for (const n in s.paso.w) { const a = ac[n], w = s.paso.w[n]; if (!a) continue; if (!w) { a.stop(); continue; } a.enabled = true; a.play().setEffectiveWeight(w); a.time = LARGO[n] ? s.paso.ciclo * a.getClip().duration : T % a.getClip().duration; } mz.update(0); continue; }
+        const cu = T * FPS * s.vel + s.fase; if (s.mz < 1) { s.mz = Math.min(1, s.mz + dt * 3); const a = ac[s.antes], k = tipos[s.q].clips[s.antes]; a.enabled = true; a.play().setEffectiveWeight(1 - s.mz); a.time = (cu % k.n) / FPS; if (s.mz === 1) a.stop(); }
         ac[s.clip].setEffectiveWeight(s.mz); ac[s.clip].time = (cu % s.k.n) / FPS; for (const h of s.cu.cz || []) if (h.userData.quieto) h.quaternion.copy(h.userData.quieto); mz.update(0); if (s.habla || s.cab[0] || s.cab[1]) cabeza(s, dt, ojo); continue; }
       anota(t.multitud[s.d < LEJOS ? 0 : 1], s); }
     for (const t of Object.values(tipos)) for (const I of t.multitud) { I.visible = I.count > 0 && !I.userData.doble; I.instanceMatrix.needsUpdate = I.userData.an.needsUpdate = I.userData.co.needsUpdate = I.userData.ba.needsUpdate = true; }
@@ -100,5 +111,5 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, m
     if (clip) for (const x of [-.62, .62]) { const b = animal('buey', clip); b.caja.position.set(x, 0, 5.0); b.mz.setTime(x > 0 ? .3 : .9); G.add(b.caja); } return { caja: G, ruedas };
   }
   const cuenta = () => ({ cerca: S.filter(s => s.cu).length, lejos: Object.values(tipos).reduce((a, t) => a + t.multitud[0].count, 0), muyLejos: Object.values(tipos).reduce((a, t) => a + t.multitud[1].count, 0) });
-  return { grupo, clip, ritmo, forastero, get propio() { return propio; }, deNoche, quieta, monta, persona, animal, objetos, carreta, actualiza, normales, dobles, FIERAS, cuenta, S };
+  return { grupo, clip, anda, forastero, get propio() { return propio; }, deNoche, quieta, monta, persona, animal, objetos, carreta, actualiza, normales, dobles, FIERAS, cuenta, S };
 }
