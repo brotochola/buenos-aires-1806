@@ -30,7 +30,8 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | Tema | Dónde |
 |---|---|
 | Materiales y luz | `materia.js` (`materia`, `materiaGente`, `materiaCosa`, `mugre`) |
-| Edificios | `blender/plaza.py` |
+| Edificios de la plaza, sus ocho manzanas y las iglesias | `blender/plaza.py` |
+| El resto de las casas del centro | `ciudad/casas.js` (qué forma tiene cada una) y `ciudad/ciudad.js` (qué se dibuja según la distancia). Salen de `mapa/mapa.json` al cargar, sin Blender |
 | Luz horneada | `blender/hornear_luz.py` → `tex/luz_*` (imagen para paredes, imagen para piso, sondas en el aire) |
 | Gente y animales | `vida.js`, `vecinos.js`, `personas.js`, `blender/gente/` |
 | Cómo camina el jugador y su saco | `anda()` en `vida.js`, `blender/gente/paso/paso.py` (el uso está arriba del archivo). Si cambia un paso, copiar los metros por ciclo en `LARGO` |
@@ -79,6 +80,8 @@ python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
 - **No hornear y abrir el navegador a la vez:** con 8 GB se queda sin memoria.
 - `hornear_luz.py` guarda cada pase en `/tmp/luz_pases`. **Borrar esa carpeta si cambió el modelo.**
 - En `plaza.py` todas las variables son globales, y el Cabildo se arma en dos partes separadas por la pulpería. Antes de usar un nombre corto (`c0`, `y0`, `half`), buscar si ya existe: así se corrió medio Cabildo.
+- **Mover una casa o una calle de afuera de la plaza:** se toca `mapa/mapa.js`, se corre `node mapa/generar.mjs` y listo. Si el cambio está a menos de unos 100 m de la plaza, correr también `npm run modelo`, porque esas casas le hacen sombra (`blender/ciudad.mjs` se las pasa al horneado).
+- **Mover una iglesia es en dos lugares:** `mapa/mapa.js` y la llamada a `iglesia()` en `plaza.py`.
 - Después de tocar `plaza.py` hay que correr toda la cadena, o el modelo y su luz no coinciden.
 - Lo chico y curvo toma la luz de las sondas y no de la imagen: lo decide la expresión `MENUDO`, que está repetida en `visor.js` y `hornear.py`.
 - Si se cambia un material, cambiar también su `customProgramCacheKey`.
@@ -99,6 +102,8 @@ python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
 - El sitio online es igual al repo.
 
 ## Sin verificar
+- Cuántos cuadros por segundo da el centro nuevo en su notebook: entre 600 y 1.100 llamadas de dibujo y entre 1,3 y 2 millones de triángulos por vista. Si anda lento, bajar `LEJOS` y `LEJISIMO` en `ciudad/ciudad.js`.
+- Si en 1806 San Ignacio ya tenía la segunda torre. La del sur es de 1686; la fecha de la otra no apareció.
 - Cuántos cuadros por segundo da el campo en su notebook. Se dibuja entre 0,5 y 2,5 millones de triángulos, menos que la plaza (4 millones).
 - Cuántos cuadros por segundo da la pulpería en su notebook (GTX 1650). De noche suma unos 200 mil triángulos, y la gente de adentro unos 390 mil más cuando está a menos de 32 metros.
 - `plaza.py` ya tiene corregida una arista del techo interno de la pulpería. El modelo publicado es anterior, pero no se nota porque esa pieza no se dibuja.

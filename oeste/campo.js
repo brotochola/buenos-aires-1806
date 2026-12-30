@@ -14,7 +14,7 @@ const anota = (x0, x1, z0, z1, que, v) => { for (let i = Math.floor(x0 / LADO); 
 const punto = (x, z, que, v) => anota(x, x, z, z, que, v);
 export const hechoEnPlaza = (x, z) => Math.abs(x) < 480 && z > -545;
 // el casco denso de afuera de la plaza lo hace otro archivo (las casas de las manzanas): con true, aca no se ponen ni sus casas ni sus iglesias ni sus aljibes
-export const CASCO = { x: 900, z: -1000, aparte: false }, delCasco = (x, z) => CASCO.aparte && Math.abs(x) < CASCO.x && z > CASCO.z;
+export const CASCO = { x: 900, z: -1000, aparte: true }, delCasco = (x, z) => CASCO.aparte && Math.abs(x) < CASCO.x && z > CASCO.z;
 const FUERA = new Set(['capilla-flores', 'fuerte', 'santo-domingo', 'merced', 'san-ignacio', 'san-francisco', 'galvez', 'burgos', 'toros']); // la capilla de Flores se empezo en noviembre de 1806
 
 export function prepara(j) {
