@@ -38,6 +38,19 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 19 | **Muelle de piedra y Alameda** | El muelle está al norte del Fuerte, y la Alameda tiene ombúes chicos y bancos de ladrillo |
 | 20 | **Dados o taba en la pulpería** | Hay parroquianos que juegan a algo más que los naipes |
 
+## Panel, sombras y orillas
+
+Pedido de Facundo del 30/12/2026. El plan completo, con lo que se midió, está en [planes/ajustes-sombras-orillas.md](planes/ajustes-sombras-orillas.md). Va en la rama `ajustes-sombras-orillas` y espera su visto bueno.
+
+| # | Tarea | Está lista cuando |
+|---|---|---|
+| 31 | **Panel con todos los parámetros** de sombras, imagen, gente y campo | Cada control cambia lo que dice sin recargar, y al lado se ve cuánto suma o resta en la placa |
+| 32 | **Que la sombra no vaya a los saltos** | Acompaña al cuerpo al caminar y al correr, y Facundo eligió cada cuánto se redibuja |
+| 33 | **Un mapa de sombras para lo quieto y otro para lo que se mueve** | Se probó contra la 32, y queda solo si ahorra 1 ms o se ve mejor al mismo costo |
+| 34 | **Sacar los triángulos de las orillas** | Se recorre el zanjón del sur sin ver uno, y los pies apoyan bien |
+| 35 | **Orillas como en las [fotos](referencias/zanjones.md)** | Facundo compara cuatro capturas con las fotos y le cierran, sin sumar más de 1 ms |
+| 36 | **Elegir los valores de cada calidad** con el panel | Los números que pasó Facundo son las calidades del juego |
+
 ## Para arreglar
 
 | # | Qué se ve mal | Está listo cuando |
@@ -67,7 +80,7 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **31**. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **37**. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).
