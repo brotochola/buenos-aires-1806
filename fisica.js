@@ -88,7 +88,7 @@ const PISO = [];
 // las carretas y los jinetes del Camino Real los mueve el dibujo (oeste/habitantes.js): aca son solo cuerpos con los que se choca
 const VIAJE = []; function viajan(L) {
   for (let i = 0; i * 5 < L.length; i++) { const [px, py, pz, g, que] = L.subarray(i * 5, i * 5 + 5); let v = VIAJE[i]; if (!que) { if (v?.si) { v.si = false; v.b.setEnabled(false); } continue; }
-    if (!v) { const b = mundo.createRigidBody(B.kinematicPositionBased().setTranslation(px, py, pz)); if (que === 1) { mundo.createCollider(C.cuboid(1.2, 1.5, 2.1).setTranslation(0, 1.5, 0), b); mundo.createCollider(C.cuboid(1.0, .75, 1.3).setTranslation(0, .75, 5), b); } else mundo.createCollider(C.cuboid(.34, 1.1, .95).setTranslation(0, 1.1, 0), b); v = VIAJE[i] = { b, si: true, x: 1e9, z: 0 }; }
+    if (!v) { const b = mundo.createRigidBody(B.kinematicPositionBased().setTranslation(px, py, pz)); if (que === 1) { mundo.createCollider(C.cuboid(1.2, 1.5, 2.1).setTranslation(0, 1.5, 0), b); mundo.createCollider(C.cuboid(1.0, .75, 1.3).setTranslation(0, .75, 5), b); mundo.createCollider(C.cuboid(1.0, .75, 2.8).setTranslation(0, .75, 9.6), b); } else mundo.createCollider(C.cuboid(.34, 1.1, .95).setTranslation(0, 1.1, 0), b); v = VIAJE[i] = { b, si: true, x: 1e9, z: 0 }; }
     const p = { x: px, y: py, z: pz }, r = { x: 0, y: Math.sin(g / 2), z: 0, w: Math.cos(g / 2) }; if (!v.si) { v.si = true; v.b.setEnabled(true); } if (Math.hypot(px - v.x, pz - v.z) > 3) { v.b.setTranslation(p, true); v.b.setRotation(r, true); } v.b.setNextKinematicTranslation(p); v.b.setNextKinematicRotation(r); v.x = px; v.z = pz; }
 }
 // cambia el momento del dia: los vecinos van a donde les toca, unos entran a su casa y el resto sigue desde otro punto de su camino

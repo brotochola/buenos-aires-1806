@@ -4,8 +4,8 @@ import { suelo } from '../terreno.js';
 import { enLaguna, H2, ruido, aLaVia, cruceDe, adentro, PUENTES, PASOS, ARROYOS, llano, hondura, AGUA } from './relieve.js';
 export const LADO = 128, CASA = 0, RANCHO = 1, BARRACA = 2, OESTE = { x0: -3400, x1: 3300, z0: -4950, z1: 275 };
 // arboles y cercos: nombre del modelo, radio del tronco (o del cerco) para no atravesarlo
-export const PLANTAS = ['ombu0', 'ombu1', 'higuera0', 'sauce0', 'naranjo0', 'tala0', 'ceibo0', 'durazno0', 'durazno1', 'membrillo0', 'tuna0', 'pita0'], TRONCO = [.95, 1.0, .18, .26, .13, .2, .26, .10, .10];
-const MEMBRILLO = 9, TUNA = 10, PITA = 11; export const TAPIA = 12, PIQUE = 13;
+export const PLANTAS = ['ombu0', 'ombu1', 'higuera0', 'sauce0', 'naranjo0', 'tala0', 'ceibo0', 'durazno0', 'durazno1', 'durazno2', 'membrillo0', 'tuna0', 'pita0'], TRONCO = [.95, 1.0, .18, .26, .13, .2, .26, .10, .10, .10];
+const TUNA = 11, PITA = 12; export const MEMBRILLO = 10, TAPIA = 13, PIQUE = 14; // de MEMBRILLO en adelante son cercos
 const SUELTOS = ['ombu', 'higuera', 'sauce', 'naranjo', 'tala', 'ceibo'], tramo = 3;
 let D = null, setos = null, enPedazo = null, listo = null; const hechos = new Map(), id = (i, j) => (i + 512) * 1024 + j + 512;
 export const cargaCampo = () => listo ??= fetch(new URL('datos.json', import.meta.url)).then(r => { if (!r.ok) throw new Error('datos.json: HTTP ' + r.status); return r.json(); }).then(prepara);
@@ -59,7 +59,7 @@ function monte(p, x0, z0, pl) {
   const paso = { durazneros: 5.0, frutales: 6.2, huerta: 13, pasto: 0 }[p.cul]; if (!paso) return; const P = p.P, ax = P[0], az = P[1], l = Math.hypot(P[2] - ax, P[3] - az) || 1, ux = (P[2] - ax) / l, uz = (P[3] - az) / l; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
   for (const [x, z] of [[x0, z0], [x0 + LADO, z0], [x0, z0 + LADO], [x0 + LADO, z0 + LADO]]) { const a = (x - ax) * ux + (z - az) * uz, b = -(x - ax) * uz + (z - az) * ux; a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b); }
   for (let a = Math.floor(a0 / paso); a <= a1 / paso; a++) for (let b = Math.floor(b0 / paso); b <= b1 / paso; b++) { const h = H2(a, b, p.n), f = H2(a, b, p.n + 5000), x = ax + ux * a * paso - uz * b * paso + (h - .5) * .7, z = az + uz * a * paso + ux * b * paso + (f - .5) * .7; if (x < x0 || x >= x0 + LADO || z < z0 || z >= z0 + LADO || f < .09 || !adentro(P, x, z) || borde(P, x, z) < 3.2) continue;
-    if (p.cul === 'huerta' && f < .72 || aLaVia(x, z) < 1.5 || cruceDe(x, z, 2) || enLaguna(x, z) || enCasa(x, z, 2.5) || hechoEnPlaza(x, z)) continue; const m = p.cul === 'durazneros' ? (h < .5 ? 7 : 8) : h < .36 ? 4 : h < .52 ? 2 : h < .78 ? 7 : 8; pl.push(x, suelo(x, z), z, m, .72 + H2(a, b, p.n + 9) * .45, f * 97); }
+    if (p.cul === 'huerta' && f < .72 || aLaVia(x, z) < 1.5 || cruceDe(x, z, 2) || enLaguna(x, z) || enCasa(x, z, 2.5) || hechoEnPlaza(x, z)) continue; const m = p.cul === 'durazneros' ? (h < .45 ? 7 : h < .78 ? 8 : 9) : h < .36 ? 4 : h < .52 ? 2 : h < .74 ? 7 : h < .90 ? 8 : 9; pl.push(x, suelo(x, z), z, m, .72 + H2(a, b, p.n + 9) * .45, f * 97); }
 }
 const borde = (P, x, z) => { let d = 1e9; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) { const ex = P[i] - P[j], ez = P[i + 1] - P[j + 1], l = Math.hypot(ex, ez) || 1; d = Math.min(d, Math.abs((x - P[j]) * ez - (z - P[j + 1]) * ex) / l); } return d; };
 export const parcelaEn = (x, z) => { const e = enPedazo?.get(id(Math.floor(x / LADO), Math.floor(z / LADO))); if (e) for (const p of e.parcelas) if (adentro(p.P, x, z)) return p; return null; };
