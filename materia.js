@@ -39,9 +39,11 @@ export const tRuido = { value: null }; export let leeRuido; // leeRuido: lo mism
 }
 // ---------- uniformes que comparten todos ----------
 const vacia = new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType); vacia.needsUpdate = true;
+const hueco = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1); hueco.needsUpdate = true;
 export const U = {
   barro: { value: .45 }, cierto: { value: 0 }, t: { value: 0 }, sol: { value: new THREE.Vector3(0, 1, 0) }, solC: { value: new THREE.Color() }, lAb: { value: new THREE.Color(.3, .31, .33) },
   tAlt: { value: vacia }, tVel: { value: vacia }, uMano: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, vela: { value: 0 }, fiesta: { value: 0 }, tRuido, 
+  tAirA: { value: hueco }, tAirD: { value: hueco }, airO: { value: new THREE.Vector3() }, airT: { value: new THREE.Vector3(1, 1, 1) }, airN: { value: new THREE.Vector3(2, 2, 2) }, uPul: { value: new THREE.Vector4(0, 1, 1, 1) }, uLla: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) }, // la pulperia: luz en el aire, prendida o no, maximos y parpadeo, y donde esta cada llama
   tLuz: { value: vacia }, tLuzP: { value: vacia }, tSon: { value: vacia }, kLuz: { value: 0 }, lTop: { value: new THREE.Vector2(1, 1) }, tOlaA: { value: vacia }, tOlaB: { value: vacia }, // la luz horneada del momento: paredes, piso y sondas en el aire; si ya llego, y el valor maximo de cada una. lAb: la luz de cielo a campo abierto
 };
 export const AREA = 720, CENTRO = [0, -10], AREAV = 440, CENTROV = [0, -10], NV = 512;
@@ -62,7 +64,10 @@ varying vec2 vHorno;uniform sampler2D tLuz;
 #elif defined(HORNO_PISO)
 uniform sampler2D tLuzP;
 #else
-varying vec4 vSonA;varying vec3 vSonD;
+varying vec4 vSonA;varying vec3 vSonD;uniform highp sampler3D tAirA,tAirD;uniform vec3 airO,airT,airN;uniform vec4 uPul;
+#endif
+#ifdef LUZ_V
+varying vec3 vLuzV;
 #endif
 vec3 nW;float rug,oscuro;
 // cuanto cielo ve cada punto: mapa de alturas visto desde arriba, borroneado (P(altura<y) con Chebyshev)
@@ -91,12 +96,15 @@ vec3 desn(vec3 b,float k){vec2 q=(b.xy*2.-1.)*k;return vec3(q,sqrt(max(1.-dot(q,
 // aire: bruma mas densa abajo, teñida del lado del sol
 const AIRE = `{vec3 vv=wP-cameraPosition;float L=length(vv),a=max(cameraPosition.y+9.,0.)/26.,b=max(wP.y+9.,0.)/26.,k=abs(b-a)<.002?exp(-a):(exp(-a)-exp(-b))/(b-a);
  float f=1.-exp(-pow(fogDensity*L*(.35+.95*k),1.35));float s=pow(max(dot(vv/L,sol),0.),7.);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor+solC*s*.22*step(0.,sol.y),f);}`;
-const VERT = s => s.replace('#include <common>', '#include <common>\nvarying vec3 wP;flat varying vec3 cN;\n#ifdef HORNO\nvarying vec2 vHorno;\n#elif !defined(HORNO_PISO)\nvarying vec4 vSonA;varying vec3 vSonD;uniform sampler2D tSon;uniform vec2 lTop;\n#endif')
+const VERT = s => s.replace('#include <common>', '#include <common>\nvarying vec3 wP;flat varying vec3 cN;\n#ifdef HORNO\nvarying vec2 vHorno;\n#elif !defined(HORNO_PISO)\nvarying vec4 vSonA;varying vec3 vSonD;uniform sampler2D tSon;uniform vec2 lTop;\n#endif\n#ifdef LUZ_V\nattribute vec4 luzv;varying vec3 vLuzV;\n#endif')
   .replace('#include <fog_vertex>', `#include <fog_vertex>\n{vec4 w=vec4(transformed,1.);vec3 n=objectNormal;
   #ifdef USE_INSTANCING
   w=instanceMatrix*w;n=mat3(instanceMatrix)*n;
   #endif
   wP=(modelMatrix*w).xyz;cN=normalize(mat3(modelMatrix)*n);}
+  #ifdef LUZ_V
+  vLuzV=luzv.rgb;
+  #endif
   #ifdef HORNO
   vHorno=uv;
   #elif !defined(HORNO_PISO)
@@ -117,6 +125,11 @@ const LUZ = `#include <lights_fragment_end>
  else B=lAb;
  #else
  B=kLuz>.5&&vSonA.w>.999?vec3(0.):lAb*(.25+.75*cielo(wP,nW))*(.8+.3*nW.y);if(kLuz>.5)B=mix(B,vSonA.rgb*max(1.+dot(nW,vSonD),.12),vSonA.w);
+ // adentro de la pulperia la luz del aire es otra, mucho mas fina
+ if(uPul.x>0.){vec3 q=(wP-airO)/airT;if(q.x>0.&&q.y>-.1&&q.z>0.&&q.x<1.&&q.y<1.&&q.z<1.){vec2 bo=((1.-q.xz)*airT.xz-.60)/.35;float k=smoothstep(0.,1.,min(bo.x,bo.y));q=(clamp(q,0.,1.)*(airN-1.)+.5)/airN;vec3 a=textureLod(tAirA,q,0.).rgb,d=textureLod(tAirD,q,0.).rgb*4.-2.;B=mix(B,a*a*uPul.y*uPul.w*max(1.+dot(nW,d),.10),k);if(k>.5)fijas=false;}}
+ #ifdef LUZ_V
+ B=vLuzV*vLuzV*uPul.z*uPul.w;fijas=false;
+ #endif
  #endif
  // el relieve de la textura tambien recibe distinto segun para donde mira
  vec3 nC=normalize(cN);if(dot(nC,nW)<0.)nC=-nC;B*=clamp(1.+.55*(nW.y-nC.y),.5,1.5)*mix(1.,oscuro,.75);
@@ -139,7 +152,7 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
   if (nombre === 'ventana_luz') m.emissive.set('#ff9a3d');
   const hoja = nombre === 'hoja', P = k => `vec3(${T[k].p.join(',')})`, M = k => T[k].m.toFixed(2), en = (...l) => l.includes(a) ? 1 : 0;
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color(tono) } });
+    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color(tono) } }, horno?.tLuz ? horno : null);
     if (cl === 'cal') Object.assign(s.uniforms, { afuera: { value: a === 1 ? 0 : 1 }, a1: tex('revoque', '_c'), b1: tex('revoque', '_n'), a2: tex('cal', '_c'), b2: tex('cal', '_n'), a3: tex('roto', '_c'), b3: tex('roto', '_n') });
     if (cl === 'foto') Object.assign(s.uniforms, { a1: tex(a, '_c'), b1: tex(a, '_n'), fP: { value: new THREE.Vector3(...T[a].p) }, fK: { value: new THREE.Vector4(T[a].m, mezcla, fuerza, en('ladrillo', 'muro') ? .5 : .43) }, fT: { value: new THREE.Vector4(en('ladrillo', 'muro'), en('teja'), en('vereda', 'losa', 'baldosa'), en('ladrillo', 'muro', 'baldosa', 'vereda', 'revoque', 'losa')) } });
     s.vertexShader = VERT(s.vertexShader);
@@ -185,7 +198,7 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=vela*.5*parpa(h21(floor(wP.xz)));')
       .replace('#include <lights_fragment_end>', LUZ).replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => 'e13' + cl + (hoja ? 'h' : '') + (horno ? 'o' : '') + (/tela|cabo|cuero|paja/.test(nombre) ? 's' : '') + (a === 'tabla' ? 't' : '') + (extra?.flota ? 'f' : '') + (nombre === 'tosca' ? 'k' : ''); return m;
+  m.customProgramCacheKey = () => 'e14' + cl + (hoja ? 'h' : '') + (horno ? 'o' : '') + (/tela|cabo|cuero|paja/.test(nombre) ? 's' : '') + (a === 'tabla' ? 't' : '') + (extra?.flota ? 'f' : '') + (nombre === 'tosca' ? 'k' : ''); return m;
 }
 
 // ---------- gente ----------
@@ -233,7 +246,22 @@ export function materiaGente(orig, { manto = null, tinte = null, lejos = false, 
       .replace('#include <lights_fragment_end>', LUZ + (piel ? 'float ns=dot(nW,sol);reflectedLight.directDiffuse+=diffuseColor.rgb*solC*vec3(.10,.025,.012)*smoothstep(-.35,.1,ns)*(1.-smoothstep(.1,.5,ns));' : ''))
       .replace('#include <fog_fragment>', (piel || ojo ? `gl_FragColor.rgb=mix(vec3(dot(gl_FragColor.rgb,vec3(.3,.59,.11)))*vec3(1.12,.98,.8),gl_FragColor.rgb,1.-${piel ? '.30' : '.5'}*min(vela,1.));` : '') + AIRE); // a la luz de la vela el ojo se acostumbra: la piel no se ve tan roja
   };
-  m.customProgramCacheKey = () => 'g8' + (lejos ? 'l' : '') + (piel ? 'p' : '') + (cara ? 'c' : '') + (ojo ? 'o' : '') + (ropa ? 'r' : ''); return m;
+  m.customProgramCacheKey = () => 'g9' + (lejos ? 'l' : '') + (piel ? 'p' : '') + (cara ? 'c' : '') + (ojo ? 'o' : '') + (ropa ? 'r' : ''); return m;
+}
+
+// ---------- cosas ----------
+// Muebles y cacharros con su propia foto. vert: la luz viene calculada en cada vertice; metros: cuanto cubre la foto. Las velas de la pulperia les dan brillo
+export function materiaCosa(orig, { propia = false, vert = false, metros = 1, mugre = .3 } = {}) {
+  const m = orig.clone(); m.side = THREE.DoubleSide; m.shadowSide = THREE.DoubleSide; m.envMapIntensity = .7; m.defines = { ...m.defines, ...(vert ? { LUZ_V: '' } : {}) };
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#888') } }); s.vertexShader = VERT(s.vertexShader); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono;uniform vec4 uLla[9];${propia ? 'varying vec3 vTin;' : ''}${COMUN}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\noscuro=1.;${propia ? 'diffuseColor.rgb*=vTin;' : ''}${mugre ? `diffuseColor.rgb=mugre(diffuseColor.rgb,wP,normalize(cN),${mugre.toFixed(2)},9.);` : ''}diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnW=normalize(inverseTransformDirection(normal,viewMatrix));')
+      .replace('#include <lights_fragment_end>', LUZ + `
+ if(uPul.x>0.&&all(greaterThan(wP,airO))&&all(lessThan(wP,airO+airT))){reflectedLight.indirectSpecular*=.12;vec3 V=normalize(cameraPosition-wP);float al=max(material.roughness*material.roughness,.012),n=2./(al*al)-2.;vec3 e=vec3(0.);for(int i=0;i<9;i++){vec3 d=uLla[i].xyz-wP;float r2=dot(d,d);d/=sqrt(r2);float nl=dot(nW,d);if(nl<=0.)continue;vec3 H=normalize(d+V);e+=min((n+8.)*.125*pow(max(dot(nW,H),0.),n),60.)*min(nl*4.,1.)*(.04+.96*pow(1.-max(dot(V,H),0.),5.))/(r2*.55+.35)*uLla[i].w;}
+  reflectedLight.directSpecular+=e*vec3(1.,.46,.135)*.61*uPul.w*mix(vec3(1.),diffuseColor.rgb*25.,metalnessFactor);}`).replace('#include <fog_fragment>', AIRE);
+    if (propia) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 tinte;varying vec3 vTin;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvTin=tinte.rgb;').replace('#include <uv_vertex>', `#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv*=${(1 / metros).toFixed(4)};\n#endif\n#ifdef USE_NORMALMAP\nvNormalMapUv*=${(1 / metros).toFixed(4)};\n#endif`);
+  }; m.customProgramCacheKey = () => 'c2' + (vert ? 'v' : '') + (propia ? 'p' + metros : '') + 'm' + mugre; return m;
 }
 
 // ---------- suelo ----------
@@ -283,7 +311,7 @@ export function materiaSuelo() {
       .replace('#include <lights_fragment_end>', LUZ)
       .replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => 'suelo13'; return m;
+  m.customProgramCacheKey = () => 'suelo14'; return m;
 }
 
 // ---------- rio ----------
@@ -311,5 +339,5 @@ export function materiaRio() {
       diffuseColor.a=max(smoothstep(0.,.012,vH)*(1.-exp(-max(vH,0.)*9.))*.93+.07*smoothstep(0.,.03,vH),esp*smoothstep(0.,.02,vH));oscuro=1.;nW=normalize(vec3(-pe.x,1.,-pe.y));`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.07+.20*smoothstep(15.,420.,dis)+.05*raf,.85,esp);')
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(nW,0.)).xyz);').replace('#include <fog_fragment>', AIRE);
-  }; m.customProgramCacheKey = () => 'rio3'; return m;
+  }; m.customProgramCacheKey = () => 'rio4'; return m;
 }

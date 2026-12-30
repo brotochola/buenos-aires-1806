@@ -4,6 +4,7 @@ import * as THREE from './lib/three.js';
 import { GLTFLoader, EffectComposer, RenderPass, GTAOPass, ShaderPass, OutputPass, mergeGeometries } from './lib/three.js';
 import { joinSync, clock } from './lib/sab-polyfill/index.js';
 import { cargarVida, alguien, HOMBRES, MUJERES, MANO } from './vida.js';
+import { ponerPulperia } from './pulperia.js';
 import { materia as materiaFina, materiaSuelo, materiaGente, animaEnPlaca, tGente, U, RUIDO, tRuido, AREA, CENTRO, AREAV, CENTROV, NV, alCargar, cargaTextura } from './materia.js';
 import { FUERTE, BANDERA, FUENTES, TONO, M, DIOS, ORBITA, PIE, OJOS, ALTO, detras, MAXG, MAXC, D, ETAPAS_DIBUJO, T_DIBUJO, T_PLACA, T_LLEGADA, MOMENTOS, clamp, suave } from './datos.js';
 import { hacerRio, ponerBarcos, mueveRio } from './rio.js';
@@ -227,7 +228,7 @@ function halo(pts, tam, br) {
 const FOGONES = [[-45.5, 63], [31, 64.5], [12, 58]];
 function luces(L) {
   const q = L.filter((l, i) => Math.abs(l[2]) < 17.5 && Math.abs(l[0]) < 67 ? i % 2 : (i * .6180339) % 1 < .58); for (const [x, z, g] of [[-50, 60, .5], [-41, 66, 1.1], [34, 60, 2.2]]) q.push([x + Math.cos(g) * 1.45 - Math.sin(g) * 1.6, 1.95, z - Math.sin(g) * 1.45 - Math.cos(g) * 1.6, Math.cos(g), -Math.sin(g)]);
-  for (const [x, z] of FOGONES) q.push([x + .12, .42, z + .05, 0, 1], [x - .1, .34, z - .08, 0, 1]); return q;
+  for (const [x, z] of FOGONES) q.push([x + .12, .42, z + .05, 0, 1], [x - .1, .34, z - .08, 0, 1]); q.push([-74.38, 2.935, -19.38, 0, 1]); return q; // el ultimo: el farol de la pulperia
 }
 function ponerFaroles(L, sinFarol = 0) {
   const vid = new THREE.MeshBasicMaterial({ color: '#ffb057', transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide }), hie = materia('hierro', new THREE.Color(.03, .03, .03), '#888');
@@ -284,7 +285,7 @@ function cortar(o) {
     if (q.length === 4) { const n = Math.ceil(Math.hypot(q[2] - q[0], q[3] - q[1]) / .2) + 1; for (let s = 0; s <= n; s++) { const x = ((q[0] + (q[2] - q[0]) * s / n - G.x) * 4) | 0, z = ((q[1] + (q[3] - q[1]) * s / n - G.z) * 4) | 0; if (x >= 0 && z >= 0 && x < G.n && z < G.m) G.d[z * G.n + x] = 1; } }
   }
 }
-const choca = (x, z) => { const a = ((x - G.x) * 4) | 0, b = ((z - G.z) * 4) | 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (G.d[(b + j) * G.n + a + i]) return true; return false; };
+const choca = (x, z) => { if (x > -82.7 && x < -74.9 && z > -28.7 && z < -19.9) return true; /* adentro de la pulpería */ const a = ((x - G.x) * 4) | 0, b = ((z - G.z) * 4) | 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (G.d[(b + j) * G.n + a + i]) return true; return false; };
 
 // ---------- lo que llega de la fisica: se guardan los dos ultimos pasos y se dibuja en el medio, asi 60 pasos se ven suaves a 40, 60 o 144 cuadros ----------
 const RETRASO = 25, col = n => new Float32Array(n), ANT = { ojo: col(4), yo: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) }, ACT = { ojo: col(4), yo: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) };
@@ -360,11 +361,12 @@ function diag() { const t = `Placa: ${PLACA}. Calidad ${['liviana', 'media', 'al
 // el ojo se acostumbra: segun la luz horneada del lugar donde esta la camara, la imagen se aclara de a poco (hasta tres veces) o vuelve a la normalidad
 const OJO = { base: 1.42, k: 1, d: null, ref: 1, n: 0 };
 function leeSondas(t, top, ab) { const c = new OffscreenCanvas(960, 960), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(t.image, 0, 0); const d = x.getImageData(0, 0, 240, 960).data, L = new Float32Array(240 * 960); for (let i = 0; i < L.length; i++) { const f = q => (d[i * 4 + q] / 255) ** 2; L[i] = (f(0) + f(1) + f(2)) / 3 * top; } OJO.d = L; OJO.ref = (ab[0] + ab[1] + ab[2]) / 3; }
-function acostumbra(dt, ya) {
+const CIERRA = .21; function acostumbra(dt, ya) {
+  const pu = PUL?.adentro(cam.position) || 0; // con las velas tan cerca, el ojo se cierra
   const p = cam.position, i = ((p.x + 150) / 1.25) | 0, j = ((p.z + 170) / 1.25) | 0; let q = 1; if (OJO.d && U.kLuz.value && !E.orbita && i >= 1 && j >= 1 && i < 239 && j < 239 && p.y < 8) { let s = 0; const h = p.y < 1 ? 0 : p.y < 3.1 ? 1 : 2; for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) s += OJO.d[(h * 240 + j + b) * 240 + i + a]; q = clamp((OJO.ref * .62 / Math.max(s / 5, 1e-5)) ** .62, 1, 3.2); }
-  OJO.k = ya ? q : OJO.k + (q - OJO.k) * (1 - Math.exp(-dt * (q > OJO.k ? .9 : 2.2))); R.toneMappingExposure = OJO.base * OJO.k;
+  q += (CIERRA - q) * pu; OJO.k = ya ? q : OJO.k + (q - OJO.k) * (1 - Math.exp(-dt * (q > OJO.k ? .9 : 2.2))); R.toneMappingExposure = OJO.base * OJO.k;
 }
-let tablaLuz = null; const LUCES = { hay: -1, pide: -1 }, cualMomento = () => MOMENTOS.reduce((a, b, i) => Math.abs(b.hora - E.hora) < Math.abs(MOMENTOS[a].hora - E.hora) ? i : a, 0);
+let PUL = null, tablaLuz = null; const LUCES = { hay: -1, pide: -1 }, cualMomento = () => MOMENTOS.reduce((a, b, i) => Math.abs(b.hora - E.hora) < Math.abs(MOMENTOS[a].hora - E.hora) ? i : a, 0);
 function traeLuz() { // devuelve si ya esta la del momento actual; si no, la va a buscar
   const k = cualMomento(); if (LUCES.hay === k) return true; if (LUCES.pide === k) return false; LUCES.pide = k; const id = MOMENTOS[k].id;
   Promise.all([tablaLuz || fetch('tex/luz.json').then(r => r.json()), ...['', '_piso', '_sondas'].map(s => cargaTextura(`tex/luz_${id}${s}.webp`, 'color'))]).then(([tb, a, b, c]) => {
@@ -423,14 +425,14 @@ function atiende({ t, d }) {
   for (const k in d) { if (/hora|bruma|barro|luna|fiesta/.test(k)) pide.luz = true; if (k === 'calidad') pide.calidad = true; if (k === 'plano') pide.plano = true; if (k === 'mapa') pide.mapa = true; if (k === 'cierto') U.cierto.value = d[k] ? 1 : 0; }
 }
 self.onmessage = ({ data }) => atiende(data); for (const d of self.cola.splice(0)) atiende(d);
-function aplica() { const p = pide; if (p.pantalla || p.calidad) { medirCalidad(); lentos = cuenta = 0; } const falta = p.luz && !traeLuz() && LUCES.hay >= 0; if (p.luz && !falta) { luz(); turno(); if (E.aviso) { avisaLuz = 2; } } if (p.plano) verPlano(); if (p.mapa) ultM = ''; for (const k in p) p[k] = false; p.luz = falta; }
+function aplica() { const p = pide; if (p.pantalla || p.calidad) { medirCalidad(); lentos = cuenta = 0; } const falta = p.luz && !traeLuz() && LUCES.hay >= 0; if (p.luz && !falta) { luz(); turno(); PUL?.momento(cualMomento() === 3); if (E.aviso) { avisaLuz = 2; } } if (p.plano) verPlano(); if (p.mapa) ultM = ''; for (const k in p) p[k] = false; p.luz = falta; }
 
 // ---------- bucle ----------
 let avisaLuz = 0, ulS = 0, ult = performance.now(), lentos = 0, cuenta = 0, lista = false, vMando = 0; const proximo = self.requestAnimationFrame ? f => self.requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
 function cuadro() {
   proximo(cuadro); const ah = performance.now(), real = ah - ult, dt = Math.min(.1, real / 1000); ult = ah; if (!lista || mando[M.VISTO] === 0) { reloj.t = ah; reloj.n = 0; cpu.fill(0); return; }
   juntaPlaca(); etapa(D.RECIBE); recibe(); etapa(D.CAMARA); aplica(); camara(dt); acostumbra(dt, OJO.ya || mando[M.TELE] !== OJO.salto); OJO.ya = false; OJO.salto = mando[M.TELE]; R.info.reset();
-  U.t.value = uC.t.value = ah / 1000; fin.uniforms.t.value = (ah / 1000) % 10; domo.position.copy(cam.position);
+  U.t.value = uC.t.value = ah / 1000; fin.uniforms.t.value = (ah / 1000) % 10; domo.position.copy(cam.position); PUL?.cuadro(ah / 1000);
   if (bandera) { const p = bandera.geometry.attributes.position, b = bandera.userData.b; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 1.7 - ah * .006) * .11 * x; p.array[i * 3 + 1] = b[i * 3 + 1] - x * x * .018; } p.needsUpdate = true; }
   etapa(D.DETALLE); repartir(false); vive(dt); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > (E.orbita || E.dios ? 400 : 60)) { ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
   etapa(D.ESCENA); mueveRio(R, ah / 1000, dt, cam); comp.render(); if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
@@ -590,9 +592,9 @@ async function empezar() {
   try {
     const glb = await traer('plaza.glb', 14.6e6); dice('paso', { txt: 'Armando la plaza' });
     const { scene } = await new GLTFLoader().parseAsync(glb, ''); const far = await (await fetch('faroles.json')).json(); alCargar(() => { }, Math.min(8, R.capabilities.getMaxAnisotropy())); const cache = {}, tono = Object.fromEntries(FUENTES.map(f => [f[0], TONO[f[2]]]));
-    scene.updateMatrixWorld(true); const PZ = {}, INS = await (await fetch('piezas.json')).json(), ARB = await (await fetch('arboles.json')).json(), sacar = []; scene.traverse(o => { if (!o.isMesh) return; const [ed, mt] = (o.name.includes('__') ? o.name : o.parent.name).split('__'); if (ed === 'costa') return void sacar.push(o); /* los barcos viejos */ if (ed.startsWith('pz_')) { const k = ed.slice(3); (PZ[k] ??= []).push([plana(o), cache['pz' + mt] ??= materia(o.material.name, o.material.color, TONO[2])]); sacar.push(o); return; } const n = (o.material.name || mt), k = ed + n; o.material = cache[k + (MENUDO.test(`${ed}__${n}`) ? 1 : 0)] ??= materia(n, o.material.color, tono[ed] || '#888', null, !!o.geometry.attributes.uv && !MENUDO.test(`${ed}__${n}`)); o.castShadow = true; o.receiveShadow = true; cortar(o); if (!/^(fruta|urna)/.test(n)) PARED.push(o); });
-    for (const o of sacar) o.removeFromParent(); esc.add(scene); mapaAlturas(scene); ponerMapa(scene); terreno(); ponerManchas(); hacerRio(esc, conFina); flamea(); ponerFaroles(luces(far), 6); ponerPiezas(PZ, INS); ponerVerde(ARB); armar();
-    paredes(); recibe(); camara(1); medirCalidad(); luz(); verPlano(); repartir(true); lista = true; dice('lista'); await new Promise(r => setTimeout(r, 250)); afinar(); poblar().catch(e => { console.error(e); falla('No se pudo cargar la gente: ' + e.message); });
+    scene.updateMatrixWorld(true); const PZ = {}, INS = await (await fetch('piezas.json')).json(), ARB = await (await fetch('arboles.json')).json(), sacar = []; scene.traverse(o => { if (!o.isMesh) return; const [ed, mt] = (o.name.includes('__') ? o.name : o.parent.name).split('__'); if (ed === 'costa') return void sacar.push(o); /* los barcos viejos */ if (ed.startsWith('pz_')) { const k = ed.slice(3); (PZ[k] ??= []).push([plana(o), cache['pz' + mt] ??= materia(o.material.name, o.material.color, TONO[2])]); sacar.push(o); return; } const n = (o.material.name || mt), k = ed + n; o.material = cache[k + (MENUDO.test(`${ed}__${n}`) ? 1 : 0)] ??= materia(n, o.material.color, tono[ed] || '#888', null, !!o.geometry.attributes.uv && !MENUDO.test(`${ed}__${n}`)); o.castShadow = true; o.receiveShadow = true; if (ed === 'pulperia' && n === 'teja') o.material = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }); /* tapa la luz, no se ve: encima van las tejas */ cortar(o); if (!/^(fruta|urna)/.test(n)) PARED.push(o); });
+    for (const o of sacar) o.removeFromParent(); esc.add(scene); mapaAlturas(scene); ponerMapa(scene); terreno(); ponerManchas(); hacerRio(esc, conFina); flamea(); ponerFaroles(luces(far), 7); ponerPiezas(PZ, INS); ponerVerde(ARB); armar();
+    paredes(); recibe(); camara(1); medirCalidad(); luz(); verPlano(); repartir(true); lista = true; dice('lista'); await new Promise(r => setTimeout(r, 250)); afinar(); ponerPulperia({ esc, halo, falla }).then(p => { PUL = p; p.momento(cualMomento() === 3); }).catch(e => { console.error(e); falla('No se pudo cargar la pulpería: ' + e.message); }); poblar().catch(e => { console.error(e); falla('No se pudo cargar la gente: ' + e.message); });
   } catch (e) { console.error(e); falla('No se pudo cargar la plaza: ' + (e?.message || e)); }
 }
 const PARED = []; function paredes() { // la fisica choca contra los mismos triangulos que se dibujan: se juntan y se le TRANSFIEREN por el puerto directo
@@ -601,4 +603,4 @@ const PARED = []; function paredes() { // la fisica choca contra los mismos tria
   puerto.postMessage({ t: 'mundo', pos, ix }, [pos.buffer, ix.buffer]);
 }
 proximo(cuadro); empezar();
-self.__plaza = { LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT };
+self.__plaza = { get PUL() { return PUL; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT };

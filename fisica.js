@@ -5,11 +5,12 @@ import { joinSync, clock } from './lib/sab-polyfill/index.js';
 import { M, PIE, DIOS, ORBITA, OJOS, ALTO, detras, PUENTE, MAXG, MAXC, ETAPAS_FISICA, T_FISICA, T_ENVIO, clamp } from './datos.js';
 import { suelo, piso, GRILLA } from './terreno.js';
 import { VECINOS, sale } from './vecinos.js';
+import { ESQUINA, CAJAS } from './pulperia/cajas.js';
 
 const H = 1 / 60, ANDA = 2.1, CORRE = 5.8, SALTO = 4.3, PESO = 12;
 let S, m, mundo, cuerpo, tubo, pies, rayo; const f4 = new Float32Array(4);
 self.onmessage = ({ data }) => { if (data.t) return RECIBE[data.t]?.(data); S = joinSync(data.sync); m = S.cols.mando; data.puerto.onmessage = ({ data: d }) => RECIBE[d.t]?.(d); arranca().catch(e => postMessage({ t: 'falla', txt: 'No arrancó la física: ' + (e?.message || e) })); };
-const antes = [], RECIBE = { mundo: d => mundo ? paredes(d) : antes.push(d), vida: d => mundo ? vida(d) : antes.push(d), momento: d => { turno = d.k; G.length && muda(true); }, charla: d => { charla = d.id ? d : null; if (charla) charla.g = charla.n >= 0 ? G[charla.n] : null; } };
+const antes = [], RECIBE = { mundo: d => mundo ? paredes(d) : antes.push(d), vida: d => mundo ? vida(d) : antes.push(d), momento: d => { turno = d.k; G.length && muda(true); puertas(); }, charla: d => { charla = d.id ? d : null; if (charla) charla.g = charla.n >= 0 ? G[charla.n] : null; } };
 let turno = 1, charla = null; // en que momento del dia estamos, y con quien se esta conversando // lo que llega antes que la WASM espera su turno
 const C = RAPIER.ColliderDesc, B = RAPIER.RigidBodyDesc;
 
@@ -20,7 +21,13 @@ async function arranca() {
   mundo.createCollider(C.cuboid((PUENTE.x1 - PUENTE.x0) / 2, .2, (PUENTE.z1 - PUENTE.z0) / 2).setTranslation((PUENTE.x0 + PUENTE.x1) / 2, -.08, (PUENTE.z0 + PUENTE.z1) / 2));
   cuerpo = mundo.createRigidBody(B.kinematicPositionBased()); tubo = mundo.createCollider(C.capsule(.58, .27).setTranslation(0, .85, 0), cuerpo);
   pies = mundo.createCharacterController(.02); pies.enableAutostep(.45, .12, false); pies.enableSnapToGround(.3); pies.setMaxSlopeClimbAngle(.92); pies.setMinSlopeSlideAngle(1.05); pies.setApplyImpulsesToDynamicBodies(false); // el empujon se hace a mano, ver empuja()
+  for (const k in CAJAS) PULPE[k] = CAJAS[k].map(([a0, a1, b0, b1, h0, h1]) => mundo.createCollider(C.cuboid((b1 - b0) / 2, (h1 - h0) / 2, (a1 - a0) / 2).setTranslation(ESQUINA[0] - (b0 + b1) / 2, (h0 + h1) / 2, ESQUINA[1] - (a0 + a1) / 2))); puertas();
   for (const d of antes) RECIBE[d.t](d); prox = clock(); bucle();
+}
+// la pulperia: de dia las puertas cerradas; de noche abiertas, con los muebles. Si amanece con uno adentro, aparece en la vereda
+const PULPE = {}; function puertas() {
+  if (!PULPE.dia) return; const n = turno === 3; for (const c of PULPE.dia) c.setEnabled(!n); for (const c of PULPE.noche) c.setEnabled(n);
+  const a = ESQUINA[1] - z, b = ESQUINA[0] - x; if (!n && a > .2 && a < 8.3 && b > .2 && b < 7.5 && y < 4) { x = ESQUINA[0] + 1.6; z = ESQUINA[1] - 1.2; y = suelo(x, z); planta(); }
 }
 // las paredes son los mismos triangulos que se ven
 function paredes({ pos, ix }) { mundo.createCollider(C.trimesh(pos, ix).setFriction(.8)); firme = true; }
