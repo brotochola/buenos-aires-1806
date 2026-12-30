@@ -475,3 +475,35 @@ Tarda unos diez minutos para los cuatro momentos, sin placa de video. El sol dir
 - **El desembarco** era en carretillas de ruedas de 2,4 m que entraban al agua, porque ningún bote llegaba a la orilla.
 - **Los pescadores** no usaban botes: dos jinetes se metían al río y abrían la red.
 - **Plantas:** juncos y totoras. Había sauces y se fueron: no hay registro de sauces frente al Fuerte.
+
+## 22. La pulpería: del papelón a la esquina
+
+**El primer intento fue de memoria, y se notó.** Facundo lo vio y dijo: "¡es horrible! Buscá pinturas de la época, documentos". Tenía razón. Se tiró entero y se empezó por leer.
+
+![Las fuentes](devlog/22-fuentes.jpg)
+
+**Lo que enseñaron los documentos** (completo, en [`referencias/pulperia.md`](referencias/pulperia.md))
+- En el centro estaban en las esquinas, tanto que se las llamaba "esquinas". Un poste de madera dura sostiene dos dinteles en ángulo, con una puerta a cada calle.
+- Hay un caso medido de 1816, a pocas cuadras de la plaza: esquina de unos 58 m², techo de teja y caña, altillo de tablas sobre cuatro palmas, vereda de ladrillo y postes de ñandubay.
+- **La reja del mostrador casi no aparece en 38 inventarios.** Es más de la literatura gauchesca que de los papeles. No está.
+
+**Segunda lección: antes de modelar, buscar.** "Fijate si no hay modelos que existan ya hechos". Había: Poly Haven tiene más de quinientos, libres (CC0). De ahí salen barriles, estanterías, banquetas, cajones, canastos, baldes, ollas y el farol de madera; de mint.gg, los botijos de gres, los ajos y el pan. El edificio es propio, porque no existe ninguna pulpería: solo tabernas medievales y saloons.
+
+![De noche, abierta](devlog/22-noche.jpg)
+![Adentro](devlog/22-adentro.jpg)
+![De día, cerrada](devlog/22-dia.jpg)
+
+**Hecho a medida** (`blender/pulperia/`)
+- Tejas puestas una por una, con cinco tonos y alguna torcida. Tablas con los cantos vencidos: no hay dos iguales.
+- Mostrador con la tapa que se levanta y el cajón de la plata, balanza de cruz, araña de hierro, velas de sebo colgadas de una varilla, altillo con escalera, una Virgen en su repisa.
+
+**La luz.** Son ocho velas adentro y el farol de la esquina. Cada una se calculó con sus sombras y sus rebotes, y se guarda de tres formas: una imagen para paredes y piso, un color por vértice para las maderas, y una grilla de puntos en el aire, cada 25 cm, para los objetos y la gente que entre.
+
+**De día está cerrada y de noche abierta.** La primera idea era ver llegar al dueño y prender las velas una por una. Como el juego no tiene ciclo de día y noche, se simplificó.
+
+**Lo que salió mal**
+- **Demasiada luz.** De noche la imagen se aclara para que se vea la plaza, y adentro quedaba quemada: "¿no es mucha luz para lo que dan las velas?". Ahora las velas alumbran menos y el ojo se cierra al entrar.
+- **Los troncos, grises.** Tenían la cara mirando para adentro y recibían la luz del lado equivocado.
+- **El poste de afuera, negro.** Tomaba la luz de adentro.
+
+**Falta:** la gente, el payador y la música. Hay un loop de guitarra propio en `sonido/guitarra.mp3`, sin conectar.

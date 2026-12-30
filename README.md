@@ -13,6 +13,7 @@ La Plaza Mayor y la Plaza del Fuerte de Buenos Aires en tiempos de las Invasione
 | `index.html`, `principal.js` | La página y el hilo principal: teclado, mouse y panel. Sin build. |
 | `pinta.js`, `visor.js`, `materia.js` | El hilo de dibujo: three.js sobre un OffscreenCanvas, y los materiales. |
 | `rio.js`, `playa.js` | El agua, las olas, los barcos, y todo lo que hay en la costa. |
+| `pulperia.js`, `pulperia/` | La pulpería de la esquina: modelo, luz de las velas, puertas de día y de noche, y contra qué se choca. |
 | `fisica.js` | El hilo de física: Rapier (WASM). |
 | `datos.js`, `terreno.js` | Lo que comparten los tres: medidas, vistas, columnas y la forma del piso. |
 | `lib/` | three.js, Rapier y sab-polyfill, listos para importar desde un worker. `armar.mjs` los vuelve a generar. |
@@ -27,8 +28,12 @@ La Plaza Mayor y la Plaza del Fuerte de Buenos Aires en tiempos de las Invasione
 | `vecinos.js`, `personas.js` | Quién es cada uno, sus horarios, oficios y chismes. |
 | `blender/fauna/` | Animales y objetos: cómo se les pasa el esqueleto y se achican. |
 | `cielo/` | Estrellas reales y Vía Láctea, y el código que las arma. |
+| `blender/pulperia/` | Cómo se arma y se ilumina la pulpería, y de dónde se bajan los muebles. |
+| `pruebas/` | Fotos automáticas de cualquier lugar y hora. |
+| `sonido/` | Loop de guitarra, todavía sin conectar. |
 | `blender/gente/` | Cómo se arma cada persona: cuerpo, tela simulada, esqueleto y versiones. |
-| `referencias/` | Investigación con fuentes: el río, la naturaleza, el camino al oeste, planos y grabados. |
+| `referencias/` | Investigación con fuentes: el río, la naturaleza, el camino al oeste, la pulpería, planos y grabados. |
+| `HANDOFF.md` | Para retomar el proyecto en otro chat: estado, reglas y trampas conocidas. |
 | `PLAN.md` | Todo lo pedido, en orden y con su estado. |
 
 ## Cambiar algo y regenerar
@@ -36,7 +41,8 @@ La Plaza Mayor y la Plaza del Fuerte de Buenos Aires en tiempos de las Invasione
 ```
 pip install bpy numpy scipy trimesh embreex pillow   # Blender como módulo de Python, versión 5
 npm install
-npm run modelo         # plaza.py arma, hornear.py calcula las sombritas (5 min), chico.mjs achica
+npm run modelo         # arma la plaza, calcula la luz de los cuatro momentos (unos 15 min) y achica
+npm run pulperia       # baja los muebles, arma la pulpería y calcula la luz de las velas (unos 5 min)
 npm run ver            # http://localhost:8000
 ```
 
@@ -62,6 +68,7 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 - Planos del Fuerte (c. 1800) y de la plaza (1867): reproducidos en [Arqueología de rescate en la Casa Rosada](https://cau.iaa.fadu.uba.ar/wp-content/uploads/2024/02/Arqueologia_rescate_Casa_Rosada.pdf), Schávelzon y otros.
 - Bandos de 1770 y 1777: [Gutenberg 53421](https://www.gutenberg.org/files/53421/53421-h/53421-h.htm).
 - Candilejas del Cabildo: [CORE 159293815](https://core.ac.uk/download/159293815.pdf). Calles y veredas: José Antonio Wilde, [Buenos Aires desde setenta años atrás](https://biblioteca.org.ar/libros/13067.pdf).
+- Muebles y cacharros de la pulpería: [Poly Haven](https://polyhaven.com/models) y [mint.gg](https://mint.gg/free-3d-models), CC0.
 - Animales y objetos: [mint.gg](https://mint.gg/free-3d-models), CC0.
 - Esqueleto y animaciones de buey, caballo, burro y perro: [Vinish.Dev](https://vinish.dev/free-3d-models), **CC BY 4.0** (pasados a otros modelos).
 - Estrellas y Vía Láctea: [d3-celestial](https://github.com/ofrohn/d3-celestial), de Olaf Frohn, BSD-3.

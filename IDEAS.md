@@ -69,3 +69,8 @@
 - **La bandera del Fuerte:** en julio de 1806 era la inglesa. La de la escena es la española.
 - **Gestos y voces.** Bocas que se muevan.
 - **Dar y recibir cosas:** comprarle la torta a Juana de verdad.
+
+## Modelos libres para aprovechar (Poly Haven, CC0)
+- **Barcos:** `ship_pinnace`, `dutch_ship_large_01`, `dutch_ship_large_02`, `dutch_ship_medium`. Son del siglo XVII, así que habría que cambiarles la popa y el velamen, pero están mucho mejor hechos que los nuestros.
+- **Fuerte:** `cannon_01`, un cañón con su cureña.
+- **Muelle y campo:** `modular_wooden_pier`, `wooden_axe_03`, `gallinera_chair`, y la foto de techo de paja `thatch_roof_angled` para los ranchos.
