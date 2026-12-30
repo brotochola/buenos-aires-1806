@@ -23,7 +23,7 @@ const S = joinSync(sync, { hold: ['reloj'] }), mando = S.cols.mando;
 
 // ---------- cada material tiene dos versiones: simple (sale al instante) y fina (entra cuando la placa termino de prepararla) ----------
 const conFina = (s, f) => { s.userData.hacer = f; return s; };
-const materia = (n, c, t, x, h) => conFina(new THREE.MeshStandardMaterial({ color: c, roughness: .9, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, ...x }), () => materiaFina(n, c, t, x, h));
+const materia = (n, c, t, x, h) => conFina(new THREE.MeshStandardMaterial({ color: c, roughness: .9, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, ...Object.fromEntries(Object.entries(x || {}).filter(([k]) => k !== 'campo' && k !== 'flota')) }), () => materiaFina(n, c, t, x, h));
 
 // ---------- render ----------
 const R = new THREE.WebGLRenderer({ canvas: LZ, antialias: false, powerPreference: 'high-performance' });
@@ -325,7 +325,7 @@ function turno() { if (!V) return; const k = cualMomento(); for (const s of V.S)
   for (const v of VECINOS) { const s = V.S.find(q => q.id === v.id), r = v.rutina[k]; if (s && r) { s.reposo = r.pts ? 'Walk_Loop' : 'Idle_Loop'; V.clip(s, s.reposo); } } }
 function charlar({ id, dice: habla, fin }) {
   if (fin) { if (CH.con) { lis.yaw = CH.y; lis.pit = CH.i; dice('mirada', { yaw: CH.y, pit: CH.i }); } const s = CH.con?.s; if (s) { s.habla = null; V.clip(s, s.farol && prende > .02 ? 'Walk_Farol' : s.vuelve); } CH.con = null; return; }
-  const h = HABLAN.find(q => q.id === id); if (!h) return; if (CH.con !== h) { CH.con = h; if (h.s) h.s.vuelve = h.s.farol ? h.s.dia : h.s.clip; }
+  const h = HABLAN.find(q => q.id === id) || HAB?.hablan.find(q => q.id === id); if (!h) return; if (CH.con !== h) { CH.con = h; if (h.s) h.s.vuelve = h.s.farol ? h.s.dia : h.s.clip; }
   if (h.s) { h.s.habla = habla ? 'dice' : 'oye'; V.clip(h.s, h.s.farol && prende > .02 ? 'Idle_Farol' : habla ? 'Idle_Talking_Loop' : 'Idle_Loop'); }
 }
 function encuadra(dt) {
@@ -337,7 +337,7 @@ function encuadra(dt) {
 }
 function mira(ah) { // diez veces por segundo: el mas centrado de los que estan a menos de tres metros
   if (ah - tCerca < 100 || !HABLAN.length) return; tCerca = ah; let m = null, mv = 1e9; if (!E.orbita && !E.dios && !CH.con) { cam.getWorldDirection(v0); const l = Math.hypot(v0.x, v0.z) || 1, ex = v0.x / l, ez = v0.z / l;
-    HABLAN.forEach(h => { if (h.s ? h.s.fuera || h.n >= E.gente && h.rol !== 'vecino' : h.rol === 'piso' && PISO.noche) return; const dx = h.p.x - YO.p.x, dz = h.p.z - YO.p.z, d = Math.hypot(dx, dz), t = (h.rol === 'jinete' ? 4 : 3.1) - YO.t * .4; if (d > t || d < .1) return; const c = Math.max((dx * ex + dz * ez) / d, YO.t > .5 ? (dx * Math.sin(ACT.yo[0]) + dz * Math.cos(ACT.yo[0])) / d - .05 : -1); if (c < (YO.t > .5 ? .55 : .86)) return; const v = d - c * (YO.t > .5 ? 2.5 : 6); if (v < mv) { mv = v; m = h; } }); }
+    for (const h of HAB ? [...HABLAN, ...HAB.hablan] : HABLAN) { if (h.s ? h.s.fuera || h.n >= E.gente && h.rol !== 'vecino' : h.rol === 'piso' && PISO.noche) continue; const dx = h.p.x - YO.p.x, dz = h.p.z - YO.p.z, d = Math.hypot(dx, dz), t = (h.rol === 'jinete' ? 4 : 3.1) - YO.t * .4; if (d > t || d < .1) continue; const c = Math.max((dx * ex + dz * ez) / d, YO.t > .5 ? (dx * Math.sin(ACT.yo[0]) + dz * Math.cos(ACT.yo[0])) / d - .05 : -1); if (c < (YO.t > .5 ? .55 : .86)) continue; const v = d - c * (YO.t > .5 ? 2.5 : 6); if (v < mv) { mv = v; m = h; } } }
   const id = m?.id ?? null; if (id !== enfrente) { enfrente = id; dice('cerca', { id, n: m?.n, x: m?.p.x, z: m?.p.z, cerca: m?.cerca }); }
 }
 

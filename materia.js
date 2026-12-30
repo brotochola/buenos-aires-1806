@@ -321,7 +321,7 @@ export function materiaSuelo(uso) {
       // huellas de rueda y pisadas, solo como relieve
       #ifdef USO
       col*=mix(vec3(1.),vec3(1.12,.94,.76),tierra*(1.-hum*.6)); // tierra colorada del camino, como la de Pueyrredon
-      {float fz=cercaV*vVia.w*step(.1,vVia.z)*(1.-smoothstep(-.4,.6,borde));vec2 su2=surcoRueda(vVia.x,vVia.y,vVia.z,floor(vVia.z))*fz;float sur=min(su2.x,1.);vec2 ax=dFdx(wP.xz),ay=dFdy(wP.xz);float lx=dFdx(vVia.x),ly=dFdy(vVia.x),de=ax.x*ay.y-ax.y*ay.x;
+      {float fz=cercaV*vVia.w*step(.1,vVia.z)*(1.-smoothstep(-.4,.6,borde));vec2 su2=surcoRueda(vVia.x,vVia.y,vVia.z,floor(vVia.z*4.+.5))*fz;float sur=min(su2.x,1.);vec2 ax=dFdx(wP.xz),ay=dFdy(wP.xz);float lx=dFdx(vVia.x),ly=dFdy(vVia.x),de=ax.x*ay.y-ax.y*ay.x;
        if(abs(de)>1e-12){vec2 gv=vec2(lx*ay.y-ly*ax.y,ly*ax.x-lx*ay.x)/de;gv/=max(1.,length(gv));float pe=clamp(su2.y*.075,-.8,.8)*(1.-smoothstep(25.,70.,dist));nt=normalize(nt+vec3(gv.x*pe,-gv.y*pe,0.));}h=mix(h,h*.35,sur);col*=1.-.42*sur;rug=mix(rug,.72,sur*barro);}
       #endif
       {vec2 r=mat2(.97,.24,-.24,.97)*p;float ma=smoothstep(.50,.66,fbm(vec2(r.x*.11,r.y*.022)+13.))*(1.-emp)*llano;vec3 k=leer(hN,r,${M('huella')}).rgb;nt=normalize(nt+vec3((k.xy*2.-1.)*1.5*ma,0.));h=mix(h,k.z,ma*.6);col*=1.-ma*(.55-k.z)*.6;}
@@ -371,7 +371,7 @@ export function materiaSuelo(uso) {
       .replace('#include <lights_fragment_end>', LUZ)
       .replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => uso ? 'suelo18u' : 'suelo14'; return m;
+  m.customProgramCacheKey = () => uso ? 'suelo19u' : 'suelo14'; return m;
 }
 
 // ---------- rio ----------
