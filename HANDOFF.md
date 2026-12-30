@@ -53,6 +53,7 @@ cd pruebas && FINO=1 LS='{"tercera":false,"mapa":false}' SALE=/tmp sh vistas.sh 
 ```
 
 ## Trampas conocidas
+- **En las pruebas sin placa de video hay un cuadro por segundo:** esperar 10 segundos o más después de caminar, o se lee la posición vieja. Para cambiar la hora con todo (puertas, gente), usar las teclas 1 a 4 y no `__plaza.cambia`.
 - **No hornear y abrir el navegador a la vez:** con 8 GB se queda sin memoria.
 - `hornear_luz.py` guarda cada pase en `/tmp/luz_pases`. **Borrar esa carpeta si cambió el modelo.**
 - Después de tocar `plaza.py` hay que correr toda la cadena, o el modelo y su luz no coinciden.
@@ -71,9 +72,12 @@ cd pruebas && FINO=1 LS='{"tercera":false,"mapa":false}' SALE=/tmp sh vistas.sh 
    - **Falta contarle:** en julio de 1806 Flores todavía no tenía capilla ni plaza. La capilla empezó en noviembre y los lotes se vendieron desde 1808. Mostrarlos es adelantar unos meses.
 5. Piso con huellas y senderos, gente de cerca, cámara, tertulia. El orden completo está en PLAN.md.
 
+## Probado
+- Entrar caminando de noche, chocar con la puerta cerrada de día, y que lo saque a la vereda si amanece con él adentro (`pruebas/entra.mjs`).
+- El sitio online es igual al repo.
+
 ## Sin verificar
 - Cuántos cuadros por segundo da la pulpería en su notebook (GTX 1650). De noche suma unos 200 mil triángulos.
-- Caminar adentro con el teclado: los choques están puestos y no se probaron andando.
 - `plaza.py` ya tiene corregida una arista del techo interno de la pulpería. El modelo publicado es anterior, pero no se nota porque esa pieza no se dibuja.
 
 ## Para gastar menos
