@@ -1,0 +1,23 @@
+/* el panel de las paginas de prototipos */
+body { margin: 0; overflow: hidden; background: #b9c4c9; font: 14px/1.45 system-ui, sans-serif; color: #f3ead9 }
+canvas { display: block; touch-action: none; cursor: grab }
+#panel { position: fixed; left: 12px; top: 12px; width: 276px; max-height: calc(100vh - 48px); overflow: auto; padding: 12px 14px; background: #241c14e6; border-radius: 8px }
+#panel h1 { font-size: 16px; margin: 0 0 8px }
+#panel label { display: flex; align-items: center; gap: 8px; margin: 7px 0 }
+#panel label span { flex: 1 }
+#panel select, #panel button { font: inherit; color: inherit; background: #46382a; border: 1px solid #6b573f; border-radius: 5px; padding: 3px 8px }
+#panel button { cursor: pointer }
+#panel button[aria-pressed=true] { background: #a8672c; border-color: #dc9a55 }
+#panel :focus-visible { outline: 2px solid #ffcf7a; outline-offset: 1px }
+#acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 8px 0 }
+table { border-collapse: collapse; width: 100%; margin-top: 8px; font-variant-numeric: tabular-nums }
+td { padding: 2px 0; text-align: right } td:first-child { text-align: left; color: #cdbfa8 }
+#ayuda { color: #cdbfa8; font-size: 12.5px; margin: 8px 0 0 }
+#panel nav { margin: 0 0 8px } #panel a { color: #ffcf7a }
+#panel input[type=range] { width: 112px }
+#panel [hidden]{display:none}
+/* los nombres de los animales, en la foto de familia */
+#carteles { position: fixed; inset: 0; overflow: hidden; pointer-events: none }
+.cartel { position: absolute; left: 0; top: 0; padding: 1px 7px; font: 12.5px/1.4 system-ui, sans-serif; color: #f3ead9; background: #241c14cc; border: 0; border-radius: 9px; white-space: nowrap; pointer-events: auto; cursor: pointer }
+.cartel:hover { background: #a8672c } .cartel[hidden] { display: none } .cartel.hoy { background: #ffffff66; color: #241c14; pointer-events: none }
+#fuente { margin: 4px 0 8px; font-size: 13px; color: #cdbfa8 } #fuente b { color: #ffcf7a }

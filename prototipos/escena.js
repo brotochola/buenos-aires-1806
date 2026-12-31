@@ -1,0 +1,15 @@
+// La escena de las paginas de prototipos: un campo de pasto con sol, y la camara que gira alrededor de un punto
+import * as THREE from '../src/lib/three.js';
+const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+export const R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.toneMapping = THREE.AgXToneMapping; R.toneMappingExposure = 1.25; R.info.autoReset = false; document.body.append(R.domElement);
+const CIELO = '#b9c4c9'; export const esc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .1, 400); esc.background = new THREE.Color(CIELO); esc.fog = new THREE.Fog(CIELO, 40, 170);
+esc.add(new THREE.HemisphereLight('#dfe8f5', '#7d7350', 1.6)); export const sol = new THREE.DirectionalLight('#ffedd0', 4.2), haciaSol = new THREE.Vector3(-6, 8, 7).normalize(); sol.castShadow = true; sol.shadow.mapSize.setScalar(2048); sol.shadow.normalBias = .02; sol.shadow.bias = -.0004; esc.add(sol, sol.target);
+export const LADO = 2.4, pasto = new THREE.TextureLoader().load('../recursos/tex/pasto_c.jpg'); pasto.colorSpace = THREE.SRGBColorSpace; pasto.wrapS = pasto.wrapT = THREE.RepeatWrapping; pasto.repeat.setScalar(400 / LADO); pasto.anisotropy = 8;
+const piso = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: pasto, color: new THREE.Color(2.1, 2.5, 3.2), roughness: 1 })); piso.receiveShadow = true; esc.add(piso);
+const talle = () => { R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener('resize', talle); talle();
+export const CAM = { yaw: 0, pit: 0, d: 5, min: 1.6 }; let agarra = null;
+R.domElement.addEventListener('pointerdown', e => { agarra = [e.clientX, e.clientY]; R.domElement.setPointerCapture(e.pointerId); }); R.domElement.addEventListener('pointerup', () => { agarra = null; });
+R.domElement.addEventListener('pointermove', e => { if (!agarra) return; CAM.yaw -= (e.clientX - agarra[0]) * .006; CAM.pit = clamp(CAM.pit + (e.clientY - agarra[1]) * .005, .02, 1.4); agarra = [e.clientX, e.clientY]; }); R.domElement.addEventListener('wheel', e => { e.preventDefault(); CAM.d = clamp(CAM.d * Math.exp(e.deltaY * .001), CAM.min, 120); }, { passive: false });
+export function camara({ yaw, pit, d }) { const q = new URLSearchParams(location.search); Object.assign(CAM, { yaw: +(q.get('yaw') ?? yaw), pit: +(q.get('pit') ?? pit), d: +(q.get('d') ?? d) }); }
+// pone la camara mirando a un punto, y la sombra del sol alrededor de el
+export function mira(x, y, z, sombra = clamp(CAM.d * 1.1, 2.6, 60)) { cam.position.set(x + Math.sin(CAM.yaw) * Math.cos(CAM.pit) * CAM.d, Math.max(CAM.min * .09, y + Math.sin(CAM.pit) * CAM.d), z + Math.cos(CAM.yaw) * Math.cos(CAM.pit) * CAM.d); cam.lookAt(x, y, z); cam.updateMatrixWorld(); Object.assign(sol.shadow.camera, { left: -sombra, right: sombra, top: sombra, bottom: -sombra, near: 1, far: 160 }); sol.shadow.camera.updateProjectionMatrix(); sol.position.copy(haciaSol).multiplyScalar(80); }

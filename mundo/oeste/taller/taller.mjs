@@ -1,5 +1,6 @@
 // Hace los modelos del campo: mundo/oeste/modelos.bin y .json, y las texturas de mundo/oeste/tex/.  node mundo/oeste/taller/taller.mjs
 // Lo de los surcos (repollos, trigo...) se hace aparte:  CUAL=huerta node mundo/oeste/taller/taller.mjs   y no necesita EZ-Tree
+// Despues de cualquiera de las dos hay que correr  node prototipos/taller/al_juego.mjs : los naranjos, durazneros, sauces, pitas, cebollas y habas que usa el juego son los de WeedsJS, y ese paso los pone en lugar de estos. Tambien saca el repollo y la lechuga, que ya no van
 // Necesita Playwright y el paquete @dgreenheck/ez-tree (MIT): npm pack @dgreenheck/ez-tree, descomprimir y pasar la carpeta en EZ
 import pw from 'playwright'; import http from 'http'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { execFileSync } from 'child_process';
 const aca = path.dirname(fileURLToPath(import.meta.url)), W = path.resolve(aca, '../../..'), EZ = process.env.EZ, PU = +(process.env.PUERTO || 8790), mime = { html: 'text/html', js: 'text/javascript', jpg: 'image/jpeg', png: 'image/png' };

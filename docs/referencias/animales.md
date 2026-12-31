@@ -1,0 +1,37 @@
+# Animales en Buenos Aires en 1806
+
+Qué animales había, quién lo cuenta y cuán seguro es. Lo usa la página de prototipos (`prototipos/fichas.js`).
+
+Las dos fuentes principales:
+
+- **Gillespie**: Alexander Gillespie, *Gleanings and Remarks* (Leeds, 1818). Oficial inglés, estuvo en Buenos Aires en 1806, primero con la invasión y después prisionero tierra adentro.
+- **Vidal**: Emeric Essex Vidal, *Picturesque Illustrations of Buenos Ayres and Monte Video* (Londres, 1820). Las láminas son de 1816 a 1818, diez años después del juego.
+
+## Los que están contados
+
+| Animal | Qué dicen | Dónde |
+|---|---|---|
+| Rata | «La gran plaga»: se cruzan con la gente en la calle en cantidad, cada mañana hay muertas tiradas y todas las casas están llenas. Las matan hombres y perros | Gillespie, p. 120 |
+| «Rattone» | Un bicho domesticado que mataba ratas, parecido a una pero casi del tamaño de un gato. Vivía en los desagües de las cocinas. No sabemos qué animal era | Gillespie, p. 121 |
+| Perro | La noche del 11 de agosto de 1806 no pararon de ladrar en el Retiro y alrededores | Gillespie, p. 95 |
+| | En cada casa de campo había una jauría para comerse los restos de carne y avisar | Gillespie, p. 148 |
+| Perro sin pelo | Chico, con pelo solo en la cabeza y la cola: compañía de las señoras | Gillespie, p. 121 |
+| Perro chico | Para cazar mulitas | Vidal, p. 25 |
+| Pato y pavo | En una cena de veinticuatro platos, en 1806 | Gillespie, p. 69 |
+| Pavo y gallina | Los alimentaban con carne, y por eso el caldo salía colorado | Gillespie, p. 118 |
+| Gallina y huevos | Los vendedores se ponían en doble fila en la plaza, de norte a sur | Vidal, p. 23 |
+| Perdiz y mulita | Se vendían en la plaza | Vidal, pp. 24-25 |
+| Chancho | Piaras siempre al lado de los mataderos, comiendo cabezas e hígados | Vidal, p. 36 |
+| Gaviota | «Pico y patas amarillos, lomo y hombros azules y el resto del cuerpo de un blanco hermoso.» Limpiaba los mataderos y andaba por los lugares públicos. Por los colores es la gaviota cocinera | Vidal, p. 38 |
+| Oveja | Pocas cerca de la ciudad | Vidal, p. 72 |
+| | En el campo, muchas, algunas de cuatro y cinco cuernos. La gente del lugar no las comía | Gillespie, p. 137 |
+| Mula | Las que traían vino de Mendoza paraban en la playa. Cada una cargaba dos barriles | Vidal, p. 92 |
+| Vaca y ternero | Tambos de una a tres millas de la ciudad | Vidal, p. 33 |
+| Buey | Seis por carreta | Vidal, pp. 101-103 |
+
+## Los que no están contados
+
+- **Gato**: Gillespie nombra gatos, pero en otra escala del viaje (p. 12), no en Buenos Aires. Ponerlo es una suposición.
+- **Paloma, garza y burro**: no los busqué a fondo en otras fuentes. La paloma y el burro ya estaban en el juego.
+- **Color de los chanchos**: ninguna de las dos fuentes lo dice. Oscuros y peludos es una suposición.
+- **Raza de las ovejas**: ninguna fuente de estas la nombra. El modelo con cuernos es de una raza alemana, elegido por parecido.

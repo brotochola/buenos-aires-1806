@@ -1,0 +1,43 @@
+// Pagina para mirar las plantas y los arboles que eligio Facundo: todos juntos en una foto, o de a uno. Las que ya tiene el juego y las nuevas, sin distinguir.
+// En la direccion: ?que=cardo&como=mata (sola, tamaños, macetas, mata o campo)&viento=.5&yaw=1&pit=.2&d=3&red=1. Sin "que", va la foto de los arboles
+import * as THREE from '../src/lib/three.js';
+import { traePlanta, Matas, viento, TALLAS } from './plantel.js';
+import { nuestro, maceta } from './nuestros.js';
+import { MACETAS, FLORES, cabe } from '../mundo/plantas/macetas.js';
+import { reloj } from './manada.js';
+import { R, esc, cam, camara, CAM, mira } from './escena.js';
+import { cartel, sacaCarteles, ponCarteles } from './carteles.js';
+import { PLANTAS, CONJUNTOS } from './fichas_plantas.js';
+const $ = id => document.getElementById(id), URLP = new URLSearchParams(location.search); let sem = 7; const az = (a = 0, b = 1) => a + (sem = sem * 16807 % 2147483647) / 2147483647 * (b - a);
+$('que').replaceChildren(...Object.entries(CONJUNTOS).map(([k, c]) => new Option(c.nombre, k)), ...Object.entries(PLANTAS).map(([k, p]) => new Option(p.nombre, k))); for (const k of ['que', 'como', 'viento']) if (URLP.has(k)) $(k).value = URLP.get(k); $('red').checked = URLP.has('red');
+const plantas = {}, trae = q => plantas[q] ??= traePlanta(q); let grupos = [], suyos = [], alto = 1, centro = 0, foco = null, sembrada = false, turno = 0, primera = true;
+const CAL = new THREE.MeshStandardMaterial({ color: '#d8d0bf', roughness: 1 }), muro = (x, z, ancho = 2.5) => { const m = new THREE.Mesh(new THREE.BoxGeometry(ancho, 3.1, .3), CAL); m.position.set(x, 1.55, z - .15); m.castShadow = m.receiveShadow = true; return m; }, elige = k => { $('que').value = k; arma(); };
+function limpia() { grupos.forEach(g => g.suelta()); suyos.forEach(g => g.removeFromParent()); sacaCarteles(); grupos = []; suyos = []; sem = 7; }
+const mide = geo => { geo.computeBoundingBox(); const b = geo.boundingBox; return { de: b.min.x, a: b.max.x, alto: b.max.y }; }, mideGrupo = g => { const b = new THREE.Box3().setFromObject(g); return { de: b.min.x, a: b.max.x, alto: b.max.y }; };
+const agrega = o => { suyos.push(o); esc.add(o); return o; }, pone = (n, puntos, hasta, fijo) => { const g = new Matas(n, puntos, hasta); g.fijo = fijo; grupos.push(g); esc.add(g.grupo); return g; };
+// una flor adentro de una maceta, en x, z
+async function enMaceta(flor, m, x, z) { const f = PLANTAS[flor], n = f.nueva ? await trae(flor) : null, L = cabe(flor, m).map(([a, y, b, e], i) => [x + a, z + b, i * 2.1 + x, e, y]), sueltas = n ? [] : await Promise.all(L.map(() => nuestro(f.hoy))); return () => { agrega(maceta(m)).position.set(x, 0, z); if (n) pone(n, L, f.hasta, 'cerca'); sueltas.forEach((o, i) => { const [a, b, g, e, y] = L[i]; o.position.set(a, y, b); o.rotation.y = g; o.scale.setScalar(e); agrega(o); }); }; }
+async function macetero(yo, flores, vista) { const M = Object.keys(MACETAS), paso = 1.15, fila = 1.35, L = await Promise.all(flores.flatMap((f, j) => M.map((m, i) => enMaceta(f, m, (i - (M.length - 1) / 2) * paso, (j - (flores.length - 1) / 2) * fila)))); if (yo !== turno) return; limpia(); sembrada = false; L.forEach(hace => hace()); const z = ((flores.length - 1) / 2) * fila + .42;
+  M.forEach((m, i) => cartel(MACETAS[m].nombre, { x: (i - (M.length - 1) / 2) * paso, z })); if (flores.length > 1) flores.forEach((f, j) => cartel(PLANTAS[f].nombre, { x: -(M.length / 2) * paso - .1, z: (j - (flores.length - 1) / 2) * fila, hace: () => elige(f) })); if (primera) camara(vista); else Object.assign(CAM, vista); }
+
+async function armaConjunto(yo, { filas, vista, mira: hacia }) {
+  const que = filas.flatMap(f => f.que), traidas = Object.fromEntries(await Promise.all(que.map(async q => [q, await (PLANTAS[q].nueva ? trae(q) : nuestro(PLANTAS[q].hoy))]))); if (yo !== turno) return; limpia(); foco = hacia; sembrada = false;
+  for (const { z, que } of filas) { const L = []; let x = 0; for (const q of que) { const p = PLANTAS[q], t = traidas[q], m = p.nueva ? mide(t.geos.cerca_0) : mideGrupo(t), texto = p.corto ?? p.nombre, ancho = Math.max(p.pared ? 2.5 : 0, m.a - m.de, texto.length * .0053 * (vista.d - z)) + .12 + vista.d * .006; L.push({ q, p, t, texto, x: x + ancho / 2 - (p.pared ? 0 : (m.a + m.de) / 2) }); x += ancho; }
+    for (const l of L) { const px = l.x - x / 2; if (l.p.pared) agrega(muro(px, z)); if (l.p.nueva) pone(l.t, [[px, z, 0, 1]], l.p.hasta, 'cerca'); else agrega(l.t).position.set(px, 0, z); cartel(l.texto, { x: px, z: z + .1, hace: () => elige(l.q) }); } }
+  if (primera) camara(vista); else Object.assign(CAM, vista); }
+
+async function armaUna(yo, q) {
+  const f = PLANTAS[q], como = $('como').value, { lado = 1, hasta = [3.5, 10] } = f; if (como === 'macetas') { foco = null; alto = 1; centro = -.8; return macetero(yo, [q], { yaw: 0, pit: .22, d: 6.4 }); }
+  const tamaños = como === 'tamaños', [p, ...nue] = await Promise.all([f.nueva ? trae(q) : null, ...(f.hoy ? (tamaños ? ['a', 'b'] : ['a']).map(t => nuestro(f.hoy, t)) : [])]); if (yo !== turno) return; limpia(); foco = null; sembrada = como === 'mata' || como === 'campo';
+  const med = p ? [mide(p.geos.cerca_0)] : nue.map(mideGrupo), ancho = Math.max(f.pared ? 2.5 : 0, ...med.map(m => m.a - m.de)); alto = Math.max(...med.map(m => m.alto)); let n = 1; const paso = ancho * 1.12, punto = (x, z) => [x, z, az(0, 6.283), az(.8, 1.15)];
+  if (!sembrada) { const T = p ? tamaños ? TALLAS : TALLAS.slice(0, 1) : nue; n = T.length; T.forEach((t, i) => { const x = (i - (n - 1) / 2) * paso; if (f.pared) agrega(muro(x, 0)); if (p) pone(p, [[x, 0, f.pared ? 0 : .4, 1]], hasta, t); else agrega(t).position.set(x, 0, 0); if (tamaños) cartel((p ? ['de cerca', 'a media distancia', 'de lejos'] : ['de cerca', 'de lejos'])[i], { x, z: .1 }); }); centro = -paso * n * .14; } // corrido, para que el panel no la tape
+  else { const L = [], arbol = alto > 2.5, k = como === 'mata' ? arbol ? 9 : 60 : arbol ? 250 : 6000, r = Math.sqrt(k / Math.PI) * lado; for (let i = 0; i < k; i++) { const a = i * 2.39996, d = Math.sqrt((i + .5) / k) * r; L.push(punto(Math.cos(a) * d + az(-.3, .3) * lado, Math.sin(a) * d + az(-.3, .3) * lado)); } pone(p, L, hasta, null); centro = 0; }
+  const vista = { yaw: f.pared ? .15 : .3, pit: como === 'campo' ? .16 : .2, d: !sembrada ? Math.max(alto * 2.5, paso * n * 1.4) : como === 'mata' ? Math.max(alto * 3.6, lado * 9) : Math.max(alto * 7, 12) }; if (primera) camara(vista); else Object.assign(CAM, { d: vista.d }); }
+
+async function arma() { const yo = ++turno, q = $('que').value, c = CONJUNTOS[q], f = PLANTAS[q], hay = { sola: true, tamaños: true, macetas: f?.flor, mata: f?.nueva && !f.pared, campo: f?.nueva && !f.pared }; if (f && !hay[$('como').value]) $('como').value = 'sola';
+  if (c?.macetas) { foco = c.mira; await macetero(yo, Object.keys(FLORES), c.vista); } else await (c ? armaConjunto(yo, c) : armaUna(yo, q)); if (yo !== turno) return; primera = false; CAM.min = Math.min(1.6, CAM.d * .2); $('fila_como').hidden = !f; for (const v in hay) $('como').querySelector(`[value=${v}]`).hidden = !hay[v]; $('fuente').hidden = !f?.nota; $('fuente').textContent = f?.nota ?? ''; }
+$('que').onchange = $('como').onchange = arma; await arma();
+const datos = { cuadros: 0, desde: performance.now() }; let antes = performance.now(); globalThis.PROTO = { lista: true, CAM, R, get grupos() { return grupos; }, get suyos() { return suyos; } };
+R.setAnimationLoop(ahora => { reloj.value += Math.min(.1, Math.max(0, ahora - antes) / 1000); antes = ahora; viento.value = +$('viento').value; const s = Math.min(60, Math.max(2.5, CAM.d * .9)); if (foco) mira(...foco, s); else mira(centro, alto * .45, 0, s); for (const g of grupos) { g.planta.material.wireframe = $('red').checked; g.dibuja(cam); } ponCarteles(); R.info.reset(); R.render(esc, cam);
+  datos.cuadros++; if (ahora - datos.desde < 500) return; const c = grupos.map(g => g.cuenta()), s2 = k => c.reduce((a, q) => a + q[k], 0), f = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`, num = x => Math.round(x).toLocaleString('es-AR'), T = [...c.map(q => q.triangulos), ...suyos.filter(g => g.userData.triangulos).map(g => g.userData.triangulos)];
+  $('datos').innerHTML = f('Cuadros por segundo', Math.round(datos.cuadros * 1000 / (ahora - datos.desde))) + (foco ? '' : sembrada ? f('Plantas a la vista', num(s2('matas'))) + f('Triángulos', num(s2('triangulos'))) + f('Dibujos (más otros tantos de sombra)', s2('dibujos')) : T.length < 4 ? f('Triángulos', T.map(num).join(' · ')) + f('Alto', alto.toFixed(2).replace('.', ',') + ' m') : f('Triángulos en total', num(T.reduce((a, t) => a + t, 0)))); Object.assign(datos, { cuadros: 0, desde: ahora }); });

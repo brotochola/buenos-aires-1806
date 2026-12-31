@@ -66,7 +66,28 @@ float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(
 
 // la placa admite 16 texturas por material, y el piso las usa todas. Una es la tablita con que three.js calcula el brillo (dfgLUT): aca se la cambia por la cuenta aproximada de Karis, y queda lugar para la sombra de los faroles
 const sinTabla = s => s.replace('uniform sampler2D dfgLUT;', 'vec2 brillo(float r,float v){vec4 q=r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);return vec2(-1.04,1.04)*(min(q.x*q.x,exp2(-9.28*v))*q.x+q.y)+q.zw;}').replace(/texture2D\( dfgLUT, vec2\( ([\w.]+), (\w+) \) \)\.rg/g, 'brillo($1,$2)');
-const F = x => x.toFixed(6), COMUN = `
+const F = x => x.toFixed(6);
+// ---------- la luz de los faroles ----------
+const PARPA = 'float parpa(float f){float a=t*6.+f*371.;return .80+.26*vn(vec2(a,f*57.))+.10*sin(a*2.3+3.*vn(vec2(a*.6,f)));}';
+const LLAMA = `vec3 llama(vec3 B){if(vela>0.)B.r=mix(B.r,max(B.r,(B.g-lAb.g)*2.17),smoothstep(.62,.9,B.r/lTop.x));return B;} // cerca de un farol la luz guardada se corta: el rojo pasa del tope y el verde no, y quedaba un halo verdoso. La llama tiene siempre el mismo rojo por cada verde, asi que se lo repone`;
+const VELAS = `// si la luz del farol de mano i llega hasta v (metros al costado del farol) sin cruzar una pared. uPared: 64 rumbos por farol, un byte cada uno (hastaPared, en visor.js). Se miran los dos rumbos vecinos, y eso ablanda el borde
+float corte(int q,float h){float m=float(uPared[q>>4][(q>>2)&3]>>uint((q&3)*8)&255u)*${F(9.6 / 255)};return 1.-smoothstep(m+.22,m+.5,h);}
+float pared(int i,vec2 v){float a=atan(v.y,v.x)*10.185916+64.,k=floor(a),h=length(v);return mix(corte(i*64+(int(k)&63),h),corte(i*64+(int(k)+1&63),h),a-k);}
+// las dos velas mas cercanas a cada punto, guardadas en una textura
+vec3 velas(vec3 p,vec3 n,bool fijas){float e=0.;if(vela>0.){vec2 u=(p.xz+n.xz*.25-vec2(${CENTROV[0]}.,${CENTROV[1]}.))/${AREAV}.+.5;if(fijas&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.)for(int i=0;i<2;i++){vec4 l=textureLod(tVel,vec2(u.x,(clamp(u.y,.002,.998)+float(i))*.5),0.);if(l.w>0.){
+ vec3 d=l.xyz-p;float r=dot(d,d),w=max(0.,1.-r/150.),som=1.;if(r<60.)for(int j=0;j<${FAROLES.N};j++)if(uFar[j].w>0.&&uFar[j].w<1.5&&dot(l.xyz-uFar[j].xyz,l.xyz-uFar[j].xyz)<.05)som=mix(1.,tapa(j,p,.12),uFar[j].w*min(1.,(60.-r)*.05));
+ e+=w*w*(som*max(dot(n,d)/sqrt(r+1e-4)*.88+.12,0.)/(r*.55+.42)+.42/(r*.6+2.6)*(.4+.6*som))*parpa(l.w);}}
+  // los seis faroles de mano mas cercanos a la camara. w: su parpadeo, mas 1 y su lugar en uFar si hace sombra
+  for(int i=0;i<6;i++){vec4 l=uMano[i];if(l.w<=0.)break;vec3 d=l.xyz-p;float r=dot(d,d);if(r>90.)continue;float w=(1.-r/90.)*sqrt(pared(i,-d.xz)),som=1.;if(w<=0.)continue;int j=int(l.w)-1;if(j>=0&&r<60.)som=mix(1.,tapa(j,p,.06),(uFar[j].w-2.)*min(1.,(60.-r)*.05));e+=w*w*(som*max(dot(n,d)/sqrt(r+1e-4)*.8+.2,0.)/(r*.7+.35)+.25/(r*.6+1.8)*(.4+.6*som))*parpa(fract(l.w));}}
+ float f=0.;if(fiesta>0.){float x=smoothstep(-66.,-61.,p.x)*(1.-smoothstep(-1.,4.,p.x));for(int i=0;i<3;i++){vec2 c=i==0?vec2(6.95,-150.72):i==1?vec2(11.35,-151.6):vec2(.7,-150.9);vec2 d=c-p.yz;float r=dot(d,d)+.05;f+=x*max((n.y*d.x+n.z*d.y)/sqrt(r)*.85+.15,0.)/sqrt(r)*exp(-r*.003)*.40;}
+ f*=.9+.12*vn(vec2(p.x*.9,t*5.));}
+ return vec3(1.,.46,.135)*(e*vela+f*fiesta*vela);}`;
+// lo mismo, para el pasto (mundo/oeste/pasto.js), que calcula su luz en cada punta de la hoja: no mira que hay entre el farol y la hoja. Hacen falta RUIDO, t, lAb y lTop
+export const FAROL_EN_PUNTA = `uniform float vela,fiesta;uniform vec4 uMano[6],uFar[${FAROLES.N}];uniform highp uvec4 uPared[24];uniform sampler2D tVel;float tapa(int j,vec3 p,float aire){return 1.;}
+${PARPA}
+${LLAMA}
+${VELAS}`;
+const COMUN = `
 varying vec3 wP;uniform float barro,cierto,t,vela,fiesta;uniform vec3 sol,solC,lAb;uniform vec4 uMano[6],uFar[${FAROLES.N}];uniform highp uvec4 uPared[24];uniform highp sampler2DShadow tFar;uniform sampler2D tAlt,tVel;${RUIDO}
 uniform float kLuz;uniform vec2 lTop;
 #ifdef HORNO
@@ -86,26 +107,15 @@ vec3 nW;float rug,oscuro;
 // cuanto cielo ve cada punto: mapa de alturas visto desde arriba, borroneado (P(altura<y) con Chebyshev)
 float cielo(vec3 p,vec3 n){vec2 u=(p.xz+n.xz*1.1-vec2(${CENTRO[0]}.,${CENTRO[1]}.))/${AREA}.+.5;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return 1.;float y=p.y+.45+max(n.y,0.)*.25,v=0.;
  for(int i=0;i<3;i++){float l=i==0?1.2:i==1?2.8:4.3;vec2 m=textureLod(tAlt,u,l).rg*vec2(8.,64.);float d=m.r-y,s=max(m.g-m.r*m.r,.12);v+=(d>0.?s/(s+d*d):1.)*(i==0?.40:i==1?.36:.24);}return clamp(v,0.,1.);}
-float parpa(float f){float a=t*6.+f*371.;return .80+.26*vn(vec2(a,f*57.))+.10*sin(a*2.3+3.*vn(vec2(a*.6,f)));}
+${PARPA}
 // cuanto deja pasar lo que hay entre el farol j y el punto p (faroles.js): 1, todo. uFar: donde esta y con que fuerza hace sombra, mas 2 si es de mano. aire: a cuanto de lo que tapa empieza la sombra
-vec3 llama(vec3 B){if(vela>0.)B.r=mix(B.r,max(B.r,(B.g-lAb.g)*2.17),smoothstep(.62,.9,B.r/lTop.x));return B;} // cerca de un farol la luz guardada se corta: el rojo pasa del tope y el verde no, y quedaba un halo verdoso. La llama tiene siempre el mismo rojo por cada verde, asi que se lo repone
+${LLAMA}
 float tapa(int j,vec3 p,float aire){vec3 v=p-uFar[j].xyz,m=abs(v);float z,s,c;vec2 u;if(m.x>=m.y&&m.x>=m.z){z=m.x;s=sign(v.x);c=s>0.?0.:1.;u=vec2(v.z*s,v.y);}else if(m.y>=m.z){z=m.y;s=sign(v.y);c=s>0.?2.:3.;u=vec2(v.x*s,v.z);}else{z=m.z;s=sign(v.z);c=s>0.?4.:5.;u=vec2(-v.x*s,v.y);}
  float d=${F(FAROLES.LEJOS / (FAROLES.LEJOS - FAROLES.CERCA))}-${F(FAROLES.LEJOS * FAROLES.CERCA / (FAROLES.LEJOS - FAROLES.CERCA))}/max(z-aire,${F(FAROLES.CERCA)}),e=0.;u=vec2(c,float(j))+.5+u/z*${F(.5 / FAROLES.BORDE)};
  // la llama detras de los vidrios no es un punto: lejos, el borde es mas blando. Seis lecturas repartidas en redondo, giradas en cada pixel
  float g=6.2832*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))),R=min(.7+z*.55,4.2)*${F(1 / FAROLES.LADO)};
  for(int i=0;i<6;i++){float a=g+float(i)*2.39996;e+=textureGrad(tFar,vec3((u+vec2(cos(a),sin(a))*R*sqrt((float(i)+.5)/6.))/vec2(6.,${FAROLES.N}.),d),vec2(0.),vec2(0.));}return e/6.;}
-// si la luz del farol de mano i llega hasta v (metros al costado del farol) sin cruzar una pared. uPared: 64 rumbos por farol, un byte cada uno (hastaPared, en visor.js). Se miran los dos rumbos vecinos, y eso ablanda el borde
-float corte(int q,float h){float m=float(uPared[q>>4][(q>>2)&3]>>uint((q&3)*8)&255u)*${F(9.6 / 255)};return 1.-smoothstep(m+.22,m+.5,h);}
-float pared(int i,vec2 v){float a=atan(v.y,v.x)*10.185916+64.,k=floor(a),h=length(v);return mix(corte(i*64+(int(k)&63),h),corte(i*64+(int(k)+1&63),h),a-k);}
-// las dos velas mas cercanas a cada punto, guardadas en una textura
-vec3 velas(vec3 p,vec3 n,bool fijas){float e=0.;if(vela>0.){vec2 u=(p.xz+n.xz*.25-vec2(${CENTROV[0]}.,${CENTROV[1]}.))/${AREAV}.+.5;if(fijas&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.)for(int i=0;i<2;i++){vec4 l=textureLod(tVel,vec2(u.x,(clamp(u.y,.002,.998)+float(i))*.5),0.);if(l.w>0.){
- vec3 d=l.xyz-p;float r=dot(d,d),w=max(0.,1.-r/150.),som=1.;if(r<60.)for(int j=0;j<${FAROLES.N};j++)if(uFar[j].w>0.&&uFar[j].w<1.5&&dot(l.xyz-uFar[j].xyz,l.xyz-uFar[j].xyz)<.05)som=mix(1.,tapa(j,p,.12),uFar[j].w*min(1.,(60.-r)*.05));
- e+=w*w*(som*max(dot(n,d)/sqrt(r+1e-4)*.88+.12,0.)/(r*.55+.42)+.42/(r*.6+2.6)*(.4+.6*som))*parpa(l.w);}}
-  // los seis faroles de mano mas cercanos a la camara. w: su parpadeo, mas 1 y su lugar en uFar si hace sombra
-  for(int i=0;i<6;i++){vec4 l=uMano[i];if(l.w<=0.)break;vec3 d=l.xyz-p;float r=dot(d,d);if(r>90.)continue;float w=(1.-r/90.)*sqrt(pared(i,-d.xz)),som=1.;if(w<=0.)continue;int j=int(l.w)-1;if(j>=0&&r<60.)som=mix(1.,tapa(j,p,.06),(uFar[j].w-2.)*min(1.,(60.-r)*.05));e+=w*w*(som*max(dot(n,d)/sqrt(r+1e-4)*.8+.2,0.)/(r*.7+.35)+.25/(r*.6+1.8)*(.4+.6*som))*parpa(fract(l.w));}}
- float f=0.;if(fiesta>0.){float x=smoothstep(-66.,-61.,p.x)*(1.-smoothstep(-1.,4.,p.x));for(int i=0;i<3;i++){vec2 c=i==0?vec2(6.95,-150.72):i==1?vec2(11.35,-151.6):vec2(.7,-150.9);vec2 d=c-p.yz;float r=dot(d,d)+.05;f+=x*max((n.y*d.x+n.z*d.y)/sqrt(r)*.85+.15,0.)/sqrt(r)*exp(-r*.003)*.40;}
- f*=.9+.12*vn(vec2(p.x*.9,t*5.));}
- return vec3(1.,.46,.135)*(e*vela+f*fiesta*vela);}
+${VELAS}
 // La mugre, igual para todos: una sola textura de ruido leida a varias escalas. p: punto; n: hacia donde mira; k: cuanto (0 a 1); pie: altura sobre el piso o el agua
 vec3 mugre(vec3 c,vec3 p,vec3 n,float k,float pie){
  vec2 q=vec2(abs(n.x)>abs(n.z)?p.z:p.x,p.y);if(abs(n.y)>.7)q=p.xz;float g=fbm(q*.31+5.),m=fbm(q*1.3+17.),f=fb3(q*5.1+3.),lado=1.-smoothstep(.45,.8,abs(n.y));
@@ -554,22 +564,23 @@ export const sinContacto = m => Object.assign(m, { blending: THREE.CustomBlendin
 // enDos: para donde hay muchas hojas pisadas (los cercos y las quintas). En una copa se pisan veinte tarjetas, y cada una calculaba la luz entera para quedar tapada por la siguiente.
 //   Primero va una pasada que solo escribe la profundidad, con el recorte de la hoja y sin luz (parte 'fondo'); despues la del color, que no recorta nada y pinta solo donde la profundidad es
 //   exactamente la suya (parte 'color'): cada punto se ilumina una vez. Las dos partes van en userData.partes, y las usa porVista(), en recorte.js. El material entero queda para las sombras.
-export function materiaPlanta(map, { viento = .02, hoja = true, corte = .42, rugosa = hoja ? .72 : .92, ambiente = .5, enDos = false, parte = '' } = {}) {
-  const m = new THREE.MeshStandardMaterial({ map, roughness: rugosa, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, vertexColors: true, alphaTest: hoja && parte !== 'color' ? corte : 0 }); m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; m.envMapIntensity = ambiente; if (hoja && parte !== 'color') m.alphaToCoverage = true;
+// malla: las hojas son de verdad y no hay nada que recortar (mundo/plantas/mallas.js). map trae solo las nervaduras, en gris; el cuarto canal del color dice que es cada punto: 1 hoja, .67 petalo, .33 tallo o fruta, 0 tronco (va con corteza).
+export function materiaPlanta(map, { viento = .02, hoja = true, corte = .42, rugosa = hoja ? .72 : .92, ambiente = .5, enDos = false, malla = false, parte = '' } = {}) {
+  const recorta = hoja && !malla && parte !== 'color', m = new THREE.MeshStandardMaterial({ map: malla ? null : map, roughness: rugosa, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, vertexColors: true, alphaTest: recorta ? corte : 0 }); m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; m.envMapIntensity = ambiente; if (recorta) m.alphaToCoverage = true;
   if (parte === 'fondo') m.colorWrite = false; else sinContacto(m); if (parte === 'color') { m.depthFunc = THREE.EqualDepth; m.depthWrite = false; } if (enDos) m.userData.partes = ['fondo', 'color'].map(parte => materiaPlanta(map, { viento, hoja, corte, rugosa, ambiente, parte }));
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#b8452a') } }); s.vertexShader = VERT(s.vertexShader).replace('#include <common>', `#include <common>\nuniform float t;${hoja && viento < .1 ? 'varying vec3 vTo;' + TONO : ''}`); if (hoja && viento < .1) s.vertexShader = s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvTo=vec3(1.);\n#ifdef USE_INSTANCING\nvTo=tonoDe(instanceMatrix[3].xz);\n#endif');
+    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#b8452a') } }, malla ? { tNer: { value: map } } : null); s.vertexShader = VERT(s.vertexShader).replace('#include <common>', `#include <common>\nuniform float t;${hoja && viento < .1 ? 'varying vec3 vTo;' + TONO : ''}${malla ? 'varying vec2 vNer;' : ''}`); if (malla) s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvNer=uv;'); if (hoja && viento < .1) s.vertexShader = s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvTo=vec3(1.);\n#ifdef USE_INSTANCING\nvTo=tonoDe(instanceMatrix[3].xz);\n#endif');
     if (viento) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
     #ifdef USE_INSTANCING
     {vec2 o=vec2(instanceMatrix[3].x,instanceMatrix[3].z);float f=dot(o,vec2(.13,.17)),k=ext.x*ext.x*${viento.toFixed(4)};float r=.55+.45*sin(t*.37+o.x*.013+o.y*.009);transformed.x+=k*r*(.6+sin(t*1.5+f+position.y*.6));transformed.z+=k*r*.6*sin(t*1.9+f*1.7+position.x);${viento > .1 ? '{float d=distance(vec3(o.x,instanceMatrix[3].y+.6,o.y),cameraPosition);transformed*=smoothstep(.9,1.9,d);transformed.xz*=1.+.14*smoothstep(20.,42.,d);}' : ''}} // la mata que queda pegada a la camara no se dibuja
     #endif`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono;${hoja && viento < .1 ? 'varying vec3 vTo;' : ''}${COMUN}`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=.86+.3*vn(wP.xz*.7);' + (hoja && viento < .1 ? 'diffuseColor.rgb*=vTo*.86;{vec2 d=fwidth(vMapUv)*vec2(1536.,1024.);diffuseColor.a*=1.+.55*max(0.,log2(max(max(d.x,d.y),1.)));}' /* de lejos la hoja chica se promedia con el aire y desaparecia: se le devuelve el cuerpo */ : '') + 'diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);')
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${hoja ? 'normal*=faceDirection;' : ''}nW=normalize(inverseTransformDirection(normal,viewMatrix));`)
-      .replace('#include <lights_fragment_end>', LUZ.replace('vec3 nC=inverseTransformDirection(normalize(nonPerturbedNormal),viewMatrix);if(dot(nC,nW)<0.)nC=-nC;', 'vec3 nC=nW;') + (hoja ? 'reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.1,1.15,.55)*solC*.045*pow(max(dot(normalize(wP-cameraPosition),sol),0.),3.)*vExt.y;' : '') + (viento > .1 ? 'reflectedLight.directSpecular*=.10;reflectedLight.indirectSpecular*=.5;' : '')).replace('#include <fog_fragment>', AIRE);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono;${hoja && viento < .1 ? 'varying vec3 vTo;' : ''}${malla ? 'varying vec2 vNer;uniform sampler2D tNer;float corteza;' : ''}${COMUN}`)
+      .replace('#include <color_fragment>', '#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=.86+.3*vn(wP.xz*.7);' + (malla ? '{float h=step(.83,vColor.a),n=texture2D(tNer,vNer).r*h;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.35+vec3(.045,.05,.03),n*.75)*mix(vec3(1.),vTo,h*.4);if(vColor.a<.17){corteza=mix(vn(vec2(dot(wP.xz,vec2(.8,.6))*46.,wP.y*8.)),vn(vec2(dot(wP.xz,vec2(-.6,.8))*46.,wP.y*8.+7.)),.5)*.7+vn(wP.xz*19.+wP.y*31.)*.3;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33)))*vec3(1.16,1.,.82),.6)*(.45+1.15*corteza);}}' /* el tono de cada una, solo en las hojas y a medias: las flores no cambian */ : hoja && viento < .1 ? 'diffuseColor.rgb*=vTo*.86;{vec2 d=fwidth(vMapUv)*vec2(1536.,1024.);diffuseColor.a*=1.+.55*max(0.,log2(max(max(d.x,d.y),1.)));}' /* de lejos la hoja chica se promedia con el aire y desaparecia: se le devuelve el cuerpo */ : '') + 'diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${hoja ? 'normal*=faceDirection;' : ''}${malla ? 'if(vColor.a<.17){float ce=1.-smoothstep(5.,14.,length(vViewPosition));if(ce>0.){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),R1=cross(sy,normal),R2=cross(normal,sx);float de=dot(sx,R1);vec3 gr=sign(de)*(dFdx(corteza)*R1+dFdy(corteza)*R2)*.016*ce;gr*=min(1.,.8*abs(de)/max(length(gr),1e-12));normal=normalize(max(abs(de),1e-12)*normal-gr);}}' /* el relieve de la corteza, solo cerca */ : ''}nW=normalize(inverseTransformDirection(normal,viewMatrix));`)
+      .replace('#include <lights_fragment_end>', LUZ.replace('vec3 nC=inverseTransformDirection(normalize(nonPerturbedNormal),viewMatrix);if(dot(nC,nW)<0.)nC=-nC;', 'vec3 nC=nW;') + (hoja ? 'reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.1,1.15,.55)*solC*' + (malla ? 'step(.5,vColor.a)*.17*max(-dot(nW,sol),0.)*vExt.y*vExt.y;' /* la que tiene el sol del otro lado deja pasar un poco */ : '.045*pow(max(dot(normalize(wP-cameraPosition),sol),0.),3.)*vExt.y;') : '') + (viento > .1 ? 'reflectedLight.directSpecular*=.10;reflectedLight.indirectSpecular*=.5;' : '')).replace('#include <fog_fragment>', AIRE);
     fundido(s, false, parte === 'color'); if (parte) s.vertexShader = 'invariant gl_Position;\n' + s.vertexShader; // la posicion tiene que salir identica en las dos partes
     if (parte === 'fondo') s.fragmentShader = SOLO_FONDO;
-  }; m.customProgramCacheKey = () => 'pl10' + (hoja ? 'h' : '') + viento + parte; return m;
+  }; m.customProgramCacheKey = () => 'pl12' + (hoja ? 'h' : '') + (malla ? 'm' : '') + viento + parte; return m;
 }
 // lo unico que hace falta para saber que puntos tapa una hoja: la trama del cambio de modelo, y el recorte con el mismo cuerpo que se le devuelve de lejos en el color
 const SOLO_FONDO = `uniform sampler2D map;uniform float alphaTest;varying vec2 vMapUv;flat varying vec2 vLod;

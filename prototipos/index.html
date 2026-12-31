@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Prototipos de animales</title>
+<link rel="stylesheet" href="panel.css">
+<div id="carteles"></div>
+<div id="panel">
+  <h1>Animales</h1>
+  <nav><b>Animales</b> <a href="plantas.html">Plantas</a> <a href="pasto.html">Pasto</a></nav>
+  <label><span>Qué</span><select id="que"></select></label>
+  <p id="fuente" hidden></p>
+  <label><span>Con recado criollo</span><input type="checkbox" id="recado" checked></label>
+  <label><span>Quién monta</span><select id="monta"><option value="">Nadie</option><option value="paisano">Paisano</option><option value="hombre">Hombre de sombrero</option><option value="negro">Negro</option><option value="senor">Señor</option><option value="forastero">Forastero</option><option value="mujer">Mujer</option><option value="negra">Negra</option><option value="senora">Señora</option><option value="varios">Un poco de cada uno</option></select></label>
+  <div id="acciones"></div>
+  <label class="deuno"><span>Cuántos</span><select id="cuantos"><option>1</option><option>10</option><option>50</option><option>200</option><option>1000</option></select></label>
+  <label><span>Malla</span><select id="malla"><option value="">Según la distancia</option><option value="original">Original, sin achicar</option><option value="cerca">De cerca</option><option value="medio">A media distancia</option><option value="lejos">De lejos</option></select></label>
+  <label><span>Ver los triángulos</span><input type="checkbox" id="red"></label>
+  <table id="datos"></table>
+  <p id="ayuda">Arrastrar gira la cámara y la rueda acerca. En "Todos juntos", tocá un nombre para verlo solo. Con muchos, cada uno hace lo suyo; los botones mandan al del medio.</p>
+</div>
+<script type="module" src="ver.js"></script>
+</html>

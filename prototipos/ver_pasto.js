@@ -1,6 +1,6 @@
-// Pagina para probar el pasto nuevo (pasto.js) en el campo de verdad: el piso, los arroyos, los arboles, la luz y la imagen final son los del juego. Las matas de siempre no se dibujan.
+// Pagina para elegir como es el pasto (mundo/oeste/pasto.js), en el campo del juego: el piso, los arroyos, los arboles, la luz y la imagen final son los de siempre. Los valores de entrada son los que usa el juego (CONFIG).
 // En la direccion queda lo que se elige en el panel: ?v=vado&largo=1.9&grosor=1.5&tri=3,1,1,1&hasta=7,11.5,14,58&cuanto=.7&tupido=3.5&viento=.6&pisar=1&otras=1&red=1
-// Ademas: &x=70&z=-1500&yaw=1.2&pit=-.2&ojo=1.6 para pararse en otro lado, &t=5 para congelar el viento, &limpio para sacar el panel, y &que=nada o &que=ahora (las matas del juego) para comparar
+// Ademas: &x=70&z=-1500&yaw=1.2&pit=-.2&ojo=1.6 para pararse en otro lado, &t=5 para congelar el viento, &limpio para sacar el panel, y &que=nada para verlo sin pasto
 import * as THREE from '../src/lib/three.js';
 import { ponerOeste } from '../mundo/oeste/oeste.js';
 import { U, RUIDO, tRuido, fotosListas } from '../src/dibujo/materia.js';
@@ -12,7 +12,7 @@ import { A } from '../src/ajustes.js';
 import { VISTAS, suave, clamp } from '../src/datos.js';
 import { suelo } from '../src/terreno.js';
 import { SITIO } from '../src/rutas.js';
-import { ponerPasto, CONFIG, TRIANGULOS, LIMITE } from './pasto.js';
+import { CONFIG, TRIANGULOS, LIMITE } from '../mundo/oeste/pasto.js';
 
 const $ = id => document.getElementById(id), URLP = new URLSearchParams(location.search), num = (k, d) => URLP.has(k) ? +URLP.get(k) : d;
 const LUGARES = { abierto: ['Campo abierto', [-720, -3040], [-760, -3080]], orilla: ['Orilla de un arroyo', [930, -1900], [960, -1870]], huella: ['Camino entre pastos', [960, -1690], [960, -1730]], vado: ['Vado del zanjón'], miserere: ['Corrales de Miserere'], quinta: ['Quinta sembrada', [150, -1560], [60, -1700]] };
@@ -27,7 +27,7 @@ function muestra() { for (const k of LISOS) { $(k).value = C[k]; const o = $(k).
 function guarda() { // en la direccion va solo lo que no es de entrada
   const q = new URLSearchParams(location.search), E = DE_ENTRADA, pone = (k, v, era) => { if (String(v) === String(era)) q.delete(k); else q.set(k, v); }; for (const k of LISOS) pone(k, C[k], E[k]); pone('pisar', +C.pisar, +E.pisar); pone('tri', C.tramos.map(t => t.triangulos), E.tramos.map(t => t.triangulos)); pone('hasta', C.tramos.map(t => t.hasta), E.tramos.map(t => t.hasta)); pone('otras', +$('otras').checked, 0); pone('red', +$('red').checked, 0); pone('v', $('v').value, 'abierto'); history.replaceState(null, '', '?' + q.toString().replaceAll('%2C', ','));
 }
-function cambia() { muestra(); P.arma(); guarda(); limpia(); }
+function cambia() { muestra(); usa(); guarda(); limpia(); }
 for (const k of LISOS) $(k).oninput = () => { C[k] = +$(k).value; cambia(); }; $('pisar').onchange = () => { C.pisar = $('pisar').checked; cambia(); }; $('otras').onchange = $('red').onchange = cambia;
 $('tramos').oninput = e => { const i = +e.target.dataset.i, T = C.tramos; if (e.target.tagName === 'SELECT') T[i].triangulos = +e.target.value; else { T[i].hasta = +e.target.value; for (let k = i + 1; k < T.length; k++) T[k].hasta = Math.max(T[k].hasta, T[i].hasta); for (let k = i - 1; k >= 0; k--) T[k].hasta = Math.min(T[k].hasta, T[i].hasta); } cambia(); }; // un tramo empuja a los otros: nunca quedan al reves
 $('cero').onclick = () => { Object.assign(C, structuredClone(DE_ENTRADA)); cambia(); };
@@ -57,16 +57,10 @@ const dondeSombra = new THREE.Vector3(1e9, 0, 0); function sombra(ya) {
 // ---------- el campo del juego, con sus materiales finos ----------
 const fallas = [], OE = await ponerOeste({ esc, falla: t => { fallas.push(t); console.warn(t); } }); OE.G.visible = true;
 const afina = () => esc.traverse(o => { if (o.isMesh && o.material?.userData?.hacer) o.material = o.material.userData.fino ??= o.material.userData.hacer(); });
-// de que esta hecho cada lugar, un punto cada 4 m: es la misma imagen que lee el material del piso
-let piso = null; OE.grupos.piso.traverse(o => { piso ??= o.material; }); if (!piso) { cam.position.set(0, 2, -1500); OE.cuadro(cam); OE.grupos.piso.traverse(o => { piso ??= o.material; }); }
-const uso = (() => { const s = { uniforms: {}, vertexShader: '', fragmentShader: '' }; (piso.userData.fino ??= piso.userData.hacer()).onBeforeCompile(s); const { data, width: w, height: h } = s.uniforms.tUso.value.image, { CU, paso } = OE, o = [0, 0], en = (i, j, k) => data[(clamp(j, 0, h - 1) * w + clamp(i, 0, w - 1)) * 4 + k];
-  return (x, z) => { const a = (z - CU.z0) / paso - .5, b = (x - CU.x0) / paso - .5, i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, lee = k => ((en(i, j, k) * (1 - u) + en(i + 1, j, k) * u) * (1 - v) + (en(i, j + 1, k) * (1 - u) + en(i + 1, j + 1, k) * u) * v) / 255; o[0] = lee(0); o[1] = Math.max(lee(1), lee(2)); return o; }; })();
-const viejos = OE.grupos.pasto.children.slice(0, 8), OTRAS = [3, 4, 5]; // en el orden de ponerPasto(), en oeste.js: corto, mediano, paja, juncos, cardos, alfalfa, fleco y terrones
-const P = ponerPasto({ esc, uso, config: C });
+A.pastoLejos = LIMITE; A.pastoCuanto = 100; const P = OE.pasto, usa = () => { Object.assign(P.config, C); P.arma(); }; usa();
 
-// ---------- que se ve: el pasto nuevo, y nada del de siempre ----------
-// Con pastoCuanto en 0 el juego no planta sus matas ni las revisa en cada cuadro (con pastoLejos en 0 se irian tambien los sembrados). Solo se prenden si se piden los juncos y los cardos, o para medir contra las de ahora
-const CUANTO = A.pastoCuanto; let conViejas = false; function pone(que) { P.G.visible = que === 'nuevo'; const o = $('otras').checked; viejos.forEach((q, i) => { q.visible = q.count > 0 && (que === 'ahora' || o && OTRAS.includes(i)); }); }
+// ---------- que se ve: el pasto, y si se pide, las otras plantas ----------
+function pone(que) { OE.grupos.pasto.visible = que === 'nuevo'; OE.grupos.matas.visible = $('otras').checked; }
 
 // ---------- caminar y mirar ----------
 const YO = { x: 0, z: 0, yaw: 0, pit: 0, ojo: num('ojo', 1.62), pasos: 0 }, teclas = new Set(); let agarra = null;
@@ -85,30 +79,30 @@ const talle = () => { R.setPixelRatio(Math.min(devicePixelRatio, A.puntos)); R.s
 let que = URLP.get('que') || 'nuevo', t = 0; const M = { hilo: [], cuadros: [] };
 function escena() { recorta(); IMG.escena(); }
 function dibuja(dt) {
-  t += dt; U.t.value = IMG.t.value = num('t', t); camina(dt); cam.updateMatrixWorld(); const h0 = performance.now(); mirar(cam, LZ.height); A.pastoCuanto = conViejas || que === 'ahora' || $('otras').checked ? CUANTO : 0; if (OE.cuadro(cam)) R.shadowMap.needsUpdate = true; trabaja(); afinaSiFalta(); EST.corre();
+  t += dt; U.t.value = IMG.t.value = num('t', t); camina(dt); cam.updateMatrixWorld(); const h0 = performance.now(); mirar(cam, LZ.height); pone(que); if (OE.cuadro(cam, LZ.height, dt)) R.shadowMap.needsUpdate = true; trabaja(); afinaSiFalta(); EST.corre();
   sombra();
-  P.mat.wireframe = $('red').checked; if (que === 'nuevo') P.cuadro(cam, LZ.height, dt); R.info.reset(); pone(que); escena();
+  P.mat.wireframe = $('red').checked; R.info.reset(); escena();
   if (IMG.hayContacto) IMG.sombra(); IMG.final(); M.hilo.push(performance.now() - h0); M.cuadros.push(performance.now());
 }
-const mallas = () => { const L = []; esc.traverse(o => { if (!o.isMesh || viejos.includes(o)) return; for (const m of [].concat(o.material)) L.push([o, m]); if (o.customDepthMaterial) L.push([o, o.customDepthMaterial]); }); return L; };
+const mallas = () => { const L = []; esc.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) L.push([o, m]); if (o.customDepthMaterial) L.push([o, o.customDepthMaterial]); }); return L; };
 let vistos = 0; function afinaSiFalta() { let n = 0; for (const g of Object.values(OE.grupos)) n += g.children.length; if (n !== vistos) { vistos = n; afina(); } }
 const med = L => { const q = [...L].sort((a, b) => a - b); return q.length ? q[q.length >> 1] : NaN; }, limpia = () => { M.hilo.length = M.cuadros.length = 0; }, dec = (x, d = 1) => Number.isFinite(x) ? x.toFixed(d).replace('.', ',') : '—', ent = x => Math.round(x).toLocaleString('es-AR');
 const saca = () => ({ hilo: med(M.hilo), fps: (M.cuadros.length - 1) * 1000 / (M.cuadros.at(-1) - M.cuadros[0]) });
 
 // Cuanto tarda un cuadro sin esperar a la pantalla: se dibujan varios seguidos y se espera a que la placa termine (leer un punto la obliga). Mirar los cuadros por segundo no alcanza, porque la pantalla nunca pasa de 60
 const punto = new Uint8Array(4), tanda = n => { const h = performance.now(); for (let i = 0; i < n; i++) dibuja(1 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, punto); return (performance.now() - h) / n; };
-// Sin pasto y con pasto, ida y vuelta: asi el calor de la placa no favorece a ninguno. Con orden = ['nada', 'ahora', 'nuevo'] mide tambien las matas del juego
+// Sin pasto y con pasto, ida y vuelta: asi el calor de la placa no favorece a ninguno
 const espera = ms => new Promise(r => setTimeout(r, ms)); let midiendo = false;
 async function mide(orden = ['nada', 'nuevo'], vueltas = 8, n = 12) {
-  if (midiendo) return; midiendo = true; $('medir').disabled = true; $('medir').textContent = 'Midiendo…'; const era = que, T = Object.fromEntries(orden.map(k => [k, []])); conViejas = orden.includes('ahora'); if (conViejas) que = 'ahora'; await espera(150); while (obras() || EST.cuantos()) await espera(50);
+  if (midiendo) return; midiendo = true; $('medir').disabled = true; $('medir').textContent = 'Midiendo…'; const era = que, T = Object.fromEntries(orden.map(k => [k, []])); await espera(150); while (obras() || EST.cuantos()) await espera(50);
   for (let v = 0; v < vueltas; v++) for (const k of v & 1 ? [...orden].reverse() : orden) { que = k; tanda(3); T[k].push(tanda(n)); await espera(10); }
-  const F = Object.fromEntries(orden.map(k => [k, med(T[k])])); que = era; conViejas = false; limpia(); $('medir').disabled = false; $('medir').textContent = 'Medir cuánto cuesta'; midiendo = false;
+  const F = Object.fromEntries(orden.map(k => [k, med(T[k])])); que = era; limpia(); $('medir').disabled = false; $('medir').textContent = 'Medir cuánto cuesta'; midiendo = false;
   $('medidas').innerHTML = `<tr><td>Un cuadro sin pasto</td><td>${dec(F.nada)} ms</td></tr><tr><td>Un cuadro con pasto</td><td>${dec(F.nuevo)} ms</td></tr><tr><td>Lo que cuesta el pasto</td><td>${dec(F.nuevo - F.nada)} ms</td></tr>`; return { F, T };
 }
 $('medir').onclick = () => mide(); $('v').onchange = () => { va(); guarda(); }; muestra(); va();
 
-camina(0); mirar(cam, LZ.height); OE.cuadro(cam); await fotosListas(); afinaSiFalta(); await EST.prepara(mallas()); que = 'nuevo'; do { dibuja(0); await espera(20); } while (EST.cuantos()); await fotosListas(); que = URLP.get('que') || 'nuevo'; $('carga').remove(); $('panel').hidden = URLP.has('limpio');
-let antes = performance.now(), dato = 0; globalThis.PROTO = { lista: true, esc, uso, P, OE, U, R, YO, M, A, cam, viejos, mide, tanda, limpia, saca, obras, falta: EST.cuantos, fallas, C, cambia, set que(v) { que = v; } };
+camina(0); mirar(cam, LZ.height); OE.cuadro(cam, LZ.height, 0); await fotosListas(); afinaSiFalta(); await EST.prepara(mallas()); que = 'nuevo'; do { dibuja(0); await espera(20); } while (EST.cuantos()); await fotosListas(); que = URLP.get('que') || 'nuevo'; $('carga').remove(); $('panel').hidden = URLP.has('limpio');
+let antes = performance.now(), dato = 0; globalThis.PROTO = { lista: true, esc, P, OE, U, R, YO, M, A, cam, mide, tanda, limpia, saca, obras, falta: EST.cuantos, fallas, C, cambia, set que(v) { que = v; } };
 R.setAnimationLoop(ahora => {
   const dt = clamp((ahora - antes) / 1000, 0, .1); antes = ahora; dibuja(dt);
   if (ahora - dato < 500 || midiendo) return; dato = ahora; const m = saca(), c = P.cuenta(), f = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`; if (M.cuadros.length > 90) limpia();

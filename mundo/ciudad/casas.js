@@ -71,10 +71,10 @@ export function casa(c, F, L, fondo, r, C, J, PZ, extra = {}) { // extra.suelta:
 }
 // ---------- plantas ----------
 // Tienen su propio azar: si se sacan o se cambian, las casas quedan igual. Los modelos estan en mundo/plantas/plantas.js
-const siembra = (PZ, n, p, g, sx = 1, sy = sx) => (PZ['pl_' + n] ??= []).push([...p, g, sx, sy]), flor = r => 'clavel' + (r() * 2 | 0), trepa = r => r() < .55 ? 'jazmin' : 'madreselva';
+const siembra = (PZ, n, p, g, sx = 1, sy = sx, recto) => (PZ['pl_' + n] ??= []).push([...p, g, sx, sy, recto]) /* recto: para donde mira el balcon, si ahi entra un cajon (mundo/plantas/plantas.js) */, flor = r => 'clavel' + (r() * 2 | 0), trepa = r => r() < .55 ? 'jazmin' : 'madreselva';
 function plantasDelFrente(F, L, n, pu, b, pisos, PZ, extra) {
   const o = F(0, 0, 0), r = dado(o[0] + 31.7, o[2] - 12.3), c0 = b * (pu + .5); if (b > 1.9 && r() < (extra.lejos ? .10 : .20)) { const rosa = r() < .35, y = extra.lejos ? .02 : .1; for (const s of r() < .5 ? [-1, 1] : [1]) if (c0 + s * 1.4 > .3 && c0 + s * 1.4 < L - .3) siembra(PZ, rosa ? 'rosal' : flor(r), F(c0 + s * 1.42, y, rosa ? -.36 : -.28), r(0, 6.28), rosa ? .95 : 1.2); }
-  if (pisos > 1 && b > 1.7 && r() < .6) for (let i = 0; i < n; i++) { const k = r() * 3.4 | 0; for (let j = 0; j < k; j++) siembra(PZ, flor(r), F(b * (i + .5) + [-.72, .70, .06][j] + r(-.07, .07), 4.83, -.60), r(0, 6.28), r(.92, 1.12)); }
+  if (pisos > 1 && b > 1.7 && r() < .6) for (let i = 0; i < n; i++) { const k = r() * 3.4 | 0; for (let j = 0; j < k; j++) siembra(PZ, flor(r), F(b * (i + .5) + [-.72, .70, .06][j] + r(-.07, .07), 4.83, -.60), r(0, 6.28), r(.92, 1.12), undefined, j ? undefined : F.g); }
 }
 // el patio va de u = a a u = d, y de v = fd (la espalda de la casa) a v = q; atras de q + 5 esta el fondo
 function plantasDelPatio(F, L, fondo, fd, q, a, d, izq, G, PZ) {
