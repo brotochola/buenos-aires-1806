@@ -4,13 +4,13 @@
 //   uso:   rojo = pisado por la gente; verde = mugre del mercado; azul = lugar tranquilo, donde aguanta el pasto; alfa = pisado por carretas y animales
 import * as THREE from './lib/three.js'; import { RUTAS } from './datos.js'; import { GRILLA } from './terreno.js';
 
-// [puntos x,z ..., medio ancho del manojo, cuanto se marca]
+// [puntos x,z ..., medio ancho del manojo, cuanto se marca]. Los puntos van siempre en el sentido en que crece x (o z): de eso sale para que lado cae el surco
 const A_LO_LARGO_DE_X = [ // las calles entre manzanas, y las que cruzan el mercado de punta a punta
   [[-330, -278, 330, -278], 2.4, .8], [[-330, -148, 330, -148], 2.8, .9], [[-330, -15, -76, -15], 2.3, .8], [[82, -15, 330, -15], 2.3, .8], [[-330, 115, -84, 115], 2.4, .8], [[82, 115, 330, 115], 2.4, .8],
   [[-69, 26, -44, 41, -8, 46, 34, 43, 76, 26], 4.2, 1], [[-79, 72, -34, 69, 12, 72, 48, 65, 78, 60], 4.6, 1], [[-70, -30, -30, -25.5, 26, -26, 76, -32], 2.6, .75], [[-69, -118, -20, -112, 34, -122, 76, -116], 2.4, .5],
 ], A_LO_LARGO_DE_Z = [
   [[-210, -290, -210, 115], 2.4, .8], [[207, -290, 207, 115], 2.4, .8], [[76, -290, 76, 40, 76, 118, 79, 240], 3.2, 1], [[-79, -290, -79, -150, -69.5, -130, -69, 30, -78, 62, -79, 118], 2.8, .95],
-  [[0, -16, -3, -60, 3, -100, -5, -147], 2.4, .75], [[1, 16, 4, 40, 8.7, 70, 8.8, 98], 2.4, .9], [[-72, -144, -48, -78, -8, -20], 2.0, .55], [[73, -144, 40, -80, 8, -20], 2.0, .55],
+  [[-5, -147, 3, -100, -3, -60, 0, -16], 2.4, .75], [[1, 16, 4, 40, 8.7, 70, 8.8, 98], 2.4, .9], [[-72, -144, -48, -78, -8, -20], 2.0, .55], [[73, -144, 40, -80, 8, -20], 2.0, .55],
 ];
 const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function curva(P) { const Q = []; for (let i = 0; i < P.length; i += 2) Q.push([P[i], P[i + 1]]); const R = [], en = i => Q[Math.min(Q.length - 1, Math.max(0, i))]; // pasa por todos los puntos, sin codos
