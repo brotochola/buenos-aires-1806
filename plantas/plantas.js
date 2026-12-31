@@ -2,6 +2,7 @@
 // Donde va cada una: en las casas del mapa lo dice ciudad/casas.js (piezas que empiezan con pl_); en las manzanas de la plaza, enLaPlaza(), aca abajo.
 // Las hojas y flores son plantas/hojas.webp (las dibuja plantas/dibuja.mjs). Los naranjos usan el arbol de oeste/taller.
 import * as THREE from '../lib/three.js';
+import { porVista } from '../recorte.js';
 import { mergeGeometries } from '../lib/three.js';
 import { materiaPlanta, cargaTextura } from '../materia.js';
 import { suelo } from '../terreno.js';
@@ -74,7 +75,7 @@ export async function ponerPlantas({ esc, INS, CIU, frutales, choca, troncos }) 
   enLaPlaza(INS, PL, choca, arboles); PL.pl_naranjo = [...(PL.pl_naranjo || []), ...frutal[0]]; PL.pl_limonero = [...(PL.pl_limonero || []), ...frutal[1]]; const nuevos = { pl_naranjo: PL.pl_naranjo.length - frutal[0].length, pl_limonero: PL.pl_limonero.length - frutal[1].length };
   const G = new THREE.Group(), T = []; esc.add(G);
   const tipo = (L, niveles, radio) => { if (!L?.length) return; const n = L.length, M = new Float32Array(n * 16), m = new THREE.Matrix4(), q = new THREE.Quaternion(); L.forEach((l, i) => m.compose(V(l[0], l[1], l[2]), q.setFromAxisAngle(Y, l[3]), V(l[4], l[5], l[4])).toArray(M, i * 16));
-    T.push({ M, n, hasta: niveles.map(l => l[1] ** 2), g: niveles.map(([f, r, sombra]) => { let tope = 1; for (const a of L) { let c = 0; for (const b of L) if ((a[0] - b[0]) ** 2 + (a[2] - b[2]) ** 2 < (2 * r) ** 2) c++; tope = Math.max(tope, c); } return Object.entries(f).map(([k, g]) => { const o = new THREE.InstancedMesh(g, MAT[k], Math.min(n, tope)); o.frustumCulled = false; o.castShadow = sombra; o.receiveShadow = true; o.count = 0; G.add(o); return o; }); }) }); };
+    T.push({ M, n, hasta: niveles.map(l => l[1] ** 2), g: niveles.map(([f, r, sombra]) => { let tope = 1; for (const a of L) { let c = 0; for (const b of L) if ((a[0] - b[0]) ** 2 + (a[2] - b[2]) ** 2 < (2 * r) ** 2) c++; tope = Math.max(tope, c); } return Object.entries(f).map(([k, g]) => { const o = new THREE.InstancedMesh(g, MAT[k], Math.min(n, tope)); o.frustumCulled = false; o.castShadow = sombra; o.receiveShadow = true; o.count = 0; G.add(o); return porVista(o); }); }) }); };
   const cit = (c, v) => ({ copa: saca(`naranjo0.${v}.hoja`, c), corteza: saca(`naranjo0.${v}.rama`) });
   for (const [k, c] of [['pl_naranjo', 'naranjo'], ['pl_limonero', 'limonero']]) tipo(PL[k], [[cit(c, 'a'), 26, true], [cit(c, 'b'), FRUTAL, true]]);
   for (const [k, n] of [[2, 'higuera0'], [3, 'durazno0']]) tipo(frutal[k], ['a', 'b'].map((v, i) => [{ otra: saca(`${n}.${v}.hoja`), corteza: saca(`${n}.${v}.rama`) }, i ? FRUTAL : 24, true]));

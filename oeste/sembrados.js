@@ -4,6 +4,7 @@ import * as THREE from '../lib/three.js';
 import { materiaPlanta, cargaTextura } from '../materia.js';
 import { suelo } from '../terreno.js';
 import { A } from '../ajustes.js';
+import { porVista } from '../recorte.js';
 import { via, H2, ruido, cauce, laguna } from './relieve.js';
 import { hechoEnPlaza, parcelaEn, enCasa } from './campo.js';
 const LA = 12, LARGO = 1.2, ENTRE = Math.PI * 2 / 8.976, CANTERO = 7, RALO = 36; // un surco cada 70 cm, igual que los del piso (materia.js); de cada siete, uno queda libre para pasar
@@ -18,7 +19,7 @@ export async function ponerSembrados(G, usoEn, px, conFina) {
   // la foto: una tarjeta a lo largo de la hilera y dos cruzadas, para cuando se mira de punta
   const tarjeta = q => { const { alto, foto: [u0, v0, du, dv] } = J.meta[q], P = [], N = [], U = [], E = [], C = [], I = [], una = (x0, z0, x1, z1, a, b) => { const n = P.length / 3, l = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / l * .3, nz = (x1 - x0) / l * .3; for (const [x, z, y, u] of [[x0, z0, 0, a], [x1, z1, 0, b], [x1, z1, 1, b], [x0, z0, 1, a]]) { P.push(x, y * alto, z); N.push(nx, .95, nz); U.push(u0 + du * (.004 + u * .992), 1 - v0 - dv * (.996 - y * .99)) /* la textura entra con el arriba arriba */; E.push(y * alto * 2, .38 + .22 * y); C.push(1, 1, 1); } I.push(n, n + 1, n + 2, n, n + 2, n + 3); };
     una(-.6, 0, .6, 0, 0, 1); const w = q === 'trigo' ? .16 : .25; una(-.3, -w, -.3, w, 0, w / .6); una(.3, w, .3, -w, .5, .5 + w / .6); return geo(P, N, U, E, C, I); };
-  const TOPE = { a: 700, b: 2600, s: 9000 }, B = {}; for (const q of QUE) for (const v of 'abs') { const tope = q === 'trigo' && v !== 's' ? 1400 : TOPE[v], o = new THREE.InstancedMesh(v === 's' ? tarjeta(q) : planta(J.m[q + v]), mat, tope); o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(tope * 3), 3); o.count = 0; o.visible = false; o.frustumCulled = false; o.receiveShadow = true; o.castShadow = v === 'a'; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.instanceColor.setUsage(THREE.DynamicDrawUsage); G.add(o); B[q + v] = o; }
+  const TOPE = { a: 700, b: 2600, s: 9000 }, B = {}; for (const q of QUE) for (const v of 'abs') { const tope = q === 'trigo' && v !== 's' ? 1400 : TOPE[v], o = new THREE.InstancedMesh(v === 's' ? tarjeta(q) : planta(J.m[q + v]), mat, tope); o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(tope * 3), 3); o.count = 0; o.visible = false; o.frustumCulled = false; o.receiveShadow = true; o.castShadow = v === 'a'; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.instanceColor.setUsage(THREE.DynamicDrawUsage); G.add(o); B[q + v] = porVista(o); }
 
   // que hay en cada casillero: [x, y, z, a lo largo de x?, cual, tamano, claro, surco]
   const mapa = new Map(), V4 = [0, 0, 0, 0], NADA = [];

@@ -8,7 +8,13 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 30/12/2026.
 
 ## Ahora mismo
 
-Nada en curso.
+**En la rama `optimizar`:** más velocidad y más realismo, siguiendo [este plan](planes/optimizar-y-realismo.md).
+
+| # | Tarea | Está lista cuando |
+|---|---|---|
+| 40 | **Alta a 60 cuadros en todos lados,** con 400 personas en la GTX 1650, sin perder calidad. Incluye la 38 y la 39 | Las cinco vistas que se miden dan 60 y la placa usa menos de 16 ms |
+| 41 | **El mercado como lo contó Vidal:** se vende en el suelo sobre cueros y desde las carretas, no en ocho mesas con toldo. Los que compran son criados, y a la tarde ya se fue casi todo | Lo que hay a cada hora coincide con Vidal (p. 23) y Gillespie (p. 118) |
+| 12 y 13 | **El suelo, y la gente de cerca** | Están más abajo, en la lista |
 
 ## Le toca a Facundo
 

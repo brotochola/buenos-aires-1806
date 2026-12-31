@@ -226,29 +226,31 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
 // Multitud: la placa mueve los huesos. tH guarda, por cuadro, la matriz de cada hueso (3 texeles).
 // iAnim = primer cuadro, cantidad de cuadros, fase y cuadros por segundo de cada persona.
 export const tGente = { value: 0 };
-export function animaEnPlaca(m, tH, extra) {
+// La posa se calcula una vez por punto y sirve para el lugar y para la normal. huesos: cuantos mueven cada punto (a lo lejos alcanza con dos)
+export function animaEnPlaca(m, tH, extra, huesos = 4) {
   const antes = m.onBeforeCompile, clave = m.customProgramCacheKey(); m.onBeforeCompile = s => {
     antes?.(s); s.uniforms.tH = { value: tH }; s.uniforms.tG = tGente;
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
 attribute vec4 iAnim,skinIndex,skinWeight;${extra ? 'attribute vec3 iManto,iAbajo;varying vec3 vManto,vAbajo;' : ''}uniform highp sampler2D tH;uniform float tG;
 mat4 huesoEn(int b,int f){vec4 x=texelFetch(tH,ivec2(b*3,f),0),y=texelFetch(tH,ivec2(b*3+1,f),0),z=texelFetch(tH,ivec2(b*3+2,f),0);return mat4(x.x,y.x,z.x,0.,x.y,y.y,z.y,0.,x.z,y.z,z.z,0.,x.w,y.w,z.w,1.);}
-mat4 posa(){float c=mod(tG*iAnim.w+iAnim.z,iAnim.y),k=fract(c);int a=int(iAnim.x)+int(c),b=int(iAnim.x)+int(mod(floor(c)+1.,iAnim.y));mat4 m=mat4(0.);
- for(int i=0;i<4;i++){float w=skinWeight[i];if(w>0.){int h=int(skinIndex[i]);m+=(huesoEn(h,a)*(1.-k)+huesoEn(h,b)*k)*w;}}return m;}`)
+mat4 pose_;bool pose_ya=false;mat4 posa(){if(pose_ya)return pose_;pose_ya=true;float c=mod(tG*iAnim.w+iAnim.z,iAnim.y),k=fract(c);int a=int(iAnim.x)+int(c),b=int(iAnim.x)+int(mod(floor(c)+1.,iAnim.y));mat4 m=mat4(0.);
+ for(int i=0;i<${huesos};i++){float w=skinWeight[i];if(w>0.){int h=int(skinIndex[i]);m+=(huesoEn(h,a)*(1.-k)+huesoEn(h,b)*k)*w;}}pose_=m;return m;}`)
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal=normalize(mat3(posa())*objectNormal);')
       .replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed=(posa()*vec4(transformed,1.)).xyz;${extra ? 'vManto=iManto;vAbajo=iAbajo;' : ''}`);
     if (extra) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vManto,vAbajo;').replace('mix(vec3(1.),tM,vM)', 'mix(mix(vec3(1.),vManto,max(vM,0.)),vAbajo,max(-vM,0.))');
-  }; m.customProgramCacheKey = () => clave + 'M' + (extra ? 1 : 0); return m;
+  }; m.customProgramCacheKey = () => clave + 'N' + (extra ? 1 : 0) + huesos; return m;
 }
 // Toma el material del .glb (color + relieve escaneados) y le suma la luz de cielo, las velas y la bruma de la plaza.
 // manto: tinte del poncho o rebozo; en la version de lejos lo limita la mascara _manto del modelo.
-export function materiaGente(orig, { manto = null, tinte = null, lejos = false, cara = null, cosa = false, mancha = 0 } = {}) { // mancha: pelo overo, blanco a parches (el numero cambia el dibujo). cara: recorte de la piel con el doble de detalle, para cuando se conversa
+export function materiaGente(orig, { manto = null, tinte = null, lejos = false, cara = null, cosa = false, mancha = 0, mota = false } = {}) { // mota: el color y la mascara vienen en cada punto, sin foto
+  // mancha: pelo overo, blanco a parches (el numero cambia el dibujo). cara: recorte de la piel con el doble de detalle, para cuando se conversa
   const m = orig.clone(), piel = /^piel/.test(orig.name), ojo = orig.name === 'ojo', ropa = !lejos && !cosa && !tinte && !/^(piel|pelo|ojo|boton|papel|fruta|manta|mota)/.test(orig.name); m.envMapIntensity = .8; m.metalness = 0; m.side = THREE.DoubleSide; m.shadowSide = THREE.DoubleSide;
   if (/^pelo/.test(orig.name)) { m.transparent = false; m.depthWrite = true; m.alphaTest = /ceja|pest/.test(orig.name) ? .16 : .3; m.alphaToCoverage = true; }
   if (ojo) { m.alphaTest = .5; m.envMapIntensity = 1.3; } // la cornea es una capa transparente delante del iris: si se dibuja, tapa el ojo de negro
   if (tinte) m.color.copy(tinte); const tM = { value: manto || new THREE.Color(1, 1, 1) };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#d39a2c') }, tM, tCara: { value: cara } });
-    s.vertexShader = VERT(s.vertexShader); if (lejos) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float _manto;varying float vM;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvM=_manto;');
+    s.vertexShader = VERT(s.vertexShader); if (lejos) s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${mota ? 'attribute vec4 tono_;varying vec3 vTo;' : 'attribute float _manto;'}varying float vM;`).replace('#include <fog_vertex>', `#include <fog_vertex>\n${mota ? 'vM=tono_.a*2.-1.;vTo=tono_.rgb*tono_.rgb;' : 'vM=_manto;'}`);
     if (mancha) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMa;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvMa=position;');
     if (ropa) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCu,vCn;').replace('#include <fog_vertex>', `#include <fog_vertex>
     // el punto de la tela con la persona quieta: asi la mugre no se corre al moverse
@@ -257,9 +259,9 @@ export function materiaGente(orig, { manto = null, tinte = null, lejos = false, 
     #else
     vCu=position;vCn=normal;
     #endif`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${ropa ? 'varying vec3 vCu,vCn;' : ''}${mancha ? 'varying vec3 vMa;' : ''}flat varying vec3 cN;uniform vec3 tono,tM;${lejos ? 'varying float vM;' : ''}${cara ? 'uniform sampler2D tCara;' : ''}${COMUN}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${ropa ? 'varying vec3 vCu,vCn;' : ''}${mancha ? 'varying vec3 vMa;' : ''}flat varying vec3 cN;uniform vec3 tono,tM;${lejos ? 'varying float vM;' : ''}${mota ? 'varying vec3 vTo;' : ''}${cara ? 'uniform sampler2D tCara;' : ''}${COMUN}`)
       .replace('#include <map_fragment>', cara ? `#include <map_fragment>\n{vec2 q=(vMapUv-vec2(.72,.33))/vec2(.265,.37),b=smoothstep(vec2(0.),vec2(.06),q)*smoothstep(vec2(0.),vec2(.06),1.-q);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(tCara,q).rgb*diffuse,b.x*b.y);}` : ojo ? '#include <map_fragment>\ndiffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,.55)*.72;' : '#include <map_fragment>')
-      .replace('#include <color_fragment>', `#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=${lejos ? 'mix(vec3(1.),tM,vM)' : 'tM'};${ropa ? 'diffuseColor.rgb=mugre(diffuseColor.rgb,vCu*3.3,normalize(vCn),.62,vCu.y*2.1);' : ''}${mancha ? `{float l=dot(diffuseColor.rgb,vec3(.3,.59,.11)),b=smoothstep(.0,.05,fb3(vMa.zy*vec2(2.1,2.6)+vMa.x*1.7+${mancha.toFixed(2)})-.47);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60,.54,.45)*(.45+min(l*3.,.75)),b);}` : ''}diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\noscuro=1.;${mota ? 'diffuseColor.rgb*=vTo;' : ''}diffuseColor.rgb*=${lejos ? 'mix(vec3(1.),tM,vM)' : 'tM'};${ropa ? 'diffuseColor.rgb=mugre(diffuseColor.rgb,vCu*3.3,normalize(vCn),.62,vCu.y*2.1);' : ''}${mancha ? `{float l=dot(diffuseColor.rgb,vec3(.3,.59,.11)),b=smoothstep(.0,.05,fb3(vMa.zy*vec2(2.1,2.6)+vMa.x*1.7+${mancha.toFixed(2)})-.47);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60,.54,.45)*(.45+min(l*3.,.75)),b);}` : ''}diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);`)
       .replace('#include <normal_fragment_maps>', (ropa ? `#include <normal_fragment_maps>
       {float ce=1.-smoothstep(5.,13.,length(vViewPosition));if(ce>0.){ // arrugas: pliegues cruzados y desparejos, mas chicos y mas juntos hacia los codos y las rodillas
        vec3 a=abs(vCn);vec2 q=vec2(a.x>a.z?vCu.z:vCu.x,vCu.y);float w=fb3(q*vec2(5.,9.)+3.),hh=fb3(vec2(q.x*7.+w*3.,q.y*17.+w*5.))*.7+fb3(vec2(q.x*30.,q.y*21.)+w)*.3;
@@ -268,7 +270,7 @@ export function materiaGente(orig, { manto = null, tinte = null, lejos = false, 
       .replace('#include <lights_fragment_end>', LUZ + 'if(uPul.x>0.&&all(greaterThan(wP,airO))&&all(lessThan(wP,airO+airT)))reflectedLight.indirectSpecular*=.12;' /* adentro de la pulpería no se refleja el cielo */ + (piel ? 'float ns=dot(nW,sol);reflectedLight.directDiffuse+=diffuseColor.rgb*solC*vec3(.10,.025,.012)*smoothstep(-.35,.1,ns)*(1.-smoothstep(.1,.5,ns));' : ''))
       .replace('#include <fog_fragment>', (piel || ojo ? `gl_FragColor.rgb=mix(vec3(dot(gl_FragColor.rgb,vec3(.3,.59,.11)))*(uPul.x>0.&&all(greaterThan(wP,airO))&&all(lessThan(wP,airO+airT))?vec3(1.42,.80,.34):vec3(1.12,.98,.8)),gl_FragColor.rgb,1.-${piel ? '.30' : '.5'}*min(vela,1.));` : '') + AIRE); // a la luz de la vela el ojo se acostumbra: la piel no se ve tan roja
   };
-  m.customProgramCacheKey = () => 'g11' + (mancha ? 'm' + mancha : '') + (lejos ? 'l' : '') + (piel ? 'p' : '') + (cara ? 'c' : '') + (ojo ? 'o' : '') + (ropa ? 'r' : ''); return m;
+  m.customProgramCacheKey = () => 'g12' + (mancha ? 'm' + mancha : '') + (lejos ? 'l' : '') + (mota ? 't' : '') + (piel ? 'p' : '') + (cara ? 'c' : '') + (ojo ? 'o' : '') + (ropa ? 'r' : ''); return m;
 }
 
 // ---------- cosas ----------

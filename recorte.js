@@ -1,0 +1,49 @@
+// Dibujar solo lo que entra en la vista, y no recalcular lo que nadie mira.
+// three.js descarta objetos enteros, pero un InstancedMesh con 400 rejas es un solo objeto: si se ve una, dibuja las 400.
+//   porVista(im)      `im` sigue siendo la lista completa: la llena quien quiera, como siempre, y es la que hace sombra (lo que queda fuera de cuadro tambien la da).
+//                     En la imagen la reemplaza un gemelo que lleva solo las que se ven. No hace falta tocar nada mas.
+//   mirar(cam, alto)  una vez por cuadro, con la camara ya en su lugar; alto: puntos de alto del lienzo
+//   recorta()         una vez por cuadro, justo antes de dibujar
+//   entra(x, y, z, r) si una esfera toca la vista
+//   envia(a, n)        manda a la placa solo los primeros n lugares de una columna, y no la columna entera
+//   perezoso(o)       mientras `o` no se ve, no se recalculan las matrices de lo que tiene adentro (los huesos, sobre todo)
+//   congela(o)        lo que no se mueve nunca: su matriz se calcula una sola vez
+import * as THREE from './lib/three.js';
+
+export const SOLO_SOMBRA = 5; // la capa de las listas completas: la camara la mira solo mientras se dibujan las sombras (dibujaSombras, en visor.js)
+const LISTAS = [], VP = new THREE.Matrix4(), PM = new THREE.Matrix4(), INV = new THREE.Matrix4(), MUNDO = new Float64Array(20), SUYO = new Float64Array(20), ojo = new THREE.Vector3(), o1 = new THREE.Vector3(), UNO = new THREE.Matrix4(); let puntos = 1;
+
+function planos(m, P) { // izquierda, derecha, abajo, arriba y cerca
+  const e = m.elements; for (let k = 0; k < 5; k++) { const s = k & 1 ? -1 : 1, i = k >> 1, a = e[3] + s * e[i], b = e[7] + s * e[4 + i], c = e[11] + s * e[8 + i], d = e[15] + s * e[12 + i], l = 1 / Math.hypot(a, b, c); P[k * 4] = a * l; P[k * 4 + 1] = b * l; P[k * 4 + 2] = c * l; P[k * 4 + 3] = d * l; }
+}
+export function mirar(cam, alto) { cam.updateMatrixWorld(); VP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); planos(VP, MUNDO); ojo.setFromMatrixPosition(cam.matrixWorld); puntos = alto / (2 * Math.tan(cam.fov * Math.PI / 360)); }
+export function entra(x, y, z, r) { const P = MUNDO; for (let k = 0; k < 20; k += 4) if (P[k] * x + P[k + 1] * y + P[k + 2] * z + P[k + 3] < -r) return false; return true; }
+export function envia(a, n) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
+
+export function porVista(im) {
+  const v = new THREE.InstancedMesh(im.geometry, im.material, im.instanceMatrix.count); v.instanceMatrix.setUsage(THREE.DynamicDrawUsage); v.name = im.name; v.count = 0; v.frustumCulled = false; v.castShadow = false; v.matrixAutoUpdate = false;
+  for (const k of ['geometry', 'material', 'receiveShadow', 'renderOrder', 'boundingSphere']) Object.defineProperty(v, k, { get() { if (k === 'boundingSphere' && !im.boundingSphere) im.computeBoundingSphere(); return im[k]; }, set() { } }); // siempre lo mismo que la lista: si a una le cambian el material, la otra lo toma
+  im.layers.set(SOLO_SOMBRA); im.add(v); LISTAS.push({ im, v, E: new Float32Array(im.instanceMatrix.count * 4), ant: new Int32Array(im.instanceMatrix.count), k: -1, n: -1, ver: -1 }); return im;
+}
+const seVe = o => { for (; o.parent; o = o.parent) if (!o.visible) return false; return o.isScene; };
+export function recorta() {
+  for (const q of LISTAS) {
+    const { im, v, E, ant } = q; if (!(v.layers.mask & 1) || !seVe(im)) continue; const n = im.count, A = im.instanceMatrix.array, ver = im.instanceMatrix.version; let igual = ver === q.ver && n === q.n;
+    if (!igual) { // la esfera de cada una, en las medidas de la lista
+      q.ver = ver; q.n = n; const g = im.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const { center: c, radius } = g.boundingSphere;
+      for (let i = 0, k = 0, e = 0; i < n; i++, k += 16, e += 4) { E[e] = A[k] * c.x + A[k + 4] * c.y + A[k + 8] * c.z + A[k + 12]; E[e + 1] = A[k + 1] * c.x + A[k + 5] * c.y + A[k + 9] * c.z + A[k + 13]; E[e + 2] = A[k + 2] * c.x + A[k + 6] * c.y + A[k + 10] * c.z + A[k + 14];
+        E[e + 3] = Math.sqrt(Math.max(A[k] ** 2 + A[k + 1] ** 2 + A[k + 2] ** 2, A[k + 4] ** 2 + A[k + 5] ** 2 + A[k + 6] ** 2, A[k + 8] ** 2 + A[k + 9] ** 2 + A[k + 10] ** 2)) * radius * 1.05 + .02; } }
+    let P = MUNDO, o = ojo; if (!im.matrixWorld.equals(UNO)) { planos(PM.multiplyMatrices(VP, im.matrixWorld), P = SUYO); o = o1.copy(ojo).applyMatrix4(INV.copy(im.matrixWorld).invert()); }
+    let k = 0; const f = puntos * puntos * 4; // lo que mide menos de un punto de la pantalla tampoco se dibuja: solo titila
+    for (let i = 0, e = 0; i < n; i++, e += 4) { const x = E[e], y = E[e + 1], z = E[e + 2], r = E[e + 3];
+      if (P[0] * x + P[1] * y + P[2] * z + P[3] < -r || P[4] * x + P[5] * y + P[6] * z + P[7] < -r || P[16] * x + P[17] * y + P[18] * z + P[19] < -r || P[8] * x + P[9] * y + P[10] * z + P[11] < -r || P[12] * x + P[13] * y + P[14] * z + P[15] < -r) continue;
+      const dx = x - o.x, dy = y - o.y, dz = z - o.z; if (r * r * f < dx * dx + dy * dy + dz * dz) continue; if (ant[k] !== i) { ant[k] = i; igual = false; } k++; }
+    v.visible = k > 0; if (igual && k === q.k && !im.instanceColor === !v.instanceColor) continue; q.k = v.count = k; if (!k) continue;
+    const B = v.instanceMatrix.array; for (let j = 0, b = 0; j < k; j++) { let a = ant[j] * 16; for (let e = 0; e < 16; e++) B[b++] = A[a++]; } envia(v.instanceMatrix, k);
+    if (im.instanceColor) { v.instanceColor ??= new THREE.InstancedBufferAttribute(new Float32Array(im.instanceMatrix.count * 3), 3).setUsage(THREE.DynamicDrawUsage); const C = im.instanceColor.array, D = v.instanceColor.array; for (let j = 0, b = 0; j < k; j++) { let a = ant[j] * 3; D[b++] = C[a++]; D[b++] = C[a++]; D[b++] = C[a++]; } envia(v.instanceColor, k); }
+  }
+}
+
+const base = THREE.Object3D.prototype.updateMatrixWorld;
+export const perezoso = o => { o.updateMatrixWorld = function (f) { if (this.visible) base.call(this, f); }; return o; };
+export function congela(raiz) { raiz.traverse(o => { if (o.matrixAutoUpdate) { o.updateMatrix(); o.matrixAutoUpdate = false; } }); raiz.updateMatrixWorld(true); }
