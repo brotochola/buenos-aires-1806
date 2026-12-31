@@ -43,7 +43,7 @@ const vacia = new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat,
 const hueco = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1); hueco.needsUpdate = true;
 export const U = {
   barro: { value: .45 }, cierto: { value: 0 }, t: { value: 0 }, sol: { value: new THREE.Vector3(0, 1, 0) }, solC: { value: new THREE.Color() }, lAb: { value: new THREE.Color(.3, .31, .33) },
-  tAlt: { value: vacia }, tVel: { value: vacia }, uMano: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, vela: { value: 0 }, fiesta: { value: 0 }, tRuido, tFar: { value: null }, uFar: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
+  tAlt: { value: vacia }, tVel: { value: vacia }, uMano: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uPared: { value: new Uint32Array(96) }, vela: { value: 0 }, fiesta: { value: 0 }, tRuido, tFar: { value: null }, uFar: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
   tAirA: { value: hueco }, tAirD: { value: hueco }, airO: { value: new THREE.Vector3() }, airT: { value: new THREE.Vector3(1, 1, 1) }, airN: { value: new THREE.Vector3(2, 2, 2) }, uPul: { value: new THREE.Vector4(0, 1, 1, 1) }, uLla: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) }, // la pulperia: luz en el aire, prendida o no, maximos y parpadeo, y donde esta cada llama
   tLuz: { value: vacia }, tLuzP: { value: vacia }, tSon: { value: vacia }, kLuz: { value: 0 }, lTop: { value: new THREE.Vector2(1, 1) }, tOlaA: { value: vacia }, tOlaB: { value: vacia }, // la luz horneada del momento: paredes, piso y sondas en el aire; si ya llego, y el valor maximo de cada una. lAb: la luz de cielo a campo abierto
 };
@@ -64,7 +64,7 @@ float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(
 // la placa admite 16 texturas por material, y el piso las usa todas. Una es la tablita con que three.js calcula el brillo (dfgLUT): aca se la cambia por la cuenta aproximada de Karis, y queda lugar para la sombra de los faroles
 const sinTabla = s => s.replace('uniform sampler2D dfgLUT;', 'vec2 brillo(float r,float v){vec4 q=r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);return vec2(-1.04,1.04)*(min(q.x*q.x,exp2(-9.28*v))*q.x+q.y)+q.zw;}').replace(/texture2D\( dfgLUT, vec2\( ([\w.]+), (\w+) \) \)\.rg/g, 'brillo($1,$2)');
 const F = x => x.toFixed(6), COMUN = `
-varying vec3 wP;uniform float barro,cierto,t,vela,fiesta;uniform vec3 sol,solC,lAb;uniform vec4 uMano[6],uFar[${FAROLES.N}];uniform highp sampler2DShadow tFar;uniform sampler2D tAlt,tVel;${RUIDO}
+varying vec3 wP;uniform float barro,cierto,t,vela,fiesta;uniform vec3 sol,solC,lAb;uniform vec4 uMano[6],uFar[${FAROLES.N}];uniform highp uvec4 uPared[24];uniform highp sampler2DShadow tFar;uniform sampler2D tAlt,tVel;${RUIDO}
 uniform float kLuz;uniform vec2 lTop;
 #ifdef HORNO
 varying vec2 vHorno;uniform sampler2D tLuz;
@@ -91,12 +91,15 @@ float tapa(int j,vec3 p,float aire){vec3 v=p-uFar[j].xyz,m=abs(v);float z,s,c;ve
  // la llama detras de los vidrios no es un punto: lejos, el borde es mas blando. Seis lecturas repartidas en redondo, giradas en cada pixel
  float g=6.2832*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))),R=min(.7+z*.55,4.2)*${F(1 / FAROLES.LADO)};
  for(int i=0;i<6;i++){float a=g+float(i)*2.39996;e+=textureGrad(tFar,vec3((u+vec2(cos(a),sin(a))*R*sqrt((float(i)+.5)/6.))/vec2(6.,${FAROLES.N}.),d),vec2(0.),vec2(0.));}return e/6.;}
+// si la luz del farol de mano i llega hasta v (metros al costado del farol) sin cruzar una pared. uPared: 64 rumbos por farol, un byte cada uno (hastaPared, en visor.js). Se miran los dos rumbos vecinos, y eso ablanda el borde
+float corte(int q,float h){float m=float(uPared[q>>4][(q>>2)&3]>>uint((q&3)*8)&255u)*${F(9.6 / 255)};return 1.-smoothstep(m+.22,m+.5,h);}
+float pared(int i,vec2 v){float a=atan(v.y,v.x)*10.185916+64.,k=floor(a),h=length(v);return mix(corte(i*64+(int(k)&63),h),corte(i*64+(int(k)+1&63),h),a-k);}
 // las dos velas mas cercanas a cada punto, guardadas en una textura
 vec3 velas(vec3 p,vec3 n,bool fijas){float e=0.;if(vela>0.){vec2 u=(p.xz+n.xz*.25-vec2(${CENTROV[0]}.,${CENTROV[1]}.))/${AREAV}.+.5;if(fijas&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.)for(int i=0;i<2;i++){vec4 l=textureLod(tVel,vec2(u.x,(clamp(u.y,.002,.998)+float(i))*.5),0.);if(l.w>0.){
  vec3 d=l.xyz-p;float r=dot(d,d),w=max(0.,1.-r/150.),som=1.;if(r<60.)for(int j=0;j<${FAROLES.N};j++)if(uFar[j].w>0.&&uFar[j].w<1.5&&dot(l.xyz-uFar[j].xyz,l.xyz-uFar[j].xyz)<.05)som=mix(1.,tapa(j,p,.12),uFar[j].w*min(1.,(60.-r)*.05));
  e+=w*w*(som*max(dot(n,d)/sqrt(r+1e-4)*.88+.12,0.)/(r*.55+.42)+.42/(r*.6+2.6)*(.4+.6*som))*parpa(l.w);}}
   // los seis faroles de mano mas cercanos a la camara. w: su parpadeo, mas 1 y su lugar en uFar si hace sombra
-  for(int i=0;i<6;i++){vec4 l=uMano[i];if(l.w<=0.)break;vec3 d=l.xyz-p;float r=dot(d,d);if(r>90.)continue;float w=1.-r/90.,som=1.;int j=int(l.w)-1;if(j>=0&&r<60.)som=mix(1.,tapa(j,p,.06),(uFar[j].w-2.)*min(1.,(60.-r)*.05));e+=w*w*(som*max(dot(n,d)/sqrt(r+1e-4)*.8+.2,0.)/(r*.7+.35)+.25/(r*.6+1.8)*(.4+.6*som))*parpa(fract(l.w));}}
+  for(int i=0;i<6;i++){vec4 l=uMano[i];if(l.w<=0.)break;vec3 d=l.xyz-p;float r=dot(d,d);if(r>90.)continue;float w=(1.-r/90.)*sqrt(pared(i,-d.xz)),som=1.;if(w<=0.)continue;int j=int(l.w)-1;if(j>=0&&r<60.)som=mix(1.,tapa(j,p,.06),(uFar[j].w-2.)*min(1.,(60.-r)*.05));e+=w*w*(som*max(dot(n,d)/sqrt(r+1e-4)*.8+.2,0.)/(r*.7+.35)+.25/(r*.6+1.8)*(.4+.6*som))*parpa(fract(l.w));}}
  float f=0.;if(fiesta>0.){float x=smoothstep(-66.,-61.,p.x)*(1.-smoothstep(-1.,4.,p.x));for(int i=0;i<3;i++){vec2 c=i==0?vec2(6.95,-150.72):i==1?vec2(11.35,-151.6):vec2(.7,-150.9);vec2 d=c-p.yz;float r=dot(d,d)+.05;f+=x*max((n.y*d.x+n.z*d.y)/sqrt(r)*.85+.15,0.)/sqrt(r)*exp(-r*.003)*.40;}
  f*=.9+.12*vn(vec2(p.x*.9,t*5.));}
  return vec3(1.,.46,.135)*(e*vela+f*fiesta*vela);}

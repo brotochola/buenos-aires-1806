@@ -309,8 +309,17 @@ function cortar(o) {
   const at = o.geometry.attributes.position, p = new Float32Array(at.count * 3), ix = o.geometry.index.array, w = new THREE.Vector3(); for (let i = 0; i < at.count; i++) { w.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld); p[i * 3] = w.x; p[i * 3 + 1] = w.y; p[i * 3 + 2] = w.z; }
   for (const h of [.75, 1.45]) for (let i = 0; i < ix.length; i += 3) {
     const q = []; for (let k = 0; k < 3; k++) { const a = ix[i + k] * 3, b = ix[i + (k + 1) % 3] * 3, ya = p[a + 1] - h, yb = p[b + 1] - h; if (ya * yb < 0) { const t = ya / (ya - yb); q.push(p[a] + (p[b] - p[a]) * t, p[a + 2] + (p[b + 2] - p[a + 2]) * t); } }
-    if (q.length === 4) { const n = Math.ceil(Math.hypot(q[2] - q[0], q[3] - q[1]) / .2) + 1; for (let s = 0; s <= n; s++) { const x = ((q[0] + (q[2] - q[0]) * s / n - G.x) * 4) | 0, z = ((q[1] + (q[3] - q[1]) * s / n - G.z) * 4) | 0; if (x >= 0 && z >= 0 && x < G.n && z < G.m) G.d[z * G.n + x] = 1; } }
+    if (q.length === 4) { const n = Math.ceil(Math.hypot(q[2] - q[0], q[3] - q[1]) / .2) + 1; for (let s = 0; s <= n; s++) { const x = ((q[0] + (q[2] - q[0]) * s / n - G.x) * 4) | 0, z = ((q[1] + (q[3] - q[1]) * s / n - G.z) * 4) | 0; if (x >= 0 && z >= 0 && x < G.n && z < G.m) G.d[z * G.n + x] |= h > 1 ? 2 : 1; } }
   }
+}
+// Hasta donde llega la luz de un farol de mano antes de dar con una pared, en 64 rumbos (pared(), en materia.js). Se tiran 128 rayos por la grilla, y a cada rumbo le toca el mas largo de los que lo rodean: asi
+// una pared que se mira de costado no se hace sombra a si misma. Los faroles de la calle no lo necesitan: su luz viene calculada de Blender, con paredes y todo
+const LUZ_HASTA = 9.6, RAYOS = Array.from({ length: 128 }, (_, i) => [Math.cos(i / 64 * Math.PI), Math.sin(i / 64 * Math.PI)]), CORTES = new Map(), crudo = new Float32Array(128);
+function hastaPared(id, x, z) {
+  let q = CORTES.get(id); if (!q) { if (CORTES.size > 40) CORTES.clear(); CORTES.set(id, q = { x: 1e9, z: 0, T: new Uint8Array(64) }); } if (Math.abs(x - q.x) + Math.abs(z - q.z) < .04) return q.T; q.x = x; q.z = z;
+  const a = (x - G.x) * 4, b = (z - G.z) * 4, fin = LUZ_HASTA * 4; if (a < fin || b < fin || a > G.n - fin || b > G.m - fin) return q.T.fill(255);
+  for (let k = 0; k < 128; k++) { const [c, s] = RAYOS[k]; let i = 1.5; while (i < fin && !(G.d[((b + s * i) | 0) * G.n + ((a + c * i) | 0)] & 2)) i += .8; crudo[k] = Math.min(i, fin); }
+  for (let k = 0; k < 64; k++) { let m = 0; for (let i = -2; i <= 2; i++) m = Math.max(m, crudo[(k * 2 + i) & 127]); q.T[k] = m / fin * 255; } return q.T;
 }
 const choca = (x, z) => { if (x > -82.7 && x < -74.9 && z > -28.7 && z < -19.9) return true; /* adentro de la pulpería */ const a = ((x - G.x) * 4) | 0, b = ((z - G.z) * 4) | 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (G.d[(b + j) * G.n + a + i]) return true; return false; };
 
@@ -604,7 +613,7 @@ async function poblar() {
 }
 async function gente() { V.probador(); await estrena(V.grupo, 1); V.grupo.visible = true; }
 // ---------- lo que la gente lleva encima: canasto en la cabeza de dia, farol en la mano de noche ----------
-const CARGAS = []; let halosMano = null;
+const CARGAS = [], PARED8 = new Uint8Array(U.uPared.value.buffer); let halosMano = null;
 function cargas() {
   const ca = V.S.filter(s => s.ruta && (s.q === 'negra' || s.q === 'mujer') && azar() < .28), fa = V.S.filter(s => s.ruta && s.q === 'negro' && azar() < .6); for (const s of fa) { s.farol = true; s.dia = s.clip; }
   const carga = (g, m, L, off, noche) => { const M = new THREE.InstancedMesh(g, m, L.length); M.frustumCulled = false; M.instanceMatrix.setUsage(THREE.DynamicDrawUsage); M.castShadow = !noche; M.receiveShadow = true; M.userData.mueve = 2.5; esc.add(M); porVista(M); CARGAS.push({ M, L, off, noche }); };
@@ -618,7 +627,7 @@ function llevar() {
   const u = U.uMano.value; if (!halosMano) return; halosMano.visible = deNoche && estan; if (!halosMano.visible) { u[0].w = 0; return; }
   const p = halosMano.geometry.attributes.position, C = []; halosMano.userData.L.forEach((s, i) => { if (s.d > 200) { p.setXYZ(i, 0, -50, 0); return; } if (!s.ve && !s.som) s.caja.updateMatrix(); /* al que no se ve nadie le calcula el lugar, y su farol quedaba prendido donde se lo habia visto por ultima vez */ v0.set(MANO[0], MANO[1] - .27, MANO[2]).applyMatrix4(s.caja.matrix); p.setXYZ(i, v0.x, v0.y, v0.z); C.push([s.d, v0.x, v0.y, v0.z, (i * .6180339) % 1 * .98 + .01]); }); p.needsUpdate = true;
   if (CH.k > .1) { const c = cam.position, dx = c.x - CH.c.x, dz = c.z - CH.c.z, l = Math.hypot(dx, dz) || 1; C.push([-1, CH.c.x + dx / l * .85 + dz / l * .5, CH.c.y - .05, CH.c.z + dz / l * .85 - dx / l * .5, .37]); } // de noche, uno levanta su farol para verle la cara al que habla
-  HAB?.alumbran(cam.position, C); C.sort((a, b) => a[0] - b[0]); for (let i = 0; i < 6; i++) C[i] ? u[i].set(...C[i].slice(1)) : u[i].w = 0;
+  HAB?.alumbran(cam.position, C); C.sort((a, b) => a[0] - b[0]); for (let i = 0; i < 6; i++) if (C[i]) { u[i].set(...C[i].slice(1)); PARED8.set(hastaPared(C[i][4], C[i][1], C[i][3]), i * 64); } else u[i].w = 0;
 }
 // ---------- jinetes: van y vienen al paso; los que venden en la puerta de la pulperia esperan montados ----------
 const JINETES = [];

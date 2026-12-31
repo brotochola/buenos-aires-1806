@@ -1,10 +1,11 @@
 // De noche, la gente, los animales y las cosas hacen sombra a la luz de los faroles (faroles.js). Se mira desde arriba cada carreta con su farol, sin y con sombras: del otro lado de la carreta
 // tiene que oscurecerse, del lado del farol no, y en ningun lugar puede aclararse. Ademas, cerca de la llama el piso tiene que ser anaranjado, no verdoso.
+// Y un farol de mano al lado de una tapia no puede alumbrar del otro lado (hastaPared, en visor.js).
 //   node pruebas/noche.mjs      SALE=carpeta guarda las fotos
 import { abre, espera } from './placa.mjs'; import { mkdirSync } from 'node:fs';
 const SALE = process.env.SALE; if (SALE) mkdirSync(SALE, { recursive: true });
 const CARRETAS = [[-50, 60, .5], [-41, 66, 1.1]].map(([x, z, g]) => ({ x, z, l: [x + Math.cos(g) * 1.45 - Math.sin(g) * 1.6, z - Math.sin(g) * 1.45 - Math.cos(g) * 1.6] })); // las que estan quietas: lugares y farol, como en luces() de visor.js
-const J = await abre({ guardado: { hora: 20.5, gente: 0, tiempos: false }, tope: 90 }); let mal = 0; const dice = (si, t) => { if (!si) mal++; console.log((si ? 'bien  ' : 'MAL   ') + t); };
+const J = await abre({ guardado: { hora: 20.5, gente: 0, tiempos: false }, tope: 110 }); let mal = 0; const dice = (si, t) => { if (!si) mal++; console.log((si ? 'bien  ' : 'MAL   ') + t); };
 const saca = async f => { if (SALE && f) await J.foto(`${SALE}/${f}.jpg`); return (await J.cmd('Page.captureScreenshot', { format: 'png' }, J.S)).data; };
 const mira = (a, b, P) => J.pg(`(async () => { const [A, B] = await Promise.all([${JSON.stringify(a)}, ${JSON.stringify(b)}].map(async d => { const m = await createImageBitmap(await (await fetch('data:image/png;base64,' + d)).blob()), c = new OffscreenCanvas(m.width, m.height), x = c.getContext('2d'); x.drawImage(m, 0, 0); return x.getImageData(0, 0, m.width, m.height); }));
   const W = A.width, n = W * A.height, luz = (D, i) => D.data[i] + D.data[i + 1] + D.data[i + 2]; let mas = 0, menos = 0; for (let i = 0; i < n * 4; i += 4) { const d = luz(B, i) - luz(A, i); if (d > 45) mas++; if (d < -45) menos++; }
@@ -19,5 +20,10 @@ try {
     dice(r.menos > .8 && r.menos < 40, `carreta ${i + 1}: con sombras se oscurece el ${r.menos.toFixed(1)} % de la imagen`); dice(r.mas < .15, `carreta ${i + 1}: se aclara el ${r.mas.toFixed(2)} %`);
     dice(Math.abs(s(b3) / s(a3) - 1) < .06, `carreta ${i + 1}: del lado del farol queda igual (${s(a3).toFixed(0)} y ${s(b3).toFixed(0)})`); dice(b1[0] > b1[1] * 1.12 && b1[1] > b1[2], `carreta ${i + 1}: al lado de la llama es anaranjado (${b1.map(v => v.toFixed(0))})`);
   }
+  // un farol de mano a 1,2 m de una tapia: se pone uno de prueba, y se compara prendido y apagado a los dos lados
+  const [x, z, a, b] = JSON.parse(await J.dib(`(() => { const p = __plaza, L = []; for (let x = -130; x < 200; x += 3) for (let z = -140; z < 120; z += 3) { if (p.choca(x, z)) continue; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (p.choca(x + a, z + b) || !p.choca(x + a * 1.6, z + b * 1.6)) continue; let n = 0; for (let k = 3; k < 8; k += .5) if (!p.choca(x + a * k, z + b * k)) n++; if (n > 8) L.push([x, z, a, b]); } } return JSON.stringify(L[Math.floor(L.length * .2)]); })()`));
+  await J.dib(`{ const H = __plaza.HAB, f = H.alumbran; H.alumbran = (c, C) => { f(c, C); if (self.__farol) C.push([-2, ...self.__farol, .5]); }; } 0`); await J.pg(`__plaza.vuela([${x + a * 1.5 - .01}, 17, ${z + b * 1.5}], 0, -1.5)`); await espera(1800); const sin = await saca('mano-sin');
+  await J.dib(`self.__farol = [${x}, __plaza.piso(${x}, ${z}) + 1.13, ${z}]; 0`); await espera(500); const con = await saca('mano-con'), an = await J.pg('innerWidth'), al = await J.pg('innerHeight'), en = JSON.parse(await J.dib(`JSON.stringify([-1.2, 3].map(k => { const x = ${x} + ${a} * k, z = ${z} + ${b} * k, v = __plaza.cam.position.clone().set(x, __plaza.piso(x, z), z).project(__plaza.cam); return [(v.x + 1) / 2 * ${an}, (1 - v.y) / 2 * ${al}]; }))`)), [aca, alla] = (await mira(sin, con, en)).P.map(([p, q]) => q[0] + q[1] + q[2] - p[0] - p[1] - p[2]);
+  dice(aca > 40, `farol de mano: de su lado alumbra (${aca.toFixed(0)})`); dice(alla < aca * .06, `farol de mano: del otro lado de la tapia, no (${alla.toFixed(1)})`);
   for (const c of ['baja', 'media', 'maxima']) { await J.pg(`__plaza.ajusta("${c}")`); await espera(1500); } dice(!J.errores.length, 'sin errores en las otras calidades' + (J.errores.length ? ': ' + [...new Set(J.errores)].slice(0, 2).join(' | ').slice(0, 400) : ''));
 } catch (e) { mal++; console.log('ERROR', e.message); } await J.cierra(); console.log(mal ? 'HAY ALGO MAL' : 'La noche está bien.'); process.exit(mal ? 1 : 0);
