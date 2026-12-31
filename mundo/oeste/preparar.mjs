@@ -2,8 +2,8 @@
 //   mundo/oeste/trazos.js   caminos, calles, arroyos, lagunas, barranca y costa. Lo necesita el relieve desde el arranque, en los dos hilos
 //   mundo/oeste/datos.json  parcelas, casas, pozos, corrales, arboles y lugares. Se baja una vez
 // Uso: node mundo/oeste/preparar.mjs [ruta de mapa.json]
-import fs from 'fs';
-const aca = new URL('.', import.meta.url).pathname, ruta = process.argv[2] || aca + '../mapa/mapa.json', m = JSON.parse(fs.readFileSync(ruta, 'utf8'));
+import fs from 'fs'; import { fileURLToPath } from 'url';
+const aca = fileURLToPath(new URL('.', import.meta.url)), ruta = process.argv[2] || aca + '../mapa/mapa.json', m = JSON.parse(fs.readFileSync(ruta, 'utf8'));
 const r1 = v => Math.round(v * 10) / 10, pts = p => p.flatMap(q => [Math.round(q[0]), Math.round(q[1])]);
 // lo que ya esta hecho en plaza.glb no se repite
 const HECHO = { x: 470, z: -540 }, hecho = ([x, z]) => Math.abs(x) < HECHO.x && z > HECHO.z;

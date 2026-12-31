@@ -1,8 +1,8 @@
 // Hace los modelos del campo: mundo/oeste/modelos.bin y .json, y las texturas de mundo/oeste/tex/.  node mundo/oeste/taller/taller.mjs
 // Lo de los surcos (repollos, trigo...) se hace aparte:  CUAL=huerta node mundo/oeste/taller/taller.mjs   y no necesita EZ-Tree
 // Necesita Playwright y el paquete @dgreenheck/ez-tree (MIT): npm pack @dgreenheck/ez-tree, descomprimir y pasar la carpeta en EZ
-import pw from 'playwright'; import http from 'http'; import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process';
-const aca = path.dirname(new URL(import.meta.url).pathname), W = path.resolve(aca, '../../..'), EZ = process.env.EZ, PU = +(process.env.PUERTO || 8790), mime = { html: 'text/html', js: 'text/javascript', jpg: 'image/jpeg', png: 'image/png' };
+import pw from 'playwright'; import http from 'http'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { execFileSync } from 'child_process';
+const aca = path.dirname(fileURLToPath(import.meta.url)), W = path.resolve(aca, '../../..'), EZ = process.env.EZ, PU = +(process.env.PUERTO || 8790), mime = { html: 'text/html', js: 'text/javascript', jpg: 'image/jpeg', png: 'image/png' };
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = u.startsWith('/ez/') ? path.join(EZ, u.slice(4)) : path.join(W, u); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': mime[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(PU);
 const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), pg = await b.newPage({ viewport: { width: 800, height: 600 } });
 pg.on('console', m => { if (!/GPU stall|GL Driver/.test(m.text())) console.log(m.text().slice(0, 400)); }); pg.on('pageerror', e => console.log('ERROR', e.stack.slice(0, 600)));
