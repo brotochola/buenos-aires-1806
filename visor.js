@@ -392,6 +392,9 @@ function medir() { const { w, h } = pantalla; cam.aspect = w / h; cam.updateProj
 let fino = false, nivel = A.finos, avisos = []; // fino: ya estan preparados los materiales finos. nivel: 1 si se usan, 0 los simples
 const falla = t => { avisos.push(t); dice('falla', { txt: t }); };
 const gl = R.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info'), PLACA = (dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'desconocida').replace(/^ANGLE \((.*)\)$/, '$1');
+// Un valor `flat` sale de un solo vertice del triangulo: en WebGL, del ultimo; en DirectX, del primero. Para que coincidan, Chrome en Windows agrega una etapa (geometry shader) que copia todos los
+// triangulos de cada material que tenga uno, y aca lo tienen todos (cN y vLod). Con esto se le dice que use el primero, y la etapa desaparece
+{ const e = gl.getExtension('WEBGL_provoking_vertex'); e?.provokingVertexWEBGL(e.FIRST_VERTEX_CONVENTION_WEBGL); }
 R.debug.onShaderError = (g, p, a, b) => { const l = (g.getShaderInfoLog(b) || g.getShaderInfoLog(a) || g.getProgramInfoLog(p) || 'sin detalle').trim().slice(0, 300); console.error('shader', l); falla('Un material no compiló en esta placa: ' + l); };
 R.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); lista = false; dice('perdida'); });
 let pasoFino = '', diagUl = '';
