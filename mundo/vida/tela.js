@@ -8,7 +8,7 @@
 //   ajustaPollera(), ajustaManto()   sacan la red de la prenda del modelo, y anotan donde queda cada punto de la tela fina respecto de ella
 //   tinteFisico()                    le enseña a un material a leer la red desde una textura
 import * as THREE from '../../src/lib/three.js';
-import { lleva, normales } from './tela_nucleo.js';
+import { creaColgado } from './tela_nucleo.js';
 export { creaTela } from './tela_nucleo.js';
 
 // ---------- las recetas ----------
@@ -107,7 +107,7 @@ function miraRed(K, L, M) { const R = new Float32Array(K * L * 3), a = new THREE
 // Donde cae cada punto de la tela fina: en que cuadrito de la red, y cuanto se aparta de el. hundido: los pliegues que van mas adentro que esto se achican, asi no tocan el cuerpo
 // arruga: lo que se aparta mas que esto se achica: los dobleces grandes son cosa de la red, y a la placa le quedan las arrugas
 function encaja(red, malla, uv, P, Q, suelta, hundido, arruga = 1) {
-  const { K, L, cerrada, huesos } = red, n = P.length / 3, I = new Float32Array(huesos.length * 16); for (let i = 0; i < I.length; i += 5) { I[i] = 1; if (i % 16 === 15) i -= 4; } const ve = new Float32Array(K * L * 3), T = new Float32Array(K * L * 12); lleva(red, I, ve, null); normales(red, ve, new Float32Array(K * L * 3), T); const lugar = new Float32Array(n * 3), aparta = new Float32Array(n * 3), mira = new Float32Array(n * 3), M = new Float32Array(9);
+  const { K, L, cerrada, huesos } = red, n = P.length / 3, I = new Float32Array(huesos.length * 16); for (let i = 0; i < I.length; i += 5) { I[i] = 1; if (i % 16 === 15) i -= 4; } const quieta = creaColgado(red); quieta.huesos.set(I); quieta.cuelga(); const T = quieta.tabla.slice(); quieta.suelta(); const lugar = new Float32Array(n * 3), aparta = new Float32Array(n * 3), mira = new Float32Array(n * 3), M = new Float32Array(9);
   for (let i = 0; i < n; i++) {
     const u = cerrada ? uv[i * 2] : Math.min(K - 1.0001, uv[i * 2]), f = Math.min(L - 1.0001, Math.max(0, uv[i * 2 + 1])), k = Math.floor(u) % K, l = Math.floor(f), a = u - Math.floor(u), b = f - l; M.fill(0);
     for (const [kk, ll, w] of [[k, l, (1 - a) * (1 - b)], [(k + 1) % K, l, a * (1 - b)], [k, l + 1, (1 - a) * b], [(k + 1) % K, l + 1, a * b]]) { const t = (ll * K + kk) * 12; for (let c = 0; c < 3; c++) { M[c] += T[t + c] * w; M[3 + c] += T[t + 4 + c] * w; M[6 + c] += T[t + 8 + c] * w; } }

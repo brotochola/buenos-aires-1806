@@ -1,8 +1,8 @@
 // La ropa del editor: teñirla, y coserle la fisica a la pollera, al rebozo y al poncho. Aca se la arma y se la dibuja; el que la mueve es el hilo de fisica (fisica.js y ropaviva.js)
 import * as THREE from '../../../src/lib/three.js';
 import { ajustaPollera, ajustaManto, leeHuesos, tinteFisico } from '../tela.js';
-import { compila, lleva, normales } from '../tela_nucleo.js';
-import { graba, palos, Tira } from '../ropaviva.js';
+import { compila, creaColgado } from '../tela_nucleo.js';
+import { graba, palos } from '../ropaviva.js';
 import { CLIPS } from './datos.js';
 const PI = Math.PI, v = new THREE.Vector3(), w = new THREE.Vector3(), ARRIBA = new THREE.Vector3(0, 1, 0);
 export const cualEs = m => m.name.replace(/\.?\d+$/, ''), POSE = 10 / 24; // el momento de Idle_Loop en que se simulo la tela en Blender (ver blender/gente/exporta.py)
@@ -62,31 +62,31 @@ export function completaMujer(T, piel) {
 
 // ---------- lo que la fisica necesita de cada modelo ----------
 const PLEGADO = { sopla: 3.2, roce: .10, margen: .010, brazos: 6 }, chocaCon = (cual, red) => cual !== 'manto' ? PIERNAS : red.geoFlecos ? EN_PANTALON : EN_POLLERA;
+const hecha = red => red.hecha ??= compila(red); // la receta en la memoria de los dos hilos. Aparte, porque la usan el que calcula y el que cuelga
 // La tabla de sus animaciones y sus telas, sin nada de three.js: se manda una sola vez
 export function molde(T, cual) {
-  const L = redesDe(T, cual), telas = Object.fromEntries(Object.entries(L).map(([c, red]) => [c, { red: compila(red), inversas: Float32Array.from(red.inversas.flatMap(M => M.elements)), choca: chocaCon(c, red), opciones: c === 'manto' ? PLEGADO : {} }]));
+  const L = redesDe(T, cual), telas = Object.fromEntries(Object.entries(L).map(([c, red]) => [c, { red: hecha(red), inversas: Float32Array.from(red.inversas.flatMap(M => M.elements)), choca: chocaCon(c, red), opciones: c === 'manto' ? PLEGADO : {} }]));
   T.tabla ??= (() => { const todos = Object.entries(L).flatMap(([c, red]) => [...red.huesos, ...chocaCon(c, red).flatMap(([a, b]) => [a, b])]).flatMap(n => T.raiz.getObjectByName(n) ? [n] : [n + '_l', n + '_r']); return graba(T.raiz, T.mz, CLIPS.map(c => T.clips[c]), [...new Set([...todos, 'neck_01', 'head'])]); })(); return { tabla: T.tabla, telas };
 }
 
 // ---------- coser la fisica a una prenda ya puesta ----------
 export function cose(red, prendas, cual) { // prendas: las mallas que lleva. Con poncho son dos: el paño y los flecos
-  const { K, L } = red, N = K * L, F = () => new Float32Array(N * 3), tabla = new Float32Array(N * 12), tRed = new THREE.DataTexture(tabla, K * 3, L, THREE.RGBAFormat, THREE.FloatType), choca = chocaCon(cual, red);
+  const { K, L } = red, colgado = creaColgado(hecha(red)), tRed = new THREE.DataTexture(colgado.tabla, K * 3, L, THREE.RGBAFormat, THREE.FloatType), choca = chocaCon(cual, red);
   const U = { tRed: { value: tRed }, uRed: { value: new THREE.Vector2(K, L) }, uFisica: { value: 0 } }, flecos = red.geoFlecos && prendas.find(o => o.name === 'flecos'), malla = prendas.find(o => o !== flecos), mallas = [[malla, red.geo]]; if (flecos) mallas.push([flecos, red.geoFlecos]); const antes = mallas.map(([o]) => o.geometry);
   const adelanta = cual !== 'manto' ? 0 : red.geo.attributes.plano ? .010 : .022; /* el rebozo atado se simulo con lugar para la blusa, y no necesita tanto. Con mas, taparia las puntas del pañuelo, que le caen encima */
   for (const [o, geo] of mallas) { o.geometry = geo; tinteFisico(o.material, U, adelanta); o.material.needsUpdate = true; o.customDepthMaterial = tinteFisico(new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }), U); }
-  const t = { cual, red, malla, choca, tabla, tRed, U, tira: null, corre: F(), ve: F(), normal: F(), huesos: new Float32Array(red.huesos.length * 16), caps: new Float32Array(choca.length * 8), dibujo: null, suelta() { tRed.dispose(); muestraRed(t, false); for (const [o] of mallas) o.customDepthMaterial.dispose(); }, descose() { t.suelta(); mallas.forEach(([o], i) => { o.material = o.userData.original.clone(); o.geometry = antes[i]; o.customDepthMaterial = undefined; }); } }; return t;
+  const t = { cual, red, malla, choca, colgado, tRed, U, tela: null, dibujo: null, suelta() { tRed.dispose(); colgado.suelta(); muestraRed(t, false); for (const [o] of mallas) o.customDepthMaterial.dispose(); }, descose() { t.suelta(); mallas.forEach(([o], i) => { o.material = o.userData.original.clone(); o.geometry = antes[i]; o.customDepthMaterial = undefined; }); } }; return t;
 }
 // Un cuadro de tela: adonde llevan los huesos a cada nudo ahora mismo, y encima lo que la fisica dice que se aparto a esa hora. La placa hace el resto. H: los huesos de esta persona
 export function cuelga(t, H, hora) {
-  const { red, ve, corre } = t, hay = !!t.tira?.lee(hora, corre); t.U.uFisica.value = hay ? 1 : 0; if (!hay) return; // recien puesta, hasta que llega el primer calculo la llevan los huesos
-  lleva(red, leeHuesos(red, H, t.huesos), ve, null); for (let i = 0; i < ve.length; i++) ve[i] += corre[i]; normales(red, ve, t.normal, t.tabla); t.tRed.needsUpdate = true;
+  if (t.tela) leeHuesos(t.red, H, t.colgado.huesos); const hay = !!t.tela && t.colgado.cuelga(t.tela, hora); t.U.uFisica.value = hay ? 1 : 0; if (hay) t.tRed.needsUpdate = true; // recien puesta, hasta que llega el primer calculo la llevan los huesos
 }
-export const enchufa = (t, memoria) => { t.tira = memoria ? new Tira(t.red.K * t.red.L, memoria) : null; }; // la memoria compartida donde la fisica deja esta tela
+export const enchufa = (t, tela) => { t.tela = tela ?? null; }; // en que lugar de la memoria la esta calculando la fisica
 // la red y lo que la choca, dibujados
 export function muestraRed(t, H, escena) { // H: los huesos, o nada para sacarla
   t.malla.material.transparent = !!H; t.malla.material.opacity = H ? .35 : 1; if (!H) { if (t.dibujo) { t.dibujo.removeFromParent(); t.dibujo.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); t.dibujo = null; } return; }
-  if (!t.dibujo) { const { K, L, cerrada } = t.red, pares = [], g = new THREE.BufferGeometry(), G = t.dibujo = new THREE.Group(); for (let l = 0; l < L; l++) for (let k = 0; k < K; k++) { if (k + 1 < K || cerrada) pares.push(l * K + k, l * K + (k + 1) % K); if (l + 1 < L) pares.push(l * K + k, (l + 1) * K + k); } g.setAttribute('position', new THREE.BufferAttribute(t.ve, 3)); g.setIndex(pares);
+  if (!t.dibujo) { const { K, L, cerrada } = t.red, pares = [], g = new THREE.BufferGeometry(), G = t.dibujo = new THREE.Group(); for (let l = 0; l < L; l++) for (let k = 0; k < K; k++) { if (k + 1 < K || cerrada) pares.push(l * K + k, l * K + (k + 1) % K); if (l + 1 < L) pares.push(l * K + k, (l + 1) * K + k); } g.setAttribute('position', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(t.colgado.tabla, 12).setUsage(THREE.DynamicDrawUsage), 3, 0)); g.setIndex(pares); t.caps = new Float32Array(t.choca.length * 8);
     G.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: t.cual === 'manto' ? '#ff6a3c' : '#ffd23c' })), ...t.choca.map(() => new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#3cc8ff', wireframe: true })))); G.children.forEach(o => { o.frustumCulled = false; }); escena.add(G); }
-  const [lineas, ...tubos] = t.dibujo.children, en = n => H[n].matrixWorld.elements; lineas.geometry.attributes.position.needsUpdate = true; palos(t.choca, (n, V, o) => { const a = en(H[n] ? n : n + '_l'), b = en(H[n] ? n : n + '_r'); for (let c = 12; c < 15; c++) V[o + c - 12] = (a[c] + b[c]) / 2; }, t.caps);
+  const [lineas, ...tubos] = t.dibujo.children, en = n => H[n].matrixWorld.elements; lineas.geometry.attributes.position.data.needsUpdate = true; palos(t.choca, (n, V, o) => { const a = en(H[n] ? n : n + '_l'), b = en(H[n] ? n : n + '_r'); for (let c = 12; c < 15; c++) V[o + c - 12] = (a[c] + b[c]) / 2; }, t.caps);
   tubos.forEach((m, i) => { const c = t.caps.subarray(i * 8, i * 8 + 8), a = v.set(c[0], c[1], c[2]), b = w.set(c[3], c[4], c[5]), l = a.distanceTo(b); if (!m.geometry.attributes.position) m.geometry = new THREE.CylinderGeometry(c[7], c[6], l, 12, 3); m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(ARRIBA, b.clone().sub(a).normalize()); });
 }

@@ -1233,7 +1233,7 @@ Facundo quiere la ropa con física en el juego, y ahí hay lugar para poco: con 
 | Rapier 0.21, la más barata de 72 combinaciones que anduvo bien | 10,5 ms | |
 | [rapier-cloth](https://github.com/botrail/rapier-cloth), compilado para Windows | 5,4 ms | 18 % |
 
-Rapier resuelve cualquier tela contra cualquier cosa. La nuestra sabe que es una pollera: que las dos primeras filas van cosidas a la cadera, que lo que hay adentro son dos piernas, y cuánto aire tiene abajo cada nudo. Por eso cuesta tanto menos.
+Rapier resuelve cualquier tela contra cualquier cosa. La nuestra sabe que es una pollera: que las dos primeras filas van cosidas a la cadera, que lo que hay adentro son dos piernas, y cuánto aire tiene abajo cada nudo. Por eso cuesta tanto menos. Y después bajó a 0,09 ms, en C: está al final del capítulo.
 
 **El editor, en tres hilos.** Corría entero en la página. Ahora es como el juego:
 
@@ -1249,7 +1249,24 @@ Rapier resuelve cualquier tela contra cualquier cosa. La nuestra sabe que es una
 
 **De paso.** Al pasear, si dos se cruzan se esquivan: antes se atravesaban. Y al hablar, la cabeza acompaña los acentos con un cabeceo chiquito. Tenía que hacerlo desde el principio, pero esa línea había quedado adentro de un comentario.
 
-**Cuánto rinde.** Con 16 personas de rebozo y pollera caminando, el editor pasó de 27 a 48 cuadros por segundo. Lo que lo frena ya no es la tela, sino las 16 caras y mandar todo a la placa.
+**Cuánto rinde.** Con 16 personas de rebozo y pollera caminando, el editor pasó de 27 a 48 cuadros por segundo.
+
+**Después, la cuenta en C.** Facundo eligió hacerla propia y no con Rapier: en C, con SIMD (el procesador hace cuatro cuentas a la vez) y sobre memoria compartida. Es [tela_nucleo.c](../mundo/vida/tela_nucleo.c). La versión en JavaScript se borró.
+
+| Lo que se calcula por cuadro, en una tela | En JavaScript | En C |
+|---|---|---|
+| Pollera | 0,26 ms | 0,09 ms |
+| Rebozo | 0,40 ms | 0,11 ms |
+| Poncho | 0,64 ms | 0,18 ms |
+
+En el editor, una mujer con pollera y rebozo pasó de 0,80 a 0,19 ms, y un hombre de poncho, de 0,72 a 0,16. Con 16 personas, mover toda la tela bajó de 12,7 a 3,6 ms por paso, y colgarla, en el hilo de dibujo, de 1,05 a 0,33. Va a 55 cuadros por segundo: lo que lo frena ya no es la tela, sino las 16 caras y mandar todo a la placa.
+
+Lo que se aprendió:
+
+- **Calcular 30 veces por segundo en lugar de 60 casi no ahorra:** un 6 %. Lo que cuesta es la cantidad de pasitos, y son los mismos. Los pasitos del doble de largo sí cuestan la mitad, pero la tela se estira más: en los peores momentos, 34 % en lugar de 16. Quedó a 30 con pasitos cortos, y se mueve igual de suave que a 60. Los largos sirven para la gente de lejos. El que quiera comparar tiene los dos en la solapa Ropa.
+- **El orden de los hilos importa.** De a cuatro, los hilos se corrigen en otro orden, y la pollera se estiraba más que antes: 13 % en lugar de 8. Repasar al final los que van a lo largo y a lo ancho lo arregló, y cuesta un 10 %. Hoy la pollera se estira igual que antes en lo común, y menos en lo peor; el poncho, igual.
+- **Nada se copia.** La física calcula en la memoria compartida, el dibujo lee ahí mismo, y la placa recibe la tabla desde esa misma memoria: WebGL la acepta, probado en Chrome.
+- **Los rebozos y los ponchos se cruzan solos.** Se empezó a contar ahora: en la forma quieta que viene de Blender, nunca; caminando, la tela se atraviesa a sí misma en 40 a 120 lugares de la red. De ahí salen unas manchas oscuras chiquitas en los pliegues. Ya pasaba antes, y no empeoró.
 
 ## 56. Los animales y las plantas, en el juego
 

@@ -3,7 +3,7 @@
 //   node pruebas/ropa.mjs asoma    cuanta piel se ve a traves de la ropa, caminando y al trote, mirando desde ocho lados
 //   node pruebas/ropa.mjs uso      con clics: elegir, hablar, caminar, los ocho juntos, guardar, el enlace
 //   node pruebas/ropa.mjs costo    cuanto trabaja cada hilo con 1, 8 y 16 personas
-// SALE=carpeta guarda fotos. QUIENES=negra,hombre y REDES=36x13, para mirar solo eso. DT=30 corre la tela con ese paso
+// SALE=carpeta guarda fotos. QUIENES=negra,hombre y REDES=36x13, para mirar solo eso. CADA=1 calcula la tela 60 veces por segundo, en lugar de 30
 // La tela es caotica: corrida una millonesima, al ratito tiene otros pliegues. Dos fotos nunca van a ser iguales; se comparan estos numeros.
 import fs from 'node:fs'; import { pathToFileURL } from 'node:url'; import { abre as abreChrome, espera } from './placa.mjs';
 const SALE = process.env.SALE, ok = (x, c) => { if (!c) mal++; console.log(c ? 'bien' : 'MAL ', x); }; let mal = 0; if (SALE) fs.mkdirSync(SALE, { recursive: true });
@@ -13,9 +13,9 @@ export async function abre(consulta = 'quieta=1', o = {}) {
 }
 
 // ---------- la fisica sola. Corre en su hilo, sin esperar al reloj ----------
-function exige() {
-  const P = __p, p = P.gente[0], T = p.vestido.telas, PASOS = p.pasos.map((x, i) => x ? i : 0).filter(Boolean), base = { MODO: 0, VIENTO: 0, TIEMPO: 1, RITMO: 1, HABLA: 0, F: 0, L: 0, PASO: PASOS[0], VISTO: 1 }; P.para();
-  const mide = () => T.map(({ fis, d, caps, cual }) => { const { p: X, K, L } = fis, { hilo, tope2, clases, libres } = d.red; let estira = 0, entra = 0, lejos = 0, roto = 0; for (let i = clases[0].desde; i < clases[1].hasta; i++) { const a = hilo[i * 2], b = hilo[i * 2 + 1], l = Math.hypot(X[a] - X[b], X[a + 1] - X[b + 1], X[a + 2] - X[b + 2]); estira = Math.max(estira, l / Math.sqrt(tope2[i]) - 1); }
+function exige(CADA) {
+  const P = __p, p = P.gente[0], T = p.vestido.telas, PASOS = p.pasos.map((x, i) => x ? i : 0).filter(Boolean), base = { MODO: 0, VIENTO: 0, TIEMPO: 1, RITMO: 1, HABLA: 0, F: 0, L: 0, PASO: PASOS[0], VISTO: 1, CADA }; P.para();
+  const mide = () => T.map(({ fis, d, cual }) => { const { p: X, capsulas: caps } = fis, { hilo, tope2, clases, libres } = d.red; let estira = 0, entra = 0, lejos = 0, roto = 0; for (let i = clases[0].desde; i < clases[1].hasta; i++) { const a = hilo[i * 2], b = hilo[i * 2 + 1], l = Math.hypot(X[a] - X[b], X[a + 1] - X[b + 1], X[a + 2] - X[b + 2]); estira = Math.max(estira, l / Math.sqrt(tope2[i]) - 1); }
     for (const n of libres) { const x = X[n * 3], y = X[n * 3 + 1], z = X[n * 3 + 2]; if (!Number.isFinite(x + y + z)) roto++; lejos = Math.max(lejos, Math.hypot(fis.corre[n * 3], fis.corre[n * 3 + 1], fis.corre[n * 3 + 2])); if (cual === 'manto') continue; /* el del manto puede tener un brazo del lado de adentro: ahi no es un error */ for (let c = 0; c < caps.length; c += 8) { const ex = caps[c + 3] - caps[c], ey = caps[c + 4] - caps[c + 1], ez = caps[c + 5] - caps[c + 2], dx = x - caps[c], dy = y - caps[c + 1], dz = z - caps[c + 2], s = Math.max(0, Math.min(1, (dx * ex + dy * ey + dz * ez) / (ex * ex + ey * ey + ez * ez))); entra = Math.max(entra, caps[c + 6] + (caps[c + 7] - caps[c + 6]) * s - Math.hypot(dx - ex * s, dy - ey * s, dz - ez * s)); } } return [estira * 100, entra * 1000, lejos * 1000, roto]; });
   const R = T.map(t => ({ cual: t.cual, estira: [], entra: [], lejos: 0, roto: 0, tiembla: 0 })), pasa = (n, con) => { for (let i = 0; i < n; i++) { P.pasos(1, { ...base, ...con }); mide().forEach(([e, m, l, r], j) => { R[j].estira.push(e); R[j].entra.push(m); R[j].lejos = Math.max(R[j].lejos, l); R[j].roto += r; }); } };
   pasa(60); for (const c of PASOS) pasa(90, { MODO: 1, PASO: c }); pasa(120, { MODO: 1, VIENTO: 8 }); pasa(240, { MODO: 2 }); pasa(80, { F: 1, L: 1 }); pasa(60); pasa(60, { HABLA: 1 }); let veces = 0; // en el lugar con cada paso, con viento, paseando, girando a mano, frenando de golpe y hablando
@@ -25,7 +25,7 @@ function exige() {
 }
 const QUIENES = (process.env.QUIENES || 'senora,mujer,negra,hombre,paisano').split(','), REDES = (process.env.REDES || '24x10,36x13,48x18').split(',');
 const PARTES = {
-  async tela(n) { let tiembla = 0, veces = 0; console.log('se estira de más: lo común / lo peor · se mete en las piernas · lo más lejos que se va del cuerpo · tiembla al frenar · toda la física, por paso'); for (const red of REDES) for (const q of QUIENES) { await n.es(q, red); const r = await n.corre('fis', exige); for (const t of r) { tiembla += t.tiembla; veces += t.veces; console.log(`${red} ${q.padEnd(8)} ${t.cual.padEnd(6)} ${String(t.estira[0]).padStart(5)} / ${String(t.estira[1]).padStart(5)} %  ${t.cual === 'manto' ? '     –      ' : `${String(t.entra[0]).padStart(4)} / ${String(t.entra[1]).padStart(4)} mm`}  ${String(t.lejos).padStart(4)} mm  ${t.tiembla} de ${t.veces}  ${t === r[0] ? t.ms + ' ms' : ''}`); if (t.roto) ok(`${q} ${red}: nudos rotos ${t.roto}`, false); } } ok(`tiembla ${tiembla} de ${veces}`, tiembla <= veces * .03); },
+  async tela(n) { let tiembla = 0, veces = 0; console.log('se estira de más: lo común / lo peor · se mete en las piernas · lo más lejos que se va del cuerpo · tiembla al frenar · toda la física, por paso'); for (const red of REDES) for (const q of QUIENES) { await n.es(q, red); const r = await n.corre('fis', exige, +(process.env.CADA || 2)); for (const t of r) { tiembla += t.tiembla; veces += t.veces; console.log(`${red} ${q.padEnd(8)} ${t.cual.padEnd(6)} ${String(t.estira[0]).padStart(5)} / ${String(t.estira[1]).padStart(5)} %  ${t.cual === 'manto' ? '     –      ' : `${String(t.entra[0]).padStart(4)} / ${String(t.entra[1]).padStart(4)} mm`}  ${String(t.lejos).padStart(4)} mm  ${t.tiembla} de ${t.veces}  ${t === r[0] ? t.ms + ' ms' : ''}`); if (t.roto) ok(`${q} ${red}: nudos rotos ${t.roto}`, false); } } ok(`tiembla ${tiembla} de ${veces}`, tiembla <= veces * .03); },
 
   // Se dibuja dos veces cada postura, la segunda con la piel 3 cm mas atras: lo que cambia es piel que estaba pegada por delante de una tela. Ojo con la mantilla: un antebrazo que se ve bien, al lado del borde, tambien cuenta
   async asoma(n) {
