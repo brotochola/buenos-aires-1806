@@ -116,7 +116,7 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
   const q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion();
   // lo que se ve de alguien: el cuerpo, o la sombra aunque el cuerpo quede fuera de cuadro
   const daSombra = (p, alto = 1.8) => !sol || sol.y < .02 || entraSombra(p.x, p.y, p.z, alto, sol, A.sombraHz < 50 ? 3 : alto > 2 ? 1.6 : .7); // si las sombras no se rehacen en cada cuadro, con mas margen: el que entra girando ya la tiene
-  const cerca = [], porCerca = (a, b) => a.d - b.d;
+  const cerca = [], porCerca = (a, b) => a.d - b.d, doblesFinos = CUERPOS.map(q => tipos[q].multitud[3]); let faroles = [];
   function anota(I, s) { if (I.count >= max) return; const n = I.count++, { an, co, ba } = I.userData, m = MANTO[s.q][s.i], b = ABAJO[s.q][s.j]; I.setMatrixAt(n, s.caja.matrix); an.setXYZW(n, s.k.ini, s.k.n, s.fase % s.k.n, FPS * s.vel); co.setXYZ(n, m.r, m.g, m.b); ba.setXYZ(n, b.r, b.g, b.b); }
   function mide(s, ojo, si) { const p = s.caja.position; s.d = (si || s.habla) && !s.fuera ? p.distanceTo(ojo) : 1e9; if (s.cu && s.d > A.genteEntera * 1.15) suelta(s); if (s.d >= A.genteNada) return; s.ve = entra(p.x, p.y + .9, p.z, 1.5); vista.push(s); if (s === propio || s.habla || s.d < A.genteEntera) cerca.push(s); }
   function actualiza(dt, ojo, tope = S.length) { // reparte a cada uno en su nivel segun la distancia
@@ -124,8 +124,10 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
     T += dt; tGente.value = T; vista.length = cerca.length = 0; for (const q of CUERPOS) for (const I of tipos[q].multitud) I.count = 0;
     for (let i = 0; i < S.length; i++) mide(S[i], ojo, i < tope); for (const s of EXTRA) mide(s, ojo, true); if (propio) mide(propio, ojo, true);
     cerca.sort(porCerca); for (const s of cerca) { const t = tipos[s.q]; if (s.habla && !s.cu && !t.libres.length) { let o = null; for (const x of vista) if (x.cu && x.q === s.q && !x.habla && (!o || x.d > o.d)) o = x; if (o) suelta(o); } if (!s.cu && (s === propio || s.d < A.genteEntera) && t.libres.length) viste(t.libres.pop(), s); }
+    // los que estan al lado de un farol que hace sombra van primeros en la lista de dobles, aunque no se vean: esa sombra se dibuja aparte, con esos solos (sombraFaroles, en visor.js)
+    for (const s of vista) { const p = s.caja.position; s.alFarol = false; for (const f of faroles) if (f.id !== null && (p.x - f.x) ** 2 + (p.z - f.z) ** 2 < 90) { s.alFarol = true; s.caja.updateMatrix(); anota(tipos[s.q].multitud[3], s); break; } } for (const I of doblesFinos) I.userData.alFarol = I.count;
     for (const s of vista) { const t = tipos[s.q], p = s.caja.position, som = s === propio || s.d < A.sombraGente && (s.ve || daSombra(p)); s.som = som; if (s.cu) s.cu.r.visible = s.ve; if (!som && !s.ve) continue; s.caja.updateMatrix();
-      if (som) anota(t.multitud[s.d < SOMBRA_FINA ? 3 : 4], s); if (s.sombra) { if (s.cu) suelta(s); continue; } // en primera persona, de uno se ve solo la sombra
+      if (som && !s.alFarol) anota(t.multitud[s.d < SOMBRA_FINA ? 3 : 4], s); if (s.sombra) { if (s.cu) suelta(s); continue; } // en primera persona, de uno se ve solo la sombra
       if (!s.ve) continue;
       if (s.cu) { const { r, mz, ac } = s.cu; r.position.copy(s.caja.position); r.quaternion.copy(s.caja.quaternion); r.scale.copy(s.caja.scale); if (s.paso) { for (const n in s.paso.w) { const a = ac[n], w = s.paso.w[n]; if (!a) continue; if (!w) { a.stop(); continue; } a.enabled = true; a.play().setEffectiveWeight(w); a.time = LARGO[n] ? s.paso.ciclo * a.getClip().duration : SALTA.test(n) ? Math.min(s.paso.t, a.getClip().duration - .03) : T % a.getClip().duration; } mz.update(0); continue; }
         const cu = T * FPS * s.vel + s.fase; if (s.mz < 1) { s.mz = Math.min(1, s.mz + dt * 3); const a = ac[s.antes], k = tipos[s.q].clips[s.antes]; a.enabled = true; a.play().setEffectiveWeight(1 - s.mz); a.time = (cu % k.n) / FPS; if (s.mz === 1) a.stop(); }
@@ -151,5 +153,5 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
     if (clip) for (const x of [-.62, .62]) { const b = animal('buey', clip); b.caja.position.set(x, 0, 5.0); b.mz.setTime(x > 0 ? .3 : .9); G.add(b.caja); } return { caja: G, ruedas };
   }
   const cuenta = () => ({ cerca: S.filter(s => s.cu).length, lejos: Object.values(tipos).reduce((a, t) => a + t.multitud[0].count, 0), muyLejos: Object.values(tipos).reduce((a, t) => a + t.multitud[1].count + t.multitud[2].count, 0) });
-  return { grupo, modelo: q => g[q], suelto, clip, anda, cuelga, forastero, get propio() { return propio; }, deNoche, quieta, monta, persona, extra, animal, objetos, carreta, actualiza, dobles, FIERAS, cuenta, probador, S };
+  return { grupo, modelo: q => g[q], suelto, clip, anda, cuelga, forastero, get propio() { return propio; }, deNoche, quieta, monta, persona, extra, animal, objetos, carreta, actualiza, dobles, doblesFinos, dobleDe: s => tipos[s.q].multitud[3], conFaroles(L) { faroles = L; }, vista, FIERAS, cuenta, probador, S };
 }

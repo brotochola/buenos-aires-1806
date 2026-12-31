@@ -21,6 +21,7 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 30/12/2026.
 | 55 | **El cuello del burro, y recado en vez de montura** de vaquero |
 | 56 | **La lechuga se ve más oscura de cerca que de lejos** |
 | 57 | **Probar los controles de "Campo"** del panel uno por uno |
+| 58 | **Que la luz de los faroles de mano no atraviese las paredes.** Los de la calle ya no lo hacen |
 | 41 | **El mercado como lo contó Vidal:** se vende en el suelo sobre cueros y desde las carretas, no en ocho mesas con toldo. Los que compran son criados, y a la tarde ya se fue casi todo | Lo que hay a cada hora coincide con Vidal (p. 23) y Gillespie (p. 118) |
 | 12 y 13 | **El suelo, y la gente de cerca** | Están más abajo, en la lista |
 
@@ -81,7 +82,7 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **58**. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **59**. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).

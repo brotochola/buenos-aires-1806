@@ -40,6 +40,7 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | Cambiar un modelo por otro sin que se note | `detalle.js`: cada copia lleva escrito desde y hasta qué distancia se ve, y la placa funde un modelo con el otro. También reparte entre cuadros el trabajo de armar las listas. Lo usan las quintas, las piezas de los edificios y el campo (`oeste/`); la ciudad, sus plantas y la gente todavía cambian de golpe |
 | Pocos dibujos | `juntar.js`: al terminar de cargar pega las mallas quietas que comparten material. La malla original sale de la escena pero sigue mandando: se la prende y apaga con `visible`, como siempre |
 | Del dibujo a la pantalla | `imagen.js`: la escena, la sombra de contacto y una sola pasada final con color, luz y grano. La sombra de contacto sale de la profundidad ya dibujada, no redibuja nada. Las hojas quedan afuera con `sinContacto()`, en `materia.js`: el alfa de la imagen dice dónde hay |
+| Sombra a la luz de los faroles | `faroles.js` arma el mapa (cuatro faroles, seis lados), `eligeFaroles()` y `alrededor()` en `visor.js` dicen con cuáles y con qué, y `tapa()`, en `materia.js`, lo lee. Solo lo que se mueve: las paredes ya vienen en la luz calculada, y ahí la sombra se resta (`LUZ`). El piso de la plaza usa las 16 texturas que admite la placa: no entra ninguna más |
 | Rejas, puertas, balcones y remates | `piezas.js`: una lista por pieza para la plaza y para las casas. Las versiones de lejos se sacan solas de la de `plaza.glb` |
 | Suelo | `materiaSuelo` en `materia.js`, y `piso.js`: por dónde pasan carretas y gente. De ahí salen los surcos, los senderos y dónde crece pasto |
 | Cómo camina el jugador y su saco | `anda()` en `vida.js`, `blender/gente/paso/paso.py` (el uso está arriba del archivo). Si cambia un paso, copiar los metros por ciclo en `LARGO` |
@@ -84,6 +85,7 @@ Cuánto trabaja la placa de esta computadora con cada configuración, sin instal
 node pruebas/placa.mjs mercado,vado "alta" "alta sombraHz:30" "maxima"
 node pruebas/saltos.mjs quinta "alta"     # cuánto se nota un cambio de modelo, y cuántos cuadros largos hay corriendo
 node pruebas/tirones.mjs "alta"           # de la plaza al campo recién abierto: qué se traba la primera vez que aparece
+node pruebas/noche.mjs                    # las sombras de los faroles y el color de las llamas
 ```
 Fotos automáticas, con Playwright instalado. Cada vista tarda unos 2 minutos sin placa de video y la hora va de 0 a 24:
 ```

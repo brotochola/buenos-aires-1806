@@ -24,8 +24,9 @@ import { nivelAgua } from './oeste/relieve.js';
 import { ponerHabitantes } from './oeste/habitantes.js';
 import { ponerMarca } from './marca.js';
 import { A, AJUSTES, calcula } from './ajustes.js';
-import { porVista, mirar, recorta, congela, soloLoQueSeVe, SOLO_SOMBRA } from './recorte.js';
+import { porVista, mirar, entra, recorta, congela, soloLoQueSeVe, SOLO_SOMBRA } from './recorte.js';
 import { juntar, repasa, atajo, LOTES } from './juntar.js';
+import { sombraDeFaroles } from './faroles.js';
 
 const { lienzo: LZ, mapa: MAPA, puerto, E, tactil, sync } = self.inicio, dice = (t, d) => postMessage({ t, ...d });
 let { pantalla } = self.inicio; Object.assign(A, calcula(E.calidad, E.toques, tactil)); // los ajustes del dibujo: ajustes.js
@@ -238,7 +239,7 @@ function mapaAlturas(edif) {
   const padre = edif.parent; s.add(edif); const cc = R.getClearColor(new THREE.Color()), ca = R.getClearAlpha(); R.setRenderTarget(rt); R.setClearColor(0, 1); R.clear(); R.render(s, c); R.setRenderTarget(null); R.setClearColor(cc, ca); (padre || esc).add(edif); U.tAlt.value = rt.texture;
 }
 // ---------- faroles a vela: se sacaban a la calle al anochecer y se retiraban a la mañana (bando de 1777) ----------
-let faroles, llamas, candil;
+let faroles, llamas, candil; const FIJADOS = [];
 const caja = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return g; };
 function halo(pts, tam, br) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap(p => p.slice(0, 3)), 3)); g.setAttribute('f', new THREE.Float32BufferAttribute(pts.map((p, i) => (i * .6180339) % 1 * .98 + .01), 1));
@@ -254,6 +255,7 @@ function luces(L) {
   for (const [x, z] of FOGONES) q.push([x + .12, .42, z + .05, 0, 1], [x - .1, .34, z - .08, 0, 1]); q.push([-74.38, 2.935, -19.38, 0, 1]); return q; // el ultimo: el farol de la pulperia
 }
 function ponerFaroles(L, sinFarol = 0) {
+  FIJADOS.push(...L.slice(0, L.length - sinFarol), ...FOGONES.map(([x, z]) => [x, .5, z]), L.at(-1)); // con que hacer sombra: un fogon son dos llamas, y cuenta una sola vez, como en hornear_luz.py
   const vid = new THREE.MeshBasicMaterial({ color: '#ffb057', transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide }), hie = materia('hierro', new THREE.Color(.03, .03, .03), '#888');
   const f = []; for (const [x, z] of [[-.13, -.13], [.13, -.13], [-.13, .13], [.13, .13]]) f.push(caja(.018, .36, .018, x, .02, z)); f.push(caja(.30, .025, .30, 0, -.17, 0), caja(.32, .025, .32, 0, .20, 0), caja(.2, .08, .2, 0, .25, 0), caja(.05, .14, .05, 0, .35, 0), caja(.035, .12, .035, 0, -.10, 0));
   const brazo = mergeGeometries([caja(.035, .035, .62, 0, .43, -.26), caja(.03, .34, .03, 0, .27, -.54), caja(.03, .03, .48, 0, .30, -.32).rotateX(-.0)]), arm = mergeGeometries(f), vg = mergeGeometries([caja(.25, .34, .004, 0, .02, .128), caja(.25, .34, .004, 0, .02, -.128), caja(.004, .34, .25, .128, .02, 0), caja(.004, .34, .25, -.128, .02, 0)]);
@@ -480,7 +482,24 @@ function dibujaSombras(g, luces, escena, camara) {
   } else copiaMapa(guardado, s.map);
   SOLO.children = MUEVEN.filter(seVe); ocupados.fill(0); SOLO.children.forEach(ocupa); const limpia = R.clear; R.clear = () => { }; R.shadowMap.needsUpdate = true; f(luces, SOLO, camara); R.clear = limpia; // sin borrar lo que se copio
 }
-{ const f = durante(D.SOMBRAS, dibujaSombras), g = R.shadowMap.render.bind(R.shadowMap); R.shadowMap.render = (...a) => { if (!A.sombraFuerza) R.shadowMap.needsUpdate = false; if (!R.shadowMap.needsUpdate || !a[0].length) return g(...a); const antes = V?.dobles(true); a[2].layers.enable(SOLO_SOMBRA); f(g, ...a); a[2].layers.disable(SOLO_SOMBRA); V?.dobles(antes); }; } // three las dibuja en el medio de otra etapa
+{ const f = durante(D.SOMBRAS, dibujaSombras), g = R.shadowMap.render.bind(R.shadowMap); R.shadowMap.render = (...a) => { if (!A.sombraFuerza) R.shadowMap.needsUpdate = false; if (!R.shadowMap.needsUpdate || !a[0].length) g(...a); else { const antes = V?.dobles(true); a[2].layers.enable(SOLO_SOMBRA); f(g, ...a); a[2].layers.disable(SOLO_SOMBRA); V?.dobles(antes); } if (a[1] === esc && FAR?.va) deFaroles(g, a[2]); }; const deFaroles = durante(D.SOMBRAS, sombraFaroles); } // three las dibuja en el medio de otra etapa
+// ---------- la sombra que hacen la gente, los animales y las cosas sueltas a la luz de los faroles (faroles.js) ----------
+let FAR = null; const AL_LADO = 9; // metros alrededor de un farol en que alguien le hace sombra
+const alLado = (p, x, z, r = AL_LADO) => (x - p.x) ** 2 + (z - p.z) ** 2 < r * r, lugar = i => ACT.cosas.subarray(i * 7, i * 7 + 3);
+function eligeFaroles(dt) { // de los que estan cerca y alumbran algo que se ve, los que tienen a alguien al lado. El que va en una mano siempre lo tiene
+  const van = A.farolSombra && prende > .02 && V; if (!van) { if (FAR?.va) { FAR.va = false; FAR.apaga(); V.conFaroles([]); } return; } if (!FAR) FAR = sombraDeFaroles(R); if (!FAR.va) { FAR.va = true; V.conFaroles(FAR.PUESTOS); }
+  const C = [], c = cam.position; FIJADOS.forEach((l, i) => { const d = Math.hypot(l[0] - c.x, l[1] - c.y, l[2] - c.z); if (d > FAR.HASTA || !entra(l[0], l[1], l[2], 12.3)) return; const p = { x: l[0], z: l[2] }; if (V.vista.some(s => alLado(p, s.caja.position.x, s.caja.position.z)) || SUELTAS.some((s, k) => { const q = lugar(k); return alLado(p, q[0], q[2], 5); }) || MUEVEN.some(o => !o.isInstancedMesh && alLado(p, o.matrixWorld.elements[12], o.matrixWorld.elements[14]))) C.push([d, l[0], l[1] - .04, l[2], i, false]); });
+  for (const m of U.uMano.value) { if (m.w <= 0) break; const d = Math.hypot(m.x - c.x, m.y - c.y, m.z - c.z); if (d < FAR.HASTA && entra(m.x, m.y, m.z, 9.5)) C.push([d, m.x, m.y, m.z, 1000 + m.w, true]); } FAR.elige(C, c, dt); FAR.PUESTOS.forEach((p, j) => { if (!p.k || !p.mano) return; for (const m of U.uMano.value) if (1000 + m.w === p.id) m.w += j + 1; }); // el sombreador sabe asi que lugar del mapa le toca
+}
+function alrededor(p) { // lo que hay al lado de un farol
+  const B = []; for (const s of V.vista) if (s.alFarol) { const q = s.caja.position; if (alLado(p, q.x, q.z)) B.push([q.x, q.y + .9, q.z, 1.1, V.dobleDe(s), ...CARGAS.filter(c => !c.noche && c.L.includes(s)).map(c => c.M)]); }
+  for (const o of MUEVEN) { if (o.isInstancedMesh || !seVe(o)) continue; const W = o.matrixWorld.elements, r = o.userData.mueve; if (alLado(p, W[12], W[14], AL_LADO + r - 2)) B.push([W[12], W[13] + 1, W[14], r, o]); }
+  if (p.lejos < 25) SUELTAS.forEach((s, i) => { const q = lugar(i); if (alLado(p, q[0], q[2], 5)) B.push([q[0], q[1] + .3, q[2], .7, Math.hypot(q[0] - cam.position.x, q[2] - cam.position.z) < 14 ? s.de.M : s.de.F]); }); return B;
+}
+function sombraFaroles(g, camara) {
+  const color = R.state.buffers.color, antes = V.dobles(true), L = V.doblesFinos, n = L.map(I => I.count); L.forEach(I => { I.count = I.userData.alFarol; }); color.setMask(false); color.setLocked(true); R.shadowMap.needsUpdate = true;
+  FAR.dibuja(g, alrededor, camara); R.shadowMap.needsUpdate = false; color.setLocked(false); color.setMask(true); L.forEach((I, i) => { I.count = n[i]; }); V.dobles(antes);
+}
 function informa(ah) {
   const r = reloj, dt = ah - r.t; if (dt < 500 || !r.n) return; const c = S.cols.medidas; let s = 0; c[0] = r.n / dt * 1000; c[1] = dt / r.n; c[2] = r.peor; cpu.forEach((v, i) => { c[T_DIBUJO + i] = v / r.n; s += v / r.n; }); c[3] = s;
   if (!ext) c[4] = -1; else if (nPlaca) { s = 0; gpu.forEach((v, i) => { c[T_PLACA + i] = v / nPlaca; s += v / nPlaca; }); c[4] = s; gpu.fill(0); nPlaca = 0; }
@@ -607,7 +626,7 @@ function llevar() {
   const deNoche = prende > .02, m = new THREE.Matrix4(); if (deNoche !== llevar.antes) { llevar.antes = deNoche; V.deNoche(deNoche); }
   for (const { M, L, off, noche } of CARGAS) { let n = 0; if (!noche || deNoche) for (const s of L) if (s.d < 90 && (s.ve || s.som)) { s.caja.updateMatrix(); M.setMatrixAt(n++, m.multiplyMatrices(s.caja.matrix, off)); } M.count = n; M.visible = n > 0; M.instanceMatrix.needsUpdate = true; }
   const u = U.uMano.value; if (!halosMano) return; halosMano.visible = deNoche; if (!deNoche) { u[0].w = 0; return; }
-  const p = halosMano.geometry.attributes.position, C = []; halosMano.userData.L.forEach((s, i) => { if (s.d > 200) { p.setXYZ(i, 0, -50, 0); return; } v0.set(MANO[0], MANO[1] - .27, MANO[2]).applyMatrix4(s.caja.matrix); p.setXYZ(i, v0.x, v0.y, v0.z); C.push([s.d, v0.x, v0.y, v0.z, (i * .6180339) % 1 * .98 + .01]); }); p.needsUpdate = true;
+  const p = halosMano.geometry.attributes.position, C = []; halosMano.userData.L.forEach((s, i) => { if (s.d > 200) { p.setXYZ(i, 0, -50, 0); return; } if (!s.ve && !s.som) s.caja.updateMatrix(); /* al que no se ve nadie le calcula el lugar, y su farol quedaba prendido donde se lo habia visto por ultima vez */ v0.set(MANO[0], MANO[1] - .27, MANO[2]).applyMatrix4(s.caja.matrix); p.setXYZ(i, v0.x, v0.y, v0.z); C.push([s.d, v0.x, v0.y, v0.z, (i * .6180339) % 1 * .98 + .01]); }); p.needsUpdate = true;
   if (CH.k > .1) { const c = cam.position, dx = c.x - CH.c.x, dz = c.z - CH.c.z, l = Math.hypot(dx, dz) || 1; C.push([-1, CH.c.x + dx / l * .85 + dz / l * .5, CH.c.y - .05, CH.c.z + dz / l * .85 - dx / l * .5, .37]); } // de noche, uno levanta su farol para verle la cara al que habla
   HAB?.alumbran(cam.position, C); C.sort((a, b) => a[0] - b[0]); for (let i = 0; i < 6; i++) C[i] ? u[i].set(...C[i].slice(1)) : u[i].w = 0;
 }
@@ -639,7 +658,7 @@ function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino en
   tP += dt; for (const { M, L, o } of PICAN) { if (M.boundingSphere.center.distanceTo(cam.position) > 90) continue; const e = new THREE.Euler(); L.forEach((l, i) => { const k = Math.sin(tP * (.5 + (i % 5) * .09) + i * 2.4), c = k > .25 ? Math.max(0, Math.sin(tP * 7 + i)) * .55 : 0; v0.set(l[0], l[1], l[2]); qt.setFromEuler(e.set(c, l[3] + Math.sin(tP * .21 + i * 3) * .7, 0, 'YXZ')); v1.setScalar(l[4]); M.setMatrixAt(i, mt4.compose(v0, qt, v1).multiply(o.matrixWorld)); }); M.instanceMatrix.needsUpdate = true; }
   if (V.propio) { // el cuerpo propio: vida.js mezcla los pasos segun la velocidad
     const s = V.propio; s.caja.position.set(YO.p.x, YO.pie, YO.p.z); V.anda(s, dt, entre('yo', 1), ACT.yo[2], giro('yo', 0)); s.fuera = !YO.va; s.sombra = YO.t < .02 || cam.position.distanceTo(YO.p) < .85; }
-  HAB?.cuadro(cam.position, dt, YO.p, E.dios || E.orbita, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), prende > .02); etapa(D.ANIMA); V.actualiza(dt, cam.position, E.gente); llevar(); parroquia(dt); mesa(dt);
+  HAB?.cuadro(cam.position, dt, YO.p, E.dios || E.orbita, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), prende > .02); etapa(D.ANIMA); V.actualiza(dt, cam.position, E.gente); llevar(); eligeFaroles(dt); parroquia(dt); mesa(dt);
 }
 
 // ---------- carga ----------

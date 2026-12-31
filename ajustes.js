@@ -6,7 +6,7 @@
 export const NIVELES = ['baja', 'media', 'alta', 'maxima'];
 const SI = 'si';
 export const GRUPOS = [
-  ['Sombras del sol', [
+  ['Sombras', [
     { k: 'sombraHz', n: 'Se redibujan', op: [[15, '15 por segundo'], [30, '30 por segundo'], [60, '60 por segundo'], [240, 'En todos los cuadros']], valores: [30, 240, 240, 240], tactil: 30 },
     { k: 'sombraGuarda', n: 'Guardar las de lo quieto', de: SI, valores: [1], rehace: 'sombra' }, // en cada cuadro se dibuja solo lo que se mueve, encima de lo guardado
     { k: 'sombraMapa', n: 'Puntos del mapa', op: [[1024, '1024'], [2048, '2048'], [4096, '4096'], [8192, '8192']], valores: [2048, 2048, 4096, 4096], tactil: 2048, rehace: 'sombra' },
@@ -15,6 +15,7 @@ export const GRUPOS = [
     { k: 'sombraAnimales', n: 'Los animales, hasta', de: [0, 150, 5], u: 'm', valores: [45, 65, 65, 65] },
     { k: 'sombraBorde', n: 'Suavidad del borde', de: [0, 5, .25], valores: [1], rehace: 'sombra' },
     { k: 'sombraFuerza', n: 'Fuerza (en 0 no se dibujan)', de: [0, 100, 5], u: '%', valores: [100], rehace: 'sombra' },
+    { k: 'farolSombra', n: 'De noche, la de los faroles', de: SI, valores: [0, 0, 1, 1], tactil: 0 }, // la que hacen la gente y los animales a la luz de los cuatro mas cercanos (faroles.js)
   ]],
   ['Imagen', [
     { k: 'resolucion', n: 'Resolución', de: [50, 200, 5], u: '%', valores: [100], rehace: 'imagen' },

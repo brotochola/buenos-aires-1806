@@ -1068,3 +1068,29 @@ La placa quedó igual: entre 8,3 y 12,3 ms, sobre los 16,7 que da un cuadro. De 
 - **Los techos tenían triángulos de dos colores** vistos desde muy alto. Son dos superficies a 4 cm una de otra, y a 400 metros la placa no las distinguía.
 
 **Lo que no quedó bien:** al cargar, la pantalla se queda quieta unos diez segundos mientras se prepara todo.
+
+## 46. La sombra de los rincones
+
+Donde una pared toca el piso, atrás de una reja o debajo de una cornisa, entra menos luz. Eso estaba calculado de antes para los edificios, pero no para la gente, los muebles ni las rejas. Había una versión en vivo, tan cara que solo la usaba la calidad Máxima: dibujaba toda la escena dos veces.
+
+**Ahora sale de lo que ya se dibujó.** La placa guarda a qué distancia está cada punto de la pantalla, y con eso alcanza para saber cuáles están metidos en un rincón. Cuesta entre 0,5 y 1 ms en la ciudad, y hasta 2 en el campo.
+
+![Sin la sombra y con ella](devlog/46-contacto.jpg)
+
+**Salió gratis.** Al hacerla hubo que rehacer los últimos pasos de cada cuadro, y dos que iban separados quedaron en uno. Lo que se ahorró ahí paga la sombra. En Máxima, el mercado bajó de 15,5 a 11,9 ms.
+
+**Dos ideas que no fueron.** Un cuerpo más simple para la gente que está a media distancia, y cortar las piedras de la playa en pedazos. Las dos parecían ahorrar de 1 a 3 ms. Medidas de verdad, 0,1 y nada.
+
+## 47. La gente hace sombra a la luz de los faroles
+
+De noche, las paredes ya tapaban la luz de los faroles, pero la gente no: la atravesaba. Ahora cada uno arrastra su sombra, también los bueyes, los barriles y las carretas. El que lleva un farol en la mano tapa la luz con su propio cuerpo.
+
+![Sin sombras y con ellas; abajo, el halo verdoso de antes y el de ahora](devlog/47-noche.jpg)
+
+**Cómo.** Desde cada farol se mira para los seis lados y se anota qué hay más cerca. Son cuatro faroles a la vez, los más cercanos que tengan a alguien al lado. El primero se rehace en cada cuadro y los otros tres se turnan. La luz de los faroles ya venía sumada en el piso, calculada en Blender, así que en la sombra se le resta exactamente lo que ese farol había puesto. En las vistas de siempre cuesta entre 0 y 1 ms. Al lado de las carretas, el peor lugar, la placa llega a 14,8.
+
+**Los halos eran verdosos.** Al restar, la sombra salía verde, y ahí se vio por qué: cerca de cada farol, la luz guardada tenía topeado el rojo y el verde no. Como una llama tiene siempre la misma proporción de los dos, el rojo que falta se puede reponer.
+
+**Había faroles sin nadie.** Cuando alguien con farol salía de la vista, su luz quedaba prendida en el último lugar donde se lo había visto. Se encontró comparando la misma foto dibujada de dos maneras, y nunca se había hecho de noche.
+
+**Lo que falta:** la luz de un farol de mano todavía atraviesa las paredes. Los de la calle, no.
