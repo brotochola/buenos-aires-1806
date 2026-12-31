@@ -2,7 +2,7 @@
 // Que dicen: nombres.js. Donde van los de la ciudad: ciudad.json, que lo hace ubicar.mjs. Todos comparten una sola imagen y un solo material.
 import { SITIO } from '../../src/rutas.js';
 import * as THREE from '../../src/lib/three.js';
-import { cargaTextura, materiaGente, leeRuido } from '../../src/dibujo/materia.js';
+import { cargaTextura, materiaGente, tablaRuido } from '../../src/dibujo/materia.js';
 import { pedazo, LADO, MEMBRILLO } from '../oeste/campo.js';
 import { cede } from '../../src/dibujo/detalle.js';
 import { ESTE_OESTE, NORTE_SUR, LUGARES, CAMPO, CRUCES, TAM, calle } from './nombres.js';
@@ -23,13 +23,16 @@ async function imagen(L, CW, CH, COLS) { // CW, CH: tamaño de cada casillero; C
     t.forEach((s, k) => { const q = al[k] * B; c.font = `700 ${q * 1.02}px ${LETRA}`; let e = 1; const m = c.measureText(s).width; if (m > libre) e = libre / m; const sep = e === 1 ? Math.min(q * .06, (libre - m) / s.length) : 0, l = (m + sep * (s.length - 1)) * e; let u = cx - l / 2; yy += q;
       c.textAlign = 'left'; for (const o of s) { c.save(); c.translate(u, yy - q * .17 + (az() - .5) * q * .022); c.rotate((az() - .5) * .018); c.scale(e, Math.max(e, .82)); c.fillText(o, 0, 0); c.restore(); u += (c.measureText(o).width + sep) * e; } });
     if (!campo) { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2.2; c.strokeRect(x + 15, y + 15, A - 30, B - 30); } });
-  await cede(); const M = ma.getImageData(0, 0, W, H), P = pi.getImageData(0, 0, W, H).data, T = le.getImageData(0, 0, W, H).data, N = re.getImageData(0, 0, W, H).data, D = M.data, Nn = new ImageData(W >> 1, H >> 1), BL = [214, 205, 182], NE = [26, 20, 16], CA = [236, 230, 212];
-  for (let y = 0; y < H; y++) { await cede(); for (let x = 0; x < W; x++) { const k = (y * W + x) * 4, i = Math.floor(y / CH) * COLS + Math.floor(x / CW), l = L[i], alto = N[k + 2] / 255, lu = (D[k] + D[k + 1] + D[k + 2]) / 300, r1 = leeRuido(x / 150 + i * 3.1, y / 34), r2 = leeRuido(x / 26, y / 9 + 7), g = l?.campo ? 1.25 : 1; let q = D[k] * g, w = D[k + 1] * g, e = D[k + 2] * g;
+  await cede(); const M = ma.getImageData(0, 0, W, H), P = pi.getImageData(0, 0, W, H).data, T = le.getImageData(0, 0, W, H).data, N = re.getImageData(0, 0, W, H).data, D = M.data, Nn = new ImageData(W >> 1, H >> 1), ND = Nn.data, BL = [214, 205, 182], NE = [26, 20, 16], CA = [236, 230, 212];
+  // donde cae cada punto en la tabla de ruido se calcula una vez por fila y por columna: son millones de puntos
+  const { d: RU, donde, N: NR } = tablaRuido, col = f => Int32Array.from({ length: W }, (_, x) => donde(f(x)) * 4), X2 = col(x => x / 26), X3 = col(x => x / 60 + 9); let X1 = null, fila = -1;
+  for (let y = 0; y < H; y++) { await cede(); const de = Math.floor(y / CH); if (de !== fila) { fila = de; X1 = col(x => x / 150 + (de * COLS + Math.floor(x / CW)) * 3.1); } const Y1 = donde(y / 34) * NR * 4, Y2 = donde(y / 9 + 7) * NR * 4, Y3 = donde(y / 420) * NR * 4;
+   for (let x = 0; x < W; x++) { const k = (y * W + x) * 4, i = de * COLS + Math.floor(x / CW), l = L[i], alto = N[k + 2] / 255, r1 = RU[Y1 + X1[x]] / 255, r2 = RU[Y2 + X2[x]] / 255, g = l?.campo ? 1.25 : 1; let q = D[k] * g, w = D[k + 1] * g, e = D[k + 2] * g;
     if (l) { const ox = x % CW, oy = y % CH, bo = Math.min(ox, oy, l.w * PX - ox, l.h * PX - oy), gasta = r1 * .62 + r2 * .38 + (1 - alto) * .10 - suave(26, 0, bo) * -.10, a = P[k + 3] / 255 * (1 - suave(.665, .735, gasta) * .92), so = .86 + .24 * r1; // donde se salta la pintura asoma la tabla
       q += (BL[0] * so - q) * a; w += (BL[1] * so - w) * a; e += (BL[2] * so * (1 - .10 * r2) - e) * a; const b = T[k + 3] / 255 * (1 - suave(.70, .80, r2 * .55 + r1 * .45 + (1 - alto) * .12) * .85) * (l.campo ? .92 : .93), C = l.campo ? CA : NE; q += (C[0] - q) * b; w += (C[1] - w) * b; e += (C[2] - e) * b;
-      if (!l.campo) { const m = 1 - .22 * suave(.5, .75, leeRuido(x / 60 + 9, y / 420)) - .25 * suave(12, 0, bo); q *= m; w *= m * .985; e *= m * .95; } }
+      if (!l.campo) { const m = 1 - .22 * suave(.5, .75, RU[Y3 + X3[x]] / 255) - .25 * suave(12, 0, bo); q *= m; w *= m * .985; e *= m * .95; } }
     D[k] = q; D[k + 1] = w; D[k + 2] = e; D[k + 3] = 255;
-    if (!(x & 1) && !(y & 1)) { const o = ((y >> 1) * (W >> 1) + (x >> 1)) * 4; Nn.data[o] = N[k + 1]; Nn.data[o + 1] = 255 - N[k]; Nn.data[o + 2] = 215; Nn.data[o + 3] = 255; } } }
+    if (!(x & 1) && !(y & 1)) { const o = ((y >> 1) * (W >> 1) + (x >> 1)) * 4; ND[o] = N[k + 1]; ND[o + 1] = 255 - N[k]; ND[o + 2] = 215; ND[o + 3] = 255; } } }
   // clavos con su mancha de oxido
   ma.putImageData(M, 0, 0); L.forEach(({ w, h, punta }, i) => { const [x, y] = celda(i), A = w * PX, B = h * PX; for (const [a, b] of punta ? [[A * (.5 - punta * .45), B * .2], [A * (.5 - punta * .435), B * .82]] : [[9, 9], [A - 9, 9], [9, B - 9], [A - 9, B - 9]]) { const g = ma.createLinearGradient(0, y + b, 0, y + b + 26); g.addColorStop(0, 'rgba(84,42,18,.55)'); g.addColorStop(1, 'rgba(84,42,18,0)'); ma.fillStyle = g; ma.fillRect(x + a - 1.8, y + b, 3.6, Math.min(26, B - b)); ma.fillStyle = '#1b1512'; ma.beginPath(); ma.arc(x + a, y + b, 3.4, 0, 7); ma.fill(); } });
   const cn = new OffscreenCanvas(W >> 1, H >> 1); cn.getContext('2d').putImageData(Nn, 0, 0); const t = new THREE.CanvasTexture(ma.canvas), u = new THREE.CanvasTexture(cn); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = u.anisotropy = 8;

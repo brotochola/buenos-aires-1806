@@ -1125,3 +1125,26 @@ La plaza aparece un segundo y medio más tarde que antes, pero ya se puede camin
 En la raíz del repo había 47 archivos sueltos y 24 carpetas. Quedaron la página, el README, el `package.json` y seis carpetas: `src/` (el programa), `mundo/` (lo que hay en el juego, un tema por carpeta), `recursos/`, `blender/`, `pruebas/` y `docs/`.
 
 La mudanza la hizo un script: toma cada ruta, mira a qué archivo apuntaba y la escribe de nuevo desde el lugar nuevo. Para comprobarla se hizo el mismo recorrido con las dos versiones, de la plaza al campo, y se comparó qué archivos pedía cada una: los mismos 107, byte por byte.
+
+## 50. Primero carga, después empieza
+
+El capítulo 48 hizo que se pudiera caminar a los cinco segundos, mientras el resto iba llegando. Pero esos primeros veinte segundos eran feos: la gente aparecía de golpe y la imagen daba saltos. Ahora hay una pantalla de carga que tapa todo y cuenta qué está haciendo.
+
+![La pantalla de carga](devlog/50-carga.jpg)
+
+**Qué se espera:** los archivos, la plaza, el campo, las plantas, la gente, los carteles, los que toman en la pulpería aunque sea de día, y los programas y las fotos de cada material adentro de la placa.
+
+**Con todo cargado, todavía no andaba parejo.** Los primeros tres segundos salían a 34, 41 y 53 cuadros. No faltaba nada: la placa venía de estar quieta, con el reloj bajo, y el navegador todavía no había optimizado el código que dibuja. Por eso el último paso es un ensayo. Con la pantalla puesta se dibuja el juego de verdad, dando una vuelta entera, hasta que sale a 60. En una máquina más lenta se corta cuando deja de mejorar.
+
+| | Antes | Ahora |
+|---|---|---|
+| Primera visita: se empieza a jugar | 5 s, y todo está a los 28 | 24 s, con todo |
+| Segunda visita: se empieza a jugar | 3,5 s, y todo está a los 16 | 14 s, con todo |
+| Cuadros de más de 40 ms en los primeros cinco segundos | 14 y 12 | 1 y 0 |
+| El peor de esos cuadros | 744 y 712 ms | 58 y 28 ms |
+
+Son tiempos con los archivos en esta computadora: por internet se suma bajar 77 MB.
+
+**Dónde se iba el tiempo.** El hilo de dibujo trabajaba al cien por ciento y la placa esperaba. Los programas de la ropa, que son la mitad, se pedían al final; ahora se piden apenas llegan los cuerpos, y la placa los arma mientras el hilo hace lo demás. Los materiales de la calidad baja ya no se preparan si no se usan.
+
+**Si algo falla, se dice qué.** Si es la pulpería, el juego empieza sin ella y lo avisa. Si es la plaza, se queda en la pantalla con el nombre del archivo que no bajó.

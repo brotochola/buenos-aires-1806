@@ -10,6 +10,7 @@ import { guia } from './pagina/guia.js';
 import { panelFino } from './pagina/panel.js';
 import { deTexto } from './ajustes.js';
 import * as sonido from './pagina/sonido.js';
+import { pantallaDeCarga } from './pagina/carga.js';
 
 const $ = id => document.getElementById(id), cv = $('c'), tactil = matchMedia('(pointer:coarse)').matches;
 const E = { vista: 'mercado', gente: 140, hora: 8.8, luz: 2, bruma: 8, barro: 45, luna: 3, fiesta: false, calidad: 'auto', toques: {}, ab: null, avanzado: false, mapa: true, sonido: true, fps: false, tiempos: false, tercera: true, zoom: 3.2, dios: false, plano: false, cierto: false, panel: false, p: null, yaw: 0, pit: 0, orb: null };
@@ -20,11 +21,12 @@ sonido.prende(E.sonido);
 E.hora = MOMENTOS.reduce((a, b) => Math.abs(b.hora - E.hora) < Math.abs(a.hora - E.hora) ? b : a).hora;
 
 // ---------- los otros dos hilos ----------
-const falla = t => { const c = $('ct'); if (c) c.textContent = t; else $('nota').textContent = t; };
+const falla = t => { const c = $('ct'); if (c) c.textContent = t; $('nota').textContent = t; }; // si el juego igual puede empezar, queda abajo del titulo
 const sync = createSync({ mode: 'transfer', pool: 3, columns: COLUMNAS }), s = sync.join('main'), m = s.cols.mando;
 const hilo = (u, n) => { const w = new Worker(new URL(u, import.meta.url), { type: 'module', name: n }); w.onerror = e => falla(`Error en el hilo de ${n}: ${e.message || 'no se pudo bajar un archivo. Recargá la página.'}`); return w; };
 const pantalla = () => ({ w: innerWidth, h: innerHeight, dpr: devicePixelRatio || 1 });
-let pinta = null, fisica = null, lista = false;
+let pinta = null, fisica = null, lista = false; const carga = pantallaDeCarga($('carga')), FALTAN = new Set(['dibujo', 'fisica']);
+function listo(hilo) { FALTAN.delete(hilo); if (FALTAN.size) return; lista = true; carga.fin(); ayuda(modo !== ORBITA && !E.p); } // recien aca empieza el juego
 if (!cv.transferControlToOffscreen) falla('Este navegador no puede dibujar en otro hilo (OffscreenCanvas). Probá con una versión nueva de Chrome, Edge, Firefox o Safari.');
 else {
   pinta = hilo('./pinta.js', 'dibujo'); fisica = hilo('./fisica.js', 'física'); const directo = new MessageChannel(); // por aca el dibujo le cuenta a la fisica como es la plaza, una sola vez
@@ -33,12 +35,10 @@ else {
   fisica.postMessage({ sync: sync.setup('fisica'), puerto: directo.port2 }, [directo.port2, ...sync.transfer('fisica')]);
   const NOTA = $('nota').textContent;
   pinta.onmessage = ({ data: d }) => {
-    if (d.t === 'baja') { $('barra').firstElementChild.style.width = Math.min(100, d.n / d.total * 100) + '%'; $('ct').textContent = `Bajando la plaza: ${(d.n / 1e6).toFixed(1)} MB`; }
-    else if (d.t === 'paso') $('ct').textContent = d.txt; else if (d.t === 'nota') $('nota').textContent = d.txt || NOTA; else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt); else if (d.t === 'luz') luzLista?.(); else if (d.t === 'gente') { charla.censo(d.lista); charla.precarga(); } else if (d.t === 'cerca') enfrente(d); else if (d.t === 'ladra') sonido.ladra(d); else if (d.t === 'mirada') { yaw = d.yaw; pit = d.pit; envia(); }
+    if (d.t === 'carga') carga.avisa(d); else if (d.t === 'lista') listo('dibujo'); else if (d.t === 'nota') $('nota').textContent = d.txt || NOTA; else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt); else if (d.t === 'luz') luzLista?.(); else if (d.t === 'gente') { charla.censo(d.lista); charla.precarga(); } else if (d.t === 'cerca') enfrente(d); else if (d.t === 'ladra') sonido.ladra(d); else if (d.t === 'mirada') { yaw = d.yaw; pit = d.pit; envia(); }
     else if (d.t === 'perdida') { falla('La placa de video se reinició. Recargá la página y elegí la calidad Liviana.'); E.calidad = 'baja'; E.toques = {}; E.ab = null; guarda(); }
-    else if (d.t === 'lista') { lista = true; $('carga').remove(); ayuda(modo !== ORBITA && !E.p); }
   };
-  fisica.onmessage = ({ data: d }) => { if (d.t === 'falla') falla(d.txt); };
+  fisica.onmessage = ({ data: d }) => { if (d.t === 'carga') carga.avisa(d); else if (d.t === 'lista') listo('fisica'); else if (d.t === 'falla') falla(d.txt); };
 }
 // ---------- hablar con alguien: el dialogo se lleva aca; la fisica lo frena y lo da vuelta, y el dibujo le acerca la camara ----------
 let cerca = null; function enfrente(d) { cerca = d.id ? d : null; const b = $('hablar'); b.classList.toggle('on', !!cerca && !charla.charlando()); if (cerca) b.lastElementChild.textContent = `Hablar con ${charla.comoLoLlamo(cerca.id).replace(/^el /, 'el ')}`; }

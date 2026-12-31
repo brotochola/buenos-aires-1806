@@ -27,8 +27,8 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 
 **Dónde está cada archivo.** Más abajo se los nombra sin la carpeta:
 - `src/`: `principal.js`, `fisica.js`, `pinta.js` (los hilos), `datos.js`, `terreno.js`, `ajustes.js`, `rutas.js`.
-- `src/dibujo/`: `visor.js`, `materia.js`, `imagen.js`, `faroles.js`, `estreno.js`, `juntar.js`, `recorte.js`, `detalle.js`, `marca.js`.
-- `src/pagina/`: `panel.js`, `guia.js`, `charla.js`, `sonido.js`.
+- `src/dibujo/`: `visor.js`, `carga.js`, `materia.js`, `imagen.js`, `faroles.js`, `estreno.js`, `juntar.js`, `recorte.js`, `detalle.js`, `marca.js`.
+- `src/pagina/`: `carga.js`, `panel.js`, `guia.js`, `charla.js`, `sonido.js`.
 - `mundo/`: una carpeta por tema. En `plaza/` están `piezas.js`, `piso.js` y `mercado.js`; en `playa/`, `playa.js` y `rio.js`; en `vida/`, `vida.js`, `vecinos.js` y `personas.js`; en `pulperia/`, `pulperia.js`, `parroquianos.js` y `posturas.js`.
 - **Para bajar un archivo** se escribe la ruta desde la raíz: `fetch(SITIO + 'recursos/tex/luz.json')`, con `SITIO` de `src/rutas.js`.
 
@@ -46,6 +46,7 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | Qué se manda a la placa | `recorte.js`: cada conjunto repetido guarda su lista entera para la sombra y dibuja solo lo que entra en la vista |
 | Cambiar un modelo por otro sin que se note | `detalle.js`: cada copia lleva escrito desde y hasta qué distancia se ve, y la placa funde un modelo con el otro. También reparte entre cuadros el trabajo de armar las listas. Lo usan las quintas, las piezas de los edificios y el campo (`mundo/oeste/`); la ciudad, sus plantas y la gente todavía cambian de golpe |
 | Pocos dibujos | `juntar.js`: al terminar de cargar pega las mallas quietas que comparten material. La malla original sale de la escena pero sigue mandando: se la prende y apaga con `visible`, como siempre |
+| Pantalla de carga | Nada se ve hasta que está todo. `empezar()`, en `visor.js`, hace cada parte adentro de `parte('nombre', ...)`, de `src/dibujo/carga.js`, que avisa cuándo empieza y termina; `src/pagina/carga.js` tiene qué se lee y cuánto pesa en la barra. Al final `ensaya()` dibuja de verdad, tapado, hasta que sale parejo. **Lo que se agregue al juego se espera ahí:** si queda suelto, aparece con el juego empezado. Prueba: `pruebas/carga.mjs`, que también avisa si cambió lo que se baja (`BAJADA`) |
 | Que no se trabe | `estreno.js`: ningún dibujo se hace hasta que la placa tiene listo su programa y sus fotos; mientras tanto se saltea. Lo que se agrega a la escena después de cargar se prepara antes de mostrarlo: `await estrena(grupo)`, en `visor.js`. Las tareas largas llaman a `await cede()`, de `detalle.js`, que suelta el hilo si ya pasaron 8 ms |
 | Del dibujo a la pantalla | `imagen.js`: la escena, la sombra de contacto y una sola pasada final con color, luz y grano. La sombra de contacto sale de la profundidad ya dibujada, no redibuja nada. Las hojas quedan afuera con `sinContacto()`, en `materia.js`: el alfa de la imagen dice dónde hay |
 | Sombra a la luz de los faroles | `faroles.js` arma el mapa (cuatro faroles, seis lados), `eligeFaroles()` y `alrededor()` en `visor.js` dicen con cuáles y con qué, y `tapa()`, en `materia.js`, lo lee. Solo lo que se mueve: las paredes ya vienen en la luz calculada, y ahí la sombra se resta (`LUZ`). La luz de los faroles de mano no viene calculada: `hastaPared()`, en `visor.js`, mide a qué distancia está la pared en cada rumbo, y `pared()`, en `materia.js`, la corta. El piso de la plaza usa las 16 texturas que admite la placa: no entra ninguna más |
@@ -92,6 +93,7 @@ Cuánto trabaja la placa de esta computadora con cada configuración, sin instal
 ```
 node pruebas/placa.mjs mercado,vado "alta" "alta sombraHz:30" "maxima"
 node pruebas/saltos.mjs quinta "alta"     # cuánto se nota un cambio de modelo, y cuántos cuadros largos hay corriendo
+node pruebas/carga.mjs                    # la pantalla de carga: cuánto lleva cada parte, y que el juego arranque parejo
 node pruebas/tirones.mjs "alta"           # de la plaza al campo recién abierto: qué se traba la primera vez que aparece
 node pruebas/noche.mjs                    # las sombras de los faroles y el color de las llamas
 ```
