@@ -4,7 +4,7 @@
 //                     En la imagen la reemplaza un gemelo que lleva solo las que se ven. No hace falta tocar nada mas.
 //   mirar(cam, alto)  una vez por cuadro, con la camara ya en su lugar; alto: puntos de alto del lienzo
 //   recorta()         una vez por cuadro, justo antes de dibujar
-//   entra(x, y, z, r) si una esfera toca la vista
+//   entra(x, y, z, r) si una esfera toca la vista; entraSombra, si la toca la sombra de alguien
 //   envia(a, n)        manda a la placa solo los primeros n lugares de una columna, y no la columna entera
 //   perezoso(o)       mientras `o` no se ve, no se recalculan las matrices de lo que tiene adentro (los huesos, sobre todo)
 //   congela(o)        lo que no se mueve nunca: su matriz se calcula una sola vez
@@ -18,6 +18,8 @@ function planos(m, P) { // izquierda, derecha, abajo, arriba y cerca
 }
 export function mirar(cam, alto) { cam.updateMatrixWorld(); VP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); planos(VP, MUNDO); ojo.setFromMatrixPosition(cam.matrixWorld); puntos = alto / (2 * Math.tan(cam.fov * Math.PI / 360)); }
 export function entra(x, y, z, r) { const P = MUNDO; for (let k = 0; k < 20; k += 4) if (P[k] * x + P[k + 1] * y + P[k + 2] * z + P[k + 3] < -r) return false; return true; }
+// si se ve algo de la sombra que da en el piso alguien de `alto` metros parado en x, y, z. Se prueban los pies, la cabeza y la punta: queda afuera solo si los tres estan del mismo lado de un borde. Con el sol bajo una sombra pasa de 25 m
+export function entraSombra(x, y, z, alto, sol, r) { const P = MUNDO, l = Math.min(80, alto / sol.y), tx = x - sol.x * l, tz = z - sol.z * l; for (let k = 0; k < 20; k += 4) { const a = P[k], b = P[k + 1], c = P[k + 2], d = P[k + 3] + r, p = a * x + b * y + c * z + d; if (p < 0 && p + b * alto < 0 && a * tx + b * y + c * tz + d < 0) return false; } return true; }
 export function envia(a, n) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
 
 export function porVista(im) {

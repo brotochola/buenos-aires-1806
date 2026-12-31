@@ -5,7 +5,7 @@
 import * as THREE from './lib/three.js';
 import { GLTFLoader, clone } from './lib/three.js';
 import { A } from './ajustes.js'; // hasta donde va cada version de una persona
-import { entra, envia, perezoso } from './recorte.js';
+import { entra, entraSombra, envia, perezoso } from './recorte.js';
 import { azar } from './vecinos.js'; // no es Math.random: cada persona tiene que salir igual en cada visita
 const C = (...c) => new THREE.Color(...c);
 // el color de fabrica del poncho, el rebozo, la pollera... se multiplica por uno de estos
@@ -104,16 +104,16 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
   }
   const q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion();
   // lo que se ve de alguien: el cuerpo, o la sombra aunque el cuerpo quede fuera de cuadro
-  const daSombra = (x, y, z) => { if (!sol || sol.y < .02) return true; const l = Math.min(14, 1.8 * Math.hypot(sol.x, sol.z) / sol.y), h = Math.hypot(sol.x, sol.z) || 1, dx = -sol.x / h * l, dz = -sol.z / h * l, r = 1.6 + l * .26; return entra(x + dx * .25, y, z + dz * .25, r) || entra(x + dx * .75, y, z + dz * .75, r); };
+  const daSombra = (p, alto = 1.8) => !sol || sol.y < .02 || entraSombra(p.x, p.y, p.z, alto, sol, A.sombraHz < 50 ? 3 : .7); // si las sombras no se rehacen en cada cuadro, con mas margen: el que entra girando ya la tiene
   const cerca = [], porCerca = (a, b) => a.d - b.d;
   function anota(I, s) { if (I.count >= max) return; const n = I.count++, { an, co, ba } = I.userData, m = MANTO[s.q][s.i], b = ABAJO[s.q][s.j]; I.setMatrixAt(n, s.caja.matrix); an.setXYZW(n, s.k.ini, s.k.n, s.fase % s.k.n, FPS * s.vel); co.setXYZ(n, m.r, m.g, m.b); ba.setXYZ(n, b.r, b.g, b.b); }
   function mide(s, ojo, si) { const p = s.caja.position; s.d = (si || s.habla) && !s.fuera ? p.distanceTo(ojo) : 1e9; if (s.cu && s.d > A.genteEntera * 1.15) suelta(s); if (s.d >= A.genteNada) return; s.ve = entra(p.x, p.y + .9, p.z, 1.5); vista.push(s); if (s === propio || s.habla || s.d < A.genteEntera) cerca.push(s); }
   function actualiza(dt, ojo, tope = S.length) { // reparte a cada uno en su nivel segun la distancia
-    for (const b of FIERAS) { if (b.fuera) { b.caja.visible = false; continue; } b.caja.getWorldPosition(v); const d = v.distanceTo(ojo), som = d < A.sombraAnimales; if (b.som !== som) { b.som = som; b.caja.traverse(o => { if (o.isMesh) o.castShadow = som; }); } b.x += dt * (b.marcha ?? 1); b.caja.visible = d < A.genteNada && (entra(v.x, v.y + 1, v.z, 2.6) || som && daSombra(v.x, v.y, v.z)); if (!b.caja.visible) continue; pinta(b, d > 16); if (d < 40 || b.x > .1) { b.mz.update(b.x); b.x = 0; } }
+    for (const b of FIERAS) { if (b.fuera) { b.caja.visible = false; continue; } b.caja.getWorldPosition(v); const d = v.distanceTo(ojo), som = d < A.sombraAnimales; if (b.som !== som) { b.som = som; b.caja.traverse(o => { if (o.isMesh) o.castShadow = som; }); } b.x += dt * (b.marcha ?? 1); b.caja.visible = d < A.genteNada && (entra(v.x, v.y + 1, v.z, 2.6) || som && daSombra(v, 2.8)); if (!b.caja.visible) continue; pinta(b, d > 16); if (d < 40 || b.x > .1) { b.mz.update(b.x); b.x = 0; } }
     T += dt; tGente.value = T; vista.length = cerca.length = 0; for (const q of CUERPOS) for (const I of tipos[q].multitud) I.count = 0;
     for (let i = 0; i < S.length; i++) mide(S[i], ojo, i < tope); for (const s of EXTRA) mide(s, ojo, true); if (propio) mide(propio, ojo, true);
     cerca.sort(porCerca); for (const s of cerca) { const t = tipos[s.q]; if (s.habla && !s.cu && !t.libres.length) { let o = null; for (const x of vista) if (x.cu && x.q === s.q && !x.habla && (!o || x.d > o.d)) o = x; if (o) suelta(o); } if (!s.cu && (s === propio || s.d < A.genteEntera) && t.libres.length) viste(t.libres.pop(), s); }
-    for (const s of vista) { const t = tipos[s.q], p = s.caja.position, som = s === propio || s.d < A.sombraGente && (s.ve || daSombra(p.x, p.y, p.z)); if (s.cu) s.cu.r.visible = s.ve; if (!som && !s.ve) continue; s.caja.updateMatrix();
+    for (const s of vista) { const t = tipos[s.q], p = s.caja.position, som = s === propio || s.d < A.sombraGente && (s.ve || daSombra(p)); s.som = som; if (s.cu) s.cu.r.visible = s.ve; if (!som && !s.ve) continue; s.caja.updateMatrix();
       if (som) anota(t.multitud[s.d < SOMBRA_FINA ? 3 : 4], s); if (s.sombra) { if (s.cu) suelta(s); continue; } // en primera persona, de uno se ve solo la sombra
       if (!s.ve) continue;
       if (s.cu) { const { r, mz, ac } = s.cu; r.position.copy(s.caja.position); r.quaternion.copy(s.caja.quaternion); r.scale.copy(s.caja.scale); if (s.paso) { for (const n in s.paso.w) { const a = ac[n], w = s.paso.w[n]; if (!a) continue; if (!w) { a.stop(); continue; } a.enabled = true; a.play().setEffectiveWeight(w); a.time = LARGO[n] ? s.paso.ciclo * a.getClip().duration : SALTA.test(n) ? Math.min(s.paso.t, a.getClip().duration - .03) : T % a.getClip().duration; } mz.update(0); continue; }
