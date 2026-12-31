@@ -14,12 +14,12 @@ export const ADELANTA = .08, MEDIA = .06, F0 = 1 - ADELANTA - MEDIA, F1 = 1 + AD
 export const lejosDe = (c, x, y, z) => Math.sqrt((c.x - x) ** 2 + ((c.y - y) * .5) ** 2 + (c.z - z) ** 2); // la altura cuenta la mitad: la misma cuenta que en la placa
 export const tramo = (A, p, desde, hasta, achica) => { A[p + 3] = desde; A[p + 7] = hasta; A[p + 11] = achica; };
 export const sale = (x, z) => 1 + ADELANTA * (H2(x * 3, z * 3, 51) * 2 - 1); // cuanto se adelanta o se atrasa la que esta parada en x, z
-// Reparte las copias de una cosa entre sus modelos, del mas fino al mas simple. M: las matrices de las n copias; niveles: [{ L: [InstancedMesh...], hasta }] (hasta 0: siempre).
+// Reparte las copias de una cosa entre sus modelos, del mas fino al mas simple. M: las matrices de las n copias; niveles: [{ L: [InstancedMesh...], hasta }] (hasta 0: siempre, o hasta donde diga la matriz de esa copia en el lugar 7).
 // En la franja del cambio van en los dos. margen: cuantos metros se puede andar antes de volver a llamarla
 const cuantas = new Int32Array(8);
 export function reparte(M, n, c, niveles, margen) {
   cuantas.fill(0); for (let k = 0; k < n; k++) { const q = k * 16, d = lejosDe(c, M[q + 12], M[q + 13], M[q + 14]), f = sale(M[q + 12], M[q + 14]); let desde = 0;
-    for (let j = 0; j < niveles.length; j++) { const { L, hasta: h } = niveles[j], hasta = h * f; if (d < desde * (1 - MEDIA) - margen) break; if (L.length && (!h || d < hasta * (1 + MEDIA) + margen) && cuantas[j] < L[0].instanceMatrix.count) { const p = cuantas[j]++ * 16; for (const o of L) { const A = o.instanceMatrix.array; for (let e = 0; e < 16; e++) A[p + e] = M[q + e]; tramo(A, p, desde, hasta, 0); } } if (!h) break; desde = hasta; } }
+    for (let j = 0; j < niveles.length; j++) { const { L, hasta: h } = niveles[j], hasta = (h || M[q + 7]) * f; if (d < desde * (1 - MEDIA) - margen) break; if (L.length && (!hasta || d < hasta * (1 + MEDIA) + margen) && cuantas[j] < L[0].instanceMatrix.count) { const p = cuantas[j]++ * 16; for (const o of L) { const A = o.instanceMatrix.array; for (let e = 0; e < 16; e++) A[p + e] = M[q + e]; tramo(A, p, desde, hasta, 0); } } if (!h) break; desde = hasta; } }
   for (let j = 0; j < niveles.length; j++) for (const o of niveles[j].L) { o.count = cuantas[j]; if (o.count) envia(o.instanceMatrix, o.count); }
 }
 
