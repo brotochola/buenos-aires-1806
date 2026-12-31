@@ -3,7 +3,7 @@
 Para retomar en un chat nuevo. Leé esto primero, después [BACKLOG.md](BACKLOG.md) (lo que falta) y [PLAN.md](PLAN.md) (reglas y decisiones). El [DEVLOG.md](DEVLOG.md) es largo: abrí solo el capítulo que haga falta.
 
 - **Repo:** https://github.com/brotochola/buenos-aires-1806
-- **Online:** https://brotochola.github.io/buenos-aires-1806/ (GitHub Pages, se publica solo con cada push a `main`)
+- **Online:** https://brotochola.github.io/buenos-aires-1806/ (GitHub Pages, se publica solo con cada push a `main`). **Pasa a Vercel** (tarea 68): lo que está en `optimizar` necesita cabeceras que GitHub Pages no deja poner, así que no puede ir a `main` hasta que Vercel ande
 - **Qué es:** la Plaza Mayor de Buenos Aires en julio de 1806, en three.js, que se camina en tercera o primera persona. Va camino a ser un juego.
 - **Clonar liviano:** `git clone --single-branch --depth 1 <repo>`. La rama `fuentes-pesadas` tiene archivos de Blender y no hace falta casi nunca.
 
@@ -17,13 +17,12 @@ Para retomar en un chat nuevo. Leé esto primero, después [BACKLOG.md](BACKLOG.
 - Habla en rioplatense. Es desarrollador web senior.
 
 ## Límites que puso
-- Sin SharedArrayBuffer ni cabeceras COOP/COEP.
 - Sin agua ni charcos en el piso. Los arroyos y zanjones sí llevan agua.
 - Por ahora sin ingleses, sin voces y sin bocas que se mueven.
 - Sin ciclo de día y noche: cuatro momentos fijos (teclas 1 a 4).
 
 ## Cómo está armado
-Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → `visor.js` (three.js en un OffscreenCanvas). Se pasan columnas de datos definidas en `datos.js`. Sin build.
+Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → `visor.js` (three.js en un OffscreenCanvas). Se pasan columnas de datos definidas en `datos.js`, por memoria compartida (`src/lib/sab-polyfill`, transporte `shared`): el que escribe llama a `commit()` y el que lee a `pull()`. Nada llega solo. Sin build.
 
 **Dónde está cada archivo.** Más abajo se los nombra sin la carpeta:
 - `src/`: `principal.js`, `fisica.js`, `pinta.js` (los hilos), `datos.js`, `terreno.js`, `ajustes.js`, `rutas.js`.
@@ -87,7 +86,7 @@ npm run oeste       # del mapa al campo, un segundo
 npm run carteles    # busca pared para cada cartel de la ciudad, 5 segundos
 npm run ver
 ```
-`npm run dev` y `npm start` hacen lo mismo que `ver`: http://localhost:8000.
+`npm run dev` y `npm start` hacen lo mismo que `ver`: http://localhost:8000. Es `pruebas/servidor.mjs`, que manda las cabeceras de `vercel.json`. **Con otro servidor (`python -m http.server`) el juego no arranca.** Desde otro aparato de la red tampoco: el navegador solo comparte memoria en `localhost` o por https. Para eso está la dirección de Vercel.
 
 Cuánto trabaja la placa de esta computadora con cada configuración, sin instalar nada (un minuto y medio; los ajustes se escriben como los copia el panel):
 ```
@@ -96,6 +95,7 @@ node pruebas/saltos.mjs quinta "alta"     # cuánto se nota un cambio de modelo,
 node pruebas/carga.mjs                    # la pantalla de carga: cuánto lleva cada parte, y que el juego arranque parejo
 node pruebas/tirones.mjs "alta"           # de la plaza al campo recién abierto: qué se traba la primera vez que aparece
 node pruebas/noche.mjs                    # las sombras de los faroles y el color de las llamas
+node pruebas/memoria.mjs                  # que ningún hilo lea un paso a medio escribir. Cuatro segundos, sin navegador
 ```
 Fotos automáticas, con Playwright instalado. Cada vista tarda unos 2 minutos sin placa de video y la hora va de 0 a 24:
 ```

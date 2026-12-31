@@ -326,7 +326,7 @@ function hastaPared(id, x, z) {
 const choca = (x, z) => { if (x > -82.7 && x < -74.9 && z > -28.7 && z < -19.9) return true; /* adentro de la pulpería */ const a = ((x - G.x) * 4) | 0, b = ((z - G.z) * 4) | 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (G.d[(b + j) * G.n + a + i]) return true; return false; };
 
 // ---------- lo que llega de la fisica: se guardan los dos ultimos pasos y se dibuja en el medio, asi 60 pasos se ven suaves a 40, 60 o 144 cuadros ----------
-const RETRASO = 25, col = n => new Float32Array(n), ANT = { ojo: col(4), yo: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) }, ACT = { ojo: col(4), yo: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) };
+const RETRASO = 22, col = n => new Float32Array(n), ANT = { ojo: col(4), yo: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) }, ACT = { ojo: col(4), yo: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) };
 let tAnt = 0, tAct = 0, saltoAct = -1, mez = 1, todas = false; // mez: cuanto del ultimo paso y cuanto del anterior; todas: tras un corte hay que volver a ubicar todos los objetos
 function recibe() {
   S.pull(); const ch = S.chunks('reloj')[0]; if (ch.heldNew) {
@@ -508,7 +508,7 @@ function sombraFaroles(g, camara) {
 function informa(ah) {
   const r = reloj, dt = ah - r.t; if (dt < 500 || !r.n) return; const c = S.cols.medidas; let s = 0; c[0] = r.n / dt * 1000; c[1] = dt / r.n; c[2] = r.peor; cpu.forEach((v, i) => { c[T_DIBUJO + i] = v / r.n; s += v / r.n; }); c[3] = s;
   if (!ext) c[4] = -1; else if (nPlaca) { s = 0; gpu.forEach((v, i) => { c[T_PLACA + i] = v / nPlaca; s += v / nPlaca; }); c[4] = s; gpu.fill(0); nPlaca = 0; }
-  for (const q of S.report()) if (q.from === 'fisica') { if (q.latency) c[T_LLEGADA] = q.latency.avg; if (q.age) c[T_LLEGADA + 1] = q.age.avg; c[T_LLEGADA + 2] = q.dropped / dt * 1000; } else if (q.from === 'main' && q.latency) c[T_LLEGADA + 3] = q.latency.avg;
+  for (const q of S.report()) if (q.from === 'fisica') { if (q.latency) c[T_LLEGADA] = q.latency.avg; if (q.age) c[T_LLEGADA + 1] = q.age.avg; c[T_LLEGADA + 2] = q.dropped / dt * 1000; } else if (q.from === 'main') c[T_LLEGADA + 3] = q.latency ? q.latency.avg : 0;
   c[5] = R.info.render.calls; c[6] = R.info.render.triangles; c[7] = r.lat; c[8] = LZ.width; c[9] = LZ.height; S.commit('medidas'); r.n = r.peor = 0; cpu.fill(0); r.t = ah; diag();
 }
 
@@ -525,7 +525,7 @@ function aplica() { const p = pide; if (p.calidad) ajusta(); if (p.pantalla) { R
 let MARCA = null; // el destino marcado en el mapa
 let avisaLuz = 0, ulS = 0, ult = performance.now(), lentos = 0, cuenta = 0, lista = false, vMando = 0; const proximo = self.requestAnimationFrame ? f => self.requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
 function cuadro() {
-  proximo(cuadro); const ah = performance.now(), real = ah - ult; if (A.tope && lista && real < 1000 / A.tope - 3) return; const dt = Math.min(.1, real / 1000); ult = ah; if (!lista || mando[M.VISTO] === 0) { reloj.t = ah; reloj.n = 0; cpu.fill(0); return; }
+  proximo(cuadro); S.pull(); const ah = performance.now(), real = ah - ult; if (A.tope && lista && real < 1000 / A.tope - 3) return; const dt = Math.min(.1, real / 1000); ult = ah; if (!lista || mando[M.VISTO] === 0) { reloj.t = ah; reloj.n = 0; cpu.fill(0); return; }
   if (entero) EST.corre(); juntaPlaca(); etapa(D.RECIBE); recibe(); etapa(D.CAMARA); aplica(); camara(dt); if (vuelta) { cam.rotation.y += vuelta; R.shadowMap.needsUpdate = true; } acostumbra(dt, OJO.ya || mando[M.TELE] !== OJO.salto); OJO.ya = false; OJO.salto = mando[M.TELE]; R.info.reset();
   U.t.value = uC.t.value = ah / 1000; IMG.t.value = (ah / 1000) % 10; domo.position.copy(cam.position); PUL?.cuadro(ah / 1000); (MARCA ??= ponerMarca(esc, piso))(E.destino || null, ah / 1000, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), E.hora > 19);
   if (bandera) { const p = bandera.geometry.attributes.position, b = bandera.userData.b; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 1.7 - ah * .006) * .11 * x; p.array[i * 3 + 1] = b[i * 3 + 1] - x * x * .018; } p.needsUpdate = true; }

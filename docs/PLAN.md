@@ -5,7 +5,7 @@ Lo que ya se decidió sobre el juego y no hay que volver a discutir. **Lo que fa
 ## Reglas que valen siempre
 - Aspecto realista, nada de low poly.
 - Sin agua ni charcos en el piso, y nada que de lejos parezca un charco. Los arroyos sí llevan agua (pedido del 30/12/2026).
-- Sin SharedArrayBuffer ni cabeceras COOP/COEP.
+- Los hilos comparten memoria (SharedArrayBuffer), y el sitio va en Vercel, que deja poner las cabeceras COOP y COEP que eso pide (Facundo, 31/12/2026). Hay un solo camino: sin las cabeceras el juego lo dice y no arranca.
 - Por ahora, sin ingleses, voces ni movimiento de bocas.
 - **Antes de modelar algo de cero, buscar si ya existe un modelo libre y adaptarlo.** Catálogos en `blender/pulperia/baja.py`.
 

@@ -71,7 +71,7 @@ npm install
 npm run modelo         # arma la plaza, calcula la luz de los cuatro momentos (unos 15 min) y achica
 npm run pulperia       # baja los muebles, arma la pulpería y calcula la luz de las velas (unos 5 min)
 npm run oeste          # pasa el mapa (mundo/mapa/mapa.json) al campo del juego
-npm run ver            # http://localhost:8000
+npm run ver            # http://localhost:8000 (otro servidor no sirve: hacen falta las cabeceras de vercel.json)
 ```
 
 ## Qué es dato y qué es supuesto

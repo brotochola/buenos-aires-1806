@@ -28,6 +28,14 @@
 //    pierden una optimización (protector de detach): ~4% en Chrome 158, 25-40% en Node 22.
 //  - 'clone': postMessage sin transfer list (el navegador copia), nadie hace detach.
 //    El lector ackea con un número.
+//  - 'shared': no viaja nada. Cada canal es un SharedArrayBuffer con tres lugares: el escritor
+//    llena uno, el lector mira otro y el tercero espera en el medio. commit() y pull() cambian
+//    el propio por el del medio con UN Atomics.exchange: nadie espera a nadie, siempre se lee
+//    el último entero, y nunca uno a medio escribir (en modo 'sab' las vistas son las mismas
+//    de los dos lados y eso puede pasar). Pide crossOriginIsolated.
+//    Dos diferencias con los otros: nada llega solo, así que 'auto' también se trae con
+//    s.pull(); y .heldNew queda en true hasta s.release(), por si se llama a pull() dos veces.
+//    s.commit() no aloca ni manda mensajes, y no hay detach.
 //
 // Tipos: f32, u32, i32 (4 bytes) y u16, i16, f16 (2 bytes; f16 si existe Float16Array).
 //
@@ -54,11 +62,16 @@ function readTime(u8) { for (let i = 0; i < 8; i++) F64B[i] = u8[i]; return F64[
 const align4 = (b) => (b + 3) & ~3;
 const align16 = (b) => (b + 15) & ~15;
 
+// transport 'shared': [control, 64 bytes][lugar 0][lugar 1][lugar 2]
+const CTL = 64, SLOTS = 3, FRESH = 4; // control: qué lugar está en el medio (0..2) y si trae algo sin leer
+const slotBytes = (b) => (b + 63) & ~63;
+const slotsOf = (sab, bytes) => Array.from({ length: SLOTS }, (_, i) => new Uint8Array(sab, CTL + i * slotBytes(bytes), bytes));
+
 // ---------------------------------------------------------------------------
 // Main: define columnas y arma un setup por rol.
 //
 //   const sync = createSync({
-//     mode: 'transfer' | 'sab', transport: 'transfer' | 'clone', pool: 3,
+//     mode: 'transfer' | 'sab', transport: 'transfer' | 'clone' | 'shared', pool: 3,
 //     columns: {
 //       x:  { len: N, type: 'f32', writer: 'physics', readers: ['render'] },
 //       xy: { len: 2 * N, stride: 2, type: 'u16', writer: ['p0', 'p1'], readers: ['render'] },
@@ -67,8 +80,8 @@ const align16 = (b) => (b + 15) & ~15;
 //   worker.postMessage({ sync: sync.setup('p0') }, sync.transfer('p0'));
 // ---------------------------------------------------------------------------
 export function createSync({ mode = 'transfer', transport = 'transfer', columns, pool = 2, sabCheck = true, wasm = null }) {
-  if (mode === 'sab' && sabCheck && !globalThis.crossOriginIsolated) {
-    throw new Error('sab mode needs crossOriginIsolated (COOP/COEP headers, or the coi-serviceworker).');
+  if ((mode === 'sab' || transport === 'shared') && sabCheck && !globalThis.crossOriginIsolated) {
+    throw new Error('Shared memory needs crossOriginIsolated (COOP/COEP headers, or the coi-serviceworker).');
   }
   const epoch = performance.timeOrigin + performance.now();
   const meta = {};
@@ -126,6 +139,13 @@ export function createSync({ mode = 'transfer', transport = 'transfer', columns,
       }
     }
     for (const { w, r, cols } of pairs.values()) {
+      if (transport === 'shared') {
+        const sab = new SharedArrayBuffer(CTL + SLOTS * slotBytes(layout(meta, cols, w).bytes));
+        new Int32Array(sab, 0, 1)[0] = 1; // el escritor arranca con el lugar 0 y el lector con el 2
+        setups[w].out.push({ sab, cols, writer: w, peer: r });
+        setups[r].in.push({ sab, cols, writer: w, peer: w });
+        continue;
+      }
       const ch = new MessageChannel();
       setups[w].out.push({ port: ch.port1, cols, writer: w, peer: r });
       transfers[w].push(ch.port1);
@@ -261,14 +281,14 @@ class TransferNode {
           if (this.heap) this.ptrs[n] = local.byteOffset + L.offsets[n];
         }
       }
-      const rc = new Receiver(ch, L, local, clone);
+      const rc = ch.sab ? new SharedReceiver(ch, L, local) : new Receiver(ch, L, local, clone);
       this.receivers.push(rc);
       for (const n of ch.cols) (this.colChunks[n] ||= []).push(rc);
     }
     for (const n in this.colChunks) this.colChunks[n].sort((a, b) => a.ranges[n][0] - b.ranges[n][0]);
 
     for (const ch of out) {
-      const sd = new Sender(ch, meta, this.cols, pool, clone, inlineBuf.get(ch) || null);
+      const sd = ch.sab ? new SharedSender(ch, meta, this.cols) : new Sender(ch, meta, this.cols, pool, clone, inlineBuf.get(ch) || null);
       this.senders.push(sd);
       for (const n of ch.cols) {
         this.colSend[n] = sd;
@@ -547,6 +567,113 @@ class Sender {
       pack: this.pack.take(), post: this.post.take(), rtt: this.rtt.take(), wait: this.wait.take(),
     };
     this.sent = 0; this.direct = 0; this.deferred = 0; this.bytes = 0;
+    return r;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// transport 'shared': la misma forma que Receiver y Sender, sin mensajes.
+// ---------------------------------------------------------------------------
+class SharedReceiver {
+  constructor({ sab, cols, peer }, L, localU8) {
+    this.cols = cols;
+    this.peer = peer;
+    this.layout = L;
+    this.offsets = L.offsets;
+    this.ranges = L.ranges;
+    this.bytesPerMsg = L.bytes;
+    this.ctl = new Int32Array(sab, 0, 1);
+    this.slots = slotsOf(sab, L.bytes);
+    this.front = 2;             // el lugar que es del lector
+    this.local = localU8;       // null => modo hold
+    this.held = null;           // hold: el lugar propio. Vale hasta el próximo pull()
+    this.heldNew = false;       // hold: hay uno nuevo desde el último release()
+    this.version = 0;
+    this.seq = -1;
+    this.applied = 0;
+    this.dropped = 0;
+    this.bytes = 0;
+    this.latency = new Metric(); // commit() del escritor -> pull()
+    this.copy = new Metric();
+  }
+
+  pull() {
+    if (!(Atomics.load(this.ctl, 0) & FRESH)) return false;
+    this.front = Atomics.exchange(this.ctl, 0, this.front) & 3;
+    const u = this.slots[this.front], t0 = clock(), seq = u[8];
+    this.latency.add(t0 - readTime(u));
+    if (this.seq >= 0) this.dropped += (seq - this.seq - 1) & 255; // los que se pisaron sin leer
+    this.seq = seq;
+    if (this.local === null) { this.held = u; this.heldNew = true; }
+    else { this.local.set(u); this.copy.add(clock() - t0); }
+    this.applied++;
+    this.bytes += this.bytesPerMsg;
+    this.version++;
+    return true;
+  }
+
+  sentAt() { return this.held === null ? NaN : readTime(this.held); }
+  release() { this.heldNew = false; }
+
+  take() {
+    const latency = this.latency.take();
+    const r = {
+      dir: 'in', from: this.peer, cols: this.cols, bytesPerMsg: this.bytesPerMsg,
+      read: this.local === null ? 'hold' : 'auto',
+      received: this.applied, applied: this.applied, dropped: this.dropped, bytes: this.bytes,
+      latency, copy: this.copy.take(), age: latency,
+    };
+    this.applied = 0; this.dropped = 0; this.bytes = 0;
+    return r;
+  }
+}
+
+class SharedSender {
+  constructor({ sab, cols: names, writer, peer }, meta, cols) {
+    this.cols = names;
+    this.peer = peer;
+    this.layout = layout(meta, names, writer);
+    this.bytesPerMsg = this.layout.bytes;
+    this.ctl = new Int32Array(sab, 0, 1);
+    this.slots = slotsOf(sab, this.bytesPerMsg);
+    this.back = 0;              // el lugar que es del escritor
+    this.srcs = names.map((n) => {
+      const c = cols[n], [a, b] = meta[n].ranges[writer];
+      return new Uint8Array(c.buffer, c.byteOffset + a * meta[n].bytes, (b - a) * meta[n].bytes);
+    });
+    this.offs = names.map((n) => this.layout.offsets[n]);
+    this.types = [...new Set(names.map((n) => meta[n].type))];
+    this.views = this.slots.map((u) => this.types.map((t) => new CTORS[t](sab, u.byteOffset, (u.byteLength / CTORS[t].BYTES_PER_ELEMENT) | 0)));
+    this.taken = false;         // se escribió directo en el lugar, vía out()
+    this.seq = 0;
+    this.sent = 0;
+    this.direct = 0;
+    this.bytes = 0;
+    this.pack = new Metric();
+  }
+
+  acquire(type) { this.taken = true; return this.views[this.back][this.types.indexOf(type)] || null; }
+
+  commit() {
+    const u = this.slots[this.back], t0 = clock();
+    if (this.taken) { this.taken = false; this.direct++; }
+    else for (let j = 0; j < this.srcs.length; j++) u.set(this.srcs[j], this.offs[j]);
+    const t1 = clock();
+    this.pack.add(t1 - t0);
+    writeTime(u, t1);
+    u[8] = ++this.seq & 255;
+    this.back = Atomics.exchange(this.ctl, 0, this.back | FRESH) & 3;
+    this.sent++;
+    this.bytes += this.bytesPerMsg;
+  }
+
+  take() {
+    const r = {
+      dir: 'out', to: this.peer, cols: this.cols, bytesPerMsg: this.bytesPerMsg,
+      sent: this.sent, direct: this.direct, deferred: 0, bytes: this.bytes,
+      pack: this.pack.take(), post: null, rtt: null, wait: null,
+    };
+    this.sent = 0; this.direct = 0; this.bytes = 0;
     return r;
   }
 }

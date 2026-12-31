@@ -244,7 +244,7 @@ principal.js  ── mando ──►  fisica.js  ── posiciones ──►  vi
 - **`visor.js`** es el visor de siempre, ahora adentro de un worker. La página le regala el canvas con `transferControlToOffscreen()`. También dibuja el minimapa.
 - **`fisica.js`** corre a 60 pasos fijos por segundo, tarde lo que tarde el dibujo.
 
-**Cómo se hablan sin SharedArrayBuffer.** Compartir memoria obliga a servir la página con las cabeceras COOP y COEP, que en GitHub Pages no se pueden poner. Se usa [`sab-polyfill`](https://github.com/brotochola/sab-polyfill): cada dato es una columna con un escritor y sus lectores (`COLUMNAS`, en `datos.js`). Las columnas que van de un hilo a otro viajan juntas en un `ArrayBuffer` que se **transfiere**: cambia de dueño, no se copia. El que lee lo devuelve y se vuelve a usar.
+**Cómo se hablan sin SharedArrayBuffer** (así fue hasta el [capítulo 57](#57-los-hilos-comparten-memoria)). Compartir memoria obliga a servir la página con las cabeceras COOP y COEP, que en GitHub Pages no se pueden poner. Se usa [`sab-polyfill`](https://github.com/brotochola/sab-polyfill): cada dato es una columna con un escritor y sus lectores (`COLUMNAS`, en `datos.js`). Las columnas que van de un hilo a otro viajan juntas en un `ArrayBuffer` que se **transfiere**: cambia de dueño, no se copia. El que lee lo devuelve y se vuelve a usar.
 - **Triple buffer:** hay tres por canal. Uno se llena, otro viaja y otro se lee. Nadie espera a nadie: si el dibujo se atrasa, los pasos viejos se pisan y se queda con el último.
 - **Tamaño:** cada paso de física pesa 14 KB, con 420 personas y 256 objetos.
 - **Suavidad:** el dibujo guarda los dos últimos pasos y ubica todo en el medio. Así 60 pasos se ven parejos a 40, 60 o 144 cuadros.
@@ -1178,3 +1178,15 @@ En [el editor](../mundo/vida/personajes.html) se mira a cada persona de cerca: c
 ![El rebozo, antes y ahora](devlog/52-rebozo.jpg)
 
 **Lo que no se entendía.** El tejido del rebozo nuevo salía ondulado, como visto a través del agua. Cada punto reparte su peso entre cuatro huesos, en partes de 255. Al redondear, algunos sumaban 254 o 256, y con eso alcanza para correrlos unos milímetros. Ahora siempre suman 255.
+
+## 57. Los hilos comparten memoria
+
+El juego usa tres hilos: la página, la física y el dibujo. Hasta ahora se pasaban los datos en sobres: uno llena el sobre, lo entrega y espera que vuelva vacío. Facundo decidió usar memoria compartida (SharedArrayBuffer) y mudar el sitio a Vercel, porque el navegador pide dos cabeceras que GitHub Pages no deja poner.
+
+**El problema de compartir.** Si uno escribe mientras otro lee, el que lee puede llevarse la mitad de un paso y la mitad del siguiente. Por eso hay tres lugares: en uno se escribe, en otro se lee y el tercero espera en el medio. Al terminar, cada uno cambia el suyo por el del medio en una sola operación. Nadie espera a nadie. `pruebas/memoria.mjs` pone a dos hilos a escribir y leer a toda velocidad: en 428.000 lecturas, ninguna salió partida. Sin los tres lugares, casi todas.
+
+**Cuánto mejoró.** En el juego, poco, y se sabía: cada paso pesa 14 KB y ya viajaba sin copiarse. Leerlo bajó de 0,043 a 0,028 ms. Sirve para lo que viene: la ropa con física se va a calcular en un hilo y a dibujar en otro, sin copiar nada.
+
+**Lo que apareció midiendo.** El dibujo muestra todo con un pequeño atraso, para poder mezclar dos pasos de la física y que el movimiento salga parejo. El atraso era de 25 ms, y en 4 de cada 10 cuadros eso caía antes de los dos pasos guardados: la gente quedaba clavada un par de milisegundos. Con 22 ms no pasa en ninguno.
+
+**Un servidor propio.** `npm run ver` ahora manda las mismas cabeceras que Vercel. También distingue mayúsculas, como Vercel: en Windows, un archivo mal escrito andaba acá y no publicado.
