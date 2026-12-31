@@ -1,7 +1,7 @@
 // Materiales de la plaza: texturas fotografiadas (Poly Haven, CC0) proyectadas en metros reales, sin UV.
 // Cada textura son dos imagenes: _c = color; _n = normal en rojo y verde, relieve (altura) en azul.
 import * as THREE from './lib/three.js';
-import { fundido } from './detalle.js';
+import { fundido, TRAMA } from './detalle.js';
 
 // m = metros que cubre una repeticion; p = color promedio lineal de la foto
 const T = {
@@ -507,8 +507,12 @@ export function materiaRio() {
 
 // ---------- plantas del campo ----------
 // Hojas y ramas en tarjetas recortadas. La luz pasa a traves de la hoja, y el viento las mueve segun la altura
-export function materiaPlanta(map, { viento = .02, hoja = true, corte = .42, seto = false } = {}) {
-  const m = new THREE.MeshStandardMaterial({ map, roughness: hoja ? .72 : .92, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, vertexColors: true, alphaTest: hoja ? corte : 0 }); m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; m.envMapIntensity = .5; if (hoja) m.alphaToCoverage = true;
+// enDos: para donde hay muchas hojas pisadas (los cercos y las quintas). En una copa se pisan veinte tarjetas, y cada una calculaba la luz entera para quedar tapada por la siguiente.
+//   Primero va una pasada que solo escribe la profundidad, con el recorte de la hoja y sin luz (parte 'fondo'); despues la del color, que no recorta nada y pinta solo donde la profundidad es
+//   exactamente la suya (parte 'color'): cada punto se ilumina una vez. Las dos partes van en userData.partes, y las usa porVista(), en recorte.js. El material entero queda para las sombras.
+export function materiaPlanta(map, { viento = .02, hoja = true, corte = .42, rugosa = hoja ? .72 : .92, ambiente = .5, enDos = false, parte = '' } = {}) {
+  const m = new THREE.MeshStandardMaterial({ map, roughness: rugosa, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, vertexColors: true, alphaTest: hoja && parte !== 'color' ? corte : 0 }); m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; m.envMapIntensity = ambiente; if (hoja && parte !== 'color') m.alphaToCoverage = true;
+  if (parte === 'fondo') m.colorWrite = false; if (parte === 'color') { m.depthFunc = THREE.EqualDepth; m.depthWrite = false; } if (enDos) m.userData.partes = ['fondo', 'color'].map(parte => materiaPlanta(map, { viento, hoja, corte, rugosa, ambiente, parte }));
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#b8452a') } }); s.vertexShader = VERT(s.vertexShader).replace('#include <common>', `#include <common>\nuniform float t;${hoja && viento < .1 ? 'varying vec3 vTo;' + TONO : ''}`); if (hoja && viento < .1) s.vertexShader = s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvTo=vec3(1.);\n#ifdef USE_INSTANCING\nvTo=tonoDe(instanceMatrix[3].xz);\n#endif');
     if (viento) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -519,9 +523,20 @@ export function materiaPlanta(map, { viento = .02, hoja = true, corte = .42, set
       .replace('#include <color_fragment>', '#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=.86+.3*vn(wP.xz*.7);' + (hoja && viento < .1 ? 'diffuseColor.rgb*=vTo*.86;{vec2 d=fwidth(vMapUv)*vec2(1536.,1024.);diffuseColor.a*=1.+.55*max(0.,log2(max(max(d.x,d.y),1.)));}' /* de lejos la hoja chica se promedia con el aire y desaparecia: se le devuelve el cuerpo */ : '') + 'diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${hoja ? 'normal*=faceDirection;' : ''}nW=normalize(inverseTransformDirection(normal,viewMatrix));`)
       .replace('#include <lights_fragment_end>', LUZ.replace('vec3 nC=inverseTransformDirection(normalize(nonPerturbedNormal),viewMatrix);if(dot(nC,nW)<0.)nC=-nC;', 'vec3 nC=nW;') + (hoja ? 'reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.1,1.15,.55)*solC*.045*pow(max(dot(normalize(wP-cameraPosition),sol),0.),3.)*vExt.y;' : '') + (viento > .1 ? 'reflectedLight.directSpecular*=.10;reflectedLight.indirectSpecular*=.5;' : '')).replace('#include <fog_fragment>', AIRE);
-    fundido(s);
-  }; m.customProgramCacheKey = () => 'pl10' + (hoja ? 'h' : '') + viento; return m;
+    fundido(s, false, parte === 'color'); if (parte) s.vertexShader = 'invariant gl_Position;\n' + s.vertexShader; // la posicion tiene que salir identica en las dos partes
+    if (parte === 'fondo') s.fragmentShader = SOLO_FONDO;
+  }; m.customProgramCacheKey = () => 'pl10' + (hoja ? 'h' : '') + viento + parte; return m;
 }
+// lo unico que hace falta para saber que puntos tapa una hoja: la trama del cambio de modelo, y el recorte con el mismo cuerpo que se le devuelve de lejos en el color
+const SOLO_FONDO = `uniform sampler2D map;uniform float alphaTest;varying vec2 vMapUv;flat varying vec2 vLod;
+void main(){${TRAMA}
+ vec2 d=fwidth(vMapUv)*vec2(1536.,1024.);float a=texture2D(map,vMapUv).a*(1.+.55*max(0.,log2(max(max(d.x,d.y),1.))));
+ #ifdef ALPHA_TO_COVERAGE
+ a=smoothstep(alphaTest,alphaTest+fwidth(a),a);if(a==0.)discard;
+ #else
+ if(a<alphaTest)discard;
+ #endif
+ gl_FragColor=vec4(0.,0.,0.,a);}`;
 // cada arbol tiene su tono: unos mas verdes, otros mas amarillos. Sale del lugar donde esta, asi es el mismo de lejos y de cerca
 const TONO = 'vec3 tonoDe(vec2 o){vec2 q=fract(o*vec2(.1931,.2717));float a=fract((q.x+.37)*(q.y+.71)*43.7),b=fract((q.x+.11)*(q.y+.53)*91.3);return mix(vec3(.80,.94,.88),vec3(1.32,1.06,.62),a*a)*(.82+.36*b);}';
 // Las de muy lejos son una foto parada que gira hacia la camara. Aparecen recien pasado uFoto.x metros, donde dejan de dibujarse las de verdad

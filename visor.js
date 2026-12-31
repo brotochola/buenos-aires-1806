@@ -22,7 +22,7 @@ import { nivelAgua } from './oeste/relieve.js';
 import { ponerHabitantes } from './oeste/habitantes.js';
 import { ponerMarca } from './marca.js';
 import { A, AJUSTES, calcula } from './ajustes.js';
-import { porVista, mirar, recorta, congela, SOLO_SOMBRA } from './recorte.js';
+import { porVista, mirar, recorta, congela, fondos, SOLO_SOMBRA } from './recorte.js';
 
 const { lienzo: LZ, mapa: MAPA, puerto, E, tactil, sync } = self.inicio, dice = (t, d) => postMessage({ t, ...d });
 let { pantalla } = self.inicio; Object.assign(A, calcula(E.calidad, E.toques, tactil)); // los ajustes del dibujo: ajustes.js
@@ -437,7 +437,7 @@ let afinando = false; async function afinar() { // prepara cada material fino si
   for (const grupo of L) {
     pasoFino = `Materiales: ${++k} de ${L.length}.`; dice('nota', { txt: `Preparando materiales: ${k} de ${L.length}` }); diag();
     try {
-      const g = new THREE.Group(); for (const i of [false, true]) for (const [, f, os] of grupo) { const o = os.find(o => !!o.isInstancedMesh === i); if (!o) continue; const d = i ? new THREE.InstancedMesh(o.geometry, f, 1) : new THREE.Mesh(o.geometry, f); d.receiveShadow = true; d.frustumCulled = false; g.add(d); break; }
+      const g = new THREE.Group(); for (const i of [false, true]) { let ya = false; for (const [, f, os] of grupo) { const p = f.userData.partes, o = (p || !ya) && os.find(o => !!o.isInstancedMesh === i); if (!o) continue; for (const m of p || [f]) { const d = i ? new THREE.InstancedMesh(o.geometry, m, 1) : new THREE.Mesh(o.geometry, m); d.receiveShadow = true; d.frustumCulled = false; g.add(d); } if (!p) ya = true; } }
       const rt = R.getRenderTarget(); R.setRenderTarget(comp.renderTarget1); const pr = R.compileAsync(g, cam, esc); R.setRenderTarget(rt); await pr; if (avisos.length > ant) break;
       for (const [s, f, os] of grupo) for (const o of os) { o.userData.simple = s; o.userData.fina = f; if (nivel) o.material = f; }
     } catch (e) { console.error(e); falla('No se pudo preparar un material: ' + (e?.message || e)); break; }
@@ -579,7 +579,7 @@ const CERCANOS = [], PICAN = []; let tP = 0;
 function junto(q) { const A = q.M.instanceMatrix.array, B = q.F.instanceMatrix.array, t = q.todas, r = (q.r + 5) ** 2; let n = 0, m = 0; for (let i = 0; i < q.n; i++) { const k = i * 16, d = (t[k + 12] - cam.position.x) ** 2 + (t[k + 14] - cam.position.z) ** 2; if (d > r) continue; const a = d < 196 ? A : B, j = (d < 196 ? n++ : m++) * 16; for (let e = 0; e < 16; e++) a[j + e] = t[k + e]; } q.M.count = n; q.M.visible = n > 0; q.M.instanceMatrix.needsUpdate = true; q.F.count = m; q.F.visible = m > 0; q.F.instanceMatrix.needsUpdate = true; }
 async function poblar() {
   V = await cargarVida({ materiaGente, animaEnPlaca, tGente, sol: luzDir, madera: m => materiaFina(m.name === 'cuero' ? 'tela' : m.name, m.color, '#d39a2c') }); esc.add(V.grupo);
-  if (ao) { const f = ao._renderOverride; ao._renderOverride = function (...a) { V.normales(true); f.apply(this, a); V.normales(false); }; }
+  if (ao) { const f = ao._renderOverride; ao._renderOverride = function (...a) { V.normales(true); fondos(false); f.apply(this, a); fondos(true); V.normales(false); }; }
   const pone1 = (s, x, z, g) => { s.caja.position.set(x, piso(x, z), z); s.caja.rotation.y = g; return s; }, az2 = L => L[Math.floor(azar() * L.length)], P = Math.PI;
   for (const v of VECINOS) { const s = V.persona(v.q, 'Idle_Loop', { rol: 'vecino', i: v.i, j: v.j }), [x, z, g] = v.rutina[1]; pone1(s, x, z, g); s.id = v.id; s.caja.scale.setScalar(1); }
   for (const { q, x, z, g, rol } of parados()) pone1(V.persona(q, azar() < .6 ? 'Idle_Talking_Loop' : 'Idle_Loop', { rol }), x, z, g); // el mercado: los que venden parados y los que compran

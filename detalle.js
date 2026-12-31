@@ -29,10 +29,11 @@ vLod=lo;
 }
 #endif
 ` + CH.project_vertex.replaceAll('instanceMatrix', 'iM'); CH.worldpos_vertex = CH.worldpos_vertex.replaceAll('instanceMatrix', 'iM');
-const TRAMA = '{float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(n<vLod.x||n>=vLod.y)discard;}';
+export const TRAMA = '{float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(n<vLod.x||n>=vLod.y)discard;}';
 // en el onBeforeCompile de un material: que se funda. Solo hace falta (y solo cuesta) en lo repetido
-export function fundido(s, siempre) {
-  if (!siempre && !s.instancing) return; s.vertexShader = '#define FUNDIDO\n' + s.vertexShader.replace('#include <common>', '#include <common>\nflat varying vec2 vLod;');
+// sinTrama: para la segunda pasada de algo que ya repartio los puntos en la primera
+export function fundido(s, siempre, sinTrama) {
+  if (!siempre && !s.instancing) return; s.vertexShader = '#define FUNDIDO\n' + s.vertexShader.replace('#include <common>', '#include <common>\nflat varying vec2 vLod;'); if (sinTrama) return;
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nflat varying vec2 vLod;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + TRAMA);
 }
 

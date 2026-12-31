@@ -13,6 +13,8 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 30/12/2026.
 | # | Tarea | Está lista cuando |
 |---|---|---|
 | 40 | **Alta a 60 cuadros en todos lados,** con 400 personas en la GTX 1650, sin perder calidad. Incluye la 38 y la 39 | Las cinco vistas que se miden dan 60 y la placa usa menos de 16 ms |
+| 50 | **Menos dibujos por cuadro.** Hoy el puente pide 1.108 y el mercado 901. Las manzanas, los edificios, las casas del campo y las piedras se juntan en lotes, y los cambios de modelo se funden. El plan está en [velocidad y noche](planes/velocidad-y-noche.md) | Puente y mercado en 500 o menos, y el hilo de dibujo en 8 ms |
+| 51 | **Faroles que respetan las paredes.** Hoy un farol ilumina el patio de atrás de una casa, y nadie hace sombra con esa luz. Va cuando el día esté en 60. Mismo plan que la 50 | De noche, un farol no pasa una pared, y la peor vista sigue en 60 |
 | 41 | **El mercado como lo contó Vidal:** se vende en el suelo sobre cueros y desde las carretas, no en ocho mesas con toldo. Los que compran son criados, y a la tarde ya se fue casi todo | Lo que hay a cada hora coincide con Vidal (p. 23) y Gillespie (p. 118) |
 | 12 y 13 | **El suelo, y la gente de cerca** | Están más abajo, en la lista |
 
@@ -73,7 +75,7 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **40**. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **52**. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).

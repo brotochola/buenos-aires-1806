@@ -6,6 +6,7 @@
 //   recorta()         una vez por cuadro, justo antes de dibujar
 //   entra(x, y, z, r) si una esfera toca la vista; entraSombra, si la toca la sombra de alguien
 //   envia(a, n)        manda a la placa solo los primeros n lugares de una columna, y no la columna entera
+//   fondos(si)        prende o apaga la pasada previa de las hojas
 //   perezoso(o)       mientras `o` no se ve, no se recalculan las matrices de lo que tiene adentro (los huesos, sobre todo)
 //   congela(o)        lo que no se mueve nunca: su matriz se calcula una sola vez
 import * as THREE from './lib/three.js';
@@ -24,9 +25,16 @@ export function envia(a, n) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.i
 
 export function porVista(im) {
   const v = new THREE.InstancedMesh(im.geometry, im.material, im.instanceMatrix.count); v.instanceMatrix.setUsage(THREE.DynamicDrawUsage); v.name = im.name; v.count = 0; v.frustumCulled = false; v.castShadow = false; v.matrixAutoUpdate = false;
-  for (const k of ['geometry', 'material', 'receiveShadow', 'renderOrder', 'boundingSphere']) Object.defineProperty(v, k, { get() { if (k === 'boundingSphere' && !im.boundingSphere) im.computeBoundingSphere(); return im[k]; }, set() { } }); // siempre lo mismo que la lista: si a una le cambian el material, la otra lo toma
-  im.layers.set(SOLO_SOMBRA); im.add(v); LISTAS.push({ im, v, E: new Float32Array(im.instanceMatrix.count * 4), ant: new Int32Array(im.instanceMatrix.count), k: -1, n: -1, ver: -1 }); return im;
+  for (const k of ['geometry', 'receiveShadow', 'renderOrder', 'boundingSphere']) Object.defineProperty(v, k, { get() { if (k === 'boundingSphere' && !im.boundingSphere) im.computeBoundingSphere(); return im[k]; }, set() { } }); // siempre lo mismo que la lista: si a una le cambian el material, la otra lo toma
+  Object.defineProperty(v, 'material', { get: () => im.material.userData.partes?.[1] || im.material, set() { } });
+  im.layers.set(SOLO_SOMBRA); im.add(v); LISTAS.push({ im, v, f: null, E: new Float32Array(im.instanceMatrix.count * 4), ant: new Int32Array(im.instanceMatrix.count), k: -1, n: -1, ver: -1 }); return im;
 }
+// Si el material viene en dos partes (materiaPlanta, en materia.js), el gemelo pinta el color, y un segundo gemelo escribe antes la profundidad. Los dos comparten la lista de lugares
+function fondo(q) {
+  const { im, v } = q, f = q.f = new THREE.InstancedMesh(im.geometry, undefined, 1); f.instanceMatrix = v.instanceMatrix; f.name = im.name; f.frustumCulled = false; f.castShadow = false; f.matrixAutoUpdate = false; f.renderOrder = -1; f.boundingSphere = new THREE.Sphere();
+  for (const [k, get] of [['geometry', () => im.geometry], ['material', () => im.material.userData.partes?.[0] || im.material]]) Object.defineProperty(f, k, { get, set() { } }); im.add(f);
+}
+export const fondos = si => { for (const { v, f } of LISTAS) if (f) f.visible = si && v.visible; }; // las pasadas que vuelven a dibujar la escena con otro material no los necesitan
 const seVe = o => { for (; o.parent; o = o.parent) if (!o.visible) return false; return o.isScene; };
 export function recorta() {
   for (const q of LISTAS) {
@@ -40,7 +48,7 @@ export function recorta() {
     for (let i = 0, e = 0; i < n; i++, e += 4) { const x = E[e], y = E[e + 1], z = E[e + 2], r = E[e + 3];
       if (P[0] * x + P[1] * y + P[2] * z + P[3] < -r || P[4] * x + P[5] * y + P[6] * z + P[7] < -r || P[16] * x + P[17] * y + P[18] * z + P[19] < -r || P[8] * x + P[9] * y + P[10] * z + P[11] < -r || P[12] * x + P[13] * y + P[14] * z + P[15] < -r) continue;
       const dx = x - o.x, dy = y - o.y, dz = z - o.z; if (r * r * f < dx * dx + dy * dy + dz * dz) continue; if (ant[k] !== i) { ant[k] = i; igual = false; } k++; }
-    v.visible = k > 0; if (igual && k === q.k && !im.instanceColor === !v.instanceColor) continue; q.k = v.count = k; if (!k) continue;
+    v.visible = k > 0; const dos = !!im.material.userData.partes; if (dos && !q.f) fondo(q); if (q.f) { q.f.visible = dos && k > 0; q.f.count = k; } if (igual && k === q.k && !im.instanceColor === !v.instanceColor) continue; q.k = v.count = k; if (!k) continue;
     const B = v.instanceMatrix.array; for (let j = 0, b = 0; j < k; j++) { let a = ant[j] * 16; for (let e = 0; e < 16; e++) B[b++] = A[a++]; } envia(v.instanceMatrix, k);
     if (im.instanceColor) { v.instanceColor ??= new THREE.InstancedBufferAttribute(new Float32Array(im.instanceMatrix.count * 3), 3).setUsage(THREE.DynamicDrawUsage); const C = im.instanceColor.array, D = v.instanceColor.array; for (let j = 0, b = 0; j < k; j++) { let a = ant[j] * 3; D[b++] = C[a++]; D[b++] = C[a++]; D[b++] = C[a++]; } envia(v.instanceColor, k); }
   }

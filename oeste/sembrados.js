@@ -15,7 +15,7 @@ const TONO = { repollo: [1, 1, 1], lechuga: [1, 1, .95], cebolla: [1, 1, 1], hab
 
 export async function ponerSembrados(G, usoEn, px, conFina) {
   const [J, tx] = await Promise.all([fetch('oeste/huerta.json').then(r => r.json()), cargaTextura('oeste/tex/huerta.webp')]); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.minFilter = THREE.LinearMipmapLinearFilter; tx.generateMipmaps = true;
-  const mat = conFina(new THREE.MeshStandardMaterial({ map: tx, alphaTest: .4, side: THREE.DoubleSide, vertexColors: true }), () => { const m = materiaPlanta(tx, { viento: .03, corte: .4 }); m.roughness = .95; m.envMapIntensity = .4; return m; }) /* mate: a contraluz la hoja brillosa se veia blanca */;
+  const mat = conFina(new THREE.MeshStandardMaterial({ map: tx, alphaTest: .4, side: THREE.DoubleSide, vertexColors: true }), () => materiaPlanta(tx, { viento: .03, corte: .4, rugosa: .95, ambiente: .4, enDos: true })) /* mate: a contraluz la hoja brillosa se veia blanca */;
   const geo = (p, n, u, e, c, i) => { const g = new THREE.BufferGeometry(), F = (a, k) => new THREE.Float32BufferAttribute(a, k); g.setAttribute('position', F(p, 3)); g.setAttribute('normal', F(n, 3)); g.setAttribute('uv', F(u, 2)); g.setAttribute('ext', F(e, 2)); g.setAttribute('color', F(c, 3)); g.setIndex(i); return g; };
   const planta = m => geo(m.p.map(v => v / 1e4), m.n.map(v => v / 127), m.u.map((v, i) => i % 2 ? 1 - v / 65535 : v / 65535), m.e.map(v => v / 255), m.c.flatMap(v => [v / 128, v / 128, v / 128]), m.i);
   // la foto: una tarjeta a lo largo de la hilera y dos cruzadas, para cuando se mira de punta
