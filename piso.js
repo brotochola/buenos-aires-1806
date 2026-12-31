@@ -1,0 +1,35 @@
+// Por donde se gasta el piso de la plaza y de las calles de al lado. En las laminas de Vidal la tierra esta peinada por surcos largos de carreta, casi paralelos, y los senderos se ven mas claros.
+// Sale en una textura de 660 x 621 m que lee materiaSuelo (materia.js). Son dos mapas, uno arriba del otro: por separado, el suelo pasaba de las 16 texturas que admite la placa
+//   surco: para dos juegos de huellas que se pueden cruzar, a cuantos metros del eje esta cada punto y con cuanta fuerza se marca. x, y = las que corren a lo largo de x; z, w = las que corren a lo largo de z
+//   uso:   rojo = pisado por la gente; verde = mugre del mercado; azul = lugar tranquilo, donde aguanta el pasto; alfa = pisado por carretas y animales
+import * as THREE from './lib/three.js'; import { RUTAS } from './datos.js'; import { GRILLA } from './terreno.js';
+
+// [puntos x,z ..., medio ancho del manojo, cuanto se marca]
+const A_LO_LARGO_DE_X = [ // las calles entre manzanas, y las que cruzan el mercado de punta a punta
+  [[-330, -278, 330, -278], 2.4, .8], [[-330, -148, 330, -148], 2.8, .9], [[-330, -15, -76, -15], 2.3, .8], [[82, -15, 330, -15], 2.3, .8], [[-330, 115, -84, 115], 2.4, .8], [[82, 115, 330, 115], 2.4, .8],
+  [[-69, 26, -44, 41, -8, 46, 34, 43, 76, 26], 4.2, 1], [[-79, 72, -34, 69, 12, 72, 48, 65, 78, 60], 4.6, 1], [[-70, -30, -30, -25.5, 26, -26, 76, -32], 2.6, .75], [[-69, -118, -20, -112, 34, -122, 76, -116], 2.4, .5],
+], A_LO_LARGO_DE_Z = [
+  [[-210, -290, -210, 115], 2.4, .8], [[207, -290, 207, 115], 2.4, .8], [[76, -290, 76, 40, 76, 118, 79, 240], 3.2, 1], [[-79, -290, -79, -150, -69.5, -130, -69, 30, -78, 62, -79, 118], 2.8, .95],
+  [[0, -16, -3, -60, 3, -100, -5, -147], 2.4, .75], [[1, 16, 4, 40, 8.7, 70, 8.8, 98], 2.4, .9], [[-72, -144, -48, -78, -8, -20], 2.0, .55], [[73, -144, 40, -80, 8, -20], 2.0, .55],
+];
+const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function curva(P) { const Q = []; for (let i = 0; i < P.length; i += 2) Q.push([P[i], P[i + 1]]); const R = [], en = i => Q[Math.min(Q.length - 1, Math.max(0, i))]; // pasa por todos los puntos, sin codos
+  for (let i = 0; i < Q.length - 1; i++) { const [a, b, c, d] = [en(i - 1), en(i), en(i + 1), en(i + 2)], n = Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / 5); for (let k = 0; k < n; k++) { const t = k / n; R.push([0, 1].map(e => .5 * (2 * b[e] + (c[e] - a[e]) * t + (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e]) * t * t + (3 * b[e] - a[e] - 3 * c[e] + d[e]) * t * t * t))); } } R.push(Q.at(-1)); return R; }
+
+export function usoDeLaPlaza() {
+  const N = 1024, { x0, x1, z0, z1 } = GRILLA, px = (x1 - x0) / N, pz = (z1 - z0) / N, D = new Float32Array(N * N).fill(1e9), Lt = new Float32Array(N * N), S = new Uint16Array(N * N * 8), U8 = new Uint8Array(N * N * 4), medio = THREE.DataUtils.toHalfFloat;
+  // recorre los puntos a menos de `m` metros de la linea y le da a `hace` el casillero y los metros al costado, con signo
+  function linea(P, m, hace) {
+    const Q = curva(P), toca = []; for (let s = 0; s + 1 < Q.length; s++) { const [ax, az] = Q[s], [bx, bz] = Q[s + 1], ex = bx - ax, ez = bz - az, l2 = ex * ex + ez * ez || 1, l = Math.sqrt(l2);
+      const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - m - x0) / px)), i1 = Math.min(N - 1, Math.ceil((Math.max(ax, bx) + m - x0) / px)), j0 = Math.max(0, Math.floor((Math.min(az, bz) - m - z0) / pz)), j1 = Math.min(N - 1, Math.ceil((Math.max(az, bz) + m - z0) / pz));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = x0 + (i + .5) * px - ax, z = z0 + (j + .5) * pz - az, t = Math.min(1, Math.max(0, (x * ex + z * ez) / l2)), d = (x - ex * t) ** 2 + (z - ez * t) ** 2, q = j * N + i; if (d > m * m || d >= D[q]) continue; if (D[q] === 1e9) toca.push(q); D[q] = d; Lt[q] = Math.sqrt(d) * Math.sign(x * ez - z * ex) || 0; } }
+    for (const q of toca) { hace(q, Lt[q]); D[q] = 1e9; }
+  }
+  const mas = (q, c, v) => { const k = q * 4 + c; U8[k] = Math.max(U8[k], v * 255); };
+  [A_LO_LARGO_DE_X, A_LO_LARGO_DE_Z].forEach((L, c) => { const F = new Float32Array(N * N), G = new Float32Array(N * N), M = new Float32Array(N * N); for (const [P, a, f] of L) linea(P, a + 6, (q, l) => { const d = Math.abs(l), w = f * (1 - suave(a * .55, a + 2, d)); mas(q, 3, f * (1 - suave(a * .7, a + 6, d))); if (w > F[q]) { G[q] = F[q]; F[q] = w; M[q] = l; } else if (w > G[q]) G[q] = w; if (!M[q]) M[q] = l; });
+    for (let q = 0; q < N * N; q++) { S[q * 4 + c * 2] = medio(M[q]); S[q * 4 + c * 2 + 1] = medio(F[q] - G[q]); } }); // donde dos manojos se tocan, la fuerza baja a cero: si no, ahi habria un corte
+  for (const r of RUTAS) linea(r.flat(), 7, (q, l) => mas(q, 0, 1 - suave(.6, 6.5, Math.abs(l))));
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = x0 + (i + .5) * px, z = z0 + (j + .5) * pz, q = (j * N + i) * 4, dx = Math.max(-66 - x, x - 66, 0), dz = Math.max(18 - z, z - 62, 0); U8[q + 1] = 255 * (1 - suave(0, 14, Math.hypot(dx, dz))); U8[q + 2] = 255 * (1 - Math.max(U8[q], U8[q + 3]) / 255) ** 1.5; }
+  for (let q = 0; q < N * N * 4; q++) S[N * N * 4 + q] = medio(U8[q] / 255); const t = new THREE.DataTexture(S, N, 2 * N, THREE.RGBAFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+  return { tUsoP: { value: t }, cajaP: { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) } };
+}

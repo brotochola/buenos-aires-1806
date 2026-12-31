@@ -47,7 +47,7 @@ export const GRUPOS = [
   ['Ciudad y suelo', [
     { k: 'ciudadCerca', n: 'Casas completas, hasta', de: [60, 500, 5], u: 'm', valores: [235], rehace: 'ciudad' },
     { k: 'ciudadCajas', n: 'Manzanas sueltas, hasta', de: [200, 1500, 20], u: 'm', valores: [520], rehace: 'ciudad' },
-    { k: 'piedritas', n: 'Piedritas del suelo', de: [0, 8000, 200], valores: [2000, 5200, 5200, 5200], rehace: 'piedritas' },
+    { k: 'piedritas', n: 'Terrones sueltos', de: [0, 8000, 100], valores: [300, 700, 700, 700], rehace: 'piedritas' },
     { k: 'finos', n: 'Materiales finos', de: SI, valores: [0, 1, 1, 1], rehace: 'materiales' },
     { k: 'relieve', n: 'Relieve del suelo, hasta', de: [0, 40, 1], u: 'm', valores: [0, 12, 20, 20], rehace: 'relieve' },
   ]],
