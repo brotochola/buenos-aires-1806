@@ -51,7 +51,10 @@ Es una sola pasada de 2 segundos: puede errar en 1 ms. De noche no se midió nun
 | 5. Piedras de la playa | Se probó y se sacó: 98.000 triángulos menos y ningún cambio que se pueda medir |
 | 8. Sombra de contacto | Hecha, distinta de lo escrito: [imagen.js](../imagen.js) reemplaza la cadena de pasadas de three. Cuesta entre 0,5 y 1 ms en la ciudad y hasta 2 en el campo. Juntar las dos pasadas finales ahorró otro tanto, así que Alta quedó igual de rápida que sin la sombra. En Máxima, el mercado bajó de 15,5 a 11,9 ms y el puente de 15,1 a 12,2 |
 | 7. Lo que tapan los edificios | No hace falta: pedía 200 dibujos tapados, y una calle entera ahora son 273 |
-| 9. La noche | Hecha, distinta de lo escrito. Las paredes ya estaban resueltas en la luz horneada, así que 9a no hizo falta para los faroles de la calle. La sombra de la gente y los animales, [faroles.js](../faroles.js), usa la misma maquinaria que la del sol: cuatro faroles, seis lados. Placa de noche: mercado 10,2 → 11,5 ms, puente 12,8 igual, arco 10,0 → 10,5, calle 9,6 → 10,1; al lado de las carretas, 14,1 → 14,8. Queda la luz de los faroles de mano, que atraviesa paredes |
+| 9. La noche | Hecha, distinta de lo escrito. Las paredes ya estaban resueltas en la luz horneada, así que 9a no hizo falta para los faroles de la calle. La sombra de la gente y los animales, [faroles.js](../faroles.js), usa la misma maquinaria que la del sol: cuatro faroles, seis lados. Placa de noche: mercado 10,3 → 10,5 ms, puente 12,7 igual, arco 10,0 → 10,1, vado 10,5 → 10,6, calle 9,6 → 9,9; al lado de las carretas, 13,7 → 14,6. Queda la luz de los faroles de mano, que atraviesa paredes |
+| 6. Piso y paredes más baratos | No hizo falta: la peor vista de siempre está en 12,7 ms y el tope era 16. Queda como reserva |
+| 10. Sombra del sol en dos mapas | No va: de cerca ya es nítida, y el piso no tiene lugar para otra textura |
+| 10. Texturas comprimidas | Sin hacer. Bajaría la memoria de unos 180 a unos 45 MB, no los tiempos. Interesa si se quiere para celulares |
 | 1. La noche | Medida: mercado 10,3 ms de placa, puente 12,8, arco 9,9, vado 10,6, calle 9,6. Hay unos 3,5 ms para la etapa 9 |
 
 ## Etapas

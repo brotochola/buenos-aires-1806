@@ -1087,7 +1087,7 @@ De noche, las paredes ya tapaban la luz de los faroles, pero la gente no: la atr
 
 ![Sin sombras y con ellas; abajo, el halo verdoso de antes y el de ahora](devlog/47-noche.jpg)
 
-**Cómo.** Desde cada farol se mira para los seis lados y se anota qué hay más cerca. Son cuatro faroles a la vez, los más cercanos que tengan a alguien al lado. El primero se rehace en cada cuadro y los otros tres se turnan. La luz de los faroles ya venía sumada en el piso, calculada en Blender, así que en la sombra se le resta exactamente lo que ese farol había puesto. En las vistas de siempre cuesta entre 0 y 1 ms. Al lado de las carretas, el peor lugar, la placa llega a 14,8.
+**Cómo.** Desde cada farol se mira para los seis lados y se anota qué hay más cerca. Son cuatro faroles a la vez, los más cercanos que tengan a alguien al lado. El primero se rehace en cada cuadro y los otros tres se turnan. La luz de los faroles ya venía sumada en el piso, calculada en Blender, así que en la sombra se le resta exactamente lo que ese farol había puesto. En las vistas de siempre cuesta entre 0 y 0,3 ms. Al lado de las carretas, el peor lugar, 0,9: la placa llega a 14,6.
 
 **Los halos eran verdosos.** Al restar, la sombra salía verde, y ahí se vio por qué: cerca de cada farol, la luz guardada tenía topeado el rojo y el verde no. Como una llama tiene siempre la misma proporción de los dos, el rojo que falta se puede reponer.
 
