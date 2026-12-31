@@ -1,6 +1,7 @@
 // Materiales de la plaza: texturas fotografiadas (Poly Haven, CC0) proyectadas en metros reales, sin UV.
 // Cada textura son dos imagenes: _c = color; _n = normal en rojo y verde, relieve (altura) en azul.
 import * as THREE from './lib/three.js';
+import { fundido } from './detalle.js';
 
 // m = metros que cubre una repeticion; p = color promedio lineal de la foto
 const T = {
@@ -108,7 +109,7 @@ const AIRE = `{vec3 vv=wP-cameraPosition;float L=length(vv),a=max(cameraPosition
 const VERT = s => s.replace('#include <common>', '#include <common>\nvarying vec3 wP;flat varying vec3 cN;\n#ifdef HORNO\nvarying vec2 vHorno;\n#elif !defined(HORNO_PISO)\nvarying vec4 vSonA;varying vec3 vSonD;uniform sampler2D tSon;uniform vec2 lTop;\n#endif\n#ifdef LUZ_V\nattribute vec4 luzv;varying vec3 vLuzV;\n#endif\n#ifdef CAMPO\nattribute vec2 ext;varying vec2 vExt;\n#endif')
   .replace('#include <fog_vertex>', `#include <fog_vertex>\n{vec4 w=vec4(transformed,1.);vec3 n=objectNormal;
   #ifdef USE_INSTANCING
-  w=instanceMatrix*w;n=mat3(instanceMatrix)*n;
+  w=iM*w;n=mat3(iM)*n;
   #endif
   wP=(modelMatrix*w).xyz;cN=normalize(mat3(modelMatrix)*n);}
   #ifdef LUZ_V
@@ -122,7 +123,7 @@ const VERT = s => s.replace('#include <common>', '#include <common>\nvarying vec
   #elif !defined(HORNO_PISO)
   // sondas: luz horneada en 240 x 240 lugares del aire cada 1,25 m y a 4 alturas. Cada una guarda cuanta luz llega (A) y de que lado viene mas (D)
   {vec3 sP=wP+cN*.75;vec2 q=(sP.xz-vec2(-150.,-170.))/300.;vec2 b=smoothstep(vec2(0.),vec2(.03),q)*smoothstep(vec2(0.),vec2(.03),1.-q);q=clamp(q,.0021,.9979)*.25;float y=sP.y,a=y<.35?0.:y<1.7?(y-.35)/1.35:y<4.5?1.+(y-1.7)/2.8:min(2.+(y-4.5)/5.5,3.),i=min(floor(a),2.),r=floor(a+.5);
-  vec3 c0=textureLod(tSon,q+vec2(0.,i*.25),0.).rgb,c1=textureLod(tSon,q+vec2(0.,(i+1.)*.25),0.).rgb;vSonA=vec4(mix(c0*c0,c1*c1,a-i)*lTop.y,b.x*b.y);
+  vec3 c0=textureLod(tSon,q+vec2(0.,i*.25),0.).rgb,c1=textureLod(tSon,q+vec2(0.,(i+1.)*.25),0.).rgb;vSonA=vec4(mix(c0*c0,c1*c1,a-i)*lTop.y,b.x*b.y*(1.-smoothstep(11.,16.,wP.y))); // la sonda mas alta esta a 10 m: mas arriba vale el cielo abierto. Si no, la cupula de la Catedral tomaba la luz de adentro de la nave
   vSonD=vec3(dot(textureLod(tSon,q+vec2(.25,r*.25),0.).rgb,vec3(.3333)),dot(textureLod(tSon,q+vec2(.5,r*.25),0.).rgb,vec3(.3333)),dot(textureLod(tSon,q+vec2(.75,r*.25),0.).rgb,vec3(.3333)))*4.-2.;}
   #endif`);
 // La luz que rebota llega calculada de antes (blender/hornear_luz.py): paredes y piso la leen de su textura, lo demas de las sondas.
@@ -148,6 +149,7 @@ const LUZ = `#include <lights_fragment_end>
  else B=lAb;
  #ifdef CAMPO
  B*=vExt.y*(.74+.30*nW.y);B+=solC*(.318*.6*max(sol.y,0.)*(.5-.5*nW.y)*vExt.y)*vec3(.24,.17,.10); // el sol que rebota en la tierra de la calle: tibio, y sobre todo en lo que mira para abajo
+ if(nW.y<-.5)B+=solC*(.318*.09*smoothstep(.02,.2,sol.y)*vExt.y)*vec3(1.,.90,.72); // y el que rebota en la pared blanca de al lado: sin eso, abajo de cada cornisa habia una raya negra
  B=mix(B,dot(B,vec3(.3,.5,.2))*vec3(2.1,1.62,1.13),.8*smoothstep(.55,.25,vExt.y)); // bajo techo la luz llega rebotada en el ladrillo y la cal, no directo del cielo
  #endif
  #else
@@ -159,7 +161,7 @@ const LUZ = `#include <lights_fragment_end>
  #endif
  #endif
  // el relieve de la textura tambien recibe distinto segun para donde mira
- vec3 nC=normalize(cN);if(dot(nC,nW)<0.)nC=-nC;B*=clamp(1.+.55*(nW.y-nC.y),.5,1.5)*mix(1.,oscuro,.75);
+ vec3 nC=inverseTransformDirection(normalize(nonPerturbedNormal),viewMatrix);if(dot(nC,nW)<0.)nC=-nC;B*=clamp(1.+.55*(nW.y-nC.y),.5,1.5)*mix(1.,oscuro,.75);
  float cu=clamp(dot(B,vec3(.3333))/max(dot(lAb,vec3(.3333)),1e-5),0.,1.);reflectedLight.indirectDiffuse=diffuseColor.rgb*B;reflectedLight.indirectSpecular*=cu*cu;
  reflectedLight.directDiffuse+=diffuseColor.rgb*velas(wP,nW,fijas)*.32;}`;
 
@@ -182,12 +184,17 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
     Object.assign(s.uniforms, U, { tono: { value: new THREE.Color(tono) } }, horno?.tLuz ? horno : null);
     if (cl === 'cal') Object.assign(s.uniforms, { afuera: { value: a === 1 ? 0 : 1 }, ruina: { value: extra?.ruina ?? 1 }, a1: tex('revoque', '_c'), b1: tex('revoque', '_n'), a2: tex('cal', '_c'), b2: tex('cal', '_n'), a3: tex('roto', '_c'), b3: tex('roto', '_n') });
     if (cl === 'foto') Object.assign(s.uniforms, { a1: tex(a, '_c'), b1: tex(a, '_n'), fP: { value: new THREE.Vector3(...T[a].p) }, fK: { value: new THREE.Vector4(T[a].m, mezcla, fuerza, en('ladrillo', 'muro') ? .5 : .43) }, fT: { value: new THREE.Vector4(en('ladrillo', 'muro'), en('teja'), en('vereda', 'losa', 'baldosa'), en('ladrillo', 'muro', 'baldosa', 'vereda', 'revoque', 'losa')) } });
-    s.vertexShader = VERT(s.vertexShader);
+    // ancla: el dibujo de la pared se mide desde el pie del modelo, y las caras casi derechas se enderezan. A 3.000 m del origen, el redondeo de la direccion de una cara corria el dibujo varios metros, y cada pedazo de pared salia con otro: parches cuadrados
+    s.vertexShader = VERT(s.vertexShader).replace('#include <common>', '#include <common>\nflat varying vec3 vAn;').replace('#include <fog_vertex>', `#include <fog_vertex>
+    vAn=vec3(0.);
+    #ifdef USE_INSTANCING
+    vAn=instanceMatrix[3].xyz;{vec3 n=objectNormal,k=step(vec3(.965),abs(n));if(k.x+k.y+k.z>0.)n=sign(n)*k;cN=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*n);}
+    #endif`); fundido(s);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      flat varying vec3 cN;uniform vec3 tono;${COMUN}
+      flat varying vec3 cN,vAn;uniform vec3 tono;${COMUN}
       ${cl === 'cal' ? 'uniform float afuera,ruina;uniform sampler2D a1,b1,a2,b2,a3,b3;' : cl === 'foto' ? 'uniform sampler2D a1,b1;uniform vec3 fP;uniform vec4 fK,fT;' : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      vec3 cara=normalize(cN)*(gl_FrontFacing?1.:-1.);vec3 ta=abs(cara.y)>.985?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),cara)),bi=cross(cara,ta);vec2 q=vec2(dot(wP,ta),dot(wP,bi));
+      vec3 cara=normalize(cN)*(gl_FrontFacing?1.:-1.);vec3 ta=abs(cara.y)>.985?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),cara)),bi=cross(cara,ta);vec2 q=vec2(dot(wP-vAn,ta),dot(wP-vAn,bi))+fract(vAn.xz*.137)*40.;
       vec3 nt=vec3(0.,0.,1.);float h=.5;rug=roughness;oscuro=1.;const float flota=${extra?.flota ? '1.' : '0.'};float pie=${extra?.campo ? 'vExt.x' : 'wP.y<-.6?9.:wP.y'};
       ${cl === 'cal' ? `
       vec3 pint=diffuseColor.rgb;vec2 u1=q/${M('revoque')},u2=q/${M('cal')}+.37,u3=q/${M('roto')}+.11;
@@ -225,7 +232,7 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=vela*.5*parpa(h21(floor(wP.xz)));')
       .replace('#include <lights_fragment_end>', LUZ).replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => 'e17' + cl + (hoja ? 'h' : '') + (horno ? 'o' : '') + (/tela|cabo|cuero|paja/.test(nombre) ? 's' : '') + (a === 'tabla' ? 't' : '') + (extra?.flota ? 'f' : '') + (nombre === 'tosca' ? 'k' : '') + (extra?.campo ? 'C' : ''); return m;
+  m.customProgramCacheKey = () => 'e18' + cl + (hoja ? 'h' : '') + (horno ? 'o' : '') + (/tela|cabo|cuero|paja/.test(nombre) ? 's' : '') + (a === 'tabla' ? 't' : '') + (extra?.flota ? 'f' : '') + (nombre === 'tosca' ? 'k' : '') + (extra?.campo ? 'C' : ''); return m;
 }
 
 // ---------- gente ----------
@@ -248,11 +255,11 @@ mat4 pose_;bool pose_ya=false;mat4 posa(){if(pose_ya)return pose_;pose_ya=true;f
 }
 // Toma el material del .glb (color + relieve escaneados) y le suma la luz de cielo, las velas y la bruma de la plaza.
 // manto: tinte del poncho o rebozo; en la version de lejos lo limita la mascara _manto del modelo.
-export function materiaGente(orig, { manto = null, tinte = null, lejos = false, cara = null, cosa = false, mancha = 0, mota = false, apaga = 0 } = {}) { // apaga: cuanto se gastan los colores (los tintes de 1806 no eran tan vivos)
+export function materiaGente(orig, { manto = null, tinte = null, lejos = false, cara = null, cosa = false, mancha = 0, mota = false, apaga = 0, pollera = false } = {}) { // apaga: cuanto se gastan los colores (los tintes de 1806 no eran tan vivos)
   // mota: el color y la mascara vienen en cada punto, sin foto
   // mancha: pelo overo, blanco a parches (el numero cambia el dibujo). cara: recorte de la piel con el doble de detalle, para cuando se conversa
   const m = orig.clone(), piel = /^piel/.test(orig.name), ojo = orig.name === 'ojo', ceja = orig.name === 'pelo_ceja' ? 1 : orig.name === 'pelo_pest' ? 2 : 0, ropa = !lejos && !cosa && !tinte && !/^(piel|pelo|ojo|boton|papel|fruta|manta|mota)/.test(orig.name); m.envMapIntensity = .8; m.metalness = 0; m.side = THREE.DoubleSide; m.shadowSide = THREE.DoubleSide;
-  const capa = lejos || cosa ? 0 : /^(piel|ojo|pelo_)/.test(orig.name) ? .014 : /^(camisa|abajo)/.test(orig.name) ? .007 : 0; // lo que va por debajo se dibuja un poco mas lejos, sin moverse de lugar: asi la camisa no asoma por las costuras del saco, ni la pierna por la bota
+  const capa = lejos || cosa ? 0 : /^(piel|ojo|pelo_)/.test(orig.name) ? .014 : /^(camisa|abajo)/.test(orig.name) ? pollera ? (orig.name === 'camisa' ? .011 : .004) : .007 : 0; // la blusa va adentro de la pollera, y la camisa del hombre afuera del pantalon // lo que va por debajo se dibuja un poco mas lejos, sin moverse de lugar: asi la camisa no asoma por las costuras del saco, ni la pierna por la bota
   if (/^pelo/.test(orig.name)) { m.transparent = false; m.depthWrite = true; m.alphaTest = ceja ? 0 : .3; m.alphaToCoverage = true; } // cejas y pestañas: el alfa va entero a las muestras del borde. Con un corte, cada pelito fino pasaba a ser una mancha negra maciza, como pintada con marcador
   if (ojo) { m.alphaTest = .5; m.envMapIntensity = 1.3; } // la cornea es una capa transparente delante del iris: si se dibuja, tapa el ojo de negro
   if (tinte) m.color.copy(tinte); const tM = { value: manto || new THREE.Color(1, 1, 1) };
@@ -411,7 +418,7 @@ uniform vec4 cajaUso;
        vp=mix(vp,vec3(.165,.098,.044)*(.65+.70*b),smoothstep(.60,.68,z3+bo)*.75);
        vp=mix(vp,vec3(.040,.092,.026)*(.70+.65*fino),smoothstep(.60,.66,fbm(p*.075+63.)+bo)*.80);}
       float lum=dot(g1,vec3(.33))/.0435;vec3 pasto=vp*1.3*mix(1.,clamp(lum,.35,1.9),.9*(1.-smoothstep(40.,200.,dist)));pasto=mix(pasto,vec3(.070,.088,.030)*(.7+.7*fino),vZona.x*(.55+.45*smoothstep(.4,.6,mch)));
-      float claro=smoothstep(.61,.74,fbm(p*.09+41.)+(fino-.45)*.35)*.85;pas=(1.-max(tierra,claro))*(1.-max(pared,barrial));pas=clamp(mix(pas,smoothstep(.30,.62,pas*.8+(fino-.45)*.55+h*.18),1.-smoothstep(60.,140.,dist)),0.,1.);
+      float claro=smoothstep(.64,.78,fbm(p*.09+41.)+(fino-.45)*.35)*.62;pas=(1.-max(tierra,claro))*(1.-max(pared,barrial));pas=clamp(mix(pas,smoothstep(.30,.62,pas*.8+(fino-.45)*.55+h*.18),1.-smoothstep(60.,140.,dist)),0.,1.);
       col=mix(col,pasto,pas*.96);rug=mix(rug,.96,pas);
       // hojas caidas de los frutales: manchitas ocres y pardas, mas juntas en algunos lugares
       {float q=vn(p*13.)*.55+vn(p*29.+7.)*.45,le=1.-smoothstep(14.,45.,dist),den=us.a*(1.-tierra)*(.45+.9*fb3(p*.35+12.)),hj=mix(den*.55,smoothstep(.30,.42,q*den*1.5),le);col=mix(col,mix(vec3(.300,.165,.040),vec3(.150,.085,.035),vn(p*17.+3.))*(.7+.6*b),clamp(hj,0.,1.)*.80);}
@@ -506,13 +513,14 @@ export function materiaPlanta(map, { viento = .02, hoja = true, corte = .42, set
     Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#b8452a') } }); s.vertexShader = VERT(s.vertexShader).replace('#include <common>', `#include <common>\nuniform float t;${hoja && viento < .1 ? 'varying vec3 vTo;' + TONO : ''}`); if (hoja && viento < .1) s.vertexShader = s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvTo=vec3(1.);\n#ifdef USE_INSTANCING\nvTo=tonoDe(instanceMatrix[3].xz);\n#endif');
     if (viento) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
     #ifdef USE_INSTANCING
-    {vec2 o=vec2(instanceMatrix[3].x,instanceMatrix[3].z);float f=dot(o,vec2(.13,.17)),k=ext.x*ext.x*${viento.toFixed(4)};float r=.55+.45*sin(t*.37+o.x*.013+o.y*.009);transformed.x+=k*r*(.6+sin(t*1.5+f+position.y*.6));transformed.z+=k*r*.6*sin(t*1.9+f*1.7+position.x);${viento > .1 ? 'transformed*=smoothstep(.9,1.9,distance(vec3(o.x,instanceMatrix[3].y+.6,o.y),cameraPosition));' : ''}} // la mata que queda pegada a la camara no se dibuja
+    {vec2 o=vec2(instanceMatrix[3].x,instanceMatrix[3].z);float f=dot(o,vec2(.13,.17)),k=ext.x*ext.x*${viento.toFixed(4)};float r=.55+.45*sin(t*.37+o.x*.013+o.y*.009);transformed.x+=k*r*(.6+sin(t*1.5+f+position.y*.6));transformed.z+=k*r*.6*sin(t*1.9+f*1.7+position.x);${viento > .1 ? '{float d=distance(vec3(o.x,instanceMatrix[3].y+.6,o.y),cameraPosition);transformed*=smoothstep(.9,1.9,d);transformed.xz*=1.+.14*smoothstep(20.,42.,d);}' : ''}} // la mata que queda pegada a la camara no se dibuja
     #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono;${hoja && viento < .1 ? 'varying vec3 vTo;' : ''}${COMUN}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=.86+.3*vn(wP.xz*.7);' + (hoja && viento < .1 ? 'diffuseColor.rgb*=vTo*.86;{vec2 d=fwidth(vMapUv)*vec2(1536.,1024.);diffuseColor.a*=1.+.55*max(0.,log2(max(max(d.x,d.y),1.)));}' /* de lejos la hoja chica se promedia con el aire y desaparecia: se le devuelve el cuerpo */ : '') + 'diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${hoja ? 'normal*=faceDirection;' : ''}nW=normalize(inverseTransformDirection(normal,viewMatrix));`)
-      .replace('#include <lights_fragment_end>', LUZ.replace('vec3 nC=normalize(cN);if(dot(nC,nW)<0.)nC=-nC;', 'vec3 nC=nW;') + (hoja ? 'reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.1,1.15,.55)*solC*.045*pow(max(dot(normalize(wP-cameraPosition),sol),0.),3.)*vExt.y;' : '') + (viento > .1 ? 'reflectedLight.directSpecular*=.10;reflectedLight.indirectSpecular*=.5;' : '')).replace('#include <fog_fragment>', AIRE);
-  }; m.customProgramCacheKey = () => 'pl8' + (hoja ? 'h' : '') + viento; return m;
+      .replace('#include <lights_fragment_end>', LUZ.replace('vec3 nC=inverseTransformDirection(normalize(nonPerturbedNormal),viewMatrix);if(dot(nC,nW)<0.)nC=-nC;', 'vec3 nC=nW;') + (hoja ? 'reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.1,1.15,.55)*solC*.045*pow(max(dot(normalize(wP-cameraPosition),sol),0.),3.)*vExt.y;' : '') + (viento > .1 ? 'reflectedLight.directSpecular*=.10;reflectedLight.indirectSpecular*=.5;' : '')).replace('#include <fog_fragment>', AIRE);
+    fundido(s);
+  }; m.customProgramCacheKey = () => 'pl10' + (hoja ? 'h' : '') + viento; return m;
 }
 // cada arbol tiene su tono: unos mas verdes, otros mas amarillos. Sale del lugar donde esta, asi es el mismo de lejos y de cerca
 const TONO = 'vec3 tonoDe(vec2 o){vec2 q=fract(o*vec2(.1931,.2717));float a=fract((q.x+.37)*(q.y+.71)*43.7),b=fract((q.x+.11)*(q.y+.53)*91.3);return mix(vec3(.80,.94,.88),vec3(1.32,1.06,.62),a*a)*(.82+.36*b);}';
@@ -523,17 +531,20 @@ export function materiaLejos(map) {
     Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#b8452a') } }); s.vertexShader = VERT(s.vertexShader).replace('#include <common>', '#include <common>\nattribute vec4 lugar,forma,celda;uniform vec2 uFoto;varying vec3 vTo;' + TONO).replace('#include <fog_vertex>', '#include <fog_vertex>\nvTo=tonoDe(lugar.xz);')
       .replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv=celda.xy+uv*celda.zw;')
       // forma: ancho, alto, giro, y si es un cerco (no gira). Dos fotos cruzadas para los arboles
-      .replace('#include <begin_vertex>', `vec3 transformed;{vec2 d=cameraPosition.xz-lugar.xz;float l=length(d),ver=step(min(lugar.w,uFoto.x),l)*step(l,uFoto.y);vec2 e=forma.w>.5?vec2(cos(forma.z),-sin(forma.z)):normalize(vec2(d.y,-d.x));transformed=vec3(lugar.x+e.x*position.x*forma.x,lugar.y+position.y*forma.y,lugar.z+e.y*position.x*forma.x)*ver;if(ver<.5)transformed=vec3(0.,-9e3,0.);}`)
+      .replace('#include <begin_vertex>', `vec3 transformed;{vec2 d=cameraPosition.xz-lugar.xz;bool cerco=forma.w>1.5;float l=length((cameraPosition-lugar.xyz)*vec3(1.,.5,1.)),f=cerco?forma.w-2.:forma.w;vLod=vec2(1.-clamp((l/(min(lugar.w,uFoto.x)*f)-.94)/.12,0.,1.),1.-clamp((l/(uFoto.y*f)-.94)/.12,0.,1.));vec2 e=cerco?vec2(cos(forma.z),-sin(forma.z)):normalize(vec2(d.y,-d.x));transformed=vec3(lugar.x+e.x*position.x*forma.x,lugar.y+position.y*forma.y,lugar.z+e.y*position.x*forma.x);if(vLod.x>=1.||vLod.y<=0.)transformed=vec3(0.,-9e3,0.);}`)
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal;{vec2 d=normalize(cameraPosition.xz-lugar.xz),e=vec2(d.y,-d.x);objectNormal=normalize(vec3(d.x*.5+e.x*position.x*.8,.75,d.y*.5+e.y*position.x*.8));}');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono;varying vec3 vTo;${COMUN}`).replace('#include <color_fragment>', '#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=vTo*(.80+.42*vn(wP.xz*.21))*1.2;diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);')
-      .replace('#include <normal_fragment_maps>', 'nW=normalize(inverseTransformDirection(vNormal,viewMatrix));normal=normalize(vNormal);').replace('#include <lights_fragment_end>', LUZ.replace('vec3 nC=normalize(cN);if(dot(nC,nW)<0.)nC=-nC;', 'vec3 nC=nW;')).replace('#include <fog_fragment>', AIRE);
-  }; m.customProgramCacheKey = () => 'lj5'; return m;
+      .replace('#include <normal_fragment_maps>', 'nW=normalize(inverseTransformDirection(vNormal,viewMatrix));normal=normalize(vNormal);').replace('#include <lights_fragment_end>', LUZ.replace('vec3 nC=inverseTransformDirection(normalize(nonPerturbedNormal),viewMatrix);if(dot(nC,nW)<0.)nC=-nC;', 'vec3 nC=nW;')).replace('#include <fog_fragment>', AIRE);
+    fundido(s, true);
+  }; m.customProgramCacheKey = () => 'lj6'; return m;
 }
 // El agua quieta y barrosa de los arroyos: refleja el cielo, con ondas chicas
 export function materiaArroyo() {
   const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(.105, .075, .042), roughness: .10, transparent: true }); m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' };
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = VERT(s.vertexShader); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform sampler2D tOlaB;${COMUN}`)
     .replace('#include <color_fragment>', `#include <color_fragment>\n{vec2 p=wP.xz;vec4 a=texture2D(tOlaB,p/9.3+t*.004),b=texture2D(tOlaB,mat2(.8,.6,-.6,.8)*p/21.7-t*.003);vec2 pe=(a.yz*.16+b.yz*.20);oscuro=1.;nW=normalize(vec3(-pe.x,1.,-pe.y));float ve=smoothstep(.62,.80,fb3(p*.9+3.)+vExt.x*.34-.16);diffuseColor.rgb=mix(diffuseColor.rgb*(.8+.4*fbm(p*.08)),vec3(.050,.066,.022),ve*.7);diffuseColor.a=.94*smoothstep(1.,.82,vExt.x);rug=mix(.09,.6,ve);}`)
-    .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rug;').replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(nW,0.)).xyz);').replace('#include <lights_fragment_end>', LUZ).replace('#include <fog_fragment>', AIRE); };
-  m.customProgramCacheKey = () => 'ar2'; return m;
+    .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rug;').replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(nW,0.)).xyz);').replace('#include <lights_fragment_end>', LUZ + `
+ // mirando casi al ras, el agua no refleja el cielo: refleja la orilla de enfrente, los juncos y los arboles. Sin eso, una laguna parecia un piso de cemento
+ {vec3 V=normalize(wP-cameraPosition),R=reflect(V,nW);float az=atan(R.x,R.z),al=.035+.075*fbm(vec2(az*9.,3.))+.03*vn(vec2(az*60.,1.));reflectedLight.indirectSpecular*=mix(vec3(.20,.22,.14),vec3(.86,.90,.94),smoothstep(al*.55,al,R.y));}`).replace('#include <fog_fragment>', AIRE); };
+  m.customProgramCacheKey = () => 'ar3'; return m;
 }

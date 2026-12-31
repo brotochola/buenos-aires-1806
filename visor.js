@@ -11,12 +11,13 @@ import { materia as materiaFina, materiaSuelo, materiaGente, animaEnPlaca, tGent
 import { FUERTE, BANDERA, FUENTES, TONO, M, DIOS, ORBITA, PIE, OJOS, ALTO, detras, MAXG, MAXC, D, ETAPAS_DIBUJO, T_DIBUJO, T_PLACA, T_LLEGADA, MOMENTOS, RUTAS, clamp, suave } from './datos.js'; import { usoDeLaPlaza } from './piso.js';
 import { hacerRio, ponerBarcos, mueveRio } from './rio.js';
 import { ponerPlaya } from './playa.js';
-import { ponerMercado, parados, SENTADAS } from './mercado.js';
+import { ponerMercado, parados, alforjas, SENTADAS } from './mercado.js';
 import { azar, VECINOS, sale } from './vecinos.js';
 import { dFuerte, suelo, piso, GRILLA } from './terreno.js';
 import { ponerOeste } from './oeste/oeste.js';
 import { ponerCarteles } from './carteles/carteles.js';
 import { ponerPlantas, FRUTAL } from './plantas/plantas.js';
+import { trabaja } from './detalle.js';
 import { nivelAgua } from './oeste/relieve.js';
 import { ponerHabitantes } from './oeste/habitantes.js';
 import { ponerMarca } from './marca.js';
@@ -445,6 +446,13 @@ let afinando = false; async function afinar() { // prepara cada material fino si
   afinando = false; if (avisos.length > ant) { esc.traverse(o => { if (o.isMesh && o.userData.simple) o.material = o.userData.simple; }); nivel = 0; } else { fino = true; OE?.materiales(); dice('nota', {}); } pasoFino = `Materiales listos en ${((performance.now() - t0) / 1000).toFixed(1)} s.`; diag();
 }
 
+// Deja listo algo que todavia no se ve: compila sus materiales sin frenar, y sube sus fotos de a una por cuadro. Si no, todo eso pasaba junto la primera vez que alguien se acercaba, y se trababa
+async function calienta(o) {
+  const F = new Set(); o.traverse(m => { for (const x of [].concat(m.material || [])) for (const k in x) if (x[k]?.isTexture && (x[k].image || x[k].source?.data)) F.add(x[k]); });
+  const rt = R.getRenderTarget(); R.setRenderTarget(comp.renderTarget1); const pr = R.compileAsync(o, cam, esc); R.setRenderTarget(rt); await pr;
+  for (const f of F) { R.initTexture(f); await new Promise(r => requestAnimationFrame(r)); }
+}
+
 // ---------- medidas para el panel ----------
 const reloj = { n: 0, t: performance.now(), peor: 0, lat: 0 }, ext = gl.getExtension('EXT_disjoint_timer_query_webgl2'); R.info.autoReset = false;
 // etapa(k) termina la etapa anterior y empieza la k. En las que dibujan, ademas abre un cronometro adentro de la placa: ese resultado llega unos cuadros despues
@@ -510,7 +518,7 @@ function cuadro() {
   juntaPlaca(); etapa(D.RECIBE); recibe(); etapa(D.CAMARA); aplica(); camara(dt); acostumbra(dt, OJO.ya || mando[M.TELE] !== OJO.salto); OJO.ya = false; OJO.salto = mando[M.TELE]; R.info.reset();
   U.t.value = uC.t.value = ah / 1000; fin.uniforms.t.value = (ah / 1000) % 10; domo.position.copy(cam.position); PUL?.cuadro(ah / 1000); (MARCA ??= ponerMarca(esc, piso))(E.destino || null, ah / 1000, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), E.hora > 19);
   if (bandera) { const p = bandera.geometry.attributes.position, b = bandera.userData.b; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 1.7 - ah * .006) * .11 * x; p.array[i * 3 + 1] = b[i * 3 + 1] - x * x * .018; } p.needsUpdate = true; }
-  etapa(D.DETALLE); mirar(cam, LZ.height); repartir(false); if (OE?.cuadro(cam)) cambiaQuieto(); vive(dt); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > 1000 / A.sombraHz - 4) { /* 4 ms de changüí: los cuadros no caen justo */ ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
+  etapa(D.DETALLE); mirar(cam, LZ.height); repartir(false); if (OE?.cuadro(cam)) cambiaQuieto(); trabaja(); vive(dt); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > 1000 / A.sombraHz - 4) { /* 4 ms de changüí: los cuadros no caen justo */ ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
   { const v = cam.position.z > -2900; if (scene_ && scene_.visible !== v) scene_.visible = suelito.visible = v; } etapa(D.DETALLE); recorta(); etapa(D.ESCENA); mueveRio(R, ah / 1000, dt, cam); comp.render(); if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
   const v = mando[M.SEG] * 1000 + mando[M.MS]; if (v !== vMando) { vMando = v; const l = clock() - v; if (l < 1000) reloj.lat = reloj.lat ? reloj.lat * .9 + l * .1 : l; } reloj.n++; reloj.total = (reloj.total || 0) + 1; reloj.peor = Math.max(reloj.peor, real); informa(ah);
   if (A.solo && fino && real < 400 && ++cuenta > 12) { lentos = lentos ? lentos * .96 + real * .04 : real; if (cuenta > 100 && lentos > 36) { if (DPR > .8) { DPR = Math.max(.75, DPR * .8); medir(); } else if (nivel) { nivel = 0; esc.traverse(o => { if (o.isMesh && o.userData.simple) o.material = o.userData.simple; }); } cuenta = lentos = 0; } }
@@ -595,8 +603,8 @@ async function poblar() {
   }
   mercado = ponerMercado({ V, lod: (...a) => (lod(...a), LODS.at(-1)), lienzo, materiaGente, fijos: FIJOS }); cargas(); jinetes(R1); V.S.forEach((s, i) => { s.id = 's' + i; s.rol ??= 'camina'; }); JINETES.forEach((j, i) => { j.id = 'j' + i; });
   // la lista de con quien se puede hablar: los que caminan, los que venden en el piso y los jinetes
-  HABLAN.push(...V.S.map((s, n) => ({ id: s.id, n, q: s.q, rol: s.rol, s, alto: 1.60, cerca: 1.55, p: s.caja.position })), ...SENTADAS.map(({ id, q, x, y, z }) => ({ id, n: -1, q, rol: 'piso', alto: .93, cerca: 1.75, p: new THREE.Vector3(x, y, z) })), ...JINETES.map((j, i) => ({ id: j.id, n: V.S.length + i, q: 'paisano', rol: 'jinete', alto: 2.28, cerca: 2.5, p: j.b.caja.position, o: j.b.caja })));
-  V.forastero(); dice('gente', { lista: HABLAN.map(({ id, n, q, rol }) => ({ id, n, q, rol })) }); turno(); V.deNoche(prende > .02);
+  HABLAN.push(...V.S.map((s, n) => ({ id: s.id, n, q: s.q, rol: s.rol, s, alto: 1.60, cerca: 1.55, p: s.caja.position })), ...SENTADAS.map(({ id, q, x, y, z }) => ({ id, n: -1, q, rol: 'piso', alto: .93, cerca: 1.75, p: new THREE.Vector3(x, y, z) })), ...JINETES.map((j, i) => ({ id: j.id, n: V.S.length + i, q: 'paisano', rol: 'jinete', que: j.que, alto: 2.28, cerca: 2.5, p: j.b.caja.position, o: j.b.caja })));
+  V.forastero(); dice('gente', { lista: HABLAN.map(({ id, n, q, rol, que }) => ({ id, n, q, rol, que })) }); turno(); V.deNoche(prende > .02);
   puerto.postMessage({ t: 'vida', gente: [...V.S.map(s => ({ id: s.id, rol: s.rol, farol: s.farol, x: s.caja.position.x, y: s.caja.position.y, z: s.caja.position.z, g: s.caja.rotation.y, boyero: s.boyero, ...s.ruta })), ...JINETES.map(j => j.fis)], fijos: FIJOS, troncos: TRONCOS, carro: CARRO.fis, cosas: SUELTAS.map(c => c.fis) });
   if (OE) { esc.add(DEL_CAMPO); HAB = ponerHabitantes({ esc: DEL_CAMPO, V, halo, avisa: L => puerto.postMessage({ t: 'viajan', L }), ladra: (x, z, i, h) => { const dx = x - cam.position.x, dz = z - cam.position.z, d = Math.hypot(dx, dz); dice('ladra', { d, lado: d > .5 ? (dx * Math.cos(lis.yaw) - dz * Math.sin(lis.yaw)) / d : 0, i, h }); } }); V.deNoche(prende > .02); }
 }
@@ -621,6 +629,8 @@ function llevar() {
 const JINETES = [];
 function jinetes(R1) {
   const col = [[1, 1, 1], [2.6, 1.5, .7], [.55, .8, 1.3], [3.4, 2.9, 2.1]].map(c => new THREE.Color(...c)); [[2, 0], [5, 0], [7, 1], [9, 1], [1, 0], [10, 1], [10, 3]].forEach(([r, i], k) => { const b = V.monta(V.animal('caballo', 'Walk'), col[k % 4]); b.caja.scale.setScalar(.93); const pts = R1[r].map(p => [p[0] + 2.5, p[1] + 1.8]), [x, z] = pts[i]; b.caja.position.set(x, piso(x, z), z); esc.add(b.caja); JINETES.push({ b, fis: { x, y: piso(x, z), z, g: 0, v: 1.25 + k * .05, pts, i: (i + 1) % pts.length, siempre: true, jinete: true } }); });
+  // dos lecheros con sus tarros y uno que trae perdices para vender
+  const mc = materiaGente(new THREE.MeshStandardMaterial({ name: 'fruta', roughness: .7, vertexColors: true })); mc.vertexColors = true; for (const [k, que] of [[0, 'leche'], [4, 'leche'], [2, 'aves']]) { V.cuelga(JINETES[k].b, alforjas(que), mc); JINETES[k].que = que; }
   const q = V.monta(V.animal('caballo', 'Idle'), col[1]); q.caja.scale.setScalar(.93); q.caja.position.set(21, piso(21, 42), 42); q.caja.rotation.y = 2.7; esc.add(q.caja); FIJOS.push([21, piso(21, 42), 42, 2.7, .3, 1.1, .95, 0, 1.1, 0]);
 }
 // ---------- los de la pulperia: se bajan la primera vez que se la ve abierta ----------
