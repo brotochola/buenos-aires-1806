@@ -362,7 +362,7 @@ uniform vec4 cajaUso;
       // hojas caidas de los frutales: manchitas ocres y pardas, mas juntas en algunos lugares
       {float q=vn(p*13.)*.55+vn(p*29.+7.)*.45,le=1.-smoothstep(14.,45.,dist),den=us.a*(1.-tierra)*(.45+.9*fb3(p*.35+12.)),hj=mix(den*.55,smoothstep(.30,.42,q*den*1.5),le);col=mix(col,mix(vec3(.300,.165,.040),vec3(.150,.085,.035),vn(p*17.+3.))*(.7+.6*b),clamp(hj,0.,1.)*.80);}
       // tierra arada: surcos cada 70 cm; donde ya nacio el trigo, renglones verdes
-      {float ar=max(us.g,us.b),en=smoothstep(.22,.42,ar)*(1.-tierra),dir=us.g>us.b?wP.x:wP.z,su=.5+.5*sin(dir*8.976+(fb3(p*.8)-.45)*1.6),bro=smoothstep(.62,.82,ar),le=1.-smoothstep(35.,110.,dist);su=mix(.5,su,le);
+      {float ar=min(1.,us.g+us.b),en=smoothstep(.22,.42,ar)*(1.-tierra),dir=us.g>us.b?wP.x:wP.z,su=.5+.5*sin(dir*8.976+(fb3(p*.8)-.45)*1.6),bro=smoothstep(.62,.82,ar),le=1.-smoothstep(35.,110.,dist);su=mix(.5,su,le);
        vec3 ta=mix(m1,m2,.4)*vec3(1.05,.86,.72)*(.55+.75*b)*(.55+.75*su);ta=mix(ta,vec3(.075,.125,.028)*(.7+.6*fino),bro*mix(.5,smoothstep(.45,.8,su+(fino-.45)*.5),le)*.85);col=mix(col,ta,en);h=mix(h,su,en*.7);rug=mix(rug,.95,en);nt=normalize(mix(nt,nm,en));}
       nt=normalize(mix(nt,vec3(0.,0.,1.),.20+.34*smoothstep(2.,16.,dist)+.38*smoothstep(50.,220.,dist))); // con el sol bajo, los terrones se veian como rayas negras; de lejos, sin el dibujo que se repite
       // la barranca, de arriba a abajo: tierra negra con raices, tosca en capas, y mas oscura cuanto mas cerca del agua
@@ -409,7 +409,7 @@ uniform vec4 cajaUso;
       .replace('#include <lights_fragment_end>', LUZ + (uso ? 'reflectedLight.directSpecular*=mix(1.,.10,smoothstep(.36,.80,rug));' : '')) // con el sol bajo y de frente, la tierra seca y el pasto brillaban blancos como si estuvieran mojados
       .replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => uso ? 'suelo27' : 'suelo16'; return m;
+  m.customProgramCacheKey = () => uso ? 'suelo28' : 'suelo16'; return m;
 }
 
 // ---------- rio ----------

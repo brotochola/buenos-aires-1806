@@ -8,7 +8,7 @@ import { clipsDe, GUITARRA } from './posturas.js';
 import { ESQUINA } from './pulperia/cajas.js';
 const P = Math.PI, PISO = .14, LEJOS = 32;
 // a, b: medidos desde la esquina. mira: 'b' hacia adentro, '-b' hacia la calle, 'a' hacia el fondo. poncho y pantalon: el color, de las listas de vida.js
-const QUIENES = [
+const ESQUINEROS = [
   { id: 'pulpero', q: 'paisano', c: 'Pulpero', a: 3.76, b: 5.55, mira: '-b', pantalon: 2, enCamisa: true },
   { id: 'payador', q: 'hombre', c: 'Payador', a: 3.75, b: 1.02, mira: 'b', pantalon: 1, enCamisa: true, guitarra: true },
   { id: 'naipes1', q: 'hombre', c: 'Naipes', a: 6.65, b: 1.32, mira: 'b', poncho: 0, pantalon: 0, cartas: true },
@@ -16,9 +16,15 @@ const QUIENES = [
   { id: 'naipes3', q: 'negro', c: 'Naipes', a: 5.97, b: 2.05, mira: 'a', poncho: 3, pantalon: 1, ponchoDe: 'paisano', cartas: true, fase: .69 },
   { id: 'acodado', q: 'paisano', c: 'Acodado', a: 2.86, b: 4.50, mira: 'a', poncho: 2, pantalon: 1, vaso: true },
   { id: 'escucha', q: 'hombre', c: 'Escucha', a: 3.02, b: 3.20, mira: '-b', gira: .16, poncho: 2, pantalon: 2, fase: .5 } ];
+// los de la pulperia de campo (oeste/pulperia.js), medidos como alla: x a lo largo, z hacia la galeria, g hacia donde miran. Las posturas y la ropa son las mismas
+const LARGOS = [
+  { id: 'naipes', q: 'hombre', c: 'Naipes', x: -4.36, z: .72, g: 0, poncho: 1, pantalon: 1, cartas: true },
+  { id: 'naipes', q: 'paisano', c: 'Naipes', x: -3.50, z: 2.24, g: P, sube: .015, poncho: 1, pantalon: 2, cartas: true, fase: .43 },
+  { id: 'payador', q: 'hombre', c: 'Payador', x: 1.03, z: 1.7, g: -P / 2, pantalon: 0, enCamisa: true, guitarra: true, fase: .2 } ];
 const HACIA = { a: P, b: -P / 2, '-b': P / 2 };
 
-export async function ponerParroquianos({ V, grupo, lienzo }) {
+export async function ponerParroquianos({ V, grupo, lienzo, campo = false }) {
+  const QUIENES = campo ? LARGOS : ESQUINEROS;
   const [J, bin] = await Promise.all([fetch('pulperia/ropa.json').then(r => r.json()), fetch('pulperia/ropa.bin').then(r => r.arrayBuffer())]), T = [], v = new THREE.Vector3(); let t = 0;
   const guitarra = QUIENES.some(k => k.guitarra) && hazGuitarra(lienzo), mazo = hazCartas(lienzo), vaso = hazVaso();
   for (const q of new Set(QUIENES.map(k => k.q))) { const g = V.modelo(q), cl = clipsDe(g.scene, g.animations, [...new Set(QUIENES.filter(k => k.q === q).map(k => k.c))]); for (const k of QUIENES) if (k.q === q) T.push(arma(k, cl.find(c => c.name === k.c))); }
@@ -58,9 +64,11 @@ export async function ponerParroquianos({ V, grupo, lienzo }) {
     const cuelga = (o, h, m) => { const b = r.getObjectByName(h); o.matrixAutoUpdate = false; o.matrix.copy(b.matrixWorld).invert().multiply(m); b.add(o); }, hu = n => new THREE.Vector3().setFromMatrixPosition(r.getObjectByName(n).matrixWorld);
     if (k.cartas) { const a = hu('index_02_l').lerp(hu('thumb_03_l'), .5), m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-.42, P + .25, .10, 'YXZ')).setPosition(a.x - .004, a.y + .012, a.z); cuelga(mazo.clone(), 'hand_l', m); }
     if (k.vaso) { const a = hu('middle_02_r').lerp(hu('thumb_03_r'), .5); cuelga(vaso.clone(), 'hand_r', new THREE.Matrix4().makeTranslation(a.x, a.y - .045, a.z)); }
-    caja.add(r); if (k.guitarra) caja.add(guitarra); caja.position.set(ESQUINA[0] - k.b, PISO + (k.sube || 0), ESQUINA[1] - k.a); caja.rotation.y = HACIA[k.mira] + (k.gira || 0); grupo.add(caja); caja.updateMatrixWorld(true); const cara = testa.getWorldPosition(new THREE.Vector3()); cara.y += .09; return { ...k, cuello, testa, frente, cara, limpio: [cuello, testa].map(b => b.quaternion.clone()), atiende: 0, habla: null, caja, r, mz, dura: clip.duration, fase: (k.fase || 0) * clip.duration };
+    caja.add(r); if (k.guitarra) caja.add(guitarra); if (campo) { caja.position.set(k.x, PISO + (k.sube || 0), k.z); caja.rotation.y = k.g; } else { caja.position.set(ESQUINA[0] - k.b, PISO + (k.sube || 0), ESQUINA[1] - k.a); caja.rotation.y = HACIA[k.mira] + (k.gira || 0); } grupo.add(caja); caja.updateMatrixWorld(true); const cara = testa.getWorldPosition(new THREE.Vector3()); cara.y += .09; return { ...k, cuello, testa, frente, cara, limpio: [cuello, testa].map(b => b.quaternion.clone()), atiende: 0, habla: null, caja, r, mz, dura: clip.duration, fase: (k.fase || 0) * clip.duration };
   }
-  return { T, actualiza(dt, ojo) { t += dt; for (const s of T) { const d = s.caja.position.distanceTo(ojo); s.caja.visible = d < LEJOS; if (s.caja.visible) { const H = [s.cuello, s.testa]; H.forEach((b, i) => b.quaternion.copy(s.limpio[i])); s.mz.setTime((t + s.fase) % s.dura); H.forEach((b, i) => s.limpio[i].copy(b.quaternion)); levanta(s, dt, ojo); } } } };
+  // a cada pulperia de campo se mudan los mismos tres: de una no se ve la otra
+  const w = new THREE.Vector3(); function muda(c, y) { grupo.position.set(c.x, y, c.z); grupo.rotation.y = c.g; for (const s of T) { s.caja.position.x = s.x * c.l / 13; s.caja.position.z = s.z * c.f / 9; } grupo.updateMatrixWorld(true); for (const s of T) { s.testa.getWorldPosition(s.cara); s.cara.y += .09; s.piso = s.caja.getWorldPosition(w).y; } }
+  return { T, muda, actualiza(dt, ojo) { t += dt; for (const s of T) { const d = s.caja.getWorldPosition(al).distanceTo(ojo); s.caja.visible = d < LEJOS; if (s.caja.visible) { const H = [s.cuello, s.testa]; H.forEach((b, i) => b.quaternion.copy(s.limpio[i])); s.mz.setTime((t + s.fase) % s.dura); H.forEach((b, i) => s.limpio[i].copy(b.quaternion)); levanta(s, dt, ojo); } } } };
 }
 
 // ---------- lo que tienen en las manos ----------

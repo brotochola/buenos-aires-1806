@@ -52,6 +52,8 @@ Las cuadras de 0 a 20 las conté sobre el plano de 1800 (Boneo y Villalonga) y l
 
 **Leña.** Los panaderos quemaban duraznero (Gillespie, p. 115). SEGURO. En julio-agosto los montes van **sin hojas**; la floración, hacia fines de agosto, es SUPUESTO mío.
 
+**Verduras de invierno.** No encontré una fuente que diga qué había en las huertas en julio de 1806. En el juego van repollo, lechuga, cebolla y habas, por la estación: SUPUESTO. También el reparto en canteros de seis surcos.
+
 **Trigo.** Se sembraba en mayo y junio, y en julio si hacía falta (Trápani, c. 1831, en [Amaral y Ghio, p. 633](https://core.ac.uk/download/29398861.pdf)); se cosechaba entre diciembre y febrero ([dato de Santa Fe](https://estudioshistoricos.org/31/eh3110.pdf)). En julio-agosto se ve **tierra arada oscura y brotes verdes bajos, de 5 a 20 cm: nunca trigo dorado**. Alturas: SUPUESTO.
 
 **Cardos.** En invierno son rosetas pegadas al suelo; a fines de invierno el cardo de Castilla mide 25-40 cm. Los cardales altos son de primavera y verano. Prefieren lomas bien drenadas y corrales viejos ([Redalyc](https://www.redalyc.org/pdf/845/84540804.pdf), medición de 2003). En 1771 Concolorcorvo vio muchísimos camino a Merlo, usados como leña ([Fund. Azara](https://www.fundacionazara.org.ar/img/revista-historia-natural/tomo-03/historia-natural-2012-1-art-04.pdf)).

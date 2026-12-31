@@ -138,6 +138,6 @@ export const banado = (x, z) => suave(-6, 20, barranca.en(x, z)) * suave(-60, -1
 const eje = p => p.length === 4 && (p[0] === p[2] ? 'x' + p[0] : Math.abs(p[1] - p[3]) < 2 ? 'z' + p[1] : null); // los tramos de una misma calle cuentan como una sola
 const vias = new Lineas([...CAMINOS.map(c => ({ ...c })), ...CALLES.map((p, i) => { const e = eje(p); return { id: e || 'c' + i, a: 9.5, p, s0: e ? (e[0] === 'x' ? p[1] : p[0]) : 0 }; }), ...HUELLAS.map((p, i) => ({ id: 'h' + i, a: 4.5, p }))], 30, true);
 // [distancia con signo al eje, metros recorridos, medio ancho, cuanto falta para otro camino]
-export function via(x, z, o, k) { vias.busca(x, z, Q); if (!Q.s || Q.d > 30) { o[k] = 30; o[k + 1] = 0; o[k + 2] = 0; o[k + 3] = 1; return; } o[k] = Q.d * Q.lado; o[k + 1] = Q.s.s0 + Q.t; o[k + 2] = Q.s.o.a / 2; o[k + 3] = suave(0, 11, Q.d2); }
+export function via(x, z, o, k) { vias.busca(x, z, Q); if (!Q.s || Q.d > 30) { o[k] = Q.s ? 30 * Q.lado : 30; o[k + 1] = 0; o[k + 2] = 0; o[k + 3] = 1; return; } o[k] = Q.d * Q.lado; o[k + 1] = Q.s.s0 + Q.t; o[k + 2] = Q.d > 24 ? 0 : Q.s.o.a / 2; o[k + 3] = suave(0, 11, Q.d2); } // el ancho se borra antes de los 30 m: ahi el lado puede saltar de uno a otro, y si no, el piso dibujaba un caminito que no existe
 const V4 = [0, 0, 0, 0]; export const aLaVia = (x, z) => { via(x, z, V4, 0); return Math.abs(V4[0]) - V4[2]; }; // metros hasta el borde del camino mas cercano (negativo encima)
 export { CAMINOS, CALLES, HUELLAS, ARROYOS, RIACHUELO, PASOS, PUENTES };

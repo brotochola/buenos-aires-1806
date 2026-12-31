@@ -16,9 +16,8 @@ Nada de esto frena el resto, salvo donde se aclara.
 
 | # | Qué | Para qué |
 |---|---|---|
-| 37 | **Mirar las sombras y las orillas nuevas,** y decir si van. Están en la rama `ajustes-sombras-orillas`. Si con el panel encontrás valores que te gustan más, tocá "Copiar" y pasá el texto | Frena pasar la rama a `main` |
+| 37 | **Mirar las sombras y las orillas nuevas,** y decir si van. Si con el panel encontrás valores que te gustan más, tocá "Copiar" y pasá el texto | Frena pasar la rama a `main` |
 | 5 | **Escuchar [la guitarra](sonido/guitarra.mp3)** y decir si va | Frena la 9. Vidal cuenta que se tocaban yaravíes, lentos y tristes, así que quizás haya que rehacerla |
-| 6 | **Elegir entre las 17 plantas** para patios, puertas y balcones | Frena la 18. Las opciones no están en el repo: hay que volver a mostrarlas |
 | 7 | **Subir imágenes de época** de la Aduana Vieja, el Coliseo, el Consulado y la Casa de la Virreina | Frena la 24. Se hicieron con descripciones escritas, porque desde la nube no se abren las fotos |
 
 ## Lo próximo, en este orden
@@ -26,7 +25,6 @@ Nada de esto frena el resto, salvo donde se aclara.
 | # | Tarea | Está lista cuando |
 |---|---|---|
 | 9 | **Que suene la guitarra** | Sale del payador, en loop y sin voz, y se oye más fuerte al acercarse |
-| 10 | **Campo más vivo** | Se puede hablar con los que van por el camino, los perros ladran, los sembrados tienen más detalle, y en la pulpería de campo hay naipes o guitarra |
 | 11 | **Entrar a los ranchos** | Se entra al menos a uno, con sus cosas adentro |
 | 12 | **Piso con huellas** | Hay huellas de carreta, senderos pisados y barro al pie de las paredes, y yuyos escaneados en lugar del pasto pintado |
 | 13 | **Gente mejor de cerca** | La ropa tiene arrugas, costuras y mugre, hay más caras, y los jinetes no parecen de jean |
@@ -34,7 +32,6 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 15 | **Cámara** | Hay polvo a contraluz, brillo leve y más contraste, y el fondo se desenfoca al conversar |
 | 16 | **Gente en las calles alejadas de la plaza** | Al caminar por el centro no se siente vacío |
 | 17 | **Tertulia en una casa rica** | Se entra a una sala con velas y gente que baila minué |
-| 18 | **Plantas** en patios, puertas y balcones | Están puestas las que eligió Facundo (tarea 6) |
 | 19 | **Muelle de piedra y Alameda** | El muelle está al norte del Fuerte, y la Alameda tiene ombúes chicos y bancos de ladrillo |
 | 20 | **Dados o taba en la pulpería** | Hay parroquianos que juegan a algo más que los naipes |
 
@@ -50,6 +47,7 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 24 | **Aduana, Coliseo, Consulado y Casa de la Virreina,** sin comparar con imágenes | Se corrigieron mirando las imágenes de la tarea 7 |
 | 25 | **Pueden quedar franjas finas que vibran** en paredes de la plaza | Facundo recorre la plaza y no ve ninguna. Si ve una, sirve una captura |
 | 30 | **Ningún jinete revolea el lazo** en Miserere, como en la lámina de Vidal | Uno tiene el brazo en alto y el lazo girando |
+| 31 | **Las paredes de la pulpería de campo,** por dentro, tienen manchas cuadradas de revoque caído | Las manchas tienen bordes irregulares, como en la plaza |
 
 ## Para confirmar con fuentes
 

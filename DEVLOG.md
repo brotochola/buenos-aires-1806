@@ -862,13 +862,76 @@ De noche, los siete de la pulpería de la plaza contestan. Cada uno sigue en lo 
 
 La primera versión también borró a los jinetes y a la carreta. Se notó porque la foto con el arreglo y la foto sin el arreglo se sacaron con el mismo encuadre.
 
-## 37. El panel, las sombras y las orillas
+## 37. El camino contesta
+
+Hasta ahora, los que iban por el Camino Real pasaban de largo. Ahora se paran si uno se les pone adelante, y contestan: los que van a pie, los jinetes y los que llevan las carretas. Uno va a cobrar la deuda de un muerto a otro muerto. Otro tiene un buey que se llama Virrey.
+
+![Uno que va por el camino](devlog/37-camino.jpg)
+
+**Cuando paran, paran de verdad.** Antes, si uno se cruzaba, seguían caminando en el lugar. Ahora las patas van con el paso.
+
+**A los jinetes se les habla de costado.** De frente, la cabeza del caballo les tapaba la cara, así que la cámara se corre sola.
+
+**Los perros ladran.** Es el primer sonido del juego. Se dan vuelta hacia uno, ladran de a dos o tres, y al rato se cansan. De noche ladran desde más lejos. Se apaga en Ajustes. Los ladridos son grabaciones libres: se buscaron antes de fabricarlos.
+
+**En la pulpería de campo hay naipes y guitarra.** Son las posturas y la ropa que ya estaban hechas para la pulpería de la plaza. Los mismos tres se mudan a la pulpería que uno tenga cerca, porque de una no se ve la otra.
+
+![La guitarra en la pulpería de campo](devlog/37-guitarra-campo.jpg)
+
+## 38. Plantas en patios, puertas y balcones
+
+![Claveles en un balcón](devlog/38-balcon-claveles.jpg)
+
+Facundo eligió siete entre 18, mirando fotos: parra, naranjo, limonero, clavel, rosa criolla, jazmín del país y madreselva. Todas salen de fuentes (Vidal, Wilde y Concolorcorvo, en [`referencias/naturaleza.md`](referencias/naturaleza.md)).
+
+- **Claveles** en macetas de barro, en balcones y puertas. **Rosales** en medios toneles.
+- **Jazmín y madreselva** en las paredes de los patios, y asomados por arriba de las tapias hacia la calle.
+- **Parrales** de palo a pique en los patios, con naranjos y limoneros.
+
+![Rosales en una puerta](devlog/38-puerta-rosales.jpg)
+![Madreselva sobre una tapia](devlog/38-tapia-madreselva.jpg)
+![Un parral](devlog/38-patio-parra.jpg)
+
+**Las hojas están dibujadas con código,** una por una: `plantas/dibuja.mjs` pinta doce ramitas con sus nervaduras y sus flores, y la sombra de cada hoja cae sobre la de abajo. Los sitios de texturas libres no se abren desde la máquina donde trabaja Claude.
+
+**Los frutales pelados del centro** ahora tienen hojas, como los del campo.
+
+**Lo que salió mal**
+- **Demasiadas flores.** La primera madreselva parecía una pared de flores. Ahora siete de cada diez ramitas van sin flor.
+- **Naranjas de 15 centímetros,** con hojas igual de grandes. Se achicaron en el dibujo.
+- **Hojas negras.** Un arreglo para que las dos caras de la hoja recibieran la misma luz hizo lo contrario: three.js ya las daba vuelta solo.
+
+**Es supuesto:** qué casa tiene cada planta y que hubiera macetas en los balcones. Las fuentes las ponen en patios, sobre bancos. Y en julio varias no tendrían flores ni hojas: es una licencia de Facundo.
+
+## 39. Qué hay plantado
+
+De cerca, las quintas eran surcos con la misma planta plana repetida, y los trigales, tierra casi pelada. Ahora se ve qué crece: repollo, lechuga, cebolla y habas en canteros de seis surcos, con uno libre para pasar, y trigo recién nacido en los trigales.
+
+![Repollos en una quinta](devlog/39-repollos-cerca.jpg)
+
+**Las hojas están pintadas punto por punto,** con sus nervios, lo abollado entre nervio y nervio y el borde ondulado. Se buscó un modelo libre antes de hacerlas, pero los sitios que los tienen no se abren desde la nube.
+
+![Habas, con la cebolla al lado](devlog/39-habas.jpg)
+
+**Cada planta tiene tres versiones.** A los pies va entera, a unos pasos una más simple, y más lejos una foto de un metro veinte de hilera. Así una quinta entera cuesta poco.
+
+![Cebollas](devlog/39-cebollas.jpg)
+
+**El trigo tiene fuente, las verduras no.** Se sembraba en mayo y junio, así que en julio recién asomaba. De las verduras no apareció nada escrito para esa fecha: se eligieron por la estación, y así está anotado en [`referencias/oeste.md`](referencias/oeste.md).
+
+![Trigo recién nacido](devlog/39-trigo.jpg)
+
+**El caminito que no existía.** Entre los surcos aparecía una raya de tierra anaranjada, siempre a 30 metros de alguna calle. A esa distancia el cálculo del camino más cercano podía saltar de un lado al otro, y en el salto el piso dibujaba un camino finito. Ya no.
+
+![Lechugas a la tarde](devlog/39-lechugas-tarde.jpg)
+
+## 40. El panel, las sombras y las orillas
 
 "La sombra va trabada, ¿por qué? Y los arroyos tienen sus costados como triángulos feos", dijo Facundo, con una captura. Pidió además poder tocar todos los parámetros y ver cuánto cuesta cada uno.
 
 **El panel.** En Ajustes, "Todos los parámetros" tiene 31 controles. Al mover uno, al lado aparece cuánto suma o resta en la placa. Se arman dos configuraciones, A y B, y con la X se salta de una a otra. "Copiar" da un texto corto, como `alta sombraHz:30`, que también se puede poner en la dirección.
 
-![El panel, en el mercado](devlog/37-panel.jpg)
+![El panel, en el mercado](devlog/40-panel.jpg)
 
 **La sombra iba a los saltos porque se dibujaba 15 veces por segundo,** y el cuerpo se mueve 60. Dibujarla en todos los cuadros costaba el doble. La idea de Facundo fue la que sirvió: un mapa para lo quieto y otro para lo que se mueve. Lo quieto se guarda, y en cada cuadro se restaura solo el pedazo donde hay gente. En el mercado, por cuadro, la placa tarda:
 
@@ -884,9 +947,9 @@ Ahorra 0,87 ms. El plan pedía 1 ms: no llega, pero al procesador también le ah
 
 **Después, la forma.** En las [fotos](referencias/zanjones.md) las dos orillas nunca son iguales. Del lado de afuera de la curva el agua come y queda un corte. Del de adentro deja barro y queda una bajada suave. Ahora los nueve arroyos son así, con tierra negra arriba, tosca en capas, barro al pie, pasto que cae del borde y juncos solo en manchones.
 
-![A la izquierda, un arroyo real (U.S. Fish and Wildlife Service, dominio público). A la derecha, el zanjón del medio](devlog/37-corte-y-foto.jpg)
+![A la izquierda, un arroyo real (U.S. Fish and Wildlife Service, dominio público). A la derecha, el zanjón del medio](devlog/40-corte-y-foto.jpg)
 
-![El mismo lugar del campo, antes y ahora](devlog/37-antes-y-ahora.jpg)
+![El mismo lugar del campo, antes y ahora](devlog/40-antes-y-ahora.jpg)
 
 **Lo que apareció en el camino:**
 

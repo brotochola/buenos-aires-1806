@@ -41,6 +41,7 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | Río y playa | `rio.js`, `playa.js`, `blender/barcos.py`, `blender/playa.py` |
 | Campo, del centro a Flores | `oeste/` (ver abajo) |
 | Brújula, mapa con la M y destino | `guia.js` (todo eso, en el hilo principal) y `marca.js` (la columna de chispas en el lugar). Lee `mapa/mapa.svg` y `OESTE` de `oeste/campo.js`: si cambian las distancias, no hay que tocar nada. Prueba: `pruebas/mapa.mjs` |
+| Plantas del centro | `plantas/plantas.js` (modelos, y dónde van en las manzanas de la plaza), `plantasDelPatio()` y `plantasDelFrente()` en `ciudad/casas.js` (dónde van en el resto). Las hojas y flores se dibujan con `node plantas/dibuja.mjs` |
 | Carteles | `carteles/` (`nombres.js` dice qué dice cada uno y qué calle es cada eje; `ubicar.mjs` busca la pared; `carteles.js` los dibuja). Fuentes en `referencias/carteles.md` |
 | Mapa | `mapa/` (`mapa.js` se edita, `mapa.json` lo lee el juego) |
 | Investigación | `referencias/*.md` |
@@ -53,10 +54,10 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 - **Al correr el taller** (`oeste/taller/taller.mjs`), descartar los cambios de `oeste/tex/` y `tex/`: las imágenes de hojas tienen un retoque hecho a mano.
 - `relieve.js`: lomadas, cauces, barranca y distancia al camino. La forma de las orillas sale de `barranca_()`: `B.filo` y `B.pie` son el borde y el pie del corte, y `dobla` dice de qué lado come el agua. `orilla()`, `alFilo()` y `bordes()` se la pasan al dibujo. Después de tocarla, `node pruebas/orillas.mjs`: camina los arroyos y avisa si hay un tramo largo de donde no se puede salir. `terreno.js` lo une con la plaza: `suelo(x, z)` sirve para cualquier lugar.
 - `campo.js`: qué hay en cada pedazo. Lo leen el dibujo y la física, y a los dos les da lo mismo.
-- `oeste.js`: piso, agua, plantas (enteras hasta 34 m, simples hasta 120, y después una foto), casas, pasto y minimapa. `casas.js` arma las casas de material.
+- `oeste.js`: piso, agua, plantas (enteras hasta 34 m, simples hasta 120, y después una foto), casas, pasto y minimapa. `sembrados.js`: las hileras de las quintas y los trigales. `casas.js` arma las casas de material.
 - `habitantes.js`: vacas, caballos, gente de los ranchos, gallinas, carretas y jinetes. Son pocos cuerpos que cambian de lugar cuando no se ven. También las luces de noche. A la física le avisa dónde van las carretas (`viajan`).
 - `choques.js`: piso y choques a 52 m a la redonda, y hasta dónde se puede andar.
-- `taller/`: donde se hicieron los árboles y ranchos (`oeste/modelos.bin`). Usa EZ-Tree (MIT), que se baja de npm.
+- `taller/`: donde se hicieron los árboles y ranchos (`oeste/modelos.bin`). Usa EZ-Tree (MIT), que se baja de npm. Las verduras y el trigo (`oeste/huerta.json`, `oeste/tex/huerta.webp`) se hacen aparte, sin EZ-Tree: `CUAL=huerta node oeste/taller/taller.mjs`.
 - El casco denso lo hace otro archivo. `CASCO.aparte` en `campo.js` decide si estas casas se dibujan acá o allá.
 
 ## Regenerar y probar
@@ -110,13 +111,16 @@ python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
 - **La guitarra** (9): conectar `sonido/guitarra.mp3` para que suene desde el payador (a = 3.75, b = 1.02).
 - **Lo que se mueve y hace sombra lleva `userData.mueve`** en su raíz, con los metros que ocupa a la redonda. Las sombras de lo quieto se guardan y no se vuelven a dibujar en cada cuadro (`dibujaSombras` en `visor.js`): sin esa marca, la sombra queda clavada donde estaba. Y si algo quieto cambia de lugar, hay que llamar a `cambiaQuieto()`. `node pruebas/quietos.mjs` compara el mapa punto por punto y avisa qué falta (un minuto).
 - **Desde el campo no se dibuja lo menudo del centro** (`alcance` en `visor.js`): a más de 1100 m de la plaza se apartan de capa. Lo que se agregue en el campo va en `DEL_CAMPO` o en el grupo de `oeste.js`; si va suelto en la escena, puede desaparecer.
-- **El campo** (10): lo que dice la gente de los ranchos está en `CAMPO` y `DEL_CAMPO`, en `personas.js`. La pulpería de campo por dentro está en `oeste/pulperia.js`, y sus paredes y mostrador en `oeste/taller/construye.js`.
+- **El campo** (11): lo que dice la gente de los ranchos está en `CAMPO` y `DEL_CAMPO`, en `personas.js`. La pulpería de campo por dentro está en `oeste/pulperia.js`, y sus paredes y mostrador en `oeste/taller/construye.js`.
 - **Flores:** `JUEGO.flores`, al final de `mapa/mapa.js`; la capilla está en `oeste/casas.js`.
 - **El largo del camino:** la cuenta la hace `mapa/acortar.mjs`; en `mapa.js` van las medidas de verdad.
+- **Los que van por el camino** están en `VIAJAN`, en `oeste/habitantes.js`. Lo que dicen va en `PARADA`, en `personas.js` (`viaja`, `tropero`, `jinete`). Los naipes y la guitarra de la pulpería de campo son `LARGOS`, en `parroquianos.js`.
+- **El sonido** está en `sonido.js`, en el hilo principal. El dibujo avisa con `dice('ladra', …)`, a qué distancia y de qué lado.
 - **Las paradas** (carretas, vendedoras, pulperías volantes, cueros): qué hay y dónde está en `oeste/paradas.js`, y el dibujo en `oeste/tropas.js`. Para sumar una alcanza con una línea en `LISTA`. Siguen las pinturas de `referencias/oeste.md`, parte 5.
    - **Árboles:** se arman con `oeste/taller/taller.mjs` (necesita el paquete ez-tree). Cada especie sale en tres versiones: de cerca, media y foto. Si se cambia una, correr el taller entero para que las tres coincidan. Van con hojas aunque sea invierno: lo pidió Facundo.
 
 ## Probado
+- Caminar por la vereda contra una maceta: se la esquiva sin trabarse.
 - Entrar caminando de noche, chocar con la puerta cerrada de día, y que lo saque a la vereda si amanece con él adentro (`pruebas/entra.mjs`).
 - El sitio online es igual al repo.
 

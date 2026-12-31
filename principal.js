@@ -9,12 +9,14 @@ import * as charla from './charla.js';
 import { guia } from './guia.js';
 import { panelFino } from './panel.js';
 import { deTexto } from './ajustes.js';
+import * as sonido from './sonido.js';
 
 const $ = id => document.getElementById(id), cv = $('c'), tactil = matchMedia('(pointer:coarse)').matches;
-const E = { vista: 'mercado', gente: 140, hora: 8.8, luz: 2, bruma: 8, barro: 45, luna: 3, fiesta: false, calidad: 'auto', toques: {}, ab: null, avanzado: false, mapa: true, fps: false, tiempos: false, tercera: true, zoom: 3.2, dios: false, plano: false, cierto: false, panel: false, p: null, yaw: 0, pit: 0, orb: null };
+const E = { vista: 'mercado', gente: 140, hora: 8.8, luz: 2, bruma: 8, barro: 45, luna: 3, fiesta: false, calidad: 'auto', toques: {}, ab: null, avanzado: false, mapa: true, sonido: true, fps: false, tiempos: false, tercera: true, zoom: 3.2, dios: false, plano: false, cierto: false, panel: false, p: null, yaw: 0, pit: 0, orb: null };
 try { const g = JSON.parse(localStorage.getItem('plaza1806') || '{}'); if (g.luz !== 2) { delete g.hora; g.luz = 2; } if (Array.isArray(g.orb)) g.orb = null; Object.assign(E, g); } catch { }
 { const r = /[?&]ajustes=/.test(location.search) && deTexto(decodeURIComponent(location.search)); if (r) Object.assign(E, { calidad: r.calidad || E.calidad, toques: r.toques, ab: null }); } // los que vienen en la direccion mandan
 E.mide = E.panel && E.avanzado;
+sonido.prende(E.sonido);
 E.hora = MOMENTOS.reduce((a, b) => Math.abs(b.hora - E.hora) < Math.abs(a.hora - E.hora) ? b : a).hora;
 
 // ---------- los otros dos hilos ----------
@@ -32,7 +34,7 @@ else {
   const NOTA = $('nota').textContent;
   pinta.onmessage = ({ data: d }) => {
     if (d.t === 'baja') { $('barra').firstElementChild.style.width = Math.min(100, d.n / d.total * 100) + '%'; $('ct').textContent = `Bajando la plaza: ${(d.n / 1e6).toFixed(1)} MB`; }
-    else if (d.t === 'paso') $('ct').textContent = d.txt; else if (d.t === 'nota') $('nota').textContent = d.txt || NOTA; else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt); else if (d.t === 'luz') luzLista?.(); else if (d.t === 'gente') { charla.censo(d.lista); charla.precarga(); } else if (d.t === 'cerca') enfrente(d); else if (d.t === 'mirada') { yaw = d.yaw; pit = d.pit; envia(); }
+    else if (d.t === 'paso') $('ct').textContent = d.txt; else if (d.t === 'nota') $('nota').textContent = d.txt || NOTA; else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt); else if (d.t === 'luz') luzLista?.(); else if (d.t === 'gente') { charla.censo(d.lista); charla.precarga(); } else if (d.t === 'cerca') enfrente(d); else if (d.t === 'ladra') sonido.ladra(d); else if (d.t === 'mirada') { yaw = d.yaw; pit = d.pit; envia(); }
     else if (d.t === 'perdida') { falla('La placa de video se reinició. Recargá la página y elegí la calidad Liviana.'); E.calidad = 'baja'; E.toques = {}; E.ab = null; guarda(); }
     else if (d.t === 'lista') { lista = true; $('carga').remove(); ayuda(modo !== ORBITA && !E.p); }
   };
@@ -83,7 +85,7 @@ function tercera(si) { if (modo !== PIE) { if (modo === DIOS) dios(false); else 
 function textosModo() { $('persona').textContent = E.tercera ? 'Primera persona (V)' : 'Tercera persona (V)';  $('dios').setAttribute('aria-pressed', !!E.dios); $('mira').classList.toggle('on', modo === PIE && !tactil && !E.tercera); }
 function textos() {
   for (const b of $('momentos').children) b.setAttribute('aria-pressed', +b.dataset.h === E.hora); $('v-bruma').textContent = E.bruma + '%'; $('v-barro').textContent = E.barro + '%'; $('v-luna').textContent = E.luna + '%'; $('v-gente').textContent = E.gente;
-  for (const k of ['bruma', 'barro', 'luna', 'gente']) $(k).value = E[k]; for (const [id, k] of [['fiesta', 'fiesta'], ['verMapa', 'mapa'], ['verFps', 'fps'], ['verTiempos', 'tiempos'], ['plano', 'plano'], ['cierto', 'cierto']]) $(id).checked = E[k];
+  for (const k of ['bruma', 'barro', 'luna', 'gente']) $(k).value = E[k]; for (const [id, k] of [['fiesta', 'fiesta'], ['verMapa', 'mapa'], ['suena', 'sonido'], ['verFps', 'fps'], ['verTiempos', 'tiempos'], ['plano', 'plano'], ['cierto', 'cierto']]) $(id).checked = E[k];
   { const c = $('calidad'), toco = Object.keys(E.toques).length > 0, o = c.querySelector('[value=propia]'); o.hidden = !toco; if (toco) o.textContent = c.querySelector(`[value=${E.calidad}]`).textContent + ', con cambios'; c.value = toco ? 'propia' : E.calidad; } $('mapa').classList.toggle('on', E.mapa); $('fps').classList.toggle('on', E.fps); $('tiempos').classList.toggle('on', E.tiempos); document.body.classList.toggle('midiendo', E.tiempos); $('fuentes').classList.toggle('on', E.cierto);
 }
 const fino = panelFino({ E, caja: $('perillas'), tactil, cambio: () => { textos(); manda({ calidad: E.calidad, toques: E.toques }); guardaLuego(); } }); $('avanzado').open = !!E.avanzado;
@@ -92,7 +94,7 @@ const cambia = (k, v) => { E[k] = v; textos(); manda({ [k]: v }); guardaLuego();
 for (const k of ['bruma', 'barro', 'luna', 'gente']) $(k).addEventListener('input', e => { cambia(k, +e.target.value); if (k === 'gente') envia(); });
 $('plano').addEventListener('change', e => cambia('plano', e.target.checked)); $('cierto').addEventListener('change', e => cambia('cierto', e.target.checked)); $('calidad').addEventListener('change', e => fino.calidad(e.target.value));
 $('fiesta').addEventListener('change', e => { if (e.target.checked && E.hora < 19) momento('noche', { fiesta: true }); else cambia('fiesta', e.target.checked); });
-$('verMapa').addEventListener('change', e => cambia('mapa', e.target.checked)); $('verFps').addEventListener('change', e => { E.fps = e.target.checked; textos(); mide(); guardaLuego(); });
+$('suena').addEventListener('change', e => { E.sonido = e.target.checked; sonido.prende(E.sonido); guardaLuego(); }); $('verMapa').addEventListener('change', e => cambia('mapa', e.target.checked)); $('verFps').addEventListener('change', e => { E.fps = e.target.checked; textos(); mide(); guardaLuego(); });
 // ---------- cambio de momento: fundido a negro, cambia la luz mientras no se ve, y vuelve. Lo puede llamar cualquier evento de la historia ----------
 let cambiando = null, luzLista = null;
 async function momento(id, mas = {}) {

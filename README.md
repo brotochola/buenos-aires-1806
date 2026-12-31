@@ -36,6 +36,7 @@ La Plaza Mayor y la Plaza del Fuerte de Buenos Aires en tiempos de las Invasione
 | `mapa/` | El mapa de 1806 en código, del río a Flores. |
 | `ciudad/` | Las casas del centro, fuera de las manzanas de la plaza. Salen del mapa al cargar. |
 | `oeste/` | El campo: relieve, arroyos, quintas, chacras, ranchos y quién vive ahí. Sale del mapa. |
+| `plantas/` | Parrales, macetas, enredaderas y frutales del centro, y el dibujo de sus hojas. |
 | `referencias/` | Investigación con fuentes: el río, la naturaleza, el camino al oeste, la pulpería, planos y grabados. |
 | `HANDOFF.md` | Para retomar el proyecto en otro chat: estado, reglas y trampas conocidas. |
 | `BACKLOG.md` | Todo lo que falta hacer, en orden y con número. |
@@ -78,6 +79,7 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 - Candilejas del Cabildo: [CORE 159293815](https://core.ac.uk/download/159293815.pdf). Calles y veredas: José Antonio Wilde, [Buenos Aires desde setenta años atrás](https://biblioteca.org.ar/libros/13067.pdf).
 - Muebles y cacharros de la pulpería: [Poly Haven](https://polyhaven.com/models) y [mint.gg](https://mint.gg/free-3d-models), CC0.
 - Animales y objetos: [mint.gg](https://mint.gg/free-3d-models), CC0.
+- Ladridos (`sonido/perro*.mp3`): grabaciones de [OpenGameArt](https://opengameart.org), CC0, tomadas del paquete [game-sound-effects](https://www.npmjs.com/package/game-sound-effects).
 - Esqueleto y animaciones de buey, caballo, burro y perro: [Vinish.Dev](https://vinish.dev/free-3d-models), **CC BY 4.0** (pasados a otros modelos).
 - Estrellas y Vía Láctea: [d3-celestial](https://github.com/ofrohn/d3-celestial), de Olaf Frohn, BSD-3.
 - Animaciones de la gente: [Quaternius](https://quaternius.com), CC0.

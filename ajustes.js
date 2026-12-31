@@ -1,6 +1,6 @@
 // Todo lo que se puede tocar del dibujo, en una sola tabla. El panel (panel.js) se arma solo a partir de esto, y el hilo de dibujo lee los valores de `A`.
 // Para sumar un control alcanza con un renglon aca y con leer A.clave donde haga falta.
-//   valores: uno por calidad, en el orden de NIVELES. Uno solo = igual en todas. Se eligieron midiendo cada control por separado: ver devlog, capitulo 37
+//   valores: uno por calidad, en el orden de NIVELES. Uno solo = igual en todas. Se eligieron midiendo cada control por separado: ver devlog, capitulo 40
 //   tactil:  el maximo en un celular o una tablet
 //   rehace:  que hay que volver a armar cuando cambia (REHACE, en visor.js). Sin esto, se lee en cada cuadro
 export const NIVELES = ['baja', 'media', 'alta', 'maxima'];
