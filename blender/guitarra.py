@@ -2,11 +2,11 @@
 # Alterna punteos libres en las bordonas con rasguidos secos, como hace el cantor entre copla y copla.
 # Cada cuerda se simula entera (Karplus-Strong): un pellizco que va y viene por la cuerda y se apaga. Son ordenes dobles de tripa, como en las guitarras
 # de seis ordenes de 1800: cada nota son dos cuerdas apenas desafinadas entre si.
-#   python guitarra.py   ->  sonido/guitarra.mp3
+#   python guitarra.py   ->  recursos/sonido/guitarra.mp3
 import numpy as np, subprocess, os
 from scipy.signal import lfilter, butter, fftconvolve
 from scipy.io import wavfile
-FS = 44100; R = np.random.default_rng(1806); AQUI = os.path.dirname(os.path.abspath(__file__)); SAL = os.path.join(os.path.dirname(AQUI), 'sonido')
+FS = 44100; R = np.random.default_rng(1806); AQUI = os.path.dirname(os.path.abspath(__file__)); SAL = os.path.join(os.path.dirname(AQUI), 'recursos', 'sonido')
 AFINA = [40, 45, 50, 55, 59, 64]; LA = -1.0                          # mi la re sol si mi, un tono abajo: tension de tripa
 def cuerda(f, dur, fuerza, donde=.18, brillo=.5, vida=1.):
     n = int(dur * FS); T = FS / f; N = int(T - .5); fr = T - .5 - N; c = (1 - fr) / (1 + fr)

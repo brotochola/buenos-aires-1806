@@ -5,7 +5,7 @@
 #   3. el saco, ceñido y parejo, sin panza; y sin la camisa y el chaleco de adentro, que lo atravesaban
 #   4. el faldon, con 33 huesos nuevos que se simulan colgados de la cintura y chocan con las piernas
 # Uso: git show e55473a:vida/forastero.glb > /tmp/antes.glb
-#      python blender/gente/paso/paso.py /tmp/antes.glb /tmp/f.glb && node blender/gente/paso/cuantiza.mjs /tmp/f.glb vida/forastero.glb
+#      python blender/gente/paso/paso.py /tmp/antes.glb /tmp/f.glb && node blender/gente/paso/cuantiza.mjs /tmp/f.glb mundo/vida/forastero.glb
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from glb import *;from marcha import *
 from scipy.spatial import cKDTree

@@ -153,6 +153,6 @@ addEventListener('error', e => { if (e.message) di('Error: ' + e.message); else 
 addEventListener('unhandledrejection', e => di('Error: ' + (e.reason?.message || e.reason)));
 setTimeout(() => { if (!window.__visor) di('El visor no arrancó. Puede ser un bloqueador.'); }, 15000); }
 </script>
-<script type="module" src="principal.js"></script>
+<script type="module" src="src/principal.js"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 Ejes Blender: x = norte, y = oeste, z = arriba. Origen: centro de la Recova. En three.js: x = norte, z = este.
 Planta: plano de 1867 (manzanas, Recova) y plano del Fuerte de c.1800, ambos en Schavelzon et al. 2019."""
 import os
-AQUI=os.path.dirname(os.path.abspath(__file__)); SITIO=os.path.dirname(AQUI)      # blender/ y la raiz del repo
+AQUI=os.path.dirname(os.path.abspath(__file__)); SITIO=os.path.join(os.path.dirname(AQUI),'mundo','plaza')      # blender/ y donde el juego busca lo de la plaza
 exec(open(os.path.join(AQUI,'recova.py')).read().split("if __name__")[0])
 import random
 from mathutils import Matrix
@@ -350,7 +350,7 @@ G_,L=frame(f[1],f[0]); house(lambda u,v,z:G_(u,-v,z),0,L,2,GRIS,30,arc=True,post
 rowr(f[2],f[1],30,fin=False,corta=7); rowr(f[0],f[4],24,post=True,ini=False,fin=False); rowr(f[4],f[3],30,ini=False); rowr(f[3],f[2],34)
 g=[P67(965,312),P67(1290,316),P67(1290,630),P67(1070,622),P67(965,480)]
 rowr(g[0],g[1],30); rowr(g[1],g[2],34); rowr(g[2],g[3],30,fin=False); rowr(g[3],g[4],26,post=True,ini=False,fin=False); rowr(g[4],g[0],30,.5,post=True,ini=False)
-# de estas ocho manzanas para afuera, las casas salen de mapa/mapa.json y las arma el visor (ciudad.js)
+# de estas ocho manzanas para afuera, las casas salen de mundo/mapa/mapa.json y las arma el visor (ciudad.js)
 for x0_,x1_,y0_,y1_ in((-168,-112,56,106),(116,168,56,106),(-168,-120,186,238),(116,168,186,238),(-34,34,188,238),(-168,-122,-74,-28),(116,170,-72,-26)):   # frutales en el corazon de cada manzana
     for i in range(9): ARB.append([round(R.uniform(x0_,x1_),1),round(-R.uniform(y0_,y1_),1),round(R.uniform(3,6.5),1),R.choice([0,0,1])])
 for sg in(-1,1):                                  # Recova: un farol en la puerta de cada dos cuartos, por los dos frentes

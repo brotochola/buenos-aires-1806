@@ -1,13 +1,13 @@
 # La luz de las velas adentro de la pulperia, con sus sombras y rebotes. Hay tres formas de guardarla:
-#   - paredes y piso: una imagen (pulperia/luz.webp), a 1,7 cm por pixel
+#   - paredes y piso: una imagen (mundo/pulperia/luz.webp), a 1,7 cm por pixel
 #   - maderas, botellas y telas hechas aca: un color en cada vertice
-#   - los modelos bajados y la gente que entra: una grilla de puntos en el aire, cada 25 cm (pulperia/aire.bin)
-#   python pulperia.py <modelos> && python hornear.py [rayos]     ->  carpeta pulperia/ en la raiz del repo
+#   - los modelos bajados y la gente que entra: una grilla de puntos en el aire, cada 25 cm (mundo/pulperia/aire.bin)
+#   python pulperia.py <modelos> && python hornear.py [rayos]     ->  carpeta mundo/pulperia/ en la raiz del repo
 # Unidades y formula de las velas: las mismas que en hornear_luz.py, asi adentro y afuera pegan.
 import bpy, json, math, os, sys, time, numpy as np
 from multiprocessing import Pool
 from PIL import Image
-AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(os.path.dirname(AQUI)); SALE = os.path.join(RAIZ, 'pulperia'); BLEND = os.environ.get('SALE', '/tmp/pulperia.blend')
+AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(os.path.dirname(AQUI)); SALE = os.path.join(RAIZ, 'mundo', 'pulperia'); BLEND = os.environ.get('SALE', '/tmp/pulperia.blend')
 RAYOS = int(sys.argv[1]) if len(sys.argv) > 1 else 160; LADO = 1024; COL_V = np.array([1., .46, .135]) * 1.7 * .36
 G = {}; ej = lambda p: np.stack([p[:, 0], p[:, 2], -p[:, 1]], 1)      # de Blender a three.js
 

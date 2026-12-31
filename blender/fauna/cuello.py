@@ -4,7 +4,7 @@
 # baja en tres tramos y la cabeza queda colgando, con la trompa en el pasto).  Va despues de criollo.py:  python blender/fauna/cuello.py buey burro
 import json, struct, os, sys
 import numpy as np
-V_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'vida')
+V_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'mundo', 'vida')
 # medidas en unidades de la malla (el largo va de -1 a 1; y para arriba, z hacia la trompa). base y nuca: dos puntos (y, z) de la linea donde nace el
 # cuello y de la linea donde empieza la cabeza. huesos: Neck1, Neck2, Neck3, Head. pasta: grados que baja cada uno. estira: cuanto se alarga al pastar
 QUE = {

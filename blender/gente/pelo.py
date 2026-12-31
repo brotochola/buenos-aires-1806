@@ -4,7 +4,7 @@
 import json, struct, io, os
 import numpy as np
 from PIL import Image
-N = 1024; R = np.random.default_rng(1806); VIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'vida')
+N = 1024; R = np.random.default_rng(1806); VIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'mundo', 'vida')
 
 def rayas(u, v, fino, largo, sem):  # ruido estirado: v cambia rapido (de un pelo a otro) y u despacio (a lo largo del pelo)
     r = np.random.default_rng(sem); T = r.random((64, 4096)).astype(np.float32); a = u * largo; b = v * fino

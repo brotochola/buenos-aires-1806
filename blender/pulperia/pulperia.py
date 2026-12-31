@@ -1,4 +1,4 @@
-# La pulperia de la esquina, segun los inventarios y el caso Bazan de 1816 (ver referencias/pulperia.md).
+# La pulperia de la esquina, segun los inventarios y el caso Bazan de 1816 (ver docs/referencias/pulperia.md).
 # El edificio y el mostrador son de este proyecto. Los muebles y cacharros son modelos libres (CC0) de Poly Haven y mint.gg.
 #   python pulperia.py <carpeta con los modelos>   ->  pulperia.blend
 # Ejes: a = por la calle de la plaza, b = por la otra calle, z = arriba. La esquina es (0, 0, 0).

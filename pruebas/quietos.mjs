@@ -13,7 +13,7 @@ self.__compara = async () => { const n = n0(); for (const i of [0, 1]) if (X[i]?
   return { n, sobra, falta, donde: [...L].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, c]) => k + ' (' + c + ')').join('  '), mueven: MUEVEN.length, casilleros: ocupados.reduce((a, b) => a + b, 0) }; }; }
 `;
 const pone = (t, a, b) => { if (t.split(a).length !== 2) { console.log('visor.js cambió: ya no está, una sola vez, el texto que esta prueba reemplaza: ' + a); process.exit(1); } return t.replace(a, () => b); }; // sin esto, la prueba se quedaba esperando para siempre
-const J = await abre({ guardado: { calidad: 'media', toques: { sombraHz: 240 }, tiempos: false, hora: +process.env.HORA || 8.8 }, tope: 120, cambia: (u, t) => u === '/visor.js' ? pone(pone(t, 'ah - tQuieto > 5000', 'false'), ' f(g, ...a); ', ' f(g, ...a); self.__tras?.(g, a); ') + EXTRA : t }); let mal = 0;
+const J = await abre({ guardado: { calidad: 'media', toques: { sombraHz: 240 }, tiempos: false, hora: +process.env.HORA || 8.8 }, tope: 120, cambia: (u, t) => u === '/src/dibujo/visor.js' ? pone(pone(t, 'ah - tQuieto > 5000', 'false'), ' f(g, ...a); ', ' f(g, ...a); self.__tras?.(g, a); ') + EXTRA : t }); let mal = 0;
 const MIRA = `(() => { const R = new Map(), ve = (o, m, n) => { if (!o.visible) return; m ||= !!o.userData.mueve; const N = n + '/' + (o.name || o.type); if (o.isMesh && o.castShadow) R.set(o.uuid, { m, n: N + (o.isInstancedMesh ? ' x' + o.count : '') + ' [' + (o.material.name || o.material.type) + ']', w: [...o.matrixWorld.elements].map(x => x.toFixed(4)).join(), s: !!o.isSkinnedMesh }); for (const h of o.children) ve(h, m, N); }; ve(__plaza.esc, false, ''); return R; })()`;
 try {
   for (const v of V) {

@@ -1,9 +1,9 @@
 // La persona a mas de 45 metros, donde mide menos de 30 puntos de alto: sale de `puntito` (1.500 triangulos) y queda en unos 350.
 // El color va en cada vertice y no en una textura: con textura, las costuras repetian casi todos los puntos (2.700 para 1.500 triangulos).
-// Escribe vida/motas.bin: largo del encabezado (Uint32), encabezado JSON y despues los datos.
+// Escribe mundo/vida/motas.bin: largo del encabezado (Uint32), encabezado JSON y despues los datos.
 //   npm i --no-save meshoptimizer sharp && node blender/gente/mota.mjs [triangulos]
 import fs from 'fs'; import sharp from 'sharp'; import { MeshoptSimplifier as M } from 'meshoptimizer/simplifier'; await M.ready;
-const META = +(process.argv[2] || 350), V = new URL('../../vida/', import.meta.url), QUIENES = ['hombre', 'paisano', 'negro', 'negra', 'mujer', 'senor', 'senora', 'forastero'], CAB = {}, TROZOS = []; let largo = 0;
+const META = +(process.argv[2] || 350), V = new URL('../../mundo/vida/', import.meta.url), QUIENES = ['hombre', 'paisano', 'negro', 'negra', 'mujer', 'senor', 'senora', 'forastero'], CAB = {}, TROZOS = []; let largo = 0;
 const T = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, D = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
 const mete = A => { while (largo % 4) { TROZOS.push(Buffer.alloc(1)); largo++; } const o = largo; TROZOS.push(Buffer.from(A.buffer, A.byteOffset, A.byteLength)); largo += A.byteLength; return o; };
 for (const q of QUIENES) {

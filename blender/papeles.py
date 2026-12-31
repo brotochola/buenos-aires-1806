@@ -27,4 +27,4 @@ for i in range(60000):
     # que ninguna reja ni puerta quede encima
     if not ok: continue
     L.append([round(v, 3) for v in (*c[:5], g, k, R.uniform(-.045, .045))]); cu[g] += 1
-print('PAP', len(L), cu, i); json.dump(L, open(os.path.dirname(A) + '/papeles.json', 'w'), separators=(',', ':'))
+print('PAP', len(L), cu, i); json.dump(L, open(os.path.dirname(A) + '/mundo/plaza/papeles.json', 'w'), separators=(',', ':'))
