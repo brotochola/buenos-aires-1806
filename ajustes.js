@@ -6,7 +6,7 @@
 export const NIVELES = ['baja', 'media', 'alta', 'maxima'];
 const SI = 'si';
 export const GRUPOS = [
-  ['Sombras del sol', [
+  ['Sombras', [
     { k: 'sombraHz', n: 'Se redibujan', op: [[15, '15 por segundo'], [30, '30 por segundo'], [60, '60 por segundo'], [240, 'En todos los cuadros']], valores: [30, 240, 240, 240], tactil: 30 },
     { k: 'sombraGuarda', n: 'Guardar las de lo quieto', de: SI, valores: [1], rehace: 'sombra' }, // en cada cuadro se dibuja solo lo que se mueve, encima de lo guardado
     { k: 'sombraMapa', n: 'Puntos del mapa', op: [[1024, '1024'], [2048, '2048'], [4096, '4096'], [8192, '8192']], valores: [2048, 2048, 4096, 4096], tactil: 2048, rehace: 'sombra' },
@@ -15,6 +15,7 @@ export const GRUPOS = [
     { k: 'sombraAnimales', n: 'Los animales, hasta', de: [0, 150, 5], u: 'm', valores: [45, 65, 65, 65] },
     { k: 'sombraBorde', n: 'Suavidad del borde', de: [0, 5, .25], valores: [1], rehace: 'sombra' },
     { k: 'sombraFuerza', n: 'Fuerza (en 0 no se dibujan)', de: [0, 100, 5], u: '%', valores: [100], rehace: 'sombra' },
+    { k: 'farolSombra', n: 'De noche, la de los faroles', de: SI, valores: [0, 0, 1, 1], tactil: 0 }, // la que hacen la gente y los animales a la luz de los cuatro mas cercanos (faroles.js)
   ]],
   ['Imagen', [
     { k: 'resolucion', n: 'Resolución', de: [50, 200, 5], u: '%', valores: [100], rehace: 'imagen' },
@@ -24,10 +25,9 @@ export const GRUPOS = [
     { k: 'solo', n: 'Bajar la resolución si va lento', de: SI, valores: [0] }, // prendido solo en Automatica: ver calcula()
   ]],
   ['Oclusión: lo oscuro de los rincones', [
-    { k: 'ocl', n: 'Calcularla en vivo', de: SI, valores: [0, 0, 0, 1], rehace: 'oclusion' },
-    { k: 'oclMitad', n: 'A media resolución', de: SI, valores: [1], rehace: 'oclusion' },
-    { k: 'oclRadio', n: 'Radio', de: [.2, 4, .1], u: 'm', valores: [1.6], rehace: 'oclusion' },
-    { k: 'oclMuestras', n: 'Muestras', de: [4, 32, 2], valores: [10], rehace: 'oclusion' },
+    { k: 'ocl', n: 'Calcularla en vivo', de: SI, valores: [0, 0, 1, 1], tactil: 0, rehace: 'oclusion' },
+    { k: 'oclRadio', n: 'Radio', de: [.2, 4, .1], u: 'm', valores: [1], rehace: 'oclusion' },
+    { k: 'oclMuestras', n: 'Muestras', de: [4, 32, 2], valores: [10, 10, 10, 16], rehace: 'oclusion' },
     { k: 'oclFuerza', n: 'Fuerza', de: [0, 100, 5], u: '%', valores: [90], rehace: 'oclusion' },
   ]],
   ['Gente: con cuánto detalle', [
@@ -47,7 +47,7 @@ export const GRUPOS = [
   ['Ciudad y suelo', [
     { k: 'ciudadCerca', n: 'Casas completas, hasta', de: [60, 500, 5], u: 'm', valores: [235], rehace: 'ciudad' },
     { k: 'ciudadCajas', n: 'Manzanas sueltas, hasta', de: [200, 1500, 20], u: 'm', valores: [520], rehace: 'ciudad' },
-    { k: 'piedritas', n: 'Piedritas del suelo', de: [0, 8000, 200], valores: [2000, 5200, 5200, 5200], rehace: 'piedritas' },
+    { k: 'piedritas', n: 'Terrones sueltos', de: [0, 8000, 100], valores: [300, 700, 700, 700], rehace: 'piedritas' },
     { k: 'finos', n: 'Materiales finos', de: SI, valores: [0, 1, 1, 1], rehace: 'materiales' },
     { k: 'relieve', n: 'Relieve del suelo, hasta', de: [0, 40, 1], u: 'm', valores: [0, 12, 20, 20], rehace: 'relieve' },
   ]],

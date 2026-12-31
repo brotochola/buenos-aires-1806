@@ -1,48 +1,63 @@
 // Lo sembrado, en hileras: en las quintas, canteros de repollo, lechuga, cebolla y habas; en los trigales, trigo recien nacido.
-// Los modelos salen de oeste/taller/huerta.js. A los pies va la planta entera (a), a unos pasos una simple (b), y mas lejos una foto de un metro veinte de hilera.
+// Los modelos salen de oeste/taller/huerta.js. A los pies va la planta entera (a), a unos pasos una simple (b), y mas lejos una foto de un metro veinte de hilera (s).
+// Cual de las tres se ve lo decide la placa, en cada cuadro (detalle.js). Aca se arman las listas, con margen, y de a pedacitos.
 import * as THREE from '../lib/three.js';
 import { materiaPlanta, cargaTextura } from '../materia.js';
 import { suelo } from '../terreno.js';
 import { A } from '../ajustes.js';
+import { porVista, SOLO_SOMBRA } from '../recorte.js';
+import { tramo, F0, F1, ADELANTA, encarga, yaMismo } from '../detalle.js';
 import { via, H2, ruido, cauce, laguna } from './relieve.js';
 import { hechoEnPlaza, parcelaEn, enCasa } from './campo.js';
 const LA = 12, LARGO = 1.2, ENTRE = Math.PI * 2 / 8.976, CANTERO = 7, RALO = 36; // un surco cada 70 cm, igual que los del piso (materia.js); de cada siete, uno queda libre para pasar
-const QUE = ['repollo', 'lechuga', 'cebolla', 'haba', 'trigo'], CERCA = { repollo: 4, lechuga: 3.2, cebolla: 3.6, haba: 5, trigo: 2.6 }, MEDIO = { repollo: 11, lechuga: 8, cebolla: 6.5, haba: 11, trigo: 5 }; // metros hasta donde llega cada modelo
+const QUE = ['repollo', 'lechuga', 'cebolla', 'haba', 'trigo'], CERCA = { repollo: 5.6, lechuga: 4.5, cebolla: 5, haba: 7, trigo: 3.6 }, MEDIO = { repollo: 22, lechuga: 16, cebolla: 13, haba: 22, trigo: 10 }; // metros hasta donde llega cada modelo, en Alta. Los mueven los controles de plantas enteras y simples
 const TONO = { repollo: [1, 1, 1], lechuga: [1, 1, .95], cebolla: [1, 1, 1], haba: [1, 1, 1], trigo: [1.05, 1, .9] };
 
 export async function ponerSembrados(G, usoEn, px, conFina) {
   const [J, tx] = await Promise.all([fetch('oeste/huerta.json').then(r => r.json()), cargaTextura('oeste/tex/huerta.webp')]); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.minFilter = THREE.LinearMipmapLinearFilter; tx.generateMipmaps = true;
-  const mat = conFina(new THREE.MeshStandardMaterial({ map: tx, alphaTest: .4, side: THREE.DoubleSide, vertexColors: true }), () => { const m = materiaPlanta(tx, { viento: .03, corte: .4 }); m.roughness = .95; m.envMapIntensity = .4; return m; }) /* mate: a contraluz la hoja brillosa se veia blanca */;
+  const mat = conFina(new THREE.MeshStandardMaterial({ map: tx, alphaTest: .4, side: THREE.DoubleSide, vertexColors: true }), () => materiaPlanta(tx, { viento: .03, corte: .4, rugosa: .95, ambiente: .4, enDos: true })) /* mate: a contraluz la hoja brillosa se veia blanca */;
   const geo = (p, n, u, e, c, i) => { const g = new THREE.BufferGeometry(), F = (a, k) => new THREE.Float32BufferAttribute(a, k); g.setAttribute('position', F(p, 3)); g.setAttribute('normal', F(n, 3)); g.setAttribute('uv', F(u, 2)); g.setAttribute('ext', F(e, 2)); g.setAttribute('color', F(c, 3)); g.setIndex(i); return g; };
   const planta = m => geo(m.p.map(v => v / 1e4), m.n.map(v => v / 127), m.u.map((v, i) => i % 2 ? 1 - v / 65535 : v / 65535), m.e.map(v => v / 255), m.c.flatMap(v => [v / 128, v / 128, v / 128]), m.i);
   // la foto: una tarjeta a lo largo de la hilera y dos cruzadas, para cuando se mira de punta
   const tarjeta = q => { const { alto, foto: [u0, v0, du, dv] } = J.meta[q], P = [], N = [], U = [], E = [], C = [], I = [], una = (x0, z0, x1, z1, a, b) => { const n = P.length / 3, l = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / l * .3, nz = (x1 - x0) / l * .3; for (const [x, z, y, u] of [[x0, z0, 0, a], [x1, z1, 0, b], [x1, z1, 1, b], [x0, z0, 1, a]]) { P.push(x, y * alto, z); N.push(nx, .95, nz); U.push(u0 + du * (.004 + u * .992), 1 - v0 - dv * (.996 - y * .99)) /* la textura entra con el arriba arriba */; E.push(y * alto * 2, .38 + .22 * y); C.push(1, 1, 1); } I.push(n, n + 1, n + 2, n, n + 2, n + 3); };
     una(-.6, 0, .6, 0, 0, 1); const w = q === 'trigo' ? .16 : .25; una(-.3, -w, -.3, w, 0, w / .6); una(.3, w, .3, -w, .5, .5 + w / .6); return geo(P, N, U, E, C, I); };
-  const TOPE = { a: 700, b: 2600, s: 9000 }, B = {}; for (const q of QUE) for (const v of 'abs') { const tope = q === 'trigo' && v !== 's' ? 1400 : TOPE[v], o = new THREE.InstancedMesh(v === 's' ? tarjeta(q) : planta(J.m[q + v]), mat, tope); o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(tope * 3), 3); o.count = 0; o.visible = false; o.frustumCulled = false; o.receiveShadow = true; o.castShadow = v === 'a'; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.instanceColor.setUsage(THREE.DynamicDrawUsage); G.add(o); B[q + v] = o; }
+  const TOPE = { a: 3000, b: 14000, s: 16000 }, B = {}, lista = (g, tope) => { const o = new THREE.InstancedMesh(g, mat, tope); o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(tope * 3), 3); o.otra = new Float32Array(tope * 16); o.otroC = new Float32Array(tope * 3); o.m = o.count = 0; o.visible = false; o.frustumCulled = false; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.instanceColor.setUsage(THREE.DynamicDrawUsage); G.add(o); return o; };
+  for (const q of QUE) { for (const v of 'abs') { const o = lista(v === 's' ? tarjeta(q) : planta(J.m[q + v]), TOPE[v]); o.receiveShadow = true; B[q + v] = porVista(o); } const o = B[q + 'x'] = lista(B[q + 'b'].geometry, 6000); o.castShadow = true; o.layers.set(SOLO_SOMBRA); } // x: la que da sombra, siempre la simple
 
   // que hay en cada casillero: [x, y, z, a lo largo de x?, cual, tamano, claro, surco]
   const mapa = new Map(), V4 = [0, 0, 0, 0], NADA = [];
-  function casillero(i, j) {
+  function* casillero(i, j) {
     let hay = false; for (let a = 1; a < 12 && !hay; a += 3) for (let b = 1; b < 12; b += 3) { const u = usoEn(i * LA + a, j * LA + b); if (Math.max(px[u + 1], px[u + 2]) > 168) { hay = true; break; } } if (!hay) return NADA; const L = [];
-    for (const alX of [false, true]) { const p0 = (alX ? j : i) * LA, q0 = (alX ? i : j) * LA; for (let k = Math.ceil((p0 - ENTRE / 4) / ENTRE); ; k++) { const s = (k + .25) * ENTRE; if (s >= p0 + LA) break; for (let m = 0; m < LA / LARGO; m++) { const t = q0 + (m + .5) * LARGO, X = alX ? t : s, Z = alX ? s : t, u = usoEn(X, Z), g = px[u + 1], b = px[u + 2]; if (px[u] || Math.max(g, b) <= 168 || (b >= g) !== alX) continue;
+    for (const alX of [false, true]) { const p0 = (alX ? j : i) * LA, q0 = (alX ? i : j) * LA; for (let k = Math.ceil((p0 - ENTRE / 4) / ENTRE); ; k++) { const s = (k + .25) * ENTRE; if (s >= p0 + LA) break; yield; for (let m = 0; m < LA / LARGO; m++) { const t = q0 + (m + .5) * LARGO, X = alX ? t : s, Z = alX ? s : t, u = usoEn(X, Z), g = px[u + 1], b = px[u + 2]; if (px[u] || Math.max(g, b) <= 168 || (b >= g) !== alX) continue;
       const P = parcelaEn(X, Z); if (!P || P.cul !== 'huerta' && P.cul !== 'trigo') continue; const c = Math.floor(k / CANTERO), h = H2(k * 3 + (alX ? 7 : 0), Math.round(t / LARGO), 41); let q = 4, e = .62 + ruido(X * .06, Z * .06, 77) * .7;
       if (P.cul === 'huerta') { if (((k % CANTERO) + CANTERO) % CANTERO === 0 || h < .035) continue; const r = H2(c, P.n, 43); q = r < .32 ? 0 : r < .54 ? 1 : r < .77 ? 2 : 3; e = .70 + H2(c, P.n, 44) * .34 + (ruido(X * .3, Z * .3, 78) - .5) * .3; if (r > .97) continue; } else if (h < .06 || ruido(X * .11, Z * .11, 79) < .2) continue; // un cantero cada tanto queda en descanso
       if (hechoEnPlaza(X, Z) || enCasa(X, Z, .8) || cauce(X, Z) > .1 || laguna(X, Z) > .05) continue; via(X, Z, V4, 0); if (V4[2] && Math.abs(V4[0]) - V4[2] < 1.5) continue;
       L.push(X, suelo(X, Z) - .015, Z, alX ? 1 : 0, q, e, .84 + H2(Math.round(t / LARGO), k, 45) * .30, k); } } } return L;
   }
-  const mete = (o, x, y, z, g, e, ey, col, f) => { if (o.count >= o.instanceMatrix.count) return; const n = o.count++, c = Math.cos(g) * e, s = Math.sin(g) * e; o.instanceMatrix.array.set([c, 0, -s, 0, 0, ey, 0, 0, s, 0, c, 0, x, y, z, 1], n * 16); o.instanceColor.array.set([col[0] * f, col[1] * f, col[2] * f], n * 3); };
-  let ul = null, sombras = 0; const uP = new THREE.Vector3(1e9, 0, 0);
-  function cuadro(c, salto) { // devuelve true si cambiaron las que hacen sombra: hay que volver a guardar el mapa de lo quieto (visor.js)
-    const LEJOS = Math.min(62, A.pastoLejos), R = Math.ceil(LEJOS / LA); // llegan hasta donde llega el pasto
-    const ci = Math.floor(c.x / LA), cj = Math.floor(c.z / LA), id = ci + ',' + cj; if (!LEJOS || c.y - suelo(c.x, c.z) > 40) { for (const k in B) B[k].visible = false; ul = null; return false; }
-    const falta = []; for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) { const d = Math.hypot(i, j); if (d * LA < LEJOS + 4 && !mapa.has((ci + i) + ',' + (cj + j))) falta.push([d, ci + i, cj + j]); } falta.sort((a, b) => a[0] - b[0]); let n = salto || !ul ? 400 : 3; for (const [, i, j] of falta) { if (!n--) break; mapa.set(i + ',' + j, casillero(i, j)); }
-    if (!falta.length && ul === id && uP.distanceToSquared(c) < 1) return false; ul = id; uP.copy(c); for (const k in B) B[k].count = 0;
-    for (const [k, L] of mapa) { const [i, j] = k.split(',').map(Number), d = Math.hypot(i - ci, j - cj) * LA; if (d > LEJOS + 40) { mapa.delete(k); continue; }
-      for (let a = 0; a < L.length; a += 8) { const x = L[a], y = L[a + 1], z = L[a + 2], alX = L[a + 3], q = QUE[L[a + 4]], e = L[a + 5], f = L[a + 6], D = Math.hypot(x - c.x, z - c.z, (c.y - y) * .5); if (D > LEJOS) continue; const col = TONO[q];
-        if (D > MEDIO[q]) { const ralo = D > RALO; if (ralo && L[a + 7] & 1) continue; const nace = Math.min(1, (LEJOS - D) / 8); mete(B[q + 's'], x, y, z, alX ? 0 : Math.PI / 2, 1, e * nace, col, f ); continue; } // de lejos, un surco si y uno no
-        const { paso } = J.meta[q], N = Math.round(LARGO / paso), v = D < CERCA[q] ? 'a' : 'b'; for (let p = 0; p < N; p++) { const h = H2(x * 40 + p, z * 40, 46), r = H2(x * 40 + p, z * 40, 47), s = (p + .5) * paso - LARGO / 2 + (h - .5) * paso * .35, l = (r - .5) * (q === 'trigo' ? .10 : .07); mete(B[q + v], x + (alX ? s : l), y, z + (alX ? l : s), h * 40, e * (.82 + r * .34), e * (.82 + r * .34), col, f * (.9 + h * .2)); } } }
-    for (const k in B) { const o = B[k]; o.visible = o.count > 0; if (o.visible) o.instanceMatrix.needsUpdate = o.instanceColor.needsUpdate = true; }
-    const antes = sombras; sombras = QUE.reduce((s, q) => s + B[q + 'a'].count, 0); return antes + sombras > 0;
+  // un casillero, listo para copiar: por cada cosa, la matriz y el color de sus plantas y de sus fotos, y a que renglon pertenece cada planta
+  function* arma(L) {
+    const S = L.length / 8, P = {}, F = new Float32Array(S), fin = new Float32Array(S), mete = (A, C, n, x, y, z, g, e, col, f) => { const c = Math.cos(g) * e, s = Math.sin(g) * e; A.set([c, 0, -s, 0, 0, e, 0, 0, s, 0, c, 0, x, y, z, 1], n * 16); C.set([col[0] * f, col[1] * f, col[2] * f], n * 3); };
+    for (const [k, q] of QUE.entries()) { const de = []; for (let a = 0; a < S; a++) if (L[a * 8 + 4] === k) de.push(a); if (!de.length) continue; const { paso } = J.meta[q], N = Math.round(LARGO / paso), p = P[q] = { de, N, M: new Float32Array(de.length * N * 16), C: new Float32Array(de.length * N * 3), Ms: new Float32Array(de.length * 16), Cs: new Float32Array(de.length * 3) }, col = TONO[q];
+      for (const [i, a] of de.entries()) { const b = a * 8, x = L[b], y = L[b + 1], z = L[b + 2], alX = L[b + 3], e = L[b + 5], f = L[b + 6]; mete(p.Ms, p.Cs, i, x, y, z, alX ? 0 : Math.PI / 2, e, col, f); for (let e_ = 0; e_ < 3; e_++) { p.Ms[i * 16 + e_] /= e; p.Ms[i * 16 + 8 + e_] /= e; }
+        for (let n = 0; n < N; n++) { const h = H2(x * 40 + n, z * 40, 46), r = H2(x * 40 + n, z * 40, 47), s = (n + .5) * paso - LARGO / 2 + (h - .5) * paso * .35, l = (r - .5) * (q === 'trigo' ? .10 : .07); mete(p.M, p.C, i * N + n, x + (alX ? s : l), y, z + (alX ? l : s), h * 40, e * (.82 + r * .34), col, f * (.9 + h * .2)); } if (i % 30 === 29) yield; } }
+    for (let a = 0; a < S; a++) { const x = L[a * 8], z = L[a * 8 + 2], h = H2(x * 3, z * 3, 48); F[a] = 1 + ADELANTA * (H2(x * 3, z * 3, 51) * 2 - 1); fin[a] = L[a * 8 + 7] & 1 ? RALO * (.85 + h * .3) : 1e3 + h; } return { L, S, P, F, fin }; // de lejos, un surco si y uno no: el que se va, se va achicando
   }
-  return { cuadro, rehace() { ul = null; } };
+  const PASO = 2, uP = new THREE.Vector3(1e9, 0, 0), uS = new THREE.Vector3(1e9, 0, 0); let nueva = false;
+  function* llena(de, LEJOS) {
+    const c = de.clone(), ci = Math.floor(c.x / LA), cj = Math.floor(c.z / LA), R = Math.ceil((LEJOS + PASO) / LA), T = []; for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) { const d = Math.hypot(Math.max(0, Math.abs((ci + i + .5) * LA - c.x) - LA / 2), Math.max(0, Math.abs((cj + j + .5) * LA - c.z) - LA / 2)); if (d < LEJOS + PASO) T.push([d, ci + i, cj + j]); } T.sort((a, b) => a[0] - b[0]);
+    const nuevos = []; for (const [d, i, j] of T) { const k = i + ',' + j; if (!mapa.has(k)) nuevos.push([k, i, j]); } for (const [k, i, j] of nuevos) { const L = yield* casillero(i, j); mapa.set(k, L.length ? yield* arma(L) : null); yield; }
+    for (const k in B) B[k].m = 0; const kA = A.plantaEntera / 34, kB = A.plantaSimple / 120, copia = (o, M, C, a, desde, hasta, achica) => { if (o.m >= o.instanceMatrix.count) return; const n = o.m++, X = o.otra, K = o.otroC, p = n * 16, q = a * 16; for (let e = 0; e < 16; e++) X[p + e] = M[q + e]; tramo(X, p, desde, hasta, achica); K[n * 3] = C[a * 3]; K[n * 3 + 1] = C[a * 3 + 1]; K[n * 3 + 2] = C[a * 3 + 2]; };
+    for (const [d0, i, j] of T) { const g = mapa.get(i + ',' + j); if (!g) continue; const { L, P, F, fin } = g; for (const q in P) { const { de, N, M, C, Ms, Cs } = P[q], ra = CERCA[q] * kA, rb = MEDIO[q] * kB, a_ = B[q + 'a'], b_ = B[q + 'b'], s_ = B[q + 's'], x_ = B[q + 'x'];
+        for (let i = 0; i < de.length; i++) { const a = de[i], f = F[a], d = Math.hypot(L[a * 8] - c.x, L[a * 8 + 2] - c.z), ve = Math.min(fin[a], LEJOS * (.80 + .2 * (fin[a] % 1))), A_ = ra * f, B_ = Math.min(rb * f, ve); if (d > ve + PASO) continue; if (d > rb * f * F0 - PASO) copia(s_, Ms, Cs, i, rb * f, 0, ve);
+          if (d < rb * f * F1 + PASO) for (let n = i * N; n < i * N + N; n++) { copia(b_, M, C, n, A_, rb * f, ve); if (d < A_ * F1 + PASO) copia(a_, M, C, n, 0, A_, 0); if (d < 24) copia(x_, M, C, n, 0, 0, 0); } } yield; } }
+    for (const k in B) { const o = B[k], m = o.instanceMatrix, t = o.instanceColor; [m.array, o.otra] = [o.otra, m.array]; [t.array, o.otroC] = [o.otroC, t.array]; o.count = o.m; o.visible = o.count > 0; for (const [x, k] of [[m, 16], [t, 3]]) { x.clearUpdateRanges(); x.addUpdateRange(0, o.count * k); x.needsUpdate = o.visible; } }
+    if (mapa.size > 420) for (const k of mapa.keys()) { const [i, j] = k.split(',').map(Number); if (Math.hypot(i - ci, j - cj) * LA > LEJOS + 60) mapa.delete(k); } nueva = B.repollox.m + B.lechugax.m + B.cebollax.m + B.habax.m + B.trigox.m > 0;
+  }
+  let hay = true;
+  return {
+    cuadro(c, salto) { // devuelve true si hay que volver a guardar el mapa de sombras de lo quieto (visor.js): cada 12 metros, y no en cada paso
+      const LEJOS = A.pastoLejos; if (!LEJOS || c.y - suelo(c.x, c.z) > 40) { if (hay) for (const k in B) B[k].visible = false; hay = false; uP.x = 1e9; return false; } hay = true;
+      if (uP.distanceTo(c) > PASO * .7) { const ya = salto || uP.x > 1e8; uP.copy(c); if (ya) yaMismo('sembrados', llena(c, LEJOS)); else encarga('sembrados', llena(c, LEJOS)); }
+      if (nueva && uS.distanceTo(c) > 12) { nueva = false; uS.copy(c); return true; } return false; },
+    rehace() { uP.set(1e8, 0, 0); } };
 }

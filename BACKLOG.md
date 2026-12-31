@@ -1,6 +1,6 @@
 # Backlog
 
-Todo lo que falta hacer en el juego, en orden. Actualizado el 30/12/2026.
+Todo lo que falta hacer en el juego, en orden. Actualizado el 31/12/2026.
 
 - **Cada tarea tiene un número fijo.** Para pedir una, alcanza con "hacé la 5". El número no indica el orden: lo que está más arriba va antes.
 - **Acá va solo lo que falta.** Lo que se termina se borra de acá y se cuenta en [DEVLOG.md](DEVLOG.md).
@@ -8,7 +8,16 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 30/12/2026.
 
 ## Ahora mismo
 
-Nada en curso.
+| # | Tarea | Está lista cuando |
+|---|---|---|
+| 59 | **Ordenar los archivos y las carpetas del repo** | En la raíz quedan la página, el README y pocas carpetas, y todo anda igual |
+| 53 | **La cara del parroquiano del pañuelo:** la patilla y el pelo salen negros, macizos, a la luz de las velas |
+| 54 | **El cuello del buey se abre** cuando baja la cabeza. Con eso arreglado, los animales pueden ir en pocos dibujos |
+| 55 | **El cuello del burro, y recado en vez de montura** de vaquero |
+| 56 | **La lechuga se ve más oscura de cerca que de lejos** |
+| 57 | **Probar los controles de "Campo"** del panel uno por uno |
+| 41 | **El mercado como lo contó Vidal:** se vende en el suelo sobre cueros y desde las carretas, no en ocho mesas con toldo. Los que compran son criados, y a la tarde ya se fue casi todo | Lo que hay a cada hora coincide con Vidal (p. 23) y Gillespie (p. 118) |
+| 12 y 13 | **El suelo, y la gente de cerca** | Están más abajo, en la lista |
 
 ## Le toca a Facundo
 
@@ -16,7 +25,7 @@ Nada de esto frena el resto, salvo donde se aclara.
 
 | # | Qué | Para qué |
 |---|---|---|
-| 37 | **Mirar las sombras y las orillas nuevas,** y decir si van. Si con el panel encontrás valores que te gustan más, tocá "Copiar" y pasá el texto | Frena pasar la rama a `main` |
+| 37 | **Mirar las sombras y las orillas nuevas,** y decir si van. Si con el panel encontrás valores que te gustan más, tocá "Copiar" y pasá el texto | Ya está publicado: lo que no te guste se corrige |
 | 5 | **Escuchar [la guitarra](sonido/guitarra.mp3)** y decir si va | Frena la 9. Vidal cuenta que se tocaban yaravíes, lentos y tristes, así que quizás haya que rehacerla |
 | 7 | **Subir imágenes de época** de la Aduana Vieja, el Coliseo, el Consulado y la Casa de la Virreina | Frena la 24. Se hicieron con descripciones escritas, porque desde la nube no se abren las fotos |
 
@@ -42,8 +51,6 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 21 | **Los pies del personaje se deslizan** al arrancar y al frenar | Cada pie queda clavado mientras pisa |
 | 22 | **El saco se infla atrás** al saltar | Cae como tela también en el aire |
 | 23 | **La gente de la plaza camina con los pasos viejos** | Usa las mismas capturas de movimiento que el personaje |
-| 38 | **El mercado y el arco van a 40 o 48 cuadros** en Alta y Media, en una GTX 1650. Pesan los materiales finos y la gente de cerca | Media da 60 en las dos vistas |
-| 39 | **Un tirón de un décimo de segundo** la primera vez que aparece algo nuevo en el campo | Corriendo un minuto no hay ningún cuadro de más de 40 ms |
 | 24 | **Aduana, Coliseo, Consulado y Casa de la Virreina,** sin comparar con imágenes | Se corrigieron mirando las imágenes de la tarea 7 |
 | 25 | **Pueden quedar franjas finas que vibran** en paredes de la plaza | Facundo recorre la plaza y no ve ninguna. Si ve una, sirve una captura |
 | 30 | **Ningún jinete revolea el lazo** en Miserere, como en la lámina de Vidal | Uno tiene el brazo en alto y el lazo girando |
@@ -67,7 +74,7 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **40**. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **60**. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).

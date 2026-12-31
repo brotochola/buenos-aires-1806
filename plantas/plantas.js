@@ -2,6 +2,8 @@
 // Donde va cada una: en las casas del mapa lo dice ciudad/casas.js (piezas que empiezan con pl_); en las manzanas de la plaza, enLaPlaza(), aca abajo.
 // Las hojas y flores son plantas/hojas.webp (las dibuja plantas/dibuja.mjs). Los naranjos usan el arbol de oeste/taller.
 import * as THREE from '../lib/three.js';
+import { porVista } from '../recorte.js';
+import { reparte } from '../detalle.js';
 import { mergeGeometries } from '../lib/three.js';
 import { materiaPlanta, cargaTextura } from '../materia.js';
 import { suelo } from '../terreno.js';
@@ -74,7 +76,7 @@ export async function ponerPlantas({ esc, INS, CIU, frutales, choca, troncos }) 
   enLaPlaza(INS, PL, choca, arboles); PL.pl_naranjo = [...(PL.pl_naranjo || []), ...frutal[0]]; PL.pl_limonero = [...(PL.pl_limonero || []), ...frutal[1]]; const nuevos = { pl_naranjo: PL.pl_naranjo.length - frutal[0].length, pl_limonero: PL.pl_limonero.length - frutal[1].length };
   const G = new THREE.Group(), T = []; esc.add(G);
   const tipo = (L, niveles, radio) => { if (!L?.length) return; const n = L.length, M = new Float32Array(n * 16), m = new THREE.Matrix4(), q = new THREE.Quaternion(); L.forEach((l, i) => m.compose(V(l[0], l[1], l[2]), q.setFromAxisAngle(Y, l[3]), V(l[4], l[5], l[4])).toArray(M, i * 16));
-    T.push({ M, n, hasta: niveles.map(l => l[1] ** 2), g: niveles.map(([f, r, sombra]) => { let tope = 1; for (const a of L) { let c = 0; for (const b of L) if ((a[0] - b[0]) ** 2 + (a[2] - b[2]) ** 2 < (2 * r) ** 2) c++; tope = Math.max(tope, c); } return Object.entries(f).map(([k, g]) => { const o = new THREE.InstancedMesh(g, MAT[k], Math.min(n, tope)); o.frustumCulled = false; o.castShadow = sombra; o.receiveShadow = true; o.count = 0; G.add(o); return o; }); }) }); };
+    T.push({ M, n, niveles: niveles.map(([f, r, sombra]) => { let tope = 1; for (const a of L) { let c = 0; for (const b of L) if ((a[0] - b[0]) ** 2 + (a[2] - b[2]) ** 2 < (2.3 * r + 10) ** 2) c++; tope = Math.max(tope, c); } return { hasta: r, L: Object.entries(f).map(([k, g]) => { const o = new THREE.InstancedMesh(g, MAT[k], Math.min(n, tope)); o.frustumCulled = false; o.castShadow = sombra; o.receiveShadow = true; o.count = 0; G.add(o); return porVista(o); }) }; }) }); };
   const cit = (c, v) => ({ copa: saca(`naranjo0.${v}.hoja`, c), corteza: saca(`naranjo0.${v}.rama`) });
   for (const [k, c] of [['pl_naranjo', 'naranjo'], ['pl_limonero', 'limonero']]) tipo(PL[k], [[cit(c, 'a'), 26, true], [cit(c, 'b'), FRUTAL, true]]);
   for (const [k, n] of [[2, 'higuera0'], [3, 'durazno0']]) tipo(frutal[k], ['a', 'b'].map((v, i) => [{ otra: saca(`${n}.${v}.hoja`), corteza: saca(`${n}.${v}.rama`) }, i ? FRUTAL : 24, true]));
@@ -82,5 +84,5 @@ export async function ponerPlantas({ esc, INS, CIU, frutales, choca, troncos }) 
   for (const [i, c] of ['jazmin', 'madreselva'].entries()) { tipo(PL['pl_pared_' + c], [[pared(c, 1, 11 + i), LEJOS.pared[0], true], [pared(c, 0, 11 + i), LEJOS.pared[1], false]]); tipo(PL['pl_tapia_' + c], [[tapia(c, 1, 21 + i), LEJOS.tapia[0], true], [tapia(c, 0, 21 + i), LEJOS.tapia[1], false]]); }
   // contra que se choca: macetas del suelo y postes del parral
   for (const k in PL) for (const l of PL[k]) { const s = l[4]; if (/naranjo|limonero/.test(k) && PL[k].indexOf(l) >= nuevos[k]) continue; if (/clavel|rosal/.test(k) && Math.abs(l[1] - suelo(l[0], l[2])) < 1) troncos.push([l[0], l[1], l[2], (k === 'pl_rosal' ? .27 : .16) * s, .6]); else if (k === 'pl_parral') for (const a of [-1.6, 1.6]) for (const b of [-1.6, 1.6]) troncos.push([l[0] + Math.cos(l[3]) * a + Math.sin(l[3]) * b, l[1], l[2] - Math.sin(l[3]) * a + Math.cos(l[3]) * b, .08, 2.3]); else if (/naranjo|limonero/.test(k)) troncos.push([l[0], l[1], l[2], .13 * s, 2.2]); }
-  return { G, cuantas: Object.fromEntries(Object.entries(PL).map(([k, l]) => [k, l.length])), PL, reparte(c, lejos) { G.visible = !lejos; if (lejos) return; for (const t of T) { const n = t.g.map(() => 0); for (let i = 0; i < t.n; i++) { const q = i * 16, d = (t.M[q + 12] - c.x) ** 2 + (t.M[q + 13] - c.y) ** 2 + (t.M[q + 14] - c.z) ** 2, k = d < t.hasta[0] ? 0 : d < t.hasta[1] ? 1 : -1; if (k < 0) continue; for (const o of t.g[k]) { if (n[k] >= o.instanceMatrix.count) continue; const a = o.instanceMatrix.array, p = n[k] * 16; for (let e = 0; e < 16; e++) a[p + e] = t.M[q + e]; } n[k]++; } t.g.forEach((L, k) => { for (const o of L) { o.count = Math.min(n[k], o.instanceMatrix.count); o.instanceMatrix.needsUpdate = true; } }); } } };
+  return { G, cuantas: Object.fromEntries(Object.entries(PL).map(([k, l]) => [k, l.length])), PL, reparte(c, lejos) { G.visible = !lejos; if (lejos) return; for (const t of T) reparte(t.M, t.n, c, t.niveles, 5); } };
 }

@@ -34,7 +34,16 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | El resto de las casas del centro | `ciudad/casas.js` (qué forma tiene cada una) y `ciudad/ciudad.js` (qué se dibuja según la distancia). Salen de `mapa/mapa.json` al cargar, sin Blender |
 | Luz horneada | `blender/hornear_luz.py` → `tex/luz_*` (imagen para paredes, imagen para piso, sondas en el aire) |
 | Parámetros del dibujo y calidades | `ajustes.js`: la tabla con el valor de cada calidad. Un control nuevo es un renglón ahí y leer `A.clave` donde haga falta; si hay que rehacer algo cuando cambia, va en `REHACE`, en `visor.js`. `panel.js` arma los controles solo |
-| Gente y animales | `vida.js`, `vecinos.js`, `personas.js`, `blender/gente/` |
+| Gente y animales | `vida.js`, `vecinos.js` (también a qué hora está cada uno: `sale()`), `personas.js`, `blender/gente/` |
+| Mercado | `mercado.js`: quién vende, qué y dónde. Los puestos y el corral de la carne están en `blender/plaza.py` |
+| Qué se manda a la placa | `recorte.js`: cada conjunto repetido guarda su lista entera para la sombra y dibuja solo lo que entra en la vista |
+| Cambiar un modelo por otro sin que se note | `detalle.js`: cada copia lleva escrito desde y hasta qué distancia se ve, y la placa funde un modelo con el otro. También reparte entre cuadros el trabajo de armar las listas. Lo usan las quintas, las piezas de los edificios y el campo (`oeste/`); la ciudad, sus plantas y la gente todavía cambian de golpe |
+| Pocos dibujos | `juntar.js`: al terminar de cargar pega las mallas quietas que comparten material. La malla original sale de la escena pero sigue mandando: se la prende y apaga con `visible`, como siempre |
+| Que no se trabe | `estreno.js`: ningún dibujo se hace hasta que la placa tiene listo su programa y sus fotos; mientras tanto se saltea. Lo que se agrega a la escena después de cargar se prepara antes de mostrarlo: `await estrena(grupo)`, en `visor.js`. Las tareas largas llaman a `await cede()`, de `detalle.js`, que suelta el hilo si ya pasaron 8 ms |
+| Del dibujo a la pantalla | `imagen.js`: la escena, la sombra de contacto y una sola pasada final con color, luz y grano. La sombra de contacto sale de la profundidad ya dibujada, no redibuja nada. Las hojas quedan afuera con `sinContacto()`, en `materia.js`: el alfa de la imagen dice dónde hay |
+| Sombra a la luz de los faroles | `faroles.js` arma el mapa (cuatro faroles, seis lados), `eligeFaroles()` y `alrededor()` en `visor.js` dicen con cuáles y con qué, y `tapa()`, en `materia.js`, lo lee. Solo lo que se mueve: las paredes ya vienen en la luz calculada, y ahí la sombra se resta (`LUZ`). La luz de los faroles de mano no viene calculada: `hastaPared()`, en `visor.js`, mide a qué distancia está la pared en cada rumbo, y `pared()`, en `materia.js`, la corta. El piso de la plaza usa las 16 texturas que admite la placa: no entra ninguna más |
+| Rejas, puertas, balcones y remates | `piezas.js`: una lista por pieza para la plaza y para las casas. Las versiones de lejos se sacan solas de la de `plaza.glb` |
+| Suelo | `materiaSuelo` en `materia.js`, y `piso.js`: por dónde pasan carretas y gente. De ahí salen los surcos, los senderos y dónde crece pasto |
 | Cómo camina el jugador y su saco | `anda()` en `vida.js`, `blender/gente/paso/paso.py` (el uso está arriba del archivo). Si cambia un paso, copiar los metros por ciclo en `LARGO` |
 | Pulpería | `pulperia.js`, `pulperia/`, `blender/pulperia/` |
 | Gente de la pulpería | `parroquianos.js` (quién es, dónde y qué tiene en la mano), `posturas.js` (cómo se sientan y qué hacen), `pulperia/ropa.*` |
@@ -75,6 +84,9 @@ npm run ver
 Cuánto trabaja la placa de esta computadora con cada configuración, sin instalar nada (un minuto y medio; los ajustes se escriben como los copia el panel):
 ```
 node pruebas/placa.mjs mercado,vado "alta" "alta sombraHz:30" "maxima"
+node pruebas/saltos.mjs quinta "alta"     # cuánto se nota un cambio de modelo, y cuántos cuadros largos hay corriendo
+node pruebas/tirones.mjs "alta"           # de la plaza al campo recién abierto: qué se traba la primera vez que aparece
+node pruebas/noche.mjs                    # las sombras de los faroles y el color de las llamas
 ```
 Fotos automáticas, con Playwright instalado. Cada vista tarda unos 2 minutos sin placa de video y la hora va de 0 a 24:
 ```
@@ -92,6 +104,9 @@ python ropa_junta.py ../../pulperia/ropa /tmp/r*.npz
 - **En las pruebas sin placa de video hay un cuadro por segundo:** esperar 10 segundos o más después de caminar, o se lee la posición vieja. Para cambiar la hora con todo (puertas, gente), usar las teclas 1 a 4 y no `__plaza.cambia`.
 - **No hornear y abrir el navegador a la vez:** con 8 GB se queda sin memoria.
 - `hornear_luz.py` guarda cada pase en `/tmp/luz_pases`. **Borrar esa carpeta si cambió el modelo.**
+- **Mientras corre un horneado no tocar `hornear.py` ni `hornear_luz.py`:** en Windows cada proceso los vuelve a leer del disco.
+- **Los modelos de gente y animales llevan retoques después de exportarlos.** Si se rehace uno: `python blender/gente/pelo.py`, `python blender/gente/costuras.py` (pide bpy) y, para el buey, `python blender/fauna/criollo.py` y después `python blender/fauna/cuello.py buey`. Al cuello del buey le quedan agujeritos sin cerrar.
+- **Si cambian los objetos del mercado** (`vida/objetos.glb`), rehacer la versión de lejos: `node blender/objetos_lejos.mjs`.
 - En `plaza.py` todas las variables son globales, y el Cabildo se arma en dos partes separadas por la pulpería. Antes de usar un nombre corto (`c0`, `y0`, `half`), buscar si ya existe: así se corrió medio Cabildo.
 - **Mover una casa o una calle de afuera de la plaza:** se toca `mapa/mapa.js`, se corre `node mapa/generar.mjs` y listo. Si el cambio está a menos de unos 100 m de la plaza, correr también `npm run modelo`, porque esas casas le hacen sombra (`blender/ciudad.mjs` se las pasa al horneado).
 - **Después de tocar la forma de las casas,** correr `node pruebas/huecos.mjs` (busca huecos entre paredes: tiene que dar 0) y `node pruebas/encimadas.mjs` (busca caras en el mismo plano, que son las que titilan). Tardan segundos y no abren el navegador. `pruebas/vibra.mjs` lo comprueba con fotos.

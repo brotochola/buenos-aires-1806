@@ -1,9 +1,9 @@
 // Achica blender/plaza.glb (posiciones en 16 bits, normales en 8), le mete el uv de las sombritas que hizo hornear.py y lo deja como plaza.glb en la raiz.
-import { readFileSync } from 'fs';
+import { readFileSync } from 'fs'; import { fileURLToPath } from 'url';
 import { NodeIO } from '@gltf-transform/core';
 import { KHRMeshQuantization } from '@gltf-transform/extensions';
 import { weld, quantize, prune } from '@gltf-transform/functions';
-const ruta = p => new URL(p, import.meta.url).pathname;
+const ruta = p => fileURLToPath(new URL(p, import.meta.url)); // en Windows .pathname empieza con una barra de mas
 const io = new NodeIO().registerExtensions([KHRMeshQuantization]), d = await io.read(ruta('./plaza.glb')), LADO = JSON.parse(readFileSync(ruta('./ao.json'))), bin = readFileSync(ruta('./ao.bin')), buf = d.getRoot().listBuffers()[0]; let hechas = 0;
 for (const n of d.getRoot().listNodes()) { const m = n.getMesh(); if (!m) continue; m.listPrimitives().forEach((p, i) => {
   const mat = p.getMaterial().getName(), k = [`${m.getName()}|${mat}`, `${m.getName()}_${i}|${mat}`, `${n.getName()}|${mat}`].find(k => LADO[k]); if (!k) return; hechas++; const [off, nv, ni] = LADO[k], b = bin.buffer.slice(bin.byteOffset + off, bin.byteOffset + off + nv * 4 + ni * 4 + nv * 4), viejo = new Uint32Array(b, 0, nv), ind = new Uint32Array(b, nv * 4, ni), uv = new Uint16Array(b, nv * 4 + ni * 4, nv * 2);

@@ -970,3 +970,152 @@ Ahorra 0,87 ms. El plan pedía 1 ms: no llega, pero al procesador también le ah
 San Francisco, Camino Real y la pulpería de campo dan entre 58 y 60 en Alta. Adentro de la pulpería de la plaza, de noche, Alta da entre 49 y 60 según para dónde se mire, y Media entre 56 y 60.
 
 **Lo que no quedó bien:** en el mercado y bajo el arco, Media y Alta no llegan a 60. Lo caro son los materiales finos y la gente de cerca, y eso no se arregla con el panel. Y la primera vez que aparece algo nuevo en el campo todavía puede haber un tirón de un décimo de segundo.
+
+## 41. Dibujar solo lo que se ve
+
+"Hacé un plan para optimizar el juego, sin perder calidad. Y al mismo tiempo, cómo podemos hacer que luzca todo más realista", pidió Facundo. La meta: Alta a 60 cuadros en todos lados, en una GTX 1650 y con 400 personas. [El plan está acá](planes/optimizar-y-realismo.md). Primero se ahorra, y cada mejora entra solo si cabe en lo ahorrado.
+
+**Antes de tocar nada, medir.** Con el perfil de los tres hilos, los registros de V8 y un cronómetro por cada dibujo de la placa salió que casi la mitad del trabajo del mercado era para cosas que no se veían:
+
+- Gente, objetos y plantas que estaban fuera de cuadro.
+- Personas de 20 píxeles de alto con 1.500 triángulos cada una.
+- La postura de cada persona, calculada dos veces.
+
+**Qué cambió.** Cada conjunto repetido manda a la placa solo lo que entra en la vista. Desde 45 metros, una persona es una "mota" de 350 triángulos. Y las sombras no se recortan igual: alguien que está atrás tuyo puede dar una sombra que sí ves.
+
+| | Placa | Hilo de dibujo | Cuadros |
+|---|---|---|---|
+| Mercado | 26,6 → 16,6 ms | 13,3 → 9,8 ms | 39 → 60 |
+| Arco | 22,5 → 14,9 ms | 12,1 → 8,9 ms | 46 → 60 |
+| Vado | 15,9 → 13,7 ms | 7,5 → 5,9 ms | 60 → 60 |
+
+**La foto sale igual.** En el mismo instante, con recorte y sin recorte, cambia el 0,001 % de los puntos. [Una prueba nueva](pruebas/recorte.mjs) lo repite girando en 12 direcciones. Encontró un error que en las fotos no se veía: con el sol bajo una sombra mide 25 metros, y se estaba probando hasta 14.
+
+## 42. El suelo
+
+El suelo era lo que más le molestaba. Tenía razón, y el motivo era una cuenta: la foto de tierra mide 1,30 m de lado y se estiraba a 2,60 y a 7. Los terrones salían del tamaño de un pan. Además tenía marcas de suela de goma y de rueda de camión.
+
+![El suelo de la plaza, antes y ahora](devlog/42-suelo.jpg)
+
+- **Tierra pisada nueva,** en su tamaño de verdad, sin las suelas.
+- **Huellas de la época,** dibujadas para el juego: pies descalzos, pezuñas y cascos.
+- **Surcos largos de carreta,** como en las láminas de Vidal. Salen de por dónde pasan de verdad las carretas y la gente, y de ahí mismo sale dónde aguanta el pasto.
+- **Ninguna piedra.** Vidal cuenta que no había una sola en leguas a la redonda. Se fueron 5.200 piedritas y quedaron cascotes de ladrillo al pie de las paredes.
+
+Y es más barato que el anterior: el vado pasó de 13,7 a 11,7 ms.
+
+## 43. La ropa, las caras y una muralla al revés
+
+**La ropa parecía piel de jirafa.** A la gente se le aplicaba la misma mugre que a las paredes. Ahora la tela tiene su cuenta: polvo que sube desde el ruedo y hombros gastados por el sol. Los rebozos eran todos negros, y Vidal los describe de colores claros: ahora hay siete.
+
+![Antes y ahora, a un metro](devlog/43-caras.jpg)
+
+**Las cejas parecían pintadas con marcador.** Cada pelito es medio transparente, y se dibujaba macizo o nada. La mujer, además, tenía unas trencitas que de lejos eran un gorro tejido: ahora lleva el pelo hacia atrás y un rodete.
+
+**La muralla del Fuerte se veía negra** porque la mitad de sus caras miraba para adentro. Se corrigió en el modelo, con una prueba simple: si de un lado se ve cielo y del otro no, ese es el lado de afuera.
+
+![La muralla, antes y ahora](devlog/43-fuerte.jpg)
+
+**El buey era un bisonte.** El modelo libre es un toro cebado, con joroba y un collar tallado. El ganado criollo era flaco, de lomo recto y cuernos largos. Se corrió la malla sin tocar los huesos, así sirven las mismas animaciones.
+
+![El buey, antes y ahora](devlog/43-buey.jpg)
+
+Le quedó algo mal: cuando baja la cabeza a pastar, se le abre el cuello.
+
+## 44. El mercado que pintó Vidal
+
+Emeric Essex Vidal era marino inglés. Estuvo en Buenos Aires entre 1816 y 1818 y pintó el mercado, y además escribió qué se vendía y quién lo vendía. Al comparar su lámina con el juego faltaba lo principal.
+
+![La lámina de Vidal (1820) y el juego](devlog/44-vidal.jpg)
+
+- **No había puestos: se vendía en el suelo.** Ahora hay 46 vendedoras sentadas en dos filas enfrentadas, con la mercadería sobre un cuero: naranjas, zapallos, repollos, huevos y perdices.
+- **La carne va aparte,** en un corral con pared y portón, con las medias reses colgadas. El pescado se vende arriba de los carros.
+- **Los toldos son de baratijas y géneros,** no de fruta.
+- **Es un mercado de madrugada.** Alexander Gillespie, prisionero inglés de 1806, cuenta que a las nueve ya terminaba. A la mañana queda el 76 % y a la tarde, casi nadie.
+
+**El Fuerte medio caído.** Gillespie también cuenta que la muralla era baja y estaba en parte demolida, con basura en el foso. El parapeto que da a la plaza ahora está gastado y tiene derrumbes.
+
+**El reloj del Cabildo da la hora del juego.**
+
+**Las cúpulas, encaladas.** Eran celestes, de azulejos. Pero los azulejos franceses llegaron hacia 1860, y del siglo XVIII solo se conocen restos en el Pilar. Que en 1806 estuvieran blancas es una deducción: no apareció quien lo diga.
+
+## 45. La mitad de los dibujos
+
+Quedaban tres molestias: correr por las quintas bajaba de 60, la primera vez que aparecía algo se trababa, y las cosas cambiaban de golpe al acercarse. [El plan está acá](planes/velocidad-y-noche.md).
+
+**Las hojas se pintaban muchas veces.** En una planta tupida cada punto de la pantalla tiene varias hojas, una detrás de otra, y a todas se les calculaba la luz. Ahora una primera pasada, barata, solo anota cuál está adelante, y la luz se calcula una vez. En el peor punto de la quinta, la placa pasó de 24,4 a 11,6 ms.
+
+**Las trabas eran programas que se estrenaban.** Chrome terminaba de preparar cada material la primera vez que se dibujaba, y tardaba hasta un cuarto de segundo. Ahora se estrena todo durante la carga. Corriendo de la plaza al campo, después del primer segundo no queda ningún cuadro de más de 40 ms.
+
+**Menos dibujos.** Cada pared, cada casa y cada planta lejana era un pedido aparte a la placa. Ahora lo que no se mueve y usa el mismo material va junto, y en un solo pedido se le dice qué pedazos se ven.
+
+| | Dibujos | Hilo de dibujo |
+|---|---|---|
+| Mercado | 820 → 402 | 10,0 → 7,8 ms |
+| Puente | 1.120 → 453 | 10,1 → 6,2 ms |
+| Arco | 736 → 308 | 8,8 → 6,3 ms |
+| Una calle | 915 → 271 | 8,0 → 4,7 ms |
+
+La placa quedó igual: entre 8,3 y 12,3 ms, sobre los 16,7 que da un cuadro. De noche, el peor lugar da 12,8.
+
+**Las ventanas no estaban.** A más de 75 metros, una ventana de la plaza pasaba a ser una tabla marrón. En las casas ni eso: quedaba el agujero negro. Ahora la versión de lejos sale sola de la de cerca, con el marco, los postigos y la reja.
+
+![Una calle desde arriba, antes y ahora](devlog/45-ventanas.jpg)
+
+**Lo que apareció en el camino:**
+
+- **La pulpería se quedó sin gente.** Uno de los cambios de velocidad hacía que se leyera mal a qué hueso va cada punto, y los parroquianos no cargaban. No llegó a publicarse. Lo encontró una prueba que comparaba fotos de otra cosa.
+- **Los techos tenían triángulos de dos colores** vistos desde muy alto. Son dos superficies a 4 cm una de otra, y a 400 metros la placa no las distinguía.
+
+**Lo que no quedó bien:** al cargar, la pantalla se queda quieta unos diez segundos mientras se prepara todo.
+
+## 46. La sombra de los rincones
+
+Donde una pared toca el piso, atrás de una reja o debajo de una cornisa, entra menos luz. Eso estaba calculado de antes para los edificios, pero no para la gente, los muebles ni las rejas. Había una versión en vivo, tan cara que solo la usaba la calidad Máxima: dibujaba toda la escena dos veces.
+
+**Ahora sale de lo que ya se dibujó.** La placa guarda a qué distancia está cada punto de la pantalla, y con eso alcanza para saber cuáles están metidos en un rincón. Cuesta entre 0,5 y 1 ms en la ciudad, y hasta 2 en el campo.
+
+![Sin la sombra y con ella](devlog/46-contacto.jpg)
+
+**Salió gratis.** Al hacerla hubo que rehacer los últimos pasos de cada cuadro, y dos que iban separados quedaron en uno. Lo que se ahorró ahí paga la sombra. En Máxima, el mercado bajó de 15,5 a 11,9 ms.
+
+**Dos ideas que no fueron.** Un cuerpo más simple para la gente que está a media distancia, y cortar las piedras de la playa en pedazos. Las dos parecían ahorrar de 1 a 3 ms. Medidas de verdad, 0,1 y nada.
+
+## 47. La gente hace sombra a la luz de los faroles
+
+De noche, las paredes ya tapaban la luz de los faroles, pero la gente no: la atravesaba. Ahora cada uno arrastra su sombra, también los bueyes, los barriles y las carretas. El que lleva un farol en la mano tapa la luz con su propio cuerpo.
+
+![Sin sombras y con ellas; abajo, el halo verdoso de antes y el de ahora](devlog/47-noche.jpg)
+
+**Cómo.** Desde cada farol se mira para los seis lados y se anota qué hay más cerca. Son cuatro faroles a la vez, los más cercanos que tengan a alguien al lado. El primero se rehace en cada cuadro y los otros tres se turnan. La luz de los faroles ya venía sumada en el piso, calculada en Blender, así que en la sombra se le resta exactamente lo que ese farol había puesto. En las vistas de siempre cuesta entre 0 y 0,3 ms. Al lado de las carretas, el peor lugar, 0,9: la placa llega a 14,6.
+
+**Los halos eran verdosos.** Al restar, la sombra salía verde, y ahí se vio por qué: cerca de cada farol, la luz guardada tenía topeado el rojo y el verde no. Como una llama tiene siempre la misma proporción de los dos, el rojo que falta se puede reponer.
+
+**Había faroles sin nadie.** Cuando alguien con farol salía de la vista, su luz quedaba prendida en el último lugar donde se lo había visto. Se encontró comparando la misma foto dibujada de dos maneras, y nunca se había hecho de noche.
+
+**Lo que falta:** la luz de un farol de mano todavía atraviesa las paredes. Los de la calle, no.
+
+## 48. Cargar sin congelarse
+
+Al abrir el juego por primera vez, la plaza aparecía a los dos segundos y medio y después la imagen se quedaba quieta: 27 segundos en total, y seis seguidos en el peor momento.
+
+**Por qué.** Cada material es un programa que corre en la placa, y Chrome lo prepara en otro hilo. Eso no molesta. Lo que molesta es usarlo antes de que esté: ahí el dibujo se frena hasta que termina. Son unos ciento treinta.
+
+**Ahora nada se dibuja hasta estar listo.** Antes de cada dibujo se pregunta si su programa ya está. Si no está, se saltea en ese cuadro y se pide por atrás; aparece un instante después. Se preparan doce a la vez, y lo que se está mirando va primero.
+
+**Lo otro eran tareas largas del propio hilo:** el piso del campo, los carteles, ubicar a la gente. Ahora se hacen de a pedacitos, y entre uno y otro se dibuja.
+
+| Primera visita | Antes | Ahora |
+|---|---|---|
+| Tiempo con la imagen trabada | 27,3 s | 5,9 s |
+| La pausa más larga | 6,1 s | 0,8 s |
+| Aparece la gente | 25 s | 18 s |
+| Termina de cargar | 32 s | 28 s |
+
+La plaza aparece un segundo y medio más tarde que antes, pero ya se puede caminar. La gente llega toda junta y vestida, en vez de aparecer por partes. En la segunda visita Chrome ya tiene los programas guardados, y ninguna pausa pasa de dos décimas.
+
+**La luz de los faroles de mano ya no atraviesa las paredes.** Desde cada farol se tiran 128 rayos sobre un plano de la ciudad y se anota a qué distancia está la primera pared. La placa lo compara con cada punto que ilumina.
+
+![La misma luz al lado de una tapia, antes y ahora](devlog/48-tapia.jpg)
+
+**Lo que casi se escapa.** La primera versión hacía todo un 20 % más lento, y no se notaba porque seguía en 60 cuadros. Para preparar un material se creaba un objeto que heredaba de la malla (`Object.create`), y a Chrome le alcanza con eso para guardar cada malla de una forma distinta. Desde ahí, todo lo que recorre mallas anda peor. Apareció al medir la versión nueva y la vieja una detrás de otra.

@@ -6,6 +6,7 @@ import { suelo, dFuerte } from './terreno.js';
 import { leeRuido } from './materia.js';
 import { suave } from './datos.js';
 import { azar } from './vecinos.js';
+import { cede } from './detalle.js';
 
 let sem = 77; const az = () => (sem = (sem * 16807) % 2147483647) / 2147483647, Y = new THREE.Vector3(0, 1, 0), v0 = new THREE.Vector3(), v1 = new THREE.Vector3(), qt = new THREE.Quaternion(), m4 = new THREE.Matrix4(), eu = new THREE.Euler();
 const h2 = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967295; };
@@ -18,13 +19,13 @@ const altoTosca = (x, z) => {
   const orilla = suave(256, 270, z) * (1 - suave(300, 316, z)), zona = .55 * suave(-60, 10, x) * (1 - suave(125, 175, x)) + .42 * (1 - suave(-190, -120, x)) + .25, n = rugo(x * .085 + z * .03, z * .055 + 4), k = n + zona * .24 - (1 - orilla) * .6 - .575; if (k < -.04) return 0;
   const lo = Math.floor(rugo(x * .35, z * .35) * 5) / 5, pozo = suave(.62, .72, ruido(x * .9 + 31, z * .9)); return Math.max(0, suave(-.03, .05, k) * (.09 + lo * .22) * (1 - pozo * .75) + (rugo(x * 2.3, z * 2.3) - .5) * .09 * suave(0, .05, k)); };
 export const pisoTosca = (x, z) => z > 250 && z < 318 ? suelo(x, z) + Math.max(0, altoTosca(x, z) - .05) : suelo(x, z);
-function toscas(esc, materia) {
-  const p = .5, x0 = -235, nx = 980, z0 = 256, nz = 122, H = new Float32Array(nx * nz), id = new Int32Array(nx * nz).fill(-1), P = [], I = []; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) H[j * nx + i] = altoTosca(x0 + i * p, z0 + j * p);
+async function toscas(esc, materia) {
+  const p = .5, x0 = -235, nx = 980, z0 = 256, nz = 122, H = new Float32Array(nx * nz), id = new Int32Array(nx * nz).fill(-1), P = [], I = []; for (let j = 0; j < nz; j++) { await cede(); for (let i = 0; i < nx; i++) H[j * nx + i] = altoTosca(x0 + i * p, z0 + j * p); }
   const v = (i, j) => { const k = j * nx + i; if (id[k] < 0) { id[k] = P.length / 3; const x = x0 + i * p + (h2(i, j) - .5) * .3, z = z0 + j * p + (h2(j, i) - .5) * .3; P.push(x, suelo(x, z) + H[k] - .05, z); } return id[k]; };
   for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const k = j * nx + i; if (H[k] + H[k + 1] + H[k + nx] + H[k + nx + 1] < .03) continue; const a = v(i, j), b = v(i + 1, j), c = v(i, j + 1), d = v(i + 1, j + 1); I.push(a, c, b, b, c, d); }
-  // cada cara con su propia normal, asi las planchas quedan con filo
+  await cede(); // cada cara con su propia normal, asi las planchas quedan con filo
   const g0 = new THREE.BufferGeometry(); g0.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g0.setIndex(I); const g = g0.toNonIndexed(); g.computeVertexNormals(); const n = g.attributes.normal, s = g0.clone(); s.computeVertexNormals(); const sn = s.attributes.normal; for (let q = 0; q < I.length; q++) { v0.fromBufferAttribute(n, q).lerp(v1.fromBufferAttribute(sn, I[q]), .45).normalize(); n.setXYZ(q, v0.x, v0.y, v0.z); }
-  g.setIndex([...Array(I.length).keys()]); const o = new THREE.Mesh(g, materia('tosca', new THREE.Color(.118, .088, .060), '#b8452a')); o.receiveShadow = true; o.castShadow = false; esc.add(o); return I.length / 3;
+  await cede(); g.setIndex([...Array(I.length).keys()]); const o = new THREE.Mesh(g, materia('tosca', new THREE.Color(.118, .088, .060), '#b8452a')); o.receiveShadow = true; o.castShadow = false; esc.add(o); return I.length / 3;
 }
 // matas de tallos: cada tallo es una tira que se afina y se dobla
 function mata(n, alto, ancho, abre, dobla, tramos = 3, junto = .22) {
@@ -45,7 +46,7 @@ function plantas(materia, lod) {
 }
 const CASAS = [['casita_b', -84, 241, .10], ['casita_a', -112, 238.5, -.12], ['casita_c', -131, 243, .22], ['casita_b', -158, 239, -.2], ['casita_a', -190, 241.5, .08], ['casita_c', -215, 238, -.1]], TENDALES = [[-119, 252, .4], [-140, 254, -.3], [-78, 254, 1.2]], PALOS = [[-70, 236, 1.45], [-172, 247, .1], [-146, 233, .05]];
 export async function ponerPlaya(esc, { materia, materiaGente, lod, lienzo, fijos, V }) {
-  toscas(esc, materia); plantas(materia, lod);
+  await toscas(esc, materia); await cede(); plantas(materia, lod); await cede();
   const { scene } = await new GLTFLoader().loadAsync('playa.glb'), P = {}, M = {}; const red = lienzo(128, 128, (x, w, h) => { x.strokeStyle = '#4a3a24'; x.lineWidth = 3.4; for (let i = -4; i <= 8; i++) { x.beginPath(); x.moveTo(i * 32, 0); x.lineTo(i * 32 + w, h); x.stroke(); x.beginPath(); x.moveTo(i * 32, 0); x.lineTo(i * 32 - w, h); x.stroke(); } }); red.wrapS = red.wrapT = THREE.RepeatWrapping;
   scene.traverse(o => { if (!o.isMesh) return; const [b, m] = (o.name.includes('__') ? o.name : o.parent.name).split('__'); (P[b] ??= []).push([o.geometry, M[m] ??= m === 'red' ? materiaGente(new THREE.MeshStandardMaterial({ name: 'manta', map: red, alphaTest: .22, roughness: 1 })) : materia(m === 'cabo' ? 'cabo' : m, o.material.color, '#b8452a'), m]); });
   const pon = (n, x, y, z, g, r = 0) => { const o = new THREE.Group(); for (const [geo, mat] of P[n]) { const q = new THREE.Mesh(geo, mat); q.castShadow = q.receiveShadow = true; o.add(q); } o.position.set(x, y, z); o.rotation.set(0, g, r, 'YXZ'); esc.add(o); o.updateMatrixWorld(true); return o; };
