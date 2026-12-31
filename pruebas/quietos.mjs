@@ -1,5 +1,6 @@
 // Las sombras de lo quieto se guardan, y en cada cuadro se dibuja encima lo que se mueve (dibujaSombras, en visor.js). Esto compara ese mapa, punto por punto, con uno hecho entero en el mismo instante: tienen que ser iguales.
 // Si algo que se mueve no tiene su marca (userData.mueve), aca aparece su sombra clavada, con el lugar y el nombre.
+// Tambien avisa si algo que se mueve lleva una textura medida desde el mundo (materia() sin `suelto`, en materia.js): se le corre por encima al andar.
 //   node pruebas/quietos.mjs [vista,vista...]
 import { abre, espera } from './placa.mjs';
 const V = (process.argv[2] || 'mercado,arco,calle,rio,domingo,miserere,vado').split(',');
@@ -16,6 +17,7 @@ const pone = (t, a, b) => { if (t.split(a).length !== 2) { console.log('visor.js
 const J = await abre({ guardado: { calidad: 'media', toques: { sombraHz: 240 }, tiempos: false, hora: +process.env.HORA || 8.8 }, tope: 120, cambia: (u, t) => u === '/src/dibujo/visor.js' ? pone(pone(t, 'ah - tQuieto > 5000', 'false'), ' f(g, ...a); ', ' f(g, ...a); self.__tras?.(g, a); ') + EXTRA : t }); let mal = 0;
 const MIRA = `(() => { const R = new Map(), ve = (o, m, n) => { if (!o.visible) return; m ||= !!o.userData.mueve; const N = n + '/' + (o.name || o.type); if (o.isMesh && o.castShadow) R.set(o.uuid, { m, n: N + (o.isInstancedMesh ? ' x' + o.count : '') + ' [' + (o.material.name || o.material.type) + ']', w: [...o.matrixWorld.elements].map(x => x.toFixed(4)).join(), s: !!o.isSkinnedMesh }); for (const h of o.children) ve(h, m, N); }; ve(__plaza.esc, false, ''); return R; })()`;
 try {
+  { const T = await J.dib(`(() => { const T = {}, ve = (o, m, n) => { m ||= !!o.userData.mueve; const N = n + '/' + (o.name || o.type); if (m && o.material?.userData?.fija) T[N + ' [' + (o.material.name || o.material.type) + ']'] = (T[N + ' [' + (o.material.name || o.material.type) + ']'] || 0) + 1; for (const h of o.children) ve(h, m, N); }; ve(__plaza.esc, false, ''); return T; })()`); for (const n in T) { mal++; console.log('MAL  se mueve con la textura fija en el mundo:', T[n], n); } }
   for (const v of V) {
     await J.pg(`document.querySelector('button[data-v="${v}"]').click()`); await espera(2300); await J.dib(`self.__q = ${MIRA}; 0`); await espera(900); const dice = (t, r) => { const p = r.sobra + r.falta; if (p > 8) mal++; console.log(`${p > 8 ? 'MAL ' : 'bien'} ${v.padEnd(9)} ${t.padEnd(10)} sobran ${r.sobra}, faltan ${r.falta} de ${(r.n * r.n / 1e6).toFixed(0)} M | ${r.mueven} se mueven, ${r.casilleros} casilleros${p ? ' | en ' + r.donde : ''}`); };
     dice('quieto', await J.dib('__compara()')); const L = await J.dib(`(() => { const T = {}; for (const [k, b] of ${MIRA}) { const a = self.__q.get(k); if (a && !b.m && (b.s || a.w !== b.w)) T[b.n] = (T[b.n] || 0) + 1; } return T; })()`); for (const n in L) { mal++; console.log('     sin marcar:', L[n], n); }

@@ -38,7 +38,7 @@ const S = joinSync(sync, { hold: ['reloj'] }), mando = S.cols.mando;
 
 // ---------- cada material tiene dos versiones: simple (sale al instante) y fina (entra cuando la placa termino de prepararla) ----------
 const conFina = (s, f) => { s.userData.hacer = f; return s; };
-const materia = (n, c, t, x, h) => conFina(new THREE.MeshStandardMaterial({ color: c, roughness: .9, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, ...Object.fromEntries(Object.entries(x || {}).filter(([k]) => !/^(campo|flota|ruina|junta)$/.test(k))) }), () => materiaFina(n, c, t, x, h));
+const materia = (n, c, t, x, h) => conFina(new THREE.MeshStandardMaterial({ color: c, roughness: .9, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, ...Object.fromEntries(Object.entries(x || {}).filter(([k]) => !/^(campo|flota|ruina|junta|suelto|eje|alto)$/.test(k))) }), () => materiaFina(n, c, t, x, h));
 
 // ---------- render ----------
 const R = new THREE.WebGLRenderer({ canvas: LZ, antialias: false, powerPreference: 'high-performance' });
@@ -626,7 +626,7 @@ function cargas() {
   const carga = (g, m, L, off, noche) => { const M = new THREE.InstancedMesh(g, m, L.length); M.frustumCulled = false; M.instanceMatrix.setUsage(THREE.DynamicDrawUsage); M.castShadow = !noche; M.receiveShadow = true; M.userData.mueve = 2.5; esc.add(M); porVista(M); CARGAS.push({ M, L, off, noche }); };
   const o = V.objetos.canasta, alto = q => q === 'negra' ? 1.655 : 1.68; for (const q of ['negra', 'mujer']) { const L = ca.filter(s => s.q === q); if (!L.length) continue; carga(o.geometry, o.material, L, new THREE.Matrix4().makeTranslation(0, alto(q), .02).multiply(o.matrixWorld)); const B = []; for (let i = 0; i < 15; i++) { const a = i * 2.4, d = .045 * Math.sqrt(i), g = new THREE.SphereGeometry(.052, 8, 6); g.translate(Math.cos(a) * d * 1.25, .16 + .05 * (1 - i / 15), Math.sin(a) * d); B.push(g); } carga(mergeGeometries(B), materiaGente(new THREE.MeshStandardMaterial({ name: 'fruta', color: q === 'negra' ? new THREE.Color(.45, .27, .11) : new THREE.Color(.60, .24, .035), roughness: .8 })), L, new THREE.Matrix4().makeTranslation(0, alto(q), .02)); }
   const B = []; for (const [x, z] of [[-.13, -.13], [.13, -.13], [-.13, .13], [.13, .13]]) B.push(caja(.018, .36, .018, x, .02, z)); B.push(caja(.30, .025, .30, 0, -.17, 0), caja(.32, .025, .32, 0, .20, 0), caja(.2, .08, .2, 0, .25, 0), caja(.03, .16, .03, 0, .36, 0), caja(.035, .12, .035, 0, -.10, 0)); const vg = mergeGeometries([caja(.25, .34, .004, 0, .02, .128), caja(.25, .34, .004, 0, .02, -.128), caja(.004, .34, .25, .128, .02, 0), caja(.004, .34, .25, -.128, .02, 0)]);
-  const E_ = new THREE.Matrix4().makeTranslation(MANO[0], MANO[1] - .27, MANO[2]).scale(new THREE.Vector3(.62, .62, .62)); if (fa.length) { carga(mergeGeometries(B), materiaFina('hierro', new THREE.Color(.05, .042, .032), '#888'), fa, E_, true); carga(vg, new THREE.MeshBasicMaterial({ color: '#ffb057', transparent: true, opacity: .20, depthWrite: false, side: THREE.DoubleSide }), fa, E_, true); halosMano = halo(fa.map(() => [0, -50, 0]), 2.0, .8); halosMano.userData.L = fa; }
+  const E_ = new THREE.Matrix4().makeTranslation(MANO[0], MANO[1] - .27, MANO[2]).scale(new THREE.Vector3(.62, .62, .62)); if (fa.length) { carga(mergeGeometries(B), materiaFina('hierro', new THREE.Color(.05, .042, .032), '#888', { suelto: 1, alto: 1 }), fa, E_, true); carga(vg, new THREE.MeshBasicMaterial({ color: '#ffb057', transparent: true, opacity: .20, depthWrite: false, side: THREE.DoubleSide }), fa, E_, true); halosMano = halo(fa.map(() => [0, -50, 0]), 2.0, .8); halosMano.userData.L = fa; }
 }
 function llevar() {
   const deNoche = prende > .02, m = new THREE.Matrix4(); if (deNoche !== llevar.antes) { llevar.antes = deNoche; V.deNoche(deNoche); }
@@ -680,7 +680,7 @@ const MENUDO = /^(mercado__(?!ladrillo|teja)|.*__(urna|hierro|bronce|tela|fruta|
 // Todo se hace con la pantalla de carga puesta, y cada parte cuenta por donde va (carga.js). El juego empieza recien cuando esta todo y el ensayo salio parejo
 async function empezar() {
   try {
-    ritmo(40); const cuerpos = cargarVida({ materiaGente, animaEnPlaca, tGente, sol: luzDir, madera: m => materiaFina(m.name === 'cuero' ? 'tela' : m.name, m.color, '#d39a2c') }); cuerpos.catch(() => { }); // se bajan mientras se arma la ciudad; si falla, lo dice poblar()
+    ritmo(40); const cuerpos = cargarVida({ materiaGente, animaEnPlaca, tGente, sol: luzDir, madera: (m, x) => materiaFina(m.name === 'cuero' ? 'tela' : m.name, m.color, '#d39a2c', x) }); cuerpos.catch(() => { }); // se bajan mientras se arma la ciudad; si falla, lo dice poblar()
     const [campo, verde] = await parte('plaza', levanta), cosas = pueblo(campo, verde, cuerpos);
     await parte('materiales', async () => { // se van armando en la placa mientras este hilo hace el resto: cada tanto se piden los de lo que haya aparecido
       const barre = setInterval(() => { afinar(); estrena(); }, 1500); await afinar(); await cosas; clearInterval(barre); await afinar(); await afinar(); /* el primero puede ser uno que ya estaba en marcha */ await fotosListas(); await estrena(); await EST.sube(mallas());

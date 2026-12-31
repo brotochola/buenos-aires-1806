@@ -1149,6 +1149,18 @@ Son tiempos con los archivos en esta computadora: por internet se suma bajar 77 
 
 **Si algo falla, se dice qué.** Si es la pulpería, el juego empieza sin ella y lo avisa. Si es la plaza, se queda en la pantalla con el nombre del archivo que no bajó.
 
+## 51. La madera va con la carreta
+
+Lo vio Facundo: la carreta andaba y la madera se quedaba quieta en el lugar, como si la carreta fuera un agujero por el que se mira un tablón. Las ruedas giraban y sus tablas seguían verticales.
+
+![La rueda girada, antes y ahora](devlog/51-carreta.jpg)
+
+**Por qué pasaba.** Los modelos no traen dicho qué pedazo de foto va en cada punto. Eso se calcula en la placa según el lugar del mundo, que para las paredes es cómodo: dos pedazos vecinos continúan el mismo dibujo. En algo que se mueve, cada punto pasa por lugares distintos y va cambiando de foto.
+
+**Qué se hizo.** En lo que se mueve, el dibujo se mide desde el propio objeto y gira con él. La luz y la bruma siguen saliendo del lugar del mundo. Tenían lo mismo las ruedas, los yugos, la leña y los cueros que van arriba, los barcos y los faroles de mano.
+
+`pruebas/quietos.mjs` ahora avisa si algo que se mueve quedó con la textura fija.
+
 ## 52. El editor de personajes
 
 En [el editor](../mundo/vida/personajes.html) se mira a cada persona de cerca: cómo camina, qué gestos hace, cómo mueve la boca y cómo se le mueve la ropa. Se le cambian la cabeza, el sombrero, el pelo, los rasgos y las telas, y se mide cuánto cuesta. Es un banco de pruebas: el juego todavía no usa nada de esto.

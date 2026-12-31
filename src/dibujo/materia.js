@@ -204,15 +204,18 @@ export function conDatos(g, color, tono, ruina, n) {
   const q = new THREE.BufferGeometry(), nv = g.attributes.position.count, C = new Uint16Array(nv * 4), D = new Uint8Array(nv * 4), t = new THREE.Color(tono), c = [color.r, color.g, color.b, 1].map(v => Math.round(Math.min(1, v) * 65535)), d = [t.r, t.g, t.b, ruina * .49 + (CLASE[n]?.[1] === 1 ? 0 : .5)].map(v => Math.round(v * 255));
   for (let i = 0; i < nv; i++) { C.set(c, i * 4); D.set(d, i * 4); } for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setAttribute('color', new THREE.BufferAttribute(C, 4, true)); q.setAttribute('dato', new THREE.BufferAttribute(D, 4, true)); q.setIndex(g.index); return q;
 }
+// suelto: para lo que se mueve. La foto, la mugre y el relieve se miden desde el objeto y giran con el. Sin esto se miden desde el mundo, que sirve para una pared pero no para una carreta: andaba, y la madera quedaba
+//   quieta en el lugar, como vista a traves de un agujero. El numero corre el dibujo, asi dos carretas no tienen las mismas manchas.   eje: es una rueda, con el eje a esa altura: el barro va en toda la llanta.   alto: no toca el piso, va sin barro
 export function materia(nombre, base, tono, extra, horno) { // horno: el modelo trae el uv de las sombritas horneadas
   const [cl, a, mezcla = 0, fuerza = 1] = CLASE[nombre] || ['liso'];
   const m = new THREE.MeshStandardMaterial({ color: base, roughness: ASPERO[nombre] ?? .92, metalness: nombre === 'bronce' ? .75 : nombre === 'hierro' ? .35 : 0, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide });
-  if (extra) { const { flota, campo, ruina, junta, ...x } = extra; Object.assign(m, x); if (campo) m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; } if (horno) m.defines = { ...m.defines, HORNO: '' };
+  if (extra) { const { flota, campo, ruina, junta, suelto, eje, alto, ...x } = extra; Object.assign(m, x); if (campo) m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; } if (horno) m.defines = { ...m.defines, HORNO: '' };
   if (nombre === 'ventana_luz') m.emissive.set('#ff9a3d');
   if (nombre === 'hoja' || nombre === 'junco') sinContacto(m);
   const hoja = nombre === 'hoja', P = k => `vec3(${T[k].p.join(',')})`, M = k => T[k].m.toFixed(2), en = (...l) => l.includes(a) ? 1 : 0;
+  const suelto = !!extra?.suelto, eje = extra?.eje?.toFixed(3), P_ = suelto ? 'lP' : 'wP', pie = extra?.campo ? 'vExt.x' : eje ? `${eje}-length(lP.xy-vec2(0.,${eje}))` : extra?.flota || extra?.alto ? '9.' : `${P_}.y<-.6?9.:${P_}.y`; m.userData.fija = !suelto; // fija: pruebas/quietos.mjs avisa si la lleva algo que se mueve
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color(tono) } }, horno?.tLuz ? horno : null);
+    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color(tono) } }, suelto ? { corre: { value: new THREE.Vector3(7.3, 0, 3.1).multiplyScalar(extra.suelto) } } : null, horno?.tLuz ? horno : null);
     if (cl === 'cal') Object.assign(s.uniforms, { afuera: { value: a === 1 ? 0 : 1 }, ruina: { value: extra?.ruina ?? 1 }, a1: tex('revoque', '_c'), b1: tex('revoque', '_n'), a2: tex('cal', '_c'), b2: tex('cal', '_n'), a3: tex('roto', '_c'), b3: tex('roto', '_n') });
     if (cl === 'foto') Object.assign(s.uniforms, { a1: tex(a, '_c'), b1: tex(a, '_n'), fP: { value: new THREE.Vector3(...T[a].p) }, fK: { value: new THREE.Vector4(T[a].m, mezcla, fuerza, en('ladrillo', 'muro') ? .5 : .43) }, fT: { value: new THREE.Vector4(en('ladrillo', 'muro'), en('teja'), en('vereda', 'losa', 'baldosa'), en('ladrillo', 'muro', 'baldosa', 'vereda', 'revoque', 'losa')) } });
     // ancla: el dibujo de la pared se mide desde el pie del modelo, y las caras casi derechas se enderezan. A 3.000 m del origen, el redondeo de la direccion de una cara corria el dibujo varios metros, y cada pedazo de pared salia con otro: parches cuadrados
@@ -221,13 +224,19 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
     #ifdef USE_INSTANCING
     vAn=instanceMatrix[3].xyz;{vec3 n=objectNormal,k=step(vec3(.965),abs(n));if(k.x+k.y+k.z>0.)n=sign(n)*k;cN=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*n);}
     #endif`); fundido(s);
+    if (suelto) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 lP;flat varying vec3 cL;flat varying mat3 giro;').replace('#include <fog_vertex>', `#include <fog_vertex>
+    {mat3 g=mat3(modelMatrix);
+    #ifdef USE_INSTANCING
+    g=g*mat3(instanceMatrix);
+    #endif
+    vec3 e=vec3(length(g[0]),length(g[1]),length(g[2]));lP=transformed*e;cL=normalize(objectNormal/e);giro=mat3(g[0]/e.x,g[1]/e.y,g[2]/e.z);}`); // en metros, aunque el objeto este agrandado
     const junta = !!extra?.junta; if (junta) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 dato;flat varying vec4 vDato;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvDato=dato;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      flat varying vec3 cN,vAn;${junta ? 'flat varying vec4 vDato;vec3 tono;float afuera,ruina;' : 'uniform vec3 tono;'}${COMUN}
+      flat varying vec3 cN,vAn;${suelto ? 'varying vec3 lP;flat varying vec3 cL;flat varying mat3 giro;uniform vec3 corre;' : ''}${junta ? 'flat varying vec4 vDato;vec3 tono;float afuera,ruina;' : 'uniform vec3 tono;'}${COMUN}
       ${cl === 'cal' ? (junta ? '' : 'uniform float afuera,ruina;') + 'uniform sampler2D a1,b1,a2,b2,a3,b3;' : cl === 'foto' ? 'uniform sampler2D a1,b1;uniform vec3 fP;uniform vec4 fK,fT;' : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      ${junta ? 'tono=vDato.rgb;afuera=step(.4999,vDato.a);ruina=(vDato.a-.5*afuera)/.49;' : ''}vec3 cara=normalize(cN)*(gl_FrontFacing?1.:-1.);vec3 ta=abs(cara.y)>.985?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),cara)),bi=cross(cara,ta);vec2 q=vec2(dot(wP-vAn,ta),dot(wP-vAn,bi))+fract(vAn.xz*.137)*40.;
-      vec3 nt=vec3(0.,0.,1.);float h=.5;rug=roughness;oscuro=1.;const float flota=${extra?.flota ? '1.' : '0.'};float pie=${extra?.campo ? 'vExt.x' : 'wP.y<-.6?9.:wP.y'};
+      ${junta ? 'tono=vDato.rgb;afuera=step(.4999,vDato.a);ruina=(vDato.a-.5*afuera)/.49;' : ''}vec3 cara=normalize(${suelto ? 'cL' : 'cN'})*(gl_FrontFacing?1.:-1.);vec3 ta=abs(cara.y)>.985?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),cara)),bi=cross(cara,ta);${suelto ? 'vec3 dP=lP+corre;vec2 q=vec2(dot(dP,ta),dot(dP,bi));' : 'vec3 dP=wP;vec2 q=vec2(dot(wP-vAn,ta),dot(wP-vAn,bi))+fract(vAn.xz*.137)*40.;'}
+      vec3 nt=vec3(0.,0.,1.);float h=.5;rug=roughness;oscuro=1.;const float flota=${extra?.flota ? '1.' : '0.'};float pie=${pie};const vec3 deCara=vec3(1.,${eje ? '0.' : '1.'},1.);
       ${cl === 'cal' ? `
       vec3 pint=diffuseColor.rgb;vec2 u1=q/${M('revoque')},u2=q/${M('cal')}+.37,u3=q/${M('roto')}+.11;
       vec3 c1=texture2D(a1,u1).rgb,k1=texture2D(b1,u1).rgb,k1b=texture2D(b1,u1*.31+.2).rgb;float l1=dot(c1,vec3(.3,.59,.11))/dot(${P('revoque')},vec3(.3,.59,.11));
@@ -256,15 +265,15 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
       col=mix(col,col*vec3(.55,.52,.42),smoothstep(.45,.75,fbm(q*.35+8.))*.8*fT.y);col=mix(col,vec3(.07,.085,.03),smoothstep(.62,.85,mg+(.5-k.z)*.3)*.5*fT.y);
       // pisos: tierra en las juntas
       col=mix(col,vec3(.11,.075,.045)*(.7+.6*fi),smoothstep(.45,.7,mu+(.5-k.z)*.35)*.75*fT.z);
-      float hum=smoothstep(.4,.7,gr+.1)*barro*fT.z;col*=1.-.35*hum;rug=mix(.93,.42,hum);${nombre === 'tosca' ? 'float mj=1.-smoothstep(-8.22,-7.95,wP.y+(fi-.5)*.12);col*=mix(1.,.42,mj);col=mix(col,vec3(.045,.058,.022)*(.6+.8*fi),mj*smoothstep(.42,.66,mg)*.7);rug=mix(.9,.30,mj);' : ''}${a === 'tabla' ? 'col=mugre(col,wP,cara,flota>0.?1.:.8,flota>0.?9.:pie);if(flota>0.){float ag=wP.y+8.25,vd=fb3(q*1.9+2.);col=mix(col,vec3(.05,.062,.026)*(.6+.8*vd),(1.-smoothstep(.05,.45+.5*vd,ag))*.85);col*=1.-.45*(1.-smoothstep(-.05,.18,ag));rug=mix(rug,.45,1.-smoothstep(0.,.3,ag));}' : ''}diffuseColor.rgb=col;` : ''}
-      ${cl === 'liso' ? 'diffuseColor.rgb=mugre(diffuseColor.rgb*(.80+.36*fbm(q*2.1)),wP,cara,' + (/tela|cabo|cuero|paja/.test(nombre) ? '1.' : '.55') + ',pie);' : ''}
-      nW=normalize(ta*nt.x+bi*nt.y+cara*nt.z);diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);`)
+      float hum=smoothstep(.4,.7,gr+.1)*barro*fT.z;col*=1.-.35*hum;rug=mix(.93,.42,hum);${nombre === 'tosca' ? 'float mj=1.-smoothstep(-8.22,-7.95,wP.y+(fi-.5)*.12);col*=mix(1.,.42,mj);col=mix(col,vec3(.045,.058,.022)*(.6+.8*fi),mj*smoothstep(.42,.66,mg)*.7);rug=mix(.9,.30,mj);' : ''}${a === 'tabla' ? 'col=mugre(col,dP,cara*deCara,flota>0.?1.:.8,pie);if(flota>0.){float ag=wP.y+8.25,vd=fb3(q*1.9+2.);col=mix(col,vec3(.05,.062,.026)*(.6+.8*vd),(1.-smoothstep(.05,.45+.5*vd,' + (suelto ? 'lP.y' : 'ag') + '))*.85);col*=1.-.45*(1.-smoothstep(-.05,.18,ag));rug=mix(rug,.45,1.-smoothstep(0.,.3,ag));}' : ''}diffuseColor.rgb=col;` : ''}
+      ${cl === 'liso' ? 'diffuseColor.rgb=mugre(diffuseColor.rgb*(.80+.36*fbm(q*2.1)),dP,cara,' + (/tela|cabo|cuero|paja/.test(nombre) ? '1.' : '.55') + ',pie);' : ''}
+      nW=normalize(${suelto ? 'giro*' : ''}(ta*nt.x+bi*nt.y+cara*nt.z));diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rug;')
       .replace('#include <normal_fragment_maps>', `${hoja ? 'normal*=faceDirection;' : ''}${cl === 'liso' ? 'nW=normalize(inverseTransformDirection(normal,viewMatrix));' : 'normal=normalize((viewMatrix*vec4(nW,0.)).xyz);'}`)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=vela*.5*parpa(h21(floor(wP.xz)));')
       .replace('#include <lights_fragment_end>', LUZ).replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => 'e18' + cl + (hoja ? 'h' : '') + (horno ? 'o' : '') + (/tela|cabo|cuero|paja/.test(nombre) ? 's' : '') + (a === 'tabla' ? 't' : '') + (extra?.flota ? 'f' : '') + (nombre === 'tosca' ? 'k' : '') + (extra?.campo ? 'C' : '') + (extra?.junta ? 'J' : ''); return m;
+  m.customProgramCacheKey = () => 'e19' + (suelto ? 'S' : '') + pie + cl + (hoja ? 'h' : '') + (horno ? 'o' : '') + (/tela|cabo|cuero|paja/.test(nombre) ? 's' : '') + (a === 'tabla' ? 't' : '') + (extra?.flota ? 'f' : '') + (nombre === 'tosca' ? 'k' : '') + (extra?.campo ? 'C' : '') + (extra?.junta ? 'J' : ''); return m;
 }
 
 // ---------- gente ----------
