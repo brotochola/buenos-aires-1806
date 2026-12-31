@@ -37,7 +37,9 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | Gente y animales | `vida.js`, `vecinos.js` (también a qué hora está cada uno: `sale()`), `personas.js`, `blender/gente/` |
 | Mercado | `mercado.js`: quién vende, qué y dónde. Los puestos y el corral de la carne están en `blender/plaza.py` |
 | Qué se manda a la placa | `recorte.js`: cada conjunto repetido guarda su lista entera para la sombra y dibuja solo lo que entra en la vista |
-| Cambiar un modelo por otro sin que se note | `detalle.js`: cada copia lleva escrito desde y hasta qué distancia se ve, y la placa funde un modelo con el otro. También reparte entre cuadros el trabajo de armar las listas. Por ahora lo usan las quintas y el campo (`oeste/`); la ciudad, sus plantas y la gente todavía cambian de golpe |
+| Cambiar un modelo por otro sin que se note | `detalle.js`: cada copia lleva escrito desde y hasta qué distancia se ve, y la placa funde un modelo con el otro. También reparte entre cuadros el trabajo de armar las listas. Lo usan las quintas, las piezas de los edificios y el campo (`oeste/`); la ciudad, sus plantas y la gente todavía cambian de golpe |
+| Pocos dibujos | `juntar.js`: al terminar de cargar pega las mallas quietas que comparten material. La malla original sale de la escena pero sigue mandando: se la prende y apaga con `visible`, como siempre |
+| Rejas, puertas, balcones y remates | `piezas.js`: una lista por pieza para la plaza y para las casas. Las versiones de lejos se sacan solas de la de `plaza.glb` |
 | Suelo | `materiaSuelo` en `materia.js`, y `piso.js`: por dónde pasan carretas y gente. De ahí salen los surcos, los senderos y dónde crece pasto |
 | Cómo camina el jugador y su saco | `anda()` en `vida.js`, `blender/gente/paso/paso.py` (el uso está arriba del archivo). Si cambia un paso, copiar los metros por ciclo en `LARGO` |
 | Pulpería | `pulperia.js`, `pulperia/`, `blender/pulperia/` |

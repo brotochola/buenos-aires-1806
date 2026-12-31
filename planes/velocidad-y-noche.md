@@ -44,6 +44,10 @@ Es una sola pasada de 2 segundos: puede errar en 1 ms. De noche no se midió nun
 | Etapa | Estado |
 |---|---|
 | 2. Follaje | Hecha. En el peor punto de la quinta, la placa bajó de 24,4 a 11,6 ms; en el común, de 16,3 a 10,0. Corriendo no queda ningún cuadro de más de 25 ms (antes, unos 55) |
+| 2b. Tirones | Hecha. De la plaza al campo, ningún cuadro de más de 40 ms después del primer segundo. Eran programas que Chrome terminaba al estrenarlos: ahora se estrenan durante la carga |
+| 3. La ciudad | Hecha, distinta de lo escrito. En vez de `BatchedMesh`, [juntar.js](../juntar.js) pega lo que comparte material y le dice a la placa qué pedazos dibujar: no cambia ningún sombreador, así que no aparecen trabas nuevas. El cambio de manzana a 235 m no se notaba y quedó como estaba; lo que se notaba eran las ventanas ([piezas.js](../piezas.js)). `repartir()` tampoco se partió: su peor caso son 3 ms |
+| 5. Menos dibujos | Hecha en lo principal. Hilo: mercado 10,0 → 7,8 ms, puente 10,1 → 6,2, arco 8,8 → 6,3, calle 8,0 → 4,7. Dibujos: 402, 453, 308 y 271 (eran 820, 1.120, 736 y 915). La placa no cambió. Quedan las piedras de la playa, las urnas, los barcos (134 dibujos en el puente) y los animales |
+| 1. La noche | Medida: mercado 10,3 ms de placa, puente 12,8, arco 9,9, vado 10,6, calle 9,6. Hay unos 3,5 ms para la etapa 9 |
 
 ## Etapas
 
