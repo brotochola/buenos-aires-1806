@@ -95,6 +95,7 @@ node pruebas/saltos.mjs quinta "alta"     # cuánto se nota un cambio de modelo,
 node pruebas/carga.mjs                    # la pantalla de carga: cuánto lleva cada parte, y que el juego arranque parejo
 node pruebas/tirones.mjs "alta"           # de la plaza al campo recién abierto: qué se traba la primera vez que aparece
 node pruebas/noche.mjs                    # las sombras de los faroles y el color de las llamas
+node pruebas/viaje.mjs                    # cuánto se traba al saltar de una vista a otra, y quién la frena
 node pruebas/memoria.mjs                  # que ningún hilo lea un paso a medio escribir. Cuatro segundos, sin navegador
 ```
 Fotos automáticas, con Playwright instalado. Cada vista tarda unos 2 minutos sin placa de video y la hora va de 0 a 24:

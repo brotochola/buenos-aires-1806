@@ -6,6 +6,7 @@
 //      [3]  desde: aparece a esta distancia (0: desde siempre)     [7]  hasta: desaparece a esta distancia (0: nunca)     [11] se achica hasta nada a esta distancia (pasto y sembrados)
 //    Las listas se arman con margen, asi no hace falta que esten al dia: si una cosa sobra, la placa no la dibuja.
 // 2) Lo que lleva tiempo se escribe como funcion* y se reparte: encarga() lo anota, y trabaja() avanza unos milisegundos por cuadro.
+//    Al saltar de un lugar a otro, primeroCerca(): lo que se tiene al lado se hace en ese cuadro, y lo demas se reparte igual, pero mas rapido.
 import * as THREE from '../lib/three.js';
 import { envia } from './recorte.js';
 import { H2 } from '../../mundo/oeste/relieve.js';
@@ -48,12 +49,13 @@ export function fundido(s, siempre, sinTrama) {
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nflat varying vec2 vLod;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + TRAMA);
 }
 
-const OBRAS = new Map();
+const OBRAS = new Map(), SALTO = new Set(), POCO = 1.5, MUCHO = 6; // SALTO: las que quedaron de un salto. Los milisegundos por cuadro: caminando no se tienen que notar; recien llegado a un lugar importa mas que se complete pronto
 export const enObra = quien => OBRAS.has(quien), obras = () => OBRAS.size;
 export function encarga(quien, obra) { if (!OBRAS.has(quien)) OBRAS.set(quien, obra); } // si ya habia una a medio hacer, se termina esa: lo que falte se vuelve a pedir
-export function trabaja(ms = 1.5) { // el que se encargo primero va primero. Cada `yield` tiene que quedar a menos de medio milisegundo del anterior
-  const t = performance.now(); for (const [k, g] of OBRAS) do { if (g.next().done) { OBRAS.delete(k); break; } if (performance.now() - t > ms) return; } while (true);
+export function trabaja(ms = SALTO.size ? MUCHO : POCO) { // el que se encargo primero va primero. Cada `yield` tiene que quedar a menos de medio milisegundo del anterior
+  const t = performance.now(); for (const [k, g] of OBRAS) do { if (g.next().done) { OBRAS.delete(k); SALTO.delete(k); break; } if (performance.now() - t > ms) return; } while (true);
 }
 // para lo que se arma una sola vez, al cargar: `await cede()` cada tanto, y el hilo no pasa mas de 8 ms sin dibujar. Con la pantalla de carga puesta no hay nada que dibujar, y se cede menos seguido (ritmo)
 let tomo = 0, corrido = 8; export const ritmo = ms => { corrido = ms; }; export const cede = () => performance.now() - tomo < corrido ? 0 : new Promise(r => setTimeout(() => { tomo = performance.now(); r(); }));
-export function yaMismo(quien, obra) { OBRAS.delete(quien); while (!obra.next().done); } // sin repartir: al cargar, o al saltar de una vista a otra
+export function yaMismo(quien, obra) { OBRAS.delete(quien); SALTO.delete(quien); while (!obra.next().done); } // sin repartir: solo al cargar, con la pantalla de carga puesta
+export function primeroCerca(quien, cerca, resto) { yaMismo(quien, cerca); OBRAS.set(quien, resto); SALTO.add(quien); } // al saltar. Lo que hubiera a medio hacer del lugar anterior se tira. Ninguna de las dos corre hasta que le toca: el resto encuentra hecho lo de cerca

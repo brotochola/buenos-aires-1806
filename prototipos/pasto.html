@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Prototipo de pasto</title>
+<link rel="stylesheet" href="panel.css">
+<style>
+  #carga { position: fixed; inset: 0; display: grid; place-items: center; font-size: 18px; color: #3a2f22 }
+  #panel { width: 304px; scrollbar-color: #6b573f transparent; scrollbar-width: thin } #panel input[type=range] { width: 104px } #panel h2 { font-size: 14px; margin: 14px 0 4px } #panel label output { width: 44px; text-align: right; font-variant-numeric: tabular-nums; color: #cdbfa8 }
+  #tramos { margin: 0 } #tramos th { font-weight: normal; font-size: 12.5px; color: #cdbfa8; text-align: left; padding: 0 0 2px } #tramos td { padding: 3px 0 } #tramos select { padding: 2px 4px } #tramos td:nth-child(3) { padding-left: 8px } #tramos input[type=range] { width: 80px; vertical-align: middle } #tramos td:last-child { width: 48px; white-space: nowrap; color: #cdbfa8 }
+  #panel button { width: 100%; margin-top: 8px } #medidas td, #medidas th { font-weight: normal; padding: 2px 0; text-align: right } #medidas td:first-child, #medidas th:first-child { text-align: left; color: #cdbfa8 }
+</style>
+<div id="carga">Armando el campo…</div>
+<div id="panel" hidden>
+  <h1>Pasto</h1>
+  <nav><a href="./">Animales</a> <a href="plantas.html">Plantas</a> <b>Pasto</b></nav>
+  <label><span>Lugar</span><select id="v"></select></label>
+  <h2>La hoja</h2>
+  <label><span>Largo</span><input type="range" id="largo" min=".3" max="3" step=".05"><output></output></label>
+  <label><span>Grosor</span><input type="range" id="grosor" min=".3" max="4" step=".05"><output></output></label>
+  <h2>Triángulos por hoja, según la distancia</h2>
+  <table id="tramos"></table>
+  <h2>El campo</h2>
+  <label><span>Cuánto pasto</span><input type="range" id="cuanto" min=".1" max="1" step=".05"><output></output></label>
+  <label title="Hasta esta distancia están todas las hojas. Después van quedando menos, y más anchas"><span>Bien tupido hasta</span><input type="range" id="tupido" min="2" max="8" step=".5"><output data-u=" m"></output></label>
+  <label><span>Viento</span><input type="range" id="viento" min="0" max="1.5" step=".05"><output></output></label>
+  <label><span>Se aplasta al pisarlo</span><input type="checkbox" id="pisar"></label>
+  <label><span>Juncos, cardos y alfalfa del juego</span><input type="checkbox" id="otras"></label>
+  <label><span>Ver los triángulos</span><input type="checkbox" id="red"></label>
+  <button id="cero">Volver a los valores de entrada</button>
+  <table id="datos"></table>
+  <button id="medir">Medir cuánto cuesta</button>
+  <table id="medidas"></table>
+  <p id="ayuda">W, A, S, D para caminar, Shift para correr, y arrastrar para mirar. Lo que elijas queda en la dirección de la página.</p>
+</div>
+<script type="module" src="ver_pasto.js"></script>
+</html>

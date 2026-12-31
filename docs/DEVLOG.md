@@ -1179,6 +1179,28 @@ En [el editor](../mundo/vida/personajes.html) se mira a cada persona de cerca: c
 
 **Lo que no se entendía.** El tejido del rebozo nuevo salía ondulado, como visto a través del agua. Cada punto reparte su peso entre cuatro huesos, en partes de 255. Al redondear, algunos sumaban 254 o 256, y con eso alcanza para correrlos unos milímetros. Ahora siempre suman 255.
 
+## 54. Saltar de un lugar a otro sin que se trabe
+
+Con los botones de vistas se pasa de la plaza al campo en un instante, y la pantalla se quedaba quieta. Se midió con una prueba nueva, [viaje.mjs](../pruebas/viaje.mjs), que aprieta los botones y anota el cuadro más largo:
+
+| Salto, en el juego | Quieta |
+|---|---|
+| A la plaza | 0,28 a 0,36 s |
+| A Corrales de Miserere | 0,85 a 0,94 s |
+| Al vado del zanjón | 0,45 a 0,68 s |
+
+**Quién la frena.** Al llegar se calcula todo en un solo cuadro: el piso hasta el horizonte, las plantas, el pasto y los cultivos. El piso es más de la mitad. Caminando pasa lo mismo, pero de a poquito, y no se nota.
+
+**La idea: primero lo de cerca.** Lo que uno tiene al lado se hace en el momento, y lo demás se reparte en los cuadros siguientes. Está en `primeroCerca()`, en [detalle.js](../src/dibujo/detalle.js). Caminando se usan 1,5 ms por cuadro para estas cosas; después de un salto, 6, hasta que termina.
+
+**Se probó primero en el pasto nuevo,** que todavía está en [su prototipo](../prototipos/pasto.html). Al llegar calcula 16 metros alrededor y sigue de adentro hacia afuera. Nunca se dibuja pasto donde todavía no se sabe a qué altura está el piso. Su parte del cuadro bajó de unos 150 ms a unos 10, y en un segundo está completo. La imagen final es igual a la de antes, punto por punto.
+
+![El pasto a la décima de segundo de llegar, a las tres décimas, y completo](devlog/54-salto.jpg)
+
+**La página del prototipo esperaba a la placa de video.** La primera vez que se veía algo nuevo, había que armarle el programa y todo esperaba. El juego ya lo resolvía con [estreno.js](../src/dibujo/estreno.js), y ahora la página también: el primer salto a la quinta bajó de 2,5 s a 0,35, y la carga, de 11,3 a 7,4.
+
+**Falta el juego.** Es la misma idea para el piso, las plantas y los cultivos, y se hace cuando estén puestas las plantas nuevas.
+
 ## 57. Los hilos comparten memoria
 
 El juego usa tres hilos: la página, la física y el dibujo. Hasta ahora se pasaban los datos en sobres: uno llena el sobre, lo entrega y espera que vuelva vacío. Facundo decidió usar memoria compartida (SharedArrayBuffer) y mudar el sitio a Vercel, porque el navegador pide dos cabeceras que GitHub Pages no deja poner.

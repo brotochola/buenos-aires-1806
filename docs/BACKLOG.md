@@ -11,7 +11,7 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 31/12/2026.
 | # | Tarea | Está lista cuando |
 |---|---|---|
 | 68 | **El sitio pasa a Vercel.** Los hilos ya comparten memoria (capítulo 57 del devlog), y para eso hacen falta dos cabeceras que GitHub Pages no deja poner. Están en `vercel.json` | Facundo importa el repo en su cuenta de Vercel (Add New → Project, sin comando de build). Se prueba en la dirección de `optimizar`, recién ahí va a `main`, y se apaga GitHub Pages. **Antes de eso `optimizar` no puede ir a `main`** |
-| 65 | **Que no se trabe al saltar de un lugar a otro** con los botones de vistas. Se mide con `node pruebas/viaje.mjs` | Después de un salto, ningún cuadro de más de 50 ms, y todo en su lugar en 1,5 s |
+| 65 | **Que no se trabe al saltar de un lugar a otro** con los botones de vistas. Está medido y resuelto en el prototipo del pasto (capítulo 54 del devlog). Falta el piso, las plantas y los cultivos del juego. Se mide con `node pruebas/viaje.mjs` | Después de un salto, ningún cuadro de más de 50 ms, y todo en su lugar en 1,5 s |
 | 66 | **Que la ropa con física cueste la mitad o menos,** y que el editor de personajes esté armado como el juego: Rapier y three.js, cada uno en su hilo. Después Facundo lo mira y decide la 45 | Se ve igual que hoy, con los costos de antes y ahora a la vista |
 | 53 | **La cara del parroquiano del pañuelo:** la patilla y el pelo salen negros, macizos, a la luz de las velas |
 | 54 | **El cuello del buey se abre** cuando baja la cabeza. Con eso arreglado, los animales pueden ir en pocos dibujos |
