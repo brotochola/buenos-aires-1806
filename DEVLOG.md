@@ -1094,3 +1094,28 @@ De noche, las paredes ya tapaban la luz de los faroles, pero la gente no: la atr
 **Había faroles sin nadie.** Cuando alguien con farol salía de la vista, su luz quedaba prendida en el último lugar donde se lo había visto. Se encontró comparando la misma foto dibujada de dos maneras, y nunca se había hecho de noche.
 
 **Lo que falta:** la luz de un farol de mano todavía atraviesa las paredes. Los de la calle, no.
+
+## 48. Cargar sin congelarse
+
+Al abrir el juego por primera vez, la plaza aparecía a los dos segundos y medio y después la imagen se quedaba quieta: 27 segundos en total, y seis seguidos en el peor momento.
+
+**Por qué.** Cada material es un programa que corre en la placa, y Chrome lo prepara en otro hilo. Eso no molesta. Lo que molesta es usarlo antes de que esté: ahí el dibujo se frena hasta que termina. Son unos ciento treinta.
+
+**Ahora nada se dibuja hasta estar listo.** Antes de cada dibujo se pregunta si su programa ya está. Si no está, se saltea en ese cuadro y se pide por atrás; aparece un instante después. Se preparan doce a la vez, y lo que se está mirando va primero.
+
+**Lo otro eran tareas largas del propio hilo:** el piso del campo, los carteles, ubicar a la gente. Ahora se hacen de a pedacitos, y entre uno y otro se dibuja.
+
+| Primera visita | Antes | Ahora |
+|---|---|---|
+| Tiempo con la imagen trabada | 27,3 s | 5,9 s |
+| La pausa más larga | 6,1 s | 0,8 s |
+| Aparece la gente | 25 s | 18 s |
+| Termina de cargar | 32 s | 28 s |
+
+La plaza aparece un segundo y medio más tarde que antes, pero ya se puede caminar. La gente llega toda junta y vestida, en vez de aparecer por partes. En la segunda visita Chrome ya tiene los programas guardados, y ninguna pausa pasa de dos décimas.
+
+**La luz de los faroles de mano ya no atraviesa las paredes.** Desde cada farol se tiran 128 rayos sobre un plano de la ciudad y se anota a qué distancia está la primera pared. La placa lo compara con cada punto que ilumina.
+
+![La misma luz al lado de una tapia, antes y ahora](devlog/48-tapia.jpg)
+
+**Lo que casi se escapa.** La primera versión hacía todo un 20 % más lento, y no se notaba porque seguía en 60 cuadros. Para preparar un material se creaba un objeto que heredaba de la malla (`Object.create`), y a Chrome le alcanza con eso para guardar cada malla de una forma distinta. Desde ahí, todo lo que recorre mallas anda peor. Apareció al medir la versión nueva y la vieja una detrás de otra.
