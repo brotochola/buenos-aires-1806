@@ -1,8 +1,8 @@
 // Busca en las paredes donde va cada cartel de la ciudad y lo guarda en carteles/ciudad.json.   npm run carteles   (cada vez que cambia el mapa o plaza.glb)
 // Tira rayos contra los mismos triangulos que se ven: plaza.glb y las casas que arma ciudad/casas.js. Un cartel va donde la pared es lisa en todo su ancho.
-import fs from 'fs'; import path from 'path'; import { armar } from '../ciudad/casas.js'; import { suelo } from '../terreno.js'; import { cruceDe } from '../oeste/relieve.js';
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { armar } from '../ciudad/casas.js'; import { suelo } from '../terreno.js'; import { cruceDe } from '../oeste/relieve.js';
 import { ESTE_OESTE, NORTE_SUR, LUGARES, TAM } from './nombres.js';
-const R = path.join(path.dirname(new URL(import.meta.url).pathname), '..'), lee = f => JSON.parse(fs.readFileSync(path.join(R, f))), mapa = lee('mapa/mapa.json');
+const R = fileURLToPath(new URL('..', import.meta.url)), lee = f => JSON.parse(fs.readFileSync(path.join(R, f))), mapa = lee('mapa/mapa.json');
 
 // ---------- los triangulos, en casilleros de 4 m ----------
 const T = [], C = new Map(), LADO = 4, clave = (i, j) => i * 100003 + j;

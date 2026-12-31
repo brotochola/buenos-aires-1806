@@ -137,7 +137,7 @@ A.lathe(CAL,c,[(8.2,0),(8.2,3.6),(8.5,3.7),(8.5,4.2),(7.7,4.3),(7.7,10.4),(8.3,1
 for i in range(8):
     a=2*math.pi*(i+.5)/8; G=(lambda a:lambda u,v,z:(c[0]+math.cos(a)*(7.55+v)-math.sin(a)*u,c[1]+math.sin(a)*(7.55+v)+math.cos(a)*u,z))(a)
     A.wallh(HIE,G,[arch(0,1.9,c[2]+8.2,10,1,c[2]+5.2)],.0,.22)
-A.lathe(URN,(c[0],c[1],c[2]+11.3),[(7.9*math.cos(i/12*math.pi/2*.93),9.0*math.sin(i/12*math.pi/2*.93)) for i in range(13)],32)
+A.lathe(M('cal_cupula',(.50,.48,.43)),(c[0],c[1],c[2]+11.3),[(7.9*math.cos(i/12*math.pi/2*.93),9.0*math.sin(i/12*math.pi/2*.93)) for i in range(13)],32)
 A.lathe(CAL,(c[0],c[1],c[2]+20.1),[(1.5,0),(1.4,2.6),(1.8,2.8),(1.5,3.1),(.8,4.2),(.12,4.9),(.06,6.6)],12)
 A.flush('catedral')
 
@@ -646,6 +646,15 @@ def carreta(x,z,g,caida=True):
         for (v0,z0),(v1,z1) in zip(pts,pts[1:]): barra(MAD,F,(u,v0*1.01,z0),(u,v1*1.01,z1+.01),.03)
     barra(MAD,F,(1.7,0,h-.12),(6.0,0,.28 if caida else 1.25),.07); barra(MAD,F,(5.8,-.75,.4 if caida else 1.35),(5.8,.75,.4 if caida else 1.35),.06)
     if not caida: barra(MAD,F,(4.6,0,0),(4.6,0,1.2),.05)
+def pano(m,F,u,v0,v1,z0,z1):                         # un paño colgado de una punta del puesto, con sus pliegues; cuelga de a poco mas angosto
+    n=14; fa=R.uniform(0,6.28); a=lambda i,j:(lambda s,t:F(u+math.sin(s*15+fa)*(.012+.030*t)+math.sin(s*6.3+fa*2)*.022*t,lerp_(v0+.05*t,v1-.05*t,s),lerp_(z1-.045*math.sin(math.pi*s),z0+.03*math.sin(s*9+fa),t)))(i/n,j/5)
+    for i in range(n):
+        for j in range(5): A.face(m,[a(i,j),a(i+1,j),a(i+1,j+1),a(i,j+1)])
+lerp_=lambda a,b,t:a+(b-a)*t
+def doblado(m,F,u0,u1,v0,v1,z,h):                    # genero doblado: el lomo redondo hacia la calle y los costados apenas caidos, no una tabla
+    q=[(v0+.012,0),(v0,.25),(v0,.75),(v0+.012,1),(lerp_(v0,v1,.5),1.06),(v1-.01,.97),(v1,.7),(v1,.0)]
+    for (a,b),(c_,d_) in zip(q,q[1:]): A.face(m,[F(u0,a,z+b*h),F(u1,a,z+b*h),F(u1,c_,z+d_*h),F(u0,c_,z+d_*h)])
+    for u in(u0,u1): A.face(m,[F(u,a,z+b*h) for a,b in q])
 def toldo(x,z,g,w=2.6,d=2.0,t=None):
     F=loc(x,z,g); t=t or TELA
     for u,v,h in((-w/2,-d/2,2.0),(w/2,-d/2,2.0),(-w/2,d/2,2.5),(w/2,d/2,2.5)): barra(MAD,F,(u,v,0),(u,v,h),.04)
@@ -657,11 +666,11 @@ def toldo(x,z,g,w=2.6,d=2.0,t=None):
     u=-w/2+.3                                         # baratijas: generos doblados en pilas, y un cajoncito de peines, cintas y rosarios
     while u<w/2-.75:
         an=R.uniform(.34,.50); z=.78
-        for k in range(R.randint(2,6)): g_=R.uniform(.035,.07); q=R.uniform(-.02,.02); A.box(R.choice(GENEROS),F,u+q,u+an+q,-.22+q,.24-q,z,z+g_*.92,True); z+=g_
+        for k in range(R.randint(2,6)): g_=R.uniform(.035,.07); q=R.uniform(-.02,.02); doblado(R.choice(GENEROS),F,u+q,u+an+q,-.24+q,.22-q,z,g_*.94); z+=g_
         u+=an+R.uniform(.04,.10)
     A.box(MAD,F,w/2-.70,w/2-.28,-.25,.30,.78,.86,True); A.box(R.choice(GENEROS),F,w/2-.67,w/2-.31,-.22,.27,.86,.872)
-    for k in range(3): q=-w/2+.35+k*(w-.7)/2.4; A.box(R.choice(GENEROS),F,q,q+.42,.93,.945,1.35,2.18-.05*k)      # pañuelos colgados atras
-import json as _jt; TOLDO=_jt.load(open(os.path.join(AQUI,'toldo.json'))); GENEROS=[TELA,TELB,M('tela_roja',(.34,.055,.045)),M('tela_cruda',(.60,.52,.38)),M('tela_parda',(.20,.13,.08))]
+    for s_ in(-1,1): pano(R.choice(GENEROS),F,s_*(w/2+.02),-.55+R.uniform(-.1,.1),.15+R.uniform(-.1,.2),R.uniform(1.05,1.35),2.10)      # pañuelos colgados en las dos puntas: adelante taparian al que vende
+import json as _jt; TOLDO=_jt.load(open(os.path.join(AQUI,'toldo.json'))); GENEROS=[TELA,TELB,M('tela_roja',(.20,.045,.035)),M('tela_cruda',(.47,.40,.29)),M('tela_parda',(.17,.115,.075))]
 def canasto(x,z,y=0,r=.3):
     aros=[(r*(.72+.30*math.sin(k/7*1.45))*(1+(.035 if k%2 else 0)),r*.86*k/7) for k in range(8)]; A.lathe(PAJA,(x,-z,y),aros+[(r*1.09,r*.88),(r*1.07,r*.95),(r*.94,r*.9),(r*.9,r*.6)],18)
     A.lathe(PAJA,(x,-z,y+r*.5),[(r*.92,0),(.001,.01)],10); c=R.choice([NARANJA,LIMA,ZAPA,PANC]); q=r*R.uniform(.24,.30)*(1.35 if c in(ZAPA,PANC) else 1)

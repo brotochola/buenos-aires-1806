@@ -43,6 +43,10 @@ def suelo():                                                         # mismo ter
         return np.where(d < 0, np.where(d < -4, 0, q - q * -d / 4), np.minimum(b, -2.9 * (1 - sm(5, 9.5, d)) * (1 - sm(186, 215, z))))
     return f
 
+def malla(f):                                                        # la misma grilla que dibuja el juego (GRILLA en terreno.js). Con otra, en las bajadas el piso calculado quedaba por debajo del dibujado, a oscuras
+    X, Z = np.meshgrid(np.arange(-330, 330.1, 2.4), np.arange(-290, 331.7, 2.4), indexing='ij'); v = np.stack([X, f(X, Z), Z], 2).reshape(-1, 3); nz = X.shape[1]; i = (np.arange(X.shape[0] - 1)[:, None] * nz + np.arange(nz - 1)).ravel()
+    return v, np.concatenate([np.stack([i, i + 1, i + nz], 1), np.stack([i + 1, i + nz + 1, i + nz], 1)])
+
 ESC = None
 def abre(V, F):
     global ESC
@@ -88,7 +92,7 @@ def punto(I, c, u, v):                                               # el punto 
     D = I['dens'][c]; an, al = I['a1'][c] - I['a0'][c], I['b1'][c] - I['b0'][c]; ma, mb = np.minimum(.02, an * .25), np.minimum(.02, al * .25)
     return I['U'][c] * (I['a0'][c] + np.clip(u * D, ma, an - ma))[:, None] + I['W'][c] * (I['b0'][c] + np.clip(v * D, mb, al - mb))[:, None] + I['N'][c] * I['d'][c][:, None]
 def main():
-    P = cargar(); f = suelo(); g = np.arange(-340, 341, 2.); X, Z = np.meshgrid(g, np.arange(-300, 341, 2.), indexing='ij'); gv = np.stack([X, f(X, Z), Z], 2).reshape(-1, 3); nz = X.shape[1]; i = (np.arange(X.shape[0] - 1)[:, None] * nz + np.arange(nz - 1)).ravel(); gf = np.concatenate([np.stack([i, i + 1, i + nz], 1), np.stack([i + 1, i + nz + 1, i + nz], 1)])
+    P = cargar(); f = suelo(); gv, gf = malla(f); g = np.arange(-340, 341, 2.)
     V, F, b = [gv], [gf], len(gv)
     for _, v, c, *_x in P: V.append(v); F.append(c + b); b += len(v)
     V, F = np.concatenate(V), np.concatenate(F); O, C, UV, I = despliega(P)
