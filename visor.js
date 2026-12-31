@@ -436,24 +436,29 @@ let afinando = false; async function afinar() { // prepara cada material fino si
   if (afinando || fino || !nivel) return; afinando = true; const G = new Map(); esc.traverse(o => { if (o.isMesh && o.material?.userData?.hacer) { if (!G.has(o.material)) G.set(o.material, []); G.get(o.material).push(o); } });
   // los que comparten programa van juntos: se compila uno solo y se cambian todos
   const C = new Map(); for (const [s, os] of G) { const f = s.userData.hacer(), c = f.customProgramCacheKey(); if (!C.has(c)) C.set(c, []); C.get(c).push([s, f, os]); }
-  const L = [...C.values()].sort((a, b) => (b.some(x => x[2].includes(suelito)) - a.some(x => x[2].includes(suelito))) || b.length - a.length); let k = 0; const t0 = performance.now(), ant = avisos.length;
-  for (const grupo of L) {
+  const L = [...C.values()].sort((a, b) => (b.some(x => x[2].includes(suelito)) - a.some(x => x[2].includes(suelito))) || b.length - a.length); let k = 0, pedido = 0; const A_LA_VEZ = 4, t0 = performance.now(), ant = avisos.length; // el navegador los arma en otros hilos: de a uno tardaba el doble
+  const uno = async grupo => {
     pasoFino = `Materiales: ${++k} de ${L.length}.`; dice('nota', { txt: `Preparando materiales: ${k} de ${L.length}` }); diag();
     try {
-      const g = new THREE.Group(); for (const i of [false, true]) { let ya = false; for (const [, f, os] of grupo) { const p = f.userData.partes, o = (p || !ya) && os.find(o => !!o.isInstancedMesh === i); if (!o) continue; for (const m of p || [f]) { const d = i ? new THREE.InstancedMesh(o.geometry, m, 1) : new THREE.Mesh(o.geometry, m); d.receiveShadow = true; d.frustumCulled = false; g.add(d); } if (!p) ya = true; } }
-      const rt = R.getRenderTarget(); R.setRenderTarget(comp.renderTarget1); const pr = R.compileAsync(g, cam, esc); R.setRenderTarget(rt); await pr; if (avisos.length > ant) break;
+      const g = new THREE.Group(); for (const i of [false, true]) { let ya = false; for (const [, f, os] of grupo) { const p = f.userData.partes, o = (p || !ya) && os.find(o => !!o.isInstancedMesh === i); if (!o) continue; for (const m of p || [f]) { const d = i ? new THREE.InstancedMesh(o.geometry, m, 1) : new THREE.Mesh(o.geometry, m); if (o.instanceColor) d.instanceColor = o.instanceColor; /* con color por copia es otro programa */ d.receiveShadow = true; d.frustumCulled = false; g.add(d); } if (!p) ya = true; } }
+      const rt = R.getRenderTarget(); R.setRenderTarget(comp.renderTarget1); const pr = R.compileAsync(g, cam, esc); R.setRenderTarget(rt); await pr; if (avisos.length > ant) return;
       for (const [s, f, os] of grupo) for (const o of os) { o.userData.simple = s; o.userData.fina = f; if (nivel) o.material = f; }
-    } catch (e) { console.error(e); falla('No se pudo preparar un material: ' + (e?.message || e)); break; }
+    } catch (e) { console.error(e); falla('No se pudo preparar un material: ' + (e?.message || e)); }
     await new Promise(r => setTimeout(r, 30));
-  }
+  };
+  await Promise.all(Array.from({ length: A_LA_VEZ }, async () => { while (L.length > pedido && avisos.length === ant) await uno(L[pedido++]); }));
   afinando = false; if (avisos.length > ant) { esc.traverse(o => { if (o.isMesh && o.userData.simple) o.material = o.userData.simple; }); nivel = 0; } else { fino = true; OE?.materiales(); dice('nota', {}); } pasoFino = `Materiales listos en ${((performance.now() - t0) / 1000).toFixed(1)} s.`; diag();
 }
 
-// Deja listo algo que todavia no se ve: compila sus materiales sin frenar, y sube sus fotos de a una por cuadro. Si no, todo eso pasaba junto la primera vez que alguien se acercaba, y se trababa
-async function calienta(o) {
-  const F = new Set(); o.traverse(m => { for (const x of [].concat(m.material || [])) for (const k in x) if (x[k]?.isTexture && (x[k].image || x[k].source?.data)) F.add(x[k]); });
-  const rt = R.getRenderTarget(); R.setRenderTarget(comp.renderTarget1); const pr = R.compileAsync(o, cam, esc); R.setRenderTarget(rt); await pr;
-  for (const f of F) { R.initTexture(f); await new Promise(r => requestAnimationFrame(r)); }
+// Deja listo todo lo que esta en la escena y todavia no se vio: arma sus programas sin frenar, y sube sus fotos de a una por cuadro. Si no, eso pasaba la primera vez que alguien se acercaba:
+// un cuarto de segundo por cada programa, y un decimo cuando aparecia de cerca un tipo de persona nuevo, con sus ocho fotos juntas. Se puede volver a llamar cuando se agrega algo: lo que ya esta no se repite
+async function estrena() {
+  V?.probador(); const M = new Map(), cuadro = () => new Promise(r => requestAnimationFrame(r)), F = new Set(); esc.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material || [])) M.set(m.uuid + (o.isSkinnedMesh ? 'h' : '') + (o.isInstancedMesh ? 'r' : '') + (o.instanceColor ? 'c' : ''), o); });
+  const L = [...M.values()], esperan = []; for (let i = 0; i < L.length;) { const t = performance.now(); while (i < L.length && performance.now() - t < 3) { const lote = L.slice(i, i += 4), rt = R.getRenderTarget(); R.setRenderTarget(comp.renderTarget1); esperan.push(R.compileAsync({ traverse: f => lote.forEach(f), traverseVisible() { } }, cam, esc)); R.setRenderTarget(rt); } await cuadro(); }
+  await Promise.all(esperan); for (const p of R.info.programs) { const t = performance.now(); p.getUniforms(); p.getAttributes(); if (performance.now() - t > 1) await cuadro(); } // three.js le pregunta a la placa por cada variable del programa recien al usarlo, y cada pregunta espera a que la placa termine lo que estaba haciendo
+  if (tactil) return; // en el telefono la memoria no sobra: las fotos suben cuando hacen falta
+  const foto = t => { if (t?.isTexture && t.version && !t.isRenderTargetTexture && R.properties.get(t).__version !== t.version) F.add(t); }; for (const o of L) for (const m of [].concat(o.material)) { for (const k in m) foto(m[k]); const u = R.properties.get(m).uniforms; for (const k in u) foto(u[k]?.value); }
+  for (const f of F) { R.initTexture(f); await cuadro(); }
 }
 
 // ---------- medidas para el panel ----------
@@ -676,7 +681,7 @@ async function empezar() {
     const { scene } = await new GLTFLoader().parseAsync(glb, ''); scene_ = scene; const far = await (await fetch('faroles.json')).json(); alCargar(() => { }, Math.min(8, R.capabilities.getMaxAnisotropy())); const cache = {}, tono = Object.fromEntries(FUENTES.map(f => [f[0], TONO[f[2]]]));
     scene.updateMatrixWorld(true); const PZ = {}, INS = await (await fetch('piezas.json')).json(), ARB = await (await fetch('arboles.json')).json(), sacar = []; scene.traverse(o => { if (!o.isMesh) return; const [ed, mt] = (o.name.includes('__') ? o.name : o.parent.name).split('__'); if (ed === 'costa') return void sacar.push(o); /* los barcos viejos */ if (ed.startsWith('pz_')) { const k = ed.slice(3); (PZ[k] ??= []).push([plana(o), cache['pz' + mt] ??= materia(o.material.name, o.material.color, TONO[2])]); sacar.push(o); return; } const n = (o.material.name || mt), k = ed + n; o.material = cache[k + (MENUDO.test(`${ed}__${n}`) ? 1 : 0)] ??= materia(n, o.material.color, tono[ed] || '#888', { ruina: RUINA[ed] ?? 1 }, !!o.geometry.attributes.uv && !MENUDO.test(`${ed}__${n}`)); o.castShadow = true; o.receiveShadow = true; if (ed === 'pulperia' && n === 'teja') o.material = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }); /* tapa la luz, no se ve: encima van las tejas */ cortar(o); if (!/^(fruta|urna)/.test(n)) PARED.push(o); });
     for (const o of sacar) o.removeFromParent(); dice('paso', { txt: 'Levantando la ciudad' }); CIUDAD = await ponerCiudad({ esc, materia, lod, PZ, tono: TONO[2] }); PARED.push(...CIUDAD.solidos); scene.add(CIUDAD.grupo); esc.add(scene); CIUDAD.reparte({ x: 0, y: 200, z: 0 }); mapaAlturas(scene); ponerMapa(scene); for (const o of CIUDAD.solidos) cortar(o); terreno(); const campo = ponerOeste({ esc, falla }).catch(e => { console.error(e); falla('No se pudo cargar el campo: ' + (e?.message || e)); return null; }); ponerManchas(); hacerRio(esc, conFina); flamea(); ponerReloj(); ponerFaroles(luces(far), 7); ponerPiezas(PZ, INS); ponerVerde([...ARB, ...CIUDAD.arboles]); const verde = ponerPlantas({ esc, INS, CIU: CIUDAD.piezas, frutales: FRUTALES, choca, troncos: TRONCOS }).catch(e => { console.error(e); falla('No se pudieron cargar las plantas: ' + (e?.message || e)); return null; }); armar();
-    paredes(); recibe(); camara(1); ajusta(true); luz(); verPlano(); repartir(true); lista = true; congela(scene_); dice('lista'); PLA = await verde; if (PLA) repartir(true); OE = await campo; OE?.cuadro(cam); await new Promise(r => setTimeout(r, 250)); afinar(); ponerPulperia({ esc, halo, falla }).then(p => { PUL = p; p.momento(cualMomento() === 3); }).catch(e => { console.error(e); falla('No se pudo cargar la pulpería: ' + e.message); }); poblar().catch(e => { console.error(e); falla('No se pudo cargar la gente: ' + e.message); });
+    paredes(); recibe(); camara(1); ajusta(true); luz(); verPlano(); repartir(true); lista = true; congela(scene_); dice('lista'); PLA = await verde; if (PLA) repartir(true); OE = await campo; OE?.cuadro(cam); await new Promise(r => setTimeout(r, 250)); const tareas = [afinar(), ponerPulperia({ esc, halo, falla }).then(p => { PUL = p; p.momento(cualMomento() === 3); }).catch(e => { console.error(e); falla('No se pudo cargar la pulpería: ' + e.message); }), poblar().catch(e => { console.error(e); falla('No se pudo cargar la gente: ' + e.message); })]; await Promise.all(tareas); await estrena();
   } catch (e) { console.error(e); falla('No se pudo cargar la plaza: ' + (e?.message || e)); }
 }
 let OE = null, HAB = null; // el campo, de la plaza a Flores: oeste/oeste.js
