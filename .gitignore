@@ -6,8 +6,8 @@ blender/planta.json
 node_modules
 blender/ao.bin
 blender/ao.json
-tex/ao.webp
-tex/ao_piso.webp
+recursos/tex/ao.webp
+recursos/tex/ao_piso.webp
 pruebas/node_modules
 package-lock.json
 blender/ciudad.bin

@@ -1,6 +1,6 @@
 // Busca caras de las casas del centro que ocupan el mismo plano y se pisan: son las que titilan al mover la camara.  node pruebas/encimadas.mjs
-import fs from 'fs'; import { armar } from '../ciudad/casas.js'; import { suelo } from '../terreno.js';
-const mapa = JSON.parse(fs.readFileSync(new URL('../mapa/mapa.json', import.meta.url))), { bloques } = armar(mapa, suelo), JUNTAS = .012;
+import fs from 'fs'; import { armar } from '../mundo/ciudad/casas.js'; import { suelo } from '../src/terreno.js';
+const mapa = JSON.parse(fs.readFileSync(new URL('../mundo/mapa/mapa.json', import.meta.url))), { bloques } = armar(mapa, suelo), JUNTAS = .012;
 const recorta = (S, T) => { let P = S, s = 0; for (let i = 0; i < 3; i++) { const a = T[i], b = T[(i + 1) % 3]; s += a[0] * b[1] - b[0] * a[1]; } if (s < 0) T = [T[2], T[1], T[0]];
   for (let i = 0; i < 3 && P.length; i++) { const [a, b] = [T[i], T[(i + 1) % 3]], d = p => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]), Q = []; for (let j = 0; j < P.length; j++) { const p = P[j], q = P[(j + 1) % P.length], e = d(p), f = d(q); if (e >= 0) Q.push(p); if (e * f < 0) { const t = e / (e - f); Q.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } P = Q; }
   let A = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; A += p[0] * q[1] - q[0] * p[1]; } return Math.abs(A) / 2; };

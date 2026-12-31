@@ -1,9 +1,9 @@
 // Las posturas de posturas.js, para Blender: de parado a sentado (o acodado) en 40 cuadros. Uso: node posturas.mjs salida.json hombre:Naipes paisano:Acodado ...
-import fs from 'fs'; import * as THREE from '../../lib/three.js'; import { clipsDe } from '../../posturas.js';
+import fs from 'fs'; import * as THREE from '../../src/lib/three.js'; import { clipsDe } from '../../mundo/pulperia/posturas.js';
 const N = 40, R = {}, [, , sale, ...L] = process.argv;
 // del .glb hacen falta solo los huesos y los clips: las mallas y las fotos se sacan antes de leerlo
 async function lee(q) {
-  const b = fs.readFileSync(new URL(`../../vida/${q}.glb`, import.meta.url)), n = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + n)), bin = b.subarray(28 + n); for (const o of j.nodes) { delete o.mesh; delete o.skin; } const huesos = new Set(j.skins[0].joints); for (const k of ['meshes', 'skins', 'materials', 'textures', 'images', 'samplers', 'extensionsRequired', 'extensionsUsed']) delete j[k];
+  const b = fs.readFileSync(new URL(`../../mundo/vida/${q}.glb`, import.meta.url)), n = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + n)), bin = b.subarray(28 + n); for (const o of j.nodes) { delete o.mesh; delete o.skin; } const huesos = new Set(j.skins[0].joints); for (const k of ['meshes', 'skins', 'materials', 'textures', 'images', 'samplers', 'extensionsRequired', 'extensionsUsed']) delete j[k];
   j.buffers = [{ byteLength: bin.length, uri: 'data:application/octet-stream;base64,' + bin.toString('base64') }]; const g = await new THREE.GLTFLoader().parseAsync(JSON.stringify(j), ''); g.scene.traverse(o => { if ([...huesos].some(i => j.nodes[i].name === o.name)) o.isBone = true; }); return g;
 }
 globalThis.self ??= globalThis; globalThis.ProgressEvent ??= class { };

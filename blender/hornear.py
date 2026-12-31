@@ -1,8 +1,8 @@
 # Hornea las sombritas de los rincones (oclusion ambiental): cuanto lugar libre hay alrededor de cada punto de pared, techo y piso.
 # No depende de la hora: se hace una vez por cada cambio del modelo. Despues de plaza.py y antes de chico.mjs.
 #   pip install numpy scipy trimesh embreex pillow
-# Sale:  tex/ao.webp       paredes y techos, desplegados en una sola imagen (el despliegue, "uv", lo arma este archivo)
-#        tex/ao_piso.webp  el suelo visto desde arriba
+# Sale:  recursos/tex/ao.webp       paredes y techos, desplegados en una sola imagen (el despliegue, "uv", lo arma este archivo)
+#        recursos/tex/ao_piso.webp  el suelo visto desde arriba
 #        blender/ao.bin y ao.json: el uv de cada vertice, que chico.mjs mete en plaza.glb
 import json, os, re, sys, time
 import numpy as np, trimesh
@@ -109,14 +109,14 @@ def main():
         yy, xx = np.nonzero(de >= 0); c = de[yy, xx]; u, v = xx + .5 - I['X'][c] - 1.5, yy + .5 - I['Y'][c] - 1.5; gi = I['gi'][c]; u, v = np.where(gi, v, u), np.where(gi, u, v)
         Q = punto(I, c, u, v); ao = calcula(pool, Q, I['N'][c], 'paredes y techos'); M = np.zeros((LADO, LADO), np.float32); M[yy, xx] = ao
         ce = distance_transform_edt(de < 0, return_distances=False, return_indices=True); M = M[tuple(ce)]; M[0:4] = np.clip((np.arange(LADO) + .5) / RAMPA, 0, 1)      # rellena lo vacio con el vecino, y arriba la rampa
-        Image.fromarray((np.clip(M, 0, 1) * 255 + .5).astype(np.uint8)).convert('RGB').save(os.path.join(RAIZ, 'tex/ao.webp'), quality=82, method=5)
+        Image.fromarray((np.clip(M, 0, 1) * 255 + .5).astype(np.uint8)).convert('RGB').save(os.path.join(RAIZ, 'recursos/tex/ao.webp'), quality=82, method=5)
         # piso: solo donde hay algo a menos de RADIO; el resto queda en blanco
         g = (np.arange(LADO) + .5) / LADO * AREA - AREA / 2; oc = np.zeros((LADO, LADO), bool); T = V[F[len(gf):]]; T = T[(T[:, :, 1].min(1) < 2.2)]; l = np.linalg.norm(T - np.roll(T, 1, 1), axis=2).max(1)
         for j in np.linspace(0, 1, 60):
             for w in (T[:, 0] + (T[:, 1] - T[:, 0]) * j, T[:, 1] + (T[:, 2] - T[:, 1]) * j, T[:, 2] + (T[:, 0] - T[:, 2]) * j):
                 a = ((w[:, 0] - CENTRO[0] + AREA / 2) / AREA * LADO).astype(int); e = ((w[:, 2] - CENTRO[1] + AREA / 2) / AREA * LADO).astype(int); k = (a >= 0) & (e >= 0) & (a < LADO) & (e < LADO) & (w[:, 1] < 2.6); oc[e[k], a[k]] = True
         yy, xx = np.nonzero(distance_transform_edt(~oc) * AREA / LADO < RADIO); x, z = g[xx] + CENTRO[0], g[yy] + CENTRO[1]; Q = np.stack([x, f(x, z), z], 1); ao = calcula(pool, Q, np.tile([[0., 1, 0]], (len(Q), 1)), 'piso'); M = np.ones((LADO, LADO), np.float32); M[yy, xx] = ao
-        M = gaussian_filter(M, .7); Image.fromarray((np.clip(M, 0, 1) * 255 + .5).astype(np.uint8)).convert('RGB').save(os.path.join(RAIZ, 'tex/ao_piso.webp'), quality=82, method=5)
+        M = gaussian_filter(M, .7); Image.fromarray((np.clip(M, 0, 1) * 255 + .5).astype(np.uint8)).convert('RGB').save(os.path.join(RAIZ, 'recursos/tex/ao_piso.webp'), quality=82, method=5)
         # uv de cada vertice. Un vertice que esta en dos paños se duplica
         bin_, meta, off = [], {}, 0; me = [(i, trimesh.Trimesh(v, c, process=False).vertex_normals) for i, (nom, v, c, *_x) in enumerate(P) if MENUDO.match(nom)]
         pv = np.concatenate([P[i][1] for i, _ in me]); pn = np.concatenate([n for _, n in me]); aov = np.maximum(calcula(pool, pv, pn, 'lo menudo'), calcula(pool, pv, -pn, 'lo menudo, del otro lado')); k = 0; luz = {}

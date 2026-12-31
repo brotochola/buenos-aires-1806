@@ -1,4 +1,4 @@
-"""Carreta tucumana (segun Vidal) y rueda suelta para que gire. Deja vida/carreta.glb y vida/rueda.glb"""
+"""Carreta tucumana (segun Vidal) y rueda suelta para que gire. Deja mundo/vida/carreta.glb y mundo/vida/rueda.glb"""
 import os,sys
 AQ=os.path.dirname(os.path.abspath(__file__)); src=open(AQ+'/plaza.py').read(); __file__=AQ+'/plaza.py'
 exec(open(AQ+'/recova.py').read().split('# ---------- alas')[0])
@@ -19,7 +19,7 @@ def sale(n):
         if b:
             for l in list(b.inputs['Base Color'].links)+list(b.inputs['Normal'].links): m.node_tree.links.remove(l)
             b.inputs['Base Color'].default_value=m.diffuse_color
-    bpy.ops.export_scene.gltf(filepath=os.path.dirname(AQ)+f'/vida/{n}.glb',export_texcoords=False); A=Acc()
+    bpy.ops.export_scene.gltf(filepath=os.path.dirname(AQ)+f'/mundo/vida/{n}.glb',export_texcoords=False); A=Acc()
 rueda=lambda *a:None
 carreta(0,0,0,False); sale('carreta')
 rueda0(ID,0,0,1.15); sale('rueda')

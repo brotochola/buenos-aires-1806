@@ -1,6 +1,6 @@
 // Recorre todos los arroyos y zanjones, metro a metro: que siempre haya por donde salir, y que la barranca no sea mas ancha que lo que esperan los puentes y los vados. Tarda un segundo y no abre el navegador.
 //   node pruebas/orillas.mjs         PERFIL=zanjon,metro dibuja el corte de un lugar
-import { ARROYOS, cauce, hondura, AGUA } from '../oeste/relieve.js';
+import { ARROYOS, cauce, hondura, AGUA } from '../mundo/oeste/relieve.js';
 const SUBE = Math.tan(.92), CADA = 1; let mal = 0; // .92 radianes: lo mas empinado que sube el que camina (fisica.js)
 const en = (a, s) => { for (let i = 0; i + 3 < a.p.length; i += 2) { const dx = a.p[i + 2] - a.p[i], dz = a.p[i + 3] - a.p[i + 1], l = Math.hypot(dx, dz); if (s <= l) return [a.p[i] + dx * s / l, a.p[i + 1] + dz * s / l, -dz / l, dx / l]; s -= l; } return null; };
 for (const a of ARROYOS) {

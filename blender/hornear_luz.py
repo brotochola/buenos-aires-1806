@@ -2,7 +2,7 @@
 # De cada punto de pared y de piso salen rayos en todas direcciones. El que se escapa trae el color del cielo; el que choca trae
 # el color de lo que toco, iluminado por el sol y por el rebote anterior. Se repite y la luz va dando vueltas, como en la realidad.
 # De noche, ademas, entran los faroles (con sus sombras) y las ventanas prendidas.
-# Sale, por momento:  tex/luz_*.webp (paredes y techos, mismo despliegue que ao.webp), luz_*_piso.webp y luz_*_sondas.webp
+# Sale, por momento:  recursos/tex/luz_*.webp (paredes y techos, mismo despliegue que ao.webp), luz_*_piso.webp y luz_*_sondas.webp
 # (una grilla de puntos en el aire, para lo que se mueve: la gente toma de ahi la luz del lugar donde esta parada)
 #   python hornear_luz.py [rayos]      despues de hornear.py y con el mismo plaza.glb
 import json, math, os, sys, tempfile, time
@@ -103,7 +103,7 @@ def limpia(M, de, pasos=(1, 2, 3)):                                  # saca el g
 def velas_pulperia():                                                # las velas de adentro: por la puerta abierta, la luz sale a la vereda
     return [[x, z, -y] for x, y, z in json.load(open(os.path.join(H.AQUI, 'pulperia/planos.json')))['velas']]
 def faroles():                                                       # los mismos que luces() en visor.js
-    L = json.load(open(os.path.join(RAIZ, 'faroles.json'))); q = [l[:3] for i, l in enumerate(L) if (i % 2 if abs(l[2]) < 17.5 and abs(l[0]) < 67 else (i * .6180339) % 1 < .58)]
+    L = json.load(open(os.path.join(RAIZ, 'mundo/plaza/faroles.json'))); q = [l[:3] for i, l in enumerate(L) if (i % 2 if abs(l[2]) < 17.5 and abs(l[0]) < 67 else (i * .6180339) % 1 < .58)]
     q += [[x + math.cos(g) * 1.45 - math.sin(g) * 1.6, 1.95, z - math.sin(g) * 1.45 - math.cos(g) * 1.6] for x, z, g in ((-50, 60, .5), (-41, 66, 1.1), (34, 60, 2.2))] + [[x, .5, z] for x, z in ((-45.5, 63), (31, 64.5), (12, 58))]; q += velas_pulperia(); return np.array(q) - [0, .04, 0]
 
 def main():
@@ -146,11 +146,11 @@ def main():
         if noche: D = np.zeros_like(M); D[yy, xx] = Da[q]; M += limpia(D, de, (1,))
         M = M[tuple(ce)]; J = np.zeros((NP, NP, 3), np.float32); J[pj, pi_] = Bp[q]; J = J[tuple(cp)]; J = limpia(J, np.zeros((NP, NP), int), (1,))
         if noche: D = np.zeros_like(J); D[pj, pi_] = Dp[q]; J += D[tuple(cp)]
-        top = float(max(np.percentile(M[yy, xx], 99.7), np.percentile(J[pj, pi_], 99.9))) * 1.1; enc = lambda A: Image.fromarray((np.sqrt(np.clip(A / top, 0, 1)) * 255 + .5).astype(np.uint8)); enc(M).save(os.path.join(RAIZ, f'tex/luz_{nom}.webp'), quality=80, method=5); enc(J).save(os.path.join(RAIZ, f'tex/luz_{nom}_piso.webp'), quality=88, method=5)
+        top = float(max(np.percentile(M[yy, xx], 99.7), np.percentile(J[pj, pi_], 99.9))) * 1.1; enc = lambda A: Image.fromarray((np.sqrt(np.clip(A / top, 0, 1)) * 255 + .5).astype(np.uint8)); enc(M).save(os.path.join(RAIZ, f'recursos/tex/luz_{nom}.webp'), quality=80, method=5); enc(J).save(os.path.join(RAIZ, f'recursos/tex/luz_{nom}_piso.webp'), quality=88, method=5)
         L0 = As[0, q]; ts = float(np.percentile(L0, 99.9)) * 1.1; S = np.zeros((4 * ns, 4 * ns, 3)); 
         for a in range(4):
             S[a * ns:(a + 1) * ns, :ns] = np.sqrt(np.clip(L0[a] / ts, 0, 1))
             for j in range(3): S[a * ns:(a + 1) * ns, (j + 1) * ns:(j + 2) * ns] = np.clip(2 * As[j + 1, q, a] / np.maximum(L0[a], 1e-6) * .25 + .5, 0, 1)
-        Image.fromarray((S * 255 + .5).astype(np.uint8)).save(os.path.join(RAIZ, f'tex/luz_{nom}_sondas.webp'), quality=90, method=5); ab = Bp[q][(np.abs(Qp[:, 0]) < 40) & (Qp[:, 2] > 40) & (Qp[:, 2] < 80)].mean(0); tab[nom] = dict(top=round(top, 5), sondas=round(ts, 5), abierto=[round(float(v), 5) for v in ab]); print(nom, tab[nom], [os.path.getsize(os.path.join(RAIZ, f'tex/luz_{nom}{s}.webp')) // 1024 for s in ('', '_piso', '_sondas')], flush=True)
-    json.dump(tab, open(os.path.join(RAIZ, 'tex/luz.json'), 'w'))
+        Image.fromarray((S * 255 + .5).astype(np.uint8)).save(os.path.join(RAIZ, f'recursos/tex/luz_{nom}_sondas.webp'), quality=90, method=5); ab = Bp[q][(np.abs(Qp[:, 0]) < 40) & (Qp[:, 2] > 40) & (Qp[:, 2] < 80)].mean(0); tab[nom] = dict(top=round(top, 5), sondas=round(ts, 5), abierto=[round(float(v), 5) for v in ab]); print(nom, tab[nom], [os.path.getsize(os.path.join(RAIZ, f'recursos/tex/luz_{nom}{s}.webp')) // 1024 for s in ('', '_piso', '_sondas')], flush=True)
+    json.dump(tab, open(os.path.join(RAIZ, 'recursos/tex/luz.json'), 'w'))
 if __name__ == '__main__': main()

@@ -8,41 +8,60 @@ La Plaza Mayor y la Plaza del Fuerte de Buenos Aires en tiempos de las Invasione
 
 ## Qué hay en cada carpeta
 
+En la raíz están la página (`index.html`) y seis carpetas. No hay build: lo que está en el repo es lo que corre.
+
+| Carpeta | Qué tiene |
+|---|---|
+| `src/` | El programa: los tres hilos y lo que comparten |
+| `mundo/` | Lo que hay en el juego. Una carpeta por tema, cada una con su código, sus modelos y sus datos |
+| `recursos/` | Lo que usan varios temas: texturas, tipografías, sonidos y diálogos |
+| `blender/` | Con qué se hacen los modelos y la luz |
+| `pruebas/` | Las comprobaciones: velocidad, sombras, noche, y fotos de cualquier lugar y hora |
+| `docs/` | El devlog, lo que falta, los planes y la investigación |
+
+### `src/`
+
 | Dónde | Qué |
 |---|---|
-| `index.html`, `principal.js` | La página y el hilo principal: teclado, mouse y panel. Sin build. |
-| `ajustes.js`, `panel.js` | Todos los parámetros del dibujo en una tabla, y el panel que se arma con ella. |
-| `pinta.js`, `visor.js`, `materia.js` | El hilo de dibujo: three.js sobre un OffscreenCanvas, y los materiales. |
-| `estreno.js`, `juntar.js`, `recorte.js`, `detalle.js` | Que ande rápido: no dibujar lo que la placa todavía no preparó, juntar dibujos, mandar solo lo que se ve y fundir un modelo con otro. |
-| `imagen.js`, `faroles.js` | La sombra de los rincones y el color final, y las sombras a la luz de los faroles. |
-| `rio.js`, `playa.js` | El agua, las olas, los barcos, y todo lo que hay en la costa. |
-| `pulperia.js`, `pulperia/` | La pulpería de la esquina: modelo, luz de las velas, puertas de día y de noche, y contra qué se choca. |
-| `fisica.js` | El hilo de física: Rapier (WASM). |
-| `datos.js`, `terreno.js` | Lo que comparten los tres: medidas, vistas, columnas y la forma del piso. |
-| `lib/` | three.js, Rapier y sab-polyfill, listos para importar desde un worker. `armar.mjs` los vuelve a generar. |
-| `fuentes/` | Tipografías de los papeles pegados en las paredes. |
-| `plaza.glb` | El modelo que baja la página. |
-| `piezas.json`, `arboles.json`, `faroles.json` | Dónde va cada reja, puerta, balcón, árbol y farol. |
-| `tex/` | Texturas listas: `_c` es color, `_n` es normal (rojo y verde) más relieve (azul). `ao` y `ao_piso` son las sombritas horneadas. |
-| `texturas-originales/` | Las fotos de Poly Haven y el script que las empaqueta. |
-| `blender/` | `plaza.py` genera todo, `recova.py` tiene la Recova, `plaza.blend` es el resultado para abrir en Blender. |
-| `vida.js`, `vida/` | Gente y carretas. `vida/muestra.html` los muestra juntos. |
-| `charla.js`, `dialogos/` | Las conversaciones. Los `.ink` son texto: se editan y se recarga la página. |
-| `vecinos.js`, `personas.js` | Quién es cada uno, sus horarios, oficios y chismes. |
-| `blender/fauna/` | Animales y objetos: cómo se les pasa el esqueleto y se achican. |
-| `cielo/` | Estrellas reales y Vía Láctea, y el código que las arma. |
-| `blender/pulperia/` | Cómo se arma y se ilumina la pulpería, y de dónde se bajan los muebles. |
-| `pruebas/` | Fotos automáticas de cualquier lugar y hora. |
-| `sonido/` | Loop de guitarra, todavía sin conectar. |
-| `blender/gente/` | Cómo se arma cada persona: cuerpo, tela simulada, esqueleto y versiones. |
-| `mapa/` | El mapa de 1806 en código, del río a Flores. |
-| `ciudad/` | Las casas del centro, fuera de las manzanas de la plaza. Salen del mapa al cargar. |
-| `oeste/` | El campo: relieve, arroyos, quintas, chacras, ranchos y quién vive ahí. Sale del mapa. |
-| `plantas/` | Parrales, macetas, enredaderas y frutales del centro, y el dibujo de sus hojas. |
-| `referencias/` | Investigación con fuentes: el río, la naturaleza, el camino al oeste, la pulpería, planos y grabados. |
-| `HANDOFF.md` | Para retomar el proyecto en otro chat: estado, reglas y trampas conocidas. |
-| `BACKLOG.md` | Todo lo que falta hacer, en orden y con número. |
-| `PLAN.md` | Las reglas del juego y las decisiones ya tomadas. |
+| `principal.js` | El hilo de la página: teclado, mouse y panel. Arranca los otros dos |
+| `pinta.js` | El hilo de dibujo: three.js sobre un OffscreenCanvas. Lo que hace está en `dibujo/` |
+| `fisica.js` | El hilo de física: Rapier (WASM) |
+| `datos.js`, `terreno.js`, `ajustes.js`, `rutas.js` | Lo que comparten: medidas, vistas, columnas, la forma del piso, los parámetros del dibujo y de dónde se baja todo |
+| `pagina/` | El panel, el mapa, las conversaciones y el sonido |
+| `dibujo/visor.js`, `materia.js` | La escena, y los materiales con su luz |
+| `dibujo/imagen.js`, `faroles.js`, `marca.js` | La sombra de los rincones y el color final, las sombras a la luz de los faroles, y la marca del destino |
+| `dibujo/estreno.js`, `juntar.js`, `recorte.js`, `detalle.js` | Que ande rápido: no dibujar lo que la placa todavía no preparó, juntar dibujos, mandar solo lo que se ve y fundir un modelo con otro |
+| `lib/` | three.js, Rapier, ink y sab-polyfill, listos para importar desde un worker. `armar.mjs` los vuelve a generar |
+
+### `mundo/`
+
+| Dónde | Qué |
+|---|---|
+| `plaza/` | `plaza.glb`, dónde va cada reja, puerta, balcón, árbol, farol y papel pegado, el piso y el mercado |
+| `playa/` | El agua, las olas, los barcos y todo lo que hay en la costa |
+| `pulperia/` | La de la esquina: modelo, luz de las velas, puertas, contra qué se choca, y su gente |
+| `ciudad/` | Las casas del centro, fuera de las manzanas de la plaza. Salen del mapa al cargar |
+| `oeste/` | El campo: relieve, arroyos, quintas, chacras, ranchos y quién vive ahí. Sale del mapa |
+| `plantas/` | Parrales, macetas, enredaderas y frutales del centro, y el dibujo de sus hojas |
+| `vida/` | Gente, animales y carretas: los modelos, quién es cada uno (`vecinos.js`), qué dice (`personas.js`). `muestra.html` los muestra juntos |
+| `carteles/` | Los nombres de calles y negocios, y en qué pared va cada uno |
+| `mapa/` | El mapa de 1806 en código, del río a Flores |
+| `cielo/` | Estrellas reales y Vía Láctea, y el código que las arma |
+
+### `recursos/`, `blender/` y `docs/`
+
+| Dónde | Qué |
+|---|---|
+| `recursos/tex/` | Texturas listas: `_c` es color, `_n` es normal (rojo y verde) más relieve (azul). `luz_*` es la luz calculada |
+| `recursos/dialogos/` | Las conversaciones. Los `.ink` son texto: se editan y se recarga la página |
+| `blender/plaza.py` | Genera la plaza. `recova.py` tiene la Recova, y `plaza.blend` es el resultado para abrir en Blender |
+| `blender/gente/`, `blender/fauna/` | Cómo se arma cada persona (cuerpo, tela simulada, esqueleto) y cada animal |
+| `blender/pulperia/` | Cómo se arma y se ilumina la pulpería, y de dónde se bajan los muebles |
+| `blender/texturas-originales/` | Las fotos de Poly Haven y el script que las empaqueta |
+| `docs/HANDOFF.md` | Para retomar el proyecto en otro chat: estado, reglas y trampas conocidas |
+| `docs/BACKLOG.md`, `docs/PLAN.md` | Lo que falta, en orden y con número, y las decisiones ya tomadas |
+| `docs/DEVLOG.md` | Cómo se hizo, capítulo por capítulo y con imágenes |
+| `docs/referencias/` | Investigación con fuentes: el río, la naturaleza, el camino al oeste, la pulpería, planos y grabados |
 
 ## Cambiar algo y regenerar
 
@@ -51,7 +70,7 @@ pip install bpy numpy scipy trimesh embreex pillow   # Blender como módulo de P
 npm install
 npm run modelo         # arma la plaza, calcula la luz de los cuatro momentos (unos 15 min) y achica
 npm run pulperia       # baja los muebles, arma la pulpería y calcula la luz de las velas (unos 5 min)
-npm run oeste          # pasa el mapa (mapa/mapa.json) al campo del juego
+npm run oeste          # pasa el mapa (mundo/mapa/mapa.json) al campo del juego
 npm run ver            # http://localhost:8000
 ```
 
@@ -81,7 +100,7 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 - Candilejas del Cabildo: [CORE 159293815](https://core.ac.uk/download/159293815.pdf). Calles y veredas: José Antonio Wilde, [Buenos Aires desde setenta años atrás](https://biblioteca.org.ar/libros/13067.pdf).
 - Muebles y cacharros de la pulpería: [Poly Haven](https://polyhaven.com/models) y [mint.gg](https://mint.gg/free-3d-models), CC0.
 - Animales y objetos: [mint.gg](https://mint.gg/free-3d-models), CC0.
-- Ladridos (`sonido/perro*.mp3`): grabaciones de [OpenGameArt](https://opengameart.org), CC0, tomadas del paquete [game-sound-effects](https://www.npmjs.com/package/game-sound-effects).
+- Ladridos (`recursos/sonido/perro*.mp3`): grabaciones de [OpenGameArt](https://opengameart.org), CC0, tomadas del paquete [game-sound-effects](https://www.npmjs.com/package/game-sound-effects).
 - Esqueleto y animaciones de buey, caballo, burro y perro: [Vinish.Dev](https://vinish.dev/free-3d-models), **CC BY 4.0** (pasados a otros modelos).
 - Estrellas y Vía Láctea: [d3-celestial](https://github.com/ofrohn/d3-celestial), de Olaf Frohn, BSD-3.
 - Animaciones de la gente: [Quaternius](https://quaternius.com), CC0.

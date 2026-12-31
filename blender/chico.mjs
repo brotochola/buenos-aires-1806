@@ -11,4 +11,4 @@ for (const n of d.getRoot().listNodes()) { const m = n.getMesh(); if (!m) contin
   p.setIndices(d.createAccessor().setType('SCALAR').setArray(nv > 65535 ? new Uint32Array(ind) : new Uint16Array(ind)).setBuffer(buf)); p.setAttribute('TEXCOORD_0', d.createAccessor().setType('VEC2').setNormalized(true).setArray(new Uint16Array(uv)).setBuffer(buf)); }); }
 console.log('mallas con sombritas:', hechas, 'de', Object.keys(LADO).length);
 await d.transform(weld(), quantize({ quantizePosition: 16, quantizeNormal: 8, quantizeTexcoord: 16 }), prune({ keepAttributes: true }));
-await io.write(ruta('../plaza.glb'), d);
+await io.write(ruta('../mundo/plaza/plaza.glb'), d);

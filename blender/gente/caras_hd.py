@@ -1,8 +1,8 @@
 """La cara ocupa un pedacito de la textura de piel: de cerca se ve borrosa. Esto recorta esa zona del original de 4096
-y la guarda aparte (vida/cara_*.webp), con el mismo tono que ya tiene la persona. La usa materiaGente. Uso: python caras_hd.py"""
+y la guarda aparte (mundo/vida/cara_*.webp), con el mismo tono que ya tiene la persona. La usa materiaGente. Uso: python caras_hd.py"""
 import json, struct, io, os, sys, glob, numpy as np
 from PIL import Image
-R = os.path.dirname(os.path.abspath(__file__)) + '/../../vida/'; S = os.environ.get('PIELES', '/root/.config/blender/5.3/extensions/.user/user_default/mpfb/data/skins/')
+R = os.path.dirname(os.path.abspath(__file__)) + '/../../mundo/vida/'; S = os.environ.get('PIELES', '/root/.config/blender/5.3/extensions/.user/user_default/mpfb/data/skins/')
 X0, X1, Y0, Y1 = .72, .985, .33, .70  # donde esta la cara en la textura (desde arriba a la izquierda)
 PIEL = json.loads(os.environ['CUALES']) if 'CUALES' in os.environ else {'paisano': 'jartur69_middleage_slavic_male_with_genitals_and_beard', 'negro': 'mindfront_skin_male_african_middleage', 'negra': 'middleage_african_female', 'senora': 'young_caucasian_female', 'forastero': 'jartur69_middleage_slavic_male_with_genitals_and_beard'}
 def saca(n):

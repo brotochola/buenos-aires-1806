@@ -1,4 +1,4 @@
-# Lo que habia en la playa y al pie de la barranca. Ver referencias/rio.md y referencias/naturaleza.md
+# Lo que habia en la playa y al pie de la barranca. Ver docs/referencias/rio.md y docs/referencias/naturaleza.md
 #   python playa.py   -> playa.glb   (casita_a, casita_b, casita_c, carretilla, tendal, empalizada)
 import os, math, numpy as np, trimesh
 import barcos as B
@@ -58,4 +58,4 @@ if __name__ == '__main__':
         V, N, F = map(np.concatenate, (V, N, F)); nm, mt = k.split('__'); g = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); F, g = F[np.linalg.norm(g, axis=1) > 1e-7], g[np.linalg.norm(g, axis=1) > 1e-7]; mal = np.einsum('ij,ij->i', g, N[F].sum(1)) < 0; F[mal] = F[mal][:, ::-1]; kw = {}
         if mt == 'red': kw = dict(uv=np.stack([V[:, 0] * 2.6, V[:, 1] * 2.6], 1))
         m = trimesh.Trimesh(V, F, vertex_normals=N, process=False); m.visual = trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(name=mt, baseColorFactor=[*(int(255 * c + .5) for c in COL[mt]), 255], roughnessFactor=.9, metallicFactor=0), **kw); esc.add_geometry(m, node_name=k, geom_name=k); tot[nm] = tot.get(nm, 0) + len(F)
-    open(os.path.join(RAIZ, 'playa.glb'), 'wb').write(trimesh.exchange.gltf.export_glb(esc, include_normals=True)); print(tot, os.path.getsize(os.path.join(RAIZ, 'playa.glb')) // 1024, 'KB')
+    open(os.path.join(RAIZ, 'mundo/playa/playa.glb'), 'wb').write(trimesh.exchange.gltf.export_glb(esc, include_normals=True)); print(tot, os.path.getsize(os.path.join(RAIZ, 'mundo/playa/playa.glb')) // 1024, 'KB')

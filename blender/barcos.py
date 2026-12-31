@@ -1,4 +1,4 @@
-# Embarcaciones del rio, hacia 1806. Medidas y colores: referencias/rio.md
+# Embarcaciones del rio, hacia 1806. Medidas y colores: docs/referencias/rio.md
 #   python barcos.py            -> barcos.glb  (un nodo por barco y material: justina__casco, balandra__vela ...)
 # Ejes de cada barco: x hacia la proa, z hacia estribor, y arriba, con el agua en y = 0
 import os, sys, math, numpy as np, trimesh
@@ -143,4 +143,4 @@ if __name__ == '__main__':
         b, V, N, F = 0, [], [], []
         for v, n, f in L: V.append(v); N.append(n); F.append(f + b); b += len(v)
         V, N, F = map(np.concatenate, (V, N, F)); nm, mt = k.split('__'); ar = np.linalg.norm(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]), axis=1); F = F[ar > 1e-7]; g = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); mal = np.einsum('ij,ij->i', g, N[F].sum(1)) < 0; F[mal] = F[mal][:, ::-1]; m = trimesh.Trimesh(V, F, vertex_normals=N, process=False); m.visual = trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(name=mt, baseColorFactor=[*(int(255 * c + .5) for c in COL[mt]), 255], roughnessFactor=.9, metallicFactor=0)); esc.add_geometry(m, node_name=k, geom_name=k); tot[nm] = tot.get(nm, 0) + len(F)
-    open(os.path.join(RAIZ, 'barcos.glb'), 'wb').write(trimesh.exchange.gltf.export_glb(esc, include_normals=True)); print(tot, os.path.getsize(os.path.join(RAIZ, 'barcos.glb')) // 1024, 'KB')
+    open(os.path.join(RAIZ, 'mundo/playa/barcos.glb'), 'wb').write(trimesh.exchange.gltf.export_glb(esc, include_normals=True)); print(tot, os.path.getsize(os.path.join(RAIZ, 'mundo/playa/barcos.glb')) // 1024, 'KB')

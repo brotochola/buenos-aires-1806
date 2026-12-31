@@ -2,7 +2,7 @@
 // De cada cuadro largo dice que se estreno en el: programas que se armaron, fotos y mallas que subieron, y que llamada freno al hilo. El primer segundo no cuenta: la corrida empieza con un salto de lugar.
 //   node pruebas/tirones.mjs [ajustes] [metros por segundo]
 import { abre, espera } from './placa.mjs';
-const [aj, v = 14] = process.argv.slice(2), J = await abre({ guardado: { gente: 400 }, cambia: (u, t) => { const a = 'lis.salto = m[M.TELE]; if (corte'; if (u !== '/visor.js') return t; if (!t.includes(a)) throw new Error('cambió visor.js: ' + a); return t.replace(a, 'self.__anda?.(cam, dt, suelo); ' + a); } }); // se mueve adentro del hilo de dibujo: con __plaza.vuela() cada paso es un salto de vista, y rehace las sombras
+const [aj, v = 14] = process.argv.slice(2), J = await abre({ guardado: { gente: 400 }, cambia: (u, t) => { const a = 'lis.salto = m[M.TELE]; if (corte'; if (u !== '/src/dibujo/visor.js') return t; if (!t.includes(a)) throw new Error('cambió visor.js: ' + a); return t.replace(a, 'self.__anda?.(cam, dt, suelo); ' + a); } }); // se mueve adentro del hilo de dibujo: con __plaza.vuela() cada paso es un salto de vista, y rehace las sombras
 const CAMINO = [[8, 62], [-30, 34], [-58, 30], [-72, 12], [-79, -40], [-79, -150], [-79, -330], [-79, -620], [-40, -760]]; // [norte, este]: por el mercado, la calle del Cabildo y derecho al oeste
 try {
   if (aj) await J.pg(`__plaza.ajusta(${JSON.stringify(aj)})`); await J.limpia(); await espera(+(process.env.ESPERA || 6000)); // ESPERA: cuanto se queda quieto antes de salir

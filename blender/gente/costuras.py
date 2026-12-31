@@ -7,7 +7,7 @@ import numpy as np
 import bpy  # trae mathutils
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-VIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'vida')
+VIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'mundo', 'vida')
 T = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}; C = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 
 def une(P):  # los puntos repetidos por las costuras de la foto cuentan como uno

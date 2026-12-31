@@ -8,7 +8,7 @@ from scipy.spatial import cKDTree
 from scipy.sparse import coo_matrix, diags
 from scipy.sparse.linalg import spsolve
 from scipy.sparse.csgraph import connected_components
-GLB = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'vida', 'buey.glb')
+GLB = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'mundo', 'vida', 'buey.glb')
 b = open(GLB, 'rb').read(); n = struct.unpack_from('<I', b, 12)[0]; J = json.loads(b[20:20 + n]); B = bytearray(b[28 + n:]); A, V = J['accessors'], J['bufferViews']
 assert not J.get('extras', {}).get('criollo'), 'ya estaba'
 T = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5126: np.float32}; C = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
