@@ -1,10 +1,10 @@
-# El pelo de la mujer. El modelo libre (MPFB) lo trae en trencitas pegadas, un peinado de otro siglo que de lejos parece un gorro tejido.
+# El pelo de la mujer y de la señora. El modelo libre (MPFB) lo trae en trencitas pegadas, un peinado de otro siglo que de lejos parece un gorro tejido.
 # En 1806 iba peinado hacia atras y recogido en un rodete. La malla sirve igual: alcanza con cambiarle la foto y el relieve, que se dibujan aca pelo por pelo.
 # Va despues de exporta.py:  python blender/gente/pelo.py
 import json, struct, io, os
 import numpy as np
 from PIL import Image
-N = 1024; R = np.random.default_rng(1806); AQUI = os.path.dirname(os.path.abspath(__file__)); GLB = os.path.join(AQUI, '..', '..', 'vida', 'mujer.glb')
+N = 1024; R = np.random.default_rng(1806); VIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'vida')
 
 def rayas(u, v, fino, largo, sem):  # ruido estirado: v cambia rapido (de un pelo a otro) y u despacio (a lo largo del pelo)
     r = np.random.default_rng(sem); T = r.random((64, 4096)).astype(np.float32); a = u * largo; b = v * fino
@@ -21,19 +21,18 @@ fr = vuelta % 1; w = np.clip((ang - .38) / .12, 0, 1); w = w * w * (3 - 2 * w) #
 cierra = lambda f: f(ang) * (1 - w) + f(ang - 1) * w; B = cierra(lambda a: pelo(a * 3 + 3.5, r + .02 * np.sin(a * 12.566))); surcoB = 1 - .72 * np.exp(-(np.minimum(fr, 1 - fr) / .085) ** 2)
 es = 1 / (1 + np.exp((r - 1.0) * 60)); H = A * (1 - es) + B * es; S = surcoA * (1 - es) + surcoB * es; M = mechon * (1 - es) + cierra(lambda a: rayas(a * 3 + 3, r * 2.6 - a + 1, 6, 2, 5)) * es
 luz = np.clip(.42 + .95 * (H - .5) * 1.5 + .30 * (M - .5), .06, 1.2) * S
-osc, cla = np.array([26, 19, 14.]), np.array([86, 66, 49.]); C = np.clip(osc + (cla - osc) * luz[..., None], 0, 255).astype(np.uint8)
+color = lambda osc, cla: np.clip(np.array(osc) + (np.array(cla) - np.array(osc)) * luz[..., None], 0, 255).astype(np.uint8)
 alto = (H * .55 + .45 * M) * S; g = 3.2; gy, gx = np.gradient(alto); n = np.dstack([-gx * g, gy * g, np.ones_like(gx)]); n /= np.linalg.norm(n, axis=2, keepdims=True); NOR = ((n * .5 + .5) * 255).round().astype(np.uint8)
-def webp(a, q): b = io.BytesIO(); Image.fromarray(a).save(b, 'WEBP', quality=q, method=6); return b.getvalue()
+def webp(a, q, l=N): b = io.BytesIO(); Image.fromarray(a).resize((l, l), 1).save(b, 'WEBP', quality=q, method=6); return b.getvalue()
 
-b = open(GLB, 'rb').read(); n = struct.unpack_from('<I', b, 12)[0]; J = json.loads(b[20:20 + n]); bi = b[28 + n:]; V = J['bufferViews']; nueva = {}
-for im in J['images']:
-    if im['name'] == 'mujer_pelo': nueva[im['bufferView']] = webp(C, 86)
-    if im['name'] == 'n_normalsbuns': nueva[im['bufferView']] = webp(NOR, 88)
-assert len(nueva) == 2, 'cambiaron los nombres de las fotos en mujer.glb'
-s = b''
-for i, v in enumerate(V):
-    d = nueva.get(i) or bi[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']]; s += b'\0' * (-len(s) % 4); v['byteOffset'] = len(s); v['byteLength'] = len(d); s += d
-s += b'\0' * (-len(s) % 4); J['buffers'][0]['byteLength'] = len(s); j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)
-open(GLB, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(s)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(s), 0x004E4942) + s)
-if os.environ.get('VER'): Image.fromarray(np.hstack([C, NOR])).save(os.environ['VER'])
-print('mujer.glb', len(b), '->', 28 + len(j) + len(s))
+for quien, C, lado in (('mujer', color([26, 19, 14.], [86, 66, 49.]), 1024), ('senora', color([14, 11, 9.], [54, 43, 35.]), 1024)):
+    GLB = os.path.join(VIDA, quien + '.glb'); b = open(GLB, 'rb').read(); n = struct.unpack_from('<I', b, 12)[0]; J = json.loads(b[20:20 + n]); bi = b[28 + n:]; V = J['bufferViews']; nueva = {}
+    for im in J['images']:
+        if im['name'] == quien + '_pelo': nueva[im['bufferView']] = webp(C, 86, lado)
+        if im['name'] == 'n_normalsbuns': nueva[im['bufferView']] = webp(NOR, 88)
+    assert nueva, 'cambiaron los nombres de las fotos en ' + GLB
+    s = b''
+    for i, v in enumerate(V):
+        d = nueva.get(i) or bi[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']]; s += b'\0' * (-len(s) % 4); v['byteOffset'] = len(s); v['byteLength'] = len(d); s += d
+    s += b'\0' * (-len(s) % 4); J['buffers'][0]['byteLength'] = len(s); j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)
+    open(GLB, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(s)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(s), 0x004E4942) + s); print(quien + '.glb', len(b), '->', 28 + len(j) + len(s))

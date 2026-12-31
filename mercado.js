@@ -60,6 +60,15 @@ const media = cerca => { const a = cerca ? 20 : 8, b = cerca ? 56 : 12, g = new 
   const cuerpo = forma(g, (x, y, z) => { const t = .5 - y, [w, h] = talle(t), pecho = z > .1 && t > .40 && t < .86, bulto = 1 + .06 * Math.sin(y * 19 + x * 3) + .04 * Math.sin(y * 37); return [x * w * bulto + .045 * Math.sin(t * 5), -.02 - t * 1.92, z * h * (pecho ? .22 : 1) * bulto + (pecho ? .02 : 0)]; }, (x, y, z) => pinta(x, y, z, .5 - y));
   const mano = forma(new THREE.CylinderGeometry(.055, .028, .52, cerca ? 10 : 5, 3).deleteAttribute('uv'), (x, y, z) => [.20 + x + (.26 - y) * .22, -1.66 + y, -.02 + z], (x, y) => y < -.15 ? [.20, .145, .09] : [.065, .013, .009]); return mergeGeometries([cuerpo, mano]); };
 
+// lo que cuelga de la montura, en metros del caballo (el lomo a 1,50 y la cola para -z). Los lecheros eran chicos de las chacras que llegaban al galope, con dos tarros de barro o lata de cada lado en bolsas de cuero; las perdices venian atadas en racimos (Vidal)
+export function alforjas(que) {
+  const tarro = (cerca, lata) => { const a = cerca ? 16 : 7, T = [[.001, 0], [.080, 0], [.112, .07], [.115, .18], [.092, .27], [.052, .31], [.050, .355], [.062, .37], [.040, .372], [.044, .41], [.001, .415]], g = new THREE.LatheGeometry(T.map(p => new THREE.Vector2(...p)), a); g.deleteAttribute('uv'); return forma(g, (x, y, z) => [x, y, z], (x, y) => y > .371 ? [.16, .11, .065] : lata ? [.20, .205, .20] : [.17 + .05 * Math.sin(y * 40), .080, .045]); };
+  const bolsa = cerca => forma(bola(cerca ? 20 : 8, cerca ? 14 : 6), (x, y, z) => { const c = v => Math.sign(v) * Math.abs(v) ** .55, t = Math.max(0, y); return [c(x) * .125 * (1 + .05 * Math.sin(z * 6)), c(y) * .17 + .012 * Math.sin(z * 7) * t, c(z) * .27]; }, (x, y, z) => { const v = .75 + .35 * onda(x, y, z, 1.3) + (y > .75 ? -.4 : 0); return [.125 * v, .068 * v, .036 * v]; });
+  return [1, 0].map(c => { const L = []; for (const l of [-1, 1]) {
+    if (que === 'leche') { L.push(pasa(bolsa(c), l * .40, 1.13, -.36, 1, 0, 0, l * .10)); for (const [z, lata] of [[-.48, l < 0], [-.23, l > 0]]) L.push(pasa(tarro(c, lata), l * .40, 1.04, z, 1, 0, 0, -l * .06)); }
+    else for (let k = 0; k < 9; k++) L.push(pasa(una('perdiz', c), l * (.40 + .05 * (k % 2)), 1.30 - .10 * (k % 3), -.52 + k * .075, .072, k * .9, 0, P / 2 + l * .12)); }
+    return mergeGeometries(L); });
+}
 export function ponerMercado({ V, lod, lienzo, materiaGente, fijos }) {
   const TURNOS = [], Y = new THREE.Vector3(0, 1, 0), color = materiaGente(new THREE.MeshStandardMaterial({ name: 'fruta', roughness: .8, vertexColors: true })), brilla = materiaGente(new THREE.MeshStandardMaterial({ name: 'fruta', roughness: .38, vertexColors: true })); color.vertexColors = brilla.vertexColors = true;
   // una tanda de cosas iguales. L: { x, y, z, g, e, vuelco, id }. Cada una se va con quien la vende

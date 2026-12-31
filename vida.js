@@ -56,8 +56,10 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
     for (let i = 0; i < (RESERVA[q] || 4); i++) { const r = perezoso(unEsqueleto(clone(raiz))), P = {}, fuera = []; r.traverse(o => { if (!o.isMesh) return; if (o.userData.fuera) return fuera.push(o); o.frustumCulled = false; o.receiveShadow = true; o.castShadow = false; o.userData.m = o.material; (P[o.material.name] ??= []).push(o); }); fuera.forEach(o => o.removeFromParent()); r.visible = false; grupo.add(r); const mz = new THREE.AnimationMixer(r); libres.push({ r, P, mz, ac: Object.fromEntries(g[q].animations.map(a => [a.name, mz.clipAction(a)])) }); }
     return { clips, multitud, libres };
   }
-  const tela = (q, n, m, i, j) => n === 'manto' ? mat(q, m, { manto: MANTO[q][i] }, i) : n === 'abajo' ? mat(q, m, { tinte: ABAJO[q][j] }, j) : mat(q, m, /^piel/.test(n) ? { cara: caras[q], tinte: PIEL[q] } : {}, '');
+  const tela = (q, n, m, i, j) => n === 'manto' ? mat(q, m, { manto: MANTO[q][i] }, i) : n === 'abajo' ? mat(q, m, { tinte: ABAJO[q][j], pollera: MUJERES.includes(q) }, j) : mat(q, m, /^piel/.test(n) ? { cara: caras[q], tinte: PIEL[q] } : { pollera: MUJERES.includes(q) }, '');
   function viste(cu, s) { for (const [n, os] of Object.entries(cu.P)) for (const o of os) { const m = o.userData.m; o.material = tela(s.q, n, m, s.i, s.j); } cu.mz.stopAllAction(); cu.ac[s.clip].reset().play(); cu.r.visible = s.ve; s.cu = cu; }
+  // un cuerpo de cerca de cada tipo, vestido: para compilar sus materiales y subir sus fotos antes de que alguien se acerque
+  const probador = () => Object.entries(tipos).map(([q, t]) => { const cu = t.libres[0]; if (!cu) return null; for (const [n, os] of Object.entries(cu.P)) for (const o of os) o.material = tela(q, n, o.userData.m, 0, 0); return cu.r; }).filter(Boolean);
   function suelta(s) { s.cu.r.visible = false; tipos[s.q].libres.push(s.cu); s.cu = null; }
 
   // un cuerpo aparte, siempre con esqueleto: para los que se quedan en su lugar con una postura propia (ver parroquianos.js)
@@ -95,6 +97,8 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
   const listas = {}, quieta = n => listas[n] ??= prepQuieta(n), prepQuieta = n => { const M = {}; g[n].scene.updateMatrixWorld(true); g[n].scene.traverse(o => { if (!o.isMesh) return; const G = o.geometry; for (const k of ['position', 'normal']) { const a = G.attributes[k], F = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { F[i * 3] = a.getX(i); F[i * 3 + 1] = a.getY(i); F[i * 3 + 2] = a.getZ(i); } G.setAttribute(k, new THREE.BufferAttribute(F, 3)); } G.applyMatrix4(o.matrixWorld); M[/lejos/.test(o.name) ? 'lejos' : 'cerca'] = G; M.mat ??= o.material; }); return { ...M, tinta: (c, apaga = 0) => materiaGente(M.mat, { lejos: true, manto: c, apaga }) }; };
   // el jinete va prendido al lomo: se mueve con el hueso, asi acompaña el paso
   function monta(b, color) { const j = J ??= quieta('jinete'), m = new THREE.Mesh(j.cerca, mats['j' + color.getHexString()] ??= j.tinta(color)); let h; b.caja.updateMatrixWorld(true); b.caja.traverse(o => { if (o.isBone && /^Spine1/.test(o.name)) h = o; }); m.matrixAutoUpdate = false; m.matrix.copy(h.userData.reposo).invert().multiply(new THREE.Matrix4().makeTranslation(0, 1.675, -.13)); m.castShadow = m.receiveShadow = true; b.dos.push([m, j.cerca, j.lejos]); h.add(m); return b; }
+  // algo que cuelga de la montura y se mueve con el lomo. geos: de cerca y de lejos, en metros del animal
+  function cuelga(b, [cerca, lejos], mat) { let h; b.caja.updateMatrixWorld(true); b.caja.traverse(o => { if (o.isBone && /^Spine1/.test(o.name)) h = o; }); const m = new THREE.Mesh(cerca, mat); m.matrixAutoUpdate = false; m.matrix.copy(h.userData.reposo).invert(); m.castShadow = m.receiveShadow = true; b.dos.push([m, cerca, lejos]); h.add(m); return b; }
   let J = null; g.caballo.scene.updateMatrixWorld(true); g.caballo.scene.traverse(o => { if (o.isBone) o.userData.reposo = o.matrixWorld.clone(); });
   const v = new THREE.Vector3(), vista = []; let T = 0;
   // el que conversa te mira: gira el cuello y la cabeza hasta 40 grados, ademas de lo que diga la animacion
@@ -145,5 +149,5 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
     if (clip) for (const x of [-.62, .62]) { const b = animal('buey', clip); b.caja.position.set(x, 0, 5.0); b.mz.setTime(x > 0 ? .3 : .9); G.add(b.caja); } return { caja: G, ruedas };
   }
   const cuenta = () => ({ cerca: S.filter(s => s.cu).length, lejos: Object.values(tipos).reduce((a, t) => a + t.multitud[0].count, 0), muyLejos: Object.values(tipos).reduce((a, t) => a + t.multitud[1].count + t.multitud[2].count, 0) });
-  return { grupo, modelo: q => g[q], suelto, clip, anda, forastero, get propio() { return propio; }, deNoche, quieta, monta, persona, extra, animal, objetos, carreta, actualiza, normales, dobles, FIERAS, cuenta, S };
+  return { grupo, modelo: q => g[q], suelto, clip, anda, cuelga, forastero, get propio() { return propio; }, deNoche, quieta, monta, persona, extra, animal, objetos, carreta, actualiza, normales, dobles, FIERAS, cuenta, probador, S };
 }

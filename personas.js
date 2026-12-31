@@ -138,14 +138,15 @@ export const DONDE = { juana: ['Al amanecer, contra la Recova.', 'De mañana est
 
 export function persona(p) { // p: { id, q, rol }
   const fijo = p.rol === 'pulperia' && PULPERIA[p.id.slice(2)]; if (fijo) return { ...p, s: M, libro: 'pulperia', quien: p.id.slice(2), nombre: fijo.nombre, corto: fijo.nombre.split(' ')[0], visto: fijo.visto, oficio: fijo.oficio, clase: p.q === 'negro' ? 'negro' : 'pueblo', o: [fijo.oficio, '', '', ...Array(4).fill(fijo.tarea || '')], g: { ...fijo, nombre: () => fijo.dice, desconfia: 0 } };
-  const { id, q } = p, tipo = OFICIOS[p.rol] ? p.rol : q, campo = p.rol === 'campo', s = /^(negra|mujer|senora|mestiza|vieja)$/.test(q) ? F : M, rico = q === 'senor' || q === 'senora', negro = q === 'negro' || q === 'negra' || q === 'vieja', clase = rico ? 'rico' : negro ? 'negro' : 'pueblo';
+  const { id, q } = p, tipo = OFICIOS[p.que] ? p.que : OFICIOS[p.rol] ? p.rol : q, campo = p.rol === 'campo', s = /^(negra|mujer|senora|mestiza|vieja)$/.test(q) ? F : M, rico = q === 'senor' || q === 'senora', negro = q === 'negro' || q === 'negra' || q === 'vieja', clase = rico ? 'rico' : negro ? 'negro' : 'pueblo';
   const nom = uno(NOMBRES[s], id, 1), ape = uno(rico ? APELLIDOS.don : negro && revuelve(id, 2) < .5 ? APELLIDOS.nacion : APELLIDOS.pueblo, id, 3), nombre = `${rico ? (s ? 'Doña ' : 'Don ') : ''}${nom} ${ape}`, g = GENIOS[Math.floor(revuelve(id, 4) * GENIOS.length)], o = uno(campo && (/^c-pulpero_/.test(id) ? PULPERO : PARADA[/^c-(\w+)-/.exec(id)?.[1]] || CAMPO[q]) || OFICIOS[tipo] || OFICIOS[q], id, 5);
   return { ...p, s, nombre, corto: rico ? `${s ? 'doña' : 'don'} ${nom}` : nom, g, o, clase, oficio: s && o[0] === 'comerciante' ? 'comerciante' : o[0] };
 }
 // lo que se ve sin conocerla: así la nombra la pantalla hasta que uno le pregunta el nombre
+OFICIOS.leche = OFICIOS.paisano.filter(o => o[0] === 'lechero');
 const DE_LEJOS = { vende: 'la del puesto', volante: 'el de los barriles', boyero: 'el carretero', carnea: 'el del cuchillo', tropero: 'el carretero', jinete: 'el de a caballo', naipes: 'el de los naipes', payador: 'el de la guitarra' }, prefijo = p => /^c-(\w+)-/.exec(p.id)?.[1];
 const VISTO = { hombre: 'el del sombrero', paisano: 'el del poncho', negro: 'el de la chaqueta', negra: 'la del pañuelo', mujer: 'la del rebozo', senor: 'el señor de levita', senora: 'la señora de mantilla', jinete: 'el jinete', piso: 'la vendedora de la manta', puesto: 'la del puesto', carne: 'el carnicero', pesca: 'el del carro de pescado', aves: 'el de las petacas' };
-export const aspecto = p => /^c-pulpero_/.test(p.id) ? 'el pulpero' : DE_LEJOS[prefijo(p)] || VISTO[p.rol] || VISTO[p.q];
+export const aspecto = p => /^c-pulpero_/.test(p.id) ? 'el pulpero' : DE_LEJOS[prefijo(p)] || { leche: 'el de los tarros', aves: 'el de las perdices' }[p.que] || VISTO[p.rol] || VISTO[p.q];
 // las variables que pide dialogos/gente.ink
 export function frases(p, { k, f, s, oidos, veces, conoce, ultimo }) {
   const g = p.g, v = L => { const t = uno(L, p.id, 20 + veces).split('|'); return t[p.s] ?? t[0]; }, campo = p.rol === 'campo', C = [...campo ? DEL_CAMPO.chismes.map(c => [...c, () => true]) : [], ...CHISMES].filter(c => !oidos.includes(c[0]) && c[2]({ f, s })), nuevos = C.filter(c => /recado|tasacion|firma|perdriel|desembarco/.test(c[0]) || campo && DEL_CAMPO.chismes.some(d => d[0] === c[0])), c = nuevos.length && revuelve(p.id, f * 4 + k) < .6 ? nuevos[0] : C.length ? C[Math.floor(revuelve(p.id, 50 + oidos.length) * C.length)] : null;
