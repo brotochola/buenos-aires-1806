@@ -16,6 +16,7 @@ let turno = 1, charla = null; // en que momento del dia estamos, y con quien se 
 const C = RAPIER.ColliderDesc, B = RAPIER.RigidBodyDesc;
 
 async function arranca() {
+  postMessage({ t: 'carga', k: 'firme' });
   await RAPIER.init(); mundo = new RAPIER.World({ x: 0, y: -9.81, z: 0 }); mundo.timestep = H; rayo = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
   { const { x0, x1, z0, z1, p } = GRILLA, nx = Math.round((x1 - x0) / p), nz = Math.round((z1 - z0) / p), h = new Float32Array((nx + 1) * (nz + 1)); for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) h[i * (nz + 1) + j] = suelo(x0 + i * p, z0 + j * p);
     mundo.createCollider(C.heightfield(nz, nx, h, { x: x1 - x0, y: 1, z: z1 - z0 }).setTranslation((x0 + x1) / 2, 0, (z0 + z1) / 2).setFriction(.9)); }
@@ -24,7 +25,7 @@ async function arranca() {
   pies = mundo.createCharacterController(.02); pies.enableAutostep(.45, .12, false); pies.enableSnapToGround(.3); pies.setMaxSlopeClimbAngle(.92); pies.setMinSlopeSlideAngle(1.05); pies.setApplyImpulsesToDynamicBodies(false); // el empujon se hace a mano, ver empuja()
   for (const k in CAJAS) PULPE[k] = CAJAS[k].map(([a0, a1, b0, b1, h0, h1]) => mundo.createCollider(C.cuboid((b1 - b0) / 2, (h1 - h0) / 2, (a1 - a0) / 2).setTranslation(ESQUINA[0] - (b0 + b1) / 2, (h0 + h1) / 2, ESQUINA[1] - (a0 + a1) / 2))); puertas();
   for (const d of antes) RECIBE[d.t](d); prox = clock(); bucle();
-  choques(RAPIER, mundo).then(f => { campo = f; }).catch(e => { console.error(e); postMessage({ t: 'falla', txt: 'No se pudo cargar el campo: ' + (e?.message || e) }); });
+  await choques(RAPIER, mundo).then(f => { campo = f; }).catch(e => { console.error(e); postMessage({ t: 'falla', txt: 'No se pudo cargar el campo: ' + (e?.message || e) }); }); while (!firme) await new Promise(r => setTimeout(r, 50)); /* las paredes las manda el dibujo */ postMessage({ t: 'carga', k: 'firme', ya: true }); postMessage({ t: 'lista' });
 }
 // la pulperia: de dia las puertas cerradas; de noche abiertas, con los muebles. Si amanece con uno adentro, aparece en la vereda
 const PULPE = {}; function puertas() {

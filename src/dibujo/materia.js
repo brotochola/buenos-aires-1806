@@ -16,7 +16,9 @@ const g8 = v => Math.round(255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 
 const cache = {}; let avisa = () => { }, aniso = 8;
 export const alCargar = (f, a) => { avisa = f; aniso = a; };
 // TextureLoader usa <img>, que en un worker no existe. createImageBitmap ademas decodifica la foto fuera de este hilo
-export async function cargaTextura(url, gris) { // gris: un solo canal (o los tres, con 'color'), sin dar vuelta y sin mipmaps
+const BAJAN = new Set(); export function cargaTextura(url, gris) { const p = trae(url, gris), fuera = () => BAJAN.delete(p); BAJAN.add(p); p.then(fuera, fuera); return p; }
+export async function fotosListas() { while (BAJAN.size) await Promise.allSettled([...BAJAN]); } // espera a todas las que se hayan pedido hasta ahora
+async function trae(url, gris) { // gris: un solo canal (o los tres, con 'color'), sin dar vuelta y sin mipmaps
   const r = await fetch(url); if (!r.ok) throw new Error(url + ': HTTP ' + r.status); const t = new THREE.Texture(await createImageBitmap(await r.blob(), { imageOrientation: gris ? 'none' : 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })); t.flipY = false; if (gris) { if (gris !== 'color') t.format = THREE.RedFormat; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; } t.needsUpdate = true; return t;
 }
 function tex(k, q) { // arranca con el color promedio y se reemplaza cuando llega la foto
@@ -29,14 +31,14 @@ function tex(k, q) { // arranca con el color promedio y se reemplaza cuando lleg
 
 // Ruido precalculado: 1024x1024, se repite cada 32 unidades. R = 5 octavas, G = 3 octavas, B = 1 octava.
 // Antes se calculaba en cada pixel y las placas en Windows tardaban minutos en compilarlo.
-export const tRuido = { value: null }; export let leeRuido; // leeRuido: lo mismo que fbm() en la placa, para plantar donde el piso dice que hay pasto
+export const tRuido = { value: null }; export let leeRuido, tablaRuido; // leeRuido: lo mismo que fbm() en la placa, para plantar donde el piso dice que hay pasto. tablaRuido: sus partes, para recorrer una imagen entera: d[(donde(y) * N + donde(x)) * 4] / 255
 {
   const N = 1024, L = 32, d = new Uint8Array(N * N * 4), H = (x, y, s) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 2147483629) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967295; };
   const oct = []; for (let o = 0; o < 5; o++) { const c = L << o, t = new Float32Array(c * c); for (let y = 0; y < c; y++) for (let x = 0; x < c; x++) t[y * c + x] = H(x, y, o + 1); oct.push([c, t]); }
   const F = new Float32Array(N * N * 5); for (let o = 0; o < 5; o++) { const [c, t] = oct[o], k = c / N; const X = new Int32Array(N), U_ = new Float32Array(N); for (let x = 0; x < N; x++) { const f = (x + .5) * k; X[x] = f | 0; const r = f - X[x]; U_[x] = r * r * (3 - 2 * r); }
     for (let y = 0; y < N; y++) { const a = X[y] * c, b = (X[y] + 1) % c * c, v = U_[y]; for (let x = 0; x < N; x++) { const q = X[x], w = (q + 1) % c, u = U_[x], s = t[a + q] + (t[a + w] - t[a + q]) * u, i = t[b + q] + (t[b + w] - t[b + q]) * u; F[(y * N + x) * 5 + o] = s + (i - s) * v; } } }
   for (let i = 0; i < N * N; i++) { const p = i * 5, a = F[p], b = F[p + 1], c = F[p + 2]; d[i * 4] = 255 * (a * .5 + b * .25 + c * .125 + F[p + 3] * .0625 + F[p + 4] * .03125); d[i * 4 + 1] = 255 * (a * .5 + b * .25 + c * .13); d[i * 4 + 2] = 255 * a; d[i * 4 + 3] = 255; }
-  leeRuido = (x, y) => d[((((Math.floor(y * 32) % N) + N) % N) * N + ((Math.floor(x * 32) % N) + N) % N) * 4] / 255;
+  tablaRuido = { d, donde: v => ((Math.floor(v * 32) % N) + N) % N, N }; leeRuido = (x, y) => d[((((Math.floor(y * 32) % N) + N) % N) * N + ((Math.floor(x * 32) % N) + N) % N) * 4] / 255;
   const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; tRuido.value = t;
 }
 // ---------- uniformes que comparten todos ----------
