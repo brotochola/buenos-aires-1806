@@ -25,6 +25,7 @@ Nada de esto frena el resto, salvo donde se aclara.
 | # | Qué | Para qué |
 |---|---|---|
 | 37 | **Mirar las sombras y las orillas nuevas,** y decir si van. Si con el panel encontrás valores que te gustan más, tocá "Copiar" y pasá el texto | Ya está publicado: lo que no te guste se corrige |
+| 45 | **Decidir si la ropa con física pasa al juego.** Se mira en [el editor de personajes](../mundo/vida/personajes.html), con las tres mujeres y los dos de poncho caminando, y la solapa Ropa. Cuesta 0,8 ms de CPU por mujer y 0,7 por poncho | Si va, se hace para los de cerca, en el hilo de física, y con las camisas, los chalecos y el rebozo atado del editor, que ahí están arreglados. El saco (22) todavía no tiene física |
 | 5 | **Escuchar [la guitarra](../recursos/sonido/guitarra.mp3)** y decir si va | Frena la 9. Vidal cuenta que se tocaban yaravíes, lentos y tristes, así que quizás haya que rehacerla |
 | 7 | **Subir imágenes de época** de la Aduana Vieja, el Coliseo, el Consulado y la Casa de la Virreina | Frena la 24. Se hicieron con descripciones escritas, porque desde la nube no se abren las fotos |
 
@@ -70,6 +71,8 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 | # | Propuesta |
 |---|---|
 | 29 | **Que el mapa dibuje el recorrido** por las calles hasta la marca, como en el GTA |
+| 48 | **Mucha gente con caras distintas,** hechas en el editor: una sola malla para todos, y los rasgos de cada uno guardados en una textura. Se prueba primero en el editor, con 50 o 100 personas. Antes, Facundo elige qué caras van y hasta qué distancia sirve cada nivel de la solapa Medir |
+| 49 | **Viejos y barbas en el editor:** pieles con arrugas y barba. Los cuerpos, las pieles y los pelos de hombre ya están, pero la edad todavía cambia solo la forma de la cara |
 
 ## Cómo se mantiene
 

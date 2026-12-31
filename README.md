@@ -43,7 +43,7 @@ En la raíz están la página (`index.html`) y seis carpetas. No hay build: lo q
 | `ciudad/` | Las casas del centro, fuera de las manzanas de la plaza. Salen del mapa al cargar |
 | `oeste/` | El campo: relieve, arroyos, quintas, chacras, ranchos y quién vive ahí. Sale del mapa |
 | `plantas/` | Parrales, macetas, enredaderas y frutales del centro, y el dibujo de sus hojas |
-| `vida/` | Gente, animales y carretas: los modelos, quién es cada uno (`vecinos.js`), qué dice (`personas.js`). `muestra.html` los muestra juntos |
+| `vida/` | Gente, animales y carretas: los modelos, quién es cada uno (`vecinos.js`), qué dice (`personas.js`). `muestra.html` los muestra juntos. `personajes.html` es el editor de personajes: caras, gestos, ropa con física y cuánto cuesta cada uno |
 | `carteles/` | Los nombres de calles y negocios, y en qué pared va cada uno |
 | `mapa/` | El mapa de 1806 en código, del río a Flores |
 | `cielo/` | Estrellas reales y Vía Láctea, y el código que las arma |
@@ -105,7 +105,7 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 - Estrellas y Vía Láctea: [d3-celestial](https://github.com/ofrohn/d3-celestial), de Olaf Frohn, BSD-3.
 - Animaciones de la gente: [Quaternius](https://quaternius.com), CC0.
 - Caminata, trote, corrida y saltos del forastero: capturas 08_08, 35_20, 16_46, 13_41 y 49_05 de la [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), uso libre, en la versión BVH de Bruce Hahne. *The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.*
-- Cuerpos, pieles, ojos y pelo corto: [MakeHuman / MPFB](https://static.makehumancommunity.org), CC0. Pieles de jartur69 y Mindfront (CC0).
+- Cuerpos, pieles, ojos y pelo corto, y en el editor de personajes también los gestos, las cejas, las pestañas, los dientes y los peinados: [MakeHuman / MPFB](https://static.makehumancommunity.org), CC0. Pieles de jartur69 y Mindfront (CC0).
 - Prendas base CC0: pantalón, pollera y zapatos de Margaret Toigo; botas de culturalibre.
 - Prendas base **CC-BY** (modificadas: simuladas y con otra tela): camisa "Boho top" y peinado "Braid bun" de Elvaerwyn; blusa "Lace-up blouse" de punkduck; camisa "Male shirt untucked" y blusa "Ruffle sleeve peasant blouse" de Elvaerwyn; pantalón "Male trousers 1" y saco "Cardigan long open front" de Mindfront.
 - Población: censos de 1778 y 1810 en [CORE 20124038](https://core.ac.uk/download/20124038.pdf). Faroles de mano y vendedoras: Wilde, citado arriba.

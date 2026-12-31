@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personajes de la plaza</title>
+<style>
+  body { margin: 0; overflow: hidden; background: #8f8674; font: 14px/1.45 system-ui, sans-serif; color: #f3ead9 }
+  canvas { display: block; touch-action: none; cursor: grab }
+  [hidden] { display: none !important }
+  #panel { position: fixed; left: 12px; top: 12px; bottom: 12px; width: 316px; box-sizing: border-box; display: flex; flex-direction: column; background: #241c14ee; border-radius: 8px }
+  #arriba { padding: 12px 14px 0 } #cuerpo { flex: 1; overflow: auto; padding: 8px 14px 12px; scrollbar-width: thin; scrollbar-color: #6b573f transparent }
+  h1 { font-size: 16px; margin: 0 0 8px } h2 { font-size: 13px; font-weight: 600; margin: 14px 0 4px; color: #e6d3b3 } h2:first-child { margin-top: 2px }
+  label { display: flex; align-items: center; gap: 8px; margin: 7px 0 } label span { flex: 1 } label.apagada { opacity: .5 }
+  input[type=range] { width: 122px; accent-color: #d89a55 } input[type=checkbox] { accent-color: #d89a55; width: 16px; height: 16px }
+  select, button { font: inherit; color: inherit; background: #46382a; border: 1px solid #6b573f; border-radius: 5px; padding: 4px 8px } select { max-width: 172px }
+  button { cursor: pointer } button:hover { background: #554433 } button[aria-pressed=true], button[aria-selected=true] { background: #a5672f; border-color: #d89a55 } button:disabled { opacity: .55; cursor: default }
+  input[type=text] { font: inherit; color: inherit; background: #15100b; border: 1px solid #6b573f; border-radius: 5px; padding: 4px 8px }
+  input[type=color] { width: 40px; height: 26px; padding: 1px; border: 1px solid #6b573f; border-radius: 5px; background: none }
+  :focus-visible { outline: 2px solid #ffcf7a; outline-offset: 1px }
+  .fila { display: flex; gap: 5px; margin: 6px 0 } .fila > * { flex: 1; min-width: 0 } .fila > .chico { flex: none }
+  .grilla { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 4px 0 8px } .grilla.tres { grid-template-columns: 1fr 1fr 1fr }
+  #solapas { display: grid; grid-template-columns: repeat(6, auto); gap: 3px; margin: 8px 0 0; padding-bottom: 8px; border-bottom: 1px solid #4a3c2c } #solapas button { padding: 4px 0; font-size: 13px }
+  details { border-top: 1px solid #4a3c2c; padding: 5px 0 } summary { cursor: pointer; font-weight: 600 } details label { font-size: 13px; margin: 3px 0 }
+  .ropa select { max-width: none; flex: 1; min-width: 0; padding: 4px 2px 4px 5px } .ropa span { flex: none; width: 62px } .ropa .propio { flex: none; padding: 1px 6px; visibility: hidden } .ropa .propio.si { visibility: visible } .ropa i { flex: 1 }
+  table { border-collapse: collapse; width: 100%; margin-top: 6px; font-variant-numeric: tabular-nums } td, th { padding: 2px 0; text-align: right; font-weight: 400 } td:first-child, th:first-child { text-align: left; color: #cdbfa8 }
+  .nota { color: #cdbfa8; font-size: 12.5px; margin: 8px 0 0 }
+  #camara { position: fixed; right: 12px; top: 12px; display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 360px) } #camara > div { display: flex; gap: 3px; padding: 5px; background: #241c14ee; border-radius: 8px }
+  #tabla { position: fixed; left: 340px; right: 12px; bottom: 12px; max-height: 42vh; overflow: auto; padding: 10px 14px; background: #241c14f2; border-radius: 8px; font-size: 13px } #tabla th { color: #cdbfa8; padding-left: 12px; vertical-align: bottom; line-height: 1.2 } #tabla td { padding: 3px 0 3px 12px; white-space: nowrap } #tabla td:first-child, #tabla th:first-child { padding-left: 0; color: #f3ead9 } #tabla tr + tr td { border-top: 1px solid #3a2f23 }
+  #espera { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 8px 14px; background: #241c14ee; border-radius: 8px }
+  #letra { position: fixed; pointer-events: none; color: #1d1712; left: 50%; bottom: 7vh; transform: translateX(-50%); max-width: 560px; font-size: 19px; text-align: center; background: #fffaf0ee; padding: 8px 16px; border-radius: 8px } #letra:empty { display: none }
+  #letra.globo { transform: none; bottom: auto; max-width: 250px; font-size: 16px; line-height: 1.35; text-align: left; background: #fffaf0; border-radius: 14px; box-shadow: 0 2px 10px #0004 } #letra.globo::after { content: ''; position: absolute; top: 100%; left: calc(var(--pico, 24px) - 8px); border: 8px solid transparent; border-top: 12px solid #fffaf0; border-bottom: 0 }
+  @media (max-width: 760px) { #panel { width: 236px } #camara { max-width: 120px } #tabla { left: 12px } }
+</style>
+<div id="panel">
+  <div id="arriba">
+    <h1 id="titulo">Personajes</h1>
+    <div class="fila"><button id="charla">Que hable</button><button id="camina">Que camine</button></div>
+    <form id="hablar" class="fila"><input type="text" id="frase" maxlength="240" placeholder="Que diga…" aria-label="Lo que querés que diga"><button class="chico">Decir</button></form>
+    <div id="solapas" role="tablist"></div>
+  </div>
+  <div id="cuerpo">
+    <section data-n="Quién">
+      <h2>Cuerpo y ropa</h2><div id="quienes" class="grilla"></div>
+      <label><span>Cabeza de</span><select id="cab"></select></label>
+      <label><span>Cuántos</span><select id="cuantas"><option value="1">Uno</option><option value="4">4 iguales</option><option value="8">8 iguales</option><option value="16">16 iguales</option><option value="todos">Los ocho juntos</option></select></label>
+      <div class="fila"><button id="original">Como viene en el juego</button></div>
+      <h2>Guardados</h2>
+      <form id="guardar" class="fila"><input type="text" id="nombre" maxlength="40" placeholder="Nombre" aria-label="Nombre del personaje"><button class="chico">Guardar</button></form>
+      <div class="fila"><select id="lista" aria-label="Personajes guardados"></select><button id="borrar" class="chico">Borrar</button></div>
+      <div class="fila"><button id="enlace">Copiar enlace de este personaje</button></div>
+    </section>
+    <section data-n="Cara">
+      <div class="fila"><button id="azar">Otra cara al azar</button><button id="limpia">La cara original</button></div>
+      <label><span>Piel, más oscura</span><input type="range" id="c-piel" min="0" max="1" step="0.01"></label>
+      <label><span>Brillo de la piel</span><input type="range" id="c-brillo" min="0" max="1" step="0.01"></label>
+      <label><span>Ojos</span><input type="color" id="c-ojos"></label>
+      <div id="perillas"></div>
+      <p class="nota">Doble clic en una perilla la vuelve al medio.</p>
+    </section>
+    <section data-n="Ropa">
+      <h2>En la cabeza</h2><div id="tocado" class="ropa"></div>
+      <h2>Ropa</h2><div id="prendas" class="ropa"></div>
+      <label id="l-rebozo"><span>Con el paño puesto (R)</span><input type="checkbox" id="rebozo"></label>
+      <h2>La tela en movimiento</h2>
+      <div id="confisica">
+        <label><span>Física (F)</span><input type="checkbox" id="fisica" checked></label>
+        <label><span>Viento</span><input type="range" id="viento" min="0" max="8" step="0.25" value="0"></label>
+        <label><span>Red de nudos</span><select id="fina"></select></label>
+        <label><span>Ver las redes y el cuerpo (M)</span><input type="checkbox" id="red"></label>
+      </div>
+      <p id="sinfisica" class="nota">La física está hecha para la pollera, el rebozo y el poncho. Esta ropa va pegada al cuerpo y se mueve con los huesos.</p>
+    </section>
+    <section data-n="Gestos">
+      <div id="gestos" class="grilla"></div>
+      <label><span>Fuerza del gesto</span><input type="range" id="fuerza" min="0" max="1.3" step="0.05" value="1"></label>
+      <label><span>Cambia de gesto solo</span><input type="checkbox" id="sola" checked></label>
+      <label><span>Te mira</span><input type="checkbox" id="mira" checked></label>
+      <label><span>Lo que dice va en</span><select id="donde"><option value="globo">Un globo</option><option value="subtitulo">Subtítulos</option></select></label>
+      <h2>Un músculo solo</h2>
+      <label><span>Cuál</span><select id="uno"><option value="">Ninguno</option></select></label>
+      <label><span>Cuánto</span><input type="range" id="cuanto" min="0" max="1" step="0.02" value="1"></label>
+    </section>
+    <section data-n="Andar">
+      <div id="modos" class="grilla tres"></div>
+      <label><span>Paso</span><select id="clip"></select></label>
+      <label><span>Rapidez</span><input type="range" id="paso" min="0.5" max="1.7" step="0.05" value="1"></label>
+      <label><span>El tiempo</span><select id="tiempo"><option value="1">Normal</option><option value="0.5">A la mitad</option><option value="0.2">Cámara lenta</option><option value="0">Congelado</option></select></label>
+      <p class="nota">Con WASD o las flechas lo llevás vos. Espacio lo para y lo hace seguir.</p>
+    </section>
+    <section data-n="Medir">
+      <h2>Detalle</h2>
+      <label><span>Según la distancia</span><input type="checkbox" id="auto" checked></label>
+      <div id="calidades" class="grilla tres"></div>
+      <label><span>Llevar la cámara a su distancia</span><input type="checkbox" id="aleja" checked></label>
+      <label><span>Triángulos de la cara</span><input type="range" id="t-cara" min="0" max="1" step="0.01"></label>
+      <label><span>Triángulos del pelo</span><input type="range" id="t-pelo" min="0" max="1" step="0.01"></label>
+      <label><span>Rodete hebra por hebra</span><input type="checkbox" id="hebras"></label>
+      <label><span>Ver los triángulos</span><input type="checkbox" id="alambre"></label>
+      <table id="cuenta"></table>
+      <h2>Ahora mismo, todo el cuadro</h2><table id="datos"></table>
+      <h2>Medir lo que cuesta</h2>
+      <div class="fila"><button data-mide="este">Este, como está</button></div>
+      <div class="fila"><button data-mide="detalles">Este, en los cinco detalles</button></div>
+      <div class="fila"><button data-mide="ocho">Los ocho del juego</button></div>
+      <p class="nota">Se mide caminando y hablando a la vez, el caso más caro. La placa se mide restando el mismo cuadro sin el personaje.</p>
+    </section>
+  </div>
+</div>
+<div id="camara"><div id="vistas"></div><div id="lados"></div><div><button id="luz" aria-pressed="false">Luz de vela</button></div></div>
+<div id="tabla" hidden></div>
+<div id="espera" role="status">Cargando…</div>
+<div id="letra" class="globo" aria-live="polite"></div>
+<script type="module" src="editor/editor.js"></script>
+</html>

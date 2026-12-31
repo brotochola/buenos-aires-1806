@@ -1148,3 +1148,21 @@ Son tiempos con los archivos en esta computadora: por internet se suma bajar 77 
 **Dónde se iba el tiempo.** El hilo de dibujo trabajaba al cien por ciento y la placa esperaba. Los programas de la ropa, que son la mitad, se pedían al final; ahora se piden apenas llegan los cuerpos, y la placa los arma mientras el hilo hace lo demás. Los materiales de la calidad baja ya no se preparan si no se usan.
 
 **Si algo falla, se dice qué.** Si es la pulpería, el juego empieza sin ella y lo avisa. Si es la plaza, se queda en la pantalla con el nombre del archivo que no bajó.
+
+## 52. El editor de personajes
+
+En [el editor](../mundo/vida/personajes.html) se mira a cada persona de cerca: cómo camina, qué gestos hace, cómo mueve la boca y cómo se le mueve la ropa. Se le cambian la cabeza, el sombrero, el pelo, los rasgos y las telas, y se mide cuánto cuesta. Es un banco de pruebas: el juego todavía no usa nada de esto.
+
+**Una sola cabeza para todos.** Toda la gente salió de la misma malla, y su piel conserva el orden original. Así, el mismo punto es la punta de la nariz en los ocho. Los gestos, los peinados y los rasgos se guardan una vez y le quedan a cualquiera.
+
+**La tela.** Las polleras, los rebozos y los ponchos se mueven con el cuerpo y el viento. Se calcula una red gruesa y la placa cuelga de ella la tela fina: 0,8 ms de procesador por mujer y 0,7 por poncho.
+
+**La piel parecía de plástico.** Brillaba pareja, como si estuviera barnizada. Ahora el brillo es más ancho y más débil, y cambia según la zona de la cara.
+
+**La piel que asomaba por las camisas.** Los modelos traían las camisas rotas debajo del saco: como no se veían, nadie las había mirado. Se rehicieron con una regla simple: donde hay tela, va siempre por afuera del cuerpo.
+
+**El rebozo no se agarraba de nada.** Lo vio Facundo: colgaba de los hombros sin nudo ni alfiler. Se simuló de nuevo desde el paño estirado, llevando las dos puntas por encima de los hombros hasta atarlas sobre el esternón.
+
+![El rebozo, antes y ahora](devlog/52-rebozo.jpg)
+
+**Lo que no se entendía.** El tejido del rebozo nuevo salía ondulado, como visto a través del agua. Cada punto reparte su peso entre cuatro huesos, en partes de 255. Al redondear, algunos sumaban 254 o 256, y con eso alcanza para correrlos unos milímetros. Ahora siempre suman 255.
