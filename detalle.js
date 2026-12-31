@@ -7,15 +7,26 @@
 //    Las listas se arman con margen, asi no hace falta que esten al dia: si una cosa sobra, la placa no la dibuja.
 // 2) Lo que lleva tiempo se escribe como funcion* y se reparte: encarga() lo anota, y trabaja() avanza unos milisegundos por cuadro.
 import * as THREE from './lib/three.js';
+import { envia } from './recorte.js';
+import { H2 } from './oeste/relieve.js';
 
 export const ADELANTA = .08, MEDIA = .06, F0 = 1 - ADELANTA - MEDIA, F1 = 1 + ADELANTA + MEDIA; // cada cosa cambia un poco antes o un poco despues que su vecina (8 %), y tarda un 12 % de la distancia en hacerlo
 export const lejosDe = (c, x, y, z) => Math.sqrt((c.x - x) ** 2 + ((c.y - y) * .5) ** 2 + (c.z - z) ** 2); // la altura cuenta la mitad: la misma cuenta que en la placa
 export const tramo = (A, p, desde, hasta, achica) => { A[p + 3] = desde; A[p + 7] = hasta; A[p + 11] = achica; };
+export const sale = (x, z) => 1 + ADELANTA * (H2(x * 3, z * 3, 51) * 2 - 1); // cuanto se adelanta o se atrasa la que esta parada en x, z
+// Reparte las copias de una cosa entre sus modelos, del mas fino al mas simple. M: las matrices de las n copias; niveles: [{ L: [InstancedMesh...], hasta }] (hasta 0: siempre).
+// En la franja del cambio van en los dos. margen: cuantos metros se puede andar antes de volver a llamarla
+const cuantas = new Int32Array(8);
+export function reparte(M, n, c, niveles, margen) {
+  cuantas.fill(0); for (let k = 0; k < n; k++) { const q = k * 16, d = lejosDe(c, M[q + 12], M[q + 13], M[q + 14]), f = sale(M[q + 12], M[q + 14]); let desde = 0;
+    for (let j = 0; j < niveles.length; j++) { const { L, hasta: h } = niveles[j], hasta = h * f; if (d < desde * (1 - MEDIA) - margen) break; if (L.length && (!h || d < hasta * (1 + MEDIA) + margen) && cuantas[j] < L[0].instanceMatrix.count) { const p = cuantas[j]++ * 16; for (const o of L) { const A = o.instanceMatrix.array; for (let e = 0; e < 16; e++) A[p + e] = M[q + e]; tramo(A, p, desde, hasta, 0); } } if (!h) break; desde = hasta; } }
+  for (let j = 0; j < niveles.length; j++) for (const o of niveles[j].L) { o.count = cuantas[j]; if (o.count) envia(o.instanceMatrix, o.count); }
+}
 
-// En los pedazos de three.js, para que valga tambien en los materiales simples y en las sombras. El sol mira en paralelo (isOrthographic): ahi no hay distancia que valga, y dan sombra todas las de la lista
+// En los pedazos de three.js, para que valga tambien en los materiales simples y en las sombras. El sol mira en paralelo (projectionMatrix[2][3] en cero; isOrthographic three.js no lo llena al dibujar sombras): ahi no hay distancia que valga, y dan sombra todas las de la lista
 const CH = THREE.ShaderChunk; CH.project_vertex = `#ifdef USE_INSTANCING
 mat4 iM=instanceMatrix;{vec3 tr=vec3(iM[0].w,iM[1].w,iM[2].w);iM[0].w=0.;iM[1].w=0.;iM[2].w=0.;vec2 lo=vec2(0.,1.);
-if(tr.x+tr.y+tr.z>0.&&!isOrthographic){float d=length((cameraPosition-(modelMatrix*iM[3]).xyz)*vec3(1.,.5,1.));
+if(tr.x+tr.y+tr.z>0.&&projectionMatrix[2][3]!=0.){float d=length((cameraPosition-(modelMatrix*iM[3]).xyz)*vec3(1.,.5,1.));
 if(tr.x>0.)lo.x=1.-clamp((d/tr.x-${1 - MEDIA})/${2 * MEDIA},0.,1.);if(tr.y>0.)lo.y=1.-clamp((d/tr.y-${1 - MEDIA})/${2 * MEDIA},0.,1.);if(tr.z>0.)transformed*=1.-smoothstep(.80,1.,d/tr.z);
 #ifdef FUNDIDO
 if(lo.x>=1.||lo.y<=0.)transformed=vec3(0.);
