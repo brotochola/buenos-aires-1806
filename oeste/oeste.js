@@ -14,13 +14,13 @@ import { A } from '../ajustes.js'; // hasta donde va cada cosa: planta entera, p
 import { ponerSembrados } from './sembrados.js';
 import { porVista, SOLO_SOMBRA } from '../recorte.js'; // dibuja solo lo que entra en la vista
 import { juntar } from '../juntar.js'; // muchas mallas quietas en un solo dibujo
-import { tramo, sale, F0, F1, encarga, yaMismo } from '../detalle.js'; // cambia de modelo sin que se note
+import { tramo, sale, F0, F1, encarga, yaMismo, cede } from '../detalle.js'; // cambia de modelo sin que se note
 const NE = PLANTAS.length, M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), V3 = new THREE.Vector3(), E3 = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
 const FRUTAL = 72, frutal = m => m >= 7 && m < MEMBRILLO || m === 4, pasa = m => frutal(m) ? Math.min(FRUTAL, A.plantaSimple) : A.plantaSimple; // los frutales son miles: pasan antes a la foto
 const conFina = (s, f) => { s.userData.hacer = f; return s; };
 
 export async function ponerOeste({ esc, falla, sombra }) {
-  const G = new THREE.Group(); esc.add(G); const grupos = { piso: new THREE.Group(), agua: new THREE.Group(), lejos: new THREE.Group(), casas: new THREE.Group(), cosas: new THREE.Group(), pasto: new THREE.Group() }; for (const g of Object.values(grupos)) G.add(g);
+  const G = new THREE.Group(); G.visible = false; esc.add(G); const grupos = { piso: new THREE.Group(), agua: new THREE.Group(), lejos: new THREE.Group(), casas: new THREE.Group(), cosas: new THREE.Group(), pasto: new THREE.Group() }; for (const g of Object.values(grupos)) G.add(g);
   const [, J, bin, tHojas, tLejos, tCor] = await Promise.all([cargaCampo(), fetch('oeste/modelos.json').then(r => r.json()), fetch('oeste/modelos.bin').then(r => r.arrayBuffer()), ...['hojas.webp', 'lejos.webp', 'corteza.jpg'].map(n => cargaTextura('oeste/tex/' + n))]);
   for (const t of [tHojas, tLejos, tCor]) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; } tCor.wrapS = tCor.wrapT = THREE.RepeatWrapping; for (const t of [tHojas, tLejos]) { t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; }
 
@@ -72,6 +72,11 @@ export async function ponerOeste({ esc, falla, sombra }) {
   // cerca del agua los cuadros se parten mas, y desde mas lejos: con un punto cada 2 m la barranca salia en triangulos
   const usados = new Set(), piden = []; // los que hacen falta y todavia no estan. Mientras tanto se ve el mas grueso
   function recorre(x0, z0, L, c, ya) { const orilla = L <= MIN * 2 && hayOrilla(x0, z0, L), min = orilla ? A.pisoAgua * N : MIN, dx = Math.max(x0 - c.x, 0, c.x - x0 - L), dz = Math.max(z0 - c.z, 0, c.z - z0 - L), d = Math.hypot(dx, dz, Math.max(0, c.y - 20)); if (L > min && d < L * (orilla ? 1.5 : 1.15)) { const m = L / 2, H = [[x0, z0], [x0 + m, z0], [x0, z0 + m], [x0 + m, z0 + m]]; let listos = true; for (const [a, b] of H) if (!cuadros.has(a + ',' + b + ',' + m)) { if (ya) cuadro(a, b, m); else { piden.push([d, a, b, m]); listos = false; } } if (listos) { const p = cuadros.get(x0 + ',' + z0 + ',' + L); if (p) usados.add(p); /* el que se parte tambien se guarda: si se borraba, habia que rehacer toda la escalera y por unos cuadros el piso quedaba grueso, tapando a la gente hasta la rodilla */ for (const [a, b] of H) recorre(a, b, m, c, ya); return; } } const q = cuadro(x0, z0, L); q.visible = true; usados.add(q); }
+  // todo el piso que se ve desde c, sin mostrarlo a medio hacer: son 2 segundos de cuentas, y hechos de una vez el juego quedaba quieto
+  async function prepara(c) {
+    const hace = async (x, z, L) => { const g = haceCuadro(x, z, L); while (!g.next().done) await cede(); }, raices = []; for (let a = -3; a < 3; a++) for (let b = -7; b < 2; b++) raices.push([a * RAIZ, b * RAIZ]); for (const [x, z] of raices) await hace(x, z, RAIZ);
+    for (;;) { piden.length = 0; for (const [x, z] of raices) recorre(x, z, RAIZ, c, false); if (!piden.length) return; for (const [, x, z, m] of [...piden]) await hace(x, z, m); }
+  }
   function* armaPiso(L) { L.sort((a, b) => a[0] - b[0]); for (const [, a, b, m] of L) yield* haceCuadro(a, b, m); falta = true; }
   function partes(c, ya) { piden.length = 0; if (piso0.material !== matVisto) { matVisto = piso0.material; } for (const q of cuadros.values()) { q.visible = false; if (q.material !== piso0.material) { q.material = piso0.material; q.userData = { ...piso0.userData, piso: 1 }; } } usados.clear(); for (let a = -3; a < 3; a++) for (let b = -7; b < 2; b++) recorre(a * RAIZ, b * RAIZ, RAIZ, c, ya); if (cuadros.size > 520) for (const [k, q] of cuadros) { if (cuadros.size < 380) break; if (!usados.has(q) && !k.endsWith(',' + RAIZ)) { q.removeFromParent(); q.geometry.dispose(); cuadros.delete(k); } } if (piden.length) encarga('piso', armaPiso([...piden])); }
 
@@ -130,7 +135,7 @@ export async function ponerOeste({ esc, falla, sombra }) {
   }
   // las casas, un dibujo por material: juntar.js descarta de a 256 m
   function casasDe(x0, z0) { const T = new Molde(), L = LADO * 2; for (let i = x0 / LADO; i < (x0 + L) / LADO; i++) for (let j = z0 / LADO; j < (z0 + L) / LADO; j++) for (const q of pedazo(i, j).casas) if (q.t !== RANCHO && q.que !== 'pulperia') casa(T, q, Math.min(suelo(q.x, q.z), suelo(q.x + q.l * .4, q.z), suelo(q.x - q.l * .4, q.z), suelo(q.x, q.z + q.l * .4), suelo(q.x, q.z - q.l * .4)) + .05); const G = new THREE.Group(); for (const m in T.m) { const o = new THREE.Mesh(arma(T.m[m]), MAT[m]); o.castShadow = o.receiveShadow = true; G.add(o); } if (G.children.length) { grupos.casas.add(G); barrios.push({ o: G, x: x0 + L / 2, z: z0 + L / 2 }); } }
-  { let t = performance.now(); const { x0, x1, z0, z1 } = OESTE, todas = async (L, f) => { for (let x = Math.floor(x0 / L) * L; x <= x1; x += L) for (let z = Math.floor(z0 / L) * L; z <= z1; z += L) { f(x, z); if (performance.now() - t > 8) { await new Promise(r => setTimeout(r)); t = performance.now(); } } }; await todas(LEJOS, fotoDe); await todas(LADO * 2, casasDe); juntar(grupos.casas); }
+  { let t = performance.now(); const { x0, x1, z0, z1 } = OESTE, todas = async (L, f) => { for (let x = Math.floor(x0 / L) * L; x <= x1; x += L) for (let z = Math.floor(z0 / L) * L; z <= z1; z += L) { f(x, z); if (performance.now() - t > 8) { await new Promise(r => setTimeout(r)); t = performance.now(); } } }; await todas(LEJOS, fotoDe); await todas(LADO * 2, casasDe); await cede(); juntar(grupos.casas); await cede(); }
   const alrededor = c => { for (const [L, lado, r] of [[fotos, LEJOS, A.plantaFoto * 1.15], [barrios, LADO * 2, A.casasCampo]]) for (const q of L) q.o.visible = Math.hypot(Math.max(0, Math.abs(q.x - c.x) - lado / 2), Math.max(0, Math.abs(q.z - c.z) - lado / 2)) < r; }; // hasta el borde del pedazo
 
   const [pasto, sembrados] = await Promise.all([ponerPasto(grupos.pasto, usoEn, px), ponerSembrados(grupos.pasto, usoEn, px, conFina)]);
@@ -155,7 +160,7 @@ export async function ponerOeste({ esc, falla, sombra }) {
     if (hojas.size > 14) hojas.delete(hojas.keys().next().value); hojas.set(k, c); return c; }
   // dibuja el pedazo de mapa que se ve: x es el lienzo, (px, pz) el centro, m los metros de lado, W los puntos
   function mapa(x, px, pz, m, W) { const e = W / m, L = 512; for (let i = Math.floor((px - m / 2) / L); i <= Math.floor((px + m / 2) / L); i++) for (let j = Math.floor((pz - m / 2) / L); j <= Math.floor((pz + m / 2) / L); j++) x.drawImage(hoja(i, j), W / 2 + (j * L - pz) * e, W / 2 - (i * L + L - px) * e, L * e + .5, L * e + .5); }
-  return { G, mapa, get puesta() { return puesta; }, adentro: p => puesta && p.y < suelo(puesta.x, puesta.z) + 3.7 ? adentroDe(puesta, p.x, p.z) : 0, grupos, cuadro: cuadroOeste, rehace, plano, CU, paso, BOLSAS, MOD, cuenta: () => ({ cuadros: cuadros.size, fotos: fotos.length, casitas: barrios.length, bolsas: Object.fromEntries(Object.entries(BOLSAS).map(([k, L]) => [k, L[0]?.count])) }) };
+  return { G, prepara, mapa, get puesta() { return puesta; }, adentro: p => puesta && p.y < suelo(puesta.x, puesta.z) + 3.7 ? adentroDe(puesta, p.x, p.z) : 0, grupos, cuadro: cuadroOeste, rehace, plano, CU, paso, BOLSAS, MOD, cuenta: () => ({ cuadros: cuadros.size, fotos: fotos.length, casitas: barrios.length, bolsas: Object.fromEntries(Object.entries(BOLSAS).map(([k, L]) => [k, L[0]?.count])) }) };
 }
 
 // ---------- pasto, juncos, cardos y alfalfa: matas alrededor de los pies, en casilleros de 12 m ----------

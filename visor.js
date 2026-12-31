@@ -19,7 +19,7 @@ import { dFuerte, suelo, piso, GRILLA } from './terreno.js';
 import { ponerOeste } from './oeste/oeste.js';
 import { ponerCarteles } from './carteles/carteles.js';
 import { ponerPlantas, FRUTAL } from './plantas/plantas.js';
-import { trabaja, reparte } from './detalle.js';
+import { trabaja, reparte, cede } from './detalle.js';
 import { nivelAgua } from './oeste/relieve.js';
 import { ponerHabitantes } from './oeste/habitantes.js';
 import { ponerMarca } from './marca.js';
@@ -27,6 +27,7 @@ import { A, AJUSTES, calcula } from './ajustes.js';
 import { porVista, mirar, entra, recorta, congela, soloLoQueSeVe, SOLO_SOMBRA } from './recorte.js';
 import { juntar, repasa, atajo, LOTES } from './juntar.js';
 import { sombraDeFaroles } from './faroles.js';
+import { ponerEstreno } from './estreno.js';
 
 const { lienzo: LZ, mapa: MAPA, puerto, E, tactil, sync } = self.inicio, dice = (t, d) => postMessage({ t, ...d });
 let { pantalla } = self.inicio; Object.assign(A, calcula(E.calidad, E.toques, tactil)); // los ajustes del dibujo: ajustes.js
@@ -95,7 +96,7 @@ function terreno() {
     if (llano) { const c = (J + B / 2) * nx + I + B / 2, b = []; for (let i = 0; i < B; i++) b.push(J * nx + I + i); for (let j = 0; j < B; j++) b.push((J + j) * nx + u); for (let i = 0; i < B; i++) b.push(w * nx + u - i); for (let j = 0; j < B; j++) b.push((w - j) * nx + I); b.forEach((q, i) => pone(c, b[(i + 1) % b.length], q)); }
     else for (let j = J; j < w; j++) for (let i = I; i < u; i++) { const a = j * nx + i; pone(a, a + nx, a + 1, a + 1, a + nx, a + nx + 1); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(ix.slice(0, k), 1)); g.computeVertexNormals();
-  const m = conFina(new THREE.MeshStandardMaterial({ color: '#7d624a', roughness: 1 }), () => materiaSuelo(null, usoDeLaPlaza()));
+  const uso = usoDeLaPlaza(), m = conFina(new THREE.MeshStandardMaterial({ color: '#7d624a', roughness: 1 }), () => materiaSuelo(null, uso));
   const t = new THREE.Mesh(g, m); t.receiveShadow = true; suelito = t; esc.add(t);
 }
 // ---------- bandera de 1785 ----------
@@ -367,11 +368,11 @@ function mira(ah) { // diez veces por segundo: el mas centrado de los que estan 
 }
 
 // ---------- composicion ----------
-let IMG = null; function armar() { IMG = ponerImagen(R, esc, cam, A.bordes); for (const [k, d] of [['escena', D.ESCENA], ['sombra', D.OCLUSION], ['final', D.FINAL]]) IMG[k] = durante(d, IMG[k]); medir(); }
+let IMG = null, EST = null; function armar() { IMG = ponerImagen(R, esc, cam, A.bordes); EST = ponerEstreno(R, esc, cam, IMG.lienzo, { fotos: !tactil /* en el telefono la memoria no sobra: las fotos suben cuando hacen falta */, luego: sombra => { if (sombra) cambiaQuieto(); } }); for (const [k, d] of [['escena', D.ESCENA], ['sombra', D.OCLUSION], ['final', D.FINAL]]) IMG[k] = durante(d, IMG[k]); medir(); }
 function medir() { const { w, h } = pantalla; cam.aspect = w / h; cam.updateProjectionMatrix(); R.setPixelRatio(DPR); R.setSize(w, h, false); IMG.mide(LZ.width, LZ.height); }
 
 // ---------- calidad ----------
-let fino = false, nivel = A.finos, avisos = []; // fino: ya estan preparados los materiales finos. nivel: 1 si se usan, 0 los simples
+let entero = false, fino = false, nivel = A.finos, avisos = []; // entero: termino toda la carga. fino: ya estan preparados los materiales finos. nivel: 1 si se usan, 0 los simples
 const falla = t => { avisos.push(t); dice('falla', { txt: t }); };
 const gl = R.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info'), PLACA = (dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'desconocida').replace(/^ANGLE \((.*)\)$/, '$1');
 // Un valor `flat` sale de un solo vertice del triangulo: en WebGL, del ultimo; en DirectX, del primero. Para que coincidan, Chrome en Windows agrega una etapa (geometry shader) que copia todos los
@@ -417,31 +418,19 @@ function ajusta(todo) { // todo: tambien lo que no cambio (al arrancar, y al cam
 let afinando = false; async function afinar() { // prepara cada material fino sin frenar la pagina y lo cambia cuando esta listo
   if (afinando || fino || !nivel) return; afinando = true; const G = new Map(); esc.traverse(o => { if (o.isMesh && o.material?.userData?.hacer) { if (!G.has(o.material)) G.set(o.material, []); G.get(o.material).push(o); } });
   // los que comparten programa van juntos: se compila uno solo y se cambian todos
-  const C = new Map(); for (const [s, os] of G) { const f = s.userData.hacer(), c = f.customProgramCacheKey(); if (!C.has(c)) C.set(c, []); C.get(c).push([s, f, os]); }
-  const L = [...C.values()].sort((a, b) => (b.some(x => x[2].includes(suelito)) - a.some(x => x[2].includes(suelito))) || b.length - a.length); let k = 0, pedido = 0; const A_LA_VEZ = 4, t0 = performance.now(), ant = avisos.length; // el navegador los arma en otros hilos: de a uno tardaba el doble
+  const C = new Map(); for (const [s, os] of G) { await cede(); const f = s.userData.hacer(), c = f.customProgramCacheKey(); if (!C.has(c)) C.set(c, []); C.get(c).push([s, f, os]); }
+  const L = [...C.values()].sort((a, b) => (b.some(x => x[2].includes(suelito)) - a.some(x => x[2].includes(suelito))) || b.length - a.length); let k = 0; const t0 = performance.now(), ant = avisos.length;
   const uno = async grupo => {
+    await EST.prepara(grupo.flatMap(([, f, os]) => (f.userData.partes || [f]).flatMap(m => os.map(o => [o, m])))); if (avisos.length > ant) return;
+    for (const [s, f, os] of grupo) for (const o of os) { o.userData.simple = s; o.userData.fina = f; if (nivel) o.material = f; }
     pasoFino = `Materiales: ${++k} de ${L.length}.`; dice('nota', { txt: `Preparando materiales: ${k} de ${L.length}` }); diag();
-    try {
-      const g = new THREE.Group(); for (const i of [false, true]) { let ya = false; for (const [, f, os] of grupo) { const p = f.userData.partes, o = (p || !ya) && os.find(o => !!o.isInstancedMesh === i); if (!o) continue; for (const m of p || [f]) { const d = i ? new THREE.InstancedMesh(o.geometry, m, 1) : new THREE.Mesh(o.geometry, m); if (o.instanceColor) d.instanceColor = o.instanceColor; /* con color por copia es otro programa */ d.receiveShadow = true; d.frustumCulled = false; g.add(d); } if (!p) ya = true; } }
-      const rt = R.getRenderTarget(); R.setRenderTarget(IMG.lienzo); const pr = R.compileAsync(g, cam, esc); R.setRenderTarget(rt); await pr; if (avisos.length > ant) return;
-      for (const [s, f, os] of grupo) for (const o of os) { o.userData.simple = s; o.userData.fina = f; if (nivel) o.material = f; }
-    } catch (e) { console.error(e); falla('No se pudo preparar un material: ' + (e?.message || e)); }
-    await new Promise(r => setTimeout(r, 30));
   };
-  await Promise.all(Array.from({ length: A_LA_VEZ }, async () => { while (L.length > pedido && avisos.length === ant) await uno(L[pedido++]); }));
+  await Promise.all(L.map(uno));
   afinando = false; if (avisos.length > ant) { esc.traverse(o => { if (o.isMesh && o.userData.simple) o.material = o.userData.simple; }); nivel = 0; } else { fino = true; dice('nota', {}); } pasoFino = `Materiales listos en ${((performance.now() - t0) / 1000).toFixed(1)} s.`; diag();
 }
 
-// Deja listo todo lo que esta en la escena y todavia no se vio: arma sus programas sin frenar, y sube sus fotos de a una por cuadro. Si no, eso pasaba la primera vez que alguien se acercaba:
-// un cuarto de segundo por cada programa, y un decimo cuando aparecia de cerca un tipo de persona nuevo, con sus ocho fotos juntas. Se puede volver a llamar cuando se agrega algo: lo que ya esta no se repite
-async function estrena() {
-  V?.probador(); const M = new Map(), cuadro = () => new Promise(r => requestAnimationFrame(r)), F = new Set(); esc.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material || [])) M.set(m.uuid + (o.isSkinnedMesh ? 'h' : '') + (o.isInstancedMesh ? 'r' : '') + (o.instanceColor ? 'c' : ''), o); });
-  const L = [...M.values()], esperan = []; for (let i = 0; i < L.length;) { const t = performance.now(); while (i < L.length && performance.now() - t < 3) { const lote = L.slice(i, i += 4), rt = R.getRenderTarget(); R.setRenderTarget(IMG.lienzo); esperan.push(R.compileAsync({ traverse: f => lote.forEach(f), traverseVisible() { } }, cam, esc)); R.setRenderTarget(rt); } await cuadro(); }
-  await Promise.all(esperan); for (const p of R.info.programs) { const t = performance.now(); p.getUniforms(); p.getAttributes(); if (performance.now() - t > 1) await cuadro(); } // three.js le pregunta a la placa por cada variable del programa recien al usarlo, y cada pregunta espera a que la placa termine lo que estaba haciendo
-  if (tactil) return; // en el telefono la memoria no sobra: las fotos suben cuando hacen falta
-  const foto = t => { if (t?.isTexture && t.version && !t.isRenderTargetTexture && R.properties.get(t).__version !== t.version) F.add(t); }; for (const o of L) for (const m of [].concat(o.material)) { for (const k in m) foto(m[k]); const u = R.properties.get(m).uniforms; for (const k in u) foto(u[k]?.value); }
-  for (const f of F) { R.initTexture(f); await cuadro(); }
-}
+// Deja listo todo lo que cuelga de `raiz`, se vea o no (estreno.js). Se puede volver a llamar cuando se agrega algo: lo que ya esta no se repite
+const estrena = (raiz = esc, prisa = 0) => { const L = []; raiz.traverse(o => { if (!o.isMesh && !o.isPoints) return; for (const m of [].concat(o.material || [])) L.push([o, m]); if (o.customDepthMaterial) L.push([o, o.customDepthMaterial]); }); return EST.prepara(L, prisa); };
 
 // ---------- medidas para el panel ----------
 const reloj = { n: 0, t: performance.now(), peor: 0, lat: 0 }, ext = gl.getExtension('EXT_disjoint_timer_query_webgl2'); R.info.autoReset = false;
@@ -521,7 +510,7 @@ let MARCA = null; // el destino marcado en el mapa
 let avisaLuz = 0, ulS = 0, ult = performance.now(), lentos = 0, cuenta = 0, lista = false, vMando = 0; const proximo = self.requestAnimationFrame ? f => self.requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
 function cuadro() {
   proximo(cuadro); const ah = performance.now(), real = ah - ult; if (A.tope && lista && real < 1000 / A.tope - 3) return; const dt = Math.min(.1, real / 1000); ult = ah; if (!lista || mando[M.VISTO] === 0) { reloj.t = ah; reloj.n = 0; cpu.fill(0); return; }
-  juntaPlaca(); etapa(D.RECIBE); recibe(); etapa(D.CAMARA); aplica(); camara(dt); acostumbra(dt, OJO.ya || mando[M.TELE] !== OJO.salto); OJO.ya = false; OJO.salto = mando[M.TELE]; R.info.reset();
+  EST.corre(); juntaPlaca(); etapa(D.RECIBE); recibe(); etapa(D.CAMARA); aplica(); camara(dt); acostumbra(dt, OJO.ya || mando[M.TELE] !== OJO.salto); OJO.ya = false; OJO.salto = mando[M.TELE]; R.info.reset();
   U.t.value = uC.t.value = ah / 1000; IMG.t.value = (ah / 1000) % 10; domo.position.copy(cam.position); PUL?.cuadro(ah / 1000); (MARCA ??= ponerMarca(esc, piso))(E.destino || null, ah / 1000, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), E.hora > 19);
   if (bandera) { const p = bandera.geometry.attributes.position, b = bandera.userData.b; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 1.7 - ah * .006) * .11 * x; p.array[i * 3 + 1] = b[i * 3 + 1] - x * x * .018; } p.needsUpdate = true; }
   etapa(D.DETALLE); mirar(cam, LZ.height); repartir(false); if (OE?.cuadro(cam)) cambiaQuieto(); trabaja(); vive(dt); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > 1000 / A.sombraHz - 4) { /* 4 ms de changüí: los cuadros no caen justo */ ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
@@ -584,7 +573,7 @@ const CERCANOS = [], PICAN = []; let tP = 0;
 // a mas de catorce metros va la version de un octavo de los triangulos (F)
 function junto(q) { reparte(q.todas, q.n, cam.position, [{ L: [q.M], hasta: 14 }, { L: [q.F], hasta: q.r }], 5); q.M.visible = q.M.count > 0; q.F.visible = q.F.count > 0; }
 async function poblar() {
-  V = await cargarVida({ materiaGente, animaEnPlaca, tGente, sol: luzDir, madera: m => materiaFina(m.name === 'cuero' ? 'tela' : m.name, m.color, '#d39a2c') }); esc.add(V.grupo);
+  V = await cargarVida({ materiaGente, animaEnPlaca, tGente, sol: luzDir, madera: m => materiaFina(m.name === 'cuero' ? 'tela' : m.name, m.color, '#d39a2c') }); V.grupo.visible = false; /* aparecen todos juntos y vestidos: ver gente(), abajo */ esc.add(V.grupo);
   const pone1 = (s, x, z, g) => { s.caja.position.set(x, piso(x, z), z); s.caja.rotation.y = g; return s; }, az2 = L => L[Math.floor(azar() * L.length)], P = Math.PI;
   for (const v of VECINOS) { const s = V.persona(v.q, 'Idle_Loop', { rol: 'vecino', i: v.i, j: v.j }), [x, z, g] = v.rutina[1]; pone1(s, x, z, g); s.id = v.id; s.caja.scale.setScalar(1); }
   for (const { q, x, z, g, rol } of parados()) pone1(V.persona(q, azar() < .6 ? 'Idle_Talking_Loop' : 'Idle_Loop', { rol }), x, z, g); // el mercado: los que venden parados y los que compran
@@ -592,27 +581,28 @@ async function poblar() {
   const AT = ['senora', 'negra', 'senor', 'mujer', 'senora'], corro = [null, ['paisano', 'negro', 'hombre'], ['senor'], ['senora', 'senor'], null, AT, AT, AT]; for (const [c0, [x, z, n]] of [[8, 40, 3], [-14, 47, 4], [-30, -62, 3], [20, -88, 3], [60, -60, 2], [-221, 3, 4], [-226, 12, 2], [-479, 3, 4]].entries()) /* los tres ultimos, a la salida de misa */ for (let i = 0; i < n; i++) { const a = i / n * 2 * P; pone1(V.persona(corro[c0] ? az2(corro[c0]) : alguien(i ? undefined : HOMBRES), az2(['Idle_Talking_Loop', 'Idle_Loop']), { rol: 'rueda' }), x + Math.sin(a) * .85, z + Math.cos(a) * .85, a + P); }
   // caballos atados a los palenques, burros de carga, bueyes y perros
   const bicho = (t, c, x, z, g, e) => { const b = V.animal(t, c, e); b.caja.position.set(x, piso(x, z), z); b.caja.rotation.y = g; esc.add(b.caja); const [hx, hy, hz] = CUERPO[t]; FIJOS.push([x, piso(x, z), z, g, hx, hy, hz, 0, hy, 0]); return b; };
-  for (const [x, z, g, c] of [[21.4, 38, P, 'Idle'], [23.6, 38.3, P + .15, 'Graze'], [26.1, 38.6, P - .1, 'Idle'], [-44, 33, 2.7, 'Idle'], [-40.5, 34.4, 2.6, 'Graze'], [58, 34, 1.9, 'Graze']]) bicho('caballo', c, x, z, g);
-  for (const [x, z, g, c] of [[13.2, 26.5, .7, 'Idle'], [-24, 27, -1.2, 'Graze'], [-55.5, -50, 1.4, 'Idle']]) bicho('burro', c, x, z, g);
-  for (const [x, z, g, c] of [[2, 27.5, 2.2, 'Idle'], [-31, 33, .4, 'Idle'], [40, 24, 4, 'Idle'], [-50.2, 76.4, -.6, 'Idle'], [-48.6, 80.8, -1.5, 'Idle'], [-37.8, 82.3, .9, 'Idle'], [-13, 41, 2.2, 'Idle']]) bicho('perro', c, x, z, g);
+  await cede(); for (const [x, z, g, c] of [[21.4, 38, P, 'Idle'], [23.6, 38.3, P + .15, 'Graze'], [26.1, 38.6, P - .1, 'Idle'], [-44, 33, 2.7, 'Idle'], [-40.5, 34.4, 2.6, 'Graze'], [58, 34, 1.9, 'Graze']]) await cede(), bicho('caballo', c, x, z, g);
+  for (const [x, z, g, c] of [[13.2, 26.5, .7, 'Idle'], [-24, 27, -1.2, 'Graze'], [-55.5, -50, 1.4, 'Idle']]) await cede(), bicho('burro', c, x, z, g);
+  for (const [x, z, g, c] of [[2, 27.5, 2.2, 'Idle'], [-31, 33, .4, 'Idle'], [40, 24, 4, 'Idle'], [-50.2, 76.4, -.6, 'Idle'], [-48.6, 80.8, -1.5, 'Idle'], [-37.8, 82.3, .9, 'Idle'], [-13, 41, 2.2, 'Idle']]) await cede(), bicho('perro', c, x, z, g);
   // carretas: dos desuncidas con los bueyes pastando al lado, una con la yunta esperando y otra en viaje, con su boyero a pie
   for (const [x, z, g] of [[-50, 60, .5], [-41, 66, 1.1]]) { const c = V.carreta(); c.caja.position.set(x, piso(x, z), z); c.caja.rotation.y = g; esc.add(c.caja); FIJOS.push([x, piso(x, z), z, g, 1.15, 1.5, 2.0, 0, 1.5, 0]); } for (const [x, z, g] of [[-46, 55.5, 2], [-44.2, 57.5, .7], [-36, 61, 4.4]]) bicho('buey', 'Graze', x, z, g);
-  { const c = V.carreta('Idle'); c.caja.position.set(34, piso(34, 60), 60); c.caja.rotation.y = 2.2; esc.add(c.caja); FIJOS.push([34, piso(34, 60), 60, 2.2, 1.15, 1.5, 2.0, 0, 1.5, 0], [34, piso(34, 60), 60, 2.2, 1.0, .75, 1.2, 0, .75, 5]); }
-  { const c = V.carreta('Walk'), h = V.persona('hombre', 'Walk_Loop'); h.vel = .74; h.boyero = true; esc.add(c.caja); CARRO = { c, px: null, fis: { x: -20, z: 52, g: 0, v: .72, h: V.S.length - 1, pts: [[-55, 51], [28, 53], [52, 47], [44, 71], [-20, 75], [-46, 71.5], [-58, 66]] } }; }
-  await ponerBarcos(esc, materiaFina, FIJOS).catch(e => console.error('barcos', e)); await ponerPlaya(esc, { materia: materiaFina, materiaGente, lod, lienzo, fijos: FIJOS, V }).catch(e => console.error('playa', e)); trastos(); papeles().then(() => ponerCarteles({ esc, suelo })).then(c => { CARTELES = c; puerto.postMessage({ t: 'palos', L: c.palos }); }).catch(e => console.error('papeles', e)); /* los carteles usan la letra que baja papeles() */
+  await cede(); { const c = V.carreta('Idle'); c.caja.position.set(34, piso(34, 60), 60); c.caja.rotation.y = 2.2; esc.add(c.caja); FIJOS.push([34, piso(34, 60), 60, 2.2, 1.15, 1.5, 2.0, 0, 1.5, 0], [34, piso(34, 60), 60, 2.2, 1.0, .75, 1.2, 0, .75, 5]); }
+  await cede(); { const c = V.carreta('Walk'), h = V.persona('hombre', 'Walk_Loop'); h.vel = .74; h.boyero = true; esc.add(c.caja); CARRO = { c, px: null, fis: { x: -20, z: 52, g: 0, v: .72, h: V.S.length - 1, pts: [[-55, 51], [28, 53], [52, 47], [44, 71], [-20, 75], [-46, 71.5], [-58, 66]] } }; }
+  await cede(); await ponerBarcos(esc, materiaFina, FIJOS).catch(e => console.error('barcos', e)); await ponerPlaya(esc, { materia: materiaFina, materiaGente, lod, lienzo, fijos: FIJOS, V }).catch(e => console.error('playa', e)); await cede(); trastos(); await cede(); papeles().then(() => ponerCarteles({ esc, suelo })).then(c => { CARTELES = c; puerto.postMessage({ t: 'palos', L: c.palos }); }).catch(e => console.error('papeles', e)); /* los carteles usan la letra que baja papeles() */
   // los que caminan: van y vienen por rutas de puntos. Se crean todos y el control "Gente" decide cuantos se ven
   const R1 = RUTAS, al = (a, b) => a + azar() * (b - a);
-  for (let n = 0; V.S.length < 396; n++) {
+  for (let n = 0; V.S.length < 396; n++) { if (!(n & 15)) await cede();
     const r = R1[n % R1.length], an = n % R1.length ? 3.2 : 1.1, /* la primera va por el pasillo del mercado, entre las dos filas */ dx = al(-an, an), dz = al(-an, an), pts = r.map(p => [p[0] + dx + al(-.8, .8), p[1] + dz + al(-.8, .8)]); if (azar() < .5) pts.reverse();
     const s = V.persona(alguien(), azar() < .7 ? 'Walk_Formal_Loop' : 'Walk_Loop'), i = Math.floor(al(0, pts.length)), a = pts[i], b = pts[(i + 1) % pts.length], k = azar(); s.caja.position.set(a[0] + (b[0] - a[0]) * k, 0, a[1] + (b[1] - a[1]) * k); s.caja.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); s.ruta = { v: 1.02 * s.vel, pts, i: (i + 1) % pts.length };
   }
-  mercado = ponerMercado({ V, lod: (...a) => (lod(...a), LODS.at(-1)), lienzo, materiaGente, fijos: FIJOS }); cargas(); jinetes(R1); V.S.forEach((s, i) => { s.id = 's' + i; s.rol ??= 'camina'; }); JINETES.forEach((j, i) => { j.id = 'j' + i; });
+  mercado = await ponerMercado({ V, lod: (...a) => (lod(...a), LODS.at(-1)), lienzo, materiaGente, fijos: FIJOS }); await cede(); cargas(); await jinetes(R1); await cede(); V.S.forEach((s, i) => { s.id = 's' + i; s.rol ??= 'camina'; }); JINETES.forEach((j, i) => { j.id = 'j' + i; });
   // la lista de con quien se puede hablar: los que caminan, los que venden en el piso y los jinetes
   HABLAN.push(...V.S.map((s, n) => ({ id: s.id, n, q: s.q, rol: s.rol, s, alto: 1.60, cerca: 1.55, p: s.caja.position })), ...SENTADAS.map(({ id, q, x, y, z }) => ({ id, n: -1, q, rol: 'piso', alto: .93, cerca: 1.75, p: new THREE.Vector3(x, y, z) })), ...JINETES.map((j, i) => ({ id: j.id, n: V.S.length + i, q: 'paisano', rol: 'jinete', que: j.que, alto: 2.28, cerca: 2.5, p: j.b.caja.position, o: j.b.caja })));
   V.forastero(); dice('gente', { lista: HABLAN.map(({ id, n, q, rol, que }) => ({ id, n, q, rol, que })) }); turno(); V.deNoche(prende > .02);
   puerto.postMessage({ t: 'vida', gente: [...V.S.map(s => ({ id: s.id, rol: s.rol, farol: s.farol, x: s.caja.position.x, y: s.caja.position.y, z: s.caja.position.z, g: s.caja.rotation.y, boyero: s.boyero, ...s.ruta })), ...JINETES.map(j => j.fis)], fijos: FIJOS, troncos: TRONCOS, carro: CARRO.fis, cosas: SUELTAS.map(c => c.fis) });
-  if (OE) { esc.add(DEL_CAMPO); HAB = ponerHabitantes({ esc: DEL_CAMPO, V, halo, avisa: L => puerto.postMessage({ t: 'viajan', L }), ladra: (x, z, i, h) => { const dx = x - cam.position.x, dz = z - cam.position.z, d = Math.hypot(dx, dz); dice('ladra', { d, lado: d > .5 ? (dx * Math.cos(lis.yaw) - dz * Math.sin(lis.yaw)) / d : 0, i, h }); } }); V.deNoche(prende > .02); }
+  if (OE) { esc.add(DEL_CAMPO); await cede(); HAB = await ponerHabitantes({ esc: DEL_CAMPO, V, halo, avisa: L => puerto.postMessage({ t: 'viajan', L }), ladra: (x, z, i, h) => { const dx = x - cam.position.x, dz = z - cam.position.z, d = Math.hypot(dx, dz); dice('ladra', { d, lado: d > .5 ? (dx * Math.cos(lis.yaw) - dz * Math.sin(lis.yaw)) / d : 0, i, h }); } }); V.deNoche(prende > .02); }
 }
+async function gente() { V.probador(); await estrena(V.grupo, 1); V.grupo.visible = true; }
 // ---------- lo que la gente lleva encima: canasto en la cabeza de dia, farol en la mano de noche ----------
 const CARGAS = []; let halosMano = null;
 function cargas() {
@@ -624,27 +614,27 @@ function cargas() {
 }
 function llevar() {
   const deNoche = prende > .02, m = new THREE.Matrix4(); if (deNoche !== llevar.antes) { llevar.antes = deNoche; V.deNoche(deNoche); }
-  for (const { M, L, off, noche } of CARGAS) { let n = 0; if (!noche || deNoche) for (const s of L) if (s.d < 90 && (s.ve || s.som)) { s.caja.updateMatrix(); M.setMatrixAt(n++, m.multiplyMatrices(s.caja.matrix, off)); } M.count = n; M.visible = n > 0; M.instanceMatrix.needsUpdate = true; }
-  const u = U.uMano.value; if (!halosMano) return; halosMano.visible = deNoche; if (!deNoche) { u[0].w = 0; return; }
+  const estan = V.grupo.visible; for (const { M, L, off, noche } of CARGAS) { let n = 0; if (estan && (!noche || deNoche)) for (const s of L) if (s.d < 90 && (s.ve || s.som)) { s.caja.updateMatrix(); M.setMatrixAt(n++, m.multiplyMatrices(s.caja.matrix, off)); } M.count = n; M.visible = n > 0; M.instanceMatrix.needsUpdate = true; }
+  const u = U.uMano.value; if (!halosMano) return; halosMano.visible = deNoche && estan; if (!halosMano.visible) { u[0].w = 0; return; }
   const p = halosMano.geometry.attributes.position, C = []; halosMano.userData.L.forEach((s, i) => { if (s.d > 200) { p.setXYZ(i, 0, -50, 0); return; } if (!s.ve && !s.som) s.caja.updateMatrix(); /* al que no se ve nadie le calcula el lugar, y su farol quedaba prendido donde se lo habia visto por ultima vez */ v0.set(MANO[0], MANO[1] - .27, MANO[2]).applyMatrix4(s.caja.matrix); p.setXYZ(i, v0.x, v0.y, v0.z); C.push([s.d, v0.x, v0.y, v0.z, (i * .6180339) % 1 * .98 + .01]); }); p.needsUpdate = true;
   if (CH.k > .1) { const c = cam.position, dx = c.x - CH.c.x, dz = c.z - CH.c.z, l = Math.hypot(dx, dz) || 1; C.push([-1, CH.c.x + dx / l * .85 + dz / l * .5, CH.c.y - .05, CH.c.z + dz / l * .85 - dx / l * .5, .37]); } // de noche, uno levanta su farol para verle la cara al que habla
   HAB?.alumbran(cam.position, C); C.sort((a, b) => a[0] - b[0]); for (let i = 0; i < 6; i++) C[i] ? u[i].set(...C[i].slice(1)) : u[i].w = 0;
 }
 // ---------- jinetes: van y vienen al paso; los que venden en la puerta de la pulperia esperan montados ----------
 const JINETES = [];
-function jinetes(R1) {
-  const col = [[1, 1, 1], [2.6, 1.5, .7], [.55, .8, 1.3], [3.4, 2.9, 2.1]].map(c => new THREE.Color(...c)); [[2, 0], [5, 0], [7, 1], [9, 1], [1, 0], [10, 1], [10, 3]].forEach(([r, i], k) => { const b = V.monta(V.animal('caballo', 'Walk'), col[k % 4]); b.caja.scale.setScalar(.93); const pts = R1[r].map(p => [p[0] + 2.5, p[1] + 1.8]), [x, z] = pts[i]; b.caja.position.set(x, piso(x, z), z); esc.add(b.caja); JINETES.push({ b, fis: { x, y: piso(x, z), z, g: 0, v: 1.25 + k * .05, pts, i: (i + 1) % pts.length, siempre: true, jinete: true } }); });
+async function jinetes(R1) {
+  const col = [[1, 1, 1], [2.6, 1.5, .7], [.55, .8, 1.3], [3.4, 2.9, 2.1]].map(c => new THREE.Color(...c)); for (const [k, [r, i]] of [[2, 0], [5, 0], [7, 1], [9, 1], [1, 0], [10, 1], [10, 3]].entries()) { await cede(); const b = V.monta(V.animal('caballo', 'Walk'), col[k % 4]); b.caja.scale.setScalar(.93); const pts = R1[r].map(p => [p[0] + 2.5, p[1] + 1.8]), [x, z] = pts[i]; b.caja.position.set(x, piso(x, z), z); esc.add(b.caja); JINETES.push({ b, fis: { x, y: piso(x, z), z, g: 0, v: 1.25 + k * .05, pts, i: (i + 1) % pts.length, siempre: true, jinete: true } }); }
   // dos lecheros con sus tarros y uno que trae perdices para vender
   const mc = materiaGente(new THREE.MeshStandardMaterial({ name: 'fruta', roughness: .7, vertexColors: true })); mc.vertexColors = true; for (const [k, que] of [[0, 'leche'], [4, 'leche'], [2, 'aves']]) { V.cuelga(JINETES[k].b, alforjas(que), mc); JINETES[k].que = que; }
   const q = V.monta(V.animal('caballo', 'Idle'), col[1]); q.caja.scale.setScalar(.93); q.caja.position.set(21, piso(21, 42), 42); q.caja.rotation.y = 2.7; esc.add(q.caja); FIJOS.push([21, piso(21, 42), 42, 2.7, .3, 1.1, .95, 0, 1.1, 0]);
 }
 // ---------- los de la pulperia: se bajan la primera vez que se la ve abierta ----------
 let MESA = null; function mesa(dt) { // los naipes y la guitarra de la pulperia de campo que se tenga cerca
-  const c = OE?.puesta; if (!MESA) { if (!c || !V) return; const G = new THREE.Group(); G.visible = false; DEL_CAMPO.add(G); MESA = { G, hablan: [] }; ponerParroquianos({ V, grupo: G, lienzo, campo: true }).then(p => { MESA.p = p; }).catch(e => { console.error(e); falla('No se pudo cargar la gente de la pulpería de campo: ' + e.message); }); }
+  const c = OE?.puesta; if (!MESA) { if (!c || !V) return; const G = new THREE.Group(); G.visible = false; DEL_CAMPO.add(G); MESA = { G, hablan: [] }; ponerParroquianos({ V, grupo: G, lienzo, campo: true }).then(async p => { await estrena(G); MESA.p = p; }).catch(e => { console.error(e); falla('No se pudo cargar la gente de la pulpería de campo: ' + e.message); }); }
   if (!MESA.p) return; MESA.G.visible = !!c; if (!c) { MESA.hablan.length = 0; MESA.c = null; return; }
   if (MESA.c !== c) { MESA.c = c; MESA.p.muda(c, suelo(c.x, c.z)); MESA.hablan = MESA.p.T.map(s => ({ id: `c-${s.id}-${s.q}_${Math.round(s.cara.x)}_${Math.round(s.cara.z)}`, n: -1, q: s.q, rol: 'campo', alto: s.cara.y - s.piso, cerca: 1.4, p: new THREE.Vector3(s.cara.x, s.piso, s.cara.z), b: s })); }
   MESA.p.actualiza(dt, cam.position); }
-let PARR = null; function parroquia(dt) { if (!PUL?.G[2].visible) return; if (PARR) return void PARR.actualiza?.(dt, cam.position); PARR = {}; ponerParroquianos({ V, grupo: PUL.G[2], lienzo }).then(p => { PARR = p; HABLAN.push(...p.T.map(s => ({ id: 'b-' + s.id, n: -1, q: s.q, rol: 'pulperia', alto: s.cara.y - s.caja.position.y, cerca: s.cerca || 1.5, p: new THREE.Vector3(s.cara.x, s.caja.position.y, s.cara.z), b: s }))); dice('gente', { lista: PARR.T.map(s => ({ id: 'b-' + s.id, n: -1, q: s.q, rol: 'pulperia' })) }); }).catch(e => { console.error(e); falla('No se pudo cargar la gente de la pulpería: ' + e.message); }); }
+let PARR = null; function parroquia(dt) { if (!PUL?.G[2].visible) return; if (PARR) return void PARR.actualiza?.(dt, cam.position); PARR = {}; const g = new THREE.Group(); g.visible = false; PUL.G[2].add(g); ponerParroquianos({ V, grupo: g, lienzo }).then(async p => { await estrena(g); g.visible = true; PARR = p; HABLAN.push(...p.T.map(s => ({ id: 'b-' + s.id, n: -1, q: s.q, rol: 'pulperia', alto: s.cara.y - s.caja.position.y, cerca: s.cerca || 1.5, p: new THREE.Vector3(s.cara.x, s.caja.position.y, s.cara.z), b: s }))); dice('gente', { lista: PARR.T.map(s => ({ id: 'b-' + s.id, n: -1, q: s.q, rol: 'pulperia' })) }); }).catch(e => { console.error(e); falla('No se pudo cargar la gente de la pulpería: ' + e.message); }); }
 const qa = new THREE.Quaternion();
 function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino entre los dos ultimos pasos
   if (!V) return; etapa(D.UBICA); if (ACT.gente[1] || ACT.gente[0]) {
@@ -678,7 +668,7 @@ async function empezar() {
     const { scene } = await new GLTFLoader().parseAsync(glb, ''); scene_ = scene; const far = await (await fetch('faroles.json')).json(); alCargar(() => { }, Math.min(8, R.capabilities.getMaxAnisotropy())); const cache = {}, tono = Object.fromEntries(FUENTES.map(f => [f[0], TONO[f[2]]]));
     scene.updateMatrixWorld(true); const PZ = {}, INS = await (await fetch('piezas.json')).json(), ARB = await (await fetch('arboles.json')).json(), sacar = []; scene.traverse(o => { if (!o.isMesh) return; const [ed, mt] = (o.name.includes('__') ? o.name : o.parent.name).split('__'); if (ed === 'costa') return void sacar.push(o); /* los barcos viejos */ if (ed.startsWith('pz_')) { const k = ed.slice(3); (PZ[k] ??= []).push([plana(o), cache['pz' + mt] ??= materia(o.material.name, o.material.color, TONO[2])]); sacar.push(o); return; } const n = (o.material.name || mt), horno = !!o.geometry.attributes.uv && !MENUDO.test(`${ed}__${n}`); const color = o.material.color; o.geometry = conDatos(o.geometry, color, tono[ed] || '#888', RUINA[ed] ?? 1, n); o.material = cache[claseDe(n) + horno] ??= materia(n, new THREE.Color(1, 1, 1), '#888', { junta: 1, vertexColors: true }, horno); o.castShadow = true; o.receiveShadow = true; if (ed === 'pulperia' && n === 'teja') o.material = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }); /* tapa la luz, no se ve: encima van las tejas */ cortar(o); if (!/^(fruta|urna)/.test(n)) PARED.push(o); });
     for (const o of sacar) o.removeFromParent(); dice('paso', { txt: 'Levantando la ciudad' }); CIUDAD = await ponerCiudad({ esc, materia, tono: TONO[2] }); PARED.push(...CIUDAD.solidos); scene.add(CIUDAD.grupo); esc.add(scene); CIUDAD.reparte({ x: 0, y: 200, z: 0 }); mapaAlturas(scene); ponerMapa(scene); for (const o of CIUDAD.solidos) cortar(o); terreno(); const campo = ponerOeste({ esc, falla }).catch(e => { console.error(e); falla('No se pudo cargar el campo: ' + (e?.message || e)); return null; }); ponerManchas(); hacerRio(esc, conFina); flamea(); ponerReloj(); ponerFaroles(luces(far), 7); ponerPiezas(PZ, INS, CIUDAD.piezas, lod); ponerVerde([...ARB, ...CIUDAD.arboles]); const verde = ponerPlantas({ esc, INS, CIU: CIUDAD.piezas, frutales: FRUTALES, choca, troncos: TRONCOS }).catch(e => { console.error(e); falla('No se pudieron cargar las plantas: ' + (e?.message || e)); return null; }); armar();
-    paredes(); recibe(); camara(1); ajusta(true); luz(); verPlano(); repartir(true); lista = true; juntar(scene_); congela(scene_); soloLoQueSeVe(esc); dice('lista'); PLA = await verde; if (PLA) repartir(true); OE = await campo; OE?.cuadro(cam); await new Promise(r => setTimeout(r, 250)); const tareas = [afinar(), ponerPulperia({ esc, halo, falla }).then(p => { PUL = p; p.momento(cualMomento() === 3); }).catch(e => { console.error(e); falla('No se pudo cargar la pulpería: ' + e.message); }), poblar().catch(e => { console.error(e); falla('No se pudo cargar la gente: ' + e.message); })]; await Promise.all(tareas); await estrena();
+    paredes(); recibe(); camara(1); ajusta(true); luz(); verPlano(); repartir(true); juntar(scene_); congela(scene_); soloLoQueSeVe(esc); dice('paso', { txt: 'Preparando la vista' }); await estrena(); lista = true; for (let i = 0; i < 3; i++) await new Promise(proximo); /* los primeros cuadros estrenan lo suyo: el mapa de sombras, los pasos finales */ dice('lista'); PLA = await verde; if (PLA) repartir(true); { const o = await campo; if (o) { await o.prepara(cam.position); OE = o; OE.G.visible = true; } } const tareas = [afinar(), ponerPulperia({ esc, halo, falla }).then(p => { PUL = p; p.momento(cualMomento() === 3); }).catch(e => { console.error(e); falla('No se pudo cargar la pulpería: ' + e.message); }), poblar().then(gente).catch(e => { console.error(e); falla('No se pudo cargar la gente: ' + e.message); })]; await Promise.all(tareas); await estrena(); entero = true;
   } catch (e) { console.error(e); falla('No se pudo cargar la plaza: ' + (e?.message || e)); }
 }
 let OE = null, HAB = null; // el campo, de la plaza a Flores: oeste/oeste.js
@@ -688,4 +678,4 @@ const PARED = []; function paredes() { // la fisica choca contra los mismos tria
   puerto.postMessage({ t: 'mundo', pos, ix }, [pos.buffer, ix.buffer]);
 }
 proximo(cuadro); empezar();
-self.__plaza = { get CARTELES() { return CARTELES; }, get PUL() { return PUL; }, get PLA() { return PLA; }, get PARR() { return PARR; }, get OE() { return OE; }, get HAB() { return HAB; }, get MESA() { return MESA; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => fino, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT, A, esc };
+self.__plaza = { get CARTELES() { return CARTELES; }, get PUL() { return PUL; }, get PLA() { return PLA; }, get PARR() { return PARR; }, get OE() { return OE; }, get HAB() { return HAB; }, get MESA() { return MESA; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => entero, EST: () => EST, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT, A, esc };

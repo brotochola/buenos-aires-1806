@@ -54,4 +54,6 @@ export function encarga(quien, obra) { if (!OBRAS.has(quien)) OBRAS.set(quien, o
 export function trabaja(ms = 1.5) { // el que se encargo primero va primero. Cada `yield` tiene que quedar a menos de medio milisegundo del anterior
   const t = performance.now(); for (const [k, g] of OBRAS) do { if (g.next().done) { OBRAS.delete(k); break; } if (performance.now() - t > ms) return; } while (true);
 }
+// para lo que se arma una sola vez, al cargar: `await cede()` cada tanto, y el hilo no pasa mas de 8 ms sin dibujar
+let tomo = 0; export const cede = () => performance.now() - tomo < 8 ? 0 : new Promise(r => setTimeout(() => { tomo = performance.now(); r(); }));
 export function yaMismo(quien, obra) { OBRAS.delete(quien); while (!obra.next().done); } // sin repartir: al cargar, o al saltar de una vista a otra

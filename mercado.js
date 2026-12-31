@@ -6,6 +6,7 @@ import { mergeGeometries } from './lib/three.js';
 import { semilla, azar } from './vecinos.js';
 import { LAVAN, pisoTosca } from './playa.js';
 import { piso } from './terreno.js';
+import { cede } from './detalle.js';
 
 const P = Math.PI, az = semilla(1820), entre = (a, b) => a + az() * (b - a);
 // las que venden sentadas. id, lugar, hacia donde miran y que venden. Las filas dejan libre el paso al arco grande de la Recova (x = 0)
@@ -69,7 +70,7 @@ export function alforjas(que) {
     else for (let k = 0; k < 9; k++) L.push(pasa(una('perdiz', c), l * (.40 + .05 * (k % 2)), 1.30 - .10 * (k % 3), -.52 + k * .075, .072, k * .9, 0, P / 2 + l * .12)); }
     return mergeGeometries(L); });
 }
-export function ponerMercado({ V, lod, lienzo, materiaGente, fijos }) {
+export async function ponerMercado({ V, lod, lienzo, materiaGente, fijos }) {
   const TURNOS = [], Y = new THREE.Vector3(0, 1, 0), color = materiaGente(new THREE.MeshStandardMaterial({ name: 'fruta', roughness: .8, vertexColors: true })), brilla = materiaGente(new THREE.MeshStandardMaterial({ name: 'fruta', roughness: .38, vertexColors: true })); color.vertexColors = brilla.vertexColors = true;
   // una tanda de cosas iguales. L: { x, y, z, g, e, vuelco, id }. Cada una se va con quien la vende
   const M = (l, mundo) => { m4.compose(v0.set(l.x, l.y, l.z), q4.setFromEuler(e4.set(l.vuelco || 0, l.g || 0, l.rueda || 0, 'YXZ')), v1.setScalar(l.e || 1)); if (mundo) m4.multiply(mundo); return m4; };
@@ -85,8 +86,8 @@ export function ponerMercado({ V, lod, lienzo, materiaGente, fijos }) {
       naranjas: () => { en('naranja', -.32, .95, { y: B }); en('naranja', .30, 1.15, { y: B, e: .95 }); en('canasta', .78 * mano, .62); en('naranja', .78 * mano, .62, { y: .10, e: .82 }); },
       verdura: () => { en('repollo', -.38 * mano, .98, { y: B }); en('cebolla', .22 * mano, .86, { y: B }); en('papa', .34 * mano, 1.30, { y: B }); if (i % 2) en('zapallo', -.95 * mano, .7); },
       zapallos: () => { en('zapallo', -.35 * mano, 1.05, { y: B }); en('zapallo', .55 * mano, 1.2, { y: B, e: .8 }); en('papa', .2, .72, { y: B }); en('canasta', .8 * mano, .55); en('cebolla', .8 * mano, .55, { y: .08, e: .8 }); } })[s.que](); });
-  const pilas = { naranja: pila('naranja', 19, .040), zapallo: pila('zapallo', 5, .155, { tapa: .2, chato: .72, varia: .2, abre: 1.05 }), repollo: pila('repollo', 7, .105, { tapa: .28 }), papa: pila('papa', 28, .034, { tapa: .35, varia: .25 }), cebolla: pila('cebolla', 22, .034), huevo: pila('huevo', 30, .021, { tapa: .3, varia: .05 }), perdiz: pila('perdiz', 11, .075, { tapa: .35, tira: 1, varia: .06, abre: 1.15 }) };
-  for (const k in pilas) tanda([[pilas[k][0], k === 'naranja' ? brilla : color, 1]], [[pilas[k][1], color, 0]], C[k], 9, 70);
+  const pilas = {}; for (const [k, n, r, o] of [['naranja', 19, .040], ['zapallo', 5, .155, { tapa: .2, chato: .72, varia: .2, abre: 1.05 }], ['repollo', 7, .105, { tapa: .28 }], ['papa', 28, .034, { tapa: .35, varia: .25 }], ['cebolla', 22, .034], ['huevo', 30, .021, { tapa: .3, varia: .05 }], ['perdiz', 11, .075, { tapa: .35, tira: 1, varia: .06, abre: 1.15 }]]) { await cede(); pilas[k] = pila(k, n, r, o); }
+  await cede(); for (const k in pilas) tanda([[pilas[k][0], k === 'naranja' ? brilla : color, 1]], [[pilas[k][1], color, 0]], C[k], 9, 70);
   { const o = V.objetos.canasta; tanda([[o.geometry, o.material, 1]], [[o.userData.lejos, o.material, 1]], C.canasta, 8, 80, o.matrixWorld); }
   { const o = V.objetos.gallina; [[.34, .33, .33], [.17, .20, .24], [.62, .80, 1.05]].forEach((c, t) => { const m = o.userData.de(c); tanda([[o.geometry, m, 1]], [[o.userData.lejos, m, 1]], C.gallina.filter((_, i) => i * 7 % 5 % 3 === t), 8, 80, o.matrixWorld); }); } // coloradas, oscuras y bataraces
   // cueros de vaca, con el pelo para arriba: colorado, overo y bayo. El borde se ondula
@@ -95,13 +96,13 @@ export function ponerMercado({ V, lod, lienzo, materiaGente, fijos }) {
     for (let i = 0; i < 9000; i++) { const a = r() * w, b = r() * h, l = 5 + r() * 9, t = Math.atan2(b - h / 2, a - w / 2) * .35 + 1.57 + (r() - .5) * .5; x.strokeStyle = `rgba(${r() < .5 ? '20,12,6' : '235,205,165'},${.05 + r() * .10})`; x.lineWidth = 1; x.beginPath(); x.moveTo(a, b); x.lineTo(a + Math.cos(t) * l, b + Math.sin(t) * l); x.stroke(); }
     const g = x.createLinearGradient(w * .40, 0, w * .60, 0); g.addColorStop(0, 'rgba(20,10,4,0)'); g.addColorStop(.5, 'rgba(20,10,4,.30)'); g.addColorStop(1, 'rgba(20,10,4,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { const a = r() * w, b = r() * h, q = x.createRadialGradient(a, b, 2, a, b, 24 + r() * 50); q.addColorStop(0, 'rgba(120,92,62,.28)'); q.addColorStop(1, 'rgba(120,92,62,0)'); x.fillStyle = q; x.fillRect(0, 0, w, h); } });
   const gc = new THREE.PlaneGeometry(2.1, 2.0, 22, 20).rotateX(-P / 2), p = gc.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), o = Math.min(1, Math.hypot(x, z) / .95) ** 3; p.setY(i, .014 + o * (.020 + .022 * Math.sin(Math.atan2(z, x) * 7 + 1)) + .006 * Math.sin(x * 9 + z * 6)); } gc.computeVertexNormals();
-  const gl = new THREE.PlaneGeometry(2.1, 2.0, 3, 3).rotateX(-P / 2).translate(0, .022, 0); [['#3a261b', null], ['#8b7f6b', '#2f1d14'], ['#5b4835', null], ['#221813', '#85795f']].forEach(([a, b], t) => { const m = materiaGente(new THREE.MeshStandardMaterial({ name: 'manta', map: cuero(a, b, t), alphaTest: .5, roughness: .85 })); tanda([[gc, m, 0]], [[gl, m, 0]], C.cuero.filter((_, i) => i % 4 === t), 16, 160); if (t === 0) petacas(m); });
+  const gl = new THREE.PlaneGeometry(2.1, 2.0, 3, 3).rotateX(-P / 2).translate(0, .022, 0); for (const [t, [a, b]] of [['#3a261b', null], ['#8b7f6b', '#2f1d14'], ['#5b4835', null], ['#221813', '#85795f']].entries()) { await cede(); const m = materiaGente(new THREE.MeshStandardMaterial({ name: 'manta', map: cuero(a, b, t), alphaTest: .5, roughness: .85 })); tanda([[gc, m, 0]], [[gl, m, 0]], C.cuero.filter((_, i) => i % 4 === t), 16, 160); if (t === 0) petacas(m); }
   function petacas(m) { // petacas: cajas de cuero crudo cosido, apiladas (Vidal, p. 24)
     const g = (a, b, c, y) => { const q = new THREE.BoxGeometry(a, b, c, 5, 3, 4), p = q.attributes.position, u = q.attributes.uv; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / a * 2, h = p.getY(i) / b * 2, z = p.getZ(i) / c * 2, k = 1 + .07 * (1 - h * h) - .05 * Math.max(Math.abs(x) + Math.abs(z) - 1.6, 0); p.setXYZ(i, p.getX(i) * k, p.getY(i) + y + .012 * (1 - x * x) * h, p.getZ(i) * k); u.setXY(i, .36 + u.getX(i) * .28, .36 + u.getY(i) * .28); } q.computeVertexNormals(); return q; }, G = mergeGeometries([g(.62, .30, .42, .15), g(.65, .085, .45, .315), g(.58, .28, .40, .50).rotateY(.12), g(.61, .08, .43, .655).rotateY(.12)]); tanda([[G, m, 1]], [], C.petaca, 60, 0); }
-  // los carros del pescado
+  await cede(); // los carros del pescado
   { const o = V.objetos.carreton, g = o.geometry.attributes.position, alto = (() => { let y = 0; for (let i = 0; i < g.count; i++) { v0.fromBufferAttribute(g, i).applyMatrix4(o.matrixWorld); if (Math.abs(v0.x) < .35 && Math.abs(v0.z) < .45) y = Math.max(y, v0.y); } return y; })(), F = pila('pez', 26, .052, { tapa: .45, tira: 1, varia: .22, abre: 1.5 }), T = CARROS.map(([x, z, g], i) => ({ x, z, y: piso(x, z), g, id: 'carro' }));
     tanda([[o.geometry, o.material, 1]], [[o.userData.lejos, o.material, 1]], T, 14, 0, o.matrixWorld); tanda([[F[0], brilla, 1]], [[F[1], color, 0]], T.flatMap((t, i) => [-.42, .28].map(d => ({ ...t, x: t.x + Math.sin(t.g) * d, z: t.z + Math.cos(t.g) * d, y: t.y + alto + .01, g: t.g + d, id: 'pesca' + i }))), 12, 90); for (const t of T) fijos.push([t.x, t.y, t.z, t.g, .72, .6, 1.3, 0, .6, 0]); }
-  { const R = []; COLGADERO.forEach((z, k) => { for (let i = 0; i < 9; i++) { const x = -71 + i * 1.75; R.push({ x: x + entre(-.1, .1), y: 2.36, z, g: entre(-.5, .5) + (k ? P : 0), e: entre(.86, 1.02), id: 'res' + (k * 9 + i) }); } }); tanda([[media(1), color, 1]], [[media(0), color, 1]], R, 14, 120); }
+  await cede(); { const R = []; COLGADERO.forEach((z, k) => { for (let i = 0; i < 9; i++) { const x = -71 + i * 1.75; R.push({ x: x + entre(-.1, .1), y: 2.36, z, g: entre(-.5, .5) + (k ? P : 0), e: entre(.86, 1.02), id: 'res' + (k * 9 + i) }); } }); tanda([[media(1), color, 1]], [[media(0), color, 1]], R, 14, 120); }
   // ellas
   const TONOS = { mestiza: [[1, 1, 1], [.35, 1.6, 3.6], [2.4, 2.1, 1.7]], vieja: [[1, 1, 1], [3.2, 1.6, .5], [1.5, 1.9, 2.6]] };
   for (const q in TONOS) TONOS[q].forEach((c, t) => { const v = V.quieta(q), m = v.tinta(new THREE.Color(...c), .38); tanda([[v.cerca, m, 1]], [[v.lejos, m, 1]], SENTADAS.filter((s, i) => s.q === q && Math.floor(i / 3) % 3 === t), 15, 0); });

@@ -6,9 +6,10 @@ import { H2, CAMINOS, aLaVia, cruceDe, cauce, banado, llano, PASOS } from './rel
 import { GENTE, VELAS, PISO, enPiso } from './pulperia.js';
 import { paradas } from './paradas.js';
 import { ponerTropas } from './tropas.js';
+import { cede } from '../detalle.js';
 import { pedazo, LADO, RANCHO, parcelaEn, enCasa, hechoEnPlaza, delCasco } from './campo.js';
 const VE = 215; // de ahi para afuera nadie se dibuja
-export function ponerHabitantes({ esc, V, halo, avisa, ladra }) {
+export async function ponerHabitantes({ esc, V, halo, avisa, ladra }) {
   const COLOR = [[1, 1, 1], [2.6, 1.5, .7], [.55, .8, 1.3], [3.4, 2.9, 2.1]].map(c => new THREE.Color(...c));
   // ---------- quietos: cada pedazo de 128 m dice que hay en el, siempre lo mismo ----------
   const sitios = new Map(); function sitiosDe(i, j) {
@@ -23,8 +24,8 @@ export function ponerHabitantes({ esc, V, halo, avisa, ladra }) {
       else if (c.z < -1000 && f(0) < .3) hay(c.f * .5 + 4 + f(1) * 3, (f(2) - .5) * c.l * .5, 'gente', (f(3) - .5) * 2, f(4)); });
     for (const r of paradas()) { if (Math.abs(r.x - x0) > 260 || Math.abs(r.z - z0) > 260) continue; const mio = (x, z) => x >= x0 && x < x0 + LADO && z >= z0 && z < z0 + LADO; for (const [x, z, g, q, de] of r.gente) if (mio(x, z)) L.gente.push([x, z, g, H2(x * 9, z * 9, 3), 0, q, null, de]); for (const [x, z, g, t] of r.bichos) if (mio(x, z)) L[t].push([x, z, g, H2(x * 9, z * 9, 8)]); }
     return L; }
-  const tropas = ponerTropas({ esc, V, COLOR }), cuerpos = { vaca: [], caballo: [], gente: [], perro: [] }; // cada uno: { o: donde va, sitio }
-  for (let i = 0; i < 16; i++) cuerpos.vaca.push(fiera('buey', i % 5 === 4 ? 'Idle' : 'Graze', .82 + (i % 4) * .05)); for (let i = 0; i < 9; i++) cuerpos.caballo.push(fiera('caballo', i % 3 === 2 ? 'Idle' : 'Graze', .92)); for (let i = 0; i < 3; i++) cuerpos.perro.push(fiera('perro', 'Idle', 1));
+  const tropas = await ponerTropas({ esc, V, COLOR }), cuerpos = { vaca: [], caballo: [], gente: [], perro: [] }; // cada uno: { o: donde va, sitio }
+  for (let i = 0; i < 16; i++) await cede(), cuerpos.vaca.push(fiera('buey', i % 5 === 4 ? 'Idle' : 'Graze', .82 + (i % 4) * .05)); for (let i = 0; i < 9; i++) await cede(), cuerpos.caballo.push(fiera('caballo', i % 3 === 2 ? 'Idle' : 'Graze', .92)); for (let i = 0; i < 3; i++) await cede(), cuerpos.perro.push(fiera('perro', 'Idle', 1));
   function fiera(t, clip, e) { const b = V.animal(t, clip, e); esc.add(b.caja); b.fuera = true; return { o: b.caja, b, s: null }; }
   const QUIEN = ['paisano', 'mujer', 'negra', 'paisano', 'negro', 'mujer', 'hombre', 'paisano', 'negra', 'negro', 'mujer', 'paisano']; QUIEN.forEach((q, i) => { const s = V.extra(q, i % 3 === 1 ? 'Idle_Talking_Loop' : 'Idle_Loop'); s.fuera = true; cuerpos.gente.push({ o: s.caja, b: s, s: null }); });
   // cada lugar tiene siempre a la misma persona: si no hay un cuerpo libre de los suyos, queda vacio
