@@ -142,11 +142,13 @@ const LUZ = `#include <lights_fragment_end>
  #ifdef CAMPO
  // el canto de una moldura mira a lo largo de la pared: a los costados tiene la calle de un lado y la casa del otro. Vale la calle
  vec2 la=(abs(nW.x)+abs(nW.z)>.2?normalize(vec2(-nW.z,nW.x)):vec2(1.,0.))*(1.7/${AREA}.);B=max(B,.85*max(textureLod(tLuzP,uH+la,0.).rgb,textureLod(tLuzP,uH-la,0.).rgb));
+ if(nW.y<-.5){la=la.yx;B=max(B,.85*max(textureLod(tLuzP,uH+la,0.).rgb,textureLod(tLuzP,uH-la,0.).rgb));} // lo que mira para abajo (la panza de una cornisa) no sabe de que lado esta la calle: se busca en los cuatro
  #endif
  B*=B*lTop.x;fijas=false;}
  else B=lAb;
  #ifdef CAMPO
- B*=vExt.y*(.74+.30*nW.y);B=mix(B,dot(B,vec3(.3,.5,.2))*vec3(2.1,1.62,1.13),.8*smoothstep(.55,.25,vExt.y)); // bajo techo la luz llega rebotada en el ladrillo y la cal, no directo del cielo
+ B*=vExt.y*(.74+.30*nW.y);B+=solC*(.318*.6*max(sol.y,0.)*(.5-.5*nW.y)*vExt.y)*vec3(.24,.17,.10); // el sol que rebota en la tierra de la calle: tibio, y sobre todo en lo que mira para abajo
+ B=mix(B,dot(B,vec3(.3,.5,.2))*vec3(2.1,1.62,1.13),.8*smoothstep(.55,.25,vExt.y)); // bajo techo la luz llega rebotada en el ladrillo y la cal, no directo del cielo
  #endif
  #else
  B=kLuz>.5&&vSonA.w>.999?vec3(0.):lAb*(.25+.75*cielo(wP,nW))*(.8+.3*nW.y);if(kLuz>.5)B=mix(B,vSonA.rgb*max(1.+dot(nW,vSonD),.12),vSonA.w);
@@ -164,26 +166,26 @@ const LUZ = `#include <lights_fragment_end>
 // ---------- edificios ----------
 // tipo: cal (revoque pintado que se descascara), foto (la textura tal cual, teñida), liso
 const CLASE = {
-  cal: ['cal'], cal_rosa: ['cal'], cal_ocre: ['cal'], cal_gris: ['cal'], franja: ['cal'], cal_interior: ['cal', 1],
-  ladrillo: ['foto', 'ladrillo', .75, 1.25], ladrillo_fuerte: ['foto', 'muro', .6, 1.5], teja: ['foto', 'teja', .35, 1.5], bovedilla: ['foto', 'baldosa', .8, 1.2],
+  cal: ['cal'], cal_rosa: ['cal'], cal_ocre: ['cal'], cal_gris: ['cal'], cal_cupula: ['cal'], franja: ['cal'], cal_interior: ['cal', 1],
+  ladrillo: ['foto', 'ladrillo', .30, 1.5], ladrillo_fuerte: ['foto', 'muro', .6, 1.5], teja: ['foto', 'teja', .35, 1.5], bovedilla: ['foto', 'baldosa', .8, 1.2],
   tapia: ['foto', 'revoque', .55, 1.8], azotea: ['foto', 'baldosa', .55, 1.2], losa: ['foto', 'losa', .75, 1.2], tosca: ['foto', 'losa', .8, 1.9], vereda: ['foto', 'vereda', .45, 1.4],
   madera: ['foto', 'tabla', .75, 1.2], madera_verde: ['foto', 'tabla', .92, 1.2], madera_azul: ['foto', 'tabla', .92, 1.2], paja: ['foto', 'tabla', .9, 1.6], quincha: ['foto', 'paja', .55, 2.2],
 };
-const ASPERO = { hierro: .5, bronce: .4, urna: .42, vidrio: .06, azulejo: .22, ventana_luz: .5, tela: .95, tela_azul: .95 };
+const ASPERO = { hierro: .5, bronce: .4, urna: .42, vidrio: .06, ventana_luz: .5, tela: .95, tela_azul: .95 };
 export function materia(nombre, base, tono, extra, horno) { // horno: el modelo trae el uv de las sombritas horneadas
   const [cl, a, mezcla = 0, fuerza = 1] = CLASE[nombre] || ['liso'];
   const m = new THREE.MeshStandardMaterial({ color: base, roughness: ASPERO[nombre] ?? .92, metalness: nombre === 'bronce' ? .75 : nombre === 'hierro' ? .35 : 0, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide });
-  if (extra) { const { flota, campo, ...x } = extra; Object.assign(m, x); if (campo) m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; } if (horno) m.defines = { ...m.defines, HORNO: '' };
+  if (extra) { const { flota, campo, ruina, ...x } = extra; Object.assign(m, x); if (campo) m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; } if (horno) m.defines = { ...m.defines, HORNO: '' };
   if (nombre === 'ventana_luz') m.emissive.set('#ff9a3d');
   const hoja = nombre === 'hoja', P = k => `vec3(${T[k].p.join(',')})`, M = k => T[k].m.toFixed(2), en = (...l) => l.includes(a) ? 1 : 0;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, { tono: { value: new THREE.Color(tono) } }, horno?.tLuz ? horno : null);
-    if (cl === 'cal') Object.assign(s.uniforms, { afuera: { value: a === 1 ? 0 : 1 }, a1: tex('revoque', '_c'), b1: tex('revoque', '_n'), a2: tex('cal', '_c'), b2: tex('cal', '_n'), a3: tex('roto', '_c'), b3: tex('roto', '_n') });
+    if (cl === 'cal') Object.assign(s.uniforms, { afuera: { value: a === 1 ? 0 : 1 }, ruina: { value: extra?.ruina ?? 1 }, a1: tex('revoque', '_c'), b1: tex('revoque', '_n'), a2: tex('cal', '_c'), b2: tex('cal', '_n'), a3: tex('roto', '_c'), b3: tex('roto', '_n') });
     if (cl === 'foto') Object.assign(s.uniforms, { a1: tex(a, '_c'), b1: tex(a, '_n'), fP: { value: new THREE.Vector3(...T[a].p) }, fK: { value: new THREE.Vector4(T[a].m, mezcla, fuerza, en('ladrillo', 'muro') ? .5 : .43) }, fT: { value: new THREE.Vector4(en('ladrillo', 'muro'), en('teja'), en('vereda', 'losa', 'baldosa'), en('ladrillo', 'muro', 'baldosa', 'vereda', 'revoque', 'losa')) } });
     s.vertexShader = VERT(s.vertexShader);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       flat varying vec3 cN;uniform vec3 tono;${COMUN}
-      ${cl === 'cal' ? 'uniform float afuera;uniform sampler2D a1,b1,a2,b2,a3,b3;' : cl === 'foto' ? 'uniform sampler2D a1,b1;uniform vec3 fP;uniform vec4 fK,fT;' : ''}`)
+      ${cl === 'cal' ? 'uniform float afuera,ruina;uniform sampler2D a1,b1,a2,b2,a3,b3;' : cl === 'foto' ? 'uniform sampler2D a1,b1;uniform vec3 fP;uniform vec4 fK,fT;' : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       vec3 cara=normalize(cN)*(gl_FrontFacing?1.:-1.);vec3 ta=abs(cara.y)>.985?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),cara)),bi=cross(cara,ta);vec2 q=vec2(dot(wP,ta),dot(wP,bi));
       vec3 nt=vec3(0.,0.,1.);float h=.5;rug=roughness;oscuro=1.;const float flota=${extra?.flota ? '1.' : '0.'};float pie=${extra?.campo ? 'vExt.x' : 'wP.y<-.6?9.:wP.y'};
@@ -192,14 +194,14 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
       vec3 c1=texture2D(a1,u1).rgb,k1=texture2D(b1,u1).rgb,k1b=texture2D(b1,u1*.31+.2).rgb;float l1=dot(c1,vec3(.3,.59,.11))/dot(${P('revoque')},vec3(.3,.59,.11));
       float gr=fbm(q*.33);vec3 col=pint*mix(1.,pow(l1,.8),.42)*(.62+.62*gr)*mix(vec3(1.),vec3(.93,.86,.74),smoothstep(.42,.70,fbm(q*.11+21.))*.75);nt=desn(k1,1.7)+vec3(desn(k1b,1.5).xy,0.);h=k1.z;
       // manos de cal viejas, saltadas
-      float w=smoothstep(.40,.56,fbm(q*.62+11.)+.16*(1.-smoothstep(0.,3.2,pie))+(k1.z-.5)*.10)*mix(.35,1.,afuera);vec3 c2=texture2D(a2,u2).rgb,k2=texture2D(b2,u2).rgb;
+      float ru=ruina*(.62+.76*smoothstep(.30,.70,vn(wP.xz*.052+3.)));/* cada cuadra con su suerte */float w=smoothstep(.40,.56,fbm(q*.62+11.)-.10*(1.-min(ru,1.))+.16*(1.-smoothstep(0.,3.2,pie))+(k1.z-.5)*.10)*mix(.35,1.,afuera);vec3 c2=texture2D(a2,u2).rgb,k2=texture2D(b2,u2).rgb;
       vec3 v2=mix(vec3(.40,.35,.28),pint*1.06,smoothstep(.12,.62,dot(c2,vec3(.333))))*(.82+.3*gr);col=mix(col,v2,w);nt=mix(nt,desn(k2,1.25),w);
       // revoque caido, con el ladrillo a la vista
-      float r=smoothstep(.0,.05,fbm(q*.47+40.)+.21*(1.-smoothstep(.1,2.4,pie))+(k1.z-.5)*.07-mix(.80,.665,afuera));
+      float r=smoothstep(.0,.05,fbm(q*.47+40.)+.21*(1.-smoothstep(.1,2.4,pie))+(k1.z-.5)*.07-mix(.80,.665,afuera)-.13*(1.-ru));
       {float r0=fbm(q*.47+40.);vec2 gd=vec2(fbm((q+vec2(.02,0.))*.47+40.),fbm((q+vec2(0.,.02))*.47+40.))-r0;float bo2=r*(1.-r)*4.;nt.xy+=normalize(gd+1e-6)*bo2*.7;}vec3 c3=texture2D(a3,u3).rgb,k3=texture2D(b3,u3).rgb;
       float bo=r*(1.-r)*4.;col=mix(col,c3*mix(vec3(1.),pint*1.5,.35)*.95,r);nt=mix(nt,desn(k3,1.35),r);h=mix(h,k3.z,r);col*=1.-bo*.26;oscuro*=1.-bo*.25;
       // chorreaduras de lluvia y humedad que sube del piso
-      float ch=smoothstep(.46,.80,fb3(vec2(q.x*3.1,q.y*.13)))*smoothstep(.2,.6,fbm(vec2(q.x*.35,q.y*.2)+9.))*step(abs(cara.y),.5);col*=mix(vec3(1.),vec3(.60,.57,.50),ch*.72*mix(.3,1.,afuera));
+      float ch=smoothstep(.46,.80,fb3(vec2(q.x*3.1,q.y*.13)))*smoothstep(.2,.6,fbm(vec2(q.x*.35,q.y*.2)+9.))*step(abs(cara.y),.5);col*=mix(vec3(1.),vec3(.60,.57,.50),ch*.72*mix(.3,1.,afuera)*min(1.,.35+.65*ru));
       float hu=(1.-smoothstep(.05,.75+gr*1.5,pie))*step(abs(cara.y),.6);col=mix(col,col*vec3(.50,.42,.33)+vec3(.012,.008,.004),hu*(.45+.45*barro));
       col=mix(col,col*vec3(.62,.70,.46),smoothstep(.55,.85,fb3(q*1.3+2.))*(1.-smoothstep(.2,1.8,pie))*.5);
       rug=mix(.94,.80,w)-hu*barro*.22;diffuseColor.rgb=col;` : ''}
@@ -223,7 +225,7 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=vela*.5*parpa(h21(floor(wP.xz)));')
       .replace('#include <lights_fragment_end>', LUZ).replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => 'e15' + cl + (hoja ? 'h' : '') + (horno ? 'o' : '') + (/tela|cabo|cuero|paja/.test(nombre) ? 's' : '') + (a === 'tabla' ? 't' : '') + (extra?.flota ? 'f' : '') + (nombre === 'tosca' ? 'k' : '') + (extra?.campo ? 'C' : ''); return m;
+  m.customProgramCacheKey = () => 'e17' + cl + (hoja ? 'h' : '') + (horno ? 'o' : '') + (/tela|cabo|cuero|paja/.test(nombre) ? 's' : '') + (a === 'tabla' ? 't' : '') + (extra?.flota ? 'f' : '') + (nombre === 'tosca' ? 'k' : '') + (extra?.campo ? 'C' : ''); return m;
 }
 
 // ---------- gente ----------
@@ -246,11 +248,12 @@ mat4 pose_;bool pose_ya=false;mat4 posa(){if(pose_ya)return pose_;pose_ya=true;f
 }
 // Toma el material del .glb (color + relieve escaneados) y le suma la luz de cielo, las velas y la bruma de la plaza.
 // manto: tinte del poncho o rebozo; en la version de lejos lo limita la mascara _manto del modelo.
-export function materiaGente(orig, { manto = null, tinte = null, lejos = false, cara = null, cosa = false, mancha = 0, mota = false } = {}) { // mota: el color y la mascara vienen en cada punto, sin foto
+export function materiaGente(orig, { manto = null, tinte = null, lejos = false, cara = null, cosa = false, mancha = 0, mota = false, apaga = 0 } = {}) { // apaga: cuanto se gastan los colores (los tintes de 1806 no eran tan vivos)
+  // mota: el color y la mascara vienen en cada punto, sin foto
   // mancha: pelo overo, blanco a parches (el numero cambia el dibujo). cara: recorte de la piel con el doble de detalle, para cuando se conversa
-  const m = orig.clone(), piel = /^piel/.test(orig.name), ojo = orig.name === 'ojo', ropa = !lejos && !cosa && !tinte && !/^(piel|pelo|ojo|boton|papel|fruta|manta|mota)/.test(orig.name); m.envMapIntensity = .8; m.metalness = 0; m.side = THREE.DoubleSide; m.shadowSide = THREE.DoubleSide;
+  const m = orig.clone(), piel = /^piel/.test(orig.name), ojo = orig.name === 'ojo', ceja = orig.name === 'pelo_ceja' ? 1 : orig.name === 'pelo_pest' ? 2 : 0, ropa = !lejos && !cosa && !tinte && !/^(piel|pelo|ojo|boton|papel|fruta|manta|mota)/.test(orig.name); m.envMapIntensity = .8; m.metalness = 0; m.side = THREE.DoubleSide; m.shadowSide = THREE.DoubleSide;
   const capa = lejos || cosa ? 0 : /^(piel|ojo|pelo_)/.test(orig.name) ? .014 : /^(camisa|abajo)/.test(orig.name) ? .007 : 0; // lo que va por debajo se dibuja un poco mas lejos, sin moverse de lugar: asi la camisa no asoma por las costuras del saco, ni la pierna por la bota
-  if (/^pelo/.test(orig.name)) { m.transparent = false; m.depthWrite = true; m.alphaTest = /ceja|pest/.test(orig.name) ? .16 : .3; m.alphaToCoverage = true; }
+  if (/^pelo/.test(orig.name)) { m.transparent = false; m.depthWrite = true; m.alphaTest = ceja ? 0 : .3; m.alphaToCoverage = true; } // cejas y pestañas: el alfa va entero a las muestras del borde. Con un corte, cada pelito fino pasaba a ser una mancha negra maciza, como pintada con marcador
   if (ojo) { m.alphaTest = .5; m.envMapIntensity = 1.3; } // la cornea es una capa transparente delante del iris: si se dibuja, tapa el ojo de negro
   if (tinte) m.color.copy(tinte); const tM = { value: manto || new THREE.Color(1, 1, 1) };
   m.onBeforeCompile = s => {
@@ -268,7 +271,7 @@ export function materiaGente(orig, { manto = null, tinte = null, lejos = false, 
     #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${ropa ? 'varying vec3 vCu,vCn;varying float vPie;' : ''}${mancha ? 'varying vec3 vMa;' : ''}flat varying vec3 cN;uniform vec3 tono,tM;${lejos ? 'varying float vM,vPie;' : ''}${mota ? 'varying vec3 vTo;' : ''}${cara ? 'uniform sampler2D tCara;' : ''}${COMUN}`)
       .replace('#include <map_fragment>', cara ? `#include <map_fragment>\n{vec2 q=(vMapUv-vec2(.72,.33))/vec2(.265,.37),b=smoothstep(vec2(0.),vec2(.06),q)*smoothstep(vec2(0.),vec2(.06),1.-q);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(tCara,q).rgb*diffuse,b.x*b.y);}` : ojo ? '#include <map_fragment>\ndiffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,.55)*.72;' : '#include <map_fragment>')
-      .replace('#include <color_fragment>', `#include <color_fragment>\noscuro=1.;${mota ? 'diffuseColor.rgb*=vTo;' : ''}diffuseColor.rgb*=${lejos ? 'mix(vec3(1.),tM,vM)' : 'tM'};diffuseColor.rgb/=max(1.,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))/.74);${/* el tinte puede aclarar mucho una tela oscura: las listas claras no pueden pasar de blanco */ ''}${ropa ? 'diffuseColor.rgb=gastada(diffuseColor.rgb,vCu,normalize(vCn),vPie);' : ''}${lejos ? '{float po=1.-smoothstep(-.05,.42,vPie);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.215,.155,.100),po*po*.6);}' : ''}${mancha ? `{float l=dot(diffuseColor.rgb,vec3(.3,.59,.11)),b=smoothstep(.0,.05,fb3(vMa.zy*vec2(2.1,2.6)+vMa.x*1.7+${mancha.toFixed(2)})-.47);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60,.54,.45)*(.45+min(l*3.,.75)),b);}` : ''}diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\noscuro=1.;${ceja ? `if(diffuseColor.a<.10)discard;diffuseColor.a*=${ceja > 1 ? '.45' : '.80'};diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.050,.034,.024),.75);` : ''}${mota ? 'diffuseColor.rgb*=vTo;' : ''}diffuseColor.rgb*=${lejos ? 'mix(vec3(1.),tM,vM)' : 'tM'};diffuseColor.rgb/=max(1.,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))/.74);${apaga ? `diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11)))*vec3(1.08,1.,.88),${apaga.toFixed(2)});` : ''}${/* el tinte puede aclarar mucho una tela oscura: las listas claras no pueden pasar de blanco */ ''}${ropa || lejos && !cosa ? 'diffuseColor.rgb=diffuseColor.rgb*.96+vec3(.021,.018,.015);' : ''}${/* el paño negro usado devuelve un 2 o 3 por ciento de luz. Con menos, a contraluz la gente era una mancha negra */ ''}${ropa ? 'diffuseColor.rgb=gastada(diffuseColor.rgb,vCu,normalize(vCn),vPie);' : ''}${lejos ? '{float po=1.-smoothstep(-.05,.42,vPie);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.215,.155,.100),po*po*.6);}' : ''}${mancha ? `{float l=dot(diffuseColor.rgb,vec3(.3,.59,.11)),b=smoothstep(.0,.05,fb3(vMa.zy*vec2(2.1,2.6)+vMa.x*1.7+${mancha.toFixed(2)})-.47);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60,.54,.45)*(.45+min(l*3.,.75)),b);}` : ''}diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);`)
       .replace('#include <normal_fragment_maps>', (ropa ? `#include <normal_fragment_maps>
       {float ce=1.-smoothstep(5.,13.,length(vViewPosition));if(ce>0.){ // arrugas: pliegues cruzados y desparejos, mas chicos y mas juntos hacia los codos y las rodillas
        vec2 q=vec2(vCu.x*.8+vCu.z,vCu.y); /* sin elegir entre frente y costado: en el cambio de uno a otro habia un salto, y se veia una costura de rayitas */ float w=fb3(q*vec2(5.,9.)+3.),hh=fb3(vec2(q.x*7.+w*3.,q.y*17.+w*5.))*.7+fb3(vec2(q.x*30.,q.y*21.)+w)*.3;
@@ -277,7 +280,7 @@ export function materiaGente(orig, { manto = null, tinte = null, lejos = false, 
       .replace('#include <lights_fragment_end>', LUZ + 'if(uPul.x>0.&&all(greaterThan(wP,airO))&&all(lessThan(wP,airO+airT)))reflectedLight.indirectSpecular*=.12;' /* adentro de la pulpería no se refleja el cielo */ + (piel ? 'float ns=dot(nW,sol);reflectedLight.directDiffuse+=diffuseColor.rgb*solC*vec3(.10,.025,.012)*smoothstep(-.35,.1,ns)*(1.-smoothstep(.1,.5,ns));' : ''))
       .replace('#include <fog_fragment>', (piel || ojo ? `gl_FragColor.rgb=mix(vec3(dot(gl_FragColor.rgb,vec3(.3,.59,.11)))*(uPul.x>0.&&all(greaterThan(wP,airO))&&all(lessThan(wP,airO+airT))?vec3(1.42,.80,.34):vec3(1.12,.98,.8)),gl_FragColor.rgb,1.-${piel ? '.30' : '.5'}*min(vela,1.));` : '') + AIRE); // a la luz de la vela el ojo se acostumbra: la piel no se ve tan roja
   };
-  m.customProgramCacheKey = () => 'g13' + (mancha ? 'm' + mancha : '') + (lejos ? 'l' : '') + (mota ? 't' : '') + (piel ? 'p' : '') + (cara ? 'c' : '') + (ojo ? 'o' : '') + (ropa ? 'r' : '') + (capa * 1000 | 0); return m;
+  m.customProgramCacheKey = () => 'g15' + ceja + (apaga ? 'a' + apaga : '') + (mancha ? 'm' + mancha : '') + (lejos ? 'l' : '') + (mota ? 't' : '') + (piel ? 'p' : '') + (cara ? 'c' : '') + (ojo ? 'o' : '') + (ropa ? 'r' : '') + (capa * 1000 | 0); return m;
 }
 
 // ---------- cosas ----------

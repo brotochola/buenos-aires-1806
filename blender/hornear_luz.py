@@ -18,7 +18,7 @@ def sua(a, b, v): v = min(1, max(0, (v - a) / (b - a))); return v * v * (3 - 2 *
 def momento(hora, br=.08, lu=.03):                                    # los mismos numeros que luz() en visor.js
     la, dc, h = -34.6 * math.pi / 180, 15 * math.pi / 180, (hora - 12) * 15 * math.pi / 180; sn = math.sin(la) * math.sin(dc) + math.cos(la) * math.cos(dc) * math.cos(h); el = math.asin(sn); n, e = math.sin(dc) - sn * math.sin(la), -math.cos(dc) * math.sin(h) * math.cos(la); l = math.hypot(n, e); ce = max(math.cos(el), .01)
     d = np.array([n / l * ce, sn, e / l * ce]); d /= np.linalg.norm(d); alto = sua(.02, .42, sn); no, cr = 1 - sua(-.26, -.015, sn), sua(-.30, .02, sn); cs = mix(lin('#ff9a55'), lin('#ffeccd'), sua(0, .46, sn)); osc = .0042 + lu * .012
-    cen = mix(mix(lin('#2c4a80'), lin('#2763b0'), alto), lin('#b9b6ac'), br * .75) * cr * cr + np.array([.28, .42, .85]) * osc * .8; ho = mix(mix(lin('#c99a80'), lin('#a9c0d6'), alto), lin('#cfc7b8'), br * .7) * cr * cr + np.array([.5, .55, .75]) * osc * 1.3
+    cen = mix(mix(lin('#4f7ab4'), lin('#2763b0'), alto), lin('#b9b6ac'), br * .75) * cr * cr + np.array([.28, .42, .85]) * osc * .8; ho = mix(mix(lin('#a8aab2'), lin('#a9c0d6'), alto), lin('#cfc7b8'), br * .7) * cr * cr + np.array([.5, .55, .75]) * osc * 1.3
     dia = sn > -.02; I = mix(3.6, 7.4, alto) * (1 - br * .55) * sua(-.02, .05, sn) if dia else 0; ds = d.copy(); ds[1] = max(ds[1], .03); ds /= np.linalg.norm(ds)
     return dict(d=d, ds=ds, sol=cs * I / math.pi, cen=cen, hor=ho, luz=cs * sua(-.2, .05, sn), no=no, env=.42 + br * .4 + no * 1.5, br=.35 + br * .65, vela=0 if dia else 1.7)
 MM = [momento(h) for _, h in MOM]
@@ -29,7 +29,7 @@ def cielo(D):                                                        # radiancia
         nub = m['hor'] * .55 + m['luz'] * .42; t = np.clip((y - .02) / .15, 0, 1) * .30; c = mix(c, nub, t); w = 1 - np.clip(y / .35, 0, 1); c = mix(c, m['hor'], m['br'] * w * w * (3 - 2 * w)); R[i] = np.where(D[:, 1:2] < 0, m['hor'] * .6, c) * m['env']
     return R
 # color de cada material, en promedio (ver CLASE y T en materia.js)
-FOTO = {'ladrillo': ((.2313, .1333, .0864), .75), 'ladrillo_fuerte': ((.246, .1339, .0778), .6), 'teja': ((.3156, .0847, .023), .35), 'bovedilla': ((.13, .0875, .063), .8), 'tapia': ((.1712, .1012, .0412), .55), 'azotea': ((.13, .0875, .063), .55), 'losa': ((.1969, .1368, .083), .75), 'vereda': ((.1134, .0516, .0276), .45)}
+FOTO = {'ladrillo': ((.2313, .1333, .0864), .30), 'ladrillo_fuerte': ((.246, .1339, .0778), .6), 'teja': ((.3156, .0847, .023), .35), 'bovedilla': ((.13, .0875, .063), .8), 'tapia': ((.1712, .1012, .0412), .55), 'azotea': ((.13, .0875, .063), .55), 'losa': ((.1969, .1368, .083), .75), 'vereda': ((.1134, .0516, .0276), .45)}
 def albedo(mat, base): return mix(np.array(FOTO[mat][0]), base, FOTO[mat][1]) * .9 if mat in FOTO else base * (.70 if mat.startswith(('cal', 'franja')) else .75)
 
 G = {}                                                               # lo que comparten los procesos: escena, tablas y la luz del pase anterior
@@ -91,8 +91,8 @@ def pixeles(UV, C, I):                                               # igual que
         s = np.sign((p[1, 0] - p[0, 0]) * (p[2, 1] - p[0, 1]) - (p[1, 1] - p[0, 1]) * (p[2, 0] - p[0, 0])) or 1; ok = np.ones((len(ys), len(xs)), bool)
         for j in range(3): a, e = p[j], p[(j + 1) % 3] - p[j]; L = np.hypot(*e) or 1; ok &= s * (e[0] * (ys[:, None] - a[1]) - e[1] * (xs[None] - a[0])) / L > -1.1
         de[y0:y1, x0:x1][ok] = c
-    yy, xx = np.nonzero(de >= 0); c = de[yy, xx]; u, v = xx + .5 - I['X'][c] - 1.5, yy + .5 - I['Y'][c] - 1.5; gi = I['gi'][c]; u, v = np.where(gi, v, u), np.where(gi, u, v); D = I['dens'][c]
-    return de, yy, xx, I['U'][c] * (I['a0'][c] + u * D)[:, None] + I['W'][c] * (I['b0'][c] + v * D)[:, None] + I['N'][c] * I['d'][c][:, None], I['N'][c]
+    yy, xx = np.nonzero(de >= 0); c = de[yy, xx]; u, v = xx + .5 - I['X'][c] - 1.5, yy + .5 - I['Y'][c] - 1.5; gi = I['gi'][c]; u, v = np.where(gi, v, u), np.where(gi, u, v)
+    return de, yy, xx, H.punto(I, c, u, v), I['N'][c]
 def limpia(M, de, pasos=(1, 2, 3)):                                  # saca el grano sin mezclar un paño con otro ni borrar los bordes de sombra
     for p in pasos:
         lu = M.mean(-1); S = M.copy(); W = np.ones(de.shape, np.float32)

@@ -14,7 +14,7 @@ from PIL import Image
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI)
 LADO, RADIO, RAYOS, AREA, CENTRO = 4096, 2.2, 48, 720, (0, -10)      # RADIO: hasta donde un vecino hace sombra, en metros
 # lo menudo o curvo no se despliega: lleva un valor por vertice (el uv apunta a una rampa de grises en el borde de la imagen)
-MENUDO = re.compile(r'^(mercado__(?!ladrillo|teja)|.*__(urna|hierro|bronce|tela|fruta|cuero|paja|azulejo|madera))')
+MENUDO = re.compile(r'^(mercado__(?!ladrillo|teja)|.*__(urna|hierro|bronce|tela|fruta|cuero|paja|cal_cupula|madera))')
 RAMPA = 256
 PROCESOS = min(os.cpu_count(), 12)                                    # cada uno arma su copia de la escena: unos 400 MB
 
@@ -82,8 +82,11 @@ def despliega(P):                                                    # junta las
         dens = dens * 1.035
     print(f'{m} caras en {k} paños, {vez} ajustes, usa {(y+alto)/LADO*100:.0f}% de la imagen, plaza a {dens.min()*100:.0f} cm por pixel', flush=True)
     u = (a - a0[C][:, None]) / dens[C][:, None]; v = (b - b0[C][:, None]) / dens[C][:, None]; gg = gi[C][:, None]; UV = np.stack([np.where(gg, v, u) + X[C][:, None] + 1.5, np.where(gg, u, v) + Y[C][:, None] + 1.5], 2)      # en pixeles, al centro
-    info = dict(X=X, Y=Y, wr=wr, hr=hr, gi=gi, dens=dens, a0=a0, b0=b0, U=U, W=W, N=Nc, d=np.einsum('ij,ij->i', Nc, T[ult][:, 0])); return O, C, UV, info
+    info = dict(X=X, Y=Y, wr=wr, hr=hr, gi=gi, dens=dens, a0=a0, b0=b0, a1=a1, b1=b1, U=U, W=W, N=Nc, d=np.einsum('ij,ij->i', Nc, T[ult][:, 0])); return O, C, UV, info
 
+def punto(I, c, u, v):                                               # el punto de la plaza que le toca a cada pixel. Nunca mas alla del borde del paño: en una moldura de 8 cm el segundo pixel caia adentro de la pared, y quedaba negra
+    D = I['dens'][c]; an, al = I['a1'][c] - I['a0'][c], I['b1'][c] - I['b0'][c]; ma, mb = np.minimum(.02, an * .25), np.minimum(.02, al * .25)
+    return I['U'][c] * (I['a0'][c] + np.clip(u * D, ma, an - ma))[:, None] + I['W'][c] * (I['b0'][c] + np.clip(v * D, mb, al - mb))[:, None] + I['N'][c] * I['d'][c][:, None]
 def main():
     P = cargar(); f = suelo(); g = np.arange(-340, 341, 2.); X, Z = np.meshgrid(g, np.arange(-300, 341, 2.), indexing='ij'); gv = np.stack([X, f(X, Z), Z], 2).reshape(-1, 3); nz = X.shape[1]; i = (np.arange(X.shape[0] - 1)[:, None] * nz + np.arange(nz - 1)).ravel(); gf = np.concatenate([np.stack([i, i + 1, i + nz], 1), np.stack([i + 1, i + nz + 1, i + nz], 1)])
     V, F, b = [gv], [gf], len(gv)
@@ -99,8 +102,8 @@ def main():
             for j in range(3):
                 a, e = p[j], p[(j + 1) % 3] - p[j]; L = np.hypot(*e) or 1; ok &= s * (e[0] * (ys[:, None] - a[1]) - e[1] * (xs[None] - a[0])) / L > -1.1
             de[y0:y1, x0:x1][ok] = c
-        yy, xx = np.nonzero(de >= 0); c = de[yy, xx]; u, v = xx + .5 - I['X'][c] - 1.5, yy + .5 - I['Y'][c] - 1.5; gi = I['gi'][c]; u, v = np.where(gi, v, u), np.where(gi, u, v); D = I['dens'][c]
-        Q = I['U'][c] * (I['a0'][c] + u * D)[:, None] + I['W'][c] * (I['b0'][c] + v * D)[:, None] + I['N'][c] * I['d'][c][:, None]; ao = calcula(pool, Q, I['N'][c], 'paredes y techos'); M = np.zeros((LADO, LADO), np.float32); M[yy, xx] = ao
+        yy, xx = np.nonzero(de >= 0); c = de[yy, xx]; u, v = xx + .5 - I['X'][c] - 1.5, yy + .5 - I['Y'][c] - 1.5; gi = I['gi'][c]; u, v = np.where(gi, v, u), np.where(gi, u, v)
+        Q = punto(I, c, u, v); ao = calcula(pool, Q, I['N'][c], 'paredes y techos'); M = np.zeros((LADO, LADO), np.float32); M[yy, xx] = ao
         ce = distance_transform_edt(de < 0, return_distances=False, return_indices=True); M = M[tuple(ce)]; M[0:4] = np.clip((np.arange(LADO) + .5) / RAMPA, 0, 1)      # rellena lo vacio con el vecino, y arriba la rampa
         Image.fromarray((np.clip(M, 0, 1) * 255 + .5).astype(np.uint8)).convert('RGB').save(os.path.join(RAIZ, 'tex/ao.webp'), quality=82, method=5)
         # piso: solo donde hay algo a menos de RADIO; el resto queda en blanco

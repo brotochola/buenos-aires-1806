@@ -76,4 +76,6 @@ export const T_FISICA = 8, T_ENVIO = 16, T_DIBUJO = 16, T_PLACA = 28, T_LLEGADA 
 // ---------- los momentos del dia: la luz salta de uno a otro, con un fundido ----------
 export const MOMENTOS = [['amanecer', 'Amanecer', 7.05, 'Amanece'], ['manana', 'Mañana', 8.8, 'Media mañana'], ['atardecer', 'Atardecer', 16.9, 'Cae la tarde'], ['noche', 'Noche', 20.5, 'Anochece']].map(([id, n, hora, t]) => ({ id, n, hora, t }));
 // por donde camina la gente de la plaza: de punto a punto, ida y vuelta. El piso se gasta por aca (piso.js)
-export const RUTAS = [[[-50, 26], [0, 30], [0, -30], [-50, -40]], [[70, -30], [74, -80], [30, -70]], [[0, 60], [0, -100], [-20, -140]], [[-66, -20], [-66, -130]], [[40, 14], [60, 40], [10, 52]], [[8.7, 95], [0, 60], [0, 20]], [[70, 20], [66, 62], [20, 62]], [[-10, -146], [60, -146], [60, -100]], [[-68, 28], [-40, 62], [-10, 55]], [[30, -30], [-40, -25], [-50, -100], [20, -120]]];
+export const RUTAS = [[[-50, 33], [0, 33], [0, -30], [-50, -40]], [[70, -30], [74, -80], [30, -70]], [[0, 60], [0, -100], [-20, -140]], [[-66, -20], [-66, -130]], [[40, 14], [60, 40], [10, 52]], [[8.7, 95], [0, 60], [0, 20]], [[70, 20], [66, 62], [20, 62]], [[-10, -146], [60, -146], [60, -100]], [[-62, 30], [-40, 62], [-10, 55]], [[30, -30], [-40, -25], [-50, -100], [20, -120]],
+  // por la calle de San Francisco y Santo Domingo (hoy Defensa), y del atrio de uno al del otro
+  [[-80, -13], [-215, -14], [-345, -15], [-478, -13], [-545, -15]], [[-222, 6], [-212, -14], [-90, -16], [-70, -45]]];

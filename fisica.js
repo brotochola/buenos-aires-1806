@@ -75,7 +75,7 @@ let G = [], CARRO = null, COSAS = [], tope = 0, n = 0;
 const MASA = { barril: 38, barrica: 30, cajon: 14, balde: 2.5, canasta: 2, tinaja: 6, olla: 5, banco: 5, tronco: 26, craneo: 3, soga: 4, trigo: 30 };
 function vida(d) {
   G = d.gente.map(g => { const b = mundo.createRigidBody((g.pts || g.boyero || g.rol === 'vecino' ? B.kinematicPositionBased() : B.fixed()).setTranslation(g.x, g.y, g.z)), c = mundo.createCollider(g.jinete ? C.cuboid(.34, 1.1, .95).setTranslation(0, 1.1, 0) : C.capsule(.6, .23).setTranslation(0, .83, 0), b); return { ...g, b, c, si: true, esq: 0, lado: 1, i: g.i || 0 }; });
-  for (const [bx, by, bz, g, hx, hy, hz, ox, oy, oz, que] of d.fijos) { const c = mundo.createCollider(C.cuboid(hx, hy, hz).setTranslation(bx + ox * Math.cos(g) + oz * Math.sin(g), by + oy, bz - ox * Math.sin(g) + oz * Math.cos(g)).setRotation({ x: 0, y: Math.sin(g / 2), z: 0, w: Math.cos(g / 2) })); if (que === 'piso') PISO.push(c); }
+  for (const [bx, by, bz, g, hx, hy, hz, ox, oy, oz, que] of d.fijos) { const c = mundo.createCollider(C.cuboid(hx, hy, hz).setTranslation(bx + ox * Math.cos(g) + oz * Math.sin(g), by + oy, bz - ox * Math.sin(g) + oz * Math.cos(g)).setRotation({ x: 0, y: Math.sin(g / 2), z: 0, w: Math.cos(g / 2) })); if (que) PISO.push([c, que]); }
   for (const [tx, ty, tz, r, h] of d.troncos) mundo.createCollider(C.cylinder(h / 2, r).setTranslation(tx, ty + h / 2, tz));
   if (d.carro) { const c = d.carro, b = mundo.createRigidBody(B.kinematicPositionBased().setTranslation(c.x, 0, c.z)); mundo.createCollider(C.cuboid(1.2, 1.5, 2.1).setTranslation(0, 1.5, 0), b); mundo.createCollider(C.cuboid(1.0, .75, 1.3).setTranslation(0, .75, 5), b); CARRO = { ...c, y: 0, b, i: 1, anda: 1 }; }
   COSAS = d.cosas.slice(0, MAXC).map(o => { // cada una con la forma mas simple que le calza. Nacen dormidas: no cuestan nada hasta que alguien las toca
@@ -97,7 +97,7 @@ function muda(lejos) {
     g.casa = g.rol ? !sale(g.id, g.rol, turno, g.farol) : false; const v = VECINOS.find(q => q.id === g.id), r = v?.rutina[turno];
     if (r) { g.pts = r.pts || null; [g.x, g.z, g.g] = r.pts ? [...r.pts[0], 0] : r; g.i = 0; g.v = .95; g.siempre = true; g.g0 = g.g; } else if (lejos && g.pts && !g.boyero) { const k = Math.random(), i = Math.floor(Math.random() * g.pts.length), a = g.pts[i], b = g.pts[(i + 1) % g.pts.length]; g.x = a[0] + (b[0] - a[0]) * k; g.z = a[1] + (b[1] - a[1]) * k; g.i = (i + 1) % g.pts.length; g.g = Math.atan2(b[0] - a[0], b[1] - a[1]); }
     g.y = piso(g.x, g.z); g.b.setTranslation({ x: g.x, y: g.y, z: g.z }, true); if (g.b.isKinematic()) g.b.setNextKinematicTranslation({ x: g.x, y: g.y, z: g.z });
-  }); for (const c of PISO) c.setEnabled(turno !== 3); tope = -1;
+  }); for (const [c, id] of PISO) c.setEnabled(sale(id, 'piso', turno)); tope = -1;
 }
 const escribe = (b, i) => { const c = S.cols.cosas, p = b.translation(), q = b.rotation(), k = i * 7; c[k] = p.x; c[k + 1] = p.y; c[k + 2] = p.z; c[k + 3] = q.x; c[k + 4] = q.y; c[k + 5] = q.z; c[k + 6] = q.w; };
 const gira = (g, meta, v) => { const d = Math.atan2(Math.sin(meta - g), Math.cos(meta - g)); return [g + clamp(d, -v, v), Math.abs(d)]; };

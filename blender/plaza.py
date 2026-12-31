@@ -101,7 +101,7 @@ A.box(CAL,F,-tb,tb,.9,.9+2*tb,H2,tz); A.box(CAL,F,-tb-.25,tb+.25,.65,1.15+2*tb,t
 A.lathe(PIE,F(0,.86,tz-2.2),[(0,0)],20) if False else None
 cl=[(1.15*math.cos(2*math.pi*i/24),tz-2.3+1.15*math.sin(2*math.pi*i/24)) for i in range(24)]; A.wallh(PIE,F,[cl],.78,.92)
 cl2=[(.95*math.cos(2*math.pi*i/24),tz-2.3+.95*math.sin(2*math.pi*i/24)) for i in range(24)]; A.wallh(CAL,F,[cl2],.72,.8)
-A.box(HIE,F,-.05,.05,.68,.73,tz-2.35,tz-1.55); A.box(HIE,F,-.05,.6,.68,.73,tz-2.36,tz-2.26)
+# las agujas del reloj no van en el modelo: las pone el visor, en hora
 t2=2.25; z2=tz+5.2; ctr=.9+tb
 for sgn in(0,1,2,3):
     a=sgn*math.pi/2; ca,sa=round(math.cos(a)),round(math.sin(a))
@@ -142,7 +142,7 @@ A.lathe(CAL,(c[0],c[1],c[2]+20.1),[(1.5,0),(1.4,2.6),(1.8,2.8),(1.5,3.1),(.8,4.2
 A.flush('catedral')
 
 # ================= PIEZAS QUE SE REPITEN (se exportan una vez y three.js las instancia) =================
-VEN=M('ventana_luz',(.9,.45,.12)); VID=M('vidrio',(.02,.025,.03)); AZUL=M('madera_azul',(.10,.16,.24)); VER=M('vereda',(.30,.17,.11)); AZJ=M('azulejo',(.16,.26,.40))
+VEN=M('ventana_luz',(.9,.45,.12)); VID=M('vidrio',(.02,.025,.03)); AZUL=M('madera_azul',(.10,.16,.24)); VER=M('vereda',(.30,.17,.11)); CUPU=M('cal_cupula',(.50,.48,.43))      # las cupulas, encaladas: los azulejos celestes llegaron de Francia recien hacia 1860
 PZ={}; INS={}
 def pieza(n):
     a=Acc(); PZ[n]=a; INS[n]=[]; return a
@@ -183,8 +183,8 @@ for s in(-1,1): a.box(CAL,ID,*sorted((s*.77,s*1.05)),-.12,.02,.0,3.0); a.box(CAL
 a.box(CAL,ID,-1.05,1.05,-.12,.02,3.0,3.28,True); a.box(CAL,ID,-1.18,1.18,-.26,.02,3.28,3.38,True); a.box(CAL,ID,-1.26,1.26,-.33,.02,3.38,3.45,True)
 a=pieza('portal_f'); copia('portal',a)
 fr2=[(-1.22,3.45),(1.22,3.45)]+[(1.22*math.cos(math.pi*i/14),3.45+.72*math.sin(math.pi*i/14)) for i in range(1,14)]
-a.wallh(CAL,ID,[fr2],-.18,.1); a.wallh(CAL,ID,[band(0,2.3,3.45,.12,14,.60)],-.28,-.12); a.lathe(CAL,(0,-.05,4.12),[(.16,0),(.08,.12),(.18,.3),(.14,.5),(.03,.72)],8)
-for s in(-1,1): a.lathe(CAL,(s*1.1,-.12,3.45),[(.13,0),(.06,.1),(.14,.26),(.1,.42),(.02,.6)],8)
+a.wallh(CAL,ID,[fr2],-.18,.1); a.wallh(CAL,ID,[band(0,2.3,3.45,.12,14,.60)],-.28,-.12); a.lathe(CAL,(0,-.05,4.12),[(.16,0),(.08,.12),(.18,.3),(.14,.5),(.03,.72)],16)
+for s in(-1,1): a.lathe(CAL,(s*1.1,-.12,3.45),[(.13,0),(.06,.1),(.14,.26),(.1,.42),(.02,.6)],16)
 # balcon con puerta: vano 1,1 x 2,5
 a=pieza('balcon')
 a.box(PIE,ID,-1.05,1.05,-.82,.02,-.16,-.04,True); a.box(CAL,ID,-.98,.98,-.70,.02,-.24,-.16,True)
@@ -202,14 +202,14 @@ a.box(CAL,ID,-.72,.72,-.06,.02,2.5,2.68,True); a.box(CAL,ID,-.86,.86,-.20,.02,2.
 a=pieza('gargola'); 
 for i in range(5):
     q0,q1=math.pi*i/5,math.pi*(i+1)/5; a.face(TEJ,[(-.09*math.cos(q0),-.62,-.09*math.sin(q0)),(-.09*math.cos(q1),-.62,-.09*math.sin(q1)),(-.09*math.cos(q1),.1,-.09*math.sin(q1)+.05),(-.09*math.cos(q0),.1,-.09*math.sin(q0)+.05)])
-a=pieza('pinaculo'); a.box(CAL,ID,-.22,.22,-.22,.22,0,.32); a.box(CAL,ID,-.27,.27,-.27,.27,.32,.38,True); a.lathe(CAL,(0,0,.38),[(.10,0),(.08,.06),(.20,.24),(.22,.40),(.14,.54),(.16,.58),(.05,.76),(.06,.82),(.01,.92)],10)
+a=pieza('pinaculo'); a.box(CAL,ID,-.22,.22,-.22,.22,0,.32); a.box(CAL,ID,-.27,.27,-.27,.27,.32,.38,True); a.lathe(CAL,(0,0,.38),[(.10,0),(.08,.06),(.20,.24),(.22,.40),(.14,.54),(.16,.58),(.05,.76),(.06,.82),(.01,.92)],20)
 a=pieza('balaustre'); a.box(CAL,ID,-.5,.5,.06,.24,0,.12); a.box(CAL,ID,-.5,.5,.02,.28,.70,.82,True)
-for i in range(4): a.lathe(CAL,(-.375+i*.25,.15,.12),[(.07,0),(.05,.06),(.085,.2),(.045,.4),(.05,.5),(.075,.58)],7)
+for i in range(4): a.lathe(CAL,(-.375+i*.25,.15,.12),[(.07,0),(.05,.06),(.085,.2),(.045,.4),(.05,.5),(.075,.58)],12)
 a=pieza('poste'); a.lathe(MAD,(0,0,-.1),[(.10,0),(.095,1.0),(.105,1.02),(.10,1.12),(.04,1.17)],8)
 a=pieza('chimenea'); a.box(LAD,ID,-.35,.35,-.3,.3,0,1.6); a.box(CAL,ID,-.42,.42,-.37,.37,1.6,1.7,True); a.gable(TEJ,ID,-.35,.35,-.3,.3,2.0,.3,'u',.06)
 for s in(-1,1):
     for q in(-1,1): a.box(LAD,ID,s*.29-.06,s*.29+.06,q*.24-.06,q*.24+.06,1.7,2.0)
-a=pieza('aljibe'); a.lathe(CAL,(0,0,0),[(.78,0),(.78,.16),(.66,.2),(.66,.82),(.74,.86),(.74,.96),(.52,.96),(.52,.3)],14)
+a=pieza('aljibe'); a.lathe(CAL,(0,0,0),[(.78,0),(.78,.16),(.66,.2),(.66,.82),(.74,.86),(.74,.96),(.52,.96),(.52,.3)],32)
 for s in(-1,1): a.box(HIE,ID,s*.70-.025,s*.70+.025,-.025,.025,.9,2.2)
 for i in range(8): q0,q1=math.pi*i/8,math.pi*(i+1)/8; a.wallh(HIE,ID,[[(.725*math.cos(q0),2.2+.5*math.sin(q0)),(.725*math.cos(q1),2.2+.5*math.sin(q1)),(.675*math.cos(q1),2.2+.45*math.sin(q1)),(.675*math.cos(q0),2.2+.45*math.sin(q0))]],-.025,.025)
 a.box(MAD,ID,-.02,.02,-.02,.02,.9,2.6)
@@ -447,7 +447,7 @@ def iglesia(x,y,rot,w,L,h,torres,ht,cup=True,m=CAL):
     A.gable(TEJ,F,-w/2,w/2,1,L,h-1,2.6,'v',.3); moldura(F,-w/2,w/2,h,m,1.6); moldura(F,-w/2,w/2,h*.55,m,1.2)
     for q in(-w/2+.4,-w*.2,w*.2,w/2-.4): A.box(m,F,q-.4,q+.4,-.2,0,0,h-.6)
     for q in(-w/2+.4,-w*.2,w*.2,w/2-.4):              # basas, capiteles y pinaculos
-        A.box(m,F,q-.62,q+.62,-.34,0,0,1.0); A.box(m,F,q-.58,q+.58,-.34,0,h*.55-1.1,h*.55-.65,True); A.box(m,F,q-.58,q+.58,-.34,0,h-1.1,h-.62,True); A.lathe(m,F(q,.35,h+(.2 if abs(q)>w*.3 else 1.5)),[(.42,0),(.42,.5),(.2,.7),(.4,1.3),(.3,1.8),(.05,2.6)],10)
+        A.box(m,F,q-.62,q+.62,-.34,0,0,1.0); A.box(m,F,q-.58,q+.58,-.34,0,h*.55-1.1,h*.55-.65,True); A.box(m,F,q-.58,q+.58,-.34,0,h-1.1,h-.62,True); A.lathe(m,F(q,.35,h+(.2 if abs(q)>w*.3 else 1.5)),[(.42,0),(.42,.5),(.2,.7),(.4,1.3),(.3,1.8),(.05,2.6)],20)
     A.wallh(m,F,[band(0,2.8,3.4,.42,14)],-.22,0); A.box(m,F,-2.5,2.5,-.42,0,5.35,5.7,True)                 # portada
     for q in(-2.05,2.05): A.box(m,F,q-.3,q+.3,-.32,0,0,5.35); A.box(m,F,q-.42,q+.42,-.42,0,0,.7)
     A.wallh(m,F,[[(-2.4,5.7),(2.4,5.7),(1.3,6.6),(0,7.2),(-1.3,6.6)]],-.3,0); A.wallh(m,F,[[(-1.5,h*.62-.4),(1.5,h*.62-.4),(1.5,h*.62+2.8),(-1.5,h*.62+2.8)],[(-1.1,h*.62),(1.1,h*.62),(1.1,h*.62+2.4),(-1.1,h*.62+2.4)]],-.16,0)
@@ -463,8 +463,8 @@ def iglesia(x,y,rot,w,L,h,torres,ht,cup=True,m=CAL):
         cx=s*(w/2+2.4); A.box(m,F,cx-2.7,cx+2.7,-.3,5.1,0,ht*.62); moldura(F,cx-2.7,cx+2.7,ht*.62,m,1.3); z=ht*.62
         for q in range(4):
             a_=q*math.pi/2; G=(lambda ca2,sa2,cx:lambda u,v,z:F(cx+u*ca2-v*sa2,2.4+u*sa2+v*ca2,z))(round(math.cos(a_)),round(math.sin(a_)),cx); A.wallh(m,G,[[(-2.3,z),(2.3,z),(2.3,z+ht*.24),(-2.3,z+ht*.24)],arch(0,1.6,z+ht*.13,10,1,z+1)],-2.3,-1.7)
-        A.box(m,F,cx-2.6,cx+2.6,-.2,5.0,z+ht*.24,z+ht*.24+.4,True); A.lathe(AZJ,F(cx,2.4,z+ht*.24+.4),[(2.3,0),(2.2,.8),(1.7,1.8),(.8,2.5),(.5,2.8),(.5,3.4),(.12,4.0),(.05,5.6)],8)
-    if cup: p=F(0,L*.72,h); A.lathe(m,p,[(w*.33,0),(w*.33,3.2),(w*.35,3.4)],20); A.lathe(AZJ,(p[0],p[1],p[2]+3.4),[(w*.34*math.cos(i/9*1.45),w*.36*math.sin(i/9*1.45)) for i in range(10)],20); A.lathe(m,(p[0],p[1],p[2]+3.4+w*.355),[(.9,0),(.8,1.6),(.2,2.3),(.05,3.6)],8)
+        A.box(m,F,cx-2.6,cx+2.6,-.2,5.0,z+ht*.24,z+ht*.24+.4,True); A.lathe(CUPU,F(cx,2.4,z+ht*.24+.4),[(2.3,0),(2.2,.8),(1.7,1.8),(.8,2.5),(.5,2.8),(.5,3.4),(.12,4.0),(.05,5.6)],16)
+    if cup: p=F(0,L*.72,h); A.lathe(m,p,[(w*.33,0),(w*.33,3.2),(w*.35,3.4)],20); A.lathe(CUPU,(p[0],p[1],p[2]+3.4),[(w*.34*math.cos(i/9*1.45),w*.36*math.sin(i/9*1.45)) for i in range(10)],28); A.lathe(m,(p[0],p[1],p[2]+3.4+w*.355),[(.9,0),(.8,1.6),(.2,2.3),(.05,3.6)],8)
 # San Ignacio mira al este. San Francisco (44) y San Roque (43) salen del plano de 1867: al este de Defensa, con el atrio en la esquina de Alsina.
 # Santo Domingo mira al norte y en 1806 tenia una sola torre, la del este (la otra es de mediados del siglo XIX). La Merced mira al oeste.
 iglesia(-232,151.5,0,19,52,17,(-1,1),34); iglesia(-234,-8,90,20,56,18,(-1,1),31); iglesia(-489,-6,90,19,56,17,(-1,),32); iglesia(361,5,180,18,48,17,(1,),30)
@@ -517,6 +517,17 @@ J=offs(I,1.7)                      # cara interior del parapeto
 ZB,ZC,ZT=-3.2,3.6,5.2; BAL={0,1,4,5,8,9,10,13,14,15,18,19}
 gx0,gx1=Vector(PF(824,150)),Vector(PF(860,150))
 def lp(a,b,t): return a+(b-a)*t
+# El parapeto que da a la plaza, comido: Gillespie (p. 83) lo vio bajo y en parte derrumbado. Sorteo propio, para no correr el de las casas
+PLAZA_={0,1,2,3,4}; RF=random.Random(83); ESCOMBRO=[]
+def gastado(p):
+    a,b,c,d=p; L=(b-a).length; m=max(1,round(L/.55)); alto=[ZT-RF.choice((0,0,0,.07,.07,.14)) for _ in range(m+1)]
+    if L>5:
+        for _ in range(int(L/12)+1):                 # derrumbes: un valle, a escalones de ladrillo
+            q=RF.uniform(.1,.9)*m; w=RF.uniform(1.4,5.5); h=RF.uniform(.45,1.6); ESCOMBRO.append((lp(a,b,q/m),(b-a).normalized(),w*.55,h))
+            for k in range(m+1): alto[k]=min(alto[k],ZT-math.floor(max(0,1-(abs(k-q)/w)**1.6)*h/.07+RF.uniform(0,1.6))*.07)
+    f=[lp(a,b,k/m) for k in range(m+1)]; g=[lp(d,c,k/m) for k in range(m+1)]
+    for k in range(m):
+        z=min(alto[k],alto[k+1]) if RF.random()<.5 else alto[k]; A.poly(LADV,[tuple(f[k]),tuple(f[k+1]),tuple(g[k+1]),tuple(g[k])],ZC,z)
 for i in range(n):
     k=(i+1)%n; segs=[(0,1)]
     if i==2:
@@ -533,7 +544,9 @@ for i in range(n):
         t=0; b0=b1=0; prev=(0,0)
         for c in cuts+[(1,1,1,1)]:
             a0,a1=prev; e0,e1=c[2],c[0]
-            p=[lp(i0,i1,a0),lp(i0,i1,e0),lp(j0,j1,e1),lp(j0,j1,a1)]; A.poly(LADV,[tuple(v) for v in p],ZC,ZT); prev=(c[3],c[1])
+            p=[lp(i0,i1,a0),lp(i0,i1,e0),lp(j0,j1,e1),lp(j0,j1,a1)]; prev=(c[3],c[1])
+            if i in PLAZA_: gastado(p)
+            else: A.poly(LADV,[tuple(v) for v in p],ZC,ZT)
         for c in cuts:                                                              # canon en cada tronera
             u=(c[0]+c[1])/2; q=lp(j0,j1,u); d=(i1-i0).normalized(); nn=Vector((d.y,-d.x)); 
             if (lp(i0,i1,u)-q).dot(nn)>0: nn=-nn
@@ -543,6 +556,12 @@ for i in range(n):
             for X,Y in zip(V,V[1:]):
                 for s in range(10): b.faces.new((X[s],X[(s+1)%10],Y[(s+1)%10],Y[s]))
             b.faces.new(V[0]); b.faces.new(V[-1])
+for p_,d_,w_,h_ in ESCOMBRO:                          # lo que se cayo, al pie
+    nn=Vector((d_.y,-d_.x)); c_=sum(O,Vector((0,0)))/n
+    if (p_-c_).dot(nn)<0: nn=-nn
+    for k in range(int(10+h_*26)):
+        q=p_+d_*RF.gauss(0,w_*.55)+nn*(4.0+abs(RF.gauss(0,.8))); s_=RF.uniform(.07,.24); an_=RF.uniform(0,6.3); ca_,sa_=math.cos(an_)*s_,math.sin(an_)*s_
+        A.box(LADV,(lambda q,ca_,sa_:lambda u,v,z:(q.x+u*ca_-v*sa_,q.y+u*sa_+v*ca_,z))(q,ca_,sa_),-1,1,-.6,.6,ZB+.15,ZB+.35+s_*RF.uniform(.5,1.3))
 # plataformas de los baluartes
 K2=offs(I,1.6)
 def plat(idx,extra): A.poly(PAT,[tuple(K2[i]) for i in idx]+[PF(*e) for e in extra],-.5,ZC-1.0)
@@ -635,8 +654,14 @@ def toldo(x,z,g,w=2.6,d=2.0,t=None):
         for j in range(ny): A.face(t if (i//7)%2 or t is TELA else TELA,[f(i,j),f(i+1,j),f(i+1,j+1),f(i,j+1)])
     A.box(MAD,F,-w/2+.2,w/2-.2,-.35,.45,.72,.78,True)
     for u in(-w/2+.3,w/2-.3): barra(MAD,F,(u,-.3,0),(u,.4,.74),.03); barra(MAD,F,(u,.4,0),(u,-.3,.74),.03)
-    for i in range(5): canasto(*(lambda p:(p[0],-p[1]))(F(-w/2+.45+i*(w-.9)/4,.05,0)),.78,.19)
-import json as _jt; TOLDO=_jt.load(open(os.path.join(AQUI,'toldo.json'))); NARANJA=M('fruta_naranja',(.62,.24,.035)); LIMA=M('fruta_verde',(.24,.30,.05)); ZAPA=M('fruta_zapallo',(.50,.27,.07)); PANC=M('fruta_pan',(.48,.30,.14))
+    u=-w/2+.3                                         # baratijas: generos doblados en pilas, y un cajoncito de peines, cintas y rosarios
+    while u<w/2-.75:
+        an=R.uniform(.34,.50); z=.78
+        for k in range(R.randint(2,6)): g_=R.uniform(.035,.07); q=R.uniform(-.02,.02); A.box(R.choice(GENEROS),F,u+q,u+an+q,-.22+q,.24-q,z,z+g_*.92,True); z+=g_
+        u+=an+R.uniform(.04,.10)
+    A.box(MAD,F,w/2-.70,w/2-.28,-.25,.30,.78,.86,True); A.box(R.choice(GENEROS),F,w/2-.67,w/2-.31,-.22,.27,.86,.872)
+    for k in range(3): q=-w/2+.35+k*(w-.7)/2.4; A.box(R.choice(GENEROS),F,q,q+.42,.93,.945,1.35,2.18-.05*k)      # pañuelos colgados atras
+import json as _jt; TOLDO=_jt.load(open(os.path.join(AQUI,'toldo.json'))); GENEROS=[TELA,TELB,M('tela_roja',(.34,.055,.045)),M('tela_cruda',(.60,.52,.38)),M('tela_parda',(.20,.13,.08))]
 def canasto(x,z,y=0,r=.3):
     aros=[(r*(.72+.30*math.sin(k/7*1.45))*(1+(.035 if k%2 else 0)),r*.86*k/7) for k in range(8)]; A.lathe(PAJA,(x,-z,y),aros+[(r*1.09,r*.88),(r*1.07,r*.95),(r*.94,r*.9),(r*.9,r*.6)],18)
     A.lathe(PAJA,(x,-z,y+r*.5),[(r*.92,0),(.001,.01)],10); c=R.choice([NARANJA,LIMA,ZAPA,PANC]); q=r*R.uniform(.24,.30)*(1.35 if c in(ZAPA,PANC) else 1)
@@ -655,8 +680,19 @@ def palenque(x,z,g,L_):
     barra(MAD,F,(-.3,0,1.12),(L_+.3,0,1.12),.055)
 rancho(33,33,18,9.5,4.6,2.7); rancho(42,27.5,14,7,5.5,3.6,False); rancho(-52,40,-60,7,4.4,2.6)
 palenque(20,36,-8,7.5); palenque(-46,30,20,8)
-for i,c in enumerate(((-4,22,5),(5,24.5,-10),(-20,20.5,3),(-36,20.5,-4),(16,22.5,8),(26,21,-3),(-28,36,30),(-6,33,170))): toldo(*c,t=TELB if i%3==0 else None)
-for i in range(6): toldo(-61.5,-36-i*13,90,2.8,2.0,TELB if i%2 else None)          # buhoneros frente a las tiendas del sur
+# En la plaza chica se vende en el suelo y desde las carretas (Vidal, p. 23): eso lo pone el visor, porque cambia con la hora. Toldos llevan solo los puestos de baratijas, en la vereda ancha del lado sur de la plaza grande (Vidal, p. 27)
+for i in range(6): toldo(-61.5,-36-i*13,90,2.8,2.0,TELB if i%2 else None)
+def corral(x0,x1,z0,z1,h=2.3):                       # el mercado de carne: cercado con pared, con su porton, y adentro las barras donde cuelgan las reses
+    F=lambda u,v,z:(u,-v,z); g=.45
+    for a,b,c,d in((x0,x1,z0,z0+g),(x0,x1,z1-g,z1),(x0,x0+g,z0+g,z1-g),(x1-g,x1,z0+g,(z0+z1)/2-1.7),(x1-g,x1,(z0+z1)/2+1.7,z1-g)): A.box(LADV,F,a,b,c,d,-.2,h); A.box(TEJ,F,a-.12,b+.12,c-.12,d+.12,h,h+.10,True)
+    for q in(-1.95,1.95): m_=(z0+z1)/2+q; A.box(LADV,F,x1-g-.08,x1+.08,m_-.28,m_+.28,-.2,h+.55); A.box(TEJ,F,x1-g-.2,x1+.2,m_-.4,m_+.4,h+.55,h+.65,True)
+    for q in(-1,1): m_=(z0+z1)/2+q*1.62; A.box(MAD,F,x1-.35-1.45,x1-.35,m_-.04,m_+.04,.06,h-.15,True)       # las dos hojas, abiertas para adentro
+    for k in range(2):                               # dos galpones bajos contra las paredes largas, con las barras
+        s_=1 if k else -1; zc=z0+2.6 if s_<0 else z1-2.6; m_=int((x1-x0-3)/3.2)
+        for i in range(m_+1): barra(MAD,F,(x0+1.2+i*3.2,zc+s_*-1.1,0),(x0+1.2+i*3.2,zc+s_*-1.1,2.35),.08)
+        barra(MAD,F,(x0+.9,zc-s_*1.1,2.35),(x0+1.5+m_*3.2,zc-s_*1.1,2.35),.07); barra(MAD,F,(x0+.9,zc+s_*.5,1.95),(x0+1.5+m_*3.2,zc+s_*.5,1.95),.05)
+        for dz in(0,.09): A.face(TEJ,[F(x0+.5,zc-s_*1.5,2.38-dz),F(x0+1.9+m_*3.2,zc-s_*1.5,2.38-dz),F(x0+1.9+m_*3.2,zc+s_*2.3,3.15-dz),F(x0+.5,zc+s_*2.3,3.15-dz)])
+corral(-73,-53,73,89)
 for i in range(5):                                                                       # pilas de cueros
     x,z=((-44,46),(-41.5,47),(46,40),(60,46),(-60,-60))[i]
     for k in range(7): F=loc(x+R.uniform(-.1,.1),z+R.uniform(-.1,.1),R.uniform(0,25)); A.box(CUERO,F,-1.0,1.0,-.75,.75,k*.09,k*.09+.07,True)
@@ -711,6 +747,26 @@ for (g,m),os_ in groups.items():
             P.append(q); S_.append(f_.smooth)
         me=bpy.data.meshes.new(f'{g}__{m}__{i_}_{j_}'); me.from_pydata(V,[],P); me.polygons.foreach_set('use_smooth',S_); me.set_sharp_from_angle(angle=math.radians(32)); me.materials.append(bpy.data.materials[m]); o=bpy.data.objects.new(me.name,me); col.objects.link(o); me.calc_loop_triangles(); nt_=len(me.loop_triangles); tot+=nt_; rep[g]=rep.get(g,0)+nt_; nm+=1
     bm.free()
+# Cada cara tiene que mirar para afuera. Blender lo adivina, y con las mallas abiertas del Fuerte se equivocaba: el muro que da a la plaza quedaba dado vuelta, y salia negro.
+# Una cara esta al reves si desde su lado no se ve nada de cielo y desde el otro si; las que siguen en el mismo plano van con ella
+from mathutils.bvhtree import BVHTree
+V_,P_=[],[]
+for o in col.objects: k_=len(V_); V_+=[v.co.copy() for v in o.data.vertices]; P_+=[[k_+i for i in p.vertices] for p in o.data.polygons]
+ARBOL=BVHTree.FromPolygons(V_,P_); RAYOS=[Vector((math.sqrt(u)*math.cos(f),math.sqrt(u)*math.sin(f),math.sqrt(1-u))) for u,f in(((k+.5)/24,k*2.39996) for k in range(24))]
+def cielo_(c,n): g=n.to_track_quat('Z','X').to_matrix(); return sum(1 for d in RAYOS if (g@d).z>.02 and ARBOL.ray_cast(c+n*.03,g@d)[0] is None)
+for o in col.objects:
+    if not o.name.startswith('fuerte__') or o.data.materials[0].name not in('ladrillo_fuerte','losa','cal'): continue
+    me=o.data; mal={p.index for p in me.polygons if p.area>.05 and cielo_(p.center,p.normal)==0 and cielo_(p.center,-p.normal)>2}; de_={}
+    for p in me.polygons: [de_.setdefault(tuple(round(q*50) for q in me.vertices[v].co),[]).append(p.index) for v in p.vertices]
+    pila=list(mal)
+    while pila:
+        p=me.polygons[pila.pop()]
+        for v in p.vertices:
+            for i in de_[tuple(round(q*50) for q in me.vertices[v].co)]:
+                q=me.polygons[i]
+                if i not in mal and q.normal.dot(p.normal)>.99 and abs((q.center-p.center).dot(p.normal))<.5 and cielo_(q.center,q.normal)==0: mal.add(i); pila.append(i)
+    for i in mal: me.polygons[i].flip()
+    if mal: print('al reves',o.name,len(mal),'caras',round(sum(me.polygons[i].area for i in mal)),'m2')
 pt_={}
 for n_,a_ in PZ.items():
     for mn,(b,m) in a_.b.items():
