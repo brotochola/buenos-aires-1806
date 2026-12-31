@@ -22,7 +22,9 @@ export const GENTE = { hombre: .16, paisano: .20, negro: .19, negra: .15, mujer:
 export const alguien = (de = Object.keys(GENTE)) => { let t = azar() * de.reduce((a, q) => a + GENTE[q], 0); for (const q of de) if ((t -= GENTE[q]) <= 0) return q; return de[0]; };
 export const MANO = [-.157, 1.40, .536]; // donde queda la mano que lleva el farol
 // A que hueso va cada punto viene en enteros de 8 bits. DirectX no los lee como decimales, y Chrome rehacia el programa de cada prenda la primera vez que se dibujaba: 70 ms cada uno. Con decimales de 16 bits no hace falta
-const MEDIO = Uint16Array.from({ length: 256 }, (_, i) => THREE.DataUtils.toHalfFloat(i)), decimales = g => { const a = g.attributes.skinIndex; if (!a || a.isFloat16BufferAttribute) return g; const H = new Uint16Array(a.count * 4); for (let i = 0; i < a.count; i++) for (let k = 0; k < 4; k++) H[i * 4 + k] = MEDIO[a.getComponent(i, k)]; g.setAttribute('skinIndex', new THREE.Float16BufferAttribute(H, 4)); return g; };
+const MEDIO = Uint16Array.from({ length: 256 }, (_, i) => THREE.DataUtils.toHalfFloat(i));
+// el que despues lea el hueso, con getX..getW: getComponent devuelve el numero sin traducir
+export const decimales = g => { const a = g.attributes.skinIndex; if (!a || a.isFloat16BufferAttribute) return g; const H = new Uint16Array(a.count * 4); for (let i = 0; i < a.count; i++) for (let k = 0; k < 4; k++) H[i * 4 + k] = MEDIO[a.getComponent(i, k)]; g.setAttribute('skinIndex', new THREE.Float16BufferAttribute(H, 4)); return g; };
 const L = new GLTFLoader(), trae = u => L.loadAsync(new URL('vida/' + u + '.glb', import.meta.url).href).then(r => { r.scene.traverse(o => { if (o.isSkinnedMesh) decimales(o.geometry); }); return r; }), FPS = 24;
 const RESERVA = { hombre: 4, mujer: 5, senor: 3, senora: 3, forastero: 1 };
 // muchas prendas usan la misma imagen (tejidos, ojos, piel): cada una sube a la placa una sola vez

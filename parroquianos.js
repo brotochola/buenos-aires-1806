@@ -5,6 +5,7 @@ import * as THREE from './lib/three.js';
 import { mergeGeometries } from './lib/three.js';
 import { materiaCosa } from './materia.js';
 import { clipsDe, GUITARRA } from './posturas.js';
+import { decimales } from './vida.js';
 import { ESQUINA } from './pulperia/cajas.js';
 const P = Math.PI, PISO = .14, LEJOS = 32;
 // a, b: medidos desde la esquina. mira: 'b' hacia adentro, '-b' hacia la calle, 'a' hacia el fondo. poncho y pantalon: el color, de las listas de vida.js
@@ -34,7 +35,7 @@ export async function ponerParroquianos({ V, grupo, lienzo, campo = false }) {
     const r = J.telas[n], nv = r.nv, q = new Uint16Array(bin, r.p, nv * 4), w = new Uint16Array(bin, r.u, nv * 2), j = new Uint8Array(bin, r.j, nv * 4), g = new THREE.BufferGeometry(), po = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), ju = new Uint8Array(nv * 4), hu = o.skeleton.bones, lleva = J.huesos.map(h => hu.findIndex(b => b.name === h));
     const D = medida(o).clone().invert(), U = new THREE.Matrix3(); if (o.material.map) { o.material.map.updateMatrix(); U.copy(o.material.map.matrix).invert(); } const u2 = new THREE.Vector2();
     for (let i = 0; i < nv; i++) { v.set(...[0, 1, 2].map(e => r.min[e] + q[i * 4 + e] / 65535 * r.esc[e])).applyMatrix4(D).toArray(po, i * 3); u2.set(r.uv[0] + w[i * 2] / 65535 * r.uv[2], r.uv[1] + w[i * 2 + 1] / 65535 * r.uv[3]).applyMatrix3(U).toArray(uv, i * 2); for (let e = 0; e < 4; e++) ju[i * 4 + e] = lleva[j[i * 4 + e]]; }
-    g.setAttribute('position', new THREE.BufferAttribute(po, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(bin, r.n, nv * 4), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('skinIndex', new THREE.BufferAttribute(ju, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(bin, r.w, nv * 4), 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(bin, r.i, r.ni), 1)); return g;
+    g.setAttribute('position', new THREE.BufferAttribute(po, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(bin, r.n, nv * 4), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('skinIndex', new THREE.BufferAttribute(ju, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(bin, r.w, nv * 4), 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(bin, r.i, r.ni), 1)); return decimales(g);
   }
   // al que le hablan levanta la cabeza y mira a la cara; mientras dice algo, la mueve un poco. Cuello y cabeza se reparten el giro
   const giro = new THREE.Quaternion(), deP = new THREE.Quaternion(), eY = new THREE.Vector3(0, 1, 0), costado = new THREE.Vector3(), va = new THREE.Vector3(), al = new THREE.Vector3(), tope = (x, m) => Math.max(-m, Math.min(m, x));
@@ -48,7 +49,7 @@ export async function ponerParroquianos({ V, grupo, lienzo, campo = false }) {
   // la piel que quedo debajo de la camisa se saca: con los brazos adelante asoma por los hombros
   function pelada(o, k) {
     const g = o.geometry, D = medida(o), p = g.attributes.position, ji = g.attributes.skinIndex, wi = g.attributes.skinWeight, B = o.skeleton.bones, cu = v.setFromMatrixPosition(B.find(b => b.name === 'neck_01').matrixWorld).y, tapa = new Uint8Array(p.count), x = new THREE.Vector3(), H = n => new THREE.Vector3().setFromMatrixPosition(B.find(b => b.name === n).matrixWorld), codo = { l: H('lowerarm_l'), r: H('lowerarm_r') }, mun = { l: H('hand_l'), r: H('hand_r') };
-    for (let i = 0; i < p.count; i++) { let m = 0; for (let e = 1; e < 4; e++) if (wi.getComponent(i, e) > wi.getComponent(i, m)) m = e; const h = B[ji.getComponent(i, m)].name; if (!/^(clavicle|upperarm|lowerarm|spine)/.test(h)) continue; x.fromBufferAttribute(p, i).applyMatrix4(D); if (/^lowerarm/.test(h)) { const l = h.at(-1), e = mun[l].clone().sub(codo[l]); tapa[i] = x.sub(codo[l]).dot(e) / e.lengthSq() < (k.q === 'negro' ? .95 : .72) ? 1 : 0; continue; } tapa[i] = /^upperarm/.test(h) || Math.abs(x.x) > .095 || (x.z < .02 && x.y < cu + .02) || x.y < cu - .16 ? 1 : 0; }
+    for (let i = 0; i < p.count; i++) { let m = 0; for (let e = 1; e < 4; e++) if (wi.getComponent(i, e) > wi.getComponent(i, m)) m = e; const h = B[ji[['getX', 'getY', 'getZ', 'getW'][m]](i)].name; if (!/^(clavicle|upperarm|lowerarm|spine)/.test(h)) continue; x.fromBufferAttribute(p, i).applyMatrix4(D); if (/^lowerarm/.test(h)) { const l = h.at(-1), e = mun[l].clone().sub(codo[l]); tapa[i] = x.sub(codo[l]).dot(e) / e.lengthSq() < (k.q === 'negro' ? .95 : .72) ? 1 : 0; continue; } tapa[i] = /^upperarm/.test(h) || Math.abs(x.x) > .095 || (x.z < .02 && x.y < cu + .02) || x.y < cu - .16 ? 1 : 0; }
     const I = g.index.array, L = []; for (let i = 0; i < I.length; i += 3) if (!(tapa[I[i]] && tapa[I[i + 1]] && tapa[I[i + 2]])) L.push(I[i], I[i + 1], I[i + 2]); const n = new THREE.BufferGeometry(); for (const k in g.attributes) n.setAttribute(k, g.attributes[k]); n.setIndex(L); return n;
   }
   function arma(k, clip) {
