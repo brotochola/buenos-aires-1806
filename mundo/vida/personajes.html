@@ -5,7 +5,7 @@
 <title>Personajes de la plaza</title>
 <style>
   body { margin: 0; overflow: hidden; background: #8f8674; font: 14px/1.45 system-ui, sans-serif; color: #f3ead9 }
-  canvas { display: block; touch-action: none; cursor: grab }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; cursor: grab }
   [hidden] { display: none !important }
   #panel { position: fixed; left: 12px; top: 12px; bottom: 12px; width: 316px; box-sizing: border-box; display: flex; flex-direction: column; background: #241c14ee; border-radius: 8px }
   #arriba { padding: 12px 14px 0 } #cuerpo { flex: 1; overflow: auto; padding: 8px 14px 12px; scrollbar-width: thin; scrollbar-color: #6b573f transparent }
@@ -22,7 +22,7 @@
   #solapas { display: grid; grid-template-columns: repeat(6, auto); gap: 3px; margin: 8px 0 0; padding-bottom: 8px; border-bottom: 1px solid #4a3c2c } #solapas button { padding: 4px 0; font-size: 13px }
   details { border-top: 1px solid #4a3c2c; padding: 5px 0 } summary { cursor: pointer; font-weight: 600 } details label { font-size: 13px; margin: 3px 0 }
   .ropa select { max-width: none; flex: 1; min-width: 0; padding: 4px 2px 4px 5px } .ropa span { flex: none; width: 62px } .ropa .propio { flex: none; padding: 1px 6px; visibility: hidden } .ropa .propio.si { visibility: visible } .ropa i { flex: 1 }
-  table { border-collapse: collapse; width: 100%; margin-top: 6px; font-variant-numeric: tabular-nums } td, th { padding: 2px 0; text-align: right; font-weight: 400 } td:first-child, th:first-child { text-align: left; color: #cdbfa8 }
+  table { border-collapse: collapse; width: 100%; margin-top: 6px; font-variant-numeric: tabular-nums } td, th { padding: 2px 0; text-align: right; font-weight: 400 } td:first-child, th:first-child { text-align: left; color: #cdbfa8 } .titulo td { padding-top: 7px; color: #f3ead9 }
   .nota { color: #cdbfa8; font-size: 12.5px; margin: 8px 0 0 }
   #camara { position: fixed; right: 12px; top: 12px; display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 360px) } #camara > div { display: flex; gap: 3px; padding: 5px; background: #241c14ee; border-radius: 8px }
   #tabla { position: fixed; left: 340px; right: 12px; bottom: 12px; max-height: 42vh; overflow: auto; padding: 10px 14px; background: #241c14f2; border-radius: 8px; font-size: 13px } #tabla th { color: #cdbfa8; padding-left: 12px; vertical-align: bottom; line-height: 1.2 } #tabla td { padding: 3px 0 3px 12px; white-space: nowrap } #tabla td:first-child, #tabla th:first-child { padding-left: 0; color: #f3ead9 } #tabla tr + tr td { border-top: 1px solid #3a2f23 }

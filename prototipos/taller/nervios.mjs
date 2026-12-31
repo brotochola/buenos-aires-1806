@@ -1,0 +1,3 @@
+// Guarda un dibujo de nervaduras de WeedsJS como prototipos/plantas/nervios_<mapa>.webp. Lo usa plantas.mjs
+import sharp from 'sharp'; import { fileURLToPath } from 'url'; const SALE = new URL('../plantas/', import.meta.url);
+export async function guardaMapa(getPlantMap, m) { const p = getPlantMap(m), px = p.data ?? p.pixels, w = p.width ?? p.size ?? Math.sqrt(px.length / 4), h = p.height ?? px.length / 4 / w; await sharp(Buffer.from(px.buffer, px.byteOffset, px.byteLength), { raw: { width: w, height: h, channels: 4 } }).webp({ lossless: true, exact: true }).toFile(fileURLToPath(new URL('nervios_' + m + '.webp', SALE))); console.log('mapa', m, w, 'x', h, p.wrap, p.channels.join(', ')); }

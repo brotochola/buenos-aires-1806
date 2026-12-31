@@ -11,6 +11,7 @@ import * as THREE from '../../src/lib/three.js';
 import { creaPelo, lineaDelPelo, peinado } from './cara/pelo.js';
 import { creaMechones } from './cara/mechones.js';
 import { reduce } from './cara/detalle.js';
+import { GESTOS } from './cara/gestos.js';
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), PI = Math.PI;
 
 // ---------- la cabeza de cualquiera ----------
@@ -18,7 +19,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), PI = Math.PI;
 // y de cada persona, solo donde esta cada punto. canon: la cabeza de referencia (la de la señora). En ella se miden la linea del pelo, los labios y el escote, y valen para todos
 const GENTE_ = new URL('./gente/', import.meta.url), TIPOS = { f4: Float32Array, u1: Uint8Array, u2: Uint16Array, i2: Int16Array }, unaVez = {}, una = (k, f) => unaVez[k] ??= f();
 async function abre(n) { const r = await fetch(new URL(n, GENTE_)); if (!r.ok) throw new Error('no está mundo/vida/gente/' + n); const b = await r.arrayBuffer(), l = new DataView(b).getUint32(0, true), { partes, ...C } = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, l))); for (const [k, [t, o, c]] of Object.entries(partes)) C[k] = new TIPOS[t](b, 4 + l + o, c); return C; }
-export const foto = n => una('foto ' + n, () => new THREE.TextureLoader().loadAsync(new URL(n + '.webp', GENTE_).href).then(t => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }));
+export const foto = n => una('foto ' + n, () => new THREE.ImageBitmapLoader().setOptions({ premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).loadAsync(new URL(n + '.webp', GENTE_).href).then(b => { const t = new THREE.Texture(b); t.needsUpdate = true; t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }));
 export const traeComun = () => una('comun', async () => { const C = await abre('comun.bin'); return { ...C, fina: suaviza(C.canon.length / 3 - C.extra, C.caras, C.uvs) }; });
 export const traePelos = () => una('pelos', () => abre('pelos.bin'));
 export const traeCabeza = quien => una(quien, async () => {
@@ -121,7 +122,7 @@ export function creaCara(D, { esqueleto, cabezaHueso, opciones = {} }) {
   let muelas = null; function dientesCon(cuantos) { const g = dientes.m.geometry; if (!muelas) { const P0 = dientes.P0, A = g.attributes.color, n = P0.length / 3, de = new Map(), punto = new Uint32Array(n), pos = [], cuida = []; for (let i = 0; i < n; i++) { const k = [0, 1, 2].map(c => Math.round(P0[i * 3 + c] * 2e5)).join(), y = de.get(k) ?? pos.length / 3; if (!de.has(k)) { de.set(k, y); pos.push(P0[i * 3], P0[i * 3 + 1], P0[i * 3 + 2]); cuida.push(0); } punto[i] = y; cuida[y] = Math.max(cuida[y], .02 + A.getX(i) ** 2); } muelas = reduce(pos, g.index.array.slice(), punto, cuida, 120); }
     const L = muelas.reduce((a, b) => Math.abs(Math.log(b.length / 3 / cuantos)) < Math.abs(Math.log(a.length / 3 / cuantos)) ? b : a); g.index.array.set(L); g.index.needsUpdate = true; g.setDrawRange(0, L.length); return L.length / 3; }
   // de lejos, los dientes son una tira arriba y otra abajo, tendida sobre los puntos de adelante de los de verdad: asi se mueven igual, con cien triangulos
-  const tira = (() => { const P0 = dientes.P0, G = dientes.m.geometry.attributes, n = P0.length / 3, de = [], corre0 = [], ix = [], X = [-20, -17, -14, -10.5, -5.5, -3.2, 3.2, 5.5, 10.5, 14, 17, 20]; const im = I.dientes.image, tela = Object.assign(document.createElement('canvas'), { width: im.width, height: im.height }).getContext('2d', { willReadFrequently: true }); tela.drawImage(im, 0, 0); const px = tela.getImageData(0, 0, im.width, im.height).data, verde = i => { const u = G.uv.getX(i), v = G.uv.getY(i); return px[(Math.min(im.height - 1, Math.floor((I.dientes.flipY ? 1 - v : v) * im.height)) * im.width + Math.min(im.width - 1, Math.floor(u * im.width))) * 4 + 1]; }; /* la encia es roja, el diente no */ for (const arr of [1, -1]) { const base = de.length, L = []; for (let i = 0; i < n; i++) if ((P0[i * 3 + 1] > labio.y - .0008) === (arr > 0) && G.color.getX(i) > .05 && verde(i) > 135) L.push(i);
+  const tira = (() => { const P0 = dientes.P0, G = dientes.m.geometry.attributes, n = P0.length / 3, de = [], corre0 = [], ix = [], X = [-20, -17, -14, -10.5, -5.5, -3.2, 3.2, 5.5, 10.5, 14, 17, 20]; const im = I.dientes.image, tela = new OffscreenCanvas(im.width, im.height).getContext('2d', { willReadFrequently: true }); tela.drawImage(im, 0, 0); const px = tela.getImageData(0, 0, im.width, im.height).data, verde = i => { const u = G.uv.getX(i), v = G.uv.getY(i); return px[(Math.min(im.height - 1, Math.floor((I.dientes.flipY ? 1 - v : v) * im.height)) * im.width + Math.min(im.width - 1, Math.floor(u * im.width))) * 4 + 1]; }; /* la encia es roja, el diente no */ for (const arr of [1, -1]) { const base = de.length, L = []; for (let i = 0; i < n; i++) if ((P0[i * 3 + 1] > labio.y - .0008) === (arr > 0) && G.color.getX(i) > .05 && verde(i) > 135) L.push(i);
       // el filo es parejo: el del medio de la boca. z: la de los dientes de esa columna
       const filos = [], de_ = x => { for (let t = .0028; ; t *= 1.5) { const C = L.filter(i => Math.abs(P0[i * 3] - x) < t); if (C.length || t > 1) return C; } }, frente = C => { const z = Math.max(...C.map(i => P0[i * 3 + 2])); return C.filter(i => P0[i * 3 + 2] > z - .0030); }; for (const mm of X) if (Math.abs(mm) < 11) { const F = frente(de_(mm / 1000)); filos.push(arr * Math.min(...F.map(i => arr * P0[i * 3 + 1]))); } const filo = filos.sort((a, b) => a - b)[filos.length >> 1];
       for (const mm of X) { const x = mm / 1000, F = frente(de_(x)), z = Math.max(...F.map(i => P0[i * 3 + 2])); for (const q of [0, .004, .009]) { const y = filo + arr * (q + Math.max(0, Math.abs(x) - .011) * .22); let m = F[0], e = 9; for (const i of F) { const k = Math.hypot(P0[i * 3] - x, P0[i * 3 + 1] - y) + (arr * (P0[i * 3 + 1] - labio.y) < .004 ? 1 : 0) /* cerca del labio se cruzan los de arriba con los de abajo */; if (k < e) { e = k; m = i; } } de.push(m); corre0.push(x - P0[m * 3], y - P0[m * 3 + 1], z - q * .1 - P0[m * 3 + 2]); } }
@@ -250,21 +251,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(uTela*(.86+.28*hebra*(sin(vRep.y*4200.
 }
 
 // ---------- el animo ----------
-// Los musculos son de tres juegos (ver caras_vivas.py): los 52 de siempre, los modelados a mano (m_) y los huesitos de la cara (b_)
-const lr = (k, v) => ({ [k + 'Left']: v, [k + 'Right']: v }), ceja = (k, v) => ({ ['m_eyebrows-left-' + k]: v, ['m_eyebrows-right-' + k]: v }), par = (k, v) => ({ ['b_Left' + k]: v, ['b_Right' + k]: v }), boca = (k, v) => ({ ['m_mouth-' + k]: v });
-// Una sonrisa es de verdad cuando la hacen tambien los ojos: sube el cachete, y empuja el parpado de abajo. Solo con la boca da miedo
-const ojosContentos = (cachete, parpado, entrecierra) => ({ ...par('CheekUp', cachete), ...par('LowerLidUp', parpado), ...lr('eyeSquint', entrecierra) });
-export const GESTOS = {
-  neutra: { ...boca('corner-puller', .12), ...lr('mouthPress', .08), ...ceja('inner-up', .12) },
-  sonrisa: { ...boca('corner-puller', .62), ...ojosContentos(.28, .40, .15), ...ceja('inner-up', .18) },
-  risa: { ...boca('corner-puller', .72), ...lr('mouthSmile', .22), jawOpen: .16, ...lr('mouthUpperUp', .62), ...ojosContentos(.38, .50, .30), ...ceja('up', .25), ...ceja('inner-up', .30) },
-  sorpresa: { ...ceja('up', .80), ...ceja('inner-up', .85), ...lr('eyeWide', .50), jawOpen: .26, mouthFunnel: .25 },
-  enojo: { ...ceja('down', .95), ...par('BrowDown', .45), b_NoseWrinkler: .35, ...boca('compression', .6), ...lr('eyeSquint', .32), ...par('LowerLidUp', .4) },
-  tristeza: { ...ceja('inner-up', 1), ...boca('depression', .55), ...lr('eyeBlink', .16), b_lowerLipUp: .3 },
-  desconfianza: { 'm_eyebrows-right-up': .8, 'm_eyebrows-left-down': .75, eyeSquintLeft: .55, eyeSquintRight: .28, b_LeftLowerLidUp: .5, b_MouthLeftPullSide: .7, ...boca('compression', .3) },
-  miedo: { ...ceja('inner-up', .9), ...ceja('up', .4), ...lr('eyeWide', .55), ...boca('retraction', .5), jawOpen: .05 },
-  asco: { 'm_nose-left-elevation': .9, 'm_nose-right-elevation': .9, b_NoseWrinkler: .6, ...lr('mouthUpperUp', .45), ...boca('depression', .35), ...ceja('down', .45), ...par('LowerLidUp', .6), ...lr('eyeSquint', .3) }
-};
+// De un gesto al otro, el pestañeo, la mirada y la boca que habla
 export class Animo {
   constructor(orden, azar = Math.random) { this.orden = orden; this.azar = azar; this.gesto = 'neutra'; this.fuerza = 1; this.ahora = new Float32Array(Object.keys(orden).length); this.vel = new Float32Array(this.ahora.length); this.meta = new Float32Array(this.ahora.length); this.t = 0; this.pesta = 1.2; this.guino = -1; this.salto = .6; this.corrido = [0, 0]; this.mano = null; this.plan = null; this.tHabla = 0; this.charla = 0; this.bocas = {}; }
   // plan: lo que devuelve planea() de cara/habla.js. Mientras habla, el gesto sigue en los ojos y las cejas, y la boca se reparte
@@ -278,7 +265,8 @@ export class Animo {
     if (!this.mano) for (const [k, a, f] of [['m_eyebrows-left-inner-up', .10, .37], ['m_eyebrows-right-inner-up', .10, .37], ['mouthPressLeft', .05, .23], ['mouthPressRight', .05, .29], ['eyeSquintLeft', .06, .41], ['eyeSquintRight', .06, .43], ['mouthShrugLower', .05, .31]]) meta[orden[k]] += a * Math.max(0, Math.sin(this.t * f * 6.28) * Math.sin(this.t * f * 2.1 + 1));
     // cada gesto llega con su propio tiempo: primero las cejas, despues los ojos, al final la boca. Es un resorte sin rebote
     for (const k in orden) { const i = orden[k], q = /brow/i.test(k) ? 13 : /^eye|Lid|Cheek/.test(k) ? 11 : k.startsWith('jaw') ? 10 : 8; vel[i] += ((meta[i] - ahora[i]) * q * q - vel[i] * 2 * q) * dt; ahora[i] += vel[i] * dt; pesos[i] = clamp(ahora[i], 0, 1); }
-    if (this.plan) { const B = this.plan.boca(this.tHabla, this.bocas), cierra = 1 - .8 * B.PP; for (const k in orden) if (/^jaw|^mouth|m_mouth|Lip/.test(k)) pesos[orden[k]] *= cierra; for (const b in B) pesos[orden['v_' + b]] = B[b]; pesos[orden.mouthPucker] = clamp(pesos[orden.mouthPucker] + B.U * .55 + B.O * .18, 0, 1); pesos[orden.mouthFunnel] = clamp(pesos[orden.mouthFunnel] + B.O * .32, 0, 1); } // la u y la o, ademas, fruncen this.golpe = this.plan ? this.plan.golpe(this.tHabla) : 0;
+    if (this.plan) { const B = this.plan.boca(this.tHabla, this.bocas), cierra = 1 - .8 * B.PP; for (const k in orden) if (/^jaw|^mouth|m_mouth|Lip/.test(k)) pesos[orden[k]] *= cierra; for (const b in B) pesos[orden['v_' + b]] = B[b]; pesos[orden.mouthPucker] = clamp(pesos[orden.mouthPucker] + B.U * .55 + B.O * .18, 0, 1); pesos[orden.mouthFunnel] = clamp(pesos[orden.mouthFunnel] + B.O * .32, 0, 1); } // la u y la o, ademas, fruncen
+    this.golpe = this.plan ? this.plan.golpe(this.tHabla) : 0;
     // los parpados acompañan a la mirada
     const [gira, sube] = mirada, suma = (k, x) => { pesos[orden[k]] = clamp(pesos[orden[k]] + x, 0, 1); }; for (const l of ['Left', 'Right']) { suma('eyeLookUp' + l, Math.max(0, sube) / .40); suma('eyeLookDown' + l, Math.max(0, -sube) / .42); } suma('eyeLookOutLeft', Math.max(0, gira) / .6); suma('eyeLookInRight', Math.max(0, gira) / .6); suma('eyeLookInLeft', Math.max(0, -gira) / .6); suma('eyeLookOutRight', Math.max(0, -gira) / .6);
     // el pestañeo: baja rapido, casi no se queda, y sube mas despacio

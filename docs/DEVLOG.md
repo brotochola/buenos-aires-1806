@@ -244,7 +244,7 @@ principal.js  ── mando ──►  fisica.js  ── posiciones ──►  vi
 - **`visor.js`** es el visor de siempre, ahora adentro de un worker. La página le regala el canvas con `transferControlToOffscreen()`. También dibuja el minimapa.
 - **`fisica.js`** corre a 60 pasos fijos por segundo, tarde lo que tarde el dibujo.
 
-**Cómo se hablan sin SharedArrayBuffer.** Compartir memoria obliga a servir la página con las cabeceras COOP y COEP, que en GitHub Pages no se pueden poner. Se usa [`sab-polyfill`](https://github.com/brotochola/sab-polyfill): cada dato es una columna con un escritor y sus lectores (`COLUMNAS`, en `datos.js`). Las columnas que van de un hilo a otro viajan juntas en un `ArrayBuffer` que se **transfiere**: cambia de dueño, no se copia. El que lee lo devuelve y se vuelve a usar.
+**Cómo se hablan sin SharedArrayBuffer** (así fue hasta el [capítulo 57](#57-los-hilos-comparten-memoria)). Compartir memoria obliga a servir la página con las cabeceras COOP y COEP, que en GitHub Pages no se pueden poner. Se usa [`sab-polyfill`](https://github.com/brotochola/sab-polyfill): cada dato es una columna con un escritor y sus lectores (`COLUMNAS`, en `datos.js`). Las columnas que van de un hilo a otro viajan juntas en un `ArrayBuffer` que se **transfiere**: cambia de dueño, no se copia. El que lee lo devuelve y se vuelve a usar.
 - **Triple buffer:** hay tres por canal. Uno se llena, otro viaja y otro se lee. Nadie espera a nadie: si el dibujo se atrasa, los pasos viejos se pisan y se queda con el último.
 - **Tamaño:** cada paso de física pesa 14 KB, con 420 personas y 256 objetos.
 - **Suavidad:** el dibujo guarda los dos últimos pasos y ubica todo en el medio. Así 60 pasos se ven parejos a 40, 60 o 144 cuadros.
@@ -1149,6 +1149,18 @@ Son tiempos con los archivos en esta computadora: por internet se suma bajar 77 
 
 **Si algo falla, se dice qué.** Si es la pulpería, el juego empieza sin ella y lo avisa. Si es la plaza, se queda en la pantalla con el nombre del archivo que no bajó.
 
+## 51. La madera va con la carreta
+
+Lo vio Facundo: la carreta andaba y la madera se quedaba quieta en el lugar, como si la carreta fuera un agujero por el que se mira un tablón. Las ruedas giraban y sus tablas seguían verticales.
+
+![La rueda girada, antes y ahora](devlog/51-carreta.jpg)
+
+**Por qué pasaba.** Los modelos no traen dicho qué pedazo de foto va en cada punto. Eso se calcula en la placa según el lugar del mundo, que para las paredes es cómodo: dos pedazos vecinos continúan el mismo dibujo. En algo que se mueve, cada punto pasa por lugares distintos y va cambiando de foto.
+
+**Qué se hizo.** En lo que se mueve, el dibujo se mide desde el propio objeto y gira con él. La luz y la bruma siguen saliendo del lugar del mundo. Tenían lo mismo las ruedas, los yugos, la leña y los cueros que van arriba, los barcos y los faroles de mano.
+
+`pruebas/quietos.mjs` ahora avisa si algo que se mueve quedó con la textura fija.
+
 ## 52. El editor de personajes
 
 En [el editor](../mundo/vida/personajes.html) se mira a cada persona de cerca: cómo camina, qué gestos hace, cómo mueve la boca y cómo se le mueve la ropa. Se le cambian la cabeza, el sombrero, el pelo, los rasgos y las telas, y se mide cuánto cuesta. Es un banco de pruebas: el juego todavía no usa nada de esto.
@@ -1166,3 +1178,141 @@ En [el editor](../mundo/vida/personajes.html) se mira a cada persona de cerca: c
 ![El rebozo, antes y ahora](devlog/52-rebozo.jpg)
 
 **Lo que no se entendía.** El tejido del rebozo nuevo salía ondulado, como visto a través del agua. Cada punto reparte su peso entre cuatro huesos, en partes de 255. Al redondear, algunos sumaban 254 o 256, y con eso alcanza para correrlos unos milímetros. Ahora siempre suman 255.
+
+## 53. Todos los animales y todas las plantas, a la vista
+
+Facundo pidió verlos todos juntos antes de que algo entre al juego. Ya están, en dos páginas: [los animales](../prototipos/index.html) y [las plantas](../prototipos/plantas.html). Al lado de cada uno se ve el que tiene hoy el juego. **El juego todavía no usa nada de esto.**
+
+![Los animales, con los de hoy al lado](devlog/53-animales.jpg)
+
+**Los animales son 26,** contando las variantes. Caminan, comen, descansan, y cinco vuelan. De cada uno se dice qué se sabe de él en Buenos Aires: si está contado por alguien de la época, o si es una suposición. Las citas están en [animales.md](referencias/animales.md).
+
+**La gaviota se repintó con un libro.** La biblioteca trae una europea, con la cabeza oscura. Vidal cuenta la que limpiaba los mataderos: pico y patas amarillos, lomo azulado y el resto blanco. Se le cambiaron los colores y el tamaño para que sea esa.
+
+**Las aves no tenían alas.** Paradas, les faltaba el costado del cuerpo. Las alas estaban, pero cada pluma es una lámina que se dibujaba de un solo lado, y plegada mostraba el otro. Ahora se dibujan los dos.
+
+**Parecían de plástico.** La malla es lisa y los colores, parejos. Se dibujaron dos superficies más, una de plumas y otra de lana, que se suman a la del pelo. La primera lana parecía manchas de aceite, y se rehízo con mechones enrulados.
+
+**La parra sobre el parral.** La biblioteca las hace crecer contra una pared. También acepta que uno le diga por dónde va cada rama, así que se le dieron los cuatro postes y los travesaños.
+
+![Las plantas, con las de hoy al lado](devlog/53-plantas.jpg)
+
+**No todo lo nuevo es mejor.** La parra, la rosa, la pita y el cardo ganan. En los frutales, la madreselva y la huerta conviene lo que ya había: la higuera nueva es una planta joven, y el repollo de hoy se ve igual con diez veces menos triángulos.
+
+## 54. Saltar de un lugar a otro sin que se trabe
+
+Con los botones de vistas se pasa de la plaza al campo en un instante, y la pantalla se quedaba quieta. Se midió con una prueba nueva, [viaje.mjs](../pruebas/viaje.mjs), que aprieta los botones y anota el cuadro más largo:
+
+| Salto, en el juego | Quieta |
+|---|---|
+| A la plaza | 0,28 a 0,36 s |
+| A Corrales de Miserere | 0,85 a 0,94 s |
+| Al vado del zanjón | 0,45 a 0,68 s |
+
+**Quién la frena.** Al llegar se calcula todo en un solo cuadro: el piso hasta el horizonte, las plantas, el pasto y los cultivos. El piso es más de la mitad. Caminando pasa lo mismo, pero de a poquito, y no se nota.
+
+**La idea: primero lo de cerca.** Lo que uno tiene al lado se hace en el momento, y lo demás se reparte en los cuadros siguientes. Está en `primeroCerca()`, en [detalle.js](../src/dibujo/detalle.js). Caminando se usan 1,5 ms por cuadro para estas cosas; después de un salto, 6, hasta que termina.
+
+**Se probó primero en el pasto nuevo,** que todavía está en [su prototipo](../prototipos/pasto.html). Al llegar calcula 16 metros alrededor y sigue de adentro hacia afuera. Nunca se dibuja pasto donde todavía no se sabe a qué altura está el piso. Su parte del cuadro bajó de unos 150 ms a unos 10, y en un segundo está completo. La imagen final es igual a la de antes, punto por punto.
+
+![El pasto a la décima de segundo de llegar, a las tres décimas, y completo](devlog/54-salto.jpg)
+
+**La página del prototipo esperaba a la placa de video.** La primera vez que se veía algo nuevo, había que armarle el programa y todo esperaba. El juego ya lo resolvía con [estreno.js](../src/dibujo/estreno.js), y ahora la página también: el primer salto a la quinta bajó de 2,5 s a 0,35, y la carga, de 11,3 a 7,4.
+
+**Falta el juego.** Es la misma idea para el piso, las plantas y los cultivos, y se hace cuando estén puestas las plantas nuevas.
+
+## 55. La ropa con física, y el editor armado como el juego
+
+Facundo quiere la ropa con física en el juego, y ahí hay lugar para poco: con 20 personas de cerca, la tela sola se llevaba 15 de los 16,7 ms de cada cuadro. Este capítulo es cómo se la prepara para que entre. Todavía no entró: primero él la mira en el editor.
+
+**¿Por qué no la hace Rapier?** La versión 0.21 trae tela, y Facundo preguntó con razón. Se probó la misma pollera, con las mismas piernas caminando, en tres motores:
+
+| | Por cuadro | Cuánto se estira |
+|---|---|---|
+| La nuestra, en JavaScript | 0,25 ms | 8 a 11 % |
+| Rapier 0.21, la más barata de 72 combinaciones que anduvo bien | 10,5 ms | |
+| [rapier-cloth](https://github.com/botrail/rapier-cloth), compilado para Windows | 5,4 ms | 18 % |
+
+Rapier resuelve cualquier tela contra cualquier cosa. La nuestra sabe que es una pollera: que las dos primeras filas van cosidas a la cadera, que lo que hay adentro son dos piernas, y cuánto aire tiene abajo cada nudo. Por eso cuesta tanto menos.
+
+**El editor, en tres hilos.** Corría entero en la página. Ahora es como el juego:
+
+| Hilo | Qué hace |
+|---|---|
+| La página ([editor.js](../mundo/vida/editor/editor.js)) | El panel, las teclas y las recetas. Ya no carga three.js |
+| El dibujo ([dibujo.js](../mundo/vida/editor/dibujo.js)) | three.js: las personas, las caras y colgar la tela fina de la red |
+| La física ([fisica.js](../mundo/vida/editor/fisica.js)) | Rapier para el que camina, y la tela, a 60 pasos por segundo |
+
+**La física tiene que saber dónde está cada pierna.** Los huesos los mueve three.js en el hilo de dibujo, y pedírselos llegaría tarde. Entonces cada animación se graba una vez en una tabla, y con ella la física llega sola a la misma postura: en las cinco personas con tela, la diferencia más grande fue de 0,9 mm. Al dibujo tampoco se le manda dónde está la tela, sino cuánto se apartó de donde la llevarían los huesos. Se lo suma a los huesos que está dibujando, y así la ropa nunca queda atrás del cuerpo. Es [ropaviva.js](../mundo/vida/ropaviva.js), y no sabe nada del editor: es lo que usaría el juego.
+
+**La tela es caótica.** Las fotos de antes y de ahora no daban iguales, y parecía un error. La cuenta es exactamente la misma: con los mismos huesos, 0 mm de diferencia. Pero si a la tela se la corre una millonésima de metro, en medio segundo un rebozo está 5 a 11 centímetros en otro lado: cayó con otros pliegues, igual de buenos. Desde ahora la ropa no se compara por foto, sino por cuánto se estira, cuánto se mete en las piernas y si tiembla al frenar. Lo mide [ropa.mjs](../pruebas/ropa.mjs).
+
+**De paso.** Al pasear, si dos se cruzan se esquivan: antes se atravesaban. Y al hablar, la cabeza acompaña los acentos con un cabeceo chiquito. Tenía que hacerlo desde el principio, pero esa línea había quedado adentro de un comentario.
+
+**Cuánto rinde.** Con 16 personas de rebozo y pollera caminando, el editor pasó de 27 a 48 cuadros por segundo. Lo que lo frena ya no es la tela, sino las 16 caras y mandar todo a la placa.
+
+## 56. Los animales y las plantas, en el juego
+
+Facundo miró las dos páginas y eligió. Este capítulo es cómo pasó lo elegido al juego. La lista completa está en [HANDOFF-PROTOTIPOS.md](HANDOFF-PROTOTIPOS.md).
+
+![Caballos sueltos y una yunta: antes a la izquierda, ahora a la derecha. Abajo, la plaza de ahora, con un jinete y las palomas](devlog/56-animales.jpg)
+
+**Los animales ya no tienen esqueleto.** Antes, a cada uno el procesador le movía los huesos en cada cuadro. Ahora las posturas están guardadas en una imagen, y la placa de video la lee. De cada animal se le dicen dos cosas: qué está haciendo y por dónde va. Así hay un dibujo por tipo de animal, aunque sean cien.
+
+**Las patas van con el paso.** La velocidad de las patas sale de cuánto se movió el animal de verdad, y entonces no patina. Para que la vaca y la oveja no bajen la cabeza de golpe, hay un movimiento puente entre estar quietas y comer.
+
+**Se mueven solos.** Las gallinas, los patos y los pavos dan unos pasos, picotean y vuelven a caminar. Si uno se les viene encima, se corren. Las palomas y las gaviotas se van volando y bajan en otro lado.
+
+**Quién está dónde sale de los libros:** las gaviotas y los chanchos en el matadero (Vidal, pp. 36 y 38), las ovejas pocas y lejos de la ciudad (Vidal, p. 72), y las ratas, de noche, en la calle (Gillespie, p. 120).
+
+**Cualquiera monta.** Los que andan a caballo son la misma gente del juego, con recado criollo y rebenque. También hay mujeres. Van a horcajadas porque así lo quiso Facundo.
+
+![La huerta: antes con repollo y lechuga, ahora con habas y cebollas. En el medio, totoras y un duraznero. Abajo, las macetas y la alfalfa](devlog/56-plantas.jpg)
+
+**Macetas para armar.** La maceta y la flor son dos cosas aparte: hay dos macetas de barro, medio tonel, una tinaja y un cajón, y en cualquiera entra cualquier flor. Una cuenta dice a qué altura va y de qué tamaño. Están en los balcones, los patios y la Recova. Que usaran medio tonel o una tinaja rajada de maceta es una suposición.
+
+**El color mentía.** La biblioteca trae las plantas pintadas para otra luz. Con el sol del juego, la espiga de la totora salía naranja y el cardo, celeste. Se corrigen al pasarlas.
+
+**Una planta en la pared.** Al revisar las fotos apareció una lengua de vaca creciendo de costado en la barranca de un zanjón. Ahora, donde la tierra cae a más de 45 grados, no se siembra nada.
+
+**Cuánto cuesta.** Se bajan 90,6 MB en vez de 76,6. La primera visita empieza a los 27,9 segundos y antes a los 24,7. La segunda, a los 14,4 y antes a los 14,1. El cuadro tarda menos que antes: los números están en el capítulo 58.
+
+## 57. Los hilos comparten memoria
+
+El juego usa tres hilos: la página, la física y el dibujo. Hasta ahora se pasaban los datos en sobres: uno llena el sobre, lo entrega y espera que vuelva vacío. Facundo decidió usar memoria compartida (SharedArrayBuffer) y mudar el sitio a Vercel, porque el navegador pide dos cabeceras que GitHub Pages no deja poner.
+
+**El problema de compartir.** Si uno escribe mientras otro lee, el que lee puede llevarse la mitad de un paso y la mitad del siguiente. Por eso hay tres lugares: en uno se escribe, en otro se lee y el tercero espera en el medio. Al terminar, cada uno cambia el suyo por el del medio en una sola operación. Nadie espera a nadie. `pruebas/memoria.mjs` pone a dos hilos a escribir y leer a toda velocidad: en 428.000 lecturas, ninguna salió partida. Sin los tres lugares, casi todas.
+
+**Cuánto mejoró.** En el juego, poco, y se sabía: cada paso pesa 14 KB y ya viajaba sin copiarse. Leerlo bajó de 0,043 a 0,028 ms. Sirve para lo que viene: la ropa con física se va a calcular en un hilo y a dibujar en otro, sin copiar nada.
+
+**Lo que apareció midiendo.** El dibujo muestra todo con un pequeño atraso, para poder mezclar dos pasos de la física y que el movimiento salga parejo. El atraso era de 25 ms, y en 4 de cada 10 cuadros eso caía antes de los dos pasos guardados: la gente quedaba clavada un par de milisegundos. Con 22 ms no pasa en ninguno.
+
+**Un servidor propio.** `npm run ver` ahora manda las mismas cabeceras que Vercel. También distingue mayúsculas, como Vercel: en Windows, un archivo mal escrito andaba acá y no publicado.
+
+## 58. El pasto, hoja por hoja
+
+El pasto del juego eran tarjetas: el dibujo de una mata, parado en el piso. De cerca se notaba. Ahora cada hoja es una hoja.
+
+![Lo de antes a la izquierda y lo de ahora a la derecha: el campo, un rancho y el trigo](devlog/58-pasto.jpg)
+
+**La placa las inventa.** Nadie guarda dónde está cada hoja. Hay una imagen de 128 metros de lado alrededor del jugador, que dice en cada medio metro a qué altura está el piso, cuánto pasto hay, de qué tipo es y qué tan seco está. Con eso, la placa de video calcula cada hoja en el momento.
+
+**Paja y trigo son el mismo pasto.** La paja es pasto alto y amarillo, como dijo Facundo. El trigo recién nacido es pasto verde en surcos, cada setenta centímetros.
+
+**En el patio de los ranchos se comía a las gallinas.** La paja llegaba hasta la puerta y tapaba a los patos y las gallinas. Ahora alrededor de las casas es corto y ralo, que además es lo que pasa donde hay aves picoteando.
+
+**Se aplasta.** Donde pasa alguien, la gente, los caballos o las vacas, queda la senda, y en 45 segundos se levanta.
+
+![Una senda abierta en el pasto](devlog/58-senda.jpg)
+
+**Más pasto y menos trabajo.** Es raro, pero se entiende: las hojas se dibujan primero y tapan el piso, y pintar el piso es más caro que pintar pasto. Son milisegundos de placa por cuadro, en Alta, con una GTX 1650, y dos medidas de cada uno:
+
+| Lugar | Antes | Ahora |
+|---|---|---|
+| El mercado | 12,2 y 12,2 | 12,0 y 12,3 |
+| El vado del zanjón | 12,8 y 12,3 | 10,4 y 11,0 |
+| El campo | 13,7 y 13,3 | 8,9 y 9,7 |
+
+Ahí están sumados los animales, las plantas y el pasto. En el mercado no hay pasto, y por eso da igual.
+
+**Lo que falta.** El pasto llega a 58 metros. Más allá se ve la tierra, más marrón, y en campo abierto se nota dónde termina.

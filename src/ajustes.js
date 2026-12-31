@@ -41,7 +41,7 @@ export const GRUPOS = [
     { k: 'plantaSimple', n: 'Plantas simples, hasta', de: [40, 180, 5], u: 'm', valores: [90, 120, 120, 120], rehace: 'campo' },
     { k: 'plantaFoto', n: 'Plantas en foto, hasta', de: [200, 2000, 50], u: 'm', valores: [1100], rehace: 'campo' },
     { k: 'casasCampo', n: 'Casas, hasta', de: [300, 3000, 100], u: 'm', valores: [1700], rehace: 'campo' },
-    { k: 'pastoLejos', n: 'Pasto, hasta', de: [0, 100, 2], u: 'm', valores: [44, 62, 62, 62], rehace: 'campo' },
+    { k: 'pastoLejos', n: 'Pasto, hasta', de: [0, 58, 2], u: 'm', valores: [40, 58, 58, 58], rehace: 'campo' },
     { k: 'pastoCuanto', n: 'Cuánto pasto', de: [0, 100, 5], u: '%', valores: [60, 100, 100, 100], rehace: 'campo' },
   ]],
   ['Ciudad y suelo', [

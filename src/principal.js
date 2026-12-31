@@ -1,7 +1,7 @@
 // Hilo principal. No dibuja ni calcula fisica: junta teclas y mouse, maneja el panel y se los pasa a los otros dos.
 //   principal.js --mando--> fisica.js  (Rapier, WASM)  --posiciones--> visor.js (three.js sobre OffscreenCanvas)
 //   principal.js --mando-----------------------------------------------^   la mirada va directo al dibujo, sin esperar a la fisica
-// Los numeros viajan en columnas de sab-polyfill (Transferables, triple buffer). Lo que pasa de vez en cuando, por postMessage.
+// Los numeros van en columnas de sab-polyfill, sobre memoria compartida: tres lugares por par de hilos y nadie espera a nadie. Lo que pasa de vez en cuando, por postMessage.
 import { createSync } from './lib/sab-polyfill/index.js';
 import { clock } from './lib/sab-polyfill/metrics.js';
 import { VISTAS, FUENTES, TONO, COLUMNAS, M, PIE, DIOS, ORBITA, ETAPAS_FISICA, ETAPAS_DIBUJO, D, T_FISICA, T_ENVIO, T_DIBUJO, T_PLACA, T_LLEGADA, MOMENTOS, clamp } from './datos.js';
@@ -22,7 +22,9 @@ E.hora = MOMENTOS.reduce((a, b) => Math.abs(b.hora - E.hora) < Math.abs(a.hora -
 
 // ---------- los otros dos hilos ----------
 const falla = t => { const c = $('ct'); if (c) c.textContent = t; $('nota').textContent = t; }; // si el juego igual puede empezar, queda abajo del titulo
-const sync = createSync({ mode: 'transfer', pool: 3, columns: COLUMNAS }), s = sync.join('main'), m = s.cols.mando;
+if (!self.crossOriginIsolated) { const t = 'A esta dirección le faltan los permisos para que los hilos del juego compartan memoria.' + (/^(localhost|127\.|\[::1\])/.test(location.hostname) ? ' Cerrá el servidor y abrilo con: npm run ver' : ''); falla(t); await new Promise(() => { }); /* y aca se queda. Son las cabeceras COOP y COEP: estan en vercel.json */ }
+const sync = createSync({ transport: 'shared', columns: COLUMNAS }), s = sync.join('main'), m = s.cols.mando;
+const sitio = () => { s.pull(); return s.cols.sitio; }; // donde esta parado, segun la fisica
 const hilo = (u, n) => { const w = new Worker(new URL(u, import.meta.url), { type: 'module', name: n }); w.onerror = e => falla(`Error en el hilo de ${n}: ${e.message || 'no se pudo bajar un archivo. Recargá la página.'}`); return w; };
 const pantalla = () => ({ w: innerWidth, h: innerHeight, dpr: devicePixelRatio || 1 });
 let pinta = null, fisica = null, lista = false; const carga = pantallaDeCarga($('carga')), FALTAN = new Set(['dibujo', 'fisica']);
@@ -71,11 +73,11 @@ function dios(si) {
 }
 
 // ---------- brujula, mapa y destino ----------
-let teniaMouse = false; G = guia({ E, donde: () => { const p = s.cols.sitio; return modo === ORBITA ? [T[0], T[2]] : lista && p[1] ? [p[0], p[2]] : E.p ? [E.p[0], E.p[2]] : [0, 0]; }, yaw: () => yaw, aPie: () => lista && modo === PIE, cambia: (k, v) => { E[k] = v; manda({ [k]: v }); guardaLuego(); },
+let teniaMouse = false; G = guia({ E, donde: () => { const p = sitio(); return modo === ORBITA ? [T[0], T[2]] : lista && p[1] ? [p[0], p[2]] : E.p ? [E.p[0], E.p[2]] : [0, 0]; }, yaw: () => yaw, aPie: () => lista && modo === PIE, cambia: (k, v) => { E[k] = v; manda({ [k]: v }); guardaLuego(); },
   pausa: si => { if (si) { teniaMouse = document.pointerLockElement === cv; suelta(); if (teniaMouse) document.exitPointerLock(); } else { envia(); if (teniaMouse) try { cv.requestPointerLock()?.catch?.(() => { }); } catch { } cv.focus({ preventScroll: true }); } } });
 
 // ---------- guardar ----------
-let tg; function guarda() { const p = s.cols.sitio; if (lista) { E.p = modo === ORBITA ? null : [p[0], p[1], p[2]]; E.orb = modo === ORBITA ? { t: [...T], d: dist } : null; E.yaw = yaw; E.pit = pit; } try { localStorage.setItem('plaza1806', JSON.stringify(E)); } catch { } }
+let tg; function guarda() { const p = sitio(); if (lista) { E.p = modo === ORBITA ? null : [p[0], p[1], p[2]]; E.orb = modo === ORBITA ? { t: [...T], d: dist } : null; E.yaw = yaw; E.pit = pit; } try { localStorage.setItem('plaza1806', JSON.stringify(E)); } catch { } }
 function guardaLuego() { clearTimeout(tg); tg = setTimeout(guarda, 700); }
 
 // ---------- panel ----------
@@ -120,19 +122,19 @@ let mideEnvio, costoMide = 0; const LIMITE = 1000 / 60, n1 = (v, d) => v.toFixed
   grupo('Placa de video', 'Por cuadro. Trabaja en paralelo con los hilos.', med(4), ETAPAS_DIBUJO.slice(D.SOMBRAS, D.FINAL + 1).map((n, i) => [n, med(T_PLACA + i)]));
   grupo('Hilo de dibujo', 'Por cuadro. Es preparar y dar las órdenes a la placa.', med(3), ETAPAS_DIBUJO.map((n, i) => [n, med(T_DIBUJO + i)]));
   grupo('Hilo de física', 'Por paso, sesenta por segundo.', sit(4), ETAPAS_FISICA.map((n, i) => [n, sit(T_FISICA + i)]));
-  const prom = {}; mideEnvio = () => { let a = 0, k = 0; for (const r of s.report()) if (r.dir === 'out' && r.pack) { a += r.pack.avg + r.post.avg; k++; } if (k) prom.sale = a; if (evento.n) prom.evento = evento.ms / evento.n; evento.ms = evento.n = 0; };
-  grupo('Envío de buffers', 'Por envío. Las barras claras son espera, no trabajo.', () => s.cols.sitio[T_ENVIO] + s.cols.sitio[T_ENVIO + 1], [['Física: copiar al buffer', sit(T_ENVIO)], ['Física: transferirlo', sit(T_ENVIO + 1)], ['Física → dibujo: viaje y cola', med(T_LLEGADA), 1], ['Edad del paso que se dibuja', med(T_LLEGADA + 1), 1], ['Vuelta del buffer vacío', sit(T_ENVIO + 2), 1], ['Página: copiar y transferir', () => prom.sale || 0], ['Página → física: viaje y cola', sit(T_ENVIO + 3), 1], ['Página → dibujo: viaje y cola', med(T_LLEGADA + 3), 1]]);
+  const prom = {}; mideEnvio = () => { let a = 0, k = 0; for (const r of s.report()) if (r.dir === 'out' && r.pack) { a += r.pack.avg; k++; } if (k) prom.sale = a; if (evento.n) prom.evento = evento.ms / evento.n; evento.ms = evento.n = 0; };
+  grupo('Memoria compartida', 'Por paso. Las barras claras son espera, no trabajo.', sit(T_ENVIO), [['Física: dejar el paso', sit(T_ENVIO)], ['Física → dibujo: hasta que lo lee', med(T_LLEGADA), 1], ['Página: dejar los mandos', () => prom.sale || 0], ['Página → física: hasta que los lee', sit(T_ENVIO + 3), 1], ['Página → dibujo: hasta que los lee', med(T_LLEGADA + 3), 1]]);
   grupo('Hilo principal', 'Por tecla o movimiento del mouse.', () => prom.evento || 0, [['Atender y mandar', () => prom.evento || 0], ['Actualizar este cuadro', () => costoMide], ['Mayor demora en medio segundo', () => tarde, 1]]);
 }
 
 function mide() {
-  { const p = s.cols.medidas; if (p[0] && p[4]) { if (E.mide) fino.muestra({ placa: p[4], hilo: p[3] }); window.__plaza?.junta?.push([...p]); } }
+  s.pull(); { const p = s.cols.medidas; if (p[0] && p[4]) { if (E.mide) fino.muestra({ placa: p[4], hilo: p[3] }); window.__plaza?.junta?.push([...p]); } }
   if (!E.fps && !E.tiempos) { tarde = 0; return; } const t0 = performance.now(), p = s.cols.medidas, f = s.cols.sitio; if (!p[0]) return;
   $('fps').textContent = `${n1(p[0], 0)} fps`; if (E.tiempos) {
     mideEnvio(); $('t-fps').textContent = `${n1(p[0], 0)} fps`; const lento = p[4] > p[3] ? ['la placa', p[4]] : ['el hilo de dibujo', p[3]];
     $('t-res').textContent = `Un cuadro cada ${ms(p[1])}, el peor ${ms(p[2])}. Lo más lento: ${lento[0]}, ${ms(lento[1])}.`;
     for (const q of filas) { const v = q.lee(); q.v.textContent = v < 0 ? 'no se puede medir' : ms(v); if (q.i) q.i.style.transform = `scaleX(${clamp(v / LIMITE, 0, 1)})`; }
-    $('t-pie').textContent = `Del mouse al dibujo: ${p[7] ? ms(p[7]) : 'sin mover'}. Pasos por segundo: ${n1(f[5], 0)}, sin usar ${n1(p[T_LLEGADA + 2], 0)}. Buffer: ${n1(f[T_ENVIO + 5] / 1024, 1)} KB. ${n1(p[5], 0)} dibujos, ${n1(p[6] / 1e6, 1)} M triángulos. ${n1(f[6], 0)} cuerpos, ${n1(f[7], 0)} en movimiento. ${p[8]}×${p[9]}.`;
+    $('t-pie').textContent = `Del mouse al dibujo: ${p[7] ? ms(p[7]) : 'sin mover'}. Pasos por segundo: ${n1(f[5], 0)}, sin usar ${n1(p[T_LLEGADA + 2], 0)}. Cada paso: ${n1(f[T_ENVIO + 5] / 1024, 1)} KB. ${n1(p[5], 0)} dibujos, ${n1(p[6] / 1e6, 1)} M triángulos. ${n1(f[6], 0)} cuerpos, ${n1(f[7], 0)} en movimiento. ${p[8]}×${p[9]}.`;
   } tarde = 0; costoMide = performance.now() - t0;
 }
 setInterval(mide, 500);

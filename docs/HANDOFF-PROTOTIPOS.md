@@ -1,0 +1,163 @@
+# Handoff: animales y plantas nuevas
+
+Para el que toque los animales, las plantas o el pasto. Escrito el 31/12/2026 y actualizado ese día a las 20. Leé antes [HANDOFF.md](HANDOFF.md): cómo trabaja Facundo, los límites y cómo se prueba.
+
+## Cómo está
+**Todo lo que eligió Facundo ya está en el juego.** Falta que él lo mire ahí (tareas 70 y 71 de [BACKLOG.md](BACKLOG.md)). Cómo se hizo y cuánto cuesta está en los capítulos 53, 56 y 58 del [DEVLOG.md](DEVLOG.md).
+
+Las páginas de `/prototipos/` quedan para mirar cada cosa de cerca y para probar algo nuevo antes de llevarlo al juego.
+
+## Qué eligió Facundo (31/12)
+Lo que quedó afuera ya no está en las páginas.
+
+**Animales.** Van los animados. Afuera:
+- La gallina, el caballo y el toro sin animación, y el perro que solo camina.
+- El pollito, la garza blanca, la paloma sin animación y la lisa. De las palomas queda la barrada, y de las garzas la gris.
+- Del chancho rosado, las dos ovejas de más (esquilada y con cuernos) y el gato no dijo nada. Siguen en la página y **no van al juego** hasta que él lo diga.
+- Vio tres cosas mal, y ya están arregladas: la nariz blanca del perro chico, el cuello de la oveja al bajar a comer, y el paso de quieta a pastando de la vaca.
+
+| Planta | Qué decidió |
+|---|---|
+| Naranjo, limonero, duraznero | La nueva, con las ramas más gruesas |
+| Sauce, pita, alfalfa, cebolla, habas | La nueva |
+| Totora, junco, carrizo, cardo de Castilla, cardo negro | La nueva: "me encantan" |
+| Rosa criolla y clavel | Van en **macetas que se puedan reusar** por la ciudad y las casas |
+| Diente de león | Al costado de los arroyos y los zanjones |
+| Ombú | El de hoy, más grande |
+| Parra | La más liviana: la de hoy, con 1.836 triángulos contra 34.316 |
+| Madreselva, higuera, membrillo, tala, ceibo, tuna, lengua de vaca | Quedan como están |
+| Llantén, malva, lechuga | Afuera |
+| Repollo | Afuera, **también del juego** |
+| Pasto, paja, trigo | Se hacen con el pasto nuevo (tarea 64). La paja es ese pasto, amarillo |
+
+**De la rosa trepadora no dijo nada:** está solo en la página.
+
+**Jinetes:** cualquiera puede montar. Todos a horcajadas, también las mujeres (él vio la versión de costado y la hizo sacar). Una postura para cada andar, recado criollo y rebenque en la mano derecha. Las fuentes están en [recado.md](referencias/recado.md). **Falta que mire** el rebozo de las mujeres a caballo, que se rehízo el 31/12.
+
+**No se buscan más modelos** (él, 31/12): alcanza con los animales de animaJS y las plantas de WeedsJS.
+
+## Qué hay hecho
+| Página | Qué muestra | Código |
+|---|---|---|
+| [/prototipos/](http://localhost:8000/prototipos/) | Los animales, juntos o de a uno. El caballo, además, con recado y ocho jinetes | `index.html`, `ver.js`, `manada.js`, `fichas.js` |
+| [/prototipos/plantas.html](http://localhost:8000/prototipos/plantas.html) | Las plantas que quedaron, y las macetas con cada flor | `plantas.html`, `ver_plantas.js`, `plantel.js`, `fichas_plantas.js` |
+
+`escena.js` es el campo, el sol y la cámara de las dos. `carteles.js` pone los nombres en las fotos de conjunto. `nuestros.js` trae las plantas del juego para comparar. Para eso `mundo/plantas/plantas.js` exporta cinco funciones en su último renglón. Las matas que el juego dibuja solo están copiadas en `plantas/hoy_campo.webp` y `hoy_plaza.webp`. Los controles también se ponen en la dirección, y sirve para sacar fotos iguales: `?que=caballo&clip=trote&monta=mujer&nuestro=0&t=3.5&yaw=1.2&pit=.15&d=6`. `t` congela el tiempo.
+
+**Cómo funciona.** Las bibliotecas de Max Liebscher calculan animales y plantas con cuentas, en JavaScript. Acá se las llama una sola vez, en Node, y se guarda el resultado. El juego no lleva nada de ellas.
+- **Animal:** la malla en tres tamaños (7.000, 2.200 y 500 triángulos; cambia a los 16 y a los 45 m) y un `.bin` con las posturas, que la placa lee como textura. Muchos animales iguales son un solo dibujo por tamaño. Las aves no tienen huesos sino piezas sueltas: cada pieza se trata como un hueso. El relieve del pelo, las plumas o la lana es una foto que se repite (`PELAJE`, en `mundo/animales/posa.js`).
+- **Jinete:** es la persona del juego (`mundo/vida/<quien>.glb`) con posturas grabadas al compás del caballo. Desde los 9 m usa una malla liviana. La pollera, el rebozo y el faldón vienen simulados de antes.
+- **Planta:** variantes en tres tamaños, con el color en cada punto. El viento se hace en la placa.
+
+### Rehacer los archivos
+Las dos bibliotecas son MIT y no están en el repo. Bajalas a una carpeta tuya, vacía y fuera del proyecto. animaJS completa pesa más de 300 MB; así baja solo lo que hace falta, en segundos (probado el 31/12 en Git Bash; con una barra adelante de cada archivo no baja nada):
+```
+# WeedsJS 0.24.1. Ese repo no tiene etiquetas de versión: va por commit
+git init weedsjs && cd weedsjs && git remote add origin https://github.com/maxliebscher/WeedsJS
+git sparse-checkout set --no-cone 'src/*' LICENSE package.json
+git fetch --depth 1 --filter=blob:none origin ffd691e7a6c3a971dd07d5c565cfee4055730a9a && git checkout FETCH_HEAD && cd ..
+
+# animaJS 0.7.1
+git clone --depth 1 --branch v0.7.1 --filter=blob:none --sparse https://github.com/maxliebscher/animaJS animajs
+cd animajs && git sparse-checkout set --no-cone 'src/*' LICENSE THIRD_PARTY.md assets/animals.json $(printf 'extras/sculpts/%s.glb ' horse cow domestic-cat) $(printf 'assets/animals-%s.glb ' cattle equines flock pasture farmyard smallholding workingDogs poultry farmBirds farmWater streets riverside paddock farmSmall)
+```
+Desde la raíz del proyecto:
+```
+node prototipos/taller/animales.mjs <animajs> caballo toro     # la lista entera está en especies.mjs
+node prototipos/taller/pelo.mjs; node prototipos/taller/plumas_y_lana.mjs     # las fotos de pelo, plumas y lana
+node prototipos/taller/revisa.mjs caballo toro     # que nada se hunda ni patine
+node prototipos/taller/montura.mjs                 # el recado: después del caballo
+node prototipos/taller/jinetes.mjs mujer negro     # los que montan: después de la montura. 18 s por mujer
+node prototipos/taller/plantas.mjs <weedsjs> cardo totora
+node prototipos/taller/arboles.mjs <weedsjs> parral pita     # también naranjo, limonero, durazno y sauce
+```
+Si se rehace el caballo, hay que rehacer la montura y los jinetes, en ese orden.
+
+Para sumar un animal alcanza con un renglón en `taller/especies.mjs` y otro en `fichas.js`. Una planta, en `taller/plantas.mjs` (o `arboles.mjs`) y en `fichas_plantas.js`.
+
+## Los animales
+Qué se sabe de cada uno en 1806, con página: [animales.md](referencias/animales.md). Para tener en cuenta al elegir:
+- **Buey:** animaJS no tiene. Es el toro con otro pelaje.
+- **Gaviota:** es una europea, repintada y agrandada para que sea la que cuenta Vidal (la cocinera).
+- **Razas europeas:** la vaca es una Holstein; la oveja con cuernos, alemana; el chancho peludo, húngaro; el perro chico, un terrier inglés posterior a 1806.
+- **Están solo para comparar:** el chancho rosado (parece de criadero) y la oveja esquilada (en julio no se esquila).
+- **Suposiciones:** el gato, el pollito y la garza gris.
+
+## Las plantas, en el juego
+De las plantas de la página salen las del juego, con un comando que tarda 15 segundos. Va después de `plantas.mjs` o `arboles.mjs`, y se puede repetir:
+```
+node prototipos/taller/al_juego.mjs
+```
+Escribe `mundo/plantas/mallas.bin` (9,4 MB) y `mallas.json`, y las fotos de lejos en `lejos.webp` y `huerta.webp`. Ahí también se corrigen los colores (`PINTA`): la espiga de la totora salía naranja al sol, y el cardo, celeste.
+
+| Archivo | Qué hace |
+|---|---|
+| `mundo/plantas/mallas.js` | Lee las mallas: `malla('totora1', 'medio')`. Todas usan un solo material, `matPlanta()` |
+| `mundo/plantas/macetas.js` | Cuatro macetas de barro y un cajón. `cabe(flor, maceta)` dice dónde va cada planta y de qué tamaño |
+| `mundo/plantas/plantas.js` | La ciudad: macetas (`ARREGLOS` dice qué se combina en cada lugar), frutales de los patios y cardos de la barranca |
+| `mundo/oeste/matas.js` | El campo: totora, junco, carrizo, cardos, lengua de vaca, diente de león y alfalfa. Se siembran alrededor del jugador, en casilleros de 12 m |
+| `mundo/oeste/oeste.js` | Los árboles y los cercos del campo |
+| `mundo/oeste/sembrados.js` | Las hileras de cebollas y habas. El trigo es pasto: está en `pasto.js` |
+
+**Para tener en cuenta:**
+- El material sabe qué es cada punto por el cuarto valor del color: 1 hoja, 0,67 pétalo, 0,33 tallo o fruta, 0 tronco. El tronco lleva corteza dibujada en la placa.
+- Donde la tierra cae a más de 45 grados no se siembra nada (`aPique`, en `matas.js`).
+- El árbol de media distancia ahora sale del de cerca en los frutales nuevos y el sauce. Los demás siguen como en la tarea 62.
+- Si se corre el taller viejo (`mundo/oeste/taller/`), después hay que correr `al_juego.mjs`.
+- Los cardos en flor son de primavera y verano, y el juego pasa en julio. Facundo los vio y los quiere.
+- La parra va con hojas aunque sea invierno. Es regla de Facundo ([PLAN.md](PLAN.md)).
+
+## Los animales, en el juego
+Salen de las posturas de la página, con un comando que tarda unos segundos. Va después de `animales.mjs`, `montura.mjs` y `jinetes.mjs`:
+```
+node prototipos/taller/animales_al_juego.mjs
+```
+Escribe `mundo/animales/fauna.bin` (8,8 MB): solo los animales y los movimientos que el juego usa, comprimidos.
+
+| Archivo de `mundo/animales/` | Qué hace |
+|---|---|
+| `especies.js` | Tamaño, pelajes, cuánto ocupa y qué hace cada uno cuando nadie lo mueve. **Es lo primero que hay que mirar** |
+| `fauna.js` | Los dibuja. `F.animal('vaca', 'pasta')`, `F.monta(b, 'mujer', 2)`, `F.hace(b, 'ladra')`: está explicado arriba de todo |
+| `posa.js` | El programa de la placa que lee las posturas. Lo usan el juego y la página |
+| `jinetes.js` | La gente a caballo y el recado |
+| `sueltos.js` | Los que andan solos: gallinas, gallos, pavos, patos, palomas, gaviotas y ratas |
+
+El resto del juego los pide por `V.animal()` y `V.monta()`, de `mundo/vida/vida.js`. Dónde va cada uno: `mundo/oeste/habitantes.js` (campo y ranchos), `tropas.js` y `paradas.js` (carretas y matadero), `mundo/playa/playa.js`, `mundo/plaza/mercado.js` y `src/dibujo/visor.js` (la plaza).
+
+**Para tener en cuenta:**
+- Un animal no tiene esqueleto. Si algo cuelga de él, va con `F.cuelga()`; para saber dónde está un punto del cuerpo, `F.ata()`.
+- La velocidad de las patas sale de cuánto se movió: alcanza con mover `b.caja`.
+- `pisa` dice qué tan ancha es la senda que deja en el pasto. En los chicos es cero.
+- Con la luz del juego los colorados salían anaranjados: por eso cada pelaje le saca un poco de color al modelo.
+- Si cambia lo que se baja, actualizá `BAJADA` en `src/dibujo/carga.js`. `node pruebas/carga.mjs` avisa. Hoy son 90,6 MB.
+- Los animales de la versión anterior siguen en `mundo/vida/` y nadie los usa (tarea 74).
+
+**Licencias:** las dos bibliotecas son MIT. Los avisos están en [LICENCIAS.md](LICENCIAS.md) y los créditos en el README. El caballo y la vaca salieron de Tripo Studio. Del gato, que está solo en la página, no se sabe el origen: averiguarlo antes de llevarlo al juego.
+
+## Con quién te podés pisar
+Hay otras sesiones en la misma carpeta, con cambios sin guardar en git. Mirá `git status` antes de empezar y no incluyas archivos ajenos en un commit.
+- **La ropa y las caras:** `mundo/vida/tela.js`, `cara.js`, `editor/`, `gente/`, `personajes.html`, `blender/gente/`. Los jinetes usan `tela.js`: se importa, no se toca. Esa sesión avisó que Facundo ya aprobó las camisas, los chalecos y el rebozo rehechos, y que están en `main`. **Falta pasarlos a los jinetes.**
+- **Los saltos de un lugar a otro** (tarea 65) los hace la sesión de la ropa: toca `oeste.js` y `sembrados.js`.
+
+## Los árboles (tarea 62)
+Los del campo cambian de forma al alejarse. El de media distancia es otro árbol, no el mismo más simple, y el de lejos es una foto de un solo costado. Propuse sacar el del medio del de cerca y usar varias fotos alrededor. **Facundo no contestó todavía:** no lo toques sin su sí.
+
+## Lo que quedó flojo o sin mirar
+- Señora al trote: un pliegue chico en la espalda. Mujer quieta: el cabo del rebenque atraviesa apenas el rebozo.
+- Negro y forastero al galope: el pecho del saco se infla. Es la camisa rota de abajo, y se arregla con las camisas rehechas.
+- Sin mirar: las mujeres a caballo a media distancia y de lejos, después del cambio del rebozo.
+- El rebozo lo revisé en fotos seguidas, no en movimiento.
+- Chancho: al revolcarse queda entre 4 cm hundido y 3 cm en el aire.
+- Las pezuñas de lejos de ovejas y chanchos: les di más triángulos y no las volví a mirar.
+
+## El pasto
+Está en `mundo/oeste/pasto.js`, explicado arriba de todo. [La página](http://localhost:8000/prototipos/pasto.html) usa ese mismo archivo, así que lo que se prueba ahí es lo del juego. La idea salió de mirar la demo de Grassworks; el código es todo nuestro, porque ese es un producto pago.
+
+**Lo que eligió Facundo el 31/12:** los valores de `CONFIG`. En el panel de la página se cambian los triángulos por hoja y a qué distancia, el largo, el grosor y la cantidad.
+
+- **Qué crece en cada lugar** lo dice `queCrece`: pasto corto, paja, trigo en surcos o nada. En la barranca, el foso y al pie de los muros lo dice `VERDE`, en `visor.js`.
+- **Se aplasta** con `pisa(x, z, radio)`. Lo llama `pisan()`, en `visor.js`: el jugador, la gente y los animales grandes. Se levanta en 45 segundos. Faltan las ruedas de las carretas.
+- **De noche** le llega la luz de los faroles, calculada en la punta de cada hoja (`FAROL_EN_PUNTA`, en `materia.js`).
+- **Termina a los 58 metros,** y en campo abierto se nota (tarea 73).
+
+**Para medir,** no sirven los cuadros por segundo ni el reloj de la placa: los dos incluyen la espera de la pantalla. `tanda()`, en `ver_pasto.js`, dibuja varios cuadros seguidos y espera a la placa. En la consola, `PROTO.mide(['nada', 'nuevo'])` lo compara con el campo sin pasto.

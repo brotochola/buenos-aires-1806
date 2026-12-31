@@ -126,10 +126,10 @@ function paso() {
   corta(4); pasos++;
 }
 function informaEnvio(c, dt) { // sab-polyfill lleva la cuenta de cada canal
-  for (const r of S.report()) if (r.to === 'pinta') { if (r.pack) c[T_ENVIO] = r.pack.avg; if (r.post) c[T_ENVIO + 1] = r.post.avg; if (r.rtt) c[T_ENVIO + 2] = r.rtt.avg; c[T_ENVIO + 4] = r.sent / dt * 1000; c[T_ENVIO + 5] = r.bytesPerMsg; } else if (r.from === 'main' && r.latency) c[T_ENVIO + 3] = r.latency.avg;
+  for (const r of S.report()) if (r.to === 'pinta') { if (r.pack) c[T_ENVIO] = r.pack.avg; c[T_ENVIO + 4] = r.sent / dt * 1000; c[T_ENVIO + 5] = r.bytesPerMsg; } else if (r.from === 'main') c[T_ENVIO + 3] = r.latency ? r.latency.avg : 0;
 }
 function bucle() {
-  const t = clock(); if (m[M.VISTO] === 0) prox = t; else {
+  S.pull(); const t = clock(); if (m[M.VISTO] === 0) prox = t; else {
     let k = 0; while (prox <= t && k < 4) { paso(); prox += H * 1000; k++; } if (k) { tE = performance.now();
       const c = S.cols, g = c.gente; for (let i = 0, j = 0; i < G.length && i < MAXG; i++) { const q = G[i]; g[j++] = q.x; g[j++] = q.y; g[j++] = q.z; g[j++] = q.g; }
       const hora = prox - H * 1000; c.reloj[0] = Math.floor(hora / 1000); c.reloj[1] = hora % 1000; c.reloj[2] = tele; c.ojo[0] = x; c.ojo[1] = ey + OJOS + (enPiso ? Math.sin(andado * 4.2) * .018 : 0); c.ojo[2] = z; c.ojo[3] = ey; c.yo[0] = cara; c.yo[1] = modo === PIE ? va : 0; c.yo[2] = modo === PIE ? brinco : 0; c.yo[3] = kCam; corta(5); S.commit('reloj'); }

@@ -12,7 +12,7 @@ export const GUITARRA = { largo: .98, caja: .45, fondo: .075, puente: .085, tiro
 const enG = (x, y, z) => V(x, y, z).applyMatrix4(GUITARRA.m), dirG = (x, y, z) => V(x, y, z).transformDirection(GUITARRA.m);
 
 // ---------- herramientas ----------
-function esqueleto(raiz) {
+export function esqueleto(raiz) {
   const H = {}; raiz.traverse(o => { if (o.isBone) H[o.name] = o; });
   const pos = (h, o) => o.setFromMatrixPosition(H[h].matrixWorld), rota = (h, g) => { const o = H[h]; o.parent.getWorldQuaternion(q); o.getWorldQuaternion(p); o.quaternion.copy(q.invert().multiply(g).multiply(p)); o.updateMatrixWorld(true); }; // gira un hueso en ejes de la persona
   const gira = (h, eje, g) => rota(h, w.setFromAxisAngle(eje, g)), apunta = (h, hijo, dir) => { pos(h, a); pos(hijo, b); rota(h, w.setFromUnitVectors(b.sub(a).normalize(), c.copy(dir).normalize())); };

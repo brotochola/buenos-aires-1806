@@ -1,24 +1,24 @@
-// Donde se paran los personajes: la luz (de dia o con una vela), el piso de tierra y la camara, que va de un primer plano de la cara al cuerpo entero.
+// Donde se paran los personajes: la luz (de dia o con una vela), el piso de tierra y la camara, que va de un primer plano de la cara al cuerpo entero. Dibuja en su propio hilo, sobre un lienzo que le presta la pagina.
 import * as THREE from '../../../src/lib/three.js';
-const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), suave = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, v = new THREE.Vector3(), q = new THREE.Quaternion();
+import { clamp } from './datos.js';
+const PI = Math.PI, suave = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, v = new THREE.Vector3(), q = new THREE.Quaternion();
 // Lo que la rodea. No se ve nitido, pero es lo que se refleja en los ojos: un cielo, el suelo, y una ventana o una vela
 const LUCES = {
   dia: { sol: ['#fff0d8', 3.4, [-1.1, 1.25, 1.5]], relleno: ['#a9c4e6', .55, [1.6, .3, .9]], cielo: ['#8fb2d8', '#e9e2d2', '#7a6248'], fuerza: .85, cajas: [['#fff6e6', 9, [-3.2, 3, 4.2], 1.5, 1.9], ['#dfeaff', 2.2, [4, 1.5, 2.5], 1.6, 2.6]], ventana: 7, expo: 1.05, pupila: .31, fondo: ['#b9c3c9', '#d8d0c0', '#c4b69f'] },
   vela: { sol: ['#ff9a45', 3.2, [.80, .30, 1.10]], relleno: ['#4a6ea8', .22, [-1.4, .9, -.6]], cielo: ['#0b0d14', '#1a130d', '#0f0906'], fuerza: .8, cajas: [['#ffb060', 60, [2.2, .85, 3.2], .22, .42]], ventana: 5, expo: 1.25, pupila: .44, fondo: ['#0f0e12', '#1f1711', '#17110c'] } };
 // atras, un telon liso como el de un fotografo: tres colores, de arriba a abajo
-function telon(C) { const c = Object.assign(document.createElement('canvas'), { width: 4, height: 512 }), g = c.getContext('2d'), d = g.createLinearGradient(0, 0, 0, 512); C.forEach((x, i) => d.addColorStop(i * .5, x)); g.fillStyle = d; g.fillRect(0, 0, 4, 512); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
-export const VISTAS = { Cara: { d: .95, pit: .02 }, Busto: { d: 1.9, pit: .03 }, Cuerpo: { d: 5.1, pit: .08 } }, LADOS = { Frente: 0, 'Tres cuartos': .6, Costado: PI / 2, Espalda: PI };
+function telon(C) { const c = new OffscreenCanvas(4, 512), g = c.getContext('2d'), d = g.createLinearGradient(0, 0, 0, 512); C.forEach((x, i) => d.addColorStop(i * .5, x)); g.fillStyle = d; g.fillRect(0, 0, 4, 512); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 
-export function creaEscena(donde) {
-  const R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.AgXToneMapping; donde.append(R.domElement);
+export function creaEscena(lienzo) {
+  const R = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.AgXToneMapping;
   const esc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(25, 1, .02, 120), sol = new THREE.DirectionalLight('#fff', 3), relleno = new THREE.DirectionalLight('#fff', .5), dSol = new THREE.Vector3(), dRelleno = new THREE.Vector3(); sol.castShadow = true; sol.shadow.mapSize.setScalar(2048); sol.shadow.radius = 3; esc.add(sol, sol.target, relleno, relleno.target);
   // el piso se pierde de a poco en el fondo: no hay horizonte
-  const foto = new THREE.TextureLoader().load(new URL('../../../recursos/tex/terron_c.jpg', import.meta.url).href); foto.colorSpace = THREE.SRGBColorSpace; foto.wrapS = foto.wrapT = THREE.RepeatWrapping; foto.anisotropy = 8; const suelo = new THREE.MeshStandardMaterial({ map: foto, roughness: 1, transparent: true }), piso = new THREE.Mesh(new THREE.CircleGeometry(14, 64).rotateX(-PI / 2), suelo), uv = piso.geometry.attributes.uv, P = piso.geometry.attributes.position; for (let i = 0; i < P.count; i++) uv.setXY(i, P.getX(i) / 1.7, P.getZ(i) / 1.7);
+  const foto = new THREE.Texture(); new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).load(new URL('../../../recursos/tex/terron_c.jpg', import.meta.url).href, b => { foto.image = b; foto.needsUpdate = true; }); foto.flipY = false; foto.colorSpace = THREE.SRGBColorSpace; foto.wrapS = foto.wrapT = THREE.RepeatWrapping; foto.anisotropy = 8; const suelo = new THREE.MeshStandardMaterial({ map: foto, roughness: 1, transparent: true }), piso = new THREE.Mesh(new THREE.CircleGeometry(14, 64).rotateX(-PI / 2), suelo), uv = piso.geometry.attributes.uv, P = piso.geometry.attributes.position; for (let i = 0; i < P.count; i++) uv.setXY(i, P.getX(i) / 1.7, P.getZ(i) / 1.7);
   suelo.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLejos;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLejos=position.xz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLejos;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.a*=1.-smoothstep(4.,13.,length(vLejos));'); }; piso.receiveShadow = true; piso.renderOrder = -1; esc.add(piso);
   const aro = new THREE.Mesh(new THREE.RingGeometry(.40, .43, 64).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#ffcf7a', transparent: true, opacity: .8, depthWrite: false })); aro.position.y = .012; aro.visible = false; esc.add(aro); // marca a quien se esta editando, cuando hay varios
 
-  const CAM = { yaw: .35, pit: .06, d: 5.1, sube: 0, tapa: 0, p: new THREE.Vector3(0, .9, 0) }; let W = 0, H = 0; // tapa: cuantos pixeles de la izquierda ocupa el panel
-  const talle = () => { W = innerWidth; H = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(W, H); cam.aspect = W / H; const t = W - CAM.tapa > 320 ? CAM.tapa : 0; if (t) cam.setViewOffset(W, H, -t / 2, 0, W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); }; addEventListener('resize', talle);
+  const CAM = { yaw: .35, pit: .06, d: 5.1, sube: 0, p: new THREE.Vector3(0, .9, 0) }; let W = 0, H = 0;
+  const talle = ({ w, h, dpr, tapa }) => { W = w; H = h; R.setPixelRatio(Math.min(dpr, 2)); R.setSize(W, H, false); cam.aspect = W / H; const t = W - tapa > 320 ? tapa : 0; /* tapa: cuantos pixeles de la izquierda ocupa el panel */ if (t) cam.setViewOffset(W, H, -t / 2, 0, W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); };
 
   const pm = new THREE.PMREMGenerator(R); let entorno = null, enOjos = null, luz = null, T = 0;
   function pone(cual) {

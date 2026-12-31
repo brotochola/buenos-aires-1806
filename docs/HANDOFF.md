@@ -3,7 +3,7 @@
 Para retomar en un chat nuevo. Leé esto primero, después [BACKLOG.md](BACKLOG.md) (lo que falta) y [PLAN.md](PLAN.md) (reglas y decisiones). El [DEVLOG.md](DEVLOG.md) es largo: abrí solo el capítulo que haga falta.
 
 - **Repo:** https://github.com/brotochola/buenos-aires-1806
-- **Online:** https://brotochola.github.io/buenos-aires-1806/ (GitHub Pages, se publica solo con cada push a `main`)
+- **Online:** https://buenos-aires-1806.vercel.app/ (Vercel, se publica solo con cada push a `main`). Las cabeceras que piden los hilos están en `vercel.json`. La dirección vieja de GitHub Pages ya no arranca: ahí no se pueden poner
 - **Qué es:** la Plaza Mayor de Buenos Aires en julio de 1806, en three.js, que se camina en tercera o primera persona. Va camino a ser un juego.
 - **Clonar liviano:** `git clone --single-branch --depth 1 <repo>`. La rama `fuentes-pesadas` tiene archivos de Blender y no hace falta casi nunca.
 
@@ -17,13 +17,12 @@ Para retomar en un chat nuevo. Leé esto primero, después [BACKLOG.md](BACKLOG.
 - Habla en rioplatense. Es desarrollador web senior.
 
 ## Límites que puso
-- Sin SharedArrayBuffer ni cabeceras COOP/COEP.
 - Sin agua ni charcos en el piso. Los arroyos y zanjones sí llevan agua.
 - Por ahora sin ingleses, sin voces y sin bocas que se mueven.
 - Sin ciclo de día y noche: cuatro momentos fijos (teclas 1 a 4).
 
 ## Cómo está armado
-Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → `visor.js` (three.js en un OffscreenCanvas). Se pasan columnas de datos definidas en `datos.js`. Sin build.
+Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → `visor.js` (three.js en un OffscreenCanvas). Se pasan columnas de datos definidas en `datos.js`, por memoria compartida (`src/lib/sab-polyfill`, transporte `shared`): el que escribe llama a `commit()` y el que lee a `pull()`. Nada llega solo. Sin build.
 
 **Dónde está cada archivo.** Más abajo se los nombra sin la carpeta:
 - `src/`: `principal.js`, `fisica.js`, `pinta.js` (los hilos), `datos.js`, `terreno.js`, `ajustes.js`, `rutas.js`.
@@ -41,7 +40,8 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | El resto de las casas del centro | `mundo/ciudad/casas.js` (qué forma tiene cada una) y `mundo/ciudad/ciudad.js` (qué se dibuja según la distancia). Salen de `mundo/mapa/mapa.json` al cargar, sin Blender |
 | Luz horneada | `blender/hornear_luz.py` → `recursos/tex/luz_*` (imagen para paredes, imagen para piso, sondas en el aire) |
 | Parámetros del dibujo y calidades | `ajustes.js`: la tabla con el valor de cada calidad. Un control nuevo es un renglón ahí y leer `A.clave` donde haga falta; si hay que rehacer algo cuando cambia, va en `REHACE`, en `visor.js`. `panel.js` arma los controles solo |
-| Gente y animales | `vida.js`, `vecinos.js` (también a qué hora está cada uno: `sale()`), `personas.js`, `blender/gente/` |
+| Animales | `mundo/animales/`: `especies.js` (tamaño, pelajes y qué hace cada uno), `fauna.js` (cómo se dibujan) y `sueltos.js` (los que andan solos) |
+| Gente | `vida.js`, `vecinos.js` (también a qué hora está cada uno: `sale()`), `personas.js`, `blender/gente/` |
 | Mercado | `mercado.js`: quién vende, qué y dónde. Los puestos y el corral de la carne están en `blender/plaza.py` |
 | Qué se manda a la placa | `recorte.js`: cada conjunto repetido guarda su lista entera para la sombra y dibuja solo lo que entra en la vista |
 | Cambiar un modelo por otro sin que se note | `detalle.js`: cada copia lleva escrito desde y hasta qué distancia se ve, y la placa funde un modelo con el otro. También reparte entre cuadros el trabajo de armar las listas. Lo usan las quintas, las piezas de los edificios y el campo (`mundo/oeste/`); la ciudad, sus plantas y la gente todavía cambian de golpe |
@@ -67,14 +67,14 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 
 **El campo (`mundo/oeste/`).** Nada está entero en memoria: se arma alrededor de donde se está, en pedazos de 128 m, y se suelta al alejarse.
 - `preparar.mjs` pasa `mundo/mapa/mapa.json` a `trazos.js` (caminos, arroyos) y `datos.json` (parcelas, casas, árboles). **Correr `npm run oeste` cada vez que cambia el mapa.**
-- **Peso:** los animales cambian a una versión de lejos a los 16 m (`mundo/vida/lejos.bin`, sale de `blender/fauna/lejos.mjs`); si cambia un animal, hay que rehacerla. A más de 5 km de la plaza no se dibuja la ciudad.
+- **Peso:** los animales cambian de malla a los 16 y a los 45 m (`mundo/animales/`, explicado en [HANDOFF-PROTOTIPOS.md](HANDOFF-PROTOTIPOS.md)). A más de 5 km de la plaza no se dibuja la ciudad.
 - **Al correr el taller** (`mundo/oeste/taller/taller.mjs`), descartar los cambios de `mundo/oeste/tex/` y `recursos/tex/`: las imágenes de hojas tienen un retoque hecho a mano.
 - `relieve.js`: lomadas, cauces, barranca y distancia al camino. La forma de las orillas sale de `barranca_()`: `B.filo` y `B.pie` son el borde y el pie del corte, y `dobla` dice de qué lado come el agua. `orilla()`, `alFilo()` y `bordes()` se la pasan al dibujo. Después de tocarla, `node pruebas/orillas.mjs`: camina los arroyos y avisa si hay un tramo largo de donde no se puede salir. `terreno.js` lo une con la plaza: `suelo(x, z)` sirve para cualquier lugar.
 - `campo.js`: qué hay en cada pedazo. Lo leen el dibujo y la física, y a los dos les da lo mismo.
-- `oeste.js`: piso, agua, plantas (enteras hasta 34 m, simples hasta 120, y después una foto), casas, pasto y minimapa. `sembrados.js`: las hileras de las quintas y los trigales. `casas.js` arma las casas de material.
+- `oeste.js`: piso, agua, plantas (enteras hasta 34 m, simples hasta 120, y después una foto), casas y minimapa. `pasto.js`: el pasto, la paja y el trigo, hoja por hoja. `matas.js`: totoras, juncos, cardos y alfalfa. `sembrados.js`: las hileras de cebollas y habas. `casas.js` arma las casas de material.
 - `habitantes.js`: vacas, caballos, gente de los ranchos, gallinas, carretas y jinetes. Son pocos cuerpos que cambian de lugar cuando no se ven. También las luces de noche. A la física le avisa dónde van las carretas (`viajan`).
 - `choques.js`: piso y choques a 52 m a la redonda, y hasta dónde se puede andar.
-- `taller/`: donde se hicieron los árboles y ranchos (`mundo/oeste/modelos.bin`). Usa EZ-Tree (MIT), que se baja de npm. Las verduras y el trigo (`mundo/oeste/huerta.json`, `mundo/oeste/tex/huerta.webp`) se hacen aparte, sin EZ-Tree: `CUAL=huerta node mundo/oeste/taller/taller.mjs`.
+- `taller/`: donde se hicieron los árboles y ranchos (`mundo/oeste/modelos.bin`). Usa EZ-Tree (MIT), que se baja de npm. Después de correrlo va `node prototipos/taller/al_juego.mjs`, que pone las plantas nuevas y sus fotos de lejos.
 - El casco denso lo hace otro archivo. `CASCO.aparte` en `campo.js` decide si estas casas se dibujan acá o allá.
 
 ## Regenerar y probar
@@ -87,7 +87,7 @@ npm run oeste       # del mapa al campo, un segundo
 npm run carteles    # busca pared para cada cartel de la ciudad, 5 segundos
 npm run ver
 ```
-`npm run dev` y `npm start` hacen lo mismo que `ver`: http://localhost:8000.
+`npm run dev` y `npm start` hacen lo mismo que `ver`: http://localhost:8000. Es `pruebas/servidor.mjs`, que manda las cabeceras de `vercel.json`. **Con otro servidor (`python -m http.server`) el juego no arranca.** Desde otro aparato de la red tampoco: el navegador solo comparte memoria en `localhost` o por https. Para eso está la dirección de Vercel.
 
 Cuánto trabaja la placa de esta computadora con cada configuración, sin instalar nada (un minuto y medio; los ajustes se escriben como los copia el panel):
 ```
@@ -96,6 +96,9 @@ node pruebas/saltos.mjs quinta "alta"     # cuánto se nota un cambio de modelo,
 node pruebas/carga.mjs                    # la pantalla de carga: cuánto lleva cada parte, y que el juego arranque parejo
 node pruebas/tirones.mjs "alta"           # de la plaza al campo recién abierto: qué se traba la primera vez que aparece
 node pruebas/noche.mjs                    # las sombras de los faroles y el color de las llamas
+node pruebas/viaje.mjs                    # cuánto se traba al saltar de una vista a otra, y quién la frena
+node pruebas/ropa.mjs                    # el editor de personajes: la tela, la piel que asoma, el uso con clics y cuánto cuesta. Con el nombre de una parte, solo esa
+node pruebas/memoria.mjs                  # que ningún hilo lea un paso a medio escribir. Cuatro segundos, sin navegador
 ```
 Fotos automáticas, con Playwright instalado. Cada vista tarda unos 2 minutos sin placa de video y la hora va de 0 a 24:
 ```
@@ -116,7 +119,7 @@ python ropa_junta.py ../../mundo/pulperia/ropa /tmp/r*.npz
 - **Mientras corre un horneado no tocar `hornear.py` ni `hornear_luz.py`:** en Windows cada proceso los vuelve a leer del disco.
 - **Los modelos de gente y animales llevan retoques después de exportarlos.** Si se rehace uno: `python blender/gente/pelo.py`, `python blender/gente/costuras.py` (pide bpy) y, para el buey, `python blender/fauna/criollo.py` y después `python blender/fauna/cuello.py buey`. Al cuello del buey le quedan agujeritos sin cerrar.
 - **Si cambian los objetos del mercado** (`mundo/vida/objetos.glb`), rehacer la versión de lejos: `node blender/objetos_lejos.mjs`.
-- **El editor de personajes** (`mundo/vida/personajes.html`) no es parte del juego. Usa `cara.js`, `tela.js`, `cara/`, `editor/` y los datos de `gente/`, que se rehacen con `python blender/gente/caras_vivas.py <carpeta>`: arriba de ese archivo dice qué bajar. Las camisas salen de `camisas.py` y el rebozo atado, de `rebozo.py`.
+- **El editor de personajes** (`mundo/vida/personajes.html`) no es parte del juego, pero está armado igual, en tres hilos: `editor/editor.js` (el panel, sin three.js), `editor/dibujo.js` y `editor/fisica.js` (Rapier y la tela). Lo que viaja por memoria compartida está en `editor/datos.js`. La tela se arma en `tela.js`, se calcula en `tela_nucleo.js` y pasa de un hilo al otro con `ropaviva.js`; estos dos no usan three.js. Con `?prueba=1`, los tres hilos dejan una puerta `__p` para las pruebas. Usa además `cara.js`, `cara/` y los datos de `gente/`, que se rehacen con `python blender/gente/caras_vivas.py <carpeta>`: arriba de ese archivo dice qué bajar. Las camisas salen de `camisas.py` y el rebozo atado, de `rebozo.py`.
 - En `plaza.py` todas las variables son globales, y el Cabildo se arma en dos partes separadas por la pulpería. Antes de usar un nombre corto (`c0`, `y0`, `half`), buscar si ya existe: así se corrió medio Cabildo.
 - **Mover una casa o una calle de afuera de la plaza:** se toca `mundo/mapa/mapa.js`, se corre `node mundo/mapa/generar.mjs` y listo. Si el cambio está a menos de unos 100 m de la plaza, correr también `npm run modelo`, porque esas casas le hacen sombra (`blender/ciudad.mjs` se las pasa al horneado).
 - **Después de tocar la forma de las casas,** correr `node pruebas/huecos.mjs` (busca huecos entre paredes: tiene que dar 0) y `node pruebas/encimadas.mjs` (busca caras en el mismo plano, que son las que titilan). Tardan segundos y no abren el navegador. `pruebas/vibra.mjs` lo comprueba con fotos.
@@ -135,6 +138,7 @@ python ropa_junta.py ../../mundo/pulperia/ropa /tmp/r*.npz
 - **Los de la pulpería de la plaza:** lo que dicen está en `recursos/dialogos/pulperia.ink`, un nudo por persona, y sus nombres y saludos en `PULPERIA`, en `personas.js`. Los une el siete de oros (`falta_carta`, `pista_vaso`, `tiene_carta`, `carta_devuelta`).
 - **La guitarra** (9): conectar `recursos/sonido/guitarra.mp3` para que suene desde el payador (a = 3.75, b = 1.02).
 - **Lo que se mueve y hace sombra lleva `userData.mueve`** en su raíz, con los metros que ocupa a la redonda. Las sombras de lo quieto se guardan y no se vuelven a dibujar en cada cuadro (`dibujaSombras` en `visor.js`): sin esa marca, la sombra queda clavada donde estaba. Y si algo quieto cambia de lugar, hay que llamar a `cambiaQuieto()`. `node pruebas/quietos.mjs` compara el mapa punto por punto y avisa qué falta (un minuto).
+- **Lo que se mueve y usa `materia()` lleva `{ suelto: 1 }`.** Sin eso la foto, la mugre y el relieve se miden desde el mundo: sirve para una pared, pero en una carreta la madera queda quieta mientras ella anda. Una rueda lleva además `eje`, y lo que no toca el piso, `alto`. También lo avisa `pruebas/quietos.mjs`.
 - **Desde el campo no se dibuja lo menudo del centro** (`alcance` en `visor.js`): a más de 1100 m de la plaza se apartan de capa. Lo que se agregue en el campo va en `DEL_CAMPO` o en el grupo de `oeste.js`; si va suelto en la escena, puede desaparecer.
 - **El campo** (11): lo que dice la gente de los ranchos está en `CAMPO` y `DEL_CAMPO`, en `personas.js`. La pulpería de campo por dentro está en `mundo/oeste/pulperia.js`, y sus paredes y mostrador en `mundo/oeste/taller/construye.js`.
 - **Flores:** `JUEGO.flores`, al final de `mundo/mapa/mapa.js`; la capilla está en `mundo/oeste/casas.js`.

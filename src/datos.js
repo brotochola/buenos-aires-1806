@@ -47,8 +47,8 @@ export const FUENTES = [
 export const TONO = ['#3f7d4e', '#d39a2c', '#b8452a'];
 
 // ---------- columnas: que dato escribe cada hilo y quien lo lee ----------
-// sab-polyfill junta en un solo ArrayBuffer las columnas que van de un hilo a otro y lo TRANSFIERE (no lo copia, no hay SharedArrayBuffer).
-// Con pool: 3 hay tres buffers dando vueltas por cada par de hilos (triple buffer): nadie espera a nadie.
+// sab-polyfill junta las columnas que van de un hilo a otro en un SharedArrayBuffer con tres lugares: uno lo llena el que escribe, otro lo mira el que lee y el del medio espera.
+// commit() y pull() cambian el propio por el del medio: nadie espera a nadie, y nunca se lee un paso a medio escribir. Nada llega solo: el que lee llama a pull().
 export const MAXG = 420, MAXC = 256; // personas y objetos sueltos, como maximo
 export const COLUMNAS = {
   mando: { len: 24, type: 'f32', writer: 'main', readers: ['fisica', 'pinta'] },            // teclas, mirada y modo (indices en M)

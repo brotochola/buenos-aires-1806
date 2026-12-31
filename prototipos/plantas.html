@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Prototipos de plantas</title>
+<link rel="stylesheet" href="panel.css">
+<div id="carteles"></div>
+<div id="panel">
+  <h1>Plantas</h1>
+  <nav><a href="./">Animales</a> <b>Plantas</b> <a href="pasto.html">Pasto</a></nav>
+  <label><span>Qué</span><select id="que"></select></label>
+  <p id="fuente" hidden></p>
+  <label id="fila_como"><span>Cómo</span><select id="como"><option value="sola">Sola</option><option value="tamaños">Todos los tamaños</option><option value="macetas">En macetas</option><option value="mata">Un manchón</option><option value="campo">Mucho campo</option></select></label>
+  <label><span>Viento</span><input type="range" id="viento" min="0" max="1" step=".05" value=".35"></label>
+  <label><span>Ver los triángulos</span><input type="checkbox" id="red"></label>
+  <table id="datos"></table>
+  <p id="ayuda">Arrastrar gira la cámara y la rueda acerca. En las fotos de conjunto, tocá un nombre para verla sola.</p>
+</div>
+<script type="module" src="ver_plantas.js"></script>
+</html>

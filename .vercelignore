@@ -1,0 +1,5 @@
+# lo que el sitio no usa: los fuentes de Blender, los documentos y las pruebas
+/blender
+/docs
+/pruebas
+/node_modules

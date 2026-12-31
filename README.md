@@ -2,7 +2,7 @@
 
 La Plaza Mayor y la Plaza del Fuerte de Buenos Aires en tiempos de las Invasiones Inglesas, en three.js. El modelo se genera con Python en Blender y se camina en el navegador.
 
-**Verla:** https://brotochola.github.io/buenos-aires-1806/
+**Verla:** https://buenos-aires-1806.vercel.app/
 
 **V** (o la rueda del mouse) cambia entre tercera y primera persona. Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio salta, E habla, L abre la libreta. De 1 a 4 cambia el momento del día y R deja pasar el tiempo. G es el modo Dios: vuelo libre, Espacio sube y C baja. T muestra cuánto tarda cada proceso y M el minimapa.
 
@@ -42,8 +42,9 @@ En la raíz están la página (`index.html`) y seis carpetas. No hay build: lo q
 | `pulperia/` | La de la esquina: modelo, luz de las velas, puertas, contra qué se choca, y su gente |
 | `ciudad/` | Las casas del centro, fuera de las manzanas de la plaza. Salen del mapa al cargar |
 | `oeste/` | El campo: relieve, arroyos, quintas, chacras, ranchos y quién vive ahí. Sale del mapa |
-| `plantas/` | Parrales, macetas, enredaderas y frutales del centro, y el dibujo de sus hojas |
-| `vida/` | Gente, animales y carretas: los modelos, quién es cada uno (`vecinos.js`), qué dice (`personas.js`). `muestra.html` los muestra juntos. `personajes.html` es el editor de personajes: caras, gestos, ropa con física y cuánto cuesta cada uno |
+| `plantas/` | Parrales, macetas, enredaderas y frutales del centro, y las plantas de hojas de verdad que usan la ciudad y el campo |
+| `animales/` | Todos los animales, los que montan, y qué hace cada uno |
+| `vida/` | Gente y carretas: los modelos, quién es cada uno (`vecinos.js`), qué dice (`personas.js`). `muestra.html` los muestra juntos. `personajes.html` es el editor de personajes: caras, gestos, ropa con física y cuánto cuesta cada uno |
 | `carteles/` | Los nombres de calles y negocios, y en qué pared va cada uno |
 | `mapa/` | El mapa de 1806 en código, del río a Flores |
 | `cielo/` | Estrellas reales y Vía Láctea, y el código que las arma |
@@ -71,7 +72,7 @@ npm install
 npm run modelo         # arma la plaza, calcula la luz de los cuatro momentos (unos 15 min) y achica
 npm run pulperia       # baja los muebles, arma la pulpería y calcula la luz de las velas (unos 5 min)
 npm run oeste          # pasa el mapa (mundo/mapa/mapa.json) al campo del juego
-npm run ver            # http://localhost:8000
+npm run ver            # http://localhost:8000 (otro servidor no sirve: hacen falta las cabeceras de vercel.json)
 ```
 
 ## Qué es dato y qué es supuesto
@@ -99,9 +100,11 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 - Bandos de 1770 y 1777: [Gutenberg 53421](https://www.gutenberg.org/files/53421/53421-h/53421-h.htm).
 - Candilejas del Cabildo: [CORE 159293815](https://core.ac.uk/download/159293815.pdf). Calles y veredas: José Antonio Wilde, [Buenos Aires desde setenta años atrás](https://biblioteca.org.ar/libros/13067.pdf).
 - Muebles y cacharros de la pulpería: [Poly Haven](https://polyhaven.com/models) y [mint.gg](https://mint.gg/free-3d-models), CC0.
-- Animales y objetos: [mint.gg](https://mint.gg/free-3d-models), CC0.
+- Animales: [animaJS](https://github.com/maxliebscher/animaJS) 0.7.1, de Max Liebscher, MIT. El caballo y la vaca parten de modelos hechos con [Tripo Studio](https://www.tripo3d.ai/). Cambiamos colores, tamaños y posturas. De dónde sale cada movimiento está en su [THIRD_PARTY.md](https://github.com/maxliebscher/animaJS/blob/v0.7.1/THIRD_PARTY.md).
+- Naranjo, limonero, duraznero, sauce, pita, totora, junco, carrizo, cardos, rosa, caléndula, salvia, alfalfa, cebolla, habas y diente de león: [WeedsJS](https://github.com/maxliebscher/WeedsJS) 0.24.1, de Max Liebscher, MIT. Los avisos de las dos licencias están en [LICENCIAS.md](docs/LICENCIAS.md).
+- Objetos y animales de la versión anterior: [mint.gg](https://mint.gg/free-3d-models), CC0.
 - Ladridos (`recursos/sonido/perro*.mp3`): grabaciones de [OpenGameArt](https://opengameart.org), CC0, tomadas del paquete [game-sound-effects](https://www.npmjs.com/package/game-sound-effects).
-- Esqueleto y animaciones de buey, caballo, burro y perro: [Vinish.Dev](https://vinish.dev/free-3d-models), **CC BY 4.0** (pasados a otros modelos).
+- Esqueleto y animaciones de los animales de la versión anterior: [Vinish.Dev](https://vinish.dev/free-3d-models), **CC BY 4.0** (pasados a otros modelos).
 - Estrellas y Vía Láctea: [d3-celestial](https://github.com/ofrohn/d3-celestial), de Olaf Frohn, BSD-3.
 - Animaciones de la gente: [Quaternius](https://quaternius.com), CC0.
 - Caminata, trote, corrida y saltos del forastero: capturas 08_08, 35_20, 16_46, 13_41 y 49_05 de la [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), uso libre, en la versión BVH de Bruce Hahne. *The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.*
