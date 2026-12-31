@@ -1,7 +1,8 @@
 // Hilo de dibujo: three.js sobre un OffscreenCanvas. Lo carga pinta.js cuando el hilo principal le entrega el lienzo.
 // El modelo viene de Blender (plaza.py -> plaza.glb). Ejes: x = norte, z = este (rio), y = arriba, en metros.
 import * as THREE from './lib/three.js';
-import { GLTFLoader, EffectComposer, RenderPass, GTAOPass, ShaderPass, OutputPass, mergeGeometries } from './lib/three.js';
+import { GLTFLoader, mergeGeometries } from './lib/three.js';
+import { ponerImagen } from './imagen.js';
 import { joinSync, clock } from './lib/sab-polyfill/index.js';
 import { cargarVida, alguien, HOMBRES, MUJERES, MANO } from './vida.js';
 import { ponerPulperia } from './pulperia.js';
@@ -23,7 +24,7 @@ import { nivelAgua } from './oeste/relieve.js';
 import { ponerHabitantes } from './oeste/habitantes.js';
 import { ponerMarca } from './marca.js';
 import { A, AJUSTES, calcula } from './ajustes.js';
-import { porVista, mirar, recorta, congela, soloLoQueSeVe, fondos, SOLO_SOMBRA } from './recorte.js';
+import { porVista, mirar, recorta, congela, soloLoQueSeVe, SOLO_SOMBRA } from './recorte.js';
 import { juntar, repasa, atajo, LOTES } from './juntar.js';
 
 const { lienzo: LZ, mapa: MAPA, puerto, E, tactil, sync } = self.inicio, dice = (t, d) => postMessage({ t, ...d });
@@ -364,16 +365,8 @@ function mira(ah) { // diez veces por segundo: el mas centrado de los que estan 
 }
 
 // ---------- composicion ----------
-let comp, ao, fin; function armar() {
-  const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: A.bordes }); comp = new EffectComposer(R, rt); comp.addPass(new RenderPass(esc, cam));
-  if (!tactil) { ao = new GTAOPass(esc, cam, 4, 4); ao.updateGtaoMaterial({ radius: A.oclRadio, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: A.oclMuestras }); const mide = ao.setSize.bind(ao); ao.setSize = (w, h) => { const k = A.oclMitad ? .5 : 1; mide(Math.ceil(w * k), Math.ceil(h * k)); }; comp.addPass(ao); }
-  comp.addPass(new OutputPass());
-  fin = new ShaderPass({ uniforms: { tDiffuse: { value: null }, t: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse;uniform float t;
-    float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-    void main(){vec3 c=texture2D(tDiffuse,u).rgb;float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.22);c=mix(c,c*c*(3.-2.*c),.42);c*=mix(vec3(.96,.985,1.03),vec3(1.03,1.,.955),l);vec2 q=u-.5;c*=1.-dot(q,q)*.55;c+=(h(gl_FragCoord.xy+fract(t)*517.)-.5)*.016;gl_FragColor=vec4(c,1.);}` });
-  comp.addPass(fin); cronometra(); medir();
-}
-function medir() { const { w, h } = pantalla; cam.aspect = w / h; cam.updateProjectionMatrix(); R.setPixelRatio(DPR); R.setSize(w, h, false); comp.setPixelRatio(DPR); comp.setSize(w, h); }
+let IMG = null; function armar() { IMG = ponerImagen(R, esc, cam, A.bordes); for (const [k, d] of [['escena', D.ESCENA], ['sombra', D.OCLUSION], ['final', D.FINAL]]) IMG[k] = durante(d, IMG[k]); medir(); }
+function medir() { const { w, h } = pantalla; cam.aspect = w / h; cam.updateProjectionMatrix(); R.setPixelRatio(DPR); R.setSize(w, h, false); IMG.mide(LZ.width, LZ.height); }
 
 // ---------- calidad ----------
 let fino = false, nivel = A.finos, avisos = []; // fino: ya estan preparados los materiales finos. nivel: 1 si se usan, 0 los simples
@@ -409,8 +402,8 @@ function traeLuz() { // devuelve si ya esta la del momento actual; si no, la va 
 }
 // cuando cambia un ajuste se rehace solo lo que depende de el (el campo `rehace` de la tabla, en ajustes.js)
 const REHACE = {
-  imagen() { DPR = puntos(); for (const t of [comp.renderTarget1, comp.renderTarget2]) if (t.samples !== A.bordes) { t.samples = A.bordes; t.dispose(); } medir(); },
-  oclusion() { if (!ao) return; ao.enabled = !!A.ocl; ao.updateGtaoMaterial({ radius: A.oclRadio, samples: A.oclMuestras }); ao.blendIntensity = A.oclFuerza / 100; medir(); },
+  imagen() { DPR = puntos(); IMG.muestras(A.bordes); medir(); },
+  oclusion() { IMG.contacto(!!A.ocl, A.oclRadio, A.oclMuestras, A.oclFuerza / 100); },
   sombra() { const s = sol.shadow; if (s.mapSize.x !== A.sombraMapa) { s.mapSize.setScalar(A.sombraMapa); } s.radius = A.sombraBorde; s.intensity = A.sombraFuerza / 100; sombra(true); },
   materiales() { nivel = A.finos; esc.traverse(o => { if (o.isMesh && o.userData.fina) o.material = nivel ? o.userData.fina : o.userData.simple; }); if (nivel && !fino && lista) afinar(); },
   relieve() { U.uRel.value = A.relieve; }, campo() { OE?.rehace(); }, ciudad() { repartir(true); }, piedritas() { piedritas?.(true); },
@@ -428,7 +421,7 @@ let afinando = false; async function afinar() { // prepara cada material fino si
     pasoFino = `Materiales: ${++k} de ${L.length}.`; dice('nota', { txt: `Preparando materiales: ${k} de ${L.length}` }); diag();
     try {
       const g = new THREE.Group(); for (const i of [false, true]) { let ya = false; for (const [, f, os] of grupo) { const p = f.userData.partes, o = (p || !ya) && os.find(o => !!o.isInstancedMesh === i); if (!o) continue; for (const m of p || [f]) { const d = i ? new THREE.InstancedMesh(o.geometry, m, 1) : new THREE.Mesh(o.geometry, m); if (o.instanceColor) d.instanceColor = o.instanceColor; /* con color por copia es otro programa */ d.receiveShadow = true; d.frustumCulled = false; g.add(d); } if (!p) ya = true; } }
-      const rt = R.getRenderTarget(); R.setRenderTarget(comp.renderTarget1); const pr = R.compileAsync(g, cam, esc); R.setRenderTarget(rt); await pr; if (avisos.length > ant) return;
+      const rt = R.getRenderTarget(); R.setRenderTarget(IMG.lienzo); const pr = R.compileAsync(g, cam, esc); R.setRenderTarget(rt); await pr; if (avisos.length > ant) return;
       for (const [s, f, os] of grupo) for (const o of os) { o.userData.simple = s; o.userData.fina = f; if (nivel) o.material = f; }
     } catch (e) { console.error(e); falla('No se pudo preparar un material: ' + (e?.message || e)); }
     await new Promise(r => setTimeout(r, 30));
@@ -441,7 +434,7 @@ let afinando = false; async function afinar() { // prepara cada material fino si
 // un cuarto de segundo por cada programa, y un decimo cuando aparecia de cerca un tipo de persona nuevo, con sus ocho fotos juntas. Se puede volver a llamar cuando se agrega algo: lo que ya esta no se repite
 async function estrena() {
   V?.probador(); const M = new Map(), cuadro = () => new Promise(r => requestAnimationFrame(r)), F = new Set(); esc.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material || [])) M.set(m.uuid + (o.isSkinnedMesh ? 'h' : '') + (o.isInstancedMesh ? 'r' : '') + (o.instanceColor ? 'c' : ''), o); });
-  const L = [...M.values()], esperan = []; for (let i = 0; i < L.length;) { const t = performance.now(); while (i < L.length && performance.now() - t < 3) { const lote = L.slice(i, i += 4), rt = R.getRenderTarget(); R.setRenderTarget(comp.renderTarget1); esperan.push(R.compileAsync({ traverse: f => lote.forEach(f), traverseVisible() { } }, cam, esc)); R.setRenderTarget(rt); } await cuadro(); }
+  const L = [...M.values()], esperan = []; for (let i = 0; i < L.length;) { const t = performance.now(); while (i < L.length && performance.now() - t < 3) { const lote = L.slice(i, i += 4), rt = R.getRenderTarget(); R.setRenderTarget(IMG.lienzo); esperan.push(R.compileAsync({ traverse: f => lote.forEach(f), traverseVisible() { } }, cam, esc)); R.setRenderTarget(rt); } await cuadro(); }
   await Promise.all(esperan); for (const p of R.info.programs) { const t = performance.now(); p.getUniforms(); p.getAttributes(); if (performance.now() - t > 1) await cuadro(); } // three.js le pregunta a la placa por cada variable del programa recien al usarlo, y cada pregunta espera a que la placa termine lo que estaba haciendo
   if (tactil) return; // en el telefono la memoria no sobra: las fotos suben cuando hacen falta
   const foto = t => { if (t?.isTexture && t.version && !t.isRenderTargetTexture && R.properties.get(t).__version !== t.version) F.add(t); }; for (const o of L) for (const m of [].concat(o.material)) { for (const k in m) foto(m[k]); const u = R.properties.get(m).uniforms; for (const k in u) foto(u[k]?.value); }
@@ -488,7 +481,6 @@ function dibujaSombras(g, luces, escena, camara) {
   SOLO.children = MUEVEN.filter(seVe); ocupados.fill(0); SOLO.children.forEach(ocupa); const limpia = R.clear; R.clear = () => { }; R.shadowMap.needsUpdate = true; f(luces, SOLO, camara); R.clear = limpia; // sin borrar lo que se copio
 }
 { const f = durante(D.SOMBRAS, dibujaSombras), g = R.shadowMap.render.bind(R.shadowMap); R.shadowMap.render = (...a) => { if (!A.sombraFuerza) R.shadowMap.needsUpdate = false; if (!R.shadowMap.needsUpdate || !a[0].length) return g(...a); const antes = V?.dobles(true); a[2].layers.enable(SOLO_SOMBRA); f(g, ...a); a[2].layers.disable(SOLO_SOMBRA); V?.dobles(antes); }; } // three las dibuja en el medio de otra etapa
-function cronometra() { comp.passes.forEach((p, i) => { p.render = durante(i === 0 ? D.ESCENA : p === ao ? D.OCLUSION : D.FINAL, p.render.bind(p)); }); }
 function informa(ah) {
   const r = reloj, dt = ah - r.t; if (dt < 500 || !r.n) return; const c = S.cols.medidas; let s = 0; c[0] = r.n / dt * 1000; c[1] = dt / r.n; c[2] = r.peor; cpu.forEach((v, i) => { c[T_DIBUJO + i] = v / r.n; s += v / r.n; }); c[3] = s;
   if (!ext) c[4] = -1; else if (nPlaca) { s = 0; gpu.forEach((v, i) => { c[T_PLACA + i] = v / nPlaca; s += v / nPlaca; }); c[4] = s; gpu.fill(0); nPlaca = 0; }
@@ -511,10 +503,10 @@ let avisaLuz = 0, ulS = 0, ult = performance.now(), lentos = 0, cuenta = 0, list
 function cuadro() {
   proximo(cuadro); const ah = performance.now(), real = ah - ult; if (A.tope && lista && real < 1000 / A.tope - 3) return; const dt = Math.min(.1, real / 1000); ult = ah; if (!lista || mando[M.VISTO] === 0) { reloj.t = ah; reloj.n = 0; cpu.fill(0); return; }
   juntaPlaca(); etapa(D.RECIBE); recibe(); etapa(D.CAMARA); aplica(); camara(dt); acostumbra(dt, OJO.ya || mando[M.TELE] !== OJO.salto); OJO.ya = false; OJO.salto = mando[M.TELE]; R.info.reset();
-  U.t.value = uC.t.value = ah / 1000; fin.uniforms.t.value = (ah / 1000) % 10; domo.position.copy(cam.position); PUL?.cuadro(ah / 1000); (MARCA ??= ponerMarca(esc, piso))(E.destino || null, ah / 1000, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), E.hora > 19);
+  U.t.value = uC.t.value = ah / 1000; IMG.t.value = (ah / 1000) % 10; domo.position.copy(cam.position); PUL?.cuadro(ah / 1000); (MARCA ??= ponerMarca(esc, piso))(E.destino || null, ah / 1000, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), E.hora > 19);
   if (bandera) { const p = bandera.geometry.attributes.position, b = bandera.userData.b; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 1.7 - ah * .006) * .11 * x; p.array[i * 3 + 1] = b[i * 3 + 1] - x * x * .018; } p.needsUpdate = true; }
   etapa(D.DETALLE); mirar(cam, LZ.height); repartir(false); if (OE?.cuadro(cam)) cambiaQuieto(); trabaja(); vive(dt); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > 1000 / A.sombraHz - 4) { /* 4 ms de changüí: los cuadros no caen justo */ ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
-  { const v = cam.position.z > -2900; if (scene_ && scene_.visible !== v) scene_.visible = suelito.visible = v; } etapa(D.DETALLE); recorta(); repasa(); etapa(D.ESCENA); mueveRio(R, ah / 1000, dt, cam); comp.render(); if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
+  { const v = cam.position.z > -2900; if (scene_ && scene_.visible !== v) scene_.visible = suelito.visible = v; } etapa(D.DETALLE); recorta(); repasa(); etapa(D.ESCENA); mueveRio(R, ah / 1000, dt, cam); IMG.escena(); if (IMG.hayContacto) IMG.sombra(); IMG.final(); if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
   const v = mando[M.SEG] * 1000 + mando[M.MS]; if (v !== vMando) { vMando = v; const l = clock() - v; if (l < 1000) reloj.lat = reloj.lat ? reloj.lat * .9 + l * .1 : l; } reloj.n++; reloj.total = (reloj.total || 0) + 1; reloj.peor = Math.max(reloj.peor, real); informa(ah);
   if (A.solo && fino && real < 400 && ++cuenta > 12) { lentos = lentos ? lentos * .96 + real * .04 : real; if (cuenta > 100 && lentos > 36) { if (DPR > .8) { DPR = Math.max(.75, DPR * .8); medir(); } else if (nivel) { nivel = 0; esc.traverse(o => { if (o.isMesh && o.userData.simple) o.material = o.userData.simple; }); } cuenta = lentos = 0; } }
 }
@@ -574,7 +566,6 @@ const CERCANOS = [], PICAN = []; let tP = 0;
 function junto(q) { reparte(q.todas, q.n, cam.position, [{ L: [q.M], hasta: 14 }, { L: [q.F], hasta: q.r }], 5); q.M.visible = q.M.count > 0; q.F.visible = q.F.count > 0; }
 async function poblar() {
   V = await cargarVida({ materiaGente, animaEnPlaca, tGente, sol: luzDir, madera: m => materiaFina(m.name === 'cuero' ? 'tela' : m.name, m.color, '#d39a2c') }); esc.add(V.grupo);
-  if (ao) { const f = ao._renderOverride; ao._renderOverride = function (...a) { V.normales(true); fondos(false); f.apply(this, a); fondos(true); V.normales(false); }; }
   const pone1 = (s, x, z, g) => { s.caja.position.set(x, piso(x, z), z); s.caja.rotation.y = g; return s; }, az2 = L => L[Math.floor(azar() * L.length)], P = Math.PI;
   for (const v of VECINOS) { const s = V.persona(v.q, 'Idle_Loop', { rol: 'vecino', i: v.i, j: v.j }), [x, z, g] = v.rutina[1]; pone1(s, x, z, g); s.id = v.id; s.caja.scale.setScalar(1); }
   for (const { q, x, z, g, rol } of parados()) pone1(V.persona(q, azar() < .6 ? 'Idle_Talking_Loop' : 'Idle_Loop', { rol }), x, z, g); // el mercado: los que venden parados y los que compran

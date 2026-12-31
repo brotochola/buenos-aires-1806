@@ -24,10 +24,9 @@ export const GRUPOS = [
     { k: 'solo', n: 'Bajar la resolución si va lento', de: SI, valores: [0] }, // prendido solo en Automatica: ver calcula()
   ]],
   ['Oclusión: lo oscuro de los rincones', [
-    { k: 'ocl', n: 'Calcularla en vivo', de: SI, valores: [0, 0, 0, 1], rehace: 'oclusion' },
-    { k: 'oclMitad', n: 'A media resolución', de: SI, valores: [1], rehace: 'oclusion' },
-    { k: 'oclRadio', n: 'Radio', de: [.2, 4, .1], u: 'm', valores: [1.6], rehace: 'oclusion' },
-    { k: 'oclMuestras', n: 'Muestras', de: [4, 32, 2], valores: [10], rehace: 'oclusion' },
+    { k: 'ocl', n: 'Calcularla en vivo', de: SI, valores: [0, 0, 1, 1], tactil: 0, rehace: 'oclusion' },
+    { k: 'oclRadio', n: 'Radio', de: [.2, 4, .1], u: 'm', valores: [1], rehace: 'oclusion' },
+    { k: 'oclMuestras', n: 'Muestras', de: [4, 32, 2], valores: [10, 10, 10, 16], rehace: 'oclusion' },
     { k: 'oclFuerza', n: 'Fuerza', de: [0, 100, 5], u: '%', valores: [90], rehace: 'oclusion' },
   ]],
   ['Gente: con cuánto detalle', [

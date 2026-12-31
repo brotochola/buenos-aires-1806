@@ -6,7 +6,6 @@
 //   recorta()         una vez por cuadro, justo antes de dibujar
 //   entra(x, y, z, r) si una esfera toca la vista; entraSombra, si la toca la sombra de alguien
 //   envia(a, n)        manda a la placa solo los primeros n lugares de una columna, y no la columna entera
-//   fondos(si)        prende o apaga la pasada previa de las hojas
 //   perezoso(o)       mientras `o` no se ve, no se recalculan las matrices de lo que tiene adentro (los huesos, sobre todo)
 //   congela(o)        lo que no se mueve nunca: su matriz se calcula una sola vez, y despues ni se recorre
 //   soloLoQueSeVe(e)  lo que esta apagado tampoco se recorre: su posicion se calcula al volver a prenderlo
@@ -37,7 +36,6 @@ function fondo(q) {
   const { im, v } = q, f = q.f = new THREE.InstancedMesh(im.geometry, undefined, 1); f.instanceMatrix = v.instanceMatrix; f.name = im.name; f.frustumCulled = false; f.castShadow = false; f.matrixAutoUpdate = false; f.renderOrder = -1; f.boundingSphere = new THREE.Sphere();
   for (const [k, get] of [['geometry', () => im.geometry], ['material', () => im.material.userData.partes?.[0] || im.material]]) Object.defineProperty(f, k, { get, set() { } }); im.add(f);
 }
-export const fondos = si => { for (const { v, f } of LISTAS) if (f) f.visible = si && v.visible; }; // las pasadas que vuelven a dibujar la escena con otro material no los necesitan
 const seVe = o => { for (; o.parent; o = o.parent) if (!o.visible) return false; return o.isScene; };
 export function recorta() {
   for (const q of LISTAS) {

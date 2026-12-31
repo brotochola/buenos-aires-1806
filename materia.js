@@ -186,6 +186,7 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
   const m = new THREE.MeshStandardMaterial({ color: base, roughness: ASPERO[nombre] ?? .92, metalness: nombre === 'bronce' ? .75 : nombre === 'hierro' ? .35 : 0, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide });
   if (extra) { const { flota, campo, ruina, junta, ...x } = extra; Object.assign(m, x); if (campo) m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; } if (horno) m.defines = { ...m.defines, HORNO: '' };
   if (nombre === 'ventana_luz') m.emissive.set('#ff9a3d');
+  if (nombre === 'hoja' || nombre === 'junco') sinContacto(m);
   const hoja = nombre === 'hoja', P = k => `vec3(${T[k].p.join(',')})`, M = k => T[k].m.toFixed(2), en = (...l) => l.includes(a) ? 1 : 0;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, { tono: { value: new THREE.Color(tono) } }, horno?.tLuz ? horno : null);
@@ -514,13 +515,15 @@ export function materiaRio() {
 }
 
 // ---------- plantas del campo ----------
+// En las hojas la sombra de contacto (imagen.js) casi no va: una mata son laminas finas que se tapan entre si, y quedaba negra. Para que se sepa donde hay hojas, dejan en cero el alfa de la imagen
+export const sinContacto = m => Object.assign(m, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.ZeroFactor });
 // Hojas y ramas en tarjetas recortadas. La luz pasa a traves de la hoja, y el viento las mueve segun la altura
 // enDos: para donde hay muchas hojas pisadas (los cercos y las quintas). En una copa se pisan veinte tarjetas, y cada una calculaba la luz entera para quedar tapada por la siguiente.
 //   Primero va una pasada que solo escribe la profundidad, con el recorte de la hoja y sin luz (parte 'fondo'); despues la del color, que no recorta nada y pinta solo donde la profundidad es
 //   exactamente la suya (parte 'color'): cada punto se ilumina una vez. Las dos partes van en userData.partes, y las usa porVista(), en recorte.js. El material entero queda para las sombras.
 export function materiaPlanta(map, { viento = .02, hoja = true, corte = .42, rugosa = hoja ? .72 : .92, ambiente = .5, enDos = false, parte = '' } = {}) {
   const m = new THREE.MeshStandardMaterial({ map, roughness: rugosa, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, vertexColors: true, alphaTest: hoja && parte !== 'color' ? corte : 0 }); m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; m.envMapIntensity = ambiente; if (hoja && parte !== 'color') m.alphaToCoverage = true;
-  if (parte === 'fondo') m.colorWrite = false; if (parte === 'color') { m.depthFunc = THREE.EqualDepth; m.depthWrite = false; } if (enDos) m.userData.partes = ['fondo', 'color'].map(parte => materiaPlanta(map, { viento, hoja, corte, rugosa, ambiente, parte }));
+  if (parte === 'fondo') m.colorWrite = false; else sinContacto(m); if (parte === 'color') { m.depthFunc = THREE.EqualDepth; m.depthWrite = false; } if (enDos) m.userData.partes = ['fondo', 'color'].map(parte => materiaPlanta(map, { viento, hoja, corte, rugosa, ambiente, parte }));
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#b8452a') } }); s.vertexShader = VERT(s.vertexShader).replace('#include <common>', `#include <common>\nuniform float t;${hoja && viento < .1 ? 'varying vec3 vTo;' + TONO : ''}`); if (hoja && viento < .1) s.vertexShader = s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvTo=vec3(1.);\n#ifdef USE_INSTANCING\nvTo=tonoDe(instanceMatrix[3].xz);\n#endif');
     if (viento) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
