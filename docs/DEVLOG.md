@@ -1201,6 +1201,36 @@ Con los botones de vistas se pasa de la plaza al campo en un instante, y la pant
 
 **Falta el juego.** Es la misma idea para el piso, las plantas y los cultivos, y se hace cuando estén puestas las plantas nuevas.
 
+## 55. La ropa con física, y el editor armado como el juego
+
+Facundo quiere la ropa con física en el juego, y ahí hay lugar para poco: con 20 personas de cerca, la tela sola se llevaba 15 de los 16,7 ms de cada cuadro. Este capítulo es cómo se la prepara para que entre. Todavía no entró: primero él la mira en el editor.
+
+**¿Por qué no la hace Rapier?** La versión 0.21 trae tela, y Facundo preguntó con razón. Se probó la misma pollera, con las mismas piernas caminando, en tres motores:
+
+| | Por cuadro | Cuánto se estira |
+|---|---|---|
+| La nuestra, en JavaScript | 0,25 ms | 8 a 11 % |
+| Rapier 0.21, la más barata de 72 combinaciones que anduvo bien | 10,5 ms | |
+| [rapier-cloth](https://github.com/botrail/rapier-cloth), compilado para Windows | 5,4 ms | 18 % |
+
+Rapier resuelve cualquier tela contra cualquier cosa. La nuestra sabe que es una pollera: que las dos primeras filas van cosidas a la cadera, que lo que hay adentro son dos piernas, y cuánto aire tiene abajo cada nudo. Por eso cuesta tanto menos.
+
+**El editor, en tres hilos.** Corría entero en la página. Ahora es como el juego:
+
+| Hilo | Qué hace |
+|---|---|
+| La página ([editor.js](../mundo/vida/editor/editor.js)) | El panel, las teclas y las recetas. Ya no carga three.js |
+| El dibujo ([dibujo.js](../mundo/vida/editor/dibujo.js)) | three.js: las personas, las caras y colgar la tela fina de la red |
+| La física ([fisica.js](../mundo/vida/editor/fisica.js)) | Rapier para el que camina, y la tela, a 60 pasos por segundo |
+
+**La física tiene que saber dónde está cada pierna.** Los huesos los mueve three.js en el hilo de dibujo, y pedírselos llegaría tarde. Entonces cada animación se graba una vez en una tabla, y con ella la física llega sola a la misma postura: en las cinco personas con tela, la diferencia más grande fue de 0,9 mm. Al dibujo tampoco se le manda dónde está la tela, sino cuánto se apartó de donde la llevarían los huesos. Se lo suma a los huesos que está dibujando, y así la ropa nunca queda atrás del cuerpo. Es [ropaviva.js](../mundo/vida/ropaviva.js), y no sabe nada del editor: es lo que usaría el juego.
+
+**La tela es caótica.** Las fotos de antes y de ahora no daban iguales, y parecía un error. La cuenta es exactamente la misma: con los mismos huesos, 0 mm de diferencia. Pero si a la tela se la corre una millonésima de metro, en medio segundo un rebozo está 5 a 11 centímetros en otro lado: cayó con otros pliegues, igual de buenos. Desde ahora la ropa no se compara por foto, sino por cuánto se estira, cuánto se mete en las piernas y si tiembla al frenar. Lo mide [ropa.mjs](../pruebas/ropa.mjs).
+
+**De paso.** Al pasear, si dos se cruzan se esquivan: antes se atravesaban. Y al hablar, la cabeza acompaña los acentos con un cabeceo chiquito. Tenía que hacerlo desde el principio, pero esa línea había quedado adentro de un comentario.
+
+**Cuánto rinde.** Con 16 personas de rebozo y pollera caminando, el editor pasó de 27 a 48 cuadros por segundo. Lo que lo frena ya no es la tela, sino las 16 caras y mandar todo a la placa.
+
 ## 57. Los hilos comparten memoria
 
 El juego usa tres hilos: la página, la física y el dibujo. Hasta ahora se pasaban los datos en sobres: uno llena el sobre, lo entrega y espera que vuelva vacío. Facundo decidió usar memoria compartida (SharedArrayBuffer) y mudar el sitio a Vercel, porque el navegador pide dos cabeceras que GitHub Pages no deja poner.

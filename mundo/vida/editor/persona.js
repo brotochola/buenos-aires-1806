@@ -1,21 +1,22 @@
 // Una persona entera, armada desde su receta (receta.js): el cuerpo y la ropa de un modelo, la cabeza en vivo de cualquiera, pelo, pañuelo, sombrero, tela con fisica y andar.
 //   const p = await Persona.nace(receta, escena)   la arma y la suma a la escena
 //   await p.usa(receta)                            la cambia; devuelve false si cambio el cuerpo: ahi hay que hacerla de nuevo
-//   p.anda(dt, M); p.gesticula(dt, M); p.cae(dt, M)   un cuadro, en tres partes para poder medirlas por separado. M: lo que dice el panel (ver editor.js)
+//   p.pone(e); p.gesticula(dt, mira); p.cuelga(hora)   un cuadro, en tres partes para poder medirlas por separado: los huesos, la cara y la tela
+// Por donde anda, a que velocidad y como cae la tela lo decide el hilo de fisica (fisica.js). e: lo que dice de esta persona: { x, z, giro, anda, t, tPaso, charla, paso }
 import * as THREE from '../../../src/lib/three.js';
 import { GLTFLoader, clone } from '../../../src/lib/three.js';
 import { traeCabeza, traeRasgosDeTodos, traePelos, ponCabeza, creaCara, foto, Animo } from '../cara.js';
 import { deformaciones } from '../cara/rasgos.js';
 import { MUJERES, CON_PANO } from './receta.js';
-import { cualEs, tiñe, colorDe, conFisica, redesDe, rehace, completaMujer, cose, pasoDeTela, muestraRed } from './ropa.js';
-const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), v = new THREE.Vector3(), w = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), eu = new THREE.Euler(0, 0, 0, 'YXZ'), Y = new THREE.Vector3(0, 1, 0);
-export const ANDARES = { Walk_Formal_Loop: 'Paso de paseo', Walk_Loop: 'Paso de todos los días', Walk_Farol: 'Con el farol en alto', Jog_Fwd_Loop: 'Al trote', Sprint_Loop: 'Corriendo' };
+import { CLIPS, PRIMER_PASO, FISICAS, clamp } from './datos.js';
+import { cualEs, tiñe, colorDe, redesDe, molde, rehace, completaMujer, cose, cuelga, enchufa, muestraRed } from './ropa.js';
+const PI = Math.PI, v = new THREE.Vector3(), w = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), eu = new THREE.Euler(0, 0, 0, 'YXZ'), Y = new THREE.Vector3(0, 1, 0);
 
 // ---------- los modelos ----------
 const DE_LA_CABEZA = /^(pelo|mota|ojo|panuelo|sombrero|cinta|hebilla|patillas)/, modelos = {}; // lo que va en la cabeza se saca del cuerpo: se vuelve a poner segun la receta
 export const modelo = q => modelos[q] ??= new GLTFLoader().loadAsync(new URL('../' + q + '.glb', import.meta.url).href).then(g => prepara(g, q));
 async function prepara(g, q) {
-  const D = await traeCabeza(q), raiz = g.scene, fuera = [], T = { q, D, raiz, clips: Object.fromEntries(g.animations.map(a => [a.name, a])), mz: new THREE.AnimationMixer(raiz), sueltos: {}, velocidades: {} }; raiz.traverse(o => { if (o.isMesh && (/^(lejos|puntito)/.test(o.name) || /^lejos/.test(o.material.name))) fuera.push(o); }); fuera.forEach(o => o.removeFromParent());
+  const D = await traeCabeza(q), raiz = g.scene, fuera = [], T = { q, D, raiz, clips: Object.fromEntries(g.animations.map(a => [a.name, a])), mz: new THREE.AnimationMixer(raiz), sueltos: {}, moldes: {} }; raiz.traverse(o => { if (o.isMesh && (/^(lejos|puntito)/.test(o.name) || /^lejos/.test(o.material.name))) fuera.push(o); }); fuera.forEach(o => o.removeFromParent());
   raiz.traverse(o => { if (!o.isMesh) return; const m = o.material, n = cualEs(m); m.side = THREE.DoubleSide; m.metalness = n === 'hebilla' || n.startsWith('botones') ? .8 : 0; o.castShadow = o.receiveShadow = true; o.frustumCulled = false;
     if (n === 'piel') m.roughness = .68; if (/^(camisa|piel)/.test(n)) { m.polygonOffset = true; m.polygonOffsetFactor = 2; m.polygonOffsetUnits = 40; } if (n === 'abajo' && !MUJERES.has(q)) { m.polygonOffset = true; m.polygonOffsetFactor = 4; m.polygonOffsetUnits = 120; } // los hombres llevan la camisa por afuera del pantalon
     if (n === 'piel') T.piel = o; if (DE_LA_CABEZA.test(n)) (T.sueltos[n] ??= []).push(enMetros(o, D.escala)); });
@@ -28,7 +29,9 @@ async function prepara(g, q) {
 // lo que va en la cabeza pesa entero en ese hueso: alcanza con la malla quieta, en metros
 function enMetros(o, e) { const P = o.geometry.attributes.position, N = o.geometry.attributes.normal, n = P.count, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), m = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p.set([P.getX(i) * e, P.getY(i) * e, P.getZ(i) * e], i * 3); m.set([N.getX(i), N.getY(i), N.getZ(i)], i * 3); } g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(m, 3)); if (o.geometry.attributes.uv) g.setAttribute('uv', o.geometry.attributes.uv); g.setIndex(o.geometry.index); return { g, m: o.material }; }
 // a que velocidad hay que llevarla para que el pie apoyado no patine: lo que retrocede ese pie en el paso
-function velocidad(T, clip) { return T.velocidades[clip] ??= (() => { const c = T.clips[clip].duration, F = 48, V = [], h = ['ball_l', 'ball_r'].map(n => T.raiz.getObjectByName(n)); T.mz.stopAllAction(); T.mz.clipAction(T.clips[clip]).play(); const pies = Array.from({ length: F + 1 }, (_, i) => { T.mz.setTime(i / F * c * .9999); T.raiz.updateMatrixWorld(true); return h.map(b => b.getWorldPosition(new THREE.Vector3())); }); for (let i = 0; i < F; i++) { const q = pies[i][0].y < pies[i][1].y ? 0 : 1; V.push((pies[i][q].z - pies[i + 1][q].z) * F / c); } V.sort((a, b) => a - b); return Math.max(.3, V[Math.floor(F * (/Sprint|Jog/.test(clip) ? .8 : .5))]); })(); }
+function velocidad(T, clip) { const c = T.clips[clip].duration, F = 48, V = [], h = ['ball_l', 'ball_r'].map(n => T.raiz.getObjectByName(n)); T.mz.stopAllAction(); T.mz.clipAction(T.clips[clip]).play(); const pies = Array.from({ length: F + 1 }, (_, i) => { T.mz.setTime(i / F * c * .9999); T.raiz.updateMatrixWorld(true); return h.map(b => b.getWorldPosition(new THREE.Vector3())); }); for (let i = 0; i < F; i++) { const q = pies[i][0].y < pies[i][1].y ? 0 : 1; V.push((pies[i][q].z - pies[i + 1][q].z) * F / c); } V.sort((a, b) => a - b); return Math.max(.3, V[Math.floor(F * (/Sprint|Jog/.test(clip) ? .8 : .5))]); }
+// las de todos sus pasos, en el orden de CLIPS; null, el que no tiene
+const velocidades = T => T.pasos ??= CLIPS.map((c, i) => i >= PRIMER_PASO && T.clips[c] ? velocidad(T, c) : null);
 
 // ---------- calzar algo en otra cabeza ----------
 // La deformacion pareja (girar, correr, estirar) que mejor lleva el craneo de uno al de otro. Los puntos son los mismos en todos: es una cuenta de minimos cuadrados
@@ -44,10 +47,10 @@ const CORTOS = /^(short|mota)/, OSCURA = new THREE.Color(.27, .165, .115), CUERO
 export class Persona {
   static async nace(R, escena, opciones = {}) { const [T, rasgos] = await Promise.all([modelo(R.q), traeRasgosDeTodos()]), p = new Persona(T, rasgos, escena, opciones); await p.usa(R); return p; }
   constructor(T, rasgos, escena, { detalle, red = '36x13' }) {
-    Object.assign(this, { T, rasgos, escena, red, detalle, R: null, telas: [], tocado: [], x: 0, z: 0, ox: 0, oz: 0, g: 0, v: 0, t: 0, manual: 0, cabeza: { gira: 0, sube: 0, ladea: 0 }, ojo: new THREE.Vector3(), charlando: 0, telaViva: false, tri: null });
+    Object.assign(this, { T, rasgos, escena, red, detalle, R: null, telas: [], tocado: [], x: 0, z: 0, g: 0, t: 0, cabeza: { gira: 0, sube: 0, ladea: 0 }, gira: [0, 0, 0], ojo: new THREE.Vector3(), telaViva: false, tri: null });
     const r = this.raiz = clone(T.raiz), H = this.H = {}, P = this.prendas = {}, fuera = []; let esqueleto = null; r.traverse(o => { if (o.isBone) H[o.name] = o; if (!o.isMesh) return; const n = cualEs(o.material); if (DE_LA_CABEZA.test(n)) return fuera.push(o); o.userData.original = o.material; o.material = o.material.clone(); if (o.isSkinnedMesh) { if (esqueleto) o.skeleton = esqueleto; else esqueleto = o.skeleton; } /* todas las prendas usan los mismos huesos: se calculan una sola vez */ (P[n] ??= []).push(o); }); fuera.forEach(o => o.removeFromParent()); this.esqueleto = esqueleto;
     const piel = this.piel = P.piel[0]; this.colorBlusa = { value: new THREE.Color() }; piel.geometry = T.pielSinCabeza; this.pielDeFabrica = piel.material.color.clone();
-    const mz = this.mz = new THREE.AnimationMixer(r); this.ac = Object.fromEntries(Object.entries(T.clips).map(([n, c]) => [n, mz.clipAction(c)])); this.quieta = this.ac.Idle_Loop.play(); this.habla = this.ac.Idle_Talking_Loop.play(); this.habla.setEffectiveWeight(0); this.paso('Walk_Formal_Loop'); r.visible = false; escena.add(r); // se muestra cuando ya tiene cabeza
+    const mz = this.mz = new THREE.AnimationMixer(r); this.ac = CLIPS.map(c => T.clips[c] ? mz.clipAction(T.clips[c]) : null); [this.quieta, this.habla] = this.ac; this.quieta.play(); this.habla.play().setEffectiveWeight(0); this.camina = null; this.sinGirar = ['neck_01', 'head'].map(n => [H[n], H[n].quaternion.clone()]); r.visible = false; escena.add(r); // se muestra cuando ya tiene cabeza
   }
   // ---------- ponerle la receta ----------
   async usa(R) {
@@ -86,33 +89,32 @@ export class Persona {
   // ---------- la fisica de la ropa ----------
   viste() { if (CON_PANO.has(this.T.q)) for (const o of this.prendas.manto) o.visible = this.R.man; }
   conTela(si, red = this.red) { // la primera vez que se la pide, hay que armar la red: tarda
-    if (!conFisica(this.T.q)) return; if (red !== this.red || !si) { for (const t of this.telas) t.descose(); this.telas = []; this.red = red; } this.telaViva = si; if (si && !this.telas.length) { const L = redesDe(this.T, red); this.telas = Object.keys(L).map(k => cose(L[k], this.prendas[k], k)); } this.pinta(); this.viste(); }
+    if (!FISICAS.has(this.T.q)) return; if (red !== this.red || !si) { for (const t of this.telas) t.descose(); this.telas = []; this.red = red; } this.telaViva = si; if (si && !this.telas.length) { const L = redesDe(this.T, red); this.telas = Object.keys(L).map(k => cose(L[k], this.prendas[k], k)); } this.pinta(); this.viste(); }
+  // lo que tiene que saber la fisica de esta persona: de que molde es su ropa (se lo pide con molde()), cuales telas lleva puestas y a que velocidad va cada paso
+  get paraLaFisica() { const L = this.telas.filter(t => t.malla.visible); return { k: L.length ? this.T.q + ':' + this.red : null, puestas: L.map(t => t.cual), pasos: velocidades(this.T) }; }
+  molde() { return molde(this.T, this.red); }
+  enchufa(M) { for (const t of this.telas) enchufa(t, M?.[t.cual]); } // M: por donde llega cada tela
   // ---------- cuantos triangulos ----------
   conDetalle(d) { this.detalle = d; if (!d) return null; this.tri = this.cara.detalle(d); this.cara.actualiza(); return this.tri; } // y se rehace en el momento: los puntos que antes no se usaban quedaron donde estaban
   triangulos() { const de = o => { const g = o.geometry, n = g.index ? g.index.count : g.attributes.position.count; return Math.min(n, g.drawRange.count) / 3; }; let ropa = 0, tocado = 0; for (const L of Object.values(this.prendas)) for (const o of L) if (o.visible) ropa += de(o); for (const o of this.tocado) tocado += de(o); return { ...this.tri, ropa, tocado }; }
 
   // ---------- cada cuadro ----------
-  paso(clip) { if (!this.ac[clip]) clip = 'Walk_Formal_Loop' in this.ac ? 'Walk_Formal_Loop' : 'Walk_Loop'; if (clip === this.clip) return; this.camina?.stop(); this.clip = clip; this.camina = this.ac[clip].reset().play(); this.camina.setEffectiveWeight(0); this.ritmo = velocidad(this.T, clip); }
-  // M.modo: 'quieta', 'lugar' (camina sin moverse), 'pasea'. M.eje: [adelante, costado] de las teclas, o null. M.ritmo: que tan rapido
-  anda(dt, M) {
-    this.t += dt; if (M.eje && (M.eje[0] || M.eje[1])) this.manual = 8; else this.manual = Math.max(0, this.manual - dt); const max = this.ritmo * M.ritmo; let quiere = 0, dobla = 0;
-    if (this.manual > 0 && M.eje) { quiere = M.eje[0] > 0 || M.eje[1] && !M.eje[0] ? max : 0; dobla = M.eje[1] * 2.2; } else if (M.modo === 'lugar') quiere = max;
-    else if (M.modo === 'pasea') { const c = this.t % 16; quiere = c > 13.6 ? 0 : max; dobla = c < 4 ? 0 : c < 5.6 ? 1.1 : c < 9 ? .28 : c < 10.4 ? -1.6 : 0; if (Math.hypot(this.x - this.ox, this.z - this.oz) > 5) { const a = Math.atan2(this.ox - this.x, this.oz - this.z) - this.g; dobla = clamp(Math.atan2(Math.sin(a), Math.cos(a)) * 2, -1.2, 1.2); } } // pasea sola: derecho, dobla, se para y vuelve
-    this.v += clamp(quiere - this.v, -3 * dt, 2.2 * dt); if (this.v > .05 || this.manual > 0) this.g += dobla * dt; const enElLugar = M.modo === 'lugar' && !this.manual; if (!enElLugar) { this.x += Math.sin(this.g) * this.v * dt; this.z += Math.cos(this.g) * this.v * dt; } else this.g -= Math.atan2(Math.sin(this.g), Math.cos(this.g)) * Math.min(1, dt * 3);
-    this.charlando += ((this.animo.plan ? 1 : 0) - this.charlando) * (1 - Math.exp(-dt * 3)); const k = clamp(this.v / (this.ritmo * .55), 0, 1); this.camina.setEffectiveWeight(k); this.camina.timeScale = Math.max(.35, this.v / this.ritmo); this.quieta.setEffectiveWeight((1 - k) * (1 - this.charlando)); this.habla.setEffectiveWeight((1 - k) * this.charlando); // cuando habla, habla con las manos
-    this.raiz.position.set(this.x, 0, this.z); this.raiz.rotation.y = this.g; this.mz.update(dt); this.raiz.updateMatrixWorld(true);
+  pone(e) {
+    if (this.camina !== this.ac[e.paso]) { this.camina?.stop(); this.camina = this.ac[e.paso].reset().play(); } const { camina, quieta, habla } = this, k = e.anda; this.x = e.x; this.z = e.z; this.g = e.giro;
+    for (const [a, t, w] of [[quieta, e.t, (1 - k) * (1 - e.charla)], [habla, e.t, (1 - k) * e.charla], [camina, e.tPaso, k]]) { a.time = t % a.getClip().duration; a.setEffectiveWeight(w); } // cuando habla, habla con las manos
+    for (const [h, q] of this.sinGirar) h.quaternion.copy(q); this.mz.update(0); for (const [h, q] of this.sinGirar) q.copy(h.quaternion); // three no vuelve a poner un hueso si la animacion no cambio, y gesticula() le suma el giro de la cabeza
+    this.raiz.position.set(this.x, 0, this.z); this.raiz.rotation.y = this.g; this.raiz.updateMatrixWorld(true);
   }
   tuerce(h, gira, sube, ladea) { q1.setFromAxisAngle(Y, -this.g).multiply(h.parent.getWorldQuaternion(new THREE.Quaternion())); q2.setFromEuler(eu.set(-sube, gira, ladea)); h.quaternion.premultiply(q1).premultiply(q2).premultiply(q1.invert()); h.updateMatrixWorld(true); }
-  // primero van los ojos; la cabeza los sigue mas despacio, y nunca del todo. M.mira: el punto que mira, o null
-  gesticula(dt, M) {
-    const { cara, cabeza, animo, H, ojo, t } = this, o = cara.ojos; ojo.set((o[0].x + o[1].x) / 2, o[0].y, o[0].z).applyMatrix4(cara.cabeza.matrixWorld);
-    const F = v.setFromMatrixColumn(cara.cabeza.matrixWorld, 2).normalize().applyAxisAngle(Y, -this.g), traeG = Math.atan2(F.x, F.z) * .85, traeS = Math.asin(clamp(F.y, -1, 1)) * .85; let gy = 0, gx = 0, mira = false; if (M.mira) { v.copy(M.mira).sub(ojo).applyAxisAngle(Y, -this.g); const a = Math.atan2(v.x, v.z); mira = Math.abs(a) < (this.mirando ? 2.1 : 1.8); if (mira) { gy = clamp(a, -1, 1) * .72; gx = clamp(Math.atan2(v.y, Math.hypot(v.x, v.z)), -.5, .5) * .6; } } this.mirando = mira; // si la camara esta atras, mira para adelante
+  // primero van los ojos; la cabeza los sigue mas despacio, y nunca del todo. aQuien: el punto que mira, o null
+  gesticula(dt, aQuien) {
+    this.t += dt; const { cara, cabeza, animo, H, ojo, t } = this, o = cara.ojos; ojo.set((o[0].x + o[1].x) / 2, o[0].y, o[0].z).applyMatrix4(cara.cabeza.matrixWorld);
+    const F = v.setFromMatrixColumn(cara.cabeza.matrixWorld, 2).normalize().applyAxisAngle(Y, -this.g), traeG = Math.atan2(F.x, F.z) * .85, traeS = Math.asin(clamp(F.y, -1, 1)) * .85; let gy = 0, gx = 0, mira = false; if (aQuien) { v.copy(aQuien).sub(ojo).applyAxisAngle(Y, -this.g); const a = Math.atan2(v.x, v.z); mira = Math.abs(a) < (this.mirando ? 2.1 : 1.8); if (mira) { gy = clamp(a, -1, 1) * .72; gx = clamp(Math.atan2(v.y, Math.hypot(v.x, v.z)), -.5, .5) * .6; } } this.mirando = mira; // si la camara esta atras, mira para adelante
     const k = 1 - Math.exp(-dt * 3.2), triste = animo.gesto === 'tristeza' ? -.12 : 0, ladea = { desconfianza: -.07, sonrisa: .05, tristeza: .06 }[animo.gesto] ?? 0; cabeza.gira += (gy + Math.sin(t * .43) * .025 + Math.sin(t * .97 + 2) * .012 - cabeza.gira) * k; cabeza.sube += (gx + triste + Math.sin(t * .61 + 1) * .014 - cabeza.sube) * k; cabeza.ladea += (ladea + Math.sin(t * .37 + 4) * .012 - cabeza.ladea) * k;
-    const G = cabeza.gira - traeG, S = cabeza.sube - traeS - (animo.golpe || 0) * .022; this.tuerce(H.neck_01, G * .4, S * .35, cabeza.ladea * .4); this.tuerce(H.head, G * .6, S * .65, cabeza.ladea * .6); // la animacion trae la cabeza gacha: se descuenta. Y acompaña los acentos con un cabeceo chiquito
-    if (mira) w.copy(M.mira); else w.set(0, 0, 2).applyQuaternion(H.head.getWorldQuaternion(q1)).add(ojo).setY(ojo.y); const mirada = cara.mira(w, animo.corrido); animo.paso(dt, cara.pesos, mirada); cara.actualiza();
+    const G = cabeza.gira - traeG, S = cabeza.sube - traeS - (animo.golpe || 0) * .022; this.gira[0] = G; this.gira[1] = S; this.gira[2] = cabeza.ladea; this.tuerce(H.neck_01, G * .4, S * .35, cabeza.ladea * .4); this.tuerce(H.head, G * .6, S * .65, cabeza.ladea * .6); // la animacion trae la cabeza gacha: se descuenta. Y acompaña los acentos con un cabeceo chiquito
+    if (mira) w.copy(aQuien); else w.set(0, 0, 2).applyQuaternion(H.head.getWorldQuaternion(q1)).add(ojo).setY(ojo.y); const mirada = cara.mira(w, animo.corrido); animo.paso(dt, cara.pesos, mirada); cara.actualiza();
   }
-  cae(dt, M) { for (const t of this.telas) { const va = this.telaViva && t.malla.visible; t.U.uFisica.value = va ? 1 : 0; if (!va) t.fis.reinicia(); else pasoDeTela(t, this.H, dt, M.viento); muestraRed(t, va && !!M.red, this.escena); } }
-  cuadro(dt, M) { this.anda(dt, M); this.gesticula(dt, M); this.cae(dt, M); }
-  vuelve(x = 0, z = 0) { this.x = this.ox = x; this.z = this.oz = z; this.g = this.v = this.manual = 0; for (const t of this.telas) t.fis.reinicia(); }
+  // hora: la del paso que se esta dibujando. ver: dibujar tambien la red y las capsulas
+  cuelga(hora, ver = false) { for (const t of this.telas) { const va = this.telaViva && t.malla.visible; if (va) cuelga(t, this.H, hora); else t.U.uFisica.value = 0; muestraRed(t, va && ver && this.H, this.escena); } }
   suelta() { for (const t of this.telas) t.suelta(); this.mz.stopAllAction(); this.raiz.removeFromParent(); this.cara.piel.geometry.dispose(); for (const o of this.tocado) o.geometry.dispose(); for (const L of Object.values(this.prendas)) for (const o of L) o.material.dispose(); this.esqueleto.dispose(); }
 }
