@@ -5,13 +5,13 @@
 # Sale, por momento:  tex/luz_*.webp (paredes y techos, mismo despliegue que ao.webp), luz_*_piso.webp y luz_*_sondas.webp
 # (una grilla de puntos en el aire, para lo que se mueve: la gente toma de ahi la luz del lugar donde esta parada)
 #   python hornear_luz.py [rayos]      despues de hornear.py y con el mismo plaza.glb
-import json, math, os, sys, time
+import json, math, os, sys, tempfile, time
 import numpy as np
 from multiprocessing import Pool
 from scipy.ndimage import distance_transform_edt
 from PIL import Image
 import hornear as H
-RAIZ, LADO, AREA, CENTRO = H.RAIZ, H.LADO, H.AREA, H.CENTRO; RAYOS = int(sys.argv[1]) if len(sys.argv) > 1 else 40; NP = 2048; PASES = os.environ.get('PASES', '/tmp/luz_pases')     # cada pase queda guardado: si se corta, sigue desde ahi
+RAIZ, LADO, AREA, CENTRO = H.RAIZ, H.LADO, H.AREA, H.CENTRO; RAYOS = int(sys.argv[1]) if len(sys.argv) > 1 else 40; NP = 2048; PASES = os.environ.get('PASES') or os.path.join(tempfile.gettempdir(), 'luz_pases')     # cada pase queda guardado: si se corta, sigue desde ahi
 MOM = [('amanecer', 7.05), ('manana', 8.8), ('atardecer', 16.9), ('noche', 20.5)]
 lin = lambda h: np.array([(lambda c: c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4)(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5)]); mix = lambda a, b, t: a + (b - a) * t
 def sua(a, b, v): v = min(1, max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v)
@@ -33,7 +33,16 @@ FOTO = {'ladrillo': ((.2313, .1333, .0864), .75), 'ladrillo_fuerte': ((.246, .13
 def albedo(mat, base): return mix(np.array(FOTO[mat][0]), base, FOTO[mat][1]) * .9 if mat in FOTO else base * (.70 if mat.startswith(('cal', 'franja')) else .75)
 
 G = {}                                                               # lo que comparten los procesos: escena, tablas y la luz del pase anterior
-def inicia(): H.abre(G['V'], G['F'])
+EN_DISCO = {}                                                        # cada proceso lee lo compartido de un archivo, sin copiarlo: en Windows un proceso nuevo no hereda la memoria del que lo creo
+def comparte(**k):
+    os.makedirs(PASES, exist_ok=True); G.update(k)
+    for n, a in k.items(): f = f'{PASES}/_{n}_{time.time_ns()}.npy'; np.save(f, a); viejo = EN_DISCO.get(n); EN_DISCO[n] = f; borra(viejo)
+def borra(f):
+    try: f and os.remove(f)
+    except OSError: pass                                             # algun proceso todavia lo tiene abierto
+def inicia(archivos):
+    for n, f in archivos.items(): G[n] = np.load(f, mmap_mode='r')
+    H.abre(G['V'], G['F'])
 def busca(prim, u, v, X):                                            # luz que sale de cada punto tocado: (momentos, n, 3)
     K = G['clase'][prim]; R = np.empty((len(MM), len(prim), 3), np.float32); a = K == 1
     if a.any(): p = prim[a]; q = G['UV'][p]; w = (1 - u[a] - v[a])[:, None]; q = q[:, 0] * w + q[:, 1] * u[a][:, None] + q[:, 2] * v[a][:, None]; xi, yi = np.clip(q.astype(int), 0, LADO - 1).T; R[:, a] = G['Ra'][:, yi, xi]
@@ -66,7 +75,7 @@ def esfera(a):                                                       # sondas en
     return A / nr, cerca / nr
 def corre(fn, P, N, que, nr=0, eje=1):
     t = time.time(); L = 40000
-    with Pool(os.cpu_count(), inicia) as pool:
+    with Pool(H.PROCESOS, inicia, (EN_DISCO,)) as pool:
         it = pool.imap(fn, [(P[i:i + L], N[i:i + L], i, nr) for i in range(0, len(P), L)])
         if eje is None: R = list(it)
         else:
@@ -105,7 +114,7 @@ def main():
     for nom, v, c, _g, mat in P: ini.append(n0); n0 += len(c); V.append(v); F.append(c + b); b += len(v); kl.append(np.full(len(c), 2 if H.MENUDO.match(nom) else 1, np.int8)); al.append(np.tile(albedo(mat, col[mat]), (len(c), 1))); ve.append(np.full(len(c), mat == 'ventana_luz'))
     cb = os.path.join(H.AQUI, 'ciudad.bin')                            # las casas de afuera (blender/ciudad.mjs): tapan luz y devuelven la del piso que tienen al pie
     if os.path.exists(cb): v = np.fromfile(cb, np.float32).reshape(-1, 3); m = len(v) // 3; V.append(v); F.append(np.arange(m * 3).reshape(-1, 3) + b); b += len(v); kl.append(np.zeros(m, np.int8)); al.append(np.zeros((m, 3))); ve.append(np.zeros(m, bool))
-    V, F, kl, al, ve = map(np.concatenate, (V, F, kl, al, ve)); O, C, UV, I = H.despliega(P); prim = np.array(ini)[O[:, 0]] + O[:, 1]; uvt = np.zeros((len(F), 3, 2), np.float32); uvt[prim] = UV; G.update(V=V, F=F, clase=kl, UV=uvt, LUCES=faroles()); print('faroles', len(G['LUCES']))
+    V, F, kl, al, ve = map(np.concatenate, (V, F, kl, al, ve)); O, C, UV, I = H.despliega(P); prim = np.array(ini)[O[:, 0]] + O[:, 1]; uvt = np.zeros((len(F), 3, 2), np.float32); uvt[prim] = UV; comparte(V=V, F=F, clase=kl, UV=uvt, LUCES=faroles()); print('faroles', len(G['LUCES']))
     t = time.time(); de, yy, xx, Qa, Na = pixeles(UV, C, I); ce = distance_transform_edt(de < 0, return_distances=False, return_indices=True); alA = np.zeros((C.max() + 1, 3)); alA[C] = al[prim]; alA = alA[de[yy, xx]].astype(np.float32); veA = np.zeros(C.max() + 1, bool); veA[C] = ve[prim]; veA = veA[de[yy, xx]]; print(f'{len(yy)/1e6:.1f} M pixeles de pared, {time.time()-t:.0f} s', flush=True)
     # piso: fino en la plaza, uno de cada cuatro mas lejos
     e = (np.arange(NP) + .5) / NP * AREA - AREA / 2; ex, ez = e + CENTRO[0], e + CENTRO[1]; fin = (np.abs(ex)[None] < 165) & (ez > -178)[:, None] & (ez < 170)[:, None]; gru = (np.arange(NP) % 4 == 1)[None] & (np.arange(NP) % 4 == 1)[:, None]; pj, pi_ = np.nonzero(fin | gru); cp = distance_transform_edt(~(fin | gru), return_distances=False, return_indices=True)
@@ -119,7 +128,7 @@ def main():
     def arma():
         Ra = np.zeros((k, LADO, LADO, 3), np.float16); Rp = np.zeros((k, NP, NP, 3), np.float16); Rm = np.zeros((k, len(F), 3), np.float16)
         for q in range(k): M = np.zeros((LADO, LADO, 3), np.float32); M[yy, xx] = (Da[q] + Ba[q]) * alA + (veA[:, None] * VENT if MM[q]['vela'] else 0); Ra[q] = M[tuple(ce)]; M = np.zeros((NP, NP, 3), np.float32); M[pj, pi_] = (Dp[q] + Bp[q]) * alP; Rp[q] = M[tuple(cp)]; Rm[q, mi] = (Dm[q] + Bm[q]) * alM + (veM[:, None] * VENT if MM[q]['vela'] else 0)
-        G.update(Ra=Ra, Rp=Rp, Rm=Rm)
+        comparte(Ra=Ra, Rp=Rp, Rm=Rm)
     for vez, nr in enumerate((6, 8, RAYOS)):
         if hay(f'rebote{vez}'): Ba, Bp, Bm = trae(f'rebote{vez}'); continue
         arma(); Ba = corre(junta, Qa, Na, f'rebote {vez+1}, paredes', nr); Bp = corre(junta, Qp, Np, f'rebote {vez+1}, piso', nr * (1 if vez < 2 else 3)); Bm = (corre(junta, Qm, Nm, 'menudo', 8) + corre(junta, Qm, -Nm, 'menudo', 8)) / 2; guarda(f'rebote{vez}', Ba, Bp, Bm)

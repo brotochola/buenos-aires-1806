@@ -268,7 +268,7 @@ export function materiaGente(orig, { manto = null, tinte = null, lejos = false, 
     #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${ropa ? 'varying vec3 vCu,vCn;varying float vPie;' : ''}${mancha ? 'varying vec3 vMa;' : ''}flat varying vec3 cN;uniform vec3 tono,tM;${lejos ? 'varying float vM,vPie;' : ''}${mota ? 'varying vec3 vTo;' : ''}${cara ? 'uniform sampler2D tCara;' : ''}${COMUN}`)
       .replace('#include <map_fragment>', cara ? `#include <map_fragment>\n{vec2 q=(vMapUv-vec2(.72,.33))/vec2(.265,.37),b=smoothstep(vec2(0.),vec2(.06),q)*smoothstep(vec2(0.),vec2(.06),1.-q);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(tCara,q).rgb*diffuse,b.x*b.y);}` : ojo ? '#include <map_fragment>\ndiffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,.55)*.72;' : '#include <map_fragment>')
-      .replace('#include <color_fragment>', `#include <color_fragment>\noscuro=1.;${mota ? 'diffuseColor.rgb*=vTo;' : ''}diffuseColor.rgb*=${lejos ? 'mix(vec3(1.),tM,vM)' : 'tM'};${ropa ? 'diffuseColor.rgb=gastada(diffuseColor.rgb,vCu,normalize(vCn),vPie);' : ''}${lejos ? '{float po=1.-smoothstep(-.05,.42,vPie);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.215,.155,.100),po*po*.6);}' : ''}${mancha ? `{float l=dot(diffuseColor.rgb,vec3(.3,.59,.11)),b=smoothstep(.0,.05,fb3(vMa.zy*vec2(2.1,2.6)+vMa.x*1.7+${mancha.toFixed(2)})-.47);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60,.54,.45)*(.45+min(l*3.,.75)),b);}` : ''}diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\noscuro=1.;${mota ? 'diffuseColor.rgb*=vTo;' : ''}diffuseColor.rgb*=${lejos ? 'mix(vec3(1.),tM,vM)' : 'tM'};diffuseColor.rgb/=max(1.,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))/.74);${/* el tinte puede aclarar mucho una tela oscura: las listas claras no pueden pasar de blanco */ ''}${ropa ? 'diffuseColor.rgb=gastada(diffuseColor.rgb,vCu,normalize(vCn),vPie);' : ''}${lejos ? '{float po=1.-smoothstep(-.05,.42,vPie);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.215,.155,.100),po*po*.6);}' : ''}${mancha ? `{float l=dot(diffuseColor.rgb,vec3(.3,.59,.11)),b=smoothstep(.0,.05,fb3(vMa.zy*vec2(2.1,2.6)+vMa.x*1.7+${mancha.toFixed(2)})-.47);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60,.54,.45)*(.45+min(l*3.,.75)),b);}` : ''}diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);`)
       .replace('#include <normal_fragment_maps>', (ropa ? `#include <normal_fragment_maps>
       {float ce=1.-smoothstep(5.,13.,length(vViewPosition));if(ce>0.){ // arrugas: pliegues cruzados y desparejos, mas chicos y mas juntos hacia los codos y las rodillas
        vec2 q=vec2(vCu.x*.8+vCu.z,vCu.y); /* sin elegir entre frente y costado: en el cambio de uno a otro habia un salto, y se veia una costura de rayitas */ float w=fb3(q*vec2(5.,9.)+3.),hh=fb3(vec2(q.x*7.+w*3.,q.y*17.+w*5.))*.7+fb3(vec2(q.x*30.,q.y*21.)+w)*.3;
@@ -323,10 +323,12 @@ uniform vec4 cajaUso;
       vec3 surcos(float l,float s,float n){l+=(fbm(vec2(s*.031,n))-.48)*4.2+(fb3(vec2(s*.17,n+7.))-.45)*.55+(fb3(vec2(s*2.1,l*2.7+n))-.45)*.16;float c=l/.52,i=floor(c);vec3 r=vec3(0.);
        for(int k=-1;k<=1;k++){float j=i+float(k),q=vn(vec2(j*5.31+n,j*2.17+3.)),z=smoothstep(.34,.66,fb3(vec2(j*3.73+n,s*.075+j*1.9)))*(.25+.95*fract(q*3.7)),an=.055+.075*fract(q*7.3),u=(c-j-.22-.56*q)*.52/an,e=exp(-u*u),o=abs(u)-1.75,b=exp(-o*o*1.6);r+=vec3(e*z,2.*u*e*z/an-.55*z*b*3.2*o*sign(u)/an,b*z);}return r;}
       // la tierra: una pisada y lisa, y otra de terrones, las dos en su tamaño de verdad (cada foto mide 1,30 m de lado). Estiradas, los terrones parecian cascotes
-      const vec3 SECA=vec3(.205,.144,.091),POLVO=vec3(.300,.227,.150),MOJADA=vec3(.078,.052,.032);
+      const vec3 SECA=vec3(.150,.102,.063),POLVO=vec3(.300,.227,.150),MOJADA=vec3(.078,.052,.032);
       float caja(vec2 p,vec2 c,vec2 h){vec2 d=abs(p-c)-h;return length(max(d,0.))+min(max(d.x,d.y),0.);}
       vec2 gx,gy;const mat2 GI=mat2(.82,.57,-.57,.82);
       vec4 leer(sampler2D s,vec2 p,float k){return textureGrad(s,p*k,gx*k,gy*k);}
+      vec3 leerG(sampler2D s,mat2 g,vec2 p,float k){return textureGrad(s,g*p*k,g*gx*k,g*gy*k).rgb;} // la foto girada
+      vec3 derecha(vec3 n,mat2 g){return vec3(((n.xy*2.-1.)*g)*.5+.5,n.z);} // al relieve girado hay que devolverle el rumbo: si no, el sol le pega del lado equivocado
 `)
       .replace('#include <color_fragment>', `#include <color_fragment>
       vec2 p=vec2(wP.x,-wP.z),p0=p;gx=dFdx(p);gy=dFdy(p);vec3 V=normalize(cameraPosition-wP);float dist=length(cameraPosition-wP);
@@ -355,7 +357,7 @@ uniform vec4 cajaUso;
       #else
       float pisado=tierra*.35,rueda=tierra*cercaV,mugrero=0.,muro=0.;vec4 su=vec4(vVia.x,0.,0.,0.);vec3 zx=vec3(0.),zz=zx;float fz=cercaV*vVia.w*step(.1,vVia.z)*(1.-smoothstep(-.4,.6,borde))*(1.-pared);if(fz>.01)zx=surcos(vVia.x,vVia.y,floor(vVia.z*4.+.5))*fz;float hondo=min(1.,zx.x);
       #endif
-      vec3 t1=leer(tC,p,${M('tierra')}).rgb,t2=leer(tC,GI*p,${(1 / T.tierra.m * .57).toFixed(4)}).rgb,n1=leer(tN,p,${M('tierra')}).rgb,n2=leer(tN,GI*p,${(1 / T.tierra.m * .57).toFixed(4)}).rgb,m1=leer(bC,GI*p+.4,${(1 / T.terron.m * .83).toFixed(4)}).rgb,k1=leer(bN,GI*p+.4,${(1 / T.terron.m * .83).toFixed(4)}).rgb;
+      vec3 t1=leer(tC,p,${M('tierra')}).rgb,t2=leerG(tC,GI,p,${(1 / T.tierra.m * .57).toFixed(4)}),n1=leer(tN,p,${M('tierra')}).rgb,n2=derecha(leerG(tN,GI,p,${(1 / T.tierra.m * .57).toFixed(4)}),GI),m1=leerG(bC,GI,p+.4,${(1 / T.terron.m * .83).toFixed(4)}),k1=derecha(leerG(bN,GI,p+.4,${(1 / T.terron.m * .83).toFixed(4)}),GI);
       float mz=smoothstep(.35,.65,fb3(p*.31+3.)),c2=fbm(p*.085+21.);
       vec3 fina=mix(t1,t2,.3+.4*mz)/vec3(${T.tierra.p}),gruesa=m1/vec3(${T.terron.p});gruesa=mix(vec3(dot(gruesa,vec3(.33))),gruesa,.55);
       // terrones: en los bordes de los surcos y en lo revuelto; donde camina la gente la tierra queda lisa
@@ -375,7 +377,7 @@ uniform vec4 cajaUso;
       #define LEVANTA borde
       #endif
       #ifdef USO
-      if(hondo+LEVANTA>.01){vec2 ax=dFdx(wP.xz),ay=dFdy(wP.xz);float de=ax.x*ay.y-ax.y*ay.x;vec4 lx=dFdx(su),ly=dFdy(su);if(abs(de)>1e-12){vec2 gu=vec2(lx.x*ay.y-ly.x*ax.y,ly.x*ax.x-lx.x*ay.x)/de,gw=vec2(lx.z*ay.y-ly.z*ax.y,ly.z*ax.x-lx.z*ay.x)/de;gu/=max(1.,length(gu));gw/=max(1.,length(gw));vec2 pe=clamp((gu*zx.y+gw*zz.y)*.075,-.85,.85);nt=normalize(nt+vec3(-pe.x,pe.y,0.));}
+      vec2 ax=dFdx(wP.xz),ay=dFdy(wP.xz);vec4 lx=dFdx(su),ly=dFdy(su);if(hondo+LEVANTA>.01){float de=ax.x*ay.y-ax.y*ay.x;if(abs(de)>1e-12){vec2 gu=vec2(lx.x*ay.y-ly.x*ax.y,ly.x*ax.x-lx.x*ay.x)/de,gw=vec2(lx.z*ay.y-ly.z*ax.y,ly.z*ax.x-lx.z*ay.x)/de;gu/=max(1.,length(gu));gw/=max(1.,length(gw));vec2 pe=clamp((gu*zx.y+gw*zz.y)*.075,-.85,.85);nt=normalize(nt+vec3(-pe.x,pe.y,0.));}
       #else
       if(hondo+LEVANTA>.01){vec2 pe=clamp(vec2(zz.y,-zx.y)*.075,-.85,.85);nt=normalize(nt+vec3(-pe.x,pe.y,0.)); // el costado del camino es casi z en unos y x en otros. Sacarlo de las diferencias entre pixeles daba un puntillado: el mapa guarda media precision
       #endif
@@ -392,7 +394,7 @@ uniform vec4 cajaUso;
       ma*=tierra;
       #endif
       ma*=1.-hondo;
-      if(ma>.01){vec3 k=leer(hN,mat2(.97,.24,-.24,.97)*p,${M('huella')}).rgb;nt=normalize(nt+vec3((k.xy*2.-1.)*1.25*ma,0.));col*=1.+(k.z-.5)*.62*ma;}}
+      if(ma>.01){const mat2 GH=mat2(.97,.24,-.24,.97);vec3 k=derecha(leerG(hN,GH,p,${M('huella')}),GH);nt=normalize(nt+vec3((k.xy*2.-1.)*1.25*ma,0.));col*=1.+(k.z-.5)*.62*ma;}}
       // pasto ralo en bordes, foso y barranca
       vec3 g1=leer(gC,p,${M('pasto')}).rgb;float pas=clamp(PASTO*smoothstep(.50,.72,fbm(p*.06+31.)+PIE*.10)*.7+(1.-llano)*(1.-smoothstep(-6.6,-7.6,wP.y))*1.25,0.,1.);
       

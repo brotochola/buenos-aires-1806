@@ -16,6 +16,7 @@ LADO, RADIO, RAYOS, AREA, CENTRO = 4096, 2.2, 48, 720, (0, -10)      # RADIO: ha
 # lo menudo o curvo no se despliega: lleva un valor por vertice (el uv apunta a una rampa de grises en el borde de la imagen)
 MENUDO = re.compile(r'^(mercado__(?!ladrillo|teja)|.*__(urna|hierro|bronce|tela|fruta|cuero|paja|azulejo|madera))')
 RAMPA = 256
+PROCESOS = min(os.cpu_count(), 12)                                    # cada uno arma su copia de la escena: unos 400 MB
 
 def densidad(c):                                                     # metros por pixel segun donde este: 11 cm en la plaza, 70 lejos
     d = np.maximum(np.maximum(np.abs(c[:, 0]) - 86, 0), np.maximum(np.maximum(-158 - c[:, 2], c[:, 2] - 122), 0))
@@ -88,7 +89,7 @@ def main():
     V, F, b = [gv], [gf], len(gv)
     for _, v, c, *_x in P: V.append(v); F.append(c + b); b += len(v)
     V, F = np.concatenate(V), np.concatenate(F); O, C, UV, I = despliega(P)
-    with Pool(os.cpu_count(), abre, (V, F)) as pool:
+    with Pool(PROCESOS, abre, (V, F)) as pool:
         # que pixeles toca cada paño: se calculan los que caen cerca de alguna de sus caras
         A = np.full((LADO, LADO), 255, np.uint8); de = np.full((LADO, LADO), -1, np.int32)
         for t in range(len(UV)):

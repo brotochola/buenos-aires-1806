@@ -1,7 +1,7 @@
 // Por donde se gasta el piso de la plaza y de las calles de al lado. En las laminas de Vidal la tierra esta peinada por surcos largos de carreta, casi paralelos, y los senderos se ven mas claros.
 // Sale en una textura de 660 x 621 m que lee materiaSuelo (materia.js). Son dos mapas, uno arriba del otro: por separado, el suelo pasaba de las 16 texturas que admite la placa
 //   surco: para dos juegos de huellas que se pueden cruzar, a cuantos metros del eje esta cada punto y con cuanta fuerza se marca. x, y = las que corren a lo largo de x; z, w = las que corren a lo largo de z
-//   uso:   rojo = pisado por la gente; verde = mugre del mercado; azul = lugar tranquilo, donde aguanta el pasto; alfa = pisado por carretas y animales
+//   uso:   rojo = pisado por la gente; verde = mugre del mercado; azul = lugar tranquilo, donde aguanta el pasto (en el mercado, nunca: referencias/naturaleza.md); alfa = pisado por carretas y animales
 import * as THREE from './lib/three.js'; import { RUTAS } from './datos.js'; import { GRILLA } from './terreno.js';
 
 // [puntos x,z ..., medio ancho del manojo, cuanto se marca]. Los puntos van siempre en el sentido en que crece x (o z): de eso sale para que lado cae el surco
@@ -29,7 +29,7 @@ export function usoDeLaPlaza() {
   [A_LO_LARGO_DE_X, A_LO_LARGO_DE_Z].forEach((L, c) => { const F = new Float32Array(N * N), G = new Float32Array(N * N), M = new Float32Array(N * N); for (const [P, a, f] of L) linea(P, a + 6, (q, l) => { const d = Math.abs(l), w = f * (1 - suave(a * .55, a + 2, d)); mas(q, 3, f * (1 - suave(a * .7, a + 6, d))); if (w > F[q]) { G[q] = F[q]; F[q] = w; M[q] = l; } else if (w > G[q]) G[q] = w; if (!M[q]) M[q] = l; });
     for (let q = 0; q < N * N; q++) { S[q * 4 + c * 2] = medio(M[q]); S[q * 4 + c * 2 + 1] = medio(F[q] - G[q]); } }); // donde dos manojos se tocan, la fuerza baja a cero: si no, ahi habria un corte
   for (const r of RUTAS) linea(r.flat(), 7, (q, l) => mas(q, 0, 1 - suave(.6, 6.5, Math.abs(l))));
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = x0 + (i + .5) * px, z = z0 + (j + .5) * pz, q = (j * N + i) * 4, dx = Math.max(-66 - x, x - 66, 0), dz = Math.max(18 - z, z - 62, 0); U8[q + 1] = 255 * (1 - suave(0, 14, Math.hypot(dx, dz))); U8[q + 2] = 255 * (1 - Math.max(U8[q], U8[q + 3]) / 255) ** 1.5; }
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = x0 + (i + .5) * px, z = z0 + (j + .5) * pz, q = (j * N + i) * 4, dx = Math.max(-66 - x, x - 66, 0), dz = Math.max(18 - z, z - 62, 0); U8[q + 1] = 255 * (1 - suave(0, 14, Math.hypot(dx, dz))); U8[q + 2] = 255 * (1 - Math.max(U8[q], U8[q + 3]) / 255) ** 1.5 * (1 - U8[q + 1] / 255) ** 2; }
   for (let q = 0; q < N * N * 4; q++) S[N * N * 4 + q] = medio(U8[q] / 255); const t = new THREE.DataTexture(S, N, 2 * N, THREE.RGBAFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
   return { tUsoP: { value: t }, cajaP: { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) } };
 }
