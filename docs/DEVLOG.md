@@ -1332,4 +1332,55 @@ El pasto del juego eran tarjetas: el dibujo de una mata, parado en el piso. De c
 
 Ahí están sumados los animales, las plantas y el pasto. En el mercado no hay pasto, y por eso da igual.
 
+**Corrección, del mismo día.** Esa tabla se midió sin ventana, y así la placa de video no se comporta igual. Medido con una ventana de Chrome de verdad, la mejora es más chica: el mercado queda igual (13,3 y 13,4), el vado también (13,0 y 12,9), y el campo baja de 12,5 a 10,6. El capítulo 59 cuenta lo que se hizo después.
+
 **Lo que falta.** El pasto llega a 58 metros. Más allá se ve la tierra, más marrón, y en campo abierto se nota dónde termina.
+
+## 59. En qué se le va el tiempo a la placa
+
+Facundo pidió ver qué es lo que más le cuesta dibujar a la placa de video, y si hay algo que trabaje de más. Lo había. Casi todo era el piso.
+
+**Primero, medir bien.** Yo medía sin ventana, y él dijo que así la placa no responde igual. Tenía razón: la mejora del pasto que anoté en el capítulo 58 era en buena parte falsa. Desde ahora la velocidad se mide en esta computadora y con la ventana de Chrome a la vista.
+
+**La radiografía.** `pruebas/radiografia.mjs` dibuja la misma escena muchas veces, con y sin cada cosa. La diferencia es lo que cuesta esa cosa. Medir los dibujos uno por uno con el reloj de la placa no sirve: la obliga a terminar uno antes de empezar el otro, y da de 5 a 10 veces más.
+
+**Lo que mostró.** En el vado, el piso solo se llevaba 5,8 de los 8,7 milisegundos de la escena. En el mercado, 3 de 9,6. La gente, los animales y las casas juntos costaban menos. Los triángulos no cuestan casi nada.
+
+**El atajo que no era atajo.** El piso está lleno de frases como "si acá no pasan carretas, no calcules las huellas". Pero para leer una foto, la placa necesita comparar cada punto con el de al lado, y eso no lo puede hacer adentro de un "si". Entonces calculaba todo, siempre, y después lo tiraba. Cada punto de pasto pagaba las huellas, las hojas caídas, la tierra arada, la playa y la barranca. La solución es darle esa comparación ya hecha. Ahí sí lo saltea.
+
+![El vado y el mercado: a la izquierda el piso de antes, a la derecha el de ahora](devlog/59-piso.jpg)
+
+Lo que tarda la placa en dibujar la escena, en milisegundos, en Alta y con una GTX 1650. El piso viejo y el nuevo se midieron en la misma ventana, uno detrás del otro:
+
+| Lugar | Antes | Ahora | Baja |
+|---|---|---|---|
+| Campo cerrado de pasto | 10,6 | 7,4 | 30 % |
+| El vado del zanjón | 8,5 | 5,8 | 31 % |
+| El mercado, de noche y con barro | 10,4 | 7,5 | 27 % |
+| Tierra arada | 8,2 | 5,8 | 29 % |
+| La huerta | 7,8 | 5,8 | 26 % |
+| Orilla de un zanjón | 7,1 | 5,7 | 19 % |
+| Un monte de frutales | 9,6 | 7,9 | 17 % |
+| Bajo el arco de la Recova | 7,5 | 6,3 | 15 % |
+| El mercado, a la mañana | 9,0 | 7,8 | 14 % |
+| La playa | 8,4 | 7,5 | 11 % |
+
+Con el juego andando normal, contando todo el cuadro (sombras, gente, rincones y color), dos medidas de cada uno:
+
+| Lugar | Publicado | Ahora |
+|---|---|---|
+| El mercado | 12,5 y 12,0 | 11,8 y 11,5 |
+| El vado del zanjón | 12,3 y 12,1 | 8,1 y 8,2 |
+| El campo | 12,1 y 11,9 | 8,0 y 8,1 |
+
+**La imagen es la misma.** Se comparó punto por punto en once lugares, de día, de noche y con barro. Entre el piso viejo y el nuevo hay la misma diferencia que entre dos fotos del nuevo, porque la gente y el pasto se mueven. Armar los programas tarda lo mismo que antes, así que la primera visita no empeora.
+
+**Dos errores viejos que aparecieron al restar las fotos.** En la tierra de la plaza asomaban puntas de adoquines donde no hay empedrado, y cada huella de carreta tenía un hilo claro de un píxel. Se fueron solos.
+
+**Las rayas del agua.** En el agua quieta había rayas oscuras de lado a lado. Venían de la sombra de los rincones: se calcula a la mitad del tamaño, y medía la profundidad justo entre dos píxeles. En algunas filas el redondeo elegía el equivocado, y la cuenta creía ver un escalón.
+
+![El agua de un zanjón, antes y ahora](devlog/59-rayas.jpg)
+
+**Lo que se probó y no quedó.** El mismo arreglo en las paredes ahorra 0,04 milisegundos en el mercado. Pintar el cielo al final, 0,08. Filtrar más grueso el ruido, nada. Suavizar los bordes con 2 muestras en vez de 4 ahorra medio milisegundo, y las rejas de la Recova se ven dentadas. Ninguno valía la pena.
+
+**Un susto.** La herramienta se colgaba en el campo y parecía que el juego se trababa ahí. Era la foto: pesaba más de 4 MB, y Node corta la conexión con Chrome cuando un mensaje pasa de ese tamaño. Ahora avisa.

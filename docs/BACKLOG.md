@@ -10,7 +10,7 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 31/12/2026.
 
 | # | Tarea | Está lista cuando |
 |---|---|---|
-| 69 | **Ver qué es lo que más tiempo le lleva a la placa de video,** con ANGLE y las herramientas que ya tenemos, y optimizar lo que trabaje de más (Facundo, 31/12). Va apenas lo nuevo esté en `main` y andando | Está medido cuánto cuesta cada parte del cuadro, con lo que más pesa primero, y Facundo sabe qué conviene cambiar y cuánto se gana |
+| 69 | **Lo que más tiempo le lleva a la placa de video:** medido, y el piso arreglado (capítulo 59 del devlog). Está en la rama `optimizar` | Facundo dice que sí y se publica |
 | 65 | **Que no se trabe al saltar de un lugar a otro** con los botones de vistas. Está medido y resuelto en el prototipo del pasto (capítulo 54 del devlog). Falta el piso, las plantas y los cultivos del juego. Se mide con `node pruebas/viaje.mjs` | Después de un salto, ningún cuadro de más de 50 ms, y todo en su lugar en 1,5 s |
 | 62 | **Los árboles cambian de forma con la distancia** (Facundo, en Corrales de Miserere: "queda mal"). El de media distancia no es el de cerca simplificado: es otro, generado con menos ramas. El de lejos es una foto de un solo costado | Propuesto, espera el sí de Facundo: sacar el del medio del de cerca, con las mismas ramas y menos hojas, más grandes, cada una en su lugar; y de lejos, varias fotos alrededor del árbol |
 | 53 | **La cara del parroquiano del pañuelo:** la patilla y el pelo salen negros, macizos, a la luz de las velas |
@@ -82,7 +82,7 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **75**. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **76**. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).

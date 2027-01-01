@@ -51,7 +51,7 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | Del dibujo a la pantalla | `imagen.js`: la escena, la sombra de contacto y una sola pasada final con color, luz y grano. La sombra de contacto sale de la profundidad ya dibujada, no redibuja nada. Las hojas quedan afuera con `sinContacto()`, en `materia.js`: el alfa de la imagen dice dónde hay |
 | Sombra a la luz de los faroles | `faroles.js` arma el mapa (cuatro faroles, seis lados), `eligeFaroles()` y `alrededor()` en `visor.js` dicen con cuáles y con qué, y `tapa()`, en `materia.js`, lo lee. Solo lo que se mueve: las paredes ya vienen en la luz calculada, y ahí la sombra se resta (`LUZ`). La luz de los faroles de mano no viene calculada: `hastaPared()`, en `visor.js`, mide a qué distancia está la pared en cada rumbo, y `pared()`, en `materia.js`, la corta. El piso de la plaza usa las 16 texturas que admite la placa: no entra ninguna más |
 | Rejas, puertas, balcones y remates | `piezas.js`: una lista por pieza para la plaza y para las casas. Las versiones de lejos se sacan solas de la de `plaza.glb` |
-| Suelo | `materiaSuelo` en `materia.js`, y `piso.js`: por dónde pasan carretas y gente. De ahí salen los surcos, los senderos y dónde crece pasto |
+| Suelo | `materiaSuelo` en `materia.js`, y `piso.js`: por dónde pasan carretas y gente. De ahí salen los surcos, los senderos y dónde crece pasto. **Adentro de un `if`, `fbm`, `fb3` y `texture2D` se calculan siempre, aunque la condición no se cumpla.** Para saltearlos de verdad van con la pendiente hecha: `ruidoCon()`, `FB` y `F3`, o `textureGrad` |
 | Cómo camina el jugador y su saco | `anda()` en `vida.js`, `blender/gente/paso/paso.py` (el uso está arriba del archivo). Si cambia un paso, copiar los metros por ciclo en `LARGO` |
 | Pulpería | `pulperia.js`, `mundo/pulperia/`, `blender/pulperia/` |
 | Gente de la pulpería | `parroquianos.js` (quién es, dónde y qué tiene en la mano), `posturas.js` (cómo se sientan y qué hacen), `mundo/pulperia/ropa.*` |
@@ -89,9 +89,10 @@ npm run ver
 ```
 `npm run dev` y `npm start` hacen lo mismo que `ver`: http://localhost:8000. Es `pruebas/servidor.mjs`, que manda las cabeceras de `vercel.json`. **Con otro servidor (`python -m http.server`) el juego no arranca.** Desde otro aparato de la red tampoco: el navegador solo comparte memoria en `localhost` o por https. Para eso está la dirección de Vercel.
 
-Cuánto trabaja la placa de esta computadora con cada configuración, sin instalar nada (un minuto y medio; los ajustes se escriben como los copia el panel):
+Cuánto trabaja la placa de esta computadora con cada configuración, sin instalar nada (un minuto y medio; los ajustes se escriben como los copia el panel). **La velocidad se mide siempre acá, no en el sitio publicado, y con la ventana de Chrome a la vista:** sin ventana la placa trabaja distinto y los números mienten (devlog, capítulo 59). Las dos primeras ya la abren solas:
 ```
 node pruebas/placa.mjs mercado,vado "alta" "alta sombraHz:30" "maxima"
+node pruebas/radiografia.mjs mercado alta # en qué se va el tiempo de la placa: el piso, la gente, las paredes, el pasto, el suavizado... (un minuto y medio por lugar)
 node pruebas/saltos.mjs quinta "alta"     # cuánto se nota un cambio de modelo, y cuántos cuadros largos hay corriendo
 node pruebas/carga.mjs                    # la pantalla de carga: cuánto lleva cada parte, y que el juego arranque parejo
 node pruebas/tirones.mjs "alta"           # de la plaza al campo recién abierto: qué se traba la primera vez que aparece
