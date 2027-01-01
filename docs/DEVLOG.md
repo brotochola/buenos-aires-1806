@@ -1502,6 +1502,7 @@ Hasta ahora el aire de la plaza era transparente: las carretas pasaban sin levan
 - **Bajo la Recova no se veía ningún haz.** La cuenta estaba bien, pero los arcos son tan anchos que casi todo el aire de la galería queda iluminado. Sin partes oscuras no hay haces, y subir la fuerza solo lavaba la plaza del fondo. Ahora bajo techo el polvo va en vetas que siguen la dirección del sol, y al aire libre hay muchísimo menos.
 - **El techo del Cabildo quedaba a rayas.** La luz se alisaba con la misma regla que la sombra de contacto, que no mezcla puntos de distinta profundidad, y entre tirante y tirante la profundidad salta todo el tiempo. Ahora la luz tiene su regla, más permisiva.
 - **De noche los fogones parecían un incendio.** El humo se alumbraba hasta varios metros de altura. Ahora se alumbra el primer metro.
+- **El campo amaneció con bruma.** Lo que está bajo techo se reconoce comparando alturas, y el campo y la playa están más abajo que la plaza: la cuenta los daba por techados y les ponía el polvo de una galería. Ahora hace falta que ahí haya algo construido, y la prueba mira también Miserere y el río.
 - **En la sombra, el polvo salía celeste.** Solo le llegaba la luz del cielo, y a la tierra también le rebota luz del piso.
 
 **Cuánto cuesta.** En Alta, con ventana, en una GTX 1650. Los dos lugares siguen en 60 cuadros por segundo:
