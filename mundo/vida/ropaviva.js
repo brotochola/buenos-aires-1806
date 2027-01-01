@@ -43,15 +43,15 @@ function tuerce(M, m, k, ks, [gira, sube, ladea]) { // gira un hueso en su lugar
 }
 
 // ---------- lo que choca con una tela ----------
-// choca: [de que hueso, a que hueso, [radio en cada punta], desde que parte del hueso]. lugar(nombre, sale, i): deja en sale, desde i, donde esta ese hueso
+// choca: [de que hueso, a que hueso, [radio en cada punta], desde que parte del hueso, y si no va por el medio, a que lugar de cada uno]. lugar(nombre, sale, i, corrido): deja en sale, desde i, donde esta ese hueso
 export function palos(choca, lugar, caps) {
-  for (let i = 0; i < choca.length; i++) { const [a, b, r, desde = 0] = choca[i], o = i * 8; lugar(a, caps, o); lugar(b, caps, o + 3); if (desde) for (let c = o; c < o + 3; c++) caps[c] += (caps[c + 3] - caps[c]) * desde; caps[o + 6] = r[0]; caps[o + 7] = r[1]; }
+  for (let i = 0; i < choca.length; i++) { const [a, b, r, desde = 0, ca, cb] = choca[i], o = i * 8; lugar(a, caps, o, ca); lugar(b, caps, o + 3, cb); if (desde) for (let c = o; c < o + 3; c++) caps[c] += (caps[c + 3] - caps[c]) * desde; caps[o + 6] = r[0]; caps[o + 7] = r[1]; }
 }
 
 // ---------- una persona vestida ----------
 // telas: { cual: { red, inversas, choca, opciones } }. red: compilada (tela_nucleo.js). inversas: 16 numeros por hueso de la red, su lugar en el reposo, al reves
 export class Vestido {
-  constructor(E) { this.postura = new Postura(E); this.telas = []; this.estrena = false; /* si hay alguna que todavia no se calculo nunca */ this.lugar = (n, V, o) => { const { M, cual } = this.postura, a = cual[n], i = (a ?? cual[n + '_l']) * 16, j = (a ?? cual[n + '_r']) * 16; for (let c = 0; c < 3; c++) V[o + c] = (M[i + 12 + c] + M[j + 12 + c]) / 2; }; } // un hueso sin lado es el medio entre el izquierdo y el derecho
+  constructor(E) { this.postura = new Postura(E); this.telas = []; this.estrena = false; /* si hay alguna que todavia no se calculo nunca */ this.lugar = (n, V, o, k) => { const { M, cual } = this.postura, a = cual[n], i = (a ?? cual[n + '_l']) * 16, j = (a ?? cual[n + '_r']) * 16; for (let c = 0; c < 3; c++) V[o + c] = (M[i + 12 + c] + M[j + 12 + c]) / 2 + (k ? M[i + c] * k[0] + M[i + 4 + c] * k[1] + M[i + 8 + c] * k[2] : 0); }; } // un hueso sin lado es el medio entre el izquierdo y el derecho
   usa(telas) { // las que ya tenia puestas siguen como estaban
     const antes = this.telas; this.telas = Object.entries(telas).map(([cual, d]) => { const i = antes.findIndex(t => t.d === d); if (i >= 0) return antes.splice(i, 1)[0]; this.estrena = true; const { red, choca, opciones } = d; return { cual, d, fis: creaTela(red, choca.length, opciones), cuales: Int32Array.from(red.huesos, h => this.postura.cual[h] * 16) }; }); for (const t of antes) t.fis.suelta();
   }

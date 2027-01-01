@@ -9,6 +9,7 @@ import { entra, entraSombra, envia, perezoso } from '../../src/dibujo/recorte.js
 import { cede } from '../../src/dibujo/detalle.js';
 import { bajaFauna, cargaFauna } from '../animales/fauna.js'; // los animales y los que montan
 import { armaVestuario, traeRopa } from './vestuario.js'; // la ropa de los de cerca, que se mueve sola
+import { conPasos } from './pasos.js';
 import { azar } from './vecinos.js'; // no es Math.random: cada persona tiene que salir igual en cada visita
 const C = (...c) => new THREE.Color(...c);
 // el color de fabrica del poncho, el rebozo, la pollera... se multiplica por uno de estos
@@ -23,7 +24,6 @@ const ABAJO = { hombre: [C(1, 1, 1), C(1.7, 1.5, 1.2), C(.9, 1.1, 1.6)], mujer: 
 // quienes son: un tercio de la ciudad era negra o mulata (censos de 1778 y 1810); ricos hay pocos
 export const GENTE = { hombre: .16, paisano: .20, negro: .19, negra: .15, mujer: .17, senor: .08, senora: .05 }, HOMBRES = ['hombre', 'paisano', 'negro', 'senor'], MUJERES = ['negra', 'mujer', 'senora'];
 export const alguien = (de = Object.keys(GENTE)) => { let t = azar() * de.reduce((a, q) => a + GENTE[q], 0); for (const q of de) if ((t -= GENTE[q]) <= 0) return q; return de[0]; };
-export const MANO = [-.157, 1.40, .536]; // donde queda la mano que lleva el farol
 // A que hueso va cada punto viene en enteros de 8 bits. DirectX no los lee como decimales, y Chrome rehacia el programa de cada prenda la primera vez que se dibujaba: 70 ms cada uno. Con decimales de 16 bits no hace falta
 const MEDIO = Uint16Array.from({ length: 256 }, (_, i) => THREE.DataUtils.toHalfFloat(i));
 // el que despues lea el hueso, con getX..getW: getComponent devuelve el numero sin traducir
@@ -44,6 +44,7 @@ const unEsqueleto = r => { let e = null; r.traverse(o => { if (o.isSkinnedMesh) 
 const MOTA = 45, SOMBRA_FINA = 18; // metros: desde donde la persona es una mota, y hasta donde su sombra usa la version de 1.500
 export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, sol = null, max = 500 }) { // sol: hacia donde esta, para saber si la sombra de alguien que no se ve entra en la vista
   const CUERPOS = [...Object.keys(GENTE), 'forastero'], n = [...CUERPOS, 'mestiza', 'vieja', 'carreta', 'rueda', 'objetos'], fauna = bajaFauna(), guardada = traeRopa(CUERPOS), g = Object.fromEntries((await Promise.all(n.map(trae))).map((x, i) => [n[i], x])), S = [], mats = {}, grupo = new THREE.Group(), tipos = {}; unicas(Object.values(g));
+  for (const q of CUERPOS) g[q].animations = await conPasos(q, g[q].animations);
   const objetosLejos = await (await fetch(new URL('objetos_lejos.bin', import.meta.url))).arrayBuffer();
   const MOTAS = {}; { const b = await (await fetch(new URL('motas.bin', import.meta.url))).arrayBuffer(), n = new Uint32Array(b, 0, 1)[0], C = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n; for (const q in C) { const c = C[q], g = MOTAS[q] = new THREE.BufferGeometry(), pon = (k, T, d, s, nor) => g.setAttribute(k, new THREE.BufferAttribute(new T(b, o + s, c.n * d), d, nor)); pon('position', Int16Array, 3, c.P, true); pon('normal', Int8Array, 4, c.N, true); pon('skinIndex', Uint8Array, 4, c.J, false); pon('skinWeight', Uint8Array, 4, c.W, true); pon('tono_', Uint8Array, 4, c.C, true); g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, o + c.I, c.i), 1)); decimales(g); } }
   const caras = {}, PIEL = { negra: C(.96, 1.10, 1.18) }; await Promise.all(CUERPOS.map(async q => { try { const r = await fetch(new URL(`cara_${q}.webp`, import.meta.url)), t = new THREE.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' })); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; t.needsUpdate = true; caras[q] = t; } catch (e) { console.warn('cara', q, e); } }));
@@ -53,10 +54,10 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
   function prepara(q) {
     const raiz = g[q].scene, mallas = []; raiz.traverse(o => { if (o.isSkinnedMesh) mallas.push(o); }); const de = r => mallas.find(o => r.test(o.name) || r.test(o.parent.name));
     // 1) todas las animaciones a una textura: una fila por cuadro, tres texeles por hueso
-    const m0 = de(/^lejos/), B = m0.skeleton.bones, clips = {}; let filas = 0; for (const a of g[q].animations) { const c = Math.max(1, Math.round(a.duration * FPS)); clips[a.name] = { ini: filas, n: c, a }; filas += c; }
-    const PIES = ['l', 'r'].map(l => ['foot_', 'ball_'].map(n => B.find(b => b.name === n + l)));
+    const m0 = de(/^lejos/), B = m0.skeleton.bones, clips = {}; let filas = 0; for (const a of g[q].animations) { const c = Math.max(1, Math.round(a.duration * FPS)); clips[a.name] = { ini: filas, n: c, a, v: a.v || 0, en: { head: new Float32Array(c * 3), hand_r: new Float32Array(c * 3) } }; filas += c; } // v: a cuantos metros por segundo no patina. en: donde van la cabeza y la mano derecha, para lo que se lleva encima
+    const LLEVA = ['head', 'hand_r'].map(n => B.find(b => b.name === n)), PIES = ['l', 'r'].map(l => ['foot_', 'ball_'].map(n => B.find(b => b.name === n + l)));
     const D = new Float32Array(B.length * 3 * filas * 4), mx = new THREE.AnimationMixer(raiz), M = new THREE.Matrix4();
-    for (const c of Object.values(clips)) { mx.stopAllAction(); mx.clipAction(c.a).play(); for (let f = 0; f < c.n; f++) { mx.setTime(f / FPS); raiz.updateMatrixWorld(true); B.forEach((b, i) => { const e = M.multiplyMatrices(b.matrixWorld, m0.skeleton.boneInverses[i]).multiply(m0.bindMatrix).elements, p = ((c.ini + f) * B.length + i) * 12; for (let k = 0; k < 3; k++) for (let l = 0; l < 4; l++) D[p + k * 4 + l] = e[l * 4 + k]; });
+    for (const c of Object.values(clips)) { mx.stopAllAction(); mx.clipAction(c.a).play(); for (let f = 0; f < c.n; f++) { mx.setTime(f / FPS); raiz.updateMatrixWorld(true); for (const b of LLEVA) { const e = b.matrixWorld.elements; for (let k = 0; k < 3; k++) c.en[b.name][f * 3 + k] = e[12 + k]; } B.forEach((b, i) => { const e = M.multiplyMatrices(b.matrixWorld, m0.skeleton.boneInverses[i]).multiply(m0.bindMatrix).elements, p = ((c.ini + f) * B.length + i) * 12; for (let k = 0; k < 3; k++) for (let l = 0; l < 4; l++) D[p + k * 4 + l] = e[l * 4 + k]; });
       if (/^(Walk|Jog|Sprint)/.test(c.a.name)) { c.pies ??= PIES.map((_, l) => ({ lado: l ? -1 : 1, f: 0, x: 0, z: -9, g: 0 })); PIES.forEach(([t, d], l) => { const a = t.matrixWorld.elements, b = d.matrixWorld.elements, z = (a[14] + b[14]) / 2, q = c.pies[l]; if (z > q.z) Object.assign(q, { f: (f + 1) % c.n, x: (a[12] + b[12]) / 2, z, g: Math.atan2(b[12] - a[12], b[14] - a[14]) }); }); } } } // pies: en que cuadro del paso apoya cada pie (cuando llega mas adelante), donde, y hacia donde apunta
     mx.stopAllAction(); ROPA.prepara(q, raiz, mx, g[q].animations); const tH = new THREE.DataTexture(D, B.length * 3, filas, THREE.RGBAFormat, THREE.FloatType); tH.needsUpdate = true;
     // 2) las tres versiones de lejos, instanciadas
@@ -85,7 +86,7 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
   function suelto(q, i = 0, j = 0) { const r = unEsqueleto(clone(g[q].scene)), P = {}, fuera = []; r.traverse(o => { if (!o.isMesh) return; if (o.userData.fuera) return fuera.push(o); o.castShadow = false; o.receiveShadow = true; (P[o.material.name] ??= []).push(o); }); fuera.forEach(o => o.removeFromParent()); for (const [n, os] of Object.entries(P)) for (const o of os) o.material = tela(q, n, o.material, i, j); return { r, P }; }
   function persona(q, clip, mas = {}) { // mas: { rol, i, j }
     const c = tipos[q].clips[clip] ? clip : 'Idle_Loop', caja = new THREE.Object3D(), r = [azar(), azar(), azar(), azar(), azar()]; caja.scale.setScalar(.95 + r[0] * .09);
-    const s = { n: S.length, q, caja, clip: c, k: tipos[q].clips[c], get i() { return this.i_ % MANTO[q].length; }, set i(v) { this.i_ = v; }, i_: mas.i ?? Math.floor(r[1] * MANTO[q].length), j: mas.j ?? Math.floor(r[2] * ABAJO[q].length), fase: r[3] * 200, vel: .92 + r[4] * .16, d: 0, cu: null, rol: mas.rol, mz: 1, cab: [0, 0] }; S.push(s); return s;
+    const s = { n: S.length, q, caja, clip: c, k: tipos[q].clips[c], get i() { return this.i_ % MANTO[q].length; }, set i(v) { this.i_ = v; }, i_: mas.i ?? Math.floor(r[1] * MANTO[q].length), j: mas.j ?? Math.floor(r[2] * ABAJO[q].length), fase: r[3] * 200, vel: .92 + r[4] * .16, ritmo: 1, d: 0, cu: null, rol: mas.rol, mz: 1, cab: [0, 0] }; S.push(s); return s;
   }
   // los del campo tampoco van en la lista: no los mueve la fisica (ver mundo/oeste/habitantes.js)
   const EXTRA = [], extra = (q, clip) => { const s = persona(q, clip); S.pop(); s.extra = true; EXTRA.push(s); return s; };
@@ -110,6 +111,12 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
   }
   // cambia de animacion mezclando la vieja con la nueva durante un tercio de segundo
   function clip(s, n) { if (s.clip === n || !tipos[s.q].clips[n]) return; s.antes = s.clip; s.mz = 0; s.clip = n; s.k = tipos[s.q].clips[n]; if (s.cu) s.cu.ac[n].reset().play(); }
+  // donde tiene ahora la cabeza o la mano derecha, parado en su lugar. Lo que se lleva encima va con ese hueso, sin necesidad de tener el esqueleto puesto
+  const va = new THREE.Vector3(), enCuadro = (k, h, t, o) => { const P = k.en[h], f = t % k.n, i = Math.floor(f) % k.n, j = (i + 1) % k.n, u = f - Math.floor(f), d = c => P[i * 3 + c] + (P[j * 3 + c] - P[i * 3 + c]) * u; return o.set(d(0), d(1), d(2)); };
+  function donde(s, h, o) { const t = T * FPS * s.vel + s.fase; enCuadro(s.k, h, t, o); return s.cu && s.mz < 1 ? o.lerp(enCuadro(tipos[s.q].clips[s.antes], h, t, va), 1 - s.mz) : o; }
+  const paso = (s, n = s.clip) => tipos[s.q].clips[n].v * s.vel * s.caja.scale.x; // a cuantos metros por segundo camina, sin patinar
+  // las piernas van con lo que avanza de verdad: el que frena para doblar o esquivar da los pasos mas lentos. d: segundos desde el cuadro anterior
+  function marcha(s, d) { const p = s.caja.position, l = Math.hypot(p.x - s.px, p.z - s.pz) / d / paso(s); s.px = p.x; s.pz = p.z; if (!d) return; if (!(l < 3)) { s.ritmo = 1; return; } /* recien aparece, o salto de lugar */ s.ritmo += (l - s.ritmo) * (1 - Math.exp(-d * 12)); s.fase -= d * FPS * s.vel * (1 - s.ritmo); }
   // los que tienen farol lo llevan solo de noche: cambia el paso y el brazo
   function deNoche(si) { for (const s of S) if (s.farol && !s.habla) clip(s, si ? 'Walk_Farol' : s.dia); }
   // gente en una sola postura (sentada): una malla con su textura, en dos tamaños
@@ -133,8 +140,8 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
   let antes = 0;
   function actualiza(dt, ojo, tope, hora) { // reparte a cada uno en su nivel segun la distancia
     F.actualiza(dt, ojo);
-    T += Math.max(0, Math.min(.1, (hora - antes) / 1000)); antes = hora; tGente.value = T; vista.length = cerca.length = 0; for (const q of CUERPOS) for (const I of tipos[q].multitud) I.count = 0;
-    for (let i = 0; i < S.length; i++) mide(S[i], ojo, i < tope); for (const s of EXTRA) mide(s, ojo, true); if (propio) mide(propio, ojo, true);
+    const dT = Math.max(0, Math.min(.1, (hora - antes) / 1000)); T += dT; antes = hora; tGente.value = T; vista.length = cerca.length = 0; for (const q of CUERPOS) for (const I of tipos[q].multitud) I.count = 0;
+    for (let i = 0; i < S.length; i++) mide(S[i], ojo, i < tope); for (const s of EXTRA) mide(s, ojo, true); for (const s of vista) if (s.k.v) marcha(s, dT); if (propio) mide(propio, ojo, true);
     cerca.sort(porCerca); for (const s of cerca) { const t = tipos[s.q]; if (s.habla && !s.cu && !t.libres.length) { let o = null; for (const x of vista) if (x.cu && x.q === s.q && !x.habla && (!o || x.d > o.d)) o = x; if (o) suelta(o); } if (!s.cu && (s === propio || s.d < A.genteEntera) && t.libres.length) viste(t.libres.pop(), s); }
     // los que estan al lado de un farol que hace sombra van primeros en la lista de dobles, aunque no se vean: esa sombra se dibuja aparte, con esos solos (sombraFaroles, en visor.js)
     for (const s of vista) { const p = s.caja.position; s.alFarol = false; for (const f of faroles) if (f.id !== null && (p.x - f.x) ** 2 + (p.z - f.z) ** 2 < 90) { s.alFarol = true; s.caja.updateMatrix(); anota(tipos[s.q].multitud[3], s); break; } } for (const I of doblesFinos) I.userData.alFarol = I.count;
@@ -163,5 +170,5 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
       for (const q of P) { if (!(a <= b ? q.f > a && q.f <= b : q.f > a || q.f <= b)) continue; const d = s.piso_ ??= [1e9, 0]; if ((p.x - d[0]) ** 2 + (p.z - d[1]) ** 2 < .04) continue; d[0] = p.x; d[1] = p.z; const g = s.caja.rotation.y, k = s.caja.scale.x, co = Math.cos(g) * k, se = Math.sin(g) * k; f(s, p.x + q.x * co + q.z * se, p.z - q.x * se + q.z * co, g + q.g, q.lado); } }
   }
   const cuenta = () => ({ cerca: S.filter(s => s.cu).length, lejos: Object.values(tipos).reduce((a, t) => a + t.multitud[0].count, 0), muyLejos: Object.values(tipos).reduce((a, t) => a + t.multitud[1].count + t.multitud[2].count, 0) });
-  return { grupo, modelo: q => g[q], suelto, clip, anda, forastero, get propio() { return propio; }, deNoche, quieta, persona, extra, animal: F.animal, monta: F.monta, hace: F.hace, empieza: F.empieza, cuelga: F.cuelga, ata: F.ata, bulto: F.bulto, fauna: F, objetos, carreta, actualiza, ropa: ROPA, publicaRopa: (C, hora) => ROPA.publica(C, hora, T, FPS, q => tipos[q].clips), dobles, doblesFinos, dobleDe: s => tipos[s.q].multitud[3], conFaroles(L) { faroles = L; F.conFaroles(L); }, vista, pisadas, cuenta, probador, S };
+  return { grupo, modelo: q => g[q], suelto, clip, donde, paso, anda, forastero, get propio() { return propio; }, deNoche, quieta, persona, extra, animal: F.animal, monta: F.monta, hace: F.hace, empieza: F.empieza, cuelga: F.cuelga, ata: F.ata, bulto: F.bulto, fauna: F, objetos, carreta, actualiza, ropa: ROPA, publicaRopa: (C, hora) => ROPA.publica(C, hora, T, FPS, q => tipos[q].clips), dobles, doblesFinos, dobleDe: s => tipos[s.q].multitud[3], conFaroles(L) { faroles = L; F.conFaroles(L); }, vista, pisadas, cuenta, probador, S };
 }

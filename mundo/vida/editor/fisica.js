@@ -30,8 +30,10 @@ async function arranca() {
 }
 
 // ---------- andar ----------
+// al cambiar de paso sigue con el mismo pie adelante. Cada uno dura distinto: con los segundos tal cual, las piernas saltaban y se llevaban la pollera por delante
+function mismoPie(p, de) { const L = p.vestido && MOLDES.get(p.de)?.tabla.clips, a = L?.[de]?.dura, b = L?.[p.paso]?.dura; if (a && b) { const u = p.tPaso / a % 1; p.tPaso = b * (Math.max(0, Math.round(p.tPaso / b - u)) + u); } }
 function anda(p, i, dt) {
-  const f = aislada ? 0 : m[M.F], l = aislada ? 0 : m[M.L], modo = aislada ? EN_LUGAR : m[M.MODO], quierePaso = aislada ? p.paso : m[M.PASO]; p.paso = p.pasos[quierePaso] ? quierePaso : p.pasos.findIndex(Boolean); const ritmo = p.pasos[p.paso], max = ritmo * (aislada ? 1 : m[M.RITMO]);
+  const f = aislada ? 0 : m[M.F], l = aislada ? 0 : m[M.L], modo = aislada ? EN_LUGAR : m[M.MODO], quierePaso = aislada ? p.paso : m[M.PASO]; const de = p.paso; p.paso = p.pasos[quierePaso] ? quierePaso : p.pasos.findIndex(Boolean); if (p.paso !== de) mismoPie(p, de); const ritmo = p.pasos[p.paso], max = ritmo * (aislada ? 1 : m[M.RITMO]);
   const { x, z, g, tPaso } = p; p.t += dt; p.manual = f || l ? 8 : Math.max(0, p.manual - dt); let quiere = 0, dobla = 0;
   if (p.manual > 0) { if (f || l) { quiere = f > 0 || l && !f ? max : 0; dobla = l * 2.2; } } else if (modo === EN_LUGAR) quiere = max;
   else if (modo === PASEA) { const c = p.t % 16; quiere = c > 13.6 ? 0 : max; dobla = c < 4 ? 0 : c < 5.6 ? 1.1 : c < 9 ? .28 : c < 10.4 ? -1.6 : 0; // pasea sola: derecho, dobla, se para y vuelve

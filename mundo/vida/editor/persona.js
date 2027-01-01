@@ -7,14 +7,14 @@ import * as THREE from '../../../src/lib/three.js';
 import { GLTFLoader, clone } from '../../../src/lib/three.js';
 import { traeCabeza, traeRasgosDeTodos, traePelos, ponCabeza, creaCara, foto, Animo } from '../cara.js';
 import { deformaciones } from '../cara/rasgos.js';
-import { MUJERES, CON_PANO } from './receta.js';
+import { conPasos } from '../pasos.js'; import { MUJERES, CON_PANO } from './receta.js';
 import { CLIPS, PRIMER_PASO, FISICAS, clamp } from './datos.js';
 import { cualEs, tiñe, colorDe, redesDe, molde, rehace, completaMujer, cose, cuelga, enchufa, muestraRed } from './ropa.js';
 const PI = Math.PI, v = new THREE.Vector3(), w = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), eu = new THREE.Euler(0, 0, 0, 'YXZ'), Y = new THREE.Vector3(0, 1, 0);
 
 // ---------- los modelos ----------
 const DE_LA_CABEZA = /^(pelo|mota|ojo|panuelo|sombrero|cinta|hebilla|patillas)/, modelos = {}; // lo que va en la cabeza se saca del cuerpo: se vuelve a poner segun la receta
-export const modelo = q => modelos[q] ??= new GLTFLoader().loadAsync(new URL('../' + q + '.glb', import.meta.url).href).then(g => prepara(g, q));
+export const modelo = q => modelos[q] ??= new GLTFLoader().loadAsync(new URL('../' + q + '.glb', import.meta.url).href).then(async g => { g.animations = await conPasos(q, g.animations); return prepara(g, q); });
 async function prepara(g, q) {
   const D = await traeCabeza(q), raiz = g.scene, fuera = [], T = { q, D, raiz, clips: Object.fromEntries(g.animations.map(a => [a.name, a])), mz: new THREE.AnimationMixer(raiz), sueltos: {}, moldes: {} }; raiz.traverse(o => { if (o.isMesh && (/^(lejos|puntito)/.test(o.name) || /^lejos/.test(o.material.name))) fuera.push(o); }); fuera.forEach(o => o.removeFromParent());
   raiz.traverse(o => { if (!o.isMesh) return; const m = o.material, n = cualEs(m); m.side = THREE.DoubleSide; m.metalness = n === 'hebilla' || n.startsWith('botones') ? .8 : 0; o.castShadow = o.receiveShadow = true; o.frustumCulled = false;

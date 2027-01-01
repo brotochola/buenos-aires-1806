@@ -1590,3 +1590,18 @@ Con la cámara tan cerca, las caras pasaron a ser lo más importante de la panta
 **La luz se mide en la cara,** como haría un fotógrafo. Al empezar una charla, la imagen se aclara de a poco si el sol queda atrás del que habla o está en el horizonte, y se oscurece apenas si le da de frente. Al despedirse vuelve a lo normal.
 
 **Nadie se cruza en el medio.** El que camina esquivaba a uno y al otro, pero el hueco entre los dos le parecía camino libre. En cinco charlas en los lugares con más paso, había alguien en el medio en 41 de 873 cuadros. Ahora rodean la charla entera: ninguno en 872, y el que más se acercó pasó a 1,8 m.
+
+## 68. Cada uno camina a su manera
+
+La gente de la plaza usaba dos pasos de biblioteca para todos: encorvados, con las piernas abiertas, y el pie apoyado se corría por la tierra entre 16 y 47 cm por segundo. Con las huellas nuevas se notaba más, porque el pie resbalaba sobre su propia marca.
+
+![Arriba los pasos viejos, abajo los nuevos](devlog/68-pasos.jpg)
+
+- **Catorce caminatas de personas reales.** Salen de la misma base de capturas que el paso del forastero. Cada personaje tiene dos propias: la señora va corta y derecha, el paisano suelto, el señor con el pecho afuera. El que lleva farol tiene la suya.
+- **El largo del paso sale de la pierna de cada uno.** Con piernas más cortas el paso es más corto y más seguido, como un péndulo. De ahí sale la velocidad, y por eso el pie no patina: quedó en menos de 1 cm por segundo. Si alguien frena o esquiva, las piernas frenan con él.
+- **Se esquivan con más calma.** Antes giraban de golpe aunque el otro estuviera lejos. Ahora doblan más cuanto más cerca está, siguen al que va para el mismo lado y guardan 75 cm. Los giros bruscos bajaron de 14 a 11 de cada 100, y los que quedaban casi trabados, a menos de la mitad. Se pisan lo mismo que antes: un par entre 400 personas.
+- **El canasto apoya en la cabeza.** Estaba quieto a una altura fija y flotaba 5 cm. Ahora acompaña el paso, con un rodete de trapo retorcido en el medio, como se llevaba.
+
+**Caminar derecho destapó tres fallas de la ropa.** Al no ir encorvados, la panza atravesaba el poncho: la tela no sabía que ahí había un cuerpo. El cuello del saco es una pieza aparte que bajaba hasta los hombros, y asomaba por la espalda al adelantar el brazo. Y todos los modelos se cosieron con los hombros echados para atrás: con los hombros en la postura de descanso del esqueleto, el saco se arrugaba.
+
+**Lo que costó.** Una captura es de otra persona: otro largo de piernas, otra dirección y los marcadores pegados distinto. Copiar los ángulos tal cual daba gente inclinada, con los brazos abiertos o los pies hundidos. Se copia el movimiento, se corrige la postura promedio, y las rodillas se calculan al final para que el pie caiga donde tiene que caer.
