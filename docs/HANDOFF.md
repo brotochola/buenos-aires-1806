@@ -106,6 +106,7 @@ node pruebas/carga.mjs                    # la pantalla de carga: cuánto lleva 
 node pruebas/tirones.mjs "alta"           # de la plaza al campo recién abierto: qué se traba la primera vez que aparece
 node pruebas/noche.mjs                    # las sombras de los faroles y el color de las llamas
 node pruebas/lazo.mjs                     # el que enlaza en Miserere: que tire, agarre y se zafe, que la soga salga de la mano, que nadie atraviese nada y que esquive a uno. MINUTOS=12 para una corrida larga
+node pruebas/taba.mjs                     # la taba: que se juegue sin trabarse, que el hueso salga de la mano y quede apoyado, que nadie atraviese a nadie, que esperen al que se para en el medio y que de noche no haya nadie
 node pruebas/aire.mjs                     # el polvo al pasar, el humo de los fogones y los haces de sol bajo la Recova. Con SALE=carpeta, fotos de los cuatro momentos
 node pruebas/lente.mjs                    # sin números rotos en la imagen, el brillo solo al lado de las luces, y en una charla el fondo borroso y la cara nítida. Con SALE=carpeta, fotos de la entrada y de los cuatro momentos
 node pruebas/cielo.mjs                    # las nubes: que haya en cada hora, que ninguna tape el sol, que al cambiar la hora el cielo nuevo llegue rápido y que no se note el reemplazo. Con SALE=carpeta, una foto por hora
@@ -168,6 +169,7 @@ python ropa_junta.py ../../mundo/pulperia/ropa /tmp/r*.npz
 - **El sonido** está en `sonido.js`, en el hilo principal. El dibujo avisa con `dice('ladra', …)`, a qué distancia y de qué lado.
 - **Las paradas** (carretas, vendedoras, pulperías volantes, cueros): qué hay y dónde está en `mundo/oeste/paradas.js`, y el dibujo en `mundo/oeste/tropas.js`. Para sumar una alcanza con una línea en `LISTA`. Siguen las pinturas de `docs/referencias/oeste.md`, parte 5.
 - **El que enlaza,** al lado del corral de Miserere: `mundo/oeste/enlazada.js`. Corre en una pista ovalada que dice `lejos(a)`, y las vacas sueltas no entran ahí (`enLaCorrida`). Si se agrega una parada cerca, `pruebas/lazo.mjs` avisa si quedó en el medio.
+- **Los que juegan a la taba,** al costado de las pulperías de campo: `mundo/oeste/taba.js` (la partida, el hueso y quién es cada uno) y `taba_gestos.js` (los gestos, que se arman al cargar). Un gesto que se hace una sola vez se pide con `V.gesto(s, 'Taba_Tira')`, y `V.momento(s)` dice por qué segundo va; para que alguien mire un punto, `s.mira`. Si un gesto lo usa gente con poncho, el nombre va también en `CLIPS`, en `vestuario.js`. Las reglas y qué es supuesto: [la ficha](referencias/taba.md).
    - **Árboles:** se arman con `mundo/oeste/taller/taller.mjs` (necesita el paquete ez-tree). Cada especie sale en tres versiones: de cerca, media y foto. Si se cambia una, correr el taller entero para que las tres coincidan. Van con hojas aunque sea invierno: lo pidió Facundo.
 
 ## Probado

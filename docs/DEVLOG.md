@@ -1660,7 +1660,7 @@ El truco es que nadie lo note. El que queda lejos reaparece en otra calle, pero 
 
 La calle más importante casi queda afuera. La de las Torres, hoy Rivadavia, es también el Camino Real, y en el mapa figuraba como camino y no como calle.
 
-Una calle con gente le cuesta a la placa hasta 1,5 milésimas de segundo más que vacía, y sigue siendo más liviana que la plaza. En la plaza no cambia nada.
+Una calle con gente le cuesta a la placa hasta 1,5 milisegundos más que vacía, y sigue siendo más liviana que la plaza. En la plaza no cambia nada.
 
 
 ## 73. El saco, en vivo
@@ -1678,7 +1678,7 @@ Salió en siete intentos, y cada uno enseñó algo sobre cómo cae un paño grue
 - **Se arruga.** La pantorrilla que sube empuja el ruedo. Si la tela no puede acortarse ni un poco, se quiebra arriba y hace un bulto en la cadera.
 - **Está cosido firme.** Arriba casi no se mueve; abajo, mucho.
 
-De paso se arregló algo que no se había visto: corriendo, la pierna atravesaba el saco hasta 6 cm. Ahora, nada. Cuesta 0,13 milésimas de segundo por cuadro, y es para una sola persona.
+De paso se arregló algo que no se había visto: corriendo, la pierna atravesaba el saco hasta 6 cm. Ahora, nada. Cuesta 0,13 milisegundos por cuadro, y es para una sola persona.
 
 **Falta:** la sombra del jugador en el piso todavía usa el vaivén grabado.
 
@@ -1769,3 +1769,23 @@ El pasto se dibuja en tres anillos, para que cueste poco: cerca de la cámara es
 Para medirlo hubo que separar dos cosas que pasan juntas: al caminar cambia todo, porque uno se mueve. Entonces la prueba deja la cámara quieta y le hace creer al pasto que uno avanzó 30 centímetros. Lo que cambia en la foto es lo que salta. Antes era el 15 % de la imagen, todo junto en un aro. Ahora es un 6 % como mucho, repartido.
 
 Cuesta lo mismo que antes.
+
+## 79. La taba
+
+Al costado de las pulperías de campo ahora se juega a la taba. Dos tiran por turno, otro junta las apuestas, y cinco miran y apuestan.
+
+![El que tira, el hueso en el aire y los que miran](devlog/79-taba.jpg)
+
+La taba es un hueso de la pata del buey. Tiene una cara hundida y otra lisa: si cae con la hundida para arriba es *suerte*, y si no, es *culo*. Se tira a un cuadro de tierra mojada, el *queso*, y tiene que pasar la raya del medio. No encontré ningún papel de 1806 que lo cuente: las reglas salen de textos más nuevos, y va anotado como supuesto en [la ficha](referencias/taba.md).
+
+- **El hueso no es un dado.** Está hecho con la forma del de verdad: dos rodillos, una cara hundida y otra lisa.
+- **Sale de la mano.** Vuela de vuelta y media, girando para atrás, y al caer se clava o da unos tumbos. El otro camina hasta ahí, se agacha, lo junta, vuelve a su lugar y tira.
+- **Los demás reaccionan según lo que apostaron.** El que ganó festeja y el que perdió se agarra la cabeza.
+- **Esperan.** Si uno se para en el medio, nadie tira. Si le habla al que está por tirar, la partida se frena hasta que termina la charla.
+- **De noche no juega nadie,** porque no se ve cómo cayó.
+
+Lo más difícil fue juntar el hueso del piso. Los gestos se arman sobre el esqueleto al cargar el juego, y al agacharse la mano pasaba a 28 centímetros. Hubo que doblar más las rodillas y correr al que junta medio paso para atrás. Ahora la mano llega a 7 centímetros.
+
+También se notaba la ropa: agachados, el poncho se metía en la espalda. La tela choca contra unas cápsulas que siguen a los huesos, y faltaban las de atrás. Se sumaron seis, y calcular cada poncho pasó de 0,18 a 0,19 milisegundos.
+
+La gente del juego se atraviesa caminando, menos en la plaza. Estos ocho no: se les choca, y el que va a buscar el hueso espera a que uno se corra.

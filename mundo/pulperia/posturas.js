@@ -2,9 +2,12 @@
 // (que aporta la respiracion y el peso del cuerpo) se le pone la cadera, las piernas y los brazos donde van, con cinematica inversa.
 // Todo se mide en ejes de la persona: x = su izquierda, y = arriba, z = adelante, en metros. El cero es el piso (o el pie del asiento).
 import * as THREE from '../../src/lib/three.js';
-const V = (x, y, z) => new THREE.Vector3(x, y, z), a = V(), b = V(), c = V(), d = V(), q = new THREE.Quaternion(), p = new THREE.Quaternion(), w = new THREE.Quaternion(), m = new THREE.Matrix4();
-const TAU = Math.PI * 2, X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1), DEDOS = ['index', 'middle', 'ring', 'pinky'];
+export const V = (x, y, z) => new THREE.Vector3(x, y, z); const a = V(), b = V(), c = V(), d = V(), q = new THREE.Quaternion(), p = new THREE.Quaternion(), w = new THREE.Quaternion(), m = new THREE.Matrix4();
+export const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1); const TAU = Math.PI * 2, DEDOS = ['index', 'middle', 'ring', 'pinky'];
 export const suave = t => t * t * (3 - 2 * t), pulso = (t, a, b, c, d) => t < a || t > d ? 0 : t < b ? suave((t - a) / (b - a)) : t <= c ? 1 : suave((d - t) / (d - c)); // sube de a a b, se queda y baja de c a d
+
+// una curva suave que pasa por [[t, valor], ...]
+export function curva(t, K) { let i = 1; while (i < K.length - 1 && t > K[i][0]) i++; const g = (a, b) => K[a] && K[b] ? (K[b][1] - K[a][1]) / (K[b][0] - K[a][0]) : 0, [x0, y0] = K[i - 1], [x1, y1] = K[i], h = x1 - x0, u = Math.min(1, Math.max(0, (t - x0) / h)), m0 = i > 1 ? g(i - 2, i) * h : 0, m1 = i < K.length - 1 ? g(i - 1, i + 1) * h : 0, v = u * u; return (2 * u * v - 3 * v + 1) * y0 + (u * v - 2 * v + u) * m0 + (3 * v - 2 * u * v) * y1 + (u * v - v) * m1; }
 
 // ---------- la guitarra: medidas de la de Josef Pagés, Cádiz, 1798 (Victoria & Albert). Ejes: x del fondo a la cabeza, y hacia la primera orden, z afuera de la tapa ----------
 export const GUITARRA = { largo: .98, caja: .45, fondo: .075, puente: .085, tiro: .645, boca: .30, m: new THREE.Matrix4() };
@@ -37,8 +40,8 @@ function sienta(E, h, { pies = [[.15, .36], [-.15, .40]], agacha = .12, echa = -
   E.cadera(0, h + .105, echa); E.gira('pelvis', X, -.10); [['spine_01', .5], ['spine_02', .3], ['spine_03', .2]].forEach(([n, k]) => E.gira(n, X, (agacha + .10) * k));
   ['_l', '_r'].forEach((l, i) => { const [x, z] = pies[i]; E.alcanza('thigh' + l, 'calf' + l, 'foot' + l, V(x, .085 + talon[i], z), V(lado(l) * .10, .55, 1)); const g = x * .9; E.apunta('foot' + l, 'ball' + l, V(Math.sin(g), -.42 - talon[i] * 3, Math.cos(g))); });
 }
-const cabeza = (E, abajo, costado = 0, ladea = 0) => { for (const h of ['neck_01', 'head']) { E.gira(h, X, abajo / 2); E.gira(h, Y, costado / 2); E.gira(h, Z, ladea / 2); } };
-const brazo = (E, l, donde, codo, dedos, palma, cierra = .25, pulgar = 0) => { E.alcanza(...BRAZO(l), donde, codo); E.mano(l, dedos, palma); E.dedos(l, cierra, pulgar); };
+export const cabeza = (E, abajo, costado = 0, ladea = 0) => { for (const h of ['neck_01', 'head']) { E.gira(h, X, abajo / 2); E.gira(h, Y, costado / 2); E.gira(h, Z, ladea / 2); } };
+export const brazo = (E, l, donde, codo, dedos, palma, cierra = .25, pulgar = 0) => { E.alcanza(...BRAZO(l), donde, codo); E.mano(l, dedos, palma); E.dedos(l, cierra, pulgar); };
 
 // ---------- los que hay. Cada uno: segundos que dura la vuelta y que hace en el momento t (0 a 1) ----------
 export const POSTURAS = {
@@ -76,11 +79,11 @@ export const POSTURAS = {
   }],
 };
 // los clips nuevos, listos para sumar a los del .glb. raiz: la persona recien cargada, sin girar ni mover
-export function clipsDe(raiz, animaciones, cuales, fps = 24) {
+export function clipsDe(raiz, animaciones, cuales, { fps = 24, lista = POSTURAS } = {}) { // lista: de donde salen (posturas de aca, o las de otro archivo)
   const E = esqueleto(raiz), B = Object.values(E.H), idle = animaciones.find(x => x.name === 'Idle_Loop'), mz = new THREE.AnimationMixer(raiz), quieto = B.map(h => [h.position.clone(), h.quaternion.clone()]); mz.clipAction(idle).play();
   // primero se copia el clip entero: el mezclador no vuelve a escribir un hueso cuyo valor no cambio, y los giros se irian sumando
   const M = Math.round(idle.duration * fps), base = Array.from({ length: M }, (_, i) => { mz.setTime(i / fps); return B.map(h => [h.position.clone(), h.quaternion.clone()]); }); mz.stopAllAction(); mz.uncacheRoot(raiz);
-  const R = cuales.map(n => { const [dura, f] = POSTURAS[n], N = Math.round(dura * fps / 2), T = new Float32Array(N + 1), Q = B.map(() => new Float32Array((N + 1) * 4)), P = new Float32Array((N + 1) * 3), vueltas = Math.max(1, Math.round(dura / idle.duration)); // un cuadro cada dos: el resto se mezcla
+  const R = cuales.map(n => { const [dura, f] = lista[n], N = Math.round(dura * fps / 2), T = new Float32Array(N + 1), Q = B.map(() => new Float32Array((N + 1) * 4)), P = new Float32Array((N + 1) * 3), vueltas = Math.max(1, Math.round(dura / idle.duration)); // un cuadro cada dos: el resto se mezcla
     for (let i = 0; i <= N; i++) { const t = i / N % 1, c = t * vueltas % 1 * M, c0 = Math.floor(c) % M, c1 = (c0 + 1) % M; T[i] = i * 2 / fps; B.forEach((h, k) => { h.position.lerpVectors(base[c0][k][0], base[c1][k][0], c % 1); h.quaternion.slerpQuaternions(base[c0][k][1], base[c1][k][1], c % 1); }); raiz.updateMatrixWorld(true); f(E, t); B.forEach((h, k) => { const o = Q[k], j = i * 4; h.quaternion.toArray(o, j); if (i && o[j] * o[j - 4] + o[j + 1] * o[j - 3] + o[j + 2] * o[j - 2] + o[j + 3] * o[j - 1] < 0) for (let e = 0; e < 4; e++) o[j + e] *= -1; }); E.H.pelvis.position.toArray(P, i * 3); }
     return new THREE.AnimationClip(n, N * 2 / fps, [...B.map((h, k) => new THREE.QuaternionKeyframeTrack(h.name + '.quaternion', T, Q[k])), new THREE.VectorKeyframeTrack('pelvis.position', T, P)]); });
   B.forEach((h, i) => { h.position.copy(quieto[i][0]); h.quaternion.copy(quieto[i][1]); }); raiz.updateMatrixWorld(true); return R;

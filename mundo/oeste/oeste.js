@@ -4,6 +4,7 @@ import { SITIO } from '../../src/rutas.js';
 import * as THREE from '../../src/lib/three.js';
 import { GLTFLoader } from '../../src/lib/three.js';
 import { ponerInterior, adentroDe } from './pulperia.js';
+import { canchas } from './taba.js';
 import { materia, materiaSuelo, materiaPlanta, materiaLejos, materiaArroyo, materiaCosa, cargaTextura, U } from '../../src/dibujo/materia.js';
 import { suelo, GRILLA } from '../../src/terreno.js';
 import { hayOrilla, orilla, alFilo, bordes, aguaLaguna, via, banado, cauce, hondura, AGUA, llano, sueloCampo, lomas, H2, ruido, aLaVia, ARROYOS, LAGOS, RIACHUELO, CAMINOS, CALLES, HUELLAS, alaCosta } from './relieve.js';
@@ -38,7 +39,7 @@ export async function ponerOeste({ esc, falla, enPlaza = (x, z, y, o) => { o.fil
   D.parcelas.forEach((p, i) => { const c = D.cultivos[p[1]], P = p.slice(3), dir = H2(i, 3) < .5, v = c === 'trigo' ? 150 + H2(i, 4) * 105 : c === 'rastrojo' ? 130 : c === 'huerta' ? 175 + H2(i, 4) * 60 : 0; if (!v) return; poli(P); x.fillStyle = dir ? `rgb(0,${v | 0},0)` : `rgb(0,0,${v | 0})`; x.fill(); });
   for (const p of D.manzanas) { poli(p); x.fillStyle = '#b00000'; x.fill(); } for (const a of D.abiertos) { poli(a.p); x.fillStyle = a.t === 'corrales' ? '#d00000' : a.id === 'plaza-flores' ? '#c00000' : '#780000'; x.fill(); }
   for (const p of HUELLAS) linea(p, 4.5, '#c00000'); for (const p of CALLES) linea(p, 9.5, '#ff0000'); for (const c of CAMINOS) linea(c.p, c.a, '#ff0000'); for (const [t, a, b, mx, mz] of D.casas) { x.fillStyle = 'rgba(190,0,0,.75)'; x.beginPath(); x.ellipse(a, b, mx * .5 + 4, mz * .5 + 4, 0, 0, 7); x.fill(); } for (const [a, b, r] of D.corrales) { x.fillStyle = '#e00000'; x.beginPath(); x.arc(a, b, r + 1, 0, 7); x.fill(); }
-  for (const [a, b, r] of LLANOS) { if (r > 20) continue; x.fillStyle = 'rgba(200,0,0,.9)'; x.beginPath(); x.arc(a, b, 13, 0, 7); x.fill(); } // la tierra pisada de la puerta
+  for (const [a, b, r] of LLANOS) { if (r > 20) continue; x.fillStyle = 'rgba(200,0,0,.9)'; x.beginPath(); x.arc(a, b, 13, 0, 7); x.fill(); } for (const c of canchas()) { x.fillStyle = '#e00000'; x.beginPath(); x.ellipse(c.x, c.z, 5.5, 8.5, -c.g, 0, 7); x.fill(); } // la tierra pisada de la puerta, y la cancha de taba
   for (const r of paradas()) for (const [a, b, m] of [...r.carretas.map(q => [q[0], q[1], q[3] ? 13 : 6]), ...r.reses.map(q => [q[0], q[1], 8]), ...r.fogones.map(q => [q[0], q[1], 5]), ...r.toldos.map(q => [q[0], q[1], 4.5]), ...r.cueros.map(q => [q[0], q[1], 3])]) { x.fillStyle = 'rgba(205,0,0,.8)'; x.beginPath(); x.arc(a, b, m, 0, 7); x.fill(); }
   const px = x.getImageData(0, 0, w, h).data;
   { // hojas caidas abajo de los frutales y de cada arbol: van en el cuarto canal

@@ -93,6 +93,10 @@ const PARADA = {
   naipes: [
     ['jugador, cuando puede', 'Juego a los naipes. Trabajar también trabajo, pero acá adentro no se habla de eso.', 'Hoy gano. Mañana le digo.', 'Terminar la mano de anoche.', 'Terminar la mano de anoche. Sí, todavía.', 'Empezar otra, que ésta ya la perdí.', 'Jugar hasta que el pulpero apague la vela. La cobra aparte.'],
     ['peón, en su día libre', 'Esparzo bosta en las quintas. Por eso me dejan elegir banco.', 'Lo que gano allá lo pierdo acá. Queda todo en el barrio.', 'Mirarle la cara al otro. Las cartas ya las conozco.', 'Mentir un poco. Es parte del juego, dicen.', 'Pedir la revancha. Es la cuarta.', 'Irme. Pero eso lo digo desde las seis.']],
+  taba: [
+    ['el que nunca apuesta, dice', 'Vengo a mirar. Mirar sale gratis, hasta que uno abre la boca.', 'Tenía dos caballos. Ahora tengo una opinión sobre la taba.', 'Esperar que se seque el queso. Con escarcha el hueso rebota.', 'Adivinar. Hoy van tres suertes seguidas: algo anda mal con ese hueso.', 'Recuperar lo de ayer. Ayer estaba recuperando lo del domingo.', 'Irme a dormir antes de que me toque tirar.'],
+    ['tirador', 'Tiro de vuelta y media. De roldana tira cualquiera, y así les va.', 'El hueso es de un buey que conocí. Por eso me responde.', 'Mojar el queso. Si está duro no se clava, y si no se clava es pura suerte.', 'Ganar. Y si no, decir que el piso estaba mal.', 'Darle la revancha al otro. Me lo pide por favor, que es como pedir plata.', 'Guardar el hueso. Durmiendo también se lo roban a uno.'],
+    ['peón, con permiso', 'Me mandaron a buscar sal. La sal no se va a ningún lado.', 'El canchero se queda con una parte de todo. Ése sí que sabe jugar.', 'Mirar quién llega con plata fresca.', 'Apostar a suerte. A lo otro apuestan los que me conocen.', 'Inventar por qué tardé. Tengo una buena, con un arroyo crecido.', 'Dormir con las botas puestas: es lo único que me queda.']],
   payador: [
     ['guitarrero de campo', 'Toco acá y en la que sigue. El público es siempre el mismo: me anda atrás, o yo a él.', 'Me pagan con caña. Así se explica la segunda parte.', 'Afinar. Con el frío la guitarra amanece peor que yo.', 'Tocar bajito, que hay gente que durmió poco.', 'Uno triste, que a esta hora se pide mucho.', 'Uno más triste. Ya nadie se hace el fuerte.']],
   boyero: [
@@ -145,7 +149,7 @@ export function persona(p) { // p: { id, q, rol }
 // lo que se ve sin conocerla: así la nombra la pantalla hasta que uno le pregunta el nombre
 const MONTA = { mujer: 'la de a caballo', negra: 'la de a caballo', senora: 'la señora de a caballo', senor: 'el señor de a caballo' }; // los que no andan a caballo por oficio
 OFICIOS.leche = OFICIOS.paisano.filter(o => o[0] === 'lechero');
-const DE_LEJOS = { vende: 'la del puesto', volante: 'el de los barriles', boyero: 'el carretero', carnea: 'el del cuchillo', tropero: 'el carretero', jinete: 'el de a caballo', naipes: 'el de los naipes', payador: 'el de la guitarra' }, prefijo = p => /^c-(\w+)-/.exec(p.id)?.[1];
+const DE_LEJOS = { vende: 'la del puesto', volante: 'el de los barriles', boyero: 'el carretero', carnea: 'el del cuchillo', tropero: 'el carretero', jinete: 'el de a caballo', naipes: 'el de los naipes', taba: 'el de la taba', payador: 'el de la guitarra' }, prefijo = p => /^c-(\w+)-/.exec(p.id)?.[1];
 const VISTO = { hombre: 'el del sombrero', paisano: 'el del poncho', negro: 'el de la chaqueta', negra: 'la del pañuelo', mujer: 'la del rebozo', senor: 'el señor de levita', senora: 'la señora de mantilla', jinete: 'el jinete', piso: 'la vendedora de la manta', puesto: 'la del puesto', carne: 'el carnicero', pesca: 'el del carro de pescado', aves: 'el de las petacas' };
 export const aspecto = p => /^c-pulpero_/.test(p.id) ? 'el pulpero' : p.rol === 'jinete' && !p.que && MONTA[p.q] || DE_LEJOS[prefijo(p)] || { leche: 'el de los tarros', aves: 'el de las perdices' }[p.que] || VISTO[p.rol] || VISTO[p.q];
 // las variables que pide recursos/dialogos/gente.ink

@@ -107,10 +107,10 @@ function ve(a, b) {
   const t = m[M.TERCERA] && modo === PIE ? kCam : 0, ox = x + dC[0] * t, oy = ey + OJOS + dC[1] * t, oz = z + dC[2] * t, dx = a - ox, dz = b - oz, d = Math.hypot(dx, dz) || 1; if (modo !== PIE && ey - suelo(x, z) > 15) return d < 110;
   if (-(dx * Math.sin(m[M.YAW]) + dz * Math.cos(m[M.YAW])) / d < .4) return false; return lanza(ox, oy, oz, dx / d, (piso(a, b) + 1.5 - oy) / d, dz / d, d - 1) === undefined;
 }
-// las carretas y los jinetes del Camino Real los mueve el dibujo (mundo/oeste/habitantes.js): aca son solo cuerpos con los que se choca
+// las carretas (1), los jinetes (2) y los que juegan a la taba (3) los mueve el dibujo (mundo/oeste/habitantes.js): aca son solo cuerpos con los que se choca
 const VIAJE = []; function viajan(L) {
   for (let i = 0; i * 5 < L.length; i++) { const [px, py, pz, g, que] = L.subarray(i * 5, i * 5 + 5); let v = VIAJE[i]; if (!que) { if (v?.si) { v.si = false; v.b.setEnabled(false); } continue; }
-    if (!v) { const b = mundo.createRigidBody(B.kinematicPositionBased().setTranslation(px, py, pz)); if (que === 1) { mundo.createCollider(C.cuboid(1.2, 1.5, 2.1).setTranslation(0, 1.5, 0), b); mundo.createCollider(C.cuboid(1.0, .75, 1.3).setTranslation(0, .75, 5), b); mundo.createCollider(C.cuboid(1.0, .75, 2.8).setTranslation(0, .75, 9.6), b); } else mundo.createCollider(C.cuboid(.34, 1.1, .95).setTranslation(0, 1.1, 0), b); v = VIAJE[i] = { b, si: true, x: 1e9, z: 0 }; }
+    if (!v) { const b = mundo.createRigidBody(B.kinematicPositionBased().setTranslation(px, py, pz)); if (que === 1) { mundo.createCollider(C.cuboid(1.2, 1.5, 2.1).setTranslation(0, 1.5, 0), b); mundo.createCollider(C.cuboid(1.0, .75, 1.3).setTranslation(0, .75, 5), b); mundo.createCollider(C.cuboid(1.0, .75, 2.8).setTranslation(0, .75, 9.6), b); } else mundo.createCollider(que === 3 ? C.capsule(.6, .23).setTranslation(0, .83, 0) : C.cuboid(.34, 1.1, .95).setTranslation(0, 1.1, 0), b); v = VIAJE[i] = { b, si: true, x: 1e9, z: 0 }; }
     const p = { x: px, y: py, z: pz }, r = { x: 0, y: Math.sin(g / 2), z: 0, w: Math.cos(g / 2) }; if (!v.si) { v.si = true; v.b.setEnabled(true); } if (Math.hypot(px - v.x, pz - v.z) > 3) { v.b.setTranslation(p, true); v.b.setRotation(r, true); } v.b.setNextKinematicTranslation(p); v.b.setNextKinematicRotation(r); v.x = px; v.z = pz; }
 }
 // cambia el momento del dia: los vecinos van a donde les toca, unos entran a su casa y el resto sigue desde otro punto de su camino

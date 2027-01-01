@@ -19,7 +19,7 @@ import { redPollera, redManto, tinteFisico } from './tela.js';
 import { compila, creaColgado, apunta } from './tela_nucleo.js';
 import { graba } from './ropaviva.js';
 
-export const CLIPS = ['Walk_Loop', 'Walk_Formal_Loop', 'Idle_Loop', 'Idle_Talking_Loop']; // las que usan los que llevan tela. Con cualquier otra, la ropa va con los huesos
+export const CLIPS = ['Walk_Loop', 'Walk_Formal_Loop', 'Idle_Loop', 'Idle_Talking_Loop', 'Taba_Tira', 'Taba_Mira', 'Taba_Rodilla', 'Taba_Festeja', 'Taba_Lamenta', 'Taba_Junta']; // las que usan los que llevan tela. Con cualquier otra, la ropa va con los huesos
 const LEJOS = 1.12; // hasta cuanto mas alla del limite se termina de apagar
 export const traeRopa = quienes => Promise.all(quienes.map(async q => [q, await trae(new URL(`ropa/${q}.bin`, import.meta.url))])).then(Object.fromEntries);
 
@@ -94,7 +94,7 @@ export function armaVestuario({ guardada, materiaGente, decimales }) {
     for (let i = 0, o = VE.CAB; i < CUERPOS.length; i++, o += VE.POR) { const R = CUERPOS[i], s = R.s, c = s ? CLIPS.indexOf(s.clip) : -1; if (c < 0 || !lejos(s)) { R.turno = C[o + VE.TURNO] = 0; continue; }
       const p = s.caja.position, g = s.caja.rotation.y, cu = T * FPS * s.vel + s.fase, nuevo = !R.turno; if (nuevo) { R.turno = turnos = turnos % 1e6 + 1; R.peso = 0; }
       if (nuevo || dh <= 0 || dh > .2 || Math.hypot(p.x - R.x, p.z - R.z) > .5) { if (nuevo || dh > 0) R.vx = R.vz = R.vg = 0; } else { R.vx = (p.x - R.x) / dh; R.vz = (p.z - R.z) / dh; R.vg = Math.atan2(Math.sin(g - R.g), Math.cos(g - R.g)) / dh; } R.x = p.x; R.z = p.z; R.g = g;
-      const a = s.mz < 1 ? CLIPS.indexOf(s.antes) : -1; C[o + VE.TURNO] = R.turno; C[o + VE.CUAL] = s.extra ? -1 : s.n; C[o + VE.CLIP] = c; C[o + VE.T] = cu % s.k.n / FPS; C[o + VE.ANTES] = a; C[o + VE.T_ANTES] = a < 0 ? 0 : cu % clips(s.q)[s.antes].n / FPS; C[o + VE.MEZ] = a < 0 ? 1 : s.mz; C[o + VE.VEL] = s.vel * s.ritmo;
+      const a = s.mz < 1 ? CLIPS.indexOf(s.antes) : -1; C[o + VE.TURNO] = R.turno; C[o + VE.CUAL] = s.extra ? -1 : s.n; C[o + VE.CLIP] = c; C[o + VE.T] = cu % s.k.n / FPS; C[o + VE.ANTES] = a; C[o + VE.T_ANTES] = a < 0 ? 0 : (cu - s.fase + s.faseA) % clips(s.q)[s.antes].n / FPS; C[o + VE.MEZ] = a < 0 ? 1 : s.mz; C[o + VE.VEL] = s.vel * s.ritmo;
       C[o + VE.X] = p.x; C[o + VE.Z] = p.z; C[o + VE.GIRO] = g; C[o + VE.VX] = R.vx; C[o + VE.VZ] = R.vz; C[o + VE.VG] = R.vg; C[o + VE.CAB_GIRA] = s.cab[0]; C[o + VE.CAB_SUBE] = -s.cab[1]; C[o + VE.TALLE] = s.caja.scale.x; }
   }
   return { prepara, cose, daSombra, enSombra, moldes, enchufa, empieza, termina, cuelga, publica, CUERPOS };
