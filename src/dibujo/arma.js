@@ -11,6 +11,7 @@ import { suave, clamp } from '../datos.js';
 import { forma } from './formas.js';
 import { ponerHumo } from './humo.js';
 import { ponerBlancos } from './blancos.js';
+import { ponerBoleadoras } from './boleadora.js';
 
 const NODOS = ['boca', 'llave', 'rastrillo', 'cazoleta', 'gatillo', 'baqueta', 'mano_d', 'mano_i', 'punta'], CAIDA = -.95, ABIERTO = -1.05; // cuanto giran la llave y el rastrillo, en radianes: negativo es hacia adelante
 const COLOR = { madera: [.27, .135, .062], hierro: [.30, .29, .28], bronce: [.50, .33, .13], cuero: [.30, .18, .09], tela: [.55, .50, .40], cabo: [.35, .26, .15] };
@@ -19,6 +20,7 @@ const GESTO = {
   tajo: [[0, [0, 0, 0], [0, 0, 0]], [.6, [.10, .17, .08], [.55, -.45, -.5]], [1.05, [-.17, 0, -.20], [-.35, .55, .8]], [1.35, [-.26, -.16, -.10], [-.75, .8, 1.05]], [2, [0, 0, 0], [0, 0, 0]]],
   punta: [[0, [0, 0, 0], [0, 0, 0]], [.6, [.02, .01, .17], [-.12, .02, 0]], [1, [-.12, .07, -.40], [-.30, -.08, .1]], [1.25, [-.11, .06, -.36], [-.30, -.08, .1]], [2, [0, 0, 0], [0, 0, 0]]],
   culata: [[0, [0, 0, 0], [0, 0, 0]], [.55, [.05, .03, .12], [.55, .25, .1]], [1, [-.13, .16, -.34], [1.35, .55, .85]], [1.2, [-.12, .14, -.30], [1.3, .55, .8]], [2, [0, 0, 0], [0, 0, 0]]],
+  bola: [[0, [0, 0, 0], [0, 0, 0]], [.6, [.03, .10, .05], [0, 0, 0]], [1, [-.07, .08, -.12], [0, 0, 0]], [2, [0, 0, 0], [0, 0, 0]]],
   arroja: [[0, [0, 0, 0], [0, 0, 0]], [.65, [.03, .17, .16], [1.25, 0, -.1]], [1, [-.08, .08, -.34], [-.55, 0, 0]], [1.3, [-.10, -.10, -.28], [-.9, 0, 0]], [2, [0, 0, 0], [0, 0, 0]]] };
 const PO = { p: [0, 0, 0], r: [0, 0, 0] }; function curva(L, t) { let i = 1; while (i < L.length - 1 && L[i][0] < t) i++; const a = L[i - 1], b = L[i], k = suave(a[0], b[0], t); for (let e = 0; e < 3; e++) { PO.p[e] = a[1][e] + (b[1][e] - a[1][e]) * k; PO.r[e] = a[2][e] + (b[2][e] - a[2][e]) * k; } return PO; }
 
@@ -34,8 +36,9 @@ export async function ponerArmas({ esc, cam, gl, materia, materiaCosa, niebla, s
   const mat = n => mats[n] ??= n === 'madera' ? materia('culata', new THREE.Color(...COLOR.madera), '#b8452a', { suelto: 1, alto: 1, roughness: .48, map: veta() }) : materia(n, new THREE.Color(...(COLOR[n] || [.3, .3, .3])), '#b8452a', { suelto: 1, alto: 1 }); // los mismos materiales de la ciudad, medidos desde el objeto porque se mueve. La madera lleva una veta propia: la de la ciudad es de tablas, con sus juntas
   // ---------- los modelos: un .glb con sus nodos, o la forma simple. Si al modelo le falta un nodo, esa pieza no se mueve y nada mas; `boca` y `punta` salen entonces de su tamaño ----------
   const cerca = o => { o.onBeforeRender = () => gl.depthRange(0, .04); o.onAfterRender = () => gl.depthRange(0, 1); };
+  const BOL = ponerBoleadoras(materia), BM = BOL.juego(cerca), BV = BOL.juego(null); BV.o.visible = false; BV.o.userData.mueve = 1.3; esc.add(BV.o);
   async function trae(a) {
-    let o; if (a.modelo) try { o = (await new GLTFLoader().parseAsync(await (await fetch(SITIO + a.modelo)).arrayBuffer(), '')).scene; o.traverse(m => { if (m.isMesh) m.material = m.material.map ? materiaCosa(m.material, { mugre: 0 }) : mat(m.material.name.split('.')[0]); }); } catch (e) { console.error('arma', a.id, e); o = null; } // si el modelo no baja, queda la forma simple
+    let o = a.tipo === 'bolea' ? BM.o : null; if (a.modelo) try { o = (await new GLTFLoader().parseAsync(await (await fetch(SITIO + a.modelo)).arrayBuffer(), '')).scene; o.traverse(m => { if (m.isMesh) m.material = m.material.map ? materiaCosa(m.material, { mugre: 0 }) : mat(m.material.name.split('.')[0]); }); } catch (e) { console.error('arma', a.id, e); o = null; } // si el modelo no baja, queda la forma simple
     o ??= forma(a.forma, mat); o.updateMatrixWorld(true); const N = {}; for (const n of NODOS) { const q = o.getObjectByName(n); if (!q) continue; N[n] = q; q.userData.p0 = q.position.clone(); q.userData.q0 = q.quaternion.clone(); } const b = new THREE.Box3().setFromObject(o);
     const pos = n => N[n] ? N[n].getWorldPosition(new THREE.Vector3()) : null, medio = new THREE.Vector3((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, b.min.z), boca = pos('boca') || pos('punta') || medio;
     o.traverse(m => { if (!m.isMesh) return; m.frustumCulled = false; m.receiveShadow = true; m.castShadow = false; cerca(m); }); o.visible = false; caja.add(o); return { a, o, N, boca, cazo: pos('cazoleta') || boca.clone().setZ(boca.z * .15), punta: pos('punta') || boca };
@@ -56,9 +59,9 @@ export async function ponerArmas({ esc, cam, gl, materia, materiaCosa, niebla, s
     b*=texture2D(tM,u).rgb;
     #endif
     float s=pow(max(dot(N,normalize(d+V)),0.),mix(90.,8.,rg))*mix(.05,.9,mt);gl_FragColor=vec4(uFuego*(b*(max(dot(N,d),0.)*.8+.16)+mix(vec3(1.),c*2.,mt)*s*.5)*.17/(r*1.6+.42),1.);}` })); return q; };
-  const visten = () => { const Q = []; for (const r of [G, T]) r.traverse(o => { if (o.isMesh) Q.push(o); }); return Q; };
+  const visten = () => { const Q = []; for (const r of [G, T, BV.o]) r.traverse(o => { if (o.isMesh) Q.push(o); }); return Q; };
   function preparaAbajo(t) { if (tun) return; tun = t; const Z = new THREE.Group(); Z.visible = false; for (const o of visten()) { o.userData.arriba = o.material; o.userData.abajo = deAbajo(o.material); } for (const m of DE_ABAJO.values()) Z.add(new THREE.Mesh(bala.geometry, m)); t.esc.add(Z); Z.add(H.o.clone(), H.I.clone()); } // se agregan antes de compilar la escena de abajo
-  function muda(si) { abajo = si; const e = si ? tun.esc : esc; for (const o of visten()) o.material = si ? o.userData.abajo : o.userData.arriba; e.add(G, T); H.a(e); H.borra(); H.o.visible = false; }
+  function muda(si) { abajo = si; const e = si ? tun.esc : esc; for (const o of visten()) o.material = si ? o.userData.abajo : o.userData.arriba; e.add(G, T, BV.o); H.a(e); H.borra(); H.o.visible = false; }
 
   // ---------- cada cuadro ----------
   const S = { i: 0, paso: 0, yaw: 0, pit: 0, sx: 0, sy: 0, pat: 0, vis: 0, corre: 0, resp: 0, luzT: 0, boca: new THREE.Vector3() }, v = new THREE.Vector3(), w = new THREE.Vector3(), e1 = new THREE.Euler(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), B = [0, 0, 0]; let actual = null, apago = null, gesto = 'tajo', antes = .2;
@@ -76,6 +79,7 @@ export async function ponerArmas({ esc, cam, gl, materia, materiaCosa, niebla, s
       const n = N.baqueta, p0 = n.userData.p0, fuera = q.boca.z - .03, hondo = q.boca.z + Math.max(.05, (p0.z - q.boca.z) * .78); let z, k2; if (f < .2) { z = p0.z + (fuera - p0.z) * suave(0, .16, f); k2 = suave(.14, .2, f); } else if (f < .8) { const b = (f - .2) / .6; z = fuera + (hondo - fuera) * (b < .4 ? suave(0, .4, b) : b < .55 ? 1 - .45 * suave(.4, .55, b) : b < .66 ? .55 + .45 * suave(.55, .66, b) : 1 - suave(.7, 1, b)); k2 = 1; } else { z = fuera + (p0.z - fuera) * suave(.86, 1, f); k2 = 1 - suave(.8, .87, f); }
       n.position.set(p0.x + (q.boca.x - p0.x) * k2, p0.y + (q.boca.y - p0.y) * k2, z); P.y -= .012 * Math.sin(Math.max(0, f - .2) * 20) * (f < .8 ? 1 : 0); }
   }
+  const MU = [0, 0]; let FA = 0; // por donde va el revoleo
   function enMano(dt, ACT, ANT, mez, ojos, va) {
     const i = ACT[0] | 0, est = ACT[1] | 0; if (!i || !ojos) { if (G.visible) { G.visible = false; if (apago) apago.o.visible = false; apago = actual = null; S.pat = S.vis = 0; } return; }
     const q = L[i - 1]; if (q !== actual) { if (apago) apago.o.visible = false; actual = apago = q; S.sx = S.sy = 0; } G.visible = true; const a = q.a, N = q.N, t = ANT[1] === ACT[1] && ANT[2] <= ACT[2] && ANT[0] === ACT[0] ? ANT[2] + (ACT[2] - ANT[2]) * Math.min(1, mez) : ACT[2], d = ACT[3] || 1, tiene = ACT[6] > .5, P = caja.position, R = caja.rotation; q.o.visible = tiene; cero(q.o, N); cart.visible = bala.visible = polvorin.visible = false;
@@ -89,9 +93,10 @@ export async function ponerArmas({ esc, cam, gl, materia, materiaCosa, niebla, s
     else if (est === E.CHISPA) { gira(N.llave, CAIDA * suave(0, .035, t)); gira(N.rastrillo, ABIERTO * suave(.015, .05, t)); gira(N.gatillo, .3); } else if (est === E.SECO) { P.y -= Math.sin(clamp(t / d, 0, 1) * Math.PI) * .006; gira(N.gatillo, .3); }
     else if (est === E.GOLPE || est === E.ARROJA) { const c = curva(GESTO[gesto] || GESTO.tajo, t < antes ? t / antes : 1 + clamp((t - antes) / Math.max(.05, d - antes), 0, 1)); P.x += c.p[0]; P.y += c.p[1]; P.z += c.p[2]; R.x += c.r[0]; R.y += c.r[1]; R.z += c.r[2]; }
     else if (est === E.RECARGA) recarga(q, ACT[4] | 0, t, d, P, R);
+    if (a.tipo === 'bolea' && tiene) { MU[0] = -dy / Math.max(.004, dt) * .5; MU[1] = Math.cos(S.paso * .5) * 3.2 * an; BOL.enMano(BM, dt, est, t, d, antes, FA, MU, caja); }
     // la patada: sube de golpe y vuelve sola
     S.pat *= Math.exp(-dt * 7.5); if (a.retro) { P.z += a.retro.atras * S.pat; R.x += a.retro.sube * S.pat; P.y += a.retro.sube * .12 * S.pat; }
-    if (est !== E.RECARGA) { const falta = clamp((a.largo - ACT[7]) / a.largo, 0, .8); if (falta > 0) { P.z += .30 * falta; P.y -= .20 * falta; R.x += 1.25 * falta; } } // hay una pared adelante: se recoge
+    if (est !== E.RECARGA && a.tipo !== 'bolea') { const falta = clamp((a.largo - ACT[7]) / a.largo, 0, .8); if (falta > 0) { P.z += .30 * falta; P.y -= .20 * falta; R.x += 1.25 * falta; } } // hay una pared adelante: se recoge
   }
   const mundo = (p, o) => o.copy(p).applyMatrix4(caja.matrixWorld);
   function polvo(h, k) { // [x, y, z, normal, de que es, blanco, se mueve]
@@ -109,7 +114,7 @@ export async function ponerArmas({ esc, cam, gl, materia, materiaCosa, niebla, s
       for (let k = 0; k < 9; k++) { const s = 5 + Math.random() * 9; H.nace(w.x, w.y, w.z, d3.x * s + H.az(1.3), d3.y * s + H.az(1.1), d3.z * s + H.az(1.3), .12 + Math.random() * .2, .006, .002, 2); }
       for (let k = 0; k < n; k++) { const s = (k / n) ** 1.5 * 6.5 + .5, ab = .25 + s * .07; H.nace(w.x + d3.x * .05, w.y + d3.y * .05, w.z + d3.z * .05, d3.x * s + H.az(ab), d3.y * s + H.az(ab) + .1, d3.z * s + H.az(ab), (5 + Math.random() * 4.5) * (abajo ? 1.5 : 1), .05 + Math.random() * .05, (.42 + Math.random() * .6) * (abajo ? .7 : 1) * Math.sqrt(h), 0); }
       const k = 1 / Math.sqrt(d.L.length || 1); for (const x of d.L) { polvo(x, d.L.length > 1 ? .5 : 1); marca(x, d.L.length > 1 ? .045 : .075, false); }
-    } else if (d.t === 'toca' && d.h) { polvo(d.h, .5); if (d.gesto !== 'culata') marca(d.h, d.gesto === 'tajo' ? .16 : .05, d.gesto === 'tajo'); } else if (d.t === 'clava' && d.h) { polvo(d.h, .6); marca(d.h, .10, true); }
+    } else if (d.t === 'toca' && d.h) { polvo(d.h, .5); if (d.gesto !== 'culata') marca(d.h, d.gesto === 'tajo' ? .16 : .05, d.gesto === 'tajo'); } else if (d.t === 'bolazo') { polvo(d.h, clamp(d.v / 16, .2, 1)); } else if (d.t === 'enreda') { for (let k = 0; k < 5; k++) H.nace(d.h[0] + H.az(.2), d.h[1], d.h[2] + H.az(.2), H.az(.8), .4, H.az(.8), .9, .03, .22, 1); } else if (d.t === 'clava' && d.h) { polvo(d.h, .6); marca(d.h, .10, true); }
     else if (d.t === 'rompe') { const o = BL.O[d.i].position; for (let k = 0; k < 10; k++) H.nace(o.x, o.y + .1 + Math.random() * .1, o.z, H.az(1.4) + .6, Math.random() * 2, H.az(1.4), .5 + Math.random() * .4, .016, .007, 1.22); } else if (d.t === 'cae') { const o = BL.O[d.i].position; if (d.v > .8) for (let k = 0; k < 6; k++) H.nace(o.x + .3 + Math.random() * 1.3, o.y + .05, o.z + H.az(.4), H.az(.5), .3, H.az(.5), 1.4, .05, .35, 1); }
     else if (d.t === 'vuelve') H.borra(d.i);
   }
@@ -117,10 +122,10 @@ export async function ponerArmas({ esc, cam, gl, materia, materiaCosa, niebla, s
     const e = ACT[8] | 0; if (!e || !tirada) { if (T.visible) T.visible = false; return; } T.visible = true; const igual = ANT[8] === ACT[8], m = Math.min(1, mez), en = k => igual ? ANT[k] + (ACT[k] - ANT[k]) * m : ACT[k]; T.position.set(en(9), en(10), en(11)); const o = T.children[0];
     T.rotation.set(e === 3 ? 0 : -en(12) - (e === 2 ? .25 : 0), ACT[13], e === 3 ? Math.PI / 2 : 0); if (e === 2) o.position.copy(tirada.punta).negate().add(v.set(0, 0, -.03)); else if (e === 3) o.position.set(.02, -.05, 0); else o.position.set(0, -.07, 0); if (ACT[14] >= 0) T.quaternion.premultiply(q2.copy(BL.O[ACT[14]].quaternion));
   }
-  return { G, H, BL, L, evento, preparaAbajo, get visible() { return G.visible; }, get abajo() { return abajo; }, get fogonazo() { return S.luzT > 0 ? S.boca : null; }, // donde esta la boca mientras dura el fogonazo
+  return { G, H, BL, BV, L, evento, preparaAbajo, get visible() { return G.visible; }, get abajo() { return abajo; }, get fogonazo() { return S.luzT > 0 ? S.boca : null; }, // donde esta la boca mientras dura el fogonazo
     // ojos: se mira desde los ojos y se esta a pie. t: segundos. aire: cuanto esta abierto el ojo de noche
     cuadro({ dt, t, ACT, ANT, mez, ojos, va, bajo, aire }) {
-      if (bajo !== abajo && tun) muda(bajo); G.position.copy(cam.position); G.rotation.copy(cam.rotation); enMano(dt, ACT.arma, ANT.arma, mez, ojos, va); if (G.visible) { G.updateMatrixWorld(true); if (S.vis > 1e-4) { cam.rotation.x += S.vis; S.vis *= Math.exp(-dt * 9); } } enElAire(ACT.arma, ANT.arma, mez); if (!abajo) BL.cuadro(cam.position, ANT.blancos, ACT.blancos, mez, H.mueve); H.cuadro(t);
+      if (bajo !== abajo && tun) muda(bajo); G.position.copy(cam.position); G.rotation.copy(cam.rotation); { const a = ANT.bolas[24], b = ACT.bolas[24]; FA = b >= a ? a + (b - a) * Math.min(1, mez) : b; } enMano(dt, ACT.arma, ANT.arma, mez, ojos, va); if (G.visible) { G.updateMatrixWorld(true); if (S.vis > 1e-4) { cam.rotation.x += S.vis; S.vis *= Math.exp(-dt * 9); } } enElAire(ACT.arma, ANT.arma, mez); if (!abajo) BL.cuadro(cam.position, ANT.blancos, ACT.blancos, mez, H.mueve); BOL.enElMundo(BV, ANT.bolas, ACT.bolas, mez, BL.O, abajo); H.cuadro(t);
       if (H.vivo && !abajo) { const k = sol.intensity * Math.max(0, sol.position.y - sol.target.position.y > 0 ? 1 : 0) * .035, c = niebla.color; H.luz(c.r * .85 + sol.color.r * k, c.g * .85 + sol.color.g * k, c.b * .85 + sol.color.b * k, 7 / aire); }
     },
     alumbra(dt) { if (!abajo) { if (S.luzT > 0) S.luzT -= dt; return; } const f = tun.U.uFuego.value; if (H.vivo) H.luz(f.r * .16, f.g * .16, f.b * .16, 5); if (S.luzT > 0) { S.luzT -= dt; f.multiplyScalar(2.6); } } }; // bajo tierra el fogonazo alumbra la galeria: la llama del candil crece un instante

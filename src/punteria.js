@@ -3,7 +3,8 @@
 // A la gente y a los animales no se los puede herir, por decision de Facundo: sus cuerpos llevan `vivo`, y ahi el tiro, el golpe o lo arrojado se terminan sin marca, sin polvo y sin ruido. Nadie reacciona.
 import { manejo } from '../mundo/armas/manejo.js';
 import { ARMAS } from '../mundo/armas/lista.js';
-import { BLANCOS, TABLA, BOTELLA, BOLSA, MESA, LINEA } from '../mundo/armas/blancos.js';
+import { BLANCOS, TABLA, BOTELLA, BOLSA, BICHO, MESA, LINEA } from '../mundo/armas/blancos.js';
+import { ponBoleo, desvio } from './boleo.js';
 import { M, PIE, MAXG, clamp } from './datos.js';
 import { suelo } from './terreno.js';
 import { nivelAgua } from '../mundo/oeste/relieve.js';
@@ -17,22 +18,29 @@ export function ponPunteria({ RAPIER, mundo, H, puerto, donde, S }) { // donde()
 
   // ---------- los blancos ----------
   const T = BLANCOS.map(b => {
-    const q = { ...b, a: 0, va: 0, t: 0, roto: false };
+    const q = { ...b, a: 0, va: 0, t: 0, roto: false, px: b.x, pz: b.z, va_: 1, lado: 1, atado: false, cayo: false };
     if (b.que === 'tabla') { q.b = mundo.createRigidBody(B.kinematicPositionBased().setTranslation(b.x, b.y, b.z)); q.c = mundo.createCollider(C.cuboid(TABLA.grueso / 2, TABLA.alto / 2, TABLA.ancho / 2).setTranslation(0, TABLA.alto / 2, 0), q.b); q.c.mat = DE.madera; }
     else if (b.que === 'botella') { q.c = mundo.createCollider(C.cylinder(BOTELLA.alto / 2, BOTELLA.r).setTranslation(b.x, b.y + BOTELLA.alto / 2, b.z)); q.c.mat = DE.loza; }
+    else if (b.que === 'bicho') { q.b = mundo.createRigidBody(B.kinematicPositionBased().setTranslation(b.x, b.y, b.z)); q.c = mundo.createCollider(C.cylinder(BICHO.alto / 2, BICHO.pata).setTranslation(0, BICHO.alto / 2, 0), q.b); q.c.mat = DE.madera; q.c.pata = true; // las dos patas son un solo cilindro: ahi se enroscan las boleadoras
+      q.lomo = mundo.createCollider(C.capsule(.24, .2).setRotation({ x: Math.SQRT1_2, y: 0, z: 0, w: Math.SQRT1_2 }).setTranslation(0, BICHO.lomo, 0), q.b); q.lomo.mat = DE.tela; q.lomo.blanco = q; q.lomo.pata = true; } // si la soga le cruza el lomo resbala hasta las patas: pedirle al que tira que acierte justo a dos palitos era demasiado
     else { // cuelga de un punto fijo, con la soga como parte del cuerpo
       const clavo = mundo.createRigidBody(B.fixed().setTranslation(b.x, b.y, b.z)); q.b = mundo.createRigidBody(B.dynamic().setTranslation(b.x, b.y, b.z).setLinearDamping(.12).setAngularDamping(.7).setSleeping(true));
       q.c = mundo.createCollider(C.capsule(BOLSA.alto - BOLSA.r, BOLSA.r).setTranslation(0, -BOLSA.soga - BOLSA.alto, 0).setMass(BOLSA.masa), q.b); q.c.mat = DE.tela; mundo.createImpulseJoint(RAPIER.JointData.spherical({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }), clavo, q.b, false);
       for (const dz of [-.55, .55]) mundo.createCollider(C.cylinder(1.05, .05).setTranslation(b.x, b.y - .95, b.z + dz)).mat = DE.madera; } // la horca
     q.c.blanco = q; return q; });
   mundo.createCollider(C.cuboid(MESA.hondo / 2, .03, MESA.largo / 2).setTranslation(MESA.x, MESA.y + MESA.alto - .03, MESA.z)).mat = DE.madera; for (const d of [-1, 1]) mundo.createCollider(C.cuboid(MESA.hondo / 2, MESA.alto / 2, .05).setTranslation(MESA.x, MESA.y + MESA.alto / 2, MESA.z + d * (MESA.largo / 2 - .2))).mat = DE.madera;
-  const col = S.cols.blancos, anota = q => { const k = q.i * 8; if (q.que === 'bolsa') { const p = q.b.rotation(); col[k] = p.x; col[k + 1] = p.y; col[k + 2] = p.z; col[k + 3] = p.w; } else { col[k + 2] = Math.sin(-q.a / 2); col[k + 3] = Math.cos(q.a / 2); } col[k + 7] = q.roto ? 1 : 0; }; T.forEach(anota);
+  const col = S.cols.blancos, anota = q => { const k = q.i * 8; if (q.que === 'bolsa') { const p = q.b.rotation(); col[k] = p.x; col[k + 1] = p.y; col[k + 2] = p.z; col[k + 3] = p.w; } else if (q.que === 'bicho') { col[k] = Math.sin(q.a * q.lado / 2); col[k + 3] = Math.cos(q.a / 2); col[k + 6] = q.pz - q.z; } else { col[k + 2] = Math.sin(-q.a / 2); col[k + 3] = Math.cos(q.a / 2); } col[k + 7] = q.roto ? 1 : 0; }; T.forEach(anota);
   function acierta(q, dano, lejos) { // devuelve si conto
-    if (q.que === 'tabla') { if (q.a > .05 || dano < 12 && (q.suma = (q.suma || 0) + dano) < 12) return false; q.suma = 0; q.va = .6; q.a = .051; q.t = TABLA.cae; } else if (q.que === 'botella') { if (q.roto) return false; q.roto = true; q.t = BOTELLA.vuelve; q.c.setEnabled(false); anota(q); avisa({ t: 'rompe', i: q.i, lejos }); } else if (q.cuando === ult) return false;
+    if (q.que === 'tabla') { if (q.a > .05 || dano < 12 && (q.suma = (q.suma || 0) + dano) < 12) return false; q.suma = 0; q.va = .6; q.a = .051; q.t = TABLA.cae; } else if (q.que === 'botella') { if (q.roto) return false; q.roto = true; q.t = BOTELLA.vuelve; q.c.setEnabled(false); anota(q); avisa({ t: 'rompe', i: q.i, lejos }); } else if (q.que === 'bicho') { if (q.cayo || dano < 12 && (q.suma = (q.suma || 0) + dano) < 12) return false; tumba(q); } else if (q.cuando === ult) return false;
     q.cuando = ult; aciertos++; avisa({ t: 'acierto', i: q.i, que: q.que, total: aciertos, lejos }); return true;
   }
+  const tumba = q => { q.cayo = true; q.suma = 0; q.lado = q.va_; q.va = .9; q.a = Math.max(q.a, .03); q.t = BICHO.cae; };
+  const rb = { x: 0, y: 0, z: 0, w: 1 }, pb = { x: 0, y: 0, z: 0 }; function bicho(q) { // corre, se cae para el lado al que iba, y se levanta solo si no tiene las patas atadas
+    if (q.cayo) { if (q.atado) q.t = Math.max(q.t, BICHO.libre); if (q.t > 0) { if (q.a < 1.42) { q.va += Math.sin(q.a + .2) * 8 * H; q.a = Math.min(1.42, q.a + q.va * H); q.pz += q.va_ * (q.corre ? q.v * .35 : 0) * H; if (q.a >= 1.42) avisa({ t: 'cae', i: q.i, v: q.va }); } else q.t -= H; } else { q.a = Math.max(0, q.a - 1.6 * H); if (!q.a) q.cayo = false; } }
+    else if (q.corre) { q.pz += q.va_ * q.v * H; if (q.pz > q.z + q.corre) q.va_ = -1; else if (q.pz < q.z) q.va_ = 1; } else return;
+    rb.x = Math.sin(q.a * q.lado / 2); rb.w = Math.cos(q.a / 2); pb.x = q.x; pb.y = q.y; pb.z = q.pz; q.b.setNextKinematicRotation(rb); q.b.setNextKinematicTranslation(pb); anota(q); }
   const r = { x: 0, y: 0, z: 0, w: 1 }; function mueveBlancos() { // parados no cuestan nada
-    for (let i = 0; i < T.length; i++) { const q = T[i]; if (q.que === 'bolsa') { if (!q.b.isSleeping()) anota(q); continue; } if (q.que === 'botella') { if (q.roto && (q.t -= H) <= 0) { q.roto = false; q.c.setEnabled(true); anota(q); avisa({ t: 'vuelve', i }); } continue; }
+    for (let i = 0; i < T.length; i++) { const q = T[i]; if (q.que === 'bicho') { bicho(q); continue; } if (q.que === 'bolsa') { if (!q.b.isSleeping()) anota(q); continue; } if (q.que === 'botella') { if (q.roto && (q.t -= H) <= 0) { q.roto = false; q.c.setEnabled(true); anota(q); avisa({ t: 'vuelve', i }); } continue; }
       if (!q.a) continue; if (q.t > 0) { if (q.a < 1.5) { q.va += Math.sin(q.a + .15) * 9 * H; q.a += q.va * H; if (q.a >= 1.5) { q.a = 1.5; if (q.va > 1.2) q.va *= -.22; else q.va = 0; if (q.va) q.a = 1.499; avisa({ t: 'cae', i, v: Math.abs(q.va) }); } } else q.t -= H; } else q.a = Math.max(0, q.a - 1.7 * H);
       r.z = Math.sin(-q.a / 2); r.w = Math.cos(q.a / 2); q.b.setNextKinematicRotation(r); anota(q); }
   }
@@ -87,15 +95,19 @@ export function ponPunteria({ RAPIER, mundo, H, puerto, donde, S }) { // donde()
   }
   const vuelve = () => { const i = V.i; V.e = 0; V.i = 0; if (i) A.recoge(i); };
 
+  // ---------- las boleadoras (boleo.js) ----------
+  const BO = ponBoleo({ RAPIER, H, tira, toca, avisa, suelo, col: S.cols.bolas, recoge: i => A.recoge(i), enreda: (q, s) => { if (!q || q.cayo) return; ult++; if (!q.corre) q.va_ = s; acierta(q, 99, Math.hypot(q.px - donde().x, q.pz - donde().z)); } });
+  function bolea(q) { const v = ARMAS[q.i - 1].vuelo, d = donde(), yaw = m[M.YAW] + desvio(q.fase, v.desvio), [dx, dy, dz] = mirada(yaw, m[M.PIT]); ult++; BO.suelta(q.i, d, { rapidez: v.v0 + (v.v1 - v.v0) * q.fuerza, giro: v.giroAire, alza: v.alza }, yaw, dx, dy, dz); }
+
   // ---------- el arma en la mano ----------
   const A = manejo(ARMAS, q => {
-    if (q.t === 'fuego') return fuego(); if (q.t === 'pega') return golpe(q.g); if (q.t === 'arroja') { arroja(q.i); return avisa({ t: 'arroja', i: q.i }); } if (q.t === 'recoge' && V.e) { V.e = 0; V.i = 0; } avisa(q.g ? { t: q.t, gesto: q.g.gesto || 'arroja', mano: q.mano } : { ...q }); }), orden = { arma: 0, gatillo: 0, golpe: 0, recarga: 0, fuera: false };
+    if (q.t === 'fuego') return fuego(); if (q.t === 'pega') return golpe(q.g); if (q.t === 'arroja') { arroja(q.i); return avisa({ t: 'arroja', i: q.i }); } if (q.t === 'suelta') bolea(q); if (q.t === 'recoge' && BO.e && BO.i === q.i) BO.vuelve(); if (q.t === 'recoge' && V.e && V.i === q.i) { V.e = 0; V.i = 0; } avisa(q.g ? { t: q.t, gesto: q.g.gesto || 'arroja', mano: q.mano } : { ...q }); }), orden = { arma: 0, gatillo: 0, golpe: 0, recarga: 0, aprieta: 0, fuera: false };
   let salto = 0, pared = 9, ant = ''; const ca = S.cols.arma;
-  return { T, A, V, tira: (...a) => tira(donde(), ...a), get aciertos() { return aciertos; }, get tiros() { return tiros; }, DE,
+  return { T, A, V, BO, tira: (...a) => tira(donde(), ...a), get aciertos() { return aciertos; }, get tiros() { return tiros; }, DE,
     paso(mando, modo) { // una vez por paso, arriba y abajo
-      m = mando; mueveBlancos(); orden.arma = clamp(m[M.ARMA] | 0, 0, ARMAS.length); orden.gatillo = m[M.GATILLO]; orden.golpe = m[M.GOLPE]; orden.recarga = m[M.RECARGA]; orden.fuera = modo !== PIE;
-      if (m[M.TELE] !== salto) { salto = m[M.TELE]; if (V.e) vuelve(); if (A.i) A.ya(); } // al saltar de lugar lo arrojado vuelve, y el arma se saca de nuevo en el lugar nuevo
-      A.paso(H, orden); vuela();
+      m = mando; mueveBlancos(); orden.arma = clamp(m[M.ARMA] | 0, 0, ARMAS.length); orden.gatillo = m[M.GATILLO]; orden.golpe = m[M.GOLPE]; orden.recarga = m[M.RECARGA]; orden.aprieta = m[M.APRIETA]; orden.fuera = modo !== PIE;
+      if (m[M.TELE] !== salto) { salto = m[M.TELE]; if (V.e) vuelve(); if (BO.e) A.recoge(BO.i); if (A.i) A.ya(); } // al saltar de lugar lo arrojado vuelve, y el arma se saca de nuevo en el lugar nuevo
+      A.paso(H, orden); vuela(); BO.paso(donde()); S.cols.bolas[24] = A.fase; S.cols.bolas[25] = A.fuerza;
       if (A.i) { const d = donde(), [x, y, z] = mirada(m[M.YAW], m[M.PIT]); rayo.origin.x = d.x; rayo.origin.y = d.y; rayo.origin.z = d.z; rayo.dir.x = x; rayo.dir.y = y; rayo.dir.z = z; const t = d.m.castRay(rayo, 2.2, true, undefined, undefined, d.tubo); pared += ((t ? t.timeOfImpact : 2.2) - pared) * .3; }
       ca[0] = A.i; ca[1] = A.e; ca[2] = A.t; ca[3] = A.dura; ca[4] = A.m ? A.m.paso : 0; ca[5] = A.m?.cargada ? 1 : 0; ca[6] = A.m?.tengo ? 1 : 0; ca[7] = pared; ca[8] = V.e; ca[9] = V.x; ca[10] = V.y; ca[11] = V.z; ca[12] = V.a; ca[13] = V.g; ca[14] = V.de ? V.de.i : -1; ca[15] = V.i;
       const k = A.i + ',' + A.e + ',' + (A.m ? +A.m.cargada + ',' + A.m.paso + ',' + +A.m.tengo : ''); if (k !== ant) { ant = k; postMessage({ t: 'mano', i: A.i, e: A.e, cargada: !!A.m?.cargada, paso: A.m?.paso || 0, tengo: !!A.m?.tengo, dura: A.dura }); } // para la pantalla: solo cuando cambia algo

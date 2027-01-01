@@ -3,7 +3,7 @@
 // PROVISORIO: estas siete son piezas de prueba, una por comportamiento. No son armas de 1806 ni pretenden serlo: las de verdad las elige Facundo y se modelan en Blender (docs/ARMAS-MODELOS.md).
 //
 //   id, n        como se llama adentro y en la pantalla
-//   tipo         'fuego' (un tiro y a recargar), 'filo' (hojas y astas) o 'arroja' (se tira y hay que ir a buscarla)
+//   tipo         'fuego' (un tiro y a recargar), 'filo' (hojas y astas) 'arroja' (se tira y hay que ir a buscarla) o 'bolea' (las boleadoras)
 //   modelo       la ruta de un .glb desde la raiz del sitio, o null: entonces se dibuja la forma simple de `forma` (src/dibujo/formas.js)
 //   mano         donde va el agarre de la mano derecha mirando desde los ojos [derecha, arriba, atras] en metros, y cuanto gira [x, y, z] en radianes
 //   largo        metros desde los ojos hasta la punta: si hay una pared mas cerca que eso, el arma se recoge
@@ -20,6 +20,9 @@
 //   antes        segundos hasta que pega; dura: hasta que se puede hacer otra cosa; alcance: metros desde los ojos; ancho: radianes que barre; gesto: 'tajo', 'punta' o 'culata'
 // De la que se arroja:
 //   vuelo        antes: segundos hasta que sale de la mano; v: metros por segundo; gira: vueltas por segundo; dano, empuje
+// De las boleadoras (tipo 'bolea'): se mantiene el clic para revolear y se suelta para tirar. Como vuelan esta en src/boleo.js
+//   vuelo        minimo: segundos de revoleo antes de poder soltar; carga: hasta la fuerza entera; v0, v1: metros por segundo, flojas y a toda fuerza; giro0, giro1: vueltas por segundo del revoleo; giroAire: las que llevan volando;
+//                alza: cuanto se las levanta al soltar (m/s); desvio: radianes que se van al costado si se sueltan a destiempo. Lo justo es cuando pasan por adelante
 //   suena        que ruido hace (src/pagina/ruidos.js, todos provisorios): grave: 0 a 1
 
 export const PASOS = { polvora: 'Pólvora', bala: 'Bala', perdigon: 'Perdigones', baqueta: 'Baqueta', cebado: 'Cebado' };
@@ -40,4 +43,6 @@ export const ARMAS = [
     filo: { gesto: 'punta', antes: .26, dura: .8, alcance: 2.9, ancho: .10, dano: 75, empuje: 12 }, golpe: { gesto: 'tajo', antes: .34, dura: 1, alcance: 2.5, ancho: 1.5, dano: 30, empuje: 14 } },
   { id: 'arrojadiza', n: 'Arrojadiza', provisoria: true, tipo: 'arroja', modelo: null, forma: 'arrojadiza', mano: { p: [.20, -.19, -.46], r: [.25, .12, -.08] }, largo: .85, saca: .35, guarda: .3,
     vuelo: { antes: .24, dura: .55, v: 17, gira: 2.6, dano: 60, empuje: 6, busca: 1.1 }, golpe: { gesto: 'tajo', antes: .15, dura: .48, alcance: 1.45, ancho: .7, dano: 35, empuje: 6 } },
+  { id: 'boleadoras', n: 'Boleadoras', provisoria: true, tipo: 'bolea', modelo: null, forma: 'nada', mano: { p: [.17, -.065, -.54], r: [0, 0, 0] }, largo: .7, saca: .4, guarda: .3,
+    vuelo: { minimo: .38, carga: 1.5, v0: 12, v1: 25, giro0: 1.3, giro1: 2.5, giroAire: 2.3, alza: .9, desvio: .062, dura: .45, busca: 1.1 }, golpe: { gesto: 'bola', antes: .2, dura: .6, alcance: 1.75, ancho: .5, dano: 40, empuje: 9 } },
 ];

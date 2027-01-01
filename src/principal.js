@@ -181,10 +181,10 @@ const orbita = (dx, dy, corre) => { // un dedo o boton izquierdo gira; dos dedos
 }, acerca = f => { dist = clamp(dist * f, 20, 700); envia(); guardaLuego(); };
 cv.addEventListener('pointerdown', e => { if (charla.charlando()) return; cv.focus({ preventScroll: true }); if (modo !== ORBITA && e.pointerType === 'mouse') { if (libre()) return; captura = true; try { cv.requestPointerLock()?.catch?.(() => { }); } catch { } } dedos.set(e.pointerId, [e.clientX, e.clientY]); sep = 0; try { cv.setPointerCapture(e.pointerId); } catch { } });
 // el clic que captura el mouse no dispara. Va con mousedown: con un boton apretado, el segundo no manda otro pointerdown
-let captura = false; cv.addEventListener('mousedown', e => { if (captura || !libre()) { captura = false; return; } AR?.boton(e.button); });
+let captura = false; cv.addEventListener('mousedown', e => { if (captura || !libre()) { captura = false; return; } AR?.boton(e.button); }); if (!tactil) { addEventListener('mouseup', e => { if (e.button === 0) AR?.solto(); }); addEventListener('blur', () => AR?.solto(2)); } // soltar el clic tira las boleadoras; si se pierde el mouse, se bajan sin tirar
 // un clic captura el mouse y Esc lo suelta; si el navegador no deja, se mira arrastrando
 document.addEventListener('mousemove', e => { if (libre() && modo !== ORBITA && !charla.charlando()) gira(clamp(e.movementX, -200, 200), clamp(e.movementY, -200, 200), .0022, 1.5); });
-document.addEventListener('pointerlockchange', () => { dedos.clear(); if (!libre()) suelta(); });
+document.addEventListener('pointerlockchange', () => { dedos.clear(); if (!libre()) { AR?.solto(2); suelta(); } });
 cv.addEventListener('pointermove', e => {
   const a = dedos.get(e.pointerId); if (!a || libre()) return; const dx = e.clientX - a[0], dy = e.clientY - a[1]; a[0] = e.clientX; a[1] = e.clientY; if (modo !== ORBITA) return gira(dx, dy, .0032, 1.35);
   if (dedos.size > 1) { const [p, q] = [...dedos.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (sep) acerca(sep / d); sep = d; orbita(dx / 2, dy / 2, true); } else orbita(dx, dy, e.buttons & 2);

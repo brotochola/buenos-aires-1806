@@ -19,6 +19,7 @@ function golpe(c, a, mat, lejos, v = 1) {
 const vidrio = (c, a, t, k) => { for (let i = 0; i < 7; i++) tono(c, a, { t: t + i * .018 + Math.random() * .03, f0: 2100 + Math.random() * 3600, v: .13 * k, dura: .1 + Math.random() * .2, tipo: 'triangle' }); soplo(c, a, { t, f0: 5200, f1: 3400, v: .4 * k, dura: .16 }); };
 const PASO = { polvora: (c, a) => { clic(c, a, .1, .07, 1500); soplo(c, a, { t: .5, f0: 4200, f1: 3000, v: .05, dura: .9, ataca: .2 }); }, bala: (c, a) => { clic(c, a, .35, .09, 1900); tono(c, a, { t: .6, f0: 700, f1: 380, v: .05, dura: .18, tipo: 'triangle' }); }, perdigon: (c, a) => { for (let i = 0; i < 9; i++) clic(c, a, .35 + i * .06 + Math.random() * .03, .05, 2400); }, baqueta: (c, a) => { for (const t of [.15, .75, 1.15]) { soplo(c, a, { t, f0: 1500, f1: 2600, q: 2.5, v: .09, dura: .28, ataca: .05 }); tono(c, a, { t: t + .3, f0: 210, f1: 150, v: .12, dura: .08, tipo: 'triangle' }); } }, cebado: (c, a) => { clic(c, a, .2, .08, 2100); soplo(c, a, { t: .5, f0: 5000, v: .03, dura: .4, ataca: .1 }); clic(c, a, 1.05, .12, 1800); clic(c, a, 1.35, .18, 1300); } };
 
+const lejosDe = h => Math.hypot(h[0] - ruidosDe.x, h[1] - ruidosDe.y, h[2] - ruidosDe.z), clamp01 = v => Math.min(1, Math.max(0, v));
 export const cuenta = { n: 0, de: {} }; // para las pruebas: que se pidio, suene o no
 export function suena(d, arma) {
   cuenta.n++; cuenta.de[d.t] = (cuenta.de[d.t] || 0) + 1; conSalida((c, a) => {
@@ -33,6 +34,10 @@ export function suena(d, arma) {
       case 'toca': case 'clava': if (d.h) golpe(c, a, d.h[6], Math.hypot(d.h[0] - ruidosDe.x, d.h[1] - ruidosDe.y, d.h[2] - ruidosDe.z), .9); break;
       case 'cae': if (d.v > .8) golpe(c, a, 3, 20, .8); break;
       case 'rompe': vidrio(c, a, (d.lejos || 0) / 340, .9 / (1 + (d.lejos || 0) / 14)); break;
+      case 'vuelta': { const f = d.fuerza; soplo(c, a, { f0: 260 + f * 260, f1: 620 + f * 620, q: 1.3, v: .10 + f * .13, dura: .30 - f * .08, ataca: .09 }); break; } // un zumbido por vuelta, mas agudo cuanto mas fuerte
+      case 'suelta': soplo(c, a, { f0: 420, f1: 1500, q: 1.2, v: .2, dura: .26, ataca: .05 }); for (let i = 1; i < 7; i++) soplo(c, a, { t: i * .145, f0: 760 - i * 40, f1: 480, q: 2.2, v: .11 / (1 + i * .55), dura: .13, ataca: .05 }); break;
+      case 'bolazo': golpe(c, a, d.h[6], lejosDe(d.h), clamp01(d.v / 14)); break;
+      case 'enreda': { const l = lejosDe(d.h), k = 1.1 / (1 + l / 12); for (let i = 0; i < 6; i++) { const t = l / 340 + .26 * (1 - Math.pow(1 - i / 6, 1.7)); soplo(c, a, { t, f0: 900 + i * 190, f1: 1500 + i * 220, q: 2, v: .22 * k, dura: .07, ataca: .02 }); tono(c, a, { t: t + .02, f0: 300 + i * 22, f1: 170, v: .20 * k, dura: .06, tipo: 'triangle' }); } break; } // cada vuelta suena mas pegada a la anterior
       case 'acierto': tono(c, a, { t: .06, f0: 880, v: .05, dura: .12 }); break;
       case 'paso': PASO[d.que]?.(c, a); break;
       case 'recoge': clic(c, a, 0, .1, 1500); break;

@@ -329,7 +329,7 @@ function hastaPared(id, x, z) {
 const choca = (x, z) => { if (x > -82.7 && x < -74.9 && z > -28.7 && z < -19.9) return true; /* adentro de la pulpería */ const a = ((x - G.x) * 4) | 0, b = ((z - G.z) * 4) | 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (G.d[(b + j) * G.n + a + i]) return true; return false; };
 
 // ---------- lo que llega de la fisica: se guardan los dos ultimos pasos y se dibuja en el medio, asi 60 pasos se ven suaves a 40, 60 o 144 cuadros ----------
-const RETRASO = 22, col = n => new Float32Array(n), ANT = { ojo: col(4), yo: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) }, ACT = { ojo: col(4), yo: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) }; if (!tactil) for (const L of [ANT, ACT]) { L.arma = col(16); L.blancos = col(MAXB * 8); } // el arma y los blancos, solo en la computadora
+const RETRASO = 22, col = n => new Float32Array(n), ANT = { ojo: col(4), yo: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) }, ACT = { ojo: col(4), yo: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) }; if (!tactil) for (const L of [ANT, ACT]) { L.arma = col(16); L.bolas = col(26); L.blancos = col(MAXB * 8); } // el arma y los blancos, solo en la computadora
 let tAnt = 0, tAct = 0, saltoAct = -1, mez = 1, todas = false; // mez: cuanto del ultimo paso y cuanto del anterior; todas: tras un corte hay que volver a ubicar todos los objetos
 function recibe() {
   S.pull(); const ch = S.chunks('reloj')[0]; if (ch.heldNew) {

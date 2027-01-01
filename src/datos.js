@@ -63,11 +63,12 @@ export const COLUMNAS = {
   carro: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },         // la carreta en viaje: x y z giro
   cosas: { len: MAXC * 7, type: 'f32', stride: 7, writer: 'fisica', readers: ['pinta'] },  // x y z + cuaternion
   arma: { len: 16, type: 'f32', stride: 16, writer: 'fisica', readers: ['pinta'] },         // el arma en la mano y la arrojada (el orden, en src/punteria.js)
-  blancos: { len: MAXB * 8, type: 'f32', stride: 8, writer: 'fisica', readers: ['pinta'] }, // cuaternion, tres lugares libres y si esta roto
+  bolas: { len: 26, type: 'f32', stride: 26, writer: 'fisica', readers: ['pinta'] },        // las boleadoras (el orden, en src/boleo.js)
+  blancos: { len: MAXB * 8, type: 'f32', stride: 8, writer: 'fisica', readers: ['pinta'] }, // cuaternion, cuanto se corrio de su lugar (x, y, z) y si esta roto
   sitio: { len: 32, type: 'f32', writer: 'fisica', readers: ['main'] },                    // cuatro veces por segundo: posicion para guardar y medidas
   medidas: { len: 48, type: 'f32', writer: 'pinta', readers: ['main'] },                   // dos veces por segundo: cuadros, tiempos, dibujos
 };
-export const M = { MODO: 0, YAW: 1, PIT: 2, F: 3, L: 4, U: 5, CORRE: 6, SALTO: 7, TOPE: 8, TELE: 9, PX: 10, PY: 11, PZ: 12, TX: 13, TY: 14, TZ: 15, DIST: 16, FOV: 17, VISTO: 18, SEG: 19, MS: 20, TERCERA: 21, ZOOM: 22, BAJO: 23, ARMA: 24, GATILLO: 25, GOLPE: 26, RECARGA: 27 }; // BAJO: 1 si se esta en los tuneles (mundo/tuneles). ARMA: cual se quiere en la mano, 0 es ninguna; los tres que siguen cuentan cuantas veces se apreto cada uno, como SALTO
+export const M = { MODO: 0, YAW: 1, PIT: 2, F: 3, L: 4, U: 5, CORRE: 6, SALTO: 7, TOPE: 8, TELE: 9, PX: 10, PY: 11, PZ: 12, TX: 13, TY: 14, TZ: 15, DIST: 16, FOV: 17, VISTO: 18, SEG: 19, MS: 20, TERCERA: 21, ZOOM: 22, BAJO: 23, ARMA: 24, GATILLO: 25, GOLPE: 26, RECARGA: 27, APRIETA: 28 }; // BAJO: 1 si se esta en los tuneles (mundo/tuneles). ARMA: cual se quiere en la mano, 0 es ninguna; los tres que siguen cuentan cuantas veces se apreto cada uno, como SALTO. APRIETA: 1 mientras se mantiene el clic, 0 al soltarlo y 2 si hay que bajar los brazos sin tirar
 export const PIE = 0, DIOS = 1, ORBITA = 2, OJOS = 1.68;
 // tercera persona: de donde cuelga la camara, a que altura y cuanto se corre hacia el hombro derecho. La fisica prueba el camino y el dibujo la pone
 export const HOMBRO = .42, ALTO = 1.52;
