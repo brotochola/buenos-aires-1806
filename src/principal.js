@@ -11,6 +11,7 @@ import { panelFino } from './pagina/panel.js';
 import { deTexto } from './ajustes.js';
 import * as sonido from './pagina/sonido.js';
 import { pantallaDeCarga } from './pagina/carga.js';
+import { ponArmas } from './pagina/armas.js'; import { ruidosDe } from './pagina/ruidos.js';
 import { BOCAS } from '../mundo/tuneles/trazado.js';
 
 const $ = id => document.getElementById(id), cv = $('c'), tactil = matchMedia('(pointer:coarse)').matches;
@@ -28,7 +29,7 @@ const sync = createSync({ transport: 'shared', columns: COLUMNAS }), s = sync.jo
 const sitio = () => { s.pull(); return s.cols.sitio; }; // donde esta parado, segun la fisica
 const hilo = (u, n) => { const w = new Worker(new URL(u, import.meta.url), { type: 'module', name: n }); w.onerror = e => falla(`Error en el hilo de ${n}: ${e.message || 'no se pudo bajar un archivo. Recargá la página.'}`); return w; };
 const pantalla = () => ({ w: innerWidth, h: innerHeight, dpr: devicePixelRatio || 1 });
-let pinta = null, fisica = null, lista = false; const carga = pantallaDeCarga($('carga')), FALTAN = new Set(['dibujo', 'fisica']);
+let pinta = null, fisica = null, lista = false; const carga = pantallaDeCarga($('carga'), tactil), FALTAN = new Set(['dibujo', 'fisica']);
 function listo(hilo) { FALTAN.delete(hilo); if (FALTAN.size) return; lista = true; carga.fin(); ayuda(modo !== ORBITA && !E.p); } // recien aca empieza el juego
 if (!cv.transferControlToOffscreen) falla('Este navegador no puede dibujar en otro hilo (OffscreenCanvas). Probá con una versión nueva de Chrome, Edge, Firefox o Safari.');
 else {
@@ -36,17 +37,18 @@ else {
   const c = cv.transferControlToOffscreen(), mapa = $('mapa').transferControlToOffscreen();
   pinta.postMessage({ sync: sync.setup('pinta'), lienzo: c, mapa, puerto: directo.port1, E, tactil, pantalla: pantalla() }, [c, mapa, directo.port1, ...sync.transfer('pinta')]);
   fisica.postMessage({ sync: sync.setup('fisica'), puerto: directo.port2 }, [directo.port2, ...sync.transfer('fisica')]);
+  if (!tactil) fisica.postMessage({ t: 'armas' }); // en el telefono no hay armas ni blancos
   const NOTA = $('nota').textContent;
   pinta.onmessage = ({ data: d }) => {
     if (d.t === 'carga') carga.avisa(d); else if (d.t === 'lista') listo('dibujo'); else if (d.t === 'nota') $('nota').textContent = d.txt || NOTA; else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt); else if (d.t === 'luz') luzLista?.(); else if (d.t === 'gente') { charla.censo(d.lista); charla.precarga(); } else if (d.t === 'cerca') enfrente(d); else if (d.t === 'tunel') tunelListo?.('dibujo', d.mal); else if (d.t === 'ladra') sonido.ladra(d); else if (d.t === 'mirada') { yaw = d.yaw; pit = d.pit; envia(); } else if (d.t === 'llegue') { if (d.n === viaje.n) viaje.ya ? viaje.ya() : llega(viaje.v); }
     else if (d.t === 'perdida') { falla('La placa de video se reinició. Recargá la página y elegí la calidad Liviana.'); E.calidad = 'baja'; E.toques = {}; E.ab = null; guarda(); }
   };
-  fisica.onmessage = ({ data: d }) => { if (d.t === 'carga') carga.avisa(d); else if (d.t === 'tunel') tunelListo?.('fisica', d.mal); else if (d.t === 'lista') listo('fisica'); else if (d.t === 'falla') falla(d.txt); };
+  fisica.onmessage = ({ data: d }) => { if (d.t === 'carga') carga.avisa(d); else if (d.t === 'tunel') tunelListo?.('fisica', d.mal); else if (d.t === 'arma') { const p = sitio(); ruidosDe.x = p[0]; ruidosDe.y = p[1]; ruidosDe.z = p[2]; AR?.evento(d.d); } else if (d.t === 'mano') AR?.mano_(d); else if (d.t === 'lista') listo('fisica'); else if (d.t === 'falla') falla(d.txt); };
 }
 // ---------- hablar con alguien: el dialogo se lleva aca; la fisica lo frena y lo da vuelta, y el dibujo le acerca la camara ----------
 let cerca = null; function enfrente(d) { cerca = d.id ? d : null; const b = $('hablar'); b.classList.toggle('on', !!cerca && !charla.charlando()); if (cerca) b.lastElementChild.textContent = cerca.boca ? (bajo ? `Salir por ${deBoca(cerca.boca).n}` : 'Bajar al túnel') : `Hablar con ${charla.comoLoLlamo(cerca.id).replace(/^el /, 'el ')}`; }
 function habla() {
-  if (!cerca || charla.charlando() || cambiando || modo !== PIE) return; if (cerca.boca) return bajo ? sube(cerca.boca) : baja(cerca.boca); const q = cerca; $('hablar').classList.remove('on'); suelta(); if (document.pointerLockElement) document.exitPointerLock();
+  if (!cerca || charla.charlando() || cambiando || modo !== PIE) return; if (cerca.boca) return bajo ? sube(cerca.boca) : baja(cerca.boca); const q = cerca; $('hablar').classList.remove('on'); AR?.guarda(); suelta(); if (document.pointerLockElement) document.exitPointerLock();
   fisica.postMessage({ t: 'charla', id: q.id, n: q.n, x: q.x, z: q.z, cerca: q.cerca });
   charla.empieza(q.id, x => { pinta.postMessage({ t: 'charla', d: { id: q.id, ...x } }); if (x.fin) { fisica.postMessage({ t: 'charla' }); try { if (!tactil) cv.requestPointerLock()?.catch?.(() => { }); } catch { } cv.focus({ preventScroll: true }); } });
 }
@@ -69,7 +71,7 @@ function envia(tele) {
   const t0 = performance.now();
   const k = (a, b) => (tecla[a] || tecla[b] ? 1 : 0);
   m[M.MODO] = modo; m[M.YAW] = yaw; m[M.PIT] = pit; m[M.F] = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') - palo[1]; m[M.L] = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + palo[0]; m[M.U] = k('Space', modo === DIOS ? 'KeyE' : 'Space') - k('KeyC', 'KeyQ');
-  m[M.CORRE] = k('ShiftLeft', 'ShiftRight'); m[M.TOPE] = E.gente; m[M.TX] = T[0]; m[M.TY] = T[1]; m[M.TZ] = T[2]; m[M.DIST] = dist; m[M.FOV] = fov; m[M.BAJO] = bajo ? 1 : 0; m[M.TERCERA] = E.tercera && !bajo ? 1 : 0; m[M.ZOOM] = E.zoom; m[M.VISTO] = document.hidden || G?.abierto() ? 0 : 1; /* con el mapa abierto el juego espera */
+  m[M.CORRE] = k('ShiftLeft', 'ShiftRight'); m[M.TOPE] = E.gente; m[M.TX] = T[0]; m[M.TY] = T[1]; m[M.TZ] = T[2]; m[M.DIST] = dist; m[M.FOV] = fov; m[M.BAJO] = bajo ? 1 : 0; m[M.TERCERA] = E.tercera && !bajo && !AR?.i ? 1 : 0; /* con un arma en la mano se mira siempre desde los ojos; E.tercera no se toca, y al guardarla vuelve sola la vista de antes */ m[M.ZOOM] = E.zoom; m[M.VISTO] = document.hidden || G?.abierto() ? 0 : 1; /* con el mapa abierto el juego espera */
   if (tele) { m[M.TELE] = (m[M.TELE] + 1) % 1e6; m[M.PX] = tele[0]; m[M.PY] = tele[1]; m[M.PZ] = tele[2]; }
   const t = clock(); m[M.SEG] = Math.floor(t / 1000); m[M.MS] = t % 1000; s.commit(); evento.ms += performance.now() - t0; evento.n++;
 }
@@ -79,12 +81,12 @@ function ir(id) { const v = VISTAS.find(o => o.id === id) || VISTAS[0]; if (v.bo
 function quedate() { if (viaje.v) { viaje.n++; viaje.v = null; pinta?.postMessage({ t: 'voy', d: null }); } } // se arrepintio
 function llega(v) {
   viaje.v = null; const alta = innerWidth < innerHeight, d = v.a.map((a, i) => a - v.p[i]), h = Math.hypot(d[0], d[2]); E.vista = v.id; bajo = null; modo = v.orb ? ORBITA : PIE; fov = v.f + (alta ? 14 : 0);
-  yaw = Math.atan2(-d[0], -d[2]); pit = Math.atan2(d[1], h); if (v.orb) { T.splice(0, 3, ...v.a); dist = Math.hypot(h, d[1]) * (alta ? 1.5 : 1); } E.dios = false; envia(v.p); boton(); textosModo(); $('stick').classList.toggle('on', !v.orb); guardaLuego();
+  yaw = Math.atan2(-d[0], -d[2]); pit = Math.atan2(d[1], h); if (v.orb) { T.splice(0, 3, ...v.a); dist = Math.hypot(h, d[1]) * (alta ? 1.5 : 1); } E.dios = false; if (v.orb) AR?.guarda(); envia(v.p); boton(); textosModo(); $('stick').classList.toggle('on', !v.orb); guardaLuego();
 }
 function dios(si) {
   if (bajo) return; // bajo tierra no hay donde volar
   quedate(); const deOrbita = modo === ORBITA ? ojo() : null; if (deOrbita) { E.vista = ''; boton(); }
-  E.dios = si; modo = si ? DIOS : PIE; envia(deOrbita); textosModo(); guardaLuego(); // al bajar o despegar, el lugar lo busca la fisica
+  AR?.guarda(); E.dios = si; modo = si ? DIOS : PIE; envia(deOrbita); textosModo(); guardaLuego(); // al bajar o despegar, el lugar lo busca la fisica
 }
 
 // ---------- brujula, mapa y destino ----------
@@ -99,7 +101,9 @@ function guardaLuego() { clearTimeout(tg); tg = setTimeout(guarda, 700); }
 let yaAyudo = false;
 function boton() { for (const b of $('vistas').children) b.setAttribute('aria-pressed', b.dataset.v === E.vista); }
 function tercera(si) { if (bajo) return; if (modo !== PIE) { if (modo === DIOS) dios(false); else return; } E.tercera = si; if (si && E.zoom < 1.8) E.zoom = 3.2; envia(); textosModo(); guardaLuego(); }
-function textosModo() { $('persona').textContent = E.tercera ? 'Primera persona (V)' : 'Tercera persona (V)';  $('dios').setAttribute('aria-pressed', !!E.dios); $('mira').classList.toggle('on', modo === PIE && !tactil && !E.tercera); }
+function textosModo() { $('persona').textContent = E.tercera ? 'Primera persona (V)' : 'Tercera persona (V)';  $('dios').setAttribute('aria-pressed', !!E.dios); $('mira').classList.toggle('on', modo === PIE && !tactil && (!E.tercera || !!AR?.i)); $('mira').classList.toggle('cruz', !!AR?.i); }
+// ---------- las armas (pagina/armas.js). Solo en la computadora: en el telefono AR queda en null y no cambia nada ----------
+var AR = tactil ? null : ponArmas({ m, envia, cambio: textosModo, donde: sitio, puede: () => lista && modo === PIE && !charla.charlando() && !cambiando && !viaje.v && !G.abierto() && !$('libreta').open }); // var: los mensajes de la fisica pueden llegar antes que esta linea
 function textos() {
   for (const b of $('momentos').children) b.setAttribute('aria-pressed', +b.dataset.h === E.hora); $('v-bruma').textContent = E.bruma + '%'; $('v-barro').textContent = E.barro + '%'; $('v-luna').textContent = E.luna + '%'; $('v-gente').textContent = E.gente;
   for (const k of ['bruma', 'barro', 'luna', 'gente']) $(k).value = E[k]; for (const [id, k] of [['fiesta', 'fiesta'], ['verMapa', 'mapa'], ['suena', 'sonido'], ['verFps', 'fps'], ['verTiempos', 'tiempos'], ['plano', 'plano'], ['cierto', 'cierto']]) $(id).checked = E[k];
@@ -124,7 +128,7 @@ $('verTiempos').addEventListener('change', e => { cambia('tiempos', e.target.che
 $('persona').onclick = () => { tercera(!E.tercera); cv.focus({ preventScroll: true }); };
 $('dios').onclick = () => { dios(!E.dios); cv.focus({ preventScroll: true }); };
 $('panel').addEventListener('toggle', miro);
-for (const v of VISTAS) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v.id; b.textContent = v.n; b.onclick = () => { ir(v.id); ayuda(!v.orb); }; $('vistas').append(b); }
+for (const v of VISTAS) { if (v.armas && tactil) continue; const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v.id; b.textContent = v.n; b.onclick = () => { ir(v.id); ayuda(!v.orb); }; $('vistas').append(b); }
 for (const [, n, t, d, v] of FUENTES) { const b = document.createElement('button'), i = document.createElement('i'), q = document.createElement('b'); b.type = 'button'; i.style.background = TONO[t]; q.textContent = n + '. '; b.append(i, q, d); b.onclick = () => ir(v); $('fuentes').append(b); }
 function ayuda(si) { if (!si || yaAyudo) return; yaAyudo = true; const a = $('ayuda'); if (tactil) a.textContent = 'Arrastrá para mirar. Caminás con el círculo de la izquierda.'; a.style.opacity = 1; setTimeout(() => a.style.opacity = 0, 4200); }
 
@@ -152,7 +156,7 @@ function mide() {
     $('t-pie').textContent = `Del mouse al dibujo: ${p[7] ? ms(p[7]) : 'sin mover'}. Pasos por segundo: ${n1(f[5], 0)}, sin usar ${n1(p[T_LLEGADA + 2], 0)}. Cada paso: ${n1(f[T_ENVIO + 5] / 1024, 1)} KB. ${n1(p[5], 0)} dibujos, ${n1(p[6] / 1e6, 1)} M triángulos. ${n1(f[6], 0)} cuerpos, ${n1(f[7], 0)} en movimiento. ${p[8]}×${p[9]}.`;
   } tarde = 0; costoMide = performance.now() - t0;
 }
-setInterval(mide, 500);
+setInterval(mide, 500); if (AR) setInterval(AR.cerca, 500);
 
 // ---------- teclado, mouse y dedos ----------
 addEventListener('keydown', e => {
@@ -160,6 +164,7 @@ addEventListener('keydown', e => {
   if (G.abierto()) { if (!e.ctrlKey && !e.metaKey && !e.altKey) G.tecla(e); return; }
   if (!lista || e.target.matches?.('input[type=range],select') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'Escape' && $('libreta').open) return $('libreta').close();
+  if (AR && !e.repeat) { if (e.code === 'KeyF') return AR.alterna(); if (AR.i) { if (e.code === 'KeyR') return void AR.recarga(); if (/^Digit[1-9]$/.test(e.code)) return AR.saca(+e.code[5]); if (e.code === 'KeyV') { AR.guarda(); return tercera(true); } } } // con un arma en la mano, la R y los numeros son de ella. La V la guarda y pasa a tercera
   if (!e.repeat) { if (e.code === 'KeyE' && modo === PIE) { e.preventDefault(); return habla(); } if (e.code === 'KeyL') return verLibreta(); if (e.code === 'KeyR') return espera(); if (e.code === 'KeyG') return dios(!E.dios); if (e.code === 'KeyV') return tercera(!E.tercera); if (e.code === 'KeyM') { e.preventDefault(); if (!cambiando && !$('libreta').open) G.abre(); return; } if (/^Digit[1-4]$/.test(e.code)) { momento(MOMENTOS[e.code[5] - 1].id); return; } if (e.code === 'KeyT') { $('verTiempos').click(); return; } if (e.code === 'KeyX') { fino.salta(); return; } }
   if (!/^(Key[WASDQEC]|Arrow|Space|Shift)/.test(e.code)) return; if (modo !== ORBITA && !e.code.startsWith('Shift')) e.preventDefault(); if (e.repeat) return;
   tecla[e.code] = 1; if (e.code === 'Space') m[M.SALTO] = (m[M.SALTO] + 1) % 1e6; envia(); if (modo !== ORBITA) { $('ayuda').style.opacity = 0; guardaLuego(); }
@@ -174,7 +179,9 @@ const orbita = (dx, dy, corre) => { // un dedo o boton izquierdo gira; dos dedos
   if (!corre) { const k = 2 * Math.PI / innerHeight; yaw -= dx * k; pit = clamp(pit - dy * k, -1.5707, -.07); } else { const k = 2 * dist * Math.tan(fov * Math.PI / 360) / innerHeight, sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pit); T[0] += (-cy * dx + sy * sp * dy) * k; T[1] += Math.cos(pit) * dy * k; T[2] += (sy * dx + cy * sp * dy) * k; }
   envia(); guardaLuego();
 }, acerca = f => { dist = clamp(dist * f, 20, 700); envia(); guardaLuego(); };
-cv.addEventListener('pointerdown', e => { if (charla.charlando()) return; cv.focus({ preventScroll: true }); if (modo !== ORBITA && e.pointerType === 'mouse') { if (libre()) return; try { cv.requestPointerLock()?.catch?.(() => { }); } catch { } } dedos.set(e.pointerId, [e.clientX, e.clientY]); sep = 0; try { cv.setPointerCapture(e.pointerId); } catch { } });
+cv.addEventListener('pointerdown', e => { if (charla.charlando()) return; cv.focus({ preventScroll: true }); if (modo !== ORBITA && e.pointerType === 'mouse') { if (libre()) return; captura = true; try { cv.requestPointerLock()?.catch?.(() => { }); } catch { } } dedos.set(e.pointerId, [e.clientX, e.clientY]); sep = 0; try { cv.setPointerCapture(e.pointerId); } catch { } });
+// el clic que captura el mouse no dispara. Va con mousedown: con un boton apretado, el segundo no manda otro pointerdown
+let captura = false; cv.addEventListener('mousedown', e => { if (captura || !libre()) { captura = false; return; } AR?.boton(e.button); });
 // un clic captura el mouse y Esc lo suelta; si el navegador no deja, se mira arrastrando
 document.addEventListener('mousemove', e => { if (libre() && modo !== ORBITA && !charla.charlando()) gira(clamp(e.movementX, -200, 200), clamp(e.movementY, -200, 200), .0022, 1.5); });
 document.addEventListener('pointerlockchange', () => { dedos.clear(); if (!libre()) suelta(); });
@@ -183,7 +190,7 @@ cv.addEventListener('pointermove', e => {
   if (dedos.size > 1) { const [p, q] = [...dedos.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (sep) acerca(sep / d); sep = d; orbita(dx / 2, dy / 2, true); } else orbita(dx, dy, e.buttons & 2);
 });
 for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { dedos.delete(e.pointerId); sep = 0; }); cv.addEventListener('contextmenu', e => e.preventDefault());
-cv.addEventListener('wheel', e => { if (charla.charlando()) return; if (modo === PIE) { e.preventDefault(); const z = (E.tercera ? E.zoom : 1.4) * Math.pow(1.12, Math.sign(e.deltaY)); if (z < 1.5) { if (E.tercera) tercera(false); } else if (E.tercera || e.deltaY > 0) { const antes = E.tercera; E.zoom = clamp(z, 1.5, 7); if (!antes) { E.zoom = 1.8; tercera(true); } envia(); guardaLuego(); } return; } if (modo !== ORBITA) return; e.preventDefault(); acerca(Math.pow(.95, -e.deltaY * .01)); }, { passive: false });
+cv.addEventListener('wheel', e => { if (charla.charlando()) return; if (modo === PIE && AR && (AR.i || performance.now() - AR.rueda < 400)) { e.preventDefault(); AR.corre(Math.sign(e.deltaY)); return; } if (modo === PIE) { e.preventDefault(); const z = (E.tercera ? E.zoom : 1.4) * Math.pow(1.12, Math.sign(e.deltaY)); if (z < 1.5) { if (E.tercera) tercera(false); } else if (E.tercera || e.deltaY > 0) { const antes = E.tercera; E.zoom = clamp(z, 1.5, 7); if (!antes) { E.zoom = 1.8; tercera(true); } envia(); guardaLuego(); } return; } if (modo !== ORBITA) return; e.preventDefault(); acerca(Math.pow(.95, -e.deltaY * .01)); }, { passive: false });
 { const q = $('stick'), i = q.firstElementChild; let id = null; const mv = e => { const r = q.getBoundingClientRect(); let x = (e.clientX - r.left - 58) / 48, y = (e.clientY - r.top - 58) / 48; const l = Math.max(1, Math.hypot(x, y)); palo = [x / l, y / l]; i.style.transform = `translate(${palo[0] * 38}px,${palo[1] * 38}px)`; envia(); };
   q.addEventListener('pointerdown', e => { id = e.pointerId; q.setPointerCapture(id); mv(e); }); q.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); }); for (const t of ['pointerup', 'pointercancel']) q.addEventListener(t, () => { id = null; palo = [0, 0]; i.style.transform = ''; envia(); guardaLuego(); }); }
 addEventListener('resize', () => pinta?.postMessage({ t: 'pantalla', d: pantalla() }));
@@ -192,5 +199,5 @@ addEventListener('resize', () => pinta?.postMessage({ t: 'pantalla', d: pantalla
 { const { p, orb, yaw: y, pit: i, dios: d, vista } = E; $('panel').open = !!E.panel; ir(vista); if (modo === ORBITA && orb) { T.splice(0, 3, ...orb.t); dist = orb.d; yaw = y; pit = i; envia(); } else if (modo === PIE && p) { yaw = y; pit = i; E.dios = !!d; modo = d ? DIOS : PIE; envia(p); textosModo(); } textos(); }
 fisica?.postMessage({ t: 'momento', k: ahora() }); charla.ajusta(ahora());
 // lo que usan las pruebas. ajusta('alta sombraHz:30'): lo mismo que pegar ese texto en el panel. junta: si es una lista, va guardando las medidas
-window.__plaza = { baja, sube, bajo: () => bajo?.id || null, gira: (y, i) => { yaw = y; pit = i; envia(); }, fino, junta: null, ajusta: t => { const r = deTexto(t); fino.pon(r.calidad || E.calidad, r.toques); }, habla, G, E, momento, ir, dios, cambia, s, sync, mira: (p, y, i) => { yaw = y; pit = i; modo = PIE; envia(p); }, vuela: (p, y, i) => { yaw = y; pit = i; modo = DIOS; envia(p); }, tecla: (k, v) => { tecla[k] = v; envia(); } };
+window.__plaza = { armas: AR, baja, sube, bajo: () => bajo?.id || null, gira: (y, i) => { yaw = y; pit = i; envia(); }, fino, junta: null, ajusta: t => { const r = deTexto(t); fino.pon(r.calidad || E.calidad, r.toques); }, habla, G, E, momento, ir, dios, cambia, s, sync, mira: (p, y, i) => { yaw = y; pit = i; modo = PIE; envia(p); }, vuela: (p, y, i) => { yaw = y; pit = i; modo = DIOS; envia(p); }, tecla: (k, v) => { tecla[k] = v; envia(); } };
 window.__visor = 1;
