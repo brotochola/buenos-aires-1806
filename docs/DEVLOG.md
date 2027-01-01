@@ -1219,7 +1219,26 @@ Con los botones de vistas se pasa de la plaza al campo en un instante, y la pant
 
 **La página del prototipo esperaba a la placa de video.** La primera vez que se veía algo nuevo, había que armarle el programa y todo esperaba. El juego ya lo resolvía con [estreno.js](../src/dibujo/estreno.js), y ahora la página también: el primer salto a la quinta bajó de 2,5 s a 0,35, y la carga, de 11,3 a 7,4.
 
-**Falta el juego.** Es la misma idea para el piso, las plantas y los cultivos, y se hace cuando estén puestas las plantas nuevas.
+**En el juego se dio vuelta el orden: primero se arma el lugar y después se salta.** Hacer en el momento "lo de cerca" no alcanzaba: solo el piso de alrededor eran más de 100 ms. Ahora, al apretar el botón, el juego sigue mostrando el lugar donde uno está mientras arma el otro de a poquito, 9 ms por cuadro. Cuando lo de cerca está listo, salta. Son una o dos décimas de segundo, y todo se sigue moviendo.
+
+| Salto, la segunda vez | Quieta, antes | Quieta, ahora | Llega a los | Completo a los |
+|---|---|---|---|---|
+| Corrales de Miserere | 683 ms | 31 ms | 0,18 s | 0,84 s |
+| Vado del zanjón | 499 ms | 33 ms | 0,21 s | 0,65 s |
+| Pulpería de campo | 474 ms | 31 ms | 0,11 s | 0,50 s |
+| Desde la playa | 382 ms | 26 ms | 0,13 s | 0,47 s |
+| Santo Domingo | 272 ms | 31 ms | 0,09 s | 0,30 s |
+
+La primera vez que se va a cada lugar, el peor cuadro queda entre 26 y 50 ms. Al llegar ya están el piso, las plantas y los cultivos hasta los 60 metros, planta por planta como antes. Falta el pasto de más allá de unos 16 metros, que crece en el medio segundo que sigue. En ese rato el piso lejano también se ve más grueso. La imagen final es la misma de antes.
+
+![Tres saltos: el cuadro en que se llega, cuatro décimas después y completo. Solo crece el pasto](devlog/54-juego.jpg)
+
+Lo que se aprendió:
+
+- **Un tercio de armar el piso era preguntar por las lagunas.** Cada punto del piso se comparaba con las nueve lagunas del campo, cinco veces. Ahora cada zona de 128 metros sabe cuáles tiene cerca, y casi siempre no hay ninguna. También se recuerda la última zona preguntada. Las cuentas del piso tardan entre la mitad y un tercio, y dan exactamente lo mismo en 380.000 puntos.
+- **Las listas ya se armaban en una copia que no se ve,** para caminar sin tirones. Alcanzó con frenar justo antes de cambiar una copia por la otra: `yield LISTA`, en [detalle.js](../src/dibujo/detalle.js).
+- **La primera visita trababa por otra cosa:** programas de la placa que nadie había usado todavía. Los muebles de la pulpería de campo se bajaban recién al llegar: cuatro cuadros de hasta 93 ms. Ahora se bajan con la pantalla de carga.
+- **Que el programa esté listo no alcanza.** La placa lo termina de armar la primera vez que *dibuja* con él, y eso depende también de la forma de la malla. En la playa, un solo animal visto de lejos dejaba la pantalla quieta 130 ms, y la sombra de unas mantas, otros 150. Ahora `dibujaTodo()`, en [visor.js](../src/dibujo/visor.js), dibuja todo una vez con la pantalla de carga puesta, se vea o no. La primera visita al sitio tarda 2,6 segundos más en cargar (de 29 a 32); las siguientes, lo mismo que antes (15).
 
 ## 55. La ropa con física, y el editor armado como el juego
 

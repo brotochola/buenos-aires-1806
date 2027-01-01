@@ -37,7 +37,7 @@ else {
   fisica.postMessage({ sync: sync.setup('fisica'), puerto: directo.port2 }, [directo.port2, ...sync.transfer('fisica')]);
   const NOTA = $('nota').textContent;
   pinta.onmessage = ({ data: d }) => {
-    if (d.t === 'carga') carga.avisa(d); else if (d.t === 'lista') listo('dibujo'); else if (d.t === 'nota') $('nota').textContent = d.txt || NOTA; else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt); else if (d.t === 'luz') luzLista?.(); else if (d.t === 'gente') { charla.censo(d.lista); charla.precarga(); } else if (d.t === 'cerca') enfrente(d); else if (d.t === 'ladra') sonido.ladra(d); else if (d.t === 'mirada') { yaw = d.yaw; pit = d.pit; envia(); }
+    if (d.t === 'carga') carga.avisa(d); else if (d.t === 'lista') listo('dibujo'); else if (d.t === 'nota') $('nota').textContent = d.txt || NOTA; else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt); else if (d.t === 'luz') luzLista?.(); else if (d.t === 'gente') { charla.censo(d.lista); charla.precarga(); } else if (d.t === 'cerca') enfrente(d); else if (d.t === 'ladra') sonido.ladra(d); else if (d.t === 'mirada') { yaw = d.yaw; pit = d.pit; envia(); } else if (d.t === 'llegue') { if (d.n === viaje.n) llega(viaje.v); }
     else if (d.t === 'perdida') { falla('La placa de video se reinició. Recargá la página y elegí la calidad Liviana.'); E.calidad = 'baja'; E.toques = {}; E.ab = null; guarda(); }
   };
   fisica.onmessage = ({ data: d }) => { if (d.t === 'carga') carga.avisa(d); else if (d.t === 'lista') listo('fisica'); else if (d.t === 'falla') falla(d.txt); };
@@ -63,12 +63,15 @@ function envia(tele) {
   const t = clock(); m[M.SEG] = Math.floor(t / 1000); m[M.MS] = t % 1000; s.commit(); evento.ms += performance.now() - t0; evento.n++;
 }
 const ojo = () => { const h = Math.cos(pit); return [T[0] + Math.sin(yaw) * h * dist, T[1] - Math.sin(pit) * dist, T[2] + Math.cos(yaw) * h * dist]; }; // de donde mira la orbita
-function ir(id) {
-  const v = VISTAS.find(o => o.id === id) || VISTAS[0], alta = innerWidth < innerHeight, d = v.a.map((a, i) => a - v.p[i]), h = Math.hypot(d[0], d[2]); E.vista = v.id; modo = v.orb ? ORBITA : PIE; fov = v.f + (alta ? 14 : 0);
+const viaje = { n: 0, v: null }; // a que vista se esta yendo. El hilo de dibujo arma lo de alrededor mientras se sigue viendo el lugar de siempre, y contesta 'llegue': son dos o tres decimas de segundo, en lugar de quedar quieto
+function ir(id) { const v = VISTAS.find(o => o.id === id) || VISTAS[0]; E.vista = v.id; boton(); if (!lista) return llega(v); viaje.n++; viaje.v = v; pinta.postMessage({ t: 'voy', d: { n: viaje.n, p: v.p } }); }
+function quedate() { if (viaje.v) { viaje.n++; viaje.v = null; pinta?.postMessage({ t: 'voy', d: null }); } } // se arrepintio
+function llega(v) {
+  viaje.v = null; const alta = innerWidth < innerHeight, d = v.a.map((a, i) => a - v.p[i]), h = Math.hypot(d[0], d[2]); E.vista = v.id; modo = v.orb ? ORBITA : PIE; fov = v.f + (alta ? 14 : 0);
   yaw = Math.atan2(-d[0], -d[2]); pit = Math.atan2(d[1], h); if (v.orb) { T.splice(0, 3, ...v.a); dist = Math.hypot(h, d[1]) * (alta ? 1.5 : 1); } E.dios = false; envia(v.p); boton(); textosModo(); $('stick').classList.toggle('on', !v.orb); guardaLuego();
 }
 function dios(si) {
-  const deOrbita = modo === ORBITA ? ojo() : null; if (deOrbita) { E.vista = ''; boton(); }
+  quedate(); const deOrbita = modo === ORBITA ? ojo() : null; if (deOrbita) { E.vista = ''; boton(); }
   E.dios = si; modo = si ? DIOS : PIE; envia(deOrbita); textosModo(); guardaLuego(); // al bajar o despegar, el lugar lo busca la fisica
 }
 

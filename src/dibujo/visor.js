@@ -21,7 +21,7 @@ import { dFuerte, suelo, piso, GRILLA } from '../terreno.js';
 import { ponerOeste } from '../../mundo/oeste/oeste.js';
 import { ponerCarteles } from '../../mundo/carteles/carteles.js';
 import { ponerPlantas, FRUTAL } from '../../mundo/plantas/plantas.js';
-import { trabaja, reparte, cede, ritmo, obras } from './detalle.js';
+import { trabaja, reparte, cede, ritmo, obras, preparado, noVa } from './detalle.js';
 import { nivelAgua } from '../../mundo/oeste/relieve.js';
 import { ponerHabitantes } from '../../mundo/oeste/habitantes.js';
 import { ponerSueltos } from '../../mundo/animales/sueltos.js';
@@ -351,7 +351,7 @@ function camara(dt) {
   if (YO.t && YO.va) { const z_ = lis.zoom = corte ? m[M.ZOOM] : lis.zoom + (m[M.ZOOM] - lis.zoom) * (1 - Math.exp(-dt * 10)); detras(YO.d, lis.yaw, lis.pit, z_); const k = YO.t * (1 - suave(0, .8, CH.k)) * clamp(entre('yo', 3), .05, 1); cam.position.x += YO.d[0] * k; cam.position.y += (ALTO - OJOS) * YO.t * (1 - CH.k) + YO.d[1] * k; cam.position.z += YO.d[2] * k; cam.position.y = Math.max(cam.position.y, suelo(cam.position.x, cam.position.z) + .22, OE ? nivelAgua(cam.position.x, cam.position.z) + .25 : -99); }
   { const n = Math.max(.15, Math.round((cam.position.y - 60) / 25) * .25); if (cam.near !== n) { cam.near = n; cam.updateProjectionMatrix(); } } // desde lo alto, lo que esta a 4 cm de otra cosa (la azotea y el techo de abajo) no se distinguia, y los techos salian con triangulos de dos colores
   if (corte || E.orbita || E.dios) CH.k = 0; else encuadra(dt);
-  lis.salto = m[M.TELE]; if (corte || antes !== E.orbita) sombra(true);
+  llego = corte; lis.salto = m[M.TELE]; if (corte || antes !== E.orbita) sombra(true);
 }
 
 // ---------- conversar: quien esta adelante, y la camara que se le acerca ----------
@@ -449,6 +449,16 @@ async function simplifica() { nivel = 0; const L = []; esc.traverse(o => { if (o
 // Los simples que esperan su version fina no se preparan, y la gente recien cuando esta vestida: gente(), abajo
 const mallas = (raiz = esc) => { const L = []; for (const h of raiz.children) if (h !== V?.grupo || h.visible) h.traverse(o => { if (!o.isMesh && !o.isPoints) return; for (const m of [].concat(o.material || [])) if (!nivel || !m.userData.hacer) L.push([o, m]); if (o.customDepthMaterial) L.push([o, o.customDepthMaterial]); }); return L; }, estrena = (raiz = esc, prisa = 0) => EST.prepara(mallas(raiz), prisa);
 
+// Que el programa este listo no alcanza: la placa lo termina de armar la primera vez que dibuja con el, y eso cambia segun la forma de la malla. En la playa eran 130 ms de pantalla quieta por un animal de lejos,
+// y otros 150 por la sombra de unas mantas: las sombras tienen programas propios, que three.js pide recien al usarlos. Aca se dibuja todo una vez, se vea o no, con la pantalla de carga puesta.
+// Las sombras van dos veces: en la primera estreno.js saltea lo que no esta listo y lo pide. En la escena no se pide nada: lo que falta ahi es la gente sin vestir, que nunca se dibuja asi
+async function dibujaTodo() {
+  const todo = f => { const ocultos = [], recortados = [], vacios = []; esc.traverse(o => { if (!o.visible) { ocultos.push(o); o.visible = true; } if (o.frustumCulled) { recortados.push(o); o.frustumCulled = false; } if (o.isInstancedMesh && !o.count) { vacios.push(o); o.count = 1; } });
+    try { f(); } finally { for (const o of ocultos) o.visible = false; for (const o of recortados) o.frustumCulled = true; for (const o of vacios) o.count = 0; } };
+  for (let i = 0; i < 2; i++) { todo(() => { R.shadowMap.needsUpdate = true; R.shadowMap.render([sol], esc, cam); }); while (EST.cuantos()) await new Promise(r => setTimeout(r, 8)); }
+  await cede(); todo(() => EST.sinPedir(() => IMG.escena())); cambiaQuieto(); EST.falta();
+}
+
 // ---------- medidas para el panel ----------
 const reloj = { n: 0, t: performance.now(), peor: 0, lat: 0 }, ext = gl.getExtension('EXT_disjoint_timer_query_webgl2'); R.info.autoReset = false;
 // etapa(k) termina la etapa anterior y empieza la k. En las que dibujan, ademas abre un cronometro adentro de la placa: ese resultado llega unos cuadros despues
@@ -517,7 +527,7 @@ function informa(ah) {
 // ---------- ajustes que manda el panel: se juntan y se aplican una sola vez por cuadro, aunque la barra mande cien ----------
 const pide = { luz: false, calidad: false, plano: false, pantalla: false, mapa: false };
 function atiende({ t, d }) {
-  if (t === 'pantalla') { pantalla = d; pide.pantalla = true; return; } if (t === 'charla') return charlar(d); if (t !== 'E') return; Object.assign(E, d);
+  if (t === 'pantalla') { pantalla = d; pide.pantalla = true; return; } if (t === 'charla') return charlar(d); if (t === 'voy') { voy = d; if (voy) OE?.viaja(v0.fromArray(d.p)); else noVa(); return; } if (t !== 'E') return; Object.assign(E, d);
   for (const k in d) { if (/hora|bruma|barro|luna|fiesta/.test(k)) pide.luz = true; if (k === 'calidad' || k === 'toques') pide.calidad = true; if (k === 'plano') pide.plano = true; if (k === 'mapa') pide.mapa = true; if (k === 'cierto') U.cierto.value = d[k] ? 1 : 0; }
 }
 self.onmessage = ({ data }) => atiende(data); for (const d of self.cola.splice(0)) atiende(d);
@@ -525,13 +535,14 @@ function aplica() { const p = pide; if (p.calidad) ajusta(); if (p.pantalla) { R
 
 // ---------- bucle ----------
 let MARCA = null; // el destino marcado en el mapa
+let voy = null, llego = false; // voy: { n, p }, un salto a otra vista. La pagina avisa a donde, aca se arma lo de alrededor sin dejar de dibujar el lugar de siempre, y cuando esta se contesta 'llegue': recien ahi salta
 let avisaLuz = 0, ulS = 0, ult = performance.now(), lentos = 0, cuenta = 0, lista = false, vMando = 0; const proximo = self.requestAnimationFrame ? f => self.requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
 function cuadro() {
   proximo(cuadro); S.pull(); const ah = performance.now(), real = ah - ult; if (A.tope && lista && real < 1000 / A.tope - 3) return; const dt = Math.min(.1, real / 1000); ult = ah; if (!lista || mando[M.VISTO] === 0) { reloj.t = ah; reloj.n = 0; cpu.fill(0); return; }
   if (entero) EST.corre(); juntaPlaca(); etapa(D.RECIBE); recibe(); etapa(D.CAMARA); aplica(); camara(dt); if (vuelta) { cam.rotation.y += vuelta; R.shadowMap.needsUpdate = true; } acostumbra(dt, OJO.ya || mando[M.TELE] !== OJO.salto); OJO.ya = false; OJO.salto = mando[M.TELE]; R.info.reset();
   U.t.value = uC.t.value = ah / 1000; IMG.t.value = (ah / 1000) % 10; domo.position.copy(cam.position); PUL?.cuadro(ah / 1000); (MARCA ??= ponerMarca(esc, piso))(E.destino || null, ah / 1000, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), E.hora > 19);
   if (bandera) { const p = bandera.geometry.attributes.position, b = bandera.userData.b; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 1.7 - ah * .006) * .11 * x; p.array[i * 3 + 1] = b[i * 3 + 1] - x * x * .018; } p.needsUpdate = true; }
-  etapa(D.DETALLE); mirar(cam, LZ.height); repartir(false); if (OE?.cuadro(cam, LZ.height, dt)) cambiaQuieto(); trabaja(); vive(dt); pisan(); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > 1000 / A.sombraHz - 4) { /* 4 ms de changüí: los cuadros no caen justo */ ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
+  etapa(D.DETALLE); mirar(cam, LZ.height); repartir(false); if (OE?.cuadro(cam, LZ.height, dt, llego)) cambiaQuieto(); trabaja(); if (voy && preparado()) { dice('llegue', { n: voy.n }); voy = null; } vive(dt); pisan(); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > 1000 / A.sombraHz - 4) { /* 4 ms de changüí: los cuadros no caen justo */ ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
   { const v = cam.position.z > -2900; if (scene_ && scene_.visible !== v) scene_.visible = suelito.visible = v; } etapa(D.DETALLE); recorta(); repasa(); etapa(D.ESCENA); mueveRio(R, ah / 1000, dt, cam); IMG.escena(); if (IMG.hayContacto) IMG.sombra(); IMG.final(); if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
   const v = mando[M.SEG] * 1000 + mando[M.MS]; if (v !== vMando) { vMando = v; const l = clock() - v; if (l < 1000) reloj.lat = reloj.lat ? reloj.lat * .9 + l * .1 : l; } reloj.n++; reloj.total = (reloj.total || 0) + 1; reloj.peor = Math.max(reloj.peor, real); informa(ah);
   if (A.solo && fino && real < 400 && ++cuenta > 12) { lentos = lentos ? lentos * .96 + real * .04 : real; if (cuenta > 100 && lentos > 36) { if (DPR > .8) { DPR = Math.max(.75, DPR * .8); medir(); } else if (nivel) simplifica(); cuenta = lentos = 0; } }
@@ -693,7 +704,7 @@ async function empezar() {
     ritmo(40); const cuerpos = cargarVida({ materiaGente, animaEnPlaca, tGente, sol: luzDir, madera: (m, x) => materiaFina(m.name === 'cuero' ? 'tela' : m.name, m.color, '#d39a2c', x) }); cuerpos.catch(() => { }); // se bajan mientras se arma la ciudad; si falla, lo dice poblar()
     const [campo, verde] = await parte('plaza', levanta), cosas = pueblo(campo, verde, cuerpos);
     await parte('materiales', async () => { // se van armando en la placa mientras este hilo hace el resto: cada tanto se piden los de lo que haya aparecido
-      const barre = setInterval(() => { afinar(); estrena(); }, 1500); await afinar(); await cosas; clearInterval(barre); await afinar(); await afinar(); /* el primero puede ser uno que ya estaba en marcha */ await fotosListas(); await estrena(); await EST.sube(mallas());
+      const barre = setInterval(() => { afinar(); estrena(); }, 1500); await afinar(); await cosas; clearInterval(barre); await afinar(); await afinar(); /* el primero puede ser uno que ya estaba en marcha */ await fotosListas(); await estrena(); await EST.sube(mallas()); await dibujaTodo();
     }, { cuenta: EST.cuenta });
     termina(); await parte('ensayo', ensaya); entero = true; ritmo(8); dice('lista');
   } catch (e) { console.error(e); falla(`No se pudo cargar la plaza: ${e?.message || e}. Recargá la página.`); }
@@ -701,7 +712,7 @@ async function empezar() {
 async function pueblo(campo, verde, cuerpos) { // todo lo que va sobre la plaza ya levantada
   cuerpos.then(v => { v.probador(); estrena(v.grupo, 1); }, () => { }); // la ropa es la mitad de los programas: se piden apenas estan los cuerpos
   PLA = await verde; if (PLA) repartir(true); OE = await campo; if (OE) OE.G.visible = true;
-  const pulpe = parte('pulperia', async () => { const p = await ponerPulperia({ esc, halo, falla }); PUL = p; p.momento(cualMomento() === 3); }, { que: 'la pulpería' });
+  const pulpe = parte('pulperia', async () => { const p = await ponerPulperia({ esc, halo, falla }); PUL = p; p.momento(cualMomento() === 3); await OE?.amuebla(); }, { que: 'la pulpería' });
   await parte('gente', async () => { await poblar(cuerpos); await gente(); await pulpe; if (PUL) await traeParroquia(); if (OE) await traeMesa(); }, { que: 'la gente', cuenta: () => [V?.S.length || 0, 396] }); await pulpe; await cuelga;
 }
 // Con la pantalla de carga todavia puesta se dibuja de verdad. Primero una vuelta entera, para que todo lo de alrededor llegue a la placa. Despues, hasta que ande parejo: al principio la placa viene
