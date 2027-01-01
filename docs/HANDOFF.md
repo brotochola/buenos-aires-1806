@@ -56,7 +56,7 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | Rejas, puertas, balcones y remates | `piezas.js`: una lista por pieza para la plaza y para las casas. Las versiones de lejos se sacan solas de la de `plaza.glb` |
 | Suelo | `materiaSuelo` en `materia.js`, y `piso.js`: por dónde pasan carretas y gente. De ahí salen los surcos, los senderos y dónde crece pasto. **Adentro de un `if`, `fbm`, `fb3` y `texture2D` se calculan siempre, aunque la condición no se cumpla.** Para saltearlos de verdad van con la pendiente hecha: `ruidoCon()`, `FB` y `F3`, o `textureGrad` |
 | Cómo camina la gente de la plaza | `blender/gente/paso/multitud.py` lleva cada captura al cuerpo que la usa y escribe `mundo/vida/pasos.bin` (dos segundos, solo pide numpy). Quién camina como quién está en la tabla `QUIEN`. `pasos.js` cambia esas animaciones al cargar: la velocidad que no patina viene en cada clip (`v`), y `marcha()`, en `vida.js`, frena las piernas si la persona frena. Cómo se esquivan: `choca()` y `distancia()`, en `src/fisica.js`. Lo que llevan encima sigue al hueso: `cargas()`, en `visor.js` |
-| Cómo camina el jugador y su saco | `anda()` en `vida.js`, `blender/gente/paso/paso.py` (el uso está arriba del archivo). Si cambia un paso, copiar los metros por ciclo en `LARGO` |
+| Cómo camina el jugador y su saco | `anda()` en `vida.js`, `blender/gente/paso/paso.py` (el uso está arriba del archivo). Si cambia un paso, copiar los metros por ciclo en `LARGO`. Después de mezclar los pasos, `pies.js` deja clavado el pie que apoya |
 | Pulpería | `pulperia.js`, `mundo/pulperia/`, `blender/pulperia/` |
 | Gente de la pulpería | `parroquianos.js` (quién es, dónde y qué tiene en la mano), `posturas.js` (cómo se sientan y qué hacen), `mundo/pulperia/ropa.*` |
 | Río y playa | `rio.js`, `playa.js`, `blender/barcos.py`, `blender/playa.py` |
@@ -105,6 +105,7 @@ node pruebas/aire.mjs                     # el polvo al pasar, el humo de los fo
 node pruebas/lente.mjs                    # sin números rotos en la imagen, el brillo solo al lado de las luces, y en una charla el fondo borroso y la cara nítida. Con SALE=carpeta, fotos de la entrada y de los cuatro momentos
 node pruebas/huellas.mjs                  # cada marca cae abajo del pie que la hace, la carreta deja sus dos surcos, se borran de a poco y el piso no pasa de 16 imágenes. Con SALE=carpeta, fotos de los cuatro momentos
 node pruebas/pasos.mjs                    # cuánto patina el pie de cada uno al caminar. Con SALE=carpeta, fotos de costado y de atrás
+node pruebas/pies.mjs                     # cuánto se corre cada pisada del jugador al arrancar, frenar, girar y correr
 node pruebas/viaje.mjs                    # cuánto se traba al saltar de una vista a otra, y quién la frena
 node pruebas/ropa.mjs                    # el editor de personajes: la tela, la piel que asoma, el uso con clics y cuánto cuesta. Con el nombre de una parte, solo esa
 node pruebas/vestidos.mjs                 # la ropa con física en el juego: veinte personas caminando pegadas a la cámara. Que todas la tengan, que las piernas queden adentro y cuánto cuesta (un minuto y medio)

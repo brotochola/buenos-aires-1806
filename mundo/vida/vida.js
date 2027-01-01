@@ -9,7 +9,7 @@ import { entra, entraSombra, envia, perezoso } from '../../src/dibujo/recorte.js
 import { cede } from '../../src/dibujo/detalle.js';
 import { bajaFauna, cargaFauna } from '../animales/fauna.js'; // los animales y los que montan
 import { armaVestuario, traeRopa } from './vestuario.js'; // la ropa de los de cerca, que se mueve sola
-import { conPasos } from './pasos.js';
+import { conPasos } from './pasos.js'; import { creaPies } from './pies.js';
 import { azar } from './vecinos.js'; // no es Math.random: cada persona tiene que salir igual en cada visita
 const C = (...c) => new THREE.Color(...c);
 // el color de fabrica del poncho, el rebozo, la pollera... se multiplica por uno de estos
@@ -104,7 +104,7 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
     if (!brinco && p.cae < 9) { p.cae += dt; p.t = impulso + vuelo + p.cae; } const dura = caida - .24 * sube(v, .4, 3), J = brinco ? 1 : 1 - sube(p.cae, dura * .3, dura), m = sube(v, .1, .9), t = sube(v, 2.3, 3.3), c = sube(v, 3.7, 4.7), M = 1 - J;
     const q = { Idle_Loop: (1 - m) * M, Walk_Loop: m * (1 - t) * M, Jog_Fwd_Loop: m * t * (1 - c) * M, Sprint_Loop: m * c * M, Jump_Loop: J * (1 - (p.corre || 0)), Jump_Run_Loop: J * (p.corre || 0) };
     const k = 1 - Math.exp(-dt * (J > 0 ? 28 : 16)); let suma = 0, largo = 0, x = 0; for (const n in q) { p.w[n] += (q[n] - p.w[n]) * k; if (p.w[n] < .002) p.w[n] = 0; suma += p.w[n]; if (LARGO[n]) { largo += LARGO[n] * p.w[n]; x += p.w[n]; } } for (const n in q) p.w[n] /= suma;
-    if (p.w.Idle_Loop > .97) p.ciclo = .2; // arranca con los pies casi juntos, como esta parado
+    if (p.w.Idle_Loop > .97) p.ciclo = .27; // arranca con el pie izquierdo apoyado donde ya lo tiene parado, y el derecho pasando
     if (!aire) p.ciclo = (p.ciclo + dt * v / (x > .001 ? largo / x : LARGO.Walk_Loop)) % 1;
     const d = Math.atan2(Math.sin(g - p.g), Math.cos(g - p.g)); p.g = g; if (dt > 0) p.lado += (Math.max(-.11, Math.min(.11, -d / dt * v * .012)) - p.lado) * (1 - Math.exp(-dt * 7)); s.caja.rotation.set(0, g, aire ? 0 : p.lado, 'YXZ'); // al doblar corriendo, el cuerpo se inclina hacia adentro
     s.clip = Object.keys(p.w).reduce((a, b) => p.w[b] > p.w[a] ? b : a); s.k = tipos[s.q].clips[s.clip]; s.vel = 0; s.fase = LARGO[s.clip] ? p.ciclo * s.k.n : SALTA.test(s.clip) ? Math.min(p.t * FPS, s.k.n - 1.01) : (T * FPS) % s.k.n; // la sombra usa el paso que mas pesa
@@ -148,7 +148,7 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
     for (const s of vista) { const t = tipos[s.q], p = s.caja.position, som = s === propio || s.d < A.sombraGente && (s.ve || daSombra(p)); s.som = som; if (s.cu) s.cu.r.visible = s.ve; if (!som && !s.ve) continue; s.caja.updateMatrix();
       if (som && !s.alFarol) anota(t.multitud[s.d < SOMBRA_FINA ? 3 : 4], s); if (s.sombra) { if (s.cu) suelta(s); continue; } // en primera persona, de uno se ve solo la sombra
       if (!s.ve) continue;
-      if (s.cu) { const { r, mz, ac } = s.cu; r.puesto = false; r.position.copy(s.caja.position); r.quaternion.copy(s.caja.quaternion); r.scale.copy(s.caja.scale); if (s.paso) { for (const n in s.paso.w) { const a = ac[n], w = s.paso.w[n]; if (!a) continue; if (!w) { a.stop(); continue; } a.enabled = true; a.play().setEffectiveWeight(w); a.time = LARGO[n] ? s.paso.ciclo * a.getClip().duration : SALTA.test(n) ? Math.min(s.paso.t, a.getClip().duration - .03) : T % a.getClip().duration; } mz.update(0); continue; }
+      if (s.cu) { const { r, mz, ac } = s.cu; r.puesto = false; r.position.copy(s.caja.position); r.quaternion.copy(s.caja.quaternion); r.scale.copy(s.caja.scale); if (s.paso) { for (const n in s.paso.w) { const a = ac[n], w = s.paso.w[n]; if (!a) continue; if (!w) { a.stop(); continue; } a.enabled = true; a.play().setEffectiveWeight(w); a.time = LARGO[n] ? s.paso.ciclo * a.getClip().duration : SALTA.test(n) ? Math.min(s.paso.t, a.getClip().duration - .03) : T % a.getClip().duration; } mz.update(0); (s.cu.pies ??= creaPies(r))(dT, s.paso.w.Idle_Loop, s.paso.w.Jump_Loop + s.paso.w.Jump_Run_Loop > .5); continue; }
         const cu = T * FPS * s.vel + s.fase; if (s.mz < 1) { s.mz = Math.min(1, s.mz + dt * 3); const a = ac[s.antes], k = tipos[s.q].clips[s.antes]; a.enabled = true; a.play().setEffectiveWeight(1 - s.mz); a.time = (cu % k.n) / FPS; if (s.mz === 1) a.stop(); }
         ac[s.clip].setEffectiveWeight(s.mz); ac[s.clip].time = (cu % s.k.n) / FPS; for (const h of s.cu.cz || []) if (h.userData.quieto) h.quaternion.copy(h.userData.quieto); mz.update(0); if (s.habla || s.cab[0] || s.cab[1]) cabeza(s, dt, ojo); if (s.cu.ropa) { r.updateMatrixWorld(true); r.puesto = true; ROPA.cuelga(s, dt, hora); } continue; }
       anota(t.multitud[s.d < A.genteSimple ? 0 : s.d < MOTA ? 1 : 2], s); }

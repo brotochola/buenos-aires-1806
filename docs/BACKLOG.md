@@ -51,7 +51,6 @@ Nada de esto frena el resto, salvo donde se aclara.
 
 | # | Qué se ve mal | Está listo cuando |
 |---|---|---|
-| 21 | **Los pies del personaje se deslizan** al arrancar y al frenar | Cada pie queda clavado mientras pisa |
 | 22 | **El saco se infla atrás** al saltar | Cae como tela también en el aire |
 | 24 | **Aduana, Coliseo, Consulado y Casa de la Virreina,** sin comparar con imágenes | Se corrigieron mirando las imágenes de la tarea 7 |
 | 25 | **Pueden quedar franjas finas que vibran** en paredes de la plaza | Facundo recorre la plaza y no ve ninguna. Si ve una, sirve una captura |

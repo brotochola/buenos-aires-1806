@@ -1605,3 +1605,13 @@ La gente de la plaza usaba dos pasos de biblioteca para todos: encorvados, con l
 **Caminar derecho destapó tres fallas de la ropa.** Al no ir encorvados, la panza atravesaba el poncho: la tela no sabía que ahí había un cuerpo. El cuello del saco es una pieza aparte que bajaba hasta los hombros, y asomaba por la espalda al adelantar el brazo. Y todos los modelos se cosieron con los hombros echados para atrás: con los hombros en la postura de descanso del esqueleto, el saco se arrugaba.
 
 **Lo que costó.** Una captura es de otra persona: otro largo de piernas, otra dirección y los marcadores pegados distinto. Copiar los ángulos tal cual daba gente inclinada, con los brazos abiertos o los pies hundidos. Se copia el movimiento, se corrige la postura promedio, y las rodillas se calculan al final para que el pie caiga donde tiene que caer.
+
+## 69. El pie queda donde pisa
+
+Caminando derecho, el personaje del jugador ya no patinaba. Pero al arrancar cada pisada se corría 7 cm, al darse vuelta 23 y al frenar de una corrida 35. En esos momentos se mezclan dos animaciones, la de parado y la de caminar, y la mezcla no sabe dónde está el piso.
+
+![Arranca, camina y frena. El último pasito junta los pies](devlog/69-pies.jpg)
+
+Ahora, después de mezclar, se mira cada pie. Si está apoyado queda clavado donde pisó, y la cadera, la rodilla y el tobillo se acomodan para llegar hasta ahí. Cuando la animación lo levanta, vuelve a su lugar en el aire. Si uno frenó con un pie lejos, da un pasito corto y lo junta, de a uno por vez. Al girar, el pie pivotea sobre la punta.
+
+Lo común ahora es que no se corra nada: 0,0 cm caminando y 0,5 corriendo. Parado, además, tenía las botas enterradas 3 cm: la postura era para otro calzado.
