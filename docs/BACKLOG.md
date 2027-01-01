@@ -1,6 +1,6 @@
 # Backlog
 
-Todo lo que falta hacer en el juego, en orden. Actualizado el 31/12/2026.
+Todo lo que falta hacer en el juego, en orden. Actualizado el 1/1/2027.
 
 - **Cada tarea tiene un número fijo.** Para pedir una, alcanza con "hacé la 5". El número no indica el orden: lo que está más arriba va antes.
 - **Acá va solo lo que falta.** Lo que se termina se borra de acá y se cuenta en [DEVLOG.md](DEVLOG.md).
@@ -42,6 +42,9 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 20 | **Dados o taba en la pulpería** | Hay parroquianos que juegan a algo más que los naipes |
 | 77 | **Entrar al Cabildo** ([ficha con fuentes](referencias/cabildo.md)): la planta baja, cuarto por cuarto, y la Sala Capitular | Se recorre por dentro, y al túnel se baja por el calabozo y no desde la puerta |
 | 78 | **La mina de julio de 1806,** la de Sentenach, sin ingleses a la vista. Va después de la 77 | Se baja desde la casa alquilada y se ve a medio cavar |
+| 81 | **La interfaz de un juego de verdad** (Facundo). Pensar juntos qué se ve jugando (el HUD), el menú principal, la pausa y los ajustes. Hoy todo eso está mezclado en un panel con cosas de desarrollo | Hay un diseño aprobado y está hecho: jugando se ve solo lo que hace falta, y cada cosa está en un menú con su lugar |
+| 82 | **Los botones para teletransportarse, en un menú de depuración** (Facundo). Hoy son una fila fija abajo de la pantalla. Van ahí también los cuadros por segundo, los tiempos y el modo Dios | El menú dice bien claro que es de depuración, cada botón tiene una ayuda al pasar el mouse, y jugando no se ve. Puede ir junto con la 81 |
+| 83 | **Jugar a la taba uno mismo:** tirar y apostar. Lo propuso Claude; hoy se mira jugar a otros | Uno se para en la raya, tira, y gana o pierde la apuesta |
 
 ## Para arreglar
 
@@ -74,7 +77,7 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **81**. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **84**. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).
