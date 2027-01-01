@@ -10,8 +10,9 @@ const TRI = new THREE.BufferGeometry(); TRI.setAttribute('position', new THREE.B
 const VERT = 'varying vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', LEE = 'uniform highp sampler2D tD;uniform vec4 K;float hondo(vec2 p){return K.x/(K.y*textureLod(tD,p,0.).r+K.z);}'; // K: para pasar de la profundidad guardada a metros
 
 const CONTACTO = `varying vec2 u;uniform vec2 px,tan2;uniform float radio,alto,fuerza;${LEE}
-vec3 lugar(vec2 p){float z=hondo(p);return vec3((p*2.-1.)*tan2*z,-z);}
-void main(){vec3 P=lugar(u);float z=-P.z;if(z>LEJOS){gl_FragColor=vec4(1.,z,0.,1.);return;}
+vec3 lugar(vec2 p){p=(floor(p/px)+.5)*px;float z=hondo(p);return vec3((p*2.-1.)*tan2*z,-z);} // siempre el centro de un pixel: ahi se midio la profundidad
+// la u del triangulo cae justo entre dos pixeles. El redondeo elegia uno u otro segun la fila, y en el agua quieta quedaban rayas oscuras de lado a lado
+void main(){vec2 u=(floor(gl_FragCoord.xy)*2.+.5)*px;vec3 P=lugar(u);float z=-P.z;if(z>LEJOS){gl_FragColor=vec4(1.,z,0.,1.);return;}
 vec2 X=vec2(px.x,0.),Y=vec2(0.,px.y);vec3 a=lugar(u+X)-P,b=P-lugar(u-X),c=lugar(u+Y)-P,d=P-lugar(u-Y);
 vec3 N=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));
 float R=min(alto*radio/z,.16),s=0.,r2=radio*radio;ivec2 q=ivec2(gl_FragCoord.xy)&3;float g=float((q.x*5+q.y*7+q.x*q.y*3)&15)/16.; // un giro distinto en cada uno de 4 x 4 puntos: despues el alisado los junta
@@ -52,7 +53,7 @@ export function ponerImagen(R, esc, cam, muestras) {
       if (si !== era) { lienzo.dispose(); lienzo.depthTexture?.dispose(); lienzo.depthTexture = si ? new THREE.DepthTexture(w, h) : null; lienzo.resolveDepthBuffer = si; tD.value = lienzo.depthTexture; final.defines = si ? { CONTACTO: '' } : {}; final.needsUpdate = true; } mide(w, h);
     },
     get hayContacto() { return !!contacto; },
-    escena() { R.setRenderTarget(lienzo); R.render(esc, cam); R.setRenderTarget(null); },
+    escena(otra = esc) { R.setRenderTarget(lienzo); R.render(otra, cam); R.setRenderTarget(null); },
     sombra() {
       const n = cam.near, f = cam.far, e = cam.projectionMatrix.elements; K.value.set(n * f, n - f, f, 0); tan2.value.set(1 / e[0], 1 / e[5]); alto.value = e[5] / 2;
       pinta(contacto, medio[0]); tA.value = medio[0].texture; va.value.set(1, 0); pinta(alisa, medio[1]); tA.value = medio[1].texture; va.value.set(0, 1); pinta(alisa, medio[0]); tA.value = medio[0].texture;

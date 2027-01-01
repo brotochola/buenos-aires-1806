@@ -21,7 +21,7 @@ export async function fotosListas() { while (BAJAN.size) await Promise.allSettle
 async function trae(url, gris) { // gris: un solo canal (o los tres, con 'color'), sin dar vuelta y sin mipmaps
   const r = await fetch(url); if (!r.ok) throw new Error(url + ': HTTP ' + r.status); const t = new THREE.Texture(await createImageBitmap(await r.blob(), { imageOrientation: gris ? 'none' : 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })); t.flipY = false; if (gris) { if (gris !== 'color') t.format = THREE.RedFormat; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; } t.needsUpdate = true; return t;
 }
-function tex(k, q) { // arranca con el color promedio y se reemplaza cuando llega la foto
+export function tex(k, q) { // arranca con el color promedio y se reemplaza cuando llega la foto
   const id = k + q; if (cache[id]) return cache[id];
   const c = new OffscreenCanvas(4, 4), x = c.getContext('2d'), p = T[k].p; x.fillStyle = q === '_c' ? `rgb(${p.map(g8)})` : 'rgb(128,128,128)'; x.fillRect(0, 0, 4, 4);
   const u = { value: new THREE.CanvasTexture(c) }; if (q === '_c') u.value.colorSpace = THREE.SRGBColorSpace;
@@ -62,6 +62,9 @@ float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(
 #define vn(p) textureLod(tRuido,(p)*.03125,0.).b
 #define fbm(p) texture2D(tRuido,(p)*.03125).r
 #define fb3(p) texture2D(tRuido,(p)*.03125).g
+// Adentro de un "si", fbm y fb3 no sirven: para saber cuanto cubre el pixel la placa los compara con el de al lado, y por eso los calcula siempre, tambien donde no hacen falta.
+// Este recibe esa medida hecha (x, y: cuanto cambia p de un pixel al otro), y ahi si se lo saltea. r: fbm, g: fb3
+#define ruidoCon(p,x,y) textureGrad(tRuido,(p)*.03125,(x)*.03125,(y)*.03125)
 `;
 
 // la placa admite 16 texturas por material, y el piso las usa todas. Una es la tablita con que three.js calcula el brillo (dfgLUT): aca se la cambia por la cuenta aproximada de Karis, y queda lugar para la sombra de los faroles
@@ -381,125 +384,126 @@ uniform vec4 cajaUso;
       #else
       uniform sampler2D tUsoP;uniform vec4 cajaP; // por donde pasan carretas y gente (piso.js)
       #endif
-      // un manojo de surcos: l = metros al costado del eje, s = metros a lo largo. Sale cuanto hunde, la pendiente hacia el costado, y el borde de tierra que levanta la rueda
-      vec3 surcos(float l,float s,float n){l+=(fbm(vec2(s*.031,n))-.48)*4.2+(fb3(vec2(s*.17,n+7.))-.45)*.55+(fb3(vec2(s*2.1,l*2.7+n))-.45)*.16;float c=l/.52,i=floor(c);vec3 r=vec3(0.);
-       for(int k=-1;k<=1;k++){float j=i+float(k),q=vn(vec2(j*5.31+n,j*2.17+3.)),z=smoothstep(.34,.66,fb3(vec2(j*3.73+n,s*.075+j*1.9)))*(.25+.95*fract(q*3.7)),an=.055+.075*fract(q*7.3),u=(c-j-.22-.56*q)*.52/an,e=exp(-u*u),o=abs(u)-1.75,b=exp(-o*o*1.6);r+=vec3(e*z,2.*u*e*z/an-.55*z*b*3.2*o*sign(u)/an,b*z);}return r;}
-      // la tierra: una pisada y lisa, y otra de terrones, las dos en su tamaño de verdad (cada foto mide 1,30 m de lado). Estiradas, los terrones parecian cascotes
-      const vec3 SECA=vec3(.150,.102,.063),POLVO=vec3(.300,.227,.150),MOJADA=vec3(.078,.052,.032);
-      float caja(vec2 p,vec2 c,vec2 h){vec2 d=abs(p-c)-h;return length(max(d,0.))+min(max(d.x,d.y),0.);}
       vec2 gx,gy;const mat2 GI=mat2(.82,.57,-.57,.82);
+      // Cada parte del piso se calcula solo donde se ve (ver ruidoCon). q: el lugar, ya con su escala; k: la escala
+      #define FB(q,k) ruidoCon(q,gx*(k),gy*(k)).r
+      #define F3(q,k) ruidoCon(q,gx*(k),gy*(k)).g
       vec4 leer(sampler2D s,vec2 p,float k){return textureGrad(s,p*k,gx*k,gy*k);}
       vec3 leerG(sampler2D s,mat2 g,vec2 p,float k){return textureGrad(s,g*p*k,g*gx*k,g*gy*k).rgb;} // la foto girada
       vec3 derecha(vec3 n,mat2 g){return vec3(((n.xy*2.-1.)*g)*.5+.5,n.z);} // al relieve girado hay que devolverle el rumbo: si no, el sol le pega del lado equivocado
+      // un manojo de surcos: l = metros al costado del eje, s = metros a lo largo (dl, ds: cuanto cambian de un pixel al otro). Sale cuanto hunde, la pendiente hacia el costado, y el borde de tierra que levanta la rueda
+      vec3 surcos(float l,float s,float n,vec2 dl,vec2 ds){float L=log2(max(max(abs(ds.x),abs(ds.y))*32.,1e-6));
+       l+=(textureLod(tRuido,vec2(s*.031,n)*.03125,L-5.01).r-.48)*4.2+(textureLod(tRuido,vec2(s*.17,n+7.)*.03125,L-2.56).g-.45)*.55+(ruidoCon(vec2(s*2.1,l*2.7+n),vec2(ds.x*2.1,dl.x*2.7),vec2(ds.y*2.1,dl.y*2.7)).g-.45)*.16;float c=l/.52,i=floor(c);vec3 r=vec3(0.);
+       for(int k=-1;k<=1;k++){float j=i+float(k),q=vn(vec2(j*5.31+n,j*2.17+3.)),z=smoothstep(.34,.66,textureLod(tRuido,vec2(j*3.73+n,s*.075+j*1.9)*.03125,L-3.74).g)*(.25+.95*fract(q*3.7)),an=.055+.075*fract(q*7.3),u=(c-j-.22-.56*q)*.52/an,e=exp(-u*u),o=abs(u)-1.75,b=exp(-o*o*1.6);r+=vec3(e*z,2.*u*e*z/an-.55*z*b*3.2*o*sign(u)/an,b*z);}return r;}
+      // la tierra: una pisada y lisa, y otra de terrones, las dos en su tamaño de verdad (cada foto mide 1,30 m de lado). Estiradas, los terrones parecian cascotes
+      const vec3 SECA=vec3(.150,.102,.063),POLVO=vec3(.300,.227,.150),MOJADA=vec3(.078,.052,.032);
+      float caja(vec2 p,vec2 c,vec2 h){vec2 d=abs(p-c)-h;return length(max(d,0.))+min(max(d.x,d.y),0.);}
 `)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      vec2 p=vec2(wP.x,-wP.z),p0=p;gx=dFdx(p);gy=dFdy(p);vec3 V=normalize(cameraPosition-wP);float dist=length(cameraPosition-wP);
+      vec2 p=vec2(wP.x,-wP.z),p0=p;gx=dFdx(p);gy=dFdy(p);vec3 V=normalize(cameraPosition-wP),wx=dFdx(wP),wy=dFdy(wP);float dist=length(cameraPosition-wP);
       float a=fbm(p*.035),b=fbm(p*.23+4.);
       #ifdef USO
-      float llano=1.;vec2 uU=vec2((wP.z-cajaUso.x)/cajaUso.z,(wP.x-cajaUso.y)/cajaUso.w);vec4 us=texture2D(tUso,uU);float lat=abs(vVia.x),cercaV=1.-smoothstep(170.,300.,dist),borde=lat-vVia.z+.9+(fbm(p*.06+5.)-.5)*9.+(fb3(p*.22+2.)-.45)*7.+(fb3(p*1.5)-.45)*2.4;
-      float abierto=smoothstep(.45,.80,textureLod(tUso,uU,3.5).r+(fb3(p*.13+3.)-.45)*.35); // en medio de una plaza de tierra el camino no tiene banquina de pasto
-      float tierra=max(mix(us.r,max((1.-smoothstep(-.9,1.3,borde))*step(.1,vVia.z),abierto),cercaV*(1.-smoothstep(2.,6.5,lat-vVia.z+(fb3(p*.3+8.)-.45)*5.))),smoothstep(.35,.70,us.r+(fb3(p*.4+6.)-.45)*.5)*smoothstep(.2,4.2,lat-vVia.z+(fb3(p*.35+4.)-.45)*7.)),orl=step(.02,vZona.y);
+      float llano=1.;vec2 uU=vec2((wP.z-cajaUso.x)/cajaUso.z,(wP.x-cajaUso.y)/cajaUso.w);vec4 us=texture2D(tUso,uU);float fuera=abs(vVia.x)-vVia.z,cercaV=1.-smoothstep(170.,300.,dist),borde=9.,tierra=us.r; // fuera: metros hasta el borde del camino
+      if(cercaV>0.&&fuera<8.75){float ce=cercaV*(1.-smoothstep(2.,6.5,fuera+(F3(p*.3+8.,.3)-.45)*5.)),abierto=textureLod(tUso,uU,3.5).r; // en medio de una plaza de tierra el camino no tiene banquina de pasto
+       abierto=smoothstep(.45,.80,abierto+(F3(p*.13+3.,.13)-.45)*.35);if(vVia.z>=.1)borde=fuera+.9+(FB(p*.06+5.,.06)-.5)*9.+(F3(p*.22+2.,.22)-.45)*7.+(F3(p*1.5,1.5)-.45)*2.4;tierra=mix(us.r,max(1.-smoothstep(-.9,1.3,borde),abierto),ce);}
+      if(us.r>.075&&fuera>-3.65)tierra=max(tierra,smoothstep(.35,.70,us.r+(F3(p*.4+6.,.4)-.45)*.5)*smoothstep(.2,4.2,fuera+(F3(p*.35+4.,.35)-.45)*7.));
       // la orilla: pared a pique donde el agua come, y una franja de barro al pie
-      vec3 cn=normalize(cN);vec3 gn=normalize(cross(dFdx(wP),dFdy(wP)));float pared=smoothstep(.80,.62,mix(normalize(cN).y,abs(gn.y),smoothstep(.55,.9,vZona.w))+(vn(wP.xz*2.3)-.5)*.12)*orl;if(pared>.01)cn=normalize(mix(cn,normalize(vec3(cn.x,.22,cn.z)),pared));float barrial=(1.-smoothstep(.18,.80,vZona.z+(fb3(p*.8+9.)-.45)*.7+(b-.5)*.4))*step(vZona.z,2.);
+      vec3 cn=normalize(cN),gn=normalize(cross(wx,wy));float pared=0.,barrial=0.;if(vZona.y>=.02){pared=smoothstep(.80,.62,mix(cn.y,abs(gn.y),smoothstep(.55,.9,vZona.w))+(vn(wP.xz*2.3)-.5)*.12);if(pared>.01)cn=normalize(mix(cn,normalize(vec3(cn.x,.22,cn.z)),pared));}
+      if(vZona.z<1.32)barrial=1.-smoothstep(.18,.80,vZona.z+(F3(p*.8+9.,.8)-.45)*.7+(b-.5)*.4);
+      vec2 ej=abs(gn.x)>abs(gn.z)?vec2(0.,1.):vec2(1.,0.);if(pared>.5){p=vec2(dot(wP.xz,ej),wP.y);gx=vec2(dot(wx.xz,ej),wx.y);gy=vec2(dot(wy.xz,ej),wy.y);} // en la pared la textura va de costado: desde arriba se estira en rayas
+      const float emp=0.;
       #else
-      float llano=smoothstep(-.7,-.1,wP.y);
-      #endif
-      float dr=caja(p,vec2(0.),vec2(66.6,16.8+3.5*(b-.5)));float emp=(1.-smoothstep(-1.2,1.2,dr+2.6*(fb3(p*.7)-.42)))*llano;
-      #ifdef USO
-      vec2 ej=abs(gn.x)>abs(gn.z)?vec2(0.,1.):vec2(1.,0.);{vec3 wx=dFdx(wP),wy=dFdy(wP);if(pared>.5){p=vec2(dot(wP.xz,ej),wP.y);gx=vec2(dot(wx.xz,ej),wx.y);gy=vec2(dot(wy.xz,ej),wy.y);}} // en la pared la textura va de costado: desde arriba se estira en rayas
-      #endif
-      #ifndef USO
+      float llano=smoothstep(-.7,-.1,wP.y),dr=caja(p,vec2(0.),vec2(66.6,16.8+3.5*(b-.5))),emp=0.;if(dr<-2.72)emp=llano;else if(dr<2.3)emp=(1.-smoothstep(-1.2,1.2,dr+2.6*(F3(p*.7,.7)-.42)))*llano;
       // relieve por paralaje, solo en las piedras: se corre la textura segun la altura que ve el ojo. La tierra es chata y no lo necesita
       float cerca=uRel>0.?(1.-smoothstep(uRel*.45,uRel,dist))*step(.02,emp):0.;
       if(cerca>.01){vec2 pa=vec2(V.x,-V.z)/max(V.y,.16)*.075*cerca*smoothstep(.0,.5,emp);float hh=1.;vec2 q=p;for(int i=0;i<7;i++){hh-=1./7.;q-=pa/7.;if(leer(pN,q,${M('piedra')}).z>=hh)break;}p=q;}
       vec2 uP=(vec2(wP.x,wP.z)-cajaP.xy)/cajaP.zw;uP.y=clamp(uP.y,.001,.999)*.5;vec4 gasto=texture2D(tUsoP,uP+vec2(0.,.5)),su=texture2D(tUsoP,uP);float pisado=gasto.r*llano,rueda=gasto.a*llano,mugrero=gasto.g*llano*(1.-emp);
       // al pie de las paredes: el mapa de alturas borroneado dice si hay una cerca
       float muro=smoothstep(.10,1.1,textureLod(tAlt,(wP.xz-vec2(${CENTRO[0]}.,${CENTRO[1]}.))/${AREA}.+.5,2.6).r*8.-max(wP.y,0.))*llano;
-      vec3 zx=vec3(0.),zz=vec3(0.);float leS=1.-smoothstep(90.,170.,dist);if(leS>0.){if(su.y>.01)zx=surcos(su.x,wP.x,3.)*su.y*leS;if(su.w>.01)zz=surcos(su.z,wP.z,11.)*su.w*leS;}zx*=1.-emp;zz*=1.-emp;float hondo=min(1.,max(zx.x,zz.x)),borde=max(zx.z,zz.z);
-      #else
-      float pisado=tierra*.35,rueda=tierra*cercaV,mugrero=0.,muro=0.;vec4 su=vec4(vVia.x,0.,0.,0.);vec3 zx=vec3(0.),zz=zx;float fz=cercaV*vVia.w*step(.1,vVia.z)*(1.-smoothstep(-.4,.6,borde))*(1.-pared);if(fz>.01)zx=surcos(vVia.x,vVia.y,floor(vVia.z*4.+.5))*fz;float hondo=min(1.,zx.x);
       #endif
-      vec3 t1=leer(tC,p,${M('tierra')}).rgb,t2=leerG(tC,GI,p,${(1 / T.tierra.m * .57).toFixed(4)}),n1=leer(tN,p,${M('tierra')}).rgb,n2=derecha(leerG(tN,GI,p,${(1 / T.tierra.m * .57).toFixed(4)}),GI),m1=leerG(bC,GI,p+.4,${(1 / T.terron.m * .83).toFixed(4)}),k1=derecha(leerG(bN,GI,p+.4,${(1 / T.terron.m * .83).toFixed(4)}),GI);
-      float mz=smoothstep(.35,.65,fb3(p*.31+3.)),c2=fbm(p*.085+21.);
-      vec3 fina=mix(t1,t2,.3+.4*mz)/vec3(${T.tierra.p}),gruesa=m1/vec3(${T.terron.p});gruesa=mix(vec3(dot(gruesa,vec3(.33))),gruesa,.55);
-      // terrones: en los bordes de los surcos y en lo revuelto; donde camina la gente la tierra queda lisa
-      float hf=mix(n1.z,n2.z,.45),sue=smoothstep(-.10,.16,(fb3(p*.55+14.)-.52)*1.1+(c2-.5)*.9-.10+rueda*.10-pisado*.35+(k1.z-.5)*.5);
+      // los surcos de las carretas. lx, lz: cuanto cambia de un pixel al otro la distancia al eje y el largo
+      vec3 zx=vec3(0.),zz=zx;vec2 lx,lz;
       #ifdef USO
-      sue=max(sue,smoothstep(.25,.8,zx.z+(k1.z-.5)*.7))*(1.-.7*hondo);
+      float pisado=tierra*.35,rueda=tierra*cercaV,mugrero=0.,muro=0.,fz=cercaV*vVia.w*step(.1,vVia.z)*(1.-smoothstep(-.4,.6,borde))*(1.-pared);lx=vec2(dFdx(vVia.x),dFdy(vVia.x));lz=vec2(dFdx(vVia.y),dFdy(vVia.y));if(fz>.01)zx=surcos(vVia.x,vVia.y,floor(vVia.z*4.+.5),lx,lz)*fz;
       #else
-      sue=max(sue,smoothstep(.25,.8,borde+(k1.z-.5)*.7))*(1.-.7*hondo);
+      float leS=(1.-smoothstep(90.,170.,dist))*(1.-emp);if(leS>0.){lx=vec2(wx.z,wy.z);lz=vec2(wx.x,wy.x);if(su.y>.01)zx=surcos(su.x,wP.x,3.,lx,lz)*su.y*leS;if(su.w>.01)zz=surcos(su.z,wP.z,11.,lz,lx)*su.w*leS;}
       #endif
+      float hondo=min(1.,max(zx.x,zz.x)),lomo=max(zx.z,zz.z);
+      // el relieve de la tierra. Abajo del empedrado no se ve. sue: terrones, en los bordes de los surcos y en lo revuelto; donde camina la gente la tierra queda lisa. tin: lo que aclaran o escurecen los surcos y las pisadas
+      float mz=smoothstep(.35,.65,fb3(p*.31+3.)),c2=fbm(p*.085+21.),hf=.5,sue=0.,h=.5,tin=1.;vec3 nt=vec3(0.,0.,1.),nm=nt;
+      if(emp<1.){vec3 n1=leer(tN,p,${M('tierra')}).rgb,n2=derecha(leerG(tN,GI,p,${(1 / T.tierra.m * .57).toFixed(4)}),GI),k1=derecha(leerG(bN,GI,p+.4,${(1 / T.terron.m * .83).toFixed(4)}),GI);hf=mix(n1.z,n2.z,.45);
+       sue=max(smoothstep(-.10,.16,(F3(p*.55+14.,.55)-.52)*1.1+(c2-.5)*.9-.10+rueda*.10-pisado*.35+(k1.z-.5)*.5),smoothstep(.25,.8,lomo+(k1.z-.5)*.7))*(1.-.7*hondo);
+       nm=desn(k1,1.25);nt=normalize(mix(desn(mix(n1,n2,.35+.3*mz),1.05),nm,sue));h=mix(hf,k1.z,sue);
+       if(hondo+lomo>.01){
+      #ifdef USO
+        float de=wx.x*wy.z-wx.z*wy.x;if(abs(de)>1e-12){vec2 gu=vec2(lx.x*wy.z-lx.y*wx.z,lx.y*wx.x-lx.x*wy.x)/de;gu/=max(1.,length(gu));vec2 pe=clamp(gu*zx.y*.075,-.85,.85);nt=normalize(nt+vec3(-pe.x,pe.y,0.));}
+      #else
+        vec2 pe=clamp(vec2(zz.y,-zx.y)*.075,-.85,.85);nt=normalize(nt+vec3(-pe.x,pe.y,0.)); // el costado del camino es casi z en unos y x en otros. Sacarlo de las diferencias entre pixeles daba un puntillado: el mapa guarda media precision
+      #endif
+        tin=(1.-.15*hondo*(.6+.8*k1.z))*(1.+.12*lomo);h*=1.-.5*hondo;}}
       float hum=smoothstep(.37,.66,(1.-a)*.62+(.5-(b-.5)*.5)*.36+(barro-.5)*.75+(fb3(p*.4+8.)-.45)*.5+rueda*.05-pisado*.16+muro*.20+hondo*.13+mugrero*.06-(hf-.5)*.18);
-      vec3 clara=mix(SECA,POLVO,clamp(smoothstep(.40,.70,c2*.6+a*.4)*.7+pisado*.45,0.,1.)),seco=clara*(.80+.40*b),moj=MOJADA*(.75+.5*b),col=mix(seco,moj,hum)*mix(fina,gruesa,sue);
-      vec3 ns=desn(mix(n1,n2,.35+.3*mz),1.05),nm=desn(k1,1.25),nt=normalize(mix(ns,nm,sue));float h=mix(hf,k1.z,sue);rug=mix(.97,.66,hum*(.3+.7*barro));
-      // los surcos de las carretas
-      #ifdef USO
-      #define LEVANTA zx.z
-      #else
-      #define LEVANTA borde
-      #endif
-      #ifdef USO
-      vec2 ax=dFdx(wP.xz),ay=dFdy(wP.xz);vec4 lx=dFdx(su),ly=dFdy(su);if(hondo+LEVANTA>.01){float de=ax.x*ay.y-ax.y*ay.x;if(abs(de)>1e-12){vec2 gu=vec2(lx.x*ay.y-ly.x*ax.y,ly.x*ax.x-lx.x*ay.x)/de,gw=vec2(lx.z*ay.y-ly.z*ax.y,ly.z*ax.x-lx.z*ay.x)/de;gu/=max(1.,length(gu));gw/=max(1.,length(gw));vec2 pe=clamp((gu*zx.y+gw*zz.y)*.075,-.85,.85);nt=normalize(nt+vec3(-pe.x,pe.y,0.));}
-      #else
-      if(hondo+LEVANTA>.01){vec2 pe=clamp(vec2(zz.y,-zx.y)*.075,-.85,.85);nt=normalize(nt+vec3(-pe.x,pe.y,0.)); // el costado del camino es casi z en unos y x en otros. Sacarlo de las diferencias entre pixeles daba un puntillado: el mapa guarda media precision
-      #endif
-       col*=(1.-.15*hondo*(.6+.8*k1.z))*(1.+.12*LEVANTA);h=mix(h,h*.5,hondo);}
-      #ifdef USO
-      {float z4=fbm(p*.027+23.),z5=fbm(p*.09+37.);col*=mix(vec3(1.),mix(vec3(.70,.68,.68),vec3(1.24,1.20,1.12),smoothstep(.36,.64,z4*.6+z5*.4)),.85*(1.-hum*.4));} // tierra clara y polvorienta, u oscura y pisada: sin brillo, no es agua
-      col*=mix(vec3(1.),vec3(1.10,.98,.86),tierra*(1.-hum*.6)); // tierra apenas colorada en el camino, como la de Pueyrredon
-      #endif
+      vec3 seco=mix(SECA,POLVO,clamp(smoothstep(.40,.70,c2*.6+a*.4)*.7+pisado*.45,0.,1.))*(.80+.40*b),moj=MOJADA*(.75+.5*b),col=mix(seco,moj,hum);rug=mix(.97,.66,hum*(.3+.7*barro));
       // pisadas de gente descalza, bueyes y caballos: donde la tierra esta blanda
-      {float ma=smoothstep(.34,.62,fb3(p*.27+13.)*.55+hum*.30+rueda*.22+mugrero*.14)*(1.-smoothstep(9.,26.,dist))*(1.-sue*.6);
-      #ifndef USO
-      ma*=(1.-emp)*llano;
-      #else
-      ma*=tierra;
-      #endif
-      ma*=1.-hondo;
-      if(ma>.01){const mat2 GH=mat2(.97,.24,-.24,.97);vec3 k=derecha(leerG(hN,GH,p,${M('huella')}),GH);nt=normalize(nt+vec3((k.xy*2.-1.)*1.25*ma,0.));col*=1.+(k.z-.5)*.62*ma;}}
-      // pasto ralo en bordes, foso y barranca
-      vec3 g1=leer(gC,p,${M('pasto')}).rgb;float pas=clamp(PASTO*smoothstep(.50,.72,fbm(p*.06+31.)+PIE*.10)*.7+(1.-llano)*(1.-smoothstep(-6.6,-7.6,wP.y))*1.25,0.,1.);
-      
       #ifdef USO
-      // pasto de invierno: verde apagado, con manchones pajizos y algun claro de tierra
-      float man=fbm(p*.011+3.),mch=fbm(p*.052+17.),fino=fb3(p*1.7);vec3 vp=mix(vec3(.088,.108,.030),vec3(.190,.155,.066),smoothstep(.36,.66,man*.55+mch*.5+(fino-.45)*.25))*(.62+.8*b);
-      // no hay un solo pasto: manchones de verde tierno, de paja seca, de pasto rojizo y de trebol, de 10 a 100 metros
-      {float z1=fbm(p*.0067+51.),z2=fbm(p*.021+77.),z3=fbm(p*.043+91.),bo=(fino-.45)*.16+(b-.5)*.10;
+      float ma=tierra;
+      #else
+      float ma=(1.-emp)*llano;
+      #endif
+      ma*=(1.-smoothstep(9.,26.,dist))*(1.-sue*.6)*(1.-hondo);
+      if(ma>.01){ma*=smoothstep(.34,.62,F3(p*.27+13.,.27)*.55+hum*.30+rueda*.22+mugrero*.14);if(ma>.01){const mat2 GH=mat2(.97,.24,-.24,.97);vec3 k=derecha(leerG(hN,GH,p,${M('huella')}),GH);nt=normalize(nt+vec3((k.xy*2.-1.)*1.25*ma,0.));tin*=1.+(k.z-.5)*.62*ma;}}
+      // cuanto pasto hay
+      #ifdef USO
+      float fino=fb3(p*1.7),claro=0.,ar=min(1.,us.g+us.b),en=0.;if(tierra<.62)claro=smoothstep(.64,.78,FB(p*.09+41.,.09)+(fino-.45)*.35)*.62;if(ar>.22)en=smoothstep(.22,.42,ar)*(1.-tierra); // en: tierra arada
+      float pas=(1.-max(tierra,claro))*(1.-max(pared,barrial));pas=clamp(mix(pas,smoothstep(.30,.62,pas*.8+(fino-.45)*.55+h*.18),1.-smoothstep(60.,140.,dist)),0.,1.);bool pelada=pas<1.||en>0.;
+      #else
+      float pas=(1.-llano)*(1.-smoothstep(-6.6,-7.6,wP.y))*1.25,ralo=gasto.b*(1.-emp)*(1.-pisado)*.7;if(ralo>0.)pas+=ralo*smoothstep(.50,.72,FB(p*.06+31.,.06)+muro*.10);pas=min(pas,1.);bool pelada=emp<1.;
+      #endif
+      // el color de la tierra: donde el pasto esta cerrado, o abajo de las piedras, no hace falta la foto
+      vec3 gruesa=vec3(1.);if(pelada){gruesa=leerG(bC,GI,p+.4,${(1 / T.terron.m * .83).toFixed(4)})/vec3(${T.terron.p});gruesa=mix(vec3(dot(gruesa,vec3(.33))),gruesa,.55);
+       col*=mix(mix(leer(tC,p,${M('tierra')}).rgb,leerG(tC,GI,p,${(1 / T.tierra.m * .57).toFixed(4)}),.3+.4*mz)/vec3(${T.tierra.p}),gruesa,sue)*tin;
+      #ifdef USO
+       float z4=FB(p*.027+23.,.027),z5=FB(p*.09+37.,.09);col*=mix(vec3(1.),mix(vec3(.70,.68,.68),vec3(1.24,1.20,1.12),smoothstep(.36,.64,z4*.6+z5*.4)),.85*(1.-hum*.4)); // tierra clara y polvorienta, u oscura y pisada: sin brillo, no es agua
+       col*=mix(vec3(1.),vec3(1.10,.98,.86),tierra*(1.-hum*.6)); // tierra apenas colorada en el camino, como la de Pueyrredon
+      #endif
+      }
+      #ifdef USO
+      // pasto de invierno: verde apagado, con manchones pajizos y algun claro de tierra. No hay un solo pasto: manchones de verde tierno, de paja seca, de pasto rojizo y de trebol, de 10 a 100 metros
+      if(pas>0.){float man=FB(p*.011+3.,.011),mch=FB(p*.052+17.,.052),z1=FB(p*.0067+51.,.0067),z2=FB(p*.021+77.,.021),z3=FB(p*.043+91.,.043),bo=(fino-.45)*.16+(b-.5)*.10;vec3 vp=mix(vec3(.088,.108,.030),vec3(.190,.155,.066),smoothstep(.36,.66,man*.55+mch*.5+(fino-.45)*.25))*(.62+.8*b);
        vp=mix(vp,vec3(.062,.118,.024)*(.65+.75*b),smoothstep(.52,.62,z1*.6+z2*.4+bo)*.85);
        vp=mix(vp,vec3(.265,.205,.085)*(.62+.70*b),smoothstep(.54,.63,z2*.65+(1.-z1)*.35+bo)*.85);
        vp=mix(vp,vec3(.165,.098,.044)*(.65+.70*b),smoothstep(.60,.68,z3+bo)*.75);
-       vp=mix(vp,vec3(.040,.092,.026)*(.70+.65*fino),smoothstep(.60,.66,fbm(p*.075+63.)+bo)*.80);}
-      float lum=dot(g1,vec3(.33))/.0435;vec3 pasto=vp*1.3*mix(1.,clamp(lum,.35,1.9),.9*(1.-smoothstep(40.,200.,dist)));pasto=mix(pasto,vec3(.070,.088,.030)*(.7+.7*fino),vZona.x*(.55+.45*smoothstep(.4,.6,mch)));
-      float claro=smoothstep(.64,.78,fbm(p*.09+41.)+(fino-.45)*.35)*.62;pas=(1.-max(tierra,claro))*(1.-max(pared,barrial));pas=clamp(mix(pas,smoothstep(.30,.62,pas*.8+(fino-.45)*.55+h*.18),1.-smoothstep(60.,140.,dist)),0.,1.);
-      col=mix(col,pasto,pas*.96);rug=mix(rug,.96,pas);
+       vp=mix(vp,vec3(.040,.092,.026)*(.70+.65*fino),smoothstep(.60,.66,FB(p*.075+63.,.075)+bo)*.80)*1.3;
+       if(dist<200.)vp*=mix(1.,clamp(dot(leer(gC,p,${M('pasto')}).rgb,vec3(.33))/.0435,.35,1.9),.9*(1.-smoothstep(40.,200.,dist)));
+       col=mix(col,mix(vp,vec3(.070,.088,.030)*(.7+.7*fino),vZona.x*(.55+.45*smoothstep(.4,.6,mch))),pas*.96);rug=mix(rug,.96,pas);}
       // hojas caidas de los frutales: manchitas ocres y pardas, mas juntas en algunos lugares
-      {float q=vn(p*13.)*.55+vn(p*29.+7.)*.45,le=1.-smoothstep(14.,45.,dist),den=us.a*(1.-tierra)*(.45+.9*fb3(p*.35+12.)),hj=mix(den*.55,smoothstep(.30,.42,q*den*1.5),le);col=mix(col,mix(vec3(.300,.165,.040),vec3(.150,.085,.035),vn(p*17.+3.))*(.7+.6*b),clamp(hj,0.,1.)*.80);}
+      if(us.a>0.&&tierra<1.){float q=vn(p*13.)*.55+vn(p*29.+7.)*.45,le=1.-smoothstep(14.,45.,dist),den=us.a*(1.-tierra)*(.45+.9*F3(p*.35+12.,.35)),hj=mix(den*.55,smoothstep(.30,.42,q*den*1.5),le);col=mix(col,mix(vec3(.300,.165,.040),vec3(.150,.085,.035),vn(p*17.+3.))*(.7+.6*b),clamp(hj,0.,1.)*.80);}
       // tierra arada: surcos cada 70 cm; donde ya nacio el trigo, renglones verdes
-      {float ar=min(1.,us.g+us.b),en=smoothstep(.22,.42,ar)*(1.-tierra),dir=us.g>us.b?wP.x:wP.z,su=.5+.5*sin(dir*8.976+(fb3(p*.8)-.45)*1.6),bro=smoothstep(.62,.82,ar),le=1.-smoothstep(35.,110.,dist);su=mix(.5,su,le);
+      if(en>0.){float dir=us.g>us.b?wP.x:wP.z,su=.5+.5*sin(dir*8.976+(F3(p*.8,.8)-.45)*1.6),bro=smoothstep(.62,.82,ar),le=1.-smoothstep(35.,110.,dist);su=mix(.5,su,le);
        vec3 ta=gruesa*vec3(.128,.086,.052)*(.55+.75*b)*(.55+.75*su);ta=mix(ta,vec3(.075,.125,.028)*(.7+.6*fino),bro*mix(.5,smoothstep(.45,.8,su+(fino-.45)*.5),le)*.85);col=mix(col,ta,en);h=mix(h,su,en*.7);rug=mix(rug,.95,en);nt=normalize(mix(nt,nm,en));}
       // la barranca, de arriba a abajo: tierra negra con raices, tosca en capas, y mas oscura cuanto mas cerca del agua
-      if(pared>.01){float ca=fb3(vec2(p.x*.30,wP.y*5.5+3.)),gr=.55+.9*h;vec3 to=mix(vec3(.118,.070,.040),vec3(.205,.132,.078),smoothstep(.32,.62,ca)),ne=vec3(.062,.044,.029);
-       to=mix(to,ne,smoothstep(.62,.26,vZona.y+(fb3(vec2(p.x*1.1,7.))-.45)*.5));to*=mix(.42,1.,smoothstep(.10,1.05,vZona.z+(b-.5)*.5));col=mix(col,to*gr,pared);rug=mix(rug,mix(.62,.95,smoothstep(.1,.6,vZona.z)),pared);}
+      if(pared>.01){float ca=ruidoCon(vec2(p.x*.30,wP.y*5.5+3.),vec2(gx.x*.30,wx.y*5.5),vec2(gy.x*.30,wy.y*5.5)).g,gr=.55+.9*h;vec3 to=mix(vec3(.118,.070,.040),vec3(.205,.132,.078),smoothstep(.32,.62,ca)),ne=vec3(.062,.044,.029);
+       to=mix(to,ne,smoothstep(.62,.26,vZona.y+(ruidoCon(vec2(p.x*1.1,7.),vec2(gx.x*1.1,0.),vec2(gy.x*1.1,0.)).g-.45)*.5));to*=mix(.42,1.,smoothstep(.10,1.05,vZona.z+(b-.5)*.5));col=mix(col,to*gr,pared);rug=mix(rug,mix(.62,.95,smoothstep(.1,.6,vZona.z)),pared);}
       // la franja de barro pisado al pie, y el fondo
-      {float mj=smoothstep(.30,.02,vZona.z);col=mix(col,moj*mix(vec3(1.05,.92,.78),vec3(.62,.54,.46),mj)*(.65+.6*b),barrial*.92);rug=mix(rug,mix(.72,.40,mj),barrial);nt=normalize(mix(nt,vec3(0.,0.,1.),barrial*mix(.15,.55,mj)));}
+      if(barrial>0.){float mj=smoothstep(.30,.02,vZona.z);col=mix(col,moj*mix(vec3(1.05,.92,.78),vec3(.62,.54,.46),mj)*(.65+.6*b),barrial*.92);rug=mix(rug,mix(.72,.40,mj),barrial);nt=normalize(mix(nt,vec3(0.,0.,1.),barrial*mix(.15,.55,mj)));}
       #else
-      pas*=smoothstep(.28,.60,fb3(p*1.7)+h*.35);col=mix(col,g1*vec3(.95,2.0,2.2)*(.7+.7*b),pas*.88);rug=mix(rug,.95,pas);
+      // pasto ralo en bordes, foso y barranca
+      if(pas>0.){pas*=smoothstep(.28,.60,F3(p*1.7,1.7)+h*.35);col=mix(col,leer(gC,p,${M('pasto')}).rgb*vec3(.95,2.0,2.2)*(.7+.7*b),pas*.88);rug=mix(rug,.95,pas);}
       #endif
       nt=normalize(mix(nt,vec3(0.,0.,1.),.10+.40*smoothstep(3.,22.,dist)+.32*smoothstep(50.,220.,dist))); // con el sol bajo, los terrones se veian como rayas negras; de lejos, sin el dibujo que se repite
       #ifndef USO
       // empedrado: la tierra tapa las juntas
-      vec3 pc=leer(pC,p,${M('piedra')}).rgb,pn=leer(pN,p,${M('piedra')}).rgb;float em=smoothstep(-.10,.14,emp*1.25-.55+(pn.z-.42)*.9);
-      vec3 pie=pc*vec3(.80,.80,.84)*(.62+.55*b)*mix(vec3(1.),vec3(.62,.58,.55),hum*barro);col=mix(col*mix(1.,.8,emp),pie,em);nt=normalize(mix(nt,desn(pn,1.6),max(em,emp*.6)));h=mix(h,pn.z,emp);rug=mix(rug,mix(.82,.34,hum*barro),em);
+      if(emp>0.){vec3 pc=leer(pC,p,${M('piedra')}).rgb,pn=leer(pN,p,${M('piedra')}).rgb;float em=smoothstep(-.10,.14,emp*1.25-.55+(pn.z-.42)*.9);
+       vec3 pie=pc*vec3(.80,.80,.84)*(.62+.55*b)*mix(vec3(1.),vec3(.62,.58,.55),hum*barro);col=mix(col*mix(1.,.8,emp),pie,em);nt=normalize(mix(nt,desn(pn,1.6),max(em,emp*.6)));h=mix(h,pn.z,emp);rug=mix(rug,mix(.82,.34,hum*barro),em);}
       #endif
       // playa: arena mojada
-      #ifdef USO
-      float ply=smoothstep(-6.7,-7.8,wP.y)*(1.-vZona.x)*(1.-smoothstep(.07,.45,vZona.y));
-      #else
       float ply=smoothstep(-6.7,-7.8,wP.y);
+      #ifdef USO
+      ply*=(1.-vZona.x)*(1.-smoothstep(.07,.45,vZona.y));
       #endif
-      {vec3 ba=mix(seco*vec3(.62,.66,.70),moj*vec3(1.05,1.,.95),smoothstep(.40,.62,fbm(p*.05+11.)));float pc=smoothstep(.485,.565,fbm(p*.10+31.)+(h-.5)*.10)*smoothstep(-8.13,-7.95,wP.y);ba=mix(ba,g1*vec3(.92,1.28,1.25)*(.7+.7*b),pc*.92);col=mix(col,ba,ply);rug=mix(rug,.95,pc*ply);}{float mo=ply*smoothstep(-7.98,-8.20,wP.y+(fb3(p*.9)-.45)*.10);col*=mix(vec3(1.),vec3(.40,.37,.34),mo);rug=mix(rug,.34,mo);nt=normalize(mix(nt,vec3(0.,0.,1.),mo*.55));}
+      if(ply>0.){vec3 ba=mix(seco*vec3(.62,.66,.70),moj*vec3(1.05,1.,.95),smoothstep(.40,.62,FB(p*.05+11.,.05)));float pc=smoothstep(.485,.565,FB(p*.10+31.,.10)+(h-.5)*.10)*smoothstep(-8.13,-7.95,wP.y);if(pc>0.)ba=mix(ba,leer(gC,p,${M('pasto')}).rgb*vec3(.92,1.28,1.25)*(.7+.7*b),pc*.92);col=mix(col,ba,ply);rug=mix(rug,.95,pc*ply);
+       float mo=ply*smoothstep(-7.98,-8.20,wP.y+(F3(p*.9,.9)-.45)*.10);col*=mix(vec3(1.),vec3(.40,.37,.34),mo);rug=mix(rug,.34,mo);nt=normalize(mix(nt,vec3(0.,0.,1.),mo*.55));}
       // los bajos quedan mas oscuros y humedos, pero sin agua
-      float niv=(1.-fbm(p*.055+2.))*.62+(1.-b)*.38+(barro-.5)*.52-.600-emp*.045;col*=1.-.34*smoothstep(-.10,.10,niv-(h-.35)*.17)*llano*step(.03,barro);
+      if(barro>=.03){float niv=(1.-fbm(p*.055+2.))*.62+(1.-b)*.38+(barro-.5)*.52-.600-emp*.045;col*=1.-.34*smoothstep(-.10,.10,niv-(h-.35)*.17)*llano;}
       #ifndef USO
       // sombra propia de las piedras hacia el sol
       if(cerca>.01&&sol.y>0.){vec2 ds=vec2(sol.x,-sol.z)/max(sol.y,.12);float so=0.;for(int i=1;i<=3;i++){float f=float(i)*.018;so=max(so,(leer(pN,p+ds*f*.9,${M('piedra')}).z-h)*.075-f);}col*=1.-clamp(so*42.,0.,.62)*cerca*emp;}
@@ -526,7 +530,7 @@ uniform vec4 cajaUso;
       .replace('#include <lights_fragment_end>', LUZ + 'reflectedLight.directSpecular*=mix(1.,.10,smoothstep(.36,.80,rug));') // con el sol bajo y de frente, la tierra seca y el pasto brillaban blancos como si estuvieran mojados
       .replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => uso ? 'suelo31' : 'suelo21'; return m;
+  m.customProgramCacheKey = () => uso ? 'suelo32' : 'suelo22'; return m;
 }
 
 // ---------- rio ----------

@@ -3,6 +3,7 @@
 // El panel dice que quiere ver, entero, cada vez que algo cambia; aca se busca la forma mas corta de llegar a eso. Si mientras tanto pide otra cosa, vale lo ultimo.
 import * as THREE from '../../../src/lib/three.js';
 import { joinSync, clock } from '../../../src/lib/sab-polyfill/index.js';
+import { usaMemoria } from '../tela_nucleo.js';
 import { planea } from '../cara/habla.js';
 import { creaEscena } from './escena.js';
 import { Persona } from './persona.js';
@@ -12,7 +13,7 @@ import { M, G, D, MAX, POR, CLIPS, PRIMER_PASO, RETRASO, clamp } from './datos.j
 
 let S, mando, puerto, E, cron, gente = [], elegida = 0, ancho = 0, marca = false, turno = 0, detalle = null, alambre = false, gestos = [], mano = null; const v = new THREE.Vector3(), w = new THREE.Vector3();
 self.onmessage = ({ data: d }) => { if (S) return RECIBE[d.t](d);
-  S = joinSync(d.sync); mando = S.cols.mando; puerto = d.puerto; puerto.onmessage = ({ data: x }) => DE_LA_FISICA[x.t](x); try { E = creaEscena(d.lienzo); } catch (e) { return postMessage({ t: 'falla', txt: 'La placa de video no pudo arrancar: ' + e.message }); } E.talle(d.pantalla); cron = cronometro(E.R); requestAnimationFrame(cuadro);
+  usaMemoria(d.memoria); S = joinSync(d.sync); mando = S.cols.mando; puerto = d.puerto; puerto.onmessage = ({ data: x }) => DE_LA_FISICA[x.t](x); try { E = creaEscena(d.lienzo); } catch (e) { return postMessage({ t: 'falla', txt: 'La placa de video no pudo arrancar: ' + e.message }); } E.talle(d.pantalla); cron = cronometro(E.R); requestAnimationFrame(cuadro);
   if (d.prueba) self.__p = { E, S, THREE, vive, retrata, recibe, get gente() { return gente; }, get elegida() { return gente[elegida]; }, de, clava(si) { clavada = si; } }; };
 
 // ---------- lo que pide el panel ----------
@@ -39,7 +40,7 @@ const DE_LA_FISICA = { telas: d => { (nacen?.turno === d.turno ? nacen.L : d.tur
 // sitios: donde nace cada uno. ropa: son los mismos, que se cambiaron. Devuelve una promesa que se cumple con el primer paso de los nuevos
 function aLaFisica(L, { sitios, ropa = false, aislada = false }) {
   const F = L.map(p => p.paraLaFisica), T = JSON.stringify(F); if (ropa && T === vestidas) return; vestidas = T; F.forEach(({ k }, i) => { if (!k || mandados.has(k)) return; mandados.add(k); puerto.postMessage({ t: 'molde', k, ...L[i].molde() }); });
-  if (ropa) { for (const p of L) for (const t of p.telas) if (!t.malla.visible) t.tira = null; puerto.postMessage({ t: 'ropa', L: F }); return; }
+  if (ropa) { for (const p of L) for (const t of p.telas) if (!t.malla.visible) t.tela = null; puerto.postMessage({ t: 'ropa', L: F }); return; }
   nacen = { turno: ++turno, L }; puerto.postMessage({ t: 'gente', turno, aislada, L: F.map((f, i) => ({ ...f, ...sitios[i] })) }); return new Promise(r => llegan.set(turno, r));
 }
 // se guardan los dos ultimos pasos y se dibuja en el medio, asi 60 pasos se ven suaves a 40, 60 o 144 cuadros

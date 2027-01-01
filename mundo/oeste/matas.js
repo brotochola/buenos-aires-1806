@@ -6,7 +6,7 @@ import { mergeGeometries } from '../../src/lib/three.js';
 import { suelo } from '../../src/terreno.js';
 import { A } from '../../src/ajustes.js';
 import { porVista, SOLO_SOMBRA } from '../../src/dibujo/recorte.js';
-import { tramo, sale, F0, F1, encarga, yaMismo } from '../../src/dibujo/detalle.js';
+import { tramo, sale, F0, F1, encarga, yaMismo, deAntemano, tomada, LISTA } from '../../src/dibujo/detalle.js';
 import { malla, matPlanta } from '../plantas/mallas.js';
 import { via, orilla, bordes, laguna, banado, ruido, H2 } from './relieve.js';
 import { hechoEnPlaza, parcelaEn, enCasa } from './campo.js';
@@ -52,20 +52,21 @@ export function ponerMatas(G, usoEn, px, materiaPlanta, conFina) {
     return L.some(l => l.length) ? L.map(l => l.length ? { n: l.length, M: new Float32Array(l.flat()), F: Float32Array.from(l, M => sale(M[12], M[14])) } : null) : null;
   }
 
-  const uP = new THREE.Vector3(1e9, 0, 0), uS = new THREE.Vector3(1e9, 0, 0); let hay = true, nueva = false;
+  const va = new THREE.Vector3(), uP = new THREE.Vector3(1e9, 0, 0), uS = new THREE.Vector3(1e9, 0, 0); let hay = true, nueva = false;
   function* llena(de, RA, cuanto) {
     const c = de.clone(), ci = Math.floor(c.x / LA), cj = Math.floor(c.z / LA), R = Math.ceil((RA + PASO) / LA), K = []; for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) { const d = Math.hypot(Math.max(0, Math.abs((ci + i + .5) * LA - c.x) - LA / 2), Math.max(0, Math.abs((cj + j + .5) * LA - c.z) - LA / 2)); if (d < RA + PASO) K.push([d, ci + i, cj + j]); } K.sort((a, b) => a[0] - b[0]);
     for (const [, i, j] of K) { const k = i + ',' + j; if (!mapa.has(k)) { mapa.set(k, yield* casillero(i, j)); yield; } } for (const o of TODAS) o.m = 0;
     const copia = (o, M, p, desde, hasta, achica) => { if (o.m >= o.instanceMatrix.count) return; const w = o.m++ * 16, X = o.otra; for (let e = 0; e < 16; e++) X[w + e] = M[p + e]; tramo(X, w, desde, hasta, achica); };
     for (const [d0, i, j] of K) { const C = mapa.get(i + ',' + j); if (!C) continue; for (let t = 0; t < T.length; t++) { const q = C[t]; if (!q) continue; const { M, F, n } = q, { L, x } = T[t]; for (let a = 0; a < n; a++) { const p = a * 16, z = Math.min(M[p + 11], RA * (.82 + .18 * ((a * .618) % 1))); if (z < d0 - PASO || cuanto < 1 && (a * .618) % 1 >= cuanto) continue; const d = Math.hypot(M[p + 12] - c.x, M[p + 14] - c.z), f = F[a]; if (d > z + PASO) continue;
-          for (const l of L) if ((l.v === null || l.v === (a & 1)) && d > l.de * f * F0 - PASO && (!l.a || d < l.a * f * F1 + PASO)) copia(l.o, M, p, l.de * f, l.a * f, z); if (d < SOMBRA) copia(x, M, p, 0, 0, 0); } } yield; }
+          for (const l of L) if ((l.v === null || l.v === (a & 1)) && d > l.de * f * F0 - PASO && (!l.a || d < l.a * f * F1 + PASO)) copia(l.o, M, p, l.de * f, l.a * f, z); if (d < SOMBRA) copia(x, M, p, 0, 0, 0); } } yield; } yield LISTA;
     for (const o of TODAS) { const m = o.instanceMatrix; [m.array, o.otra] = [o.otra, m.array]; o.count = o.m; o.visible = o.count > 0; m.clearUpdateRanges(); m.addUpdateRange(0, o.count * 16); m.needsUpdate = o.visible; } nueva = true;
     if (mapa.size > 420) for (const k of mapa.keys()) { const [i, j] = k.split(',').map(Number); if (Math.hypot(i - ci, j - cj) * LA > RA + 60) mapa.delete(k); }
   }
   return {
     cuadro(c, salto) { // devuelve true si hay que volver a guardar el mapa de sombras de lo quieto (visor.js): cada 12 metros, y no en cada paso
       const RA = A.pastoLejos, cuanto = A.pastoCuanto / 100; if (!RA || !cuanto || c.y - suelo(c.x, c.z) > 40) { if (hay) for (const o of TODAS) o.visible = false; hay = false; uP.x = 1e9; return false; } hay = true;
-      if (uP.distanceTo(c) > PASO * .7) { const ya = salto || uP.x > 1e8; uP.copy(c); if (ya) yaMismo('matas', llena(c, RA, cuanto)); else encarga('matas', llena(c, RA, cuanto)); }
+      if (uP.distanceTo(c) > PASO * .7) { const ya = salto || uP.x > 1e8, hecha = salto && tomada('matas'); uP.copy(hecha ? va : c); if (ya) yaMismo('matas', hecha || llena(c, RA, cuanto)); else encarga('matas', llena(c, RA, cuanto)); }
       if (nueva && uS.distanceTo(c) > 12) { nueva = false; uS.copy(c); return true; } return false; },
+    viaja(p) { va.copy(p); const RA = A.pastoLejos, cuanto = A.pastoCuanto / 100; if (RA && cuanto && p.y - suelo(p.x, p.z) <= 40) deAntemano('matas', llena(va, RA, cuanto)); }, // para llegar a p con todo puesto
     rehace() { uP.set(1e8, 0, 0); }, cuenta: () => Object.fromEntries(QUE.map((q, i) => [q, T[i].L.map(l => l.o.count).join('+')])) };
 }

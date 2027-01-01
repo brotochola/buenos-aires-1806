@@ -7,7 +7,7 @@ import { materiaPlanta, cargaTextura } from '../../src/dibujo/materia.js';
 import { suelo } from '../../src/terreno.js';
 import { A } from '../../src/ajustes.js';
 import { porVista, SOLO_SOMBRA } from '../../src/dibujo/recorte.js';
-import { tramo, F0, F1, ADELANTA, encarga, yaMismo } from '../../src/dibujo/detalle.js';
+import { tramo, F0, F1, ADELANTA, encarga, yaMismo, deAntemano, tomada, LISTA } from '../../src/dibujo/detalle.js';
 import { via, H2, ruido, cauce, laguna } from './relieve.js';
 import { hechoEnPlaza, parcelaEn, enCasa } from './campo.js';
 import { malla, matPlanta } from '../plantas/mallas.js';
@@ -41,7 +41,7 @@ export async function ponerSembrados(G, usoEn, px, conFina) {
         for (let n = 0; n < N; n++) { const h = H2(x * 40 + n, z * 40, 46), r = H2(x * 40 + n, z * 40, 47), s = (n + .5) * paso - LARGO / 2 + (h - .5) * paso * .35, l = (r - .5) * .07; mete(p.M, p.C, i * N + n, x + (alX ? s : l), y, z + (alX ? l : s), h * 40, e * (.82 + r * .34), f * (.9 + h * .2)); } if (i % 30 === 29) yield; } }
     for (let a = 0; a < S; a++) { const x = L[a * 8], z = L[a * 8 + 2], h = H2(x * 3, z * 3, 48); F[a] = 1 + ADELANTA * (H2(x * 3, z * 3, 51) * 2 - 1); fin[a] = L[a * 8 + 7] & 1 ? RALO * (.85 + h * .3) : 1e3 + h; } return { L, S, P, F, fin }; // de lejos, un surco si y uno no: el que se va, se va achicando
   }
-  const PASO = 2, uP = new THREE.Vector3(1e9, 0, 0), uS = new THREE.Vector3(1e9, 0, 0); let nueva = false;
+  const PASO = 2, va = new THREE.Vector3(), uP = new THREE.Vector3(1e9, 0, 0), uS = new THREE.Vector3(1e9, 0, 0); let nueva = false;
   function* llena(de, LEJOS) {
     const c = de.clone(), ci = Math.floor(c.x / LA), cj = Math.floor(c.z / LA), R = Math.ceil((LEJOS + PASO) / LA), T = []; for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) { const d = Math.hypot(Math.max(0, Math.abs((ci + i + .5) * LA - c.x) - LA / 2), Math.max(0, Math.abs((cj + j + .5) * LA - c.z) - LA / 2)); if (d < LEJOS + PASO) T.push([d, ci + i, cj + j]); } T.sort((a, b) => a[0] - b[0]);
     const nuevos = []; for (const [d, i, j] of T) { const k = i + ',' + j; if (!mapa.has(k)) nuevos.push([k, i, j]); } for (const [k, i, j] of nuevos) { const L = yield* casillero(i, j); mapa.set(k, L.length ? yield* arma(L) : null); yield; }
@@ -49,14 +49,15 @@ export async function ponerSembrados(G, usoEn, px, conFina) {
     for (const [d0, i, j] of T) { const g = mapa.get(i + ',' + j); if (!g) continue; const { L, P, F, fin } = g; for (const q in P) { const { de, N, M, C, Ms, Cs } = P[q], ra = CERCA[q] * kA, rb = MEDIO[q] * kB, a_ = B[q + 'a'], b_ = B[q + 'b'], s_ = B[q + 's'], x_ = B[q + 'x'];
         for (let i = 0; i < de.length; i++) { const a = de[i], f = F[a], d = Math.hypot(L[a * 8] - c.x, L[a * 8 + 2] - c.z), ve = Math.min(fin[a], LEJOS * (.80 + .2 * (fin[a] % 1))), A_ = ra * f, B_ = Math.min(rb * f, ve); if (d > ve + PASO) continue; if (d > rb * f * F0 - PASO) copia(s_, Ms, Cs, i, rb * f, 0, ve);
           if (d < rb * f * F1 + PASO) for (let n = i * N; n < i * N + N; n++) { copia(b_, M, C, n, A_, rb * f, ve); if (d < A_ * F1 + PASO) copia(a_, M, C, n, 0, A_, 0); if (d < 24) copia(x_, M, C, n, 0, 0, 0); } } yield; } }
-    for (const k in B) { const o = B[k], m = o.instanceMatrix, t = o.instanceColor; [m.array, o.otra] = [o.otra, m.array]; [t.array, o.otroC] = [o.otroC, t.array]; o.count = o.m; o.visible = o.count > 0; for (const [x, k] of [[m, 16], [t, 3]]) { x.clearUpdateRanges(); x.addUpdateRange(0, o.count * k); x.needsUpdate = o.visible; } }
+    yield LISTA; for (const k in B) { const o = B[k], m = o.instanceMatrix, t = o.instanceColor; [m.array, o.otra] = [o.otra, m.array]; [t.array, o.otroC] = [o.otroC, t.array]; o.count = o.m; o.visible = o.count > 0; for (const [x, k] of [[m, 16], [t, 3]]) { x.clearUpdateRanges(); x.addUpdateRange(0, o.count * k); x.needsUpdate = o.visible; } }
     if (mapa.size > 420) for (const k of mapa.keys()) { const [i, j] = k.split(',').map(Number); if (Math.hypot(i - ci, j - cj) * LA > LEJOS + 60) mapa.delete(k); } nueva = B.cebollax.m + B.habax.m > 0;
   }
   let hay = true;
   return {
     cuadro(c, salto) { // devuelve true si hay que volver a guardar el mapa de sombras de lo quieto (visor.js): cada 12 metros, y no en cada paso
       const LEJOS = A.pastoLejos; if (!LEJOS || c.y - suelo(c.x, c.z) > 40) { if (hay) for (const k in B) B[k].visible = false; hay = false; uP.x = 1e9; return false; } hay = true;
-      if (uP.distanceTo(c) > PASO * .7) { const ya = salto || uP.x > 1e8; uP.copy(c); if (ya) yaMismo('sembrados', llena(c, LEJOS)); else encarga('sembrados', llena(c, LEJOS)); }
+      if (uP.distanceTo(c) > PASO * .7) { const ya = salto || uP.x > 1e8, hecha = salto && tomada('sembrados'); uP.copy(hecha ? va : c); if (ya) yaMismo('sembrados', hecha || llena(c, LEJOS)); else encarga('sembrados', llena(c, LEJOS)); }
       if (nueva && uS.distanceTo(c) > 12) { nueva = false; uS.copy(c); return true; } return false; },
+    viaja(p) { va.copy(p); const LEJOS = A.pastoLejos; if (LEJOS && p.y - suelo(p.x, p.z) <= 40) deAntemano('sembrados', llena(va, LEJOS)); }, // para llegar a p con todo puesto
     rehace() { uP.set(1e8, 0, 0); } };
 }

@@ -11,14 +11,14 @@ const A_LA_VEZ = [32, 12], MS = [16, 4], VISTO = 9; // cuantos programas arma el
 const respira = () => new Promise(r => setTimeout(r, 4)), variante = o => (o.isSkinnedMesh ? 1 : 0) | (o.isInstancedMesh ? 2 : 0) | (o.instanceColor ? 4 : 0); // el mismo material en una malla repetida, con huesos o con color por copia es otro programa
 
 export function ponerEstreno(R, esc, cam, lienzo, { fotos = true, luego = () => { } } = {}) { // fotos: subir tambien las de lo que todavia no se ve
-  const LISTO = new WeakMap(), PED = new Map(), van = [], directo = R.renderBufferDirect; let anda = false, salteados = 0, cupo = 0, corre = 0, hechos = 0;
+  const LISTO = new WeakMap(), PED = new Map(), van = [], directo = R.renderBufferDirect; let mudo = false, anda = false, salteados = 0, cupo = 0, corre = 0, hechos = 0;
   function pide(o, m, urge) {
     const v = variante(o), k = m.id * 8 + v; let q = PED.get(k); if (q) { q.urge = Math.max(q.urge, urge); return q.fin; }
     q = { m, k, v, urge, o, P: null, F: null }; q.fin = new Promise(r => { q.hecho = r; }); PED.set(k, q); if (!anda) trabaja(); return q.fin;
   }
   const esta = (o, m) => (LISTO.get(m) >> variante(o) & 1) === 1;
   R.renderBufferDirect = function (c, e, g, m, o, gr) { // e: la escena, o null cuando se dibujan sombras. Lo demas (el paso final, el rio) no pasa por aca
-    if ((e === esc || e === null) && !esta(o, m)) { salteados++; pide(o, m, VISTO); return; } directo.call(R, c, e, g, m, o, gr);
+    if ((e === esc || e === null) && !esta(o, m)) { if (mudo) return; salteados++; pide(o, m, VISTO); return; } directo.call(R, c, e, g, m, o, gr);
   };
   // A la malla se le pone el material un momento y se le devuelve el suyo. Con un objeto que hereda de ella (Object.create) V8 le hace una forma aparte a cada malla, y todo lo que las recorre anda un 20 % mas lento.
   // Le pide al navegador los programas de los que siguen en la fila. Traducir cada uno le lleva a la placa unos 30 ms en los que no dibuja: con el juego andando van de a dos por cuadro, y si los cuadros se atrasan, los pedidos tambien
@@ -44,5 +44,6 @@ export function ponerEstreno(R, esc, cam, lienzo, { fotos = true, luego = () => 
     if (!fotos) return; const q = { F: [] }; for (const m of new Set(L.map(([, m]) => m))) { for (const k in m) foto(q, m[k]); const u = R.properties.get(m).uniforms; for (const k in u) foto(q, u[k]?.value); }
     for (const f of q.F) { R.initTexture(f); await respira(); }
   }
-  return { esta, sube, cuenta: () => [hechos, hechos + PED.size], corre() { corre = 1; cupo = 2; }, falta() { const n = salteados; salteados = 0; return n; }, cuantos: () => PED.size, prepara: (L, prisa = 0) => Promise.all(L.map(([o, m]) => esta(o, m) ? 0 : pide(o, m, prisa))) };
+  return { esta, sube, sinPedir(f) { mudo = true; try { f(); } finally { mudo = false; } }, // dibuja con f, y lo que no esta listo se saltea sin pedirlo
+     cuenta: () => [hechos, hechos + PED.size], corre() { corre = 1; cupo = 2; }, falta() { const n = salteados; salteados = 0; return n; }, cuantos: () => PED.size, prepara: (L, prisa = 0) => Promise.all(L.map(([o, m]) => esta(o, m) ? 0 : pide(o, m, prisa))) };
 }

@@ -1219,7 +1219,26 @@ Con los botones de vistas se pasa de la plaza al campo en un instante, y la pant
 
 **La página del prototipo esperaba a la placa de video.** La primera vez que se veía algo nuevo, había que armarle el programa y todo esperaba. El juego ya lo resolvía con [estreno.js](../src/dibujo/estreno.js), y ahora la página también: el primer salto a la quinta bajó de 2,5 s a 0,35, y la carga, de 11,3 a 7,4.
 
-**Falta el juego.** Es la misma idea para el piso, las plantas y los cultivos, y se hace cuando estén puestas las plantas nuevas.
+**En el juego se dio vuelta el orden: primero se arma el lugar y después se salta.** Hacer en el momento "lo de cerca" no alcanzaba: solo el piso de alrededor eran más de 100 ms. Ahora, al apretar el botón, el juego sigue mostrando el lugar donde uno está mientras arma el otro de a poquito, 9 ms por cuadro. Cuando lo de cerca está listo, salta. Son una o dos décimas de segundo, y todo se sigue moviendo.
+
+| Salto, la segunda vez | Quieta, antes | Quieta, ahora | Llega a los | Completo a los |
+|---|---|---|---|---|
+| Corrales de Miserere | 683 ms | 31 ms | 0,18 s | 0,84 s |
+| Vado del zanjón | 499 ms | 33 ms | 0,21 s | 0,65 s |
+| Pulpería de campo | 474 ms | 31 ms | 0,11 s | 0,50 s |
+| Desde la playa | 382 ms | 26 ms | 0,13 s | 0,47 s |
+| Santo Domingo | 272 ms | 31 ms | 0,09 s | 0,30 s |
+
+La primera vez que se va a cada lugar, el peor cuadro queda entre 26 y 50 ms. Al llegar ya están el piso, las plantas y los cultivos hasta los 60 metros, planta por planta como antes. Falta el pasto de más allá de unos 16 metros, que crece en el medio segundo que sigue. En ese rato el piso lejano también se ve más grueso. La imagen final es la misma de antes.
+
+![Tres saltos: el cuadro en que se llega, cuatro décimas después y completo. Solo crece el pasto](devlog/54-juego.jpg)
+
+Lo que se aprendió:
+
+- **Un tercio de armar el piso era preguntar por las lagunas.** Cada punto del piso se comparaba con las nueve lagunas del campo, cinco veces. Ahora cada zona de 128 metros sabe cuáles tiene cerca, y casi siempre no hay ninguna. También se recuerda la última zona preguntada. Las cuentas del piso tardan entre la mitad y un tercio, y dan exactamente lo mismo en 380.000 puntos.
+- **Las listas ya se armaban en una copia que no se ve,** para caminar sin tirones. Alcanzó con frenar justo antes de cambiar una copia por la otra: `yield LISTA`, en [detalle.js](../src/dibujo/detalle.js).
+- **La primera visita trababa por otra cosa:** programas de la placa que nadie había usado todavía. Los muebles de la pulpería de campo se bajaban recién al llegar: cuatro cuadros de hasta 93 ms. Ahora se bajan con la pantalla de carga.
+- **Que el programa esté listo no alcanza.** La placa lo termina de armar la primera vez que *dibuja* con él, y eso depende también de la forma de la malla. En la playa, un solo animal visto de lejos dejaba la pantalla quieta 130 ms, y la sombra de unas mantas, otros 150. Ahora `dibujaTodo()`, en [visor.js](../src/dibujo/visor.js), dibuja todo una vez con la pantalla de carga puesta, se vea o no. La primera visita al sitio tarda 2,6 segundos más en cargar (de 29 a 32); las siguientes, lo mismo que antes (15).
 
 ## 55. La ropa con física, y el editor armado como el juego
 
@@ -1233,7 +1252,7 @@ Facundo quiere la ropa con física en el juego, y ahí hay lugar para poco: con 
 | Rapier 0.21, la más barata de 72 combinaciones que anduvo bien | 10,5 ms | |
 | [rapier-cloth](https://github.com/botrail/rapier-cloth), compilado para Windows | 5,4 ms | 18 % |
 
-Rapier resuelve cualquier tela contra cualquier cosa. La nuestra sabe que es una pollera: que las dos primeras filas van cosidas a la cadera, que lo que hay adentro son dos piernas, y cuánto aire tiene abajo cada nudo. Por eso cuesta tanto menos.
+Rapier resuelve cualquier tela contra cualquier cosa. La nuestra sabe que es una pollera: que las dos primeras filas van cosidas a la cadera, que lo que hay adentro son dos piernas, y cuánto aire tiene abajo cada nudo. Por eso cuesta tanto menos. Y después bajó a 0,09 ms, en C: está al final del capítulo.
 
 **El editor, en tres hilos.** Corría entero en la página. Ahora es como el juego:
 
@@ -1249,7 +1268,24 @@ Rapier resuelve cualquier tela contra cualquier cosa. La nuestra sabe que es una
 
 **De paso.** Al pasear, si dos se cruzan se esquivan: antes se atravesaban. Y al hablar, la cabeza acompaña los acentos con un cabeceo chiquito. Tenía que hacerlo desde el principio, pero esa línea había quedado adentro de un comentario.
 
-**Cuánto rinde.** Con 16 personas de rebozo y pollera caminando, el editor pasó de 27 a 48 cuadros por segundo. Lo que lo frena ya no es la tela, sino las 16 caras y mandar todo a la placa.
+**Cuánto rinde.** Con 16 personas de rebozo y pollera caminando, el editor pasó de 27 a 48 cuadros por segundo.
+
+**Después, la cuenta en C.** Facundo eligió hacerla propia y no con Rapier: en C, con SIMD (el procesador hace cuatro cuentas a la vez) y sobre memoria compartida. Es [tela_nucleo.c](../mundo/vida/tela_nucleo.c). La versión en JavaScript se borró.
+
+| Lo que se calcula por cuadro, en una tela | En JavaScript | En C |
+|---|---|---|
+| Pollera | 0,26 ms | 0,09 ms |
+| Rebozo | 0,40 ms | 0,11 ms |
+| Poncho | 0,64 ms | 0,18 ms |
+
+En el editor, una mujer con pollera y rebozo pasó de 0,80 a 0,19 ms, y un hombre de poncho, de 0,72 a 0,16. Con 16 personas, mover toda la tela bajó de 12,7 a 3,6 ms por paso, y colgarla, en el hilo de dibujo, de 1,05 a 0,33. Va a 55 cuadros por segundo: lo que lo frena ya no es la tela, sino las 16 caras y mandar todo a la placa.
+
+Lo que se aprendió:
+
+- **Calcular 30 veces por segundo en lugar de 60 casi no ahorra:** un 6 %. Lo que cuesta es la cantidad de pasitos, y son los mismos. Los pasitos del doble de largo sí cuestan la mitad, pero la tela se estira más: en los peores momentos, 34 % en lugar de 16. Quedó a 30 con pasitos cortos, y se mueve igual de suave que a 60. Los largos sirven para la gente de lejos. El que quiera comparar tiene los dos en la solapa Ropa.
+- **El orden de los hilos importa.** De a cuatro, los hilos se corrigen en otro orden, y la pollera se estiraba más que antes: 13 % en lugar de 8. Repasar al final los que van a lo largo y a lo ancho lo arregló, y cuesta un 10 %. Hoy la pollera se estira igual que antes en lo común, y menos en lo peor; el poncho, igual.
+- **Nada se copia.** La física calcula en la memoria compartida, el dibujo lee ahí mismo, y la placa recibe la tabla desde esa misma memoria: WebGL la acepta, probado en Chrome.
+- **Los rebozos y los ponchos se cruzan solos.** Se empezó a contar ahora: en la forma quieta que viene de Blender, nunca; caminando, la tela se atraviesa a sí misma en 40 a 120 lugares de la red. De ahí salen unas manchas oscuras chiquitas en los pliegues. Ya pasaba antes, y no empeoró.
 
 ## 56. Los animales y las plantas, en el juego
 
@@ -1315,4 +1351,77 @@ El pasto del juego eran tarjetas: el dibujo de una mata, parado en el piso. De c
 
 Ahí están sumados los animales, las plantas y el pasto. En el mercado no hay pasto, y por eso da igual.
 
+**Corrección, del mismo día.** Esa tabla se midió sin ventana, y así la placa de video no se comporta igual. Medido con una ventana de Chrome de verdad, la mejora es más chica: el mercado queda igual (13,3 y 13,4), el vado también (13,0 y 12,9), y el campo baja de 12,5 a 10,6. El capítulo 59 cuenta lo que se hizo después.
+
 **Lo que falta.** El pasto llega a 58 metros. Más allá se ve la tierra, más marrón, y en campo abierto se nota dónde termina.
+
+## 59. En qué se le va el tiempo a la placa
+
+Facundo pidió ver qué es lo que más le cuesta dibujar a la placa de video, y si hay algo que trabaje de más. Lo había. Casi todo era el piso.
+
+**Primero, medir bien.** Yo medía sin ventana, y él dijo que así la placa no responde igual. Tenía razón: la mejora del pasto que anoté en el capítulo 58 era en buena parte falsa. Desde ahora la velocidad se mide en esta computadora y con la ventana de Chrome a la vista.
+
+**La radiografía.** `pruebas/radiografia.mjs` dibuja la misma escena muchas veces, con y sin cada cosa. La diferencia es lo que cuesta esa cosa. Medir los dibujos uno por uno con el reloj de la placa no sirve: la obliga a terminar uno antes de empezar el otro, y da de 5 a 10 veces más.
+
+**Lo que mostró.** En el vado, el piso solo se llevaba 5,8 de los 8,7 milisegundos de la escena. En el mercado, 3 de 9,6. La gente, los animales y las casas juntos costaban menos. Los triángulos no cuestan casi nada.
+
+**El atajo que no era atajo.** El piso está lleno de frases como "si acá no pasan carretas, no calcules las huellas". Pero para leer una foto, la placa necesita comparar cada punto con el de al lado, y eso no lo puede hacer adentro de un "si". Entonces calculaba todo, siempre, y después lo tiraba. Cada punto de pasto pagaba las huellas, las hojas caídas, la tierra arada, la playa y la barranca. La solución es darle esa comparación ya hecha. Ahí sí lo saltea.
+
+![El vado y el mercado: a la izquierda el piso de antes, a la derecha el de ahora](devlog/59-piso.jpg)
+
+Lo que tarda la placa en dibujar la escena, en milisegundos, en Alta y con una GTX 1650. El piso viejo y el nuevo se midieron en la misma ventana, uno detrás del otro:
+
+| Lugar | Antes | Ahora | Baja |
+|---|---|---|---|
+| Campo cerrado de pasto | 10,6 | 7,4 | 30 % |
+| El vado del zanjón | 8,5 | 5,8 | 31 % |
+| El mercado, de noche y con barro | 10,4 | 7,5 | 27 % |
+| Tierra arada | 8,2 | 5,8 | 29 % |
+| La huerta | 7,8 | 5,8 | 26 % |
+| Orilla de un zanjón | 7,1 | 5,7 | 19 % |
+| Un monte de frutales | 9,6 | 7,9 | 17 % |
+| Bajo el arco de la Recova | 7,5 | 6,3 | 15 % |
+| El mercado, a la mañana | 9,0 | 7,8 | 14 % |
+| La playa | 8,4 | 7,5 | 11 % |
+
+Con el juego andando normal, contando todo el cuadro (sombras, gente, rincones y color), dos medidas de cada uno:
+
+| Lugar | Publicado | Ahora |
+|---|---|---|
+| El mercado | 12,5 y 12,0 | 11,8 y 11,5 |
+| El vado del zanjón | 12,3 y 12,1 | 8,1 y 8,2 |
+| El campo | 12,1 y 11,9 | 8,0 y 8,1 |
+
+**La imagen es la misma.** Se comparó punto por punto en once lugares, de día, de noche y con barro. Entre el piso viejo y el nuevo hay la misma diferencia que entre dos fotos del nuevo, porque la gente y el pasto se mueven. Armar los programas tarda lo mismo que antes, así que la primera visita no empeora.
+
+**Dos errores viejos que aparecieron al restar las fotos.** En la tierra de la plaza asomaban puntas de adoquines donde no hay empedrado, y cada huella de carreta tenía un hilo claro de un píxel. Se fueron solos.
+
+**Las rayas del agua.** En el agua quieta había rayas oscuras de lado a lado. Venían de la sombra de los rincones: se calcula a la mitad del tamaño, y medía la profundidad justo entre dos píxeles. En algunas filas el redondeo elegía el equivocado, y la cuenta creía ver un escalón.
+
+![El agua de un zanjón, antes y ahora](devlog/59-rayas.jpg)
+
+**Lo que se probó y no quedó.** El mismo arreglo en las paredes ahorra 0,04 milisegundos en el mercado. Pintar el cielo al final, 0,08. Filtrar más grueso el ruido, nada. Suavizar los bordes con 2 muestras en vez de 4 ahorra medio milisegundo, y las rejas de la Recova se ven dentadas. Ninguno valía la pena.
+
+**Un susto.** La herramienta se colgaba en el campo y parecía que el juego se trababa ahí. Era la foto: pesaba más de 4 MB, y Node corta la conexión con Chrome cuando un mensaje pasa de ese tamaño. Ahora avisa.
+
+## 60. Los túneles
+
+La leyenda dice que los túneles de la plaza unían el Cabildo, San Ignacio, la Catedral y el Fuerte. Facundo los quiso enteros, como licencia declarada: tiene que quedar dicho qué es cierto y qué no.
+
+**Lo que se sabe.** Las galerías del Cabildo existen: se excavaron en 1991 y 1992, y hay medidas. Las de la Manzana de las Luces también, aunque casi todo lo que se cuenta de ellas es posterior. Que cruzaran la plaza no lo probó nadie. De los 992 metros del plano, 64 son seguros, 290 probables, 76 supuestos y 562 licencia. Cada tramo lleva su rótulo en [la ficha](referencias/tuneles.md) y en [el plano](referencias/tuneles-plano.svg).
+
+![El calabozo, la bajada del Colegio, la bodega, la galería de la Catedral, un derrumbe y el silo del Fuerte](devlog/60-tuneles.jpg)
+
+**Cómo se hacen.** La red está escrita en números en `trazado.js`: por dónde va cada galería, qué ancho tiene y con qué forma se cavó. `cavar.mjs` la convierte en paredes con los golpes del pico, calcula la luz de los pozos y la parte en 23 piezas que pesan 5,9 MB. Las piezas se bajan al caminar, de a una. Abajo la única luz es el candil que se lleva en la mano y el día que entra por los pozos.
+
+**Cuatro bocas,** con la E: la puerta del Cabildo, la del Colegio, una tapa en el pórtico de la Catedral y otra en el patio del Fuerte. Del Cabildo al Colegio hay 3 minutos caminando.
+
+**El escalón que trababa.** Para que la física pesara menos, simplifiqué las paredes a 2 centímetros de error. En un escalón del Cabildo, 5 de 96 maneras de entrar torcido quedaban frenadas. Con 5 milímetros en esa pieza sola, ninguna.
+
+**Sin agujeros.** Se tiraron 322.200 rayos desde adentro contra las paredes que frenan y otros tantos contra las que se ven. No se escapó ninguno.
+
+**Lo que cuesta.** Abajo la placa trabaja entre 4,3 y 5,4 milisegundos, contra 7,9 a 9,6 en la plaza (Alta, GTX 1650, con ventana). Cuando llegaba una pieza el juego se trababa 41 milisegundos. Desempacándola en pasos, el peor cuadro corriendo es de 22.
+
+**El tráiler.** `pruebas/trailer.mjs` filma tomas dentro del juego. Mientras graba, el reloj de los tres hilos anda más lento, así la placa llega a cada cuadro con la calidad al máximo.
+
+**Lo que falta.** Probarlos en un teléfono de verdad (79), entrar al Cabildo (77) y la mina de julio de 1806 (78).

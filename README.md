@@ -16,7 +16,7 @@ En la raíz están la página (`index.html`) y seis carpetas. No hay build: lo q
 | `mundo/` | Lo que hay en el juego. Una carpeta por tema, cada una con su código, sus modelos y sus datos |
 | `recursos/` | Lo que usan varios temas: texturas, tipografías, sonidos y diálogos |
 | `blender/` | Con qué se hacen los modelos y la luz |
-| `pruebas/` | Las comprobaciones: velocidad, sombras, noche, y fotos de cualquier lugar y hora |
+| `pruebas/` | Las comprobaciones: velocidad, sombras, noche, fotos de cualquier lugar y hora, y las tomas del tráiler |
 | `docs/` | El devlog, lo que falta, los planes y la investigación |
 
 ### `src/`
@@ -47,6 +47,8 @@ En la raíz están la página (`index.html`) y seis carpetas. No hay build: lo q
 | `vida/` | Gente y carretas: los modelos, quién es cada uno (`vecinos.js`), qué dice (`personas.js`). `muestra.html` los muestra juntos. `personajes.html` es el editor de personajes: caras, gestos, ropa con física y cuánto cuesta cada uno |
 | `carteles/` | Los nombres de calles y negocios, y en qué pared va cada uno |
 | `mapa/` | El mapa de 1806 en código, del río a Flores |
+| `tuneles/` | Los túneles: bajo el Cabildo, la Manzana de las Luces y la plaza. `trazado.js` tiene la red en números, y `cavar.mjs` saca de ahí las mallas con su luz, en piezas |
+| `cabildo/` | La planta baja del Cabildo, cuarto por cuarto. Todavía no se usa en el juego |
 | `cielo/` | Estrellas reales y Vía Láctea, y el código que las arma |
 
 ### `recursos/`, `blender/` y `docs/`
@@ -72,6 +74,7 @@ npm install
 npm run modelo         # arma la plaza, calcula la luz de los cuatro momentos (unos 15 min) y achica
 npm run pulperia       # baja los muebles, arma la pulpería y calcula la luz de las velas (unos 5 min)
 npm run oeste          # pasa el mapa (mundo/mapa/mapa.json) al campo del juego
+npm run tuneles        # cava los túneles y dibuja los dos planos (un minuto y medio)
 npm run ver            # http://localhost:8000 (otro servidor no sirve: hacen falta las cabeceras de vercel.json)
 ```
 
@@ -82,6 +85,8 @@ npm run ver            # http://localhost:8000 (otro servidor no sirve: hacen fa
 | Recova | Largo, fondo (plano de 1867) y frente (Vidal) | Alturas |
 | Fuerte | Planta (plano de c. 1800) | Alturas, garitas, frentes interiores |
 | Cabildo | Once arcos y torre (Vidal) | Medidas |
+| Túneles del Cabildo | Recorrido y anchos (planta de 1936 y excavación de 1991) | Altos, hondura de la cisterna y dónde estaba el calabozo |
+| Túneles bajo la plaza | Que hay galerías en la Manzana de las Luces | Todo lo demás: el que une el Cabildo con San Ignacio, la Catedral y el Fuerte es una licencia |
 | Catedral | Sin fachada, en ladrillo, con cúpula (Vidal) | Medidas |
 | Casas | Línea de las calles (plano de 1867) | Cada casa |
 | Iglesias | Lugar aproximado | Forma |

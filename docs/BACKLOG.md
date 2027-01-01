@@ -10,9 +10,7 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 31/12/2026.
 
 | # | Tarea | Está lista cuando |
 |---|---|---|
-| 69 | **Ver qué es lo que más tiempo le lleva a la placa de video,** con ANGLE y las herramientas que ya tenemos, y optimizar lo que trabaje de más (Facundo, 31/12). Va apenas lo nuevo esté en `main` y andando | Está medido cuánto cuesta cada parte del cuadro, con lo que más pesa primero, y Facundo sabe qué conviene cambiar y cuánto se gana |
-| 65 | **Que no se trabe al saltar de un lugar a otro** con los botones de vistas. Está medido y resuelto en el prototipo del pasto (capítulo 54 del devlog). Falta el piso, las plantas y los cultivos del juego. Se mide con `node pruebas/viaje.mjs` | Después de un salto, ningún cuadro de más de 50 ms, y todo en su lugar en 1,5 s |
-| 66 | **Que la ropa con física cueste la mitad o menos,** y que el editor de personajes esté armado como el juego. Lo segundo está: tres hilos, con Rapier y three.js cada uno en el suyo (capítulo 55 del devlog). Falta abaratar la tela. Después Facundo lo mira y decide la 45 | Se ve igual que hoy, con los costos de antes y ahora a la vista |
+| 79 | **Los túneles, en un teléfono de verdad.** Están en el juego (capítulo 60 del devlog) y se probaron solo en computadora | Se baja, se camina y se sube en el teléfono de Facundo sin trabarse |
 | 62 | **Los árboles cambian de forma con la distancia** (Facundo, en Corrales de Miserere: "queda mal"). El de media distancia no es el de cerca simplificado: es otro, generado con menos ramas. El de lejos es una foto de un solo costado | Propuesto, espera el sí de Facundo: sacar el del medio del de cerca, con las mismas ramas y menos hojas, más grandes, cada una en su lugar; y de lejos, varias fotos alrededor del árbol |
 | 53 | **La cara del parroquiano del pañuelo:** la patilla y el pelo salen negros, macizos, a la luz de las velas |
 | 57 | **Probar los controles de "Campo"** del panel uno por uno |
@@ -29,7 +27,7 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 71 | **Decir qué hacemos con los que no nombraste:** chancho rosado, oveja esquilada, oveja con cuernos, gato, y la rosa trepadora | Están solo en [las páginas de prototipos](../prototipos/index.html). Si no van, se borran |
 | 72 | **Apagar GitHub Pages** en el repo (Settings → Pages), o dejar ahí un cartel que mande a la dirección nueva | El juego ya no arranca en la dirección vieja: los hilos piden cabeceras que ahí no se pueden poner |
 | 37 | **Mirar las sombras y las orillas nuevas,** y decir si van. Si con el panel encontrás valores que te gustan más, tocá "Copiar" y pasá el texto | Ya está publicado: lo que no te guste se corrige |
-| 45 | **Decidir si la ropa con física pasa al juego.** Se mira en [el editor de personajes](../mundo/vida/personajes.html), con las tres mujeres y los dos de poncho caminando, y la solapa Ropa. Cuesta 0,8 ms de CPU por mujer y 0,7 por poncho | Si va, se hace para los de cerca, en el hilo de física, y con las camisas, los chalecos y el rebozo atado del editor, que ahí están arreglados. El saco (22) todavía no tiene física |
+| 45 | **Decidir si la ropa con física pasa al juego.** Se mira en [el editor de personajes](../mundo/vida/personajes.html), con las tres mujeres y los dos de poncho caminando, y la solapa Ropa. Cuesta 0,19 ms de CPU por mujer y 0,16 por poncho: cuatro veces menos que cuando la viste (capítulo 55 del devlog) | Si va, se hace para los de cerca, en el hilo de física, y con las camisas, los chalecos y el rebozo atado del editor, que ahí están arreglados. El saco (22) todavía no tiene física |
 | 5 | **Escuchar [la guitarra](../recursos/sonido/guitarra.mp3)** y decir si va | Frena la 9. Vidal cuenta que se tocaban yaravíes, lentos y tristes, así que quizás haya que rehacerla |
 | 7 | **Subir imágenes de época** de la Aduana Vieja, el Coliseo, el Consulado y la Casa de la Virreina | Frena la 24. Se hicieron con descripciones escritas, porque desde la nube no se abren las fotos |
 
@@ -47,6 +45,8 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 17 | **Tertulia en una casa rica** | Se entra a una sala con velas y gente que baila minué |
 | 19 | **Muelle de piedra y Alameda** | El muelle está al norte del Fuerte, y la Alameda tiene ombúes chicos y bancos de ladrillo |
 | 20 | **Dados o taba en la pulpería** | Hay parroquianos que juegan a algo más que los naipes |
+| 77 | **Entrar al Cabildo** ([ficha con fuentes](referencias/cabildo.md)): la planta baja, cuarto por cuarto, y la Sala Capitular | Se recorre por dentro, y al túnel se baja por el calabozo y no desde la puerta |
+| 78 | **La mina de julio de 1806,** la de Sentenach, sin ingleses a la vista. Va después de la 77 | Se baja desde la casa alquilada y se ve a medio cavar |
 
 ## Para arreglar
 
@@ -75,6 +75,7 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 | # | Propuesta |
 |---|---|
 | 73 | **Que no se note dónde termina el pasto.** Llega a 58 metros, y más allá el piso se ve más marrón. Propongo pintar el piso de lejos con el color del pasto que le toca, que no cuesta casi nada, en vez de llevar el pasto más lejos |
+| 75 | **Que los rebozos y los ponchos no se atraviesen a sí mismos.** Al caminar la tela se cruza en los pliegues y se ven manchas oscuras chiquitas. Ahora que la cuenta es barata, hay lugar para calcular el choque de la tela contra sí misma |
 | 74 | **Borrar los animales de la versión anterior** de `mundo/vida/` (buey, caballo, burro, perro, jinete y `lejos.bin`). El juego ya no los usa |
 | 29 | **Que el mapa dibuje el recorrido** por las calles hasta la marca, como en el GTA |
 | 48 | **Mucha gente con caras distintas,** hechas en el editor: una sola malla para todos, y los rasgos de cada uno guardados en una textura. Se prueba primero en el editor, con 50 o 100 personas. Antes, Facundo elige qué caras van y hasta qué distancia sirve cada nivel de la solapa Medir |
@@ -82,7 +83,7 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **75**. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **80**. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).

@@ -12,6 +12,7 @@ Lo que ya se decidió sobre el juego y no hay que volver a discutir. **Lo que fa
 ## Licencias que Facundo aprobó
 - **El camino está acortado:** 1 km del fin de la ciudad a Miserere y 1,5 km de ahí a Flores. "Se me hace muy largo".
 - **Flores tiene plaza y capilla,** aunque en julio de 1806 no estaban.
+- **Hay túneles bajo la plaza,** hasta San Ignacio, la Catedral y el Fuerte, aunque nadie los encontró. Los del Cabildo sí existen ([`docs/referencias/tuneles.md`](referencias/tuneles.md)).
 - **Hay carteles** de calles y de puntos de interés, aunque no los hubiera en la época ([`docs/referencias/carteles.md`](referencias/carteles.md)).
 - **Los árboles tienen hojas** aunque sea invierno. Unos más, otros menos, nunca todo pelado.
 

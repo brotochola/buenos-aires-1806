@@ -3,12 +3,11 @@
 // Para mover la tela hay que saber donde estan los huesos. three.js los mueve en el hilo de dibujo, y desde ahi llegarian tarde: la pierna se veria adelante de la pollera.
 // Por eso las animaciones se graban una sola vez en una tabla, y con ella la fisica llega a la misma postura por su cuenta.
 //
-// Y al dibujo no se le pasa donde esta la tela, sino cuanto se aparto cada nudo de donde lo llevarian los huesos. El dibujo se lo suma a los huesos que esta dibujando en ese momento, y la tela nunca queda atras del cuerpo.
+// Y al dibujo no se le pasa donde esta la tela, sino cuanto se aparto cada nudo de donde lo llevarian los huesos. El dibujo se lo suma a los huesos que esta dibujando en ese momento, y la tela nunca queda atras del cuerpo. Los dos hilos usan la misma memoria (tela_nucleo.js): el dibujo lee los ultimos calculos en el lugar donde se hicieron.
 //
 //   graba(raiz, mz, clips, huesos)   en el hilo de dibujo: la tabla de un modelo. Se manda por mensaje
 //   Postura                          donde esta cada hueso, dadas las animaciones, el lugar y el giro
 //   Vestido                          una persona con sus telas puestas: paso() las mueve
-//   Tira                             por donde pasa una tela de un hilo al otro: memoria compartida, con los ultimos calculos y su hora
 //   palos()                          las capsulas que chocan con una tela
 import { creaTela } from './tela_nucleo.js';
 
@@ -49,29 +48,18 @@ export function palos(choca, lugar, caps) {
   for (let i = 0; i < choca.length; i++) { const [a, b, r, desde = 0] = choca[i], o = i * 8; lugar(a, caps, o); lugar(b, caps, o + 3); if (desde) for (let c = o; c < o + 3; c++) caps[c] += (caps[c + 3] - caps[c]) * desde; caps[o + 6] = r[0]; caps[o + 7] = r[1]; }
 }
 
-// ---------- de un hilo al otro ----------
-// Los ultimos calculos de una tela, en ronda, cada uno con su hora. El que lee nunca toca el lugar que sigue, que es donde se puede estar escribiendo
-const RONDA = 4;
-export class Tira {
-  constructor(N, memoria = new SharedArrayBuffer(8 + RONDA * (8 + N * 12))) { this.N = N; this.memoria = memoria; this.cuantos = new Int32Array(memoria, 0, 1); this.horas = new Float64Array(memoria, 8, RONDA); this.datos = Array.from({ length: RONDA }, (_, i) => new Float32Array(memoria, 8 + RONDA * 8 + i * N * 12, N * 3)); }
-  pone(corre, hora) { const n = this.cuantos[0], i = n % RONDA; this.datos[i].set(corre); this.horas[i] = hora; Atomics.store(this.cuantos, 0, n + 1); }
-  // lo que habia a esa hora: la mezcla del calculo de antes y el de despues. false: todavia no hay ninguno
-  lee(hora, sale) {
-    const n = Atomics.load(this.cuantos, 0); if (!n) return false; let a = n - 1; const ultima = Math.max(0, n - RONDA + 1); while (a > ultima && this.horas[a % RONDA] > hora) a--; const b = Math.min(n - 1, a + 1), A = this.datos[a % RONDA], B = this.datos[b % RONDA], ta = this.horas[a % RONDA], tb = this.horas[b % RONDA];
-    const k = tb > ta ? Math.max(0, Math.min(1, (hora - ta) / (tb - ta))) : 0; for (let i = 0; i < sale.length; i++) sale[i] = A[i] + (B[i] - A[i]) * k; return true;
-  }
-}
-
 // ---------- una persona vestida ----------
 // telas: { cual: { red, inversas, choca, opciones } }. red: compilada (tela_nucleo.js). inversas: 16 numeros por hueso de la red, su lugar en el reposo, al reves
 export class Vestido {
-  constructor(E) { this.postura = new Postura(E); this.telas = []; this.lugar = (n, V, o) => { const { M, cual } = this.postura, a = cual[n], i = (a ?? cual[n + '_l']) * 16, j = (a ?? cual[n + '_r']) * 16; for (let c = 0; c < 3; c++) V[o + c] = (M[i + 12 + c] + M[j + 12 + c]) / 2; }; } // un hueso sin lado es el medio entre el izquierdo y el derecho
+  constructor(E) { this.postura = new Postura(E); this.telas = []; this.estrena = false; /* si hay alguna que todavia no se calculo nunca */ this.lugar = (n, V, o) => { const { M, cual } = this.postura, a = cual[n], i = (a ?? cual[n + '_l']) * 16, j = (a ?? cual[n + '_r']) * 16; for (let c = 0; c < 3; c++) V[o + c] = (M[i + 12 + c] + M[j + 12 + c]) / 2; }; } // un hueso sin lado es el medio entre el izquierdo y el derecho
   usa(telas) { // las que ya tenia puestas siguen como estaban
-    this.telas = Object.entries(telas).map(([cual, d]) => { const ya = this.telas.find(t => t.d === d); if (ya) return ya; const { red, choca, opciones } = d; return { cual, d, fis: creaTela(red, choca.length, opciones), tira: new Tira(red.K * red.L), huesos: new Float32Array(red.huesos.length * 16), caps: new Float32Array(choca.length * 8), cuales: Int32Array.from(red.huesos, h => this.postura.cual[h] * 16) }; });
+    const antes = this.telas; this.telas = Object.entries(telas).map(([cual, d]) => { const i = antes.findIndex(t => t.d === d); if (i >= 0) return antes.splice(i, 1)[0]; this.estrena = true; const { red, choca, opciones } = d; return { cual, d, fis: creaTela(red, choca.length, opciones), cuales: Int32Array.from(red.huesos, h => this.postura.cual[h] * 16) }; }); for (const t of antes) t.fis.suelta();
   }
-  cae(dt, viento, hora) {
-    for (const t of this.telas) { const { d, fis, huesos: H, cuales } = t, { M } = this.postura, I = d.inversas;
+  suelta() { this.usa({}); }
+  // hora: la de la postura que se puso, que puede ser un poco mas adelante que ahora
+  cae(dt, viento, hora) { this.estrena = false;
+    for (const { d, fis, cuales } of this.telas) { const H = fis.huesos, { M } = this.postura, I = d.inversas;
       for (let k = 0; k < cuales.length; k++) for (let c = 0, o = k * 16, s = cuales[k]; c < 16; c += 4) for (let r = 0; r < 4; r++) H[o + c + r] = M[s + r] * I[o + c] + M[s + 4 + r] * I[o + c + 1] + M[s + 8 + r] * I[o + c + 2] + M[s + 12 + r] * I[o + c + 3];
-      palos(d.choca, this.lugar, t.caps); fis.opciones.viento = viento; fis.paso(H, t.caps, dt); t.tira.pone(fis.corre, hora); }
+      palos(d.choca, this.lugar, fis.capsulas); fis.opciones.viento = viento; fis.paso(H, fis.capsulas, dt, hora); }
   }
 }

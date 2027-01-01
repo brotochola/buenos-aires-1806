@@ -6,6 +6,7 @@
     "modelo": "python blender/plaza.py && python blender/hornear.py && node blender/ciudad.mjs && python blender/hornear_luz.py 32 && node blender/chico.mjs",
     "pulperia": "python blender/pulperia/baja.py /tmp/ph && python blender/pulperia/pulperia.py /tmp/ph && python blender/pulperia/hornear.py 120 && python blender/pulperia/cosas.py && node blender/pulperia/achica.mjs /tmp/cosas.glb mundo/pulperia/cosas.glb",
     "oeste": "node mundo/oeste/preparar.mjs",
+    "tuneles": "node mundo/tuneles/cavar.mjs && node mundo/tuneles/plano.mjs",
     "carteles": "node mundo/carteles/ubicar.mjs",
     "ver": "node pruebas/servidor.mjs",
     "dev": "node pruebas/servidor.mjs",
