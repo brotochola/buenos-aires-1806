@@ -31,14 +31,14 @@ export function tex(k, q) { // arranca con el color promedio y se reemplaza cuan
 
 // Ruido precalculado: 1024x1024, se repite cada 32 unidades. R = 5 octavas, G = 3 octavas, B = 1 octava.
 // Antes se calculaba en cada pixel y las placas en Windows tardaban minutos en compilarlo.
-export const tRuido = { value: null }; export let leeRuido, tablaRuido; // leeRuido: lo mismo que fbm() en la placa, para plantar donde el piso dice que hay pasto. tablaRuido: sus partes, para recorrer una imagen entera: d[(donde(y) * N + donde(x)) * 4] / 255
+export const tRuido = { value: null }; export let leeRuido, tablaRuido; // leeRuido: lo mismo que fbm() en la placa (con c = 1, que fb3()), para plantar donde el piso dice que hay pasto. tablaRuido: sus partes, para recorrer una imagen entera: d[(donde(y) * N + donde(x)) * 4] / 255
 {
   const N = 1024, L = 32, d = new Uint8Array(N * N * 4), H = (x, y, s) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 2147483629) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967295; };
   const oct = []; for (let o = 0; o < 5; o++) { const c = L << o, t = new Float32Array(c * c); for (let y = 0; y < c; y++) for (let x = 0; x < c; x++) t[y * c + x] = H(x, y, o + 1); oct.push([c, t]); }
   const F = new Float32Array(N * N * 5); for (let o = 0; o < 5; o++) { const [c, t] = oct[o], k = c / N; const X = new Int32Array(N), U_ = new Float32Array(N); for (let x = 0; x < N; x++) { const f = (x + .5) * k; X[x] = f | 0; const r = f - X[x]; U_[x] = r * r * (3 - 2 * r); }
     for (let y = 0; y < N; y++) { const a = X[y] * c, b = (X[y] + 1) % c * c, v = U_[y]; for (let x = 0; x < N; x++) { const q = X[x], w = (q + 1) % c, u = U_[x], s = t[a + q] + (t[a + w] - t[a + q]) * u, i = t[b + q] + (t[b + w] - t[b + q]) * u; F[(y * N + x) * 5 + o] = s + (i - s) * v; } } }
   for (let i = 0; i < N * N; i++) { const p = i * 5, a = F[p], b = F[p + 1], c = F[p + 2]; d[i * 4] = 255 * (a * .5 + b * .25 + c * .125 + F[p + 3] * .0625 + F[p + 4] * .03125); d[i * 4 + 1] = 255 * (a * .5 + b * .25 + c * .13); d[i * 4 + 2] = 255 * a; d[i * 4 + 3] = 255; }
-  tablaRuido = { d, donde: v => ((Math.floor(v * 32) % N) + N) % N, N }; leeRuido = (x, y) => d[((((Math.floor(y * 32) % N) + N) % N) * N + ((Math.floor(x * 32) % N) + N) % N) * 4] / 255;
+  tablaRuido = { d, donde: v => ((Math.floor(v * 32) % N) + N) % N, N }; leeRuido = (x, y, c = 0) => d[((((Math.floor(y * 32) % N) + N) % N) * N + ((Math.floor(x * 32) % N) + N) % N) * 4 + c] / 255;
   const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; tRuido.value = t;
 }
 // ---------- uniformes que comparten todos ----------
@@ -384,11 +384,11 @@ export function materiaSuelo(uso, plaza) {
       uniform sampler2D tC,tN,bC,bN,pC,pN,hN,tHue;uniform vec4 uHue;uniform float uRel; // en la plaza van justo las 16 imagenes que permite una placa: si hace falta otra, hay que sacar una
       #ifdef USO
       uniform sampler2D gC;
-      #define VERDE leer(gC,p,${M('pasto')}).rgb
+      #define VERDE (vec3(.92,1.28,1.25)*(.7+.7*b)*leer(gC,p,${M('pasto')}).rgb)
       varying vec4 vVia,vZona;uniform sampler2D tUso; // vZona: bañado, cuanto baja la orilla, metros sobre el agua, y si es un corte
 uniform vec4 cajaUso;
       #else
-      #define VERDE (vec3(.0795,.0456,.0055)*(.35+1.35*F3(p*6.,6.)))
+      #define VERDE (mix(colorPasto(p0,FB(p0*.052+17.,.052),fino,b),vec3(.066,.092,.026)*(.6+.8*b),.12+.68*smoothstep(.97,.80,cu.y))*(.45+1.2*F3(p*6.,6.))*(.35+.65*dot(gruesa,vec3(.33)))) // en lo empinado, mas verde: Vidal pinto el Fuerte apoyado en una loma verde
       uniform sampler2D tUsoP;uniform vec4 cajaP; // por donde pasan carretas y gente (piso.js)
       #endif
       vec2 gx,gy;const mat2 GI=mat2(.82,.57,-.57,.82);
@@ -398,6 +398,12 @@ uniform vec4 cajaUso;
       vec4 leer(sampler2D s,vec2 p,float k){return textureGrad(s,p*k,gx*k,gy*k);}
       vec3 leerG(sampler2D s,mat2 g,vec2 p,float k){return textureGrad(s,g*p*k,g*gx*k,g*gy*k).rgb;} // la foto girada
       vec3 derecha(vec3 n,mat2 g){return vec3(((n.xy*2.-1.)*g)*.5+.5,n.z);} // al relieve girado hay que devolverle el rumbo: si no, el sol le pega del lado equivocado
+      // pasto de invierno: verde apagado, con manchones pajizos. No hay un solo pasto: hay de verde tierno, de paja seca, rojizo y de trebol, de 10 a 100 metros. Las hojas de pasto.js salen del mismo color (colorPiso)
+      vec3 colorPasto(vec2 p,float mch,float fino,float b){float man=FB(p*.011+3.,.011),z1=FB(p*.0067+51.,.0067),z2=FB(p*.021+77.,.021),z3=FB(p*.043+91.,.043),bo=(fino-.45)*.16+(b-.5)*.10;vec3 vp=mix(vec3(.088,.108,.030),vec3(.190,.155,.066),smoothstep(.36,.66,man*.55+mch*.5+(fino-.45)*.25))*(.62+.8*b);
+       vp=mix(vp,vec3(.062,.118,.024)*(.65+.75*b),smoothstep(.52,.62,z1*.6+z2*.4+bo)*.85);
+       vp=mix(vp,vec3(.265,.205,.085)*(.62+.70*b),smoothstep(.54,.63,z2*.65+(1.-z1)*.35+bo)*.85);
+       vp=mix(vp,vec3(.165,.098,.044)*(.65+.70*b),smoothstep(.60,.68,z3+bo)*.75);
+       return mix(vp,vec3(.040,.092,.026)*(.70+.65*fino),smoothstep(.60,.66,FB(p*.075+63.,.075)+bo)*.80)*1.3;}
       // un manojo de surcos: l = metros al costado del eje, s = metros a lo largo (dl, ds: cuanto cambian de un pixel al otro). Sale cuanto hunde, la pendiente hacia el costado, y el borde de tierra que levanta la rueda
       vec3 surcos(float l,float s,float n,vec2 dl,vec2 ds){float L=log2(max(max(abs(ds.x),abs(ds.y))*32.,1e-6));
        l+=(textureLod(tRuido,vec2(s*.031,n)*.03125,L-5.01).r-.48)*4.2+(textureLod(tRuido,vec2(s*.17,n+7.)*.03125,L-2.56).g-.45)*.55+(ruidoCon(vec2(s*2.1,l*2.7+n),vec2(ds.x*2.1,dl.x*2.7),vec2(ds.y*2.1,dl.y*2.7)).g-.45)*.16;float c=l/.52,i=floor(c);vec3 r=vec3(0.);
@@ -427,8 +433,12 @@ uniform vec4 cajaUso;
       if(cerca>.01){float ras=max(V.y,.20),np=floor(mix(20.,7.,smoothstep(.15,.75,V.y))),lod=.5*log2(max(length(gx)*length(gy),1e-12))+${Math.log2(1 / T.piedra.m).toFixed(3)}+log2(float(textureSize(pN,0).x));vec2 pa=vec2(V.x,-V.z)/ras*.062*cerca*smoothstep(.0,.5,emp),q=p,qa=p;
        float hh=1.,al=textureLod(pN,q*${M('piedra')},lod).z,da=0.;for(int i=0;i<20;i++){if(al>=hh||float(i)>=np)break;qa=q;da=hh-al;hh-=1./np;q-=pa/np;al=textureLod(pN,q*${M('piedra')},lod).z;}float pas=max(al-hh,0.);p=mix(q,qa,pas/max(pas+da,1e-4));}
       vec2 uP=(vec2(wP.x,wP.z)-cajaP.xy)/cajaP.zw;uP.y=clamp(uP.y,.001,.999)*.5;vec4 gasto=texture2D(tUsoP,uP+vec2(0.,.5)),su=texture2D(tUsoP,uP);float pisado=gasto.r*llano,rueda=gasto.a*llano,mugrero=gasto.g*llano*(1.-emp);
+      // en el borde, la tierra toma de a poco el color de la del campo: si no, entre un piso y el otro habia una raya (x = -330, 330; z = -290)
+      float orla=1.-smoothstep(4.,46.,min(min(wP.x-cajaP.x,cajaP.x+cajaP.z-wP.x),wP.z-cajaP.y));if(orla>0.){pisado=mix(pisado,.29,orla);rueda=mix(rueda,.83,orla);mugrero*=1.-orla;}
+      // en lo empinado (la loma del Fuerte, el foso) la foto va de costado: puesta desde arriba se estiraba en rayas
+      vec3 cu=normalize(cN);bool parado=cu.y<.74&&emp<=0.;vec2 ej=abs(cu.x)>abs(cu.z)?vec2(0.,1.):vec2(1.,0.);if(parado){p=vec2(dot(wP.xz,ej),wP.y);gx=vec2(dot(wx.xz,ej),wx.y);gy=vec2(dot(wy.xz,ej),wy.y);}
       // al pie de las paredes: el mapa de alturas borroneado dice si hay una cerca
-      float muro=smoothstep(.10,1.1,textureLod(tAlt,(wP.xz-vec2(${CENTRO[0]}.,${CENTRO[1]}.))/${AREA}.+.5,2.6).r*8.-max(wP.y,0.))*llano;
+      float muro=smoothstep(.10,1.1,textureLod(tAlt,(wP.xz-vec2(${CENTRO[0]}.,${CENTRO[1]}.))/${AREA}.+.5,2.6).r*8.-max(wP.y,0.))*llano*(1.-orla);
       #endif
       // los surcos de las carretas. lx, lz: cuanto cambia de un pixel al otro la distancia al eje y el largo
       vec3 zx=vec3(0.),zz=zx;vec2 lx,lz;
@@ -473,17 +483,15 @@ uniform vec4 cajaUso;
       vec3 gruesa=vec3(1.);if(pelada){gruesa=leerG(bC,GI,p+.4,${(1 / T.terron.m * .83).toFixed(4)})/vec3(${T.terron.p});gruesa=mix(vec3(dot(gruesa,vec3(.33))),gruesa,.55);
        col*=mix(mix(leer(tC,p,${M('tierra')}).rgb,leerG(tC,GI,p,${(1 / T.tierra.m * .57).toFixed(4)}),.3+.4*mz)/vec3(${T.tierra.p}),gruesa,sue)*tin;
       #ifdef USO
-       float z4=FB(p*.027+23.,.027),z5=FB(p*.09+37.,.09);col*=mix(vec3(1.),mix(vec3(.70,.68,.68),vec3(1.24,1.20,1.12),smoothstep(.36,.64,z4*.6+z5*.4)),.85*(1.-hum*.4)); // tierra clara y polvorienta, u oscura y pisada: sin brillo, no es agua
-       col*=mix(vec3(1.),vec3(1.10,.98,.86),tierra*(1.-hum*.6)); // tierra apenas colorada en el camino, como la de Pueyrredon
+       float orla=1.;
+      #else
+       const float tierra=.83;
       #endif
+       if(orla>0.){float z4=FB(p*.027+23.,.027),z5=FB(p*.09+37.,.09);col*=mix(vec3(1.),mix(vec3(.70,.68,.68),vec3(1.24,1.20,1.12),smoothstep(.36,.64,z4*.6+z5*.4)),.85*(1.-hum*.4)*orla); // tierra clara y polvorienta, u oscura y pisada: sin brillo, no es agua
+       col*=mix(vec3(1.),vec3(1.10,.98,.86),tierra*(1.-hum*.6)*orla);} // tierra apenas colorada en el camino, como la de Pueyrredon
       }
       #ifdef USO
-      // pasto de invierno: verde apagado, con manchones pajizos y algun claro de tierra. No hay un solo pasto: manchones de verde tierno, de paja seca, de pasto rojizo y de trebol, de 10 a 100 metros
-      if(pas>0.){float man=FB(p*.011+3.,.011),mch=FB(p*.052+17.,.052),z1=FB(p*.0067+51.,.0067),z2=FB(p*.021+77.,.021),z3=FB(p*.043+91.,.043),bo=(fino-.45)*.16+(b-.5)*.10;vec3 vp=mix(vec3(.088,.108,.030),vec3(.190,.155,.066),smoothstep(.36,.66,man*.55+mch*.5+(fino-.45)*.25))*(.62+.8*b);
-       vp=mix(vp,vec3(.062,.118,.024)*(.65+.75*b),smoothstep(.52,.62,z1*.6+z2*.4+bo)*.85);
-       vp=mix(vp,vec3(.265,.205,.085)*(.62+.70*b),smoothstep(.54,.63,z2*.65+(1.-z1)*.35+bo)*.85);
-       vp=mix(vp,vec3(.165,.098,.044)*(.65+.70*b),smoothstep(.60,.68,z3+bo)*.75);
-       vp=mix(vp,vec3(.040,.092,.026)*(.70+.65*fino),smoothstep(.60,.66,FB(p*.075+63.,.075)+bo)*.80)*1.3;
+      if(pas>0.){float mch=FB(p*.052+17.,.052);vec3 vp=colorPasto(p,mch,fino,b);
        if(dist<200.)vp*=mix(1.,clamp(dot(leer(gC,p,${M('pasto')}).rgb,vec3(.33))/.0435,.35,1.9),.9*(1.-smoothstep(40.,200.,dist)));
        col=mix(col,mix(vp,vec3(.070,.088,.030)*(.7+.7*fino),vZona.x*(.55+.45*smoothstep(.4,.6,mch))),pas*.96);rug=mix(rug,.96,pas);}
       // hojas caidas de los frutales: manchitas ocres y pardas, mas juntas en algunos lugares
@@ -498,7 +506,7 @@ uniform vec4 cajaUso;
       if(barrial>0.){float mj=smoothstep(.30,.02,vZona.z);col=mix(col,moj*mix(vec3(1.05,.92,.78),vec3(.62,.54,.46),mj)*(.65+.6*b),barrial*.92);rug=mix(rug,mix(.72,.40,mj),barrial);nt=normalize(mix(nt,vec3(0.,0.,1.),barrial*mix(.15,.55,mj)));}
       #else
       // pasto ralo en bordes, foso y barranca
-      if(pas>0.){pas*=smoothstep(.28,.60,F3(p*1.7,1.7)+h*.35);col=mix(col,VERDE*vec3(.95,2.0,2.2)*(.7+.7*b),pas*.88);rug=mix(rug,.95,pas);}
+      float fino=F3(p*1.7,1.7);if(pas>0.){pas*=smoothstep(.28,.60,fino+h*.35);col=mix(col,VERDE,pas*.88);rug=mix(rug,.95,pas);}
       #endif
       nt=normalize(mix(nt,vec3(0.,0.,1.),.10+.40*smoothstep(3.,22.,dist)+.32*smoothstep(50.,220.,dist))); // con el sol bajo, los terrones se veian como rayas negras; de lejos, sin el dibujo que se repite
       #ifndef USO
@@ -511,7 +519,7 @@ uniform vec4 cajaUso;
       #ifdef USO
       ply*=(1.-vZona.x)*(1.-smoothstep(.07,.45,vZona.y));
       #endif
-      if(ply>0.){vec3 ba=mix(seco*vec3(.62,.66,.70),moj*vec3(1.05,1.,.95),smoothstep(.40,.62,FB(p*.05+11.,.05)));float pc=smoothstep(.485,.565,FB(p*.10+31.,.10)+(h-.5)*.10)*smoothstep(-8.13,-7.95,wP.y);if(pc>0.)ba=mix(ba,VERDE*vec3(.92,1.28,1.25)*(.7+.7*b),pc*.92);col=mix(col,ba,ply);rug=mix(rug,.95,pc*ply);
+      if(ply>0.){vec3 ba=mix(seco*vec3(.62,.66,.70),moj*vec3(1.05,1.,.95),smoothstep(.40,.62,FB(p*.05+11.,.05)));float pc=smoothstep(.485,.565,FB(p*.10+31.,.10)+(h-.5)*.10)*smoothstep(-8.13,-7.95,wP.y);if(pc>0.)ba=mix(ba,VERDE,pc*.92);col=mix(col,ba,ply);rug=mix(rug,.95,pc*ply);
        float mo=ply*smoothstep(-7.98,-8.20,wP.y+(F3(p*.9,.9)-.45)*.10);col*=mix(vec3(1.),vec3(.40,.37,.34),mo);rug=mix(rug,.34,mo);nt=normalize(mix(nt,vec3(0.,0.,1.),mo*.55));}
       // los bajos quedan mas oscuros y humedos, pero sin agua
       if(barro>=.03){float niv=(1.-fbm(p*.055+2.))*.62+(1.-b)*.38+(barro-.5)*.52-.600-emp*.045;col*=1.-.34*smoothstep(-.10,.10,niv-(h-.35)*.17)*llano;}
@@ -533,15 +541,16 @@ uniform vec4 cajaUso;
       #endif
       nW=normalize(vec3(nt.x,0.,-nt.y)+ba*nt.z);
       #ifdef USO
-      if(pared>.5)nW=normalize(vec3(ej.x*nt.x,nt.y,ej.y*nt.x)+ba*nt.z);
+      bool parado=pared>.5;
       #endif
+      if(parado)nW=normalize(vec3(ej.x*nt.x,nt.y,ej.y*nt.x)+ba*nt.z);
      diffuseColor.rgb=col;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rug;')
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(nW,0.)).xyz);')
       .replace('#include <lights_fragment_end>', LUZ + 'reflectedLight.directSpecular*=mix(1.,.10,smoothstep(.36,.80,rug));') // con el sol bajo y de frente, la tierra seca y el pasto brillaban blancos como si estuvieran mojados
       .replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => uso ? 'suelo32' : 'suelo22'; return m;
+  m.customProgramCacheKey = () => uso ? 'suelo33' : 'suelo23'; return m;
 }
 
 // ---------- rio ----------

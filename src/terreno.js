@@ -24,3 +24,10 @@ export function suelo(x, z) {
 export const piso = (x, z) => (x > PUENTE.x0 && x < PUENTE.x1 && z > PUENTE.z0 && z < PUENTE.z1) ? .12 : suelo(x, z);
 // la grilla del piso cercano: la malla que se dibuja y el mapa de alturas de Rapier salen de los mismos puntos
 export const GRILLA = { x0: -330, x1: 330, z0: -290, z1: 331.6, p: 2.4 };
+// la altura de la malla, y no la de la cuenta: entre punto y punto la malla va derecha, y en la loma del Fuerte se apartan 26 cm en promedio, y hasta 2 m en una punta. Lo que se apoya en el piso a la vista (el pasto) usa esta
+const altos = new Map(), NZ = 1 << 12, enGrilla = (i, j) => { const k = i * NZ + j; let y = altos.get(k); if (y === undefined) altos.set(k, y = suelo(GRILLA.x0 + i * GRILLA.p, GRILLA.z0 + j * GRILLA.p)); return y; };
+export const enMalla = (x, z) => x >= GRILLA.x0 && x < GRILLA.x1 && z >= GRILLA.z0 && z < GRILLA.z1; // si ese lugar lo cubre el piso de la plaza; afuera es el del campo (mundo/oeste/oeste.js)
+export function sueloMalla(x, z) {
+  const a = (x - GRILLA.x0) / GRILLA.p, b = (z - GRILLA.z0) / GRILLA.p, i = Math.floor(a), j = Math.floor(b); if (!enMalla(x, z)) return suelo(x, z);
+  const u = a - i, v = b - j, B = enGrilla(i + 1, j), C = enGrilla(i, j + 1); if (u + v <= 1) { const A = enGrilla(i, j); return A + (B - A) * u + (C - A) * v; } const D = enGrilla(i + 1, j + 1); return D + (C - D) * (1 - u) + (B - D) * (1 - v); // los mismos dos triangulos que arma terreno(), en visor.js
+}

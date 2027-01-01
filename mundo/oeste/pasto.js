@@ -13,14 +13,14 @@
 //   - la luz, la sombra y la niebla se calculan en cada punta de la hoja, y no en cada punto de la pantalla. Las cuentas son las de materiaPlanta (materia.js).
 //   - si la camara no se movio, las listas son las mismas y no se tocan.
 import * as THREE from '../../src/lib/three.js';
-import { RUIDO, FAROL_EN_PUNTA, U, AREA, CENTRO, sinContacto } from '../../src/dibujo/materia.js';
+import { RUIDO, leeRuido, FAROL_EN_PUNTA, U, AREA, CENTRO, sinContacto } from '../../src/dibujo/materia.js';
 import { encarga, primeroCerca, enObra } from '../../src/dibujo/detalle.js';
 import { deCamara, envia } from '../../src/dibujo/recorte.js';
-import { suelo } from '../../src/terreno.js';
+import { suelo, sueloMalla, enMalla } from '../../src/terreno.js';
 import { suave } from '../../src/datos.js';
 import { A } from '../../src/ajustes.js';
 import { via, orilla, laguna, banado, ruido } from './relieve.js';
-import { hechoEnPlaza, parcelaEn, enCasa } from './campo.js';
+import { parcelaEn, enCasa } from './campo.js';
 
 // ---------- lo que se puede elegir ----------
 export const CONFIG = { // los valores que eligio el dueño el 31-12
@@ -43,6 +43,7 @@ const TOPE = 1100, RALEA = 1.8;          // hojas por metro cuadrado, como mucho
 const LADOS = [1, 2, 4], PARTE = [1, .7, .13], CAMBIA = [1.5, 4], BANDA = .88; // los anillos: metros de lado de sus cuadrados, que parte de las hojas guarda cada uno (mas lejos ya no hacen falta todas), y donde termina uno y empieza el otro, en veces `tupido`. Entre BANDA x esa distancia y esa distancia se mezclan
 const MAPA = 128, N = 256, MP = MAPA / N; // metros que cubre tLugar, puntos por lado, y cuanto mide un punto
 const CERCA = 16, CRECE = 80;             // al saltar a otro lugar: hasta cuantos metros se averigua en ese mismo cuadro, y a cuantos metros por segundo se extiende el resto a medida que se sabe
+const EMPINADO = 1.4;                    // en una cuesta se ve el suelo de frente, y hacen falta mas hojas por metro: hasta tantas veces
 const HUELLA = 64, NP = 256, LP = HUELLA / NP, SEGUNDOS = 45; // lo mismo para tPisa, y cuanto tarda en levantarse el pasto pisado
 const ENTRE = Math.PI * 2 / 8.976, SURCO = 3; // un surco cada 70 cm, igual que los del piso (materia.js). SURCO: a lugar.z, que dice el anillo, se le suma esto por el rumbo de las hileras (1 o 2)
 
@@ -66,16 +67,23 @@ function cuadrado(anillo, triangulos) {
 
 // ---------- que crece en cada lugar ----------
 const V4 = [0, 0, 0, 0], OR = { baja: 0, agua: 9, corte: 0 }, PL3 = [0, 0, 0];
-function queCrece(X, Z, uso, enPlaza, o, k) { // deja en o[k...]: altura del piso, cuanto pasto (0 a 1), corto o paja, y que tan seco. Devuelve para donde van las hileras, si esta sembrado: 0 no, 1 a lo largo de z, 2 a lo largo de x
-  const y = suelo(X, Z); if (hechoEnPlaza(X, Z)) { enPlaza(X, Z, PL3); o[k] = y; o[k + 1] = PL3[0]; o[k + 2] = PL3[1]; o[k + 3] = PL3[2]; return 0; }
-  const man = ruido(X * .05, Z * .05, 31), [pisado, arado, rumbo] = uso(X, Z); let hay = 1, surco = 0;
+// cuanto pasto pinta el piso del campo: las mismas cuentas que materiaSuelo (materia.js), asi las hojas salen donde el piso es verde. Si se cambia una hay que cambiar la otra. fuera: metros hasta el borde del camino
+function pintado(X, Z, pisado, fuera, uso) {
+  const F = (k, c) => leeRuido(X * k + c, c - Z * k, 1) - .45, fino = F(1.7, 0); let t = pisado;
+  const cerca = fuera < 8.75 ? 1 - suave(2, 6.5, fuera + F(.3, 8) * 5) : 0; if (cerca > 0) { const borde = fuera + .9 + (leeRuido(X * .06 + 5, 5 - Z * .06) - .5) * 9 + F(.22, 2) * 7 + F(1.5, 0) * 2.4; t += (Math.max(1 - suave(-.9, 1.3, borde), suave(.45, .80, uso.ancho(X, Z) + F(.13, 3) * .35)) - t) * cerca; } // en medio de una plaza de tierra el camino no tiene banquina de pasto
+  if (pisado > .075 && fuera > -3.65) t = Math.max(t, suave(.35, .70, pisado + F(.4, 6) * .5) * suave(.2, 4.2, fuera + F(.35, 4) * 7));
+  if (t < .62) t = Math.max(t, suave(.64, .78, leeRuido(X * .09 + 41, 41 - Z * .09) + fino * .35) * .62); return suave(.30, .62, (1 - t) * .8 + fino * .55 + .11) ** .7; // los claros de tierra
+}
+function queCrece(X, Z, uso, enPlaza, o, k) { // deja en o[k...]: altura del piso, cuanto pasto (0 a 1, y hasta EMPINADO en una cuesta), corto o paja (menos de 0: mas corto todavia, de tan pisado), y que tan seco. Devuelve para donde van las hileras, si esta sembrado: 0 no, 1 a lo largo de z, 2 a lo largo de x
+  if (enMalla(X, Z)) { const y = sueloMalla(X, Z); enPlaza(X, Z, y, PL3); o[k] = y; o[k + 1] = PL3[0]; o[k + 2] = PL3[1]; o[k + 3] = PL3[2]; return 0; }
+  const y = suelo(X, Z), man = ruido(X * .05, Z * .05, 31), [pisado, arado, rumbo] = uso(X, Z); let hay = 1, surco = 0;
   if (enCasa(X, Z, .15) || y < -7.9 && !banado(X, Z)) hay = 0;
-  if (hay) { via(X, Z, V4, 0); if (V4[2]) hay = suave(-.3, 1.1, Math.abs(V4[0]) - V4[2] - Math.max(0, man - .55) * 6); }
+  if (hay) { via(X, Z, V4, 0); hay = pintado(X, Z, pisado, Math.abs(V4[0]) - V4[2], uso); }
   if (hay) { orilla(X, Z, OR); if (OR.baja > .06) hay *= .75 * suave(.40, .60, OR.agua) * (1 - suave(.40, .60, OR.corte)); }
-  if (hay) { hay *= 1 - .97 * suave(.42, .80, pisado); if (laguna(X, Z) * 3.6 > .5) hay = 0; if (hay && arado > .45 && pisado < .4) { if (arado > .66 && parcelaEn(X, Z)?.cul === 'trigo') { surco = rumbo; hay *= .62 * suave(.14, .34, ruido(X * .11, Z * .11, 79)); } else hay = 0; } } // la tierra arada esta pelada, salvo donde ya nacio el trigo
+  if (hay) { if (laguna(X, Z) * 3.6 > .5) hay = 0; if (hay && arado > .45 && pisado < .4) { if (arado > .66 && parcelaEn(X, Z)?.cul === 'trigo') { surco = rumbo; hay *= .62 * suave(.14, .34, ruido(X * .11, Z * .11, 79)); } else hay = 0; } } // la tierra arada esta pelada, salvo donde ya nacio el trigo
   if (hay && Math.abs(V4[0]) - V4[2] > 3 && parcelaEn(X, Z)?.cul === 'alfalfa') hay *= .25; if (hay && banado(X, Z) > .5) hay *= .5;
   const patio = hay > 0 && !surco && enCasa(X, Z, 5 + man * 9); if (patio) hay *= .62; // en el patio de una casa el pasto esta comido por las aves y pisado: es corto y ralo
-  o[k] = y; o[k + 1] = Math.max(0, (hay - .08) / .92); o[k + 2] = patio ? man * .4 : man; o[k + 3] = Math.max(0, Math.min(1, (ruido(X * .021, Z * .021, 57) - .36) * 4)); return surco; // de menos de .08 no se veia nada, y se mandaban las hojas igual
+  o[k] = y; o[k + 1] = Math.max(0, (hay - .08) / .92); o[k + 2] = patio ? man * .4 : pisado > .3 ? -.45 * suave(.3, .7, pisado) : man; o[k + 3] = Math.max(0, Math.min(1, (ruido(X * .021, Z * .021, 57) - .36) * 4)); return surco; // de menos de .08 no se veia nada, y se mandaban las hojas igual
 }
 
 // ---------- la hoja, en la placa ----------
@@ -101,12 +109,12 @@ void main(){
  if(surco>0){float w=surco==1?q.x:q.y,m=((floor(w/${f(ENTRE, 6)}+.25)+.25)*${f(ENTRE, 6)}-w)*.88;vec2 k=surco==1?vec2(m,0.):vec2(0.,m);q+=k;c+=k;} // lo sembrado: cada hoja se corre hasta su hilera
  vec4 lu=textureLod(tLugar,q*${f(1 / MAPA, 8)},0.);vec3 aca=cameraPosition-vec3(q.x,lu.x-.02,q.y);float d=length(aca),a1=azar(mod(c,64.)),s=fract(abs(mata.w)+azar(mod(o,64.)+9.7)),s3=fract(s*913.7);
  // cuantas quedan a esta distancia, y si le toca a esta. Entre un anillo y el otro, unas se achican mientras las otras crecen
- float cerca=min(1.,uTupido/d),quedan=pow(cerca,${f(RALEA, 2)})*uCuanto*1.10*(1.-smoothstep(uHasta*.72,uHasta,d)),tur=s3*.75;float entra=e<1?1.:smoothstep(uCambia[e-1]*${f(BANDA, 2)},uCambia[e-1],d),sale=e>1?0.:smoothstep(uCambia[e]*${f(BANDA, 2)},uCambia[e],d);
+ float cerca=min(1.,uTupido/d),quedan=pow(cerca,${f(RALEA, 2)})*uCuanto*1.10*max(lu.y,1.)*(1.-smoothstep(uHasta*.72,uHasta,d)),tur=s3*.75;float entra=e<1?1.:smoothstep(uCambia[e-1]*${f(BANDA, 2)},uCambia[e-1],d),sale=e>1?0.:smoothstep(uCambia[e]*${f(BANDA, 2)},uCambia[e],d);
  float k=smoothstep(0.,.25,1.-mata.z/max(quedan,1e-5))*smoothstep(a1-.10,a1+.10,lu.y*1.2-.1)*smoothstep(.25,.6,d)*clamp((entra-tur)*4.,0.,1.)*clamp((tur+.25-sale)*4.,0.,1.);
  if(k<.01)return;
  float a2=azar(mod(c,64.)+17.3),bajo=step(mata.w,0.),s2=fract(s*57.31);
  // corto, mediano o paja: lo decide el lugar, y cada mata se aparta un poco
- float tipo=lu.z+(a1-.5)*.5,med=smoothstep(.50,.62,tipo),paja=smoothstep(.70,.80,tipo),h=mix(mix(.08+.20*a2*a2,.20+.26*a2,med),.38+.40*a2,paja)*(.55+.55*s2);h=mix(h,(.035+.075*s2)*(1.+.9*med),bajo)*uLargo*(.6+.4*lu.y)*k;if(surco>0)h=(.09+.12*s2)*(.8+.4*a2)*k; // el trigo sembrado en otoño, en invierno mide un palmo
+ float tipo=lu.z+(a1-.5)*.5,med=smoothstep(.50,.62,tipo),paja=smoothstep(.70,.80,tipo),h=mix(mix(.08+.20*a2*a2,.20+.26*a2,med),.38+.40*a2,paja)*(.55+.55*s2);h=mix(h,(.035+.075*s2)*(1.+.9*med),bajo)*uLargo*(.6+.4*min(lu.y,1.))*(1.+min(lu.z,0.))*k;if(surco>0)h=(.09+.12*s2)*(.8+.4*a2)*k; // el trigo sembrado en otoño, en invierno mide un palmo
  float pisa=d<30.?uPisar*textureLod(tPisa,q*${f(1 / HUELLA, 8)},0.).r:0.;
  // para que lado cae: para afuera de su mata, cada una con su capricho. El viento son rafagas que corren por el campo
  float an=s3*6.2832;vec2 fu=q-c;fu=normalize(fu/max(length(fu),.02)+vec2(cos(an),sin(an))*.9);const vec2 W=vec2(.80,.60);
@@ -142,7 +150,7 @@ void main(){
  vColor=mix(co*luz+brillo,fogColor+solC*pow(max(dot(va/L,sol),0.),7.)*.22*step(0.,sol.y),1.-exp(-pow(fogDensity*L*(.35+.95*aire),1.35)));
 }`;
 
-// uso(x, z): que hay en ese lugar del campo: [pisado, arado, rumbo de los surcos]. enPlaza(x, z, o): lo mismo de la ciudad, que ya viene resuelto: deja en o cuanto pasto, si es corto o paja, y que tan seco
+// uso(x, z): que hay en ese lugar del campo: [pisado, arado, rumbo de los surcos]. enPlaza(x, z, y, o): lo mismo de la ciudad, que ya viene resuelto (y: la altura del piso): deja en o cuanto pasto, si es corto o paja, y que tan seco
 export function ponerPasto({ esc, uso, enPlaza, config = structuredClone(CONFIG) }) {
   const G = new THREE.Group(); G.name = 'pasto'; esc.add(G);
   const lugares = new Float32Array(N * N * 4), tLugar = new THREE.DataTexture(lugares, N, N, THREE.RGBAFormat, THREE.FloatType), pisado = new Uint8Array(NP * NP), tPisa = new THREE.DataTexture(pisado, NP, NP, THREE.RedFormat, THREE.UnsignedByteType);
@@ -163,7 +171,7 @@ export function ponerPasto({ esc, uso, enPlaza, config = structuredClone(CONFIG)
       const triangulos = T.find(q => de < q.hasta).triangulos, h = cuadrado(anillo, triangulos), g = new THREE.InstancedBufferGeometry(), caben = (Math.ceil(Math.min(fin, fino(anillo)) / lado) * 2 + 3) ** 2, a = new THREE.InstancedBufferAttribute(new Float32Array(caben * 3), 3).setUsage(THREE.DynamicDrawUsage);
       g.setIndex(h.indice); g.setAttribute('hoja', h.hoja); g.setAttribute('position', h.hoja); /* no se usa, pero sin ella three no dibuja los bordes de los triangulos */ g.setAttribute('mata', h.mata); g.setAttribute('lugar', a); g.instanceCount = 0; // los escalones con los mismos triangulos comparten la memoria de las hojas
       const o = new THREE.Mesh(g, mat); o.frustumCulled = false; o.matrixAutoUpdate = false; o.renderOrder = -5; G.add(o); // antes que el piso: lo que tapa el pasto ya no se pinta
-      return { o, g, a, L: a.array, h, triangulos, fin, n: 0, d: 0, hojas: 0 };
+      return { o, g, a, L: a.array, h, triangulos, fin, n: 0, d: 0, mas: 1, hojas: 0 };
     }));
   }
 
@@ -190,19 +198,21 @@ export function ponerPasto({ esc, uso, enPlaza, config = structuredClone(CONFIG)
 
   // un cuadrado donde no crece nada (sembrado, camino, agua) ni se manda. Se miran sus puntos y los de alrededor, que la placa mezcla con ellos
   function pelado(x, z, lado) { const a = Math.round(x / MP) - 1, b = Math.round(z / MP) - 1, e = lado / MP + 1; for (let j = b; j <= b + e; j++) for (let i = a; i <= a + e; i++) if (lugares[((j & N - 1) * N + (i & N - 1)) * 4 + 1] > 0) return false; return true; }
+  const alturaEn = (i, j) => lugares[((j & N - 1) * N + (i & N - 1)) * 4];
   const PL = deCamara().P; // los planos de la vista (recorte.js)
   function cabe(x, y, z, a, h) { for (let k = 0; k < 20; k += 4) if (PL[k] * x + PL[k + 1] * y + PL[k + 2] * z + PL[k + 3] < -((Math.abs(PL[k]) + Math.abs(PL[k + 2])) * a + Math.abs(PL[k + 1]) * h)) return false; return true; } // si una caja toca la vista: con esferas entraban a la lista los cuadrados pegados a los pies, que no se ven
   function seMovio(cam, alto) { const A = cam.matrixWorld.elements, B = vista; let si = cambio; for (let i = 0; i < 16; i++) if (B[i] !== A[i]) { B[i] = A[i]; si = true; } if (B[16] !== cam.fov || B[17] !== cam.aspect || B[18] !== alto) { B[16] = cam.fov; B[17] = cam.aspect; B[18] = alto; si = true; } cambio = false; return si; }
   function cuadro(cam, alto, dt) { // despues de mirar(cam), de recorte.js. alto: puntos de alto del lienzo
     const c = cam.position, cx = c.x, cy = c.y, cz = c.z, va = hasta > 0 && u.uCuanto.value > 0 && cy - suelo(cx, cz) < 40; if (G.visible !== va) { G.visible = va; cambio = true; } if (!va) return; sigue(c); alcanza(c, dt); levanta(dt); if (!seMovio(cam, alto)) return; u.uPunto.value = 2 * Math.tan(cam.fov * Math.PI / 360) / alto;
     for (let e = 0; e < LADOS.length; e++) {
-      const V = niveles[e]; for (let i = 0; i < V.length; i++) { V[i].n = 0; V[i].d = 1e9; } const lado = LADOS[e], m = lado / 2, R = Math.min(fino(e), ve), empieza = desde(e), alza = .4 * u.uLargo.value, ancho = m + .25 * u.uLargo.value, alto2 = alza + .1 + m * .15, desnivel = .3 + m * .3, a = Math.floor((cx - R) / lado), af = Math.floor((cx + R) / lado), b = Math.floor((cz - R) / lado), bf = Math.floor((cz + R) / lado);
+      const V = niveles[e]; for (let i = 0; i < V.length; i++) { V[i].n = 0; V[i].d = 1e9; V[i].mas = 1; } const lado = LADOS[e], m = lado / 2, R = Math.min(fino(e), ve), empieza = desde(e), alza = .4 * u.uLargo.value, ancho = m + .25 * u.uLargo.value, alto2 = alza + .1 + m * .15, desnivel = .3 + m * .3, a = Math.floor((cx - R) / lado), af = Math.floor((cx + R) / lado), b = Math.floor((cz - R) / lado), bf = Math.floor((cz + R) / lado);
       if (V.length) for (let j = b; j <= bf; j++) for (let i = a; i <= af; i++) {
         const x = i * lado + m, z = j * lado + m, ax = Math.abs(x - cx), az = Math.abs(z - cz), dx = Math.max(0, ax - m), dz = Math.max(0, az - m); if (dx * dx + dz * dz > R * R) continue;
-        const aca = (Math.floor(z / MP) & N - 1) * N + (Math.floor(x / MP) & N - 1), y = lugares[aca * 4], ay = Math.abs(cy - y), dy = Math.max(0, ay - desnivel), d = Math.sqrt(dx * dx + dz * dz + dy * dy); if (d >= R || e && (ax + m) ** 2 + (az + m) ** 2 + (ay + desnivel) ** 2 < empieza * empieza || !cabe(x, y + alza, z, ancho, alto2) || pelado(x - m, z - m, lado)) continue;
-        let q = 0; while (q < V.length - 1 && d >= V[q].fin) q++; const w = V[q], p = w.n++ * 3; w.L[p] = x; w.L[p + 1] = z; w.L[p + 2] = e + SURCO * surcos[aca]; if (d < w.d) w.d = d;
+        const aca = (Math.floor(z / MP) & N - 1) * N + (Math.floor(x / MP) & N - 1), i0 = Math.floor((x - m) / MP), j0 = Math.floor((z - m) / MP), i1 = i0 + lado / MP, j1 = j0 + lado / MP, ya = alturaEn(i0, j0), yb = alturaEn(i1, j0), yc = alturaEn(i0, j1), yd = alturaEn(i1, j1), y0 = Math.min(ya, yb, yc, yd), y1 = Math.max(ya, yb, yc, yd), y = (y0 + y1) / 2, sube = (y1 - y0) / 2; // en la loma del Fuerte un cuadrado de 4 m tiene 7 de desnivel
+        const ay = Math.abs(cy - y), dy = Math.max(0, ay - desnivel - sube), d = Math.sqrt(dx * dx + dz * dz + dy * dy); if (d >= R || e && (ax + m) ** 2 + (az + m) ** 2 + (ay + desnivel + sube) ** 2 < empieza * empieza || !cabe(x, y + alza, z, ancho, alto2 + sube) || pelado(x - m, z - m, lado)) continue;
+        let q = 0; while (q < V.length - 1 && d >= V[q].fin) q++; const w = V[q], p = w.n++ * 3; w.L[p] = x; w.L[p + 1] = z; w.L[p + 2] = e + SURCO * surcos[aca]; if (d < w.d) w.d = d; if (lugares[aca * 4 + 1] > 1) w.mas = EMPINADO;
       }
-      for (let i = 0; i < V.length; i++) { const q = V[i]; q.o.visible = q.n > 0; if (!q.n) continue; q.g.instanceCount = q.n; envia(q.a, q.n); q.hojas = Math.min(q.h.hojas, Math.ceil(q.h.total * Math.min(1, config.tupido / Math.max(q.d, empieza)) ** RALEA * u.uCuanto.value * 1.10)); q.g.setDrawRange(0, q.hojas * q.triangulos * 3); }
+      for (let i = 0; i < V.length; i++) { const q = V[i]; q.o.visible = q.n > 0; if (!q.n) continue; q.g.instanceCount = q.n; envia(q.a, q.n); q.hojas = Math.min(q.h.hojas, Math.ceil(q.h.total * Math.min(1, config.tupido / Math.max(q.d, empieza)) ** RALEA * u.uCuanto.value * 1.10 * q.mas)); q.g.setDrawRange(0, q.hojas * q.triangulos * 3); }
     }
   }
   arma();

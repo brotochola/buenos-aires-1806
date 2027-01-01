@@ -1698,3 +1698,22 @@ La luz estaba bien calculada. Una calle en sombra manda de verdad siete veces me
 En una charla sigue mandando la cara. Si no, al que tiene un farol en la mano se le quemaba.
 
 Al girar la cabeza la imagen cambia menos de un 2 % de un cuadro al otro, y al saltar a otro lugar queda lista en menos de dos décimas de segundo.
+
+## 75. Donde el piso es verde, hay pasto
+
+El pasto de hojas de verdad crecía en el campo, pero en varios lugares el piso estaba pintado de verde y no salía ni una hoja: la playa, la plaza de Flores, las esquinas del sur. Y al pie del Fuerte, del lado del río, el verde era una foto borrosa y estirada.
+
+![A la izquierda, antes. A la derecha, ahora. De arriba abajo: la loma del Fuerte, la ribera sur, el foso y la plaza de Flores](devlog/75-pasto.jpg)
+
+El motivo era siempre el mismo. Dónde se pinta verde lo decide una cuenta en la placa de video, y dónde se planta una hoja lo decidía otra, más simple. Ahora son la misma.
+
+- **La loma del Fuerte se queda, y es verde.** No la había puesto nadie a propósito: la muralla baja hasta la playa, y la tierra le pasa por delante. Pero Vidal pintó el Fuerte apoyado en una loma verde, así que lo que faltaba era el pasto. Tiene más hojas por metro que el llano, porque una cuesta se mira de frente y se le ve el suelo.
+- **Las hojas salen del piso que se ve.** En la loma nacían de la fórmula del terreno, y el piso dibujado, que va derecho entre punto y punto, se aparta de ella 26 centímetros en promedio, y hasta dos metros en una punta.
+- **Donde se pisa mucho, es corto.** En una plaza donde paran carretas quedan manchones ralos de un palmo, no pastizal.
+- **Una raya menos.** El piso de la plaza termina a 330 metros y sigue el del campo. Eran dos tonos de la misma tierra, y el borde se veía como una línea recta en medio de la calle. Ahora uno pasa al otro de a poco.
+
+Hubo que copiar hasta una manía de la placa. Para saber si un lugar está en medio de una plaza de tierra, el piso lee el mapa muy achicado. La placa lo achica de a mitades, y el resultado no es un promedio común: daba 0,73 donde yo calculaba 0,63, y con esa diferencia Flores se llenaba de pasto en lugares pelados.
+
+Como son dos cuentas que tienen que ir siempre iguales, hay una prueba nueva. Mira el piso desde arriba, sin hojas, y compara lo que está verde con el mapa de las hojas: en Flores coinciden 0,91 de 1.
+
+En la playa hay treinta veces más hojas que antes, y el juego sigue a 60 cuadros por segundo.

@@ -15,13 +15,13 @@ import { ponerCiudad } from '../../mundo/ciudad/ciudad.js'; import { enUnaCalle 
 import { ponerParroquianos } from '../../mundo/pulperia/parroquianos.js';
 import { ponerPiezas } from '../../mundo/plaza/piezas.js';
 import { materia as materiaFina, leeRuido, claseDe, conDatos, materiaSuelo, materiaGente, animaEnPlaca, tGente, U, RUIDO, tRuido, AREA, CENTRO, AREAV, CENTROV, NV, alCargar, cargaTextura, fotosListas, tex } from './materia.js';
-import { FUERTE, BANDERA, FUENTES, TONO, M, DIOS, ORBITA, PIE, OJOS, ALTO, detras, MAXG, MAXC, DE_CALLE, D, ETAPAS_DIBUJO, T_DIBUJO, T_PLACA, T_LLEGADA, MOMENTOS, RUTAS, clamp, suave } from '../datos.js'; import { usoDeLaPlaza } from '../../mundo/plaza/piso.js';
+import { FUERTE, BANDERA, FUENTES, TONO, M, DIOS, ORBITA, PIE, OJOS, ALTO, detras, MAXG, MAXC, DE_CALLE, D, ETAPAS_DIBUJO, T_DIBUJO, T_PLACA, T_LLEGADA, MOMENTOS, RUTAS, clamp, suave } from '../datos.js'; import { usoDeLaPlaza, tranquilo } from '../../mundo/plaza/piso.js';
 import { hacerRio, ponerBarcos, mueveRio } from '../../mundo/playa/rio.js';
 import { ponerPlaya } from '../../mundo/playa/playa.js';
 import { ponerTuneles } from '../../mundo/tuneles/tuneles.js'; import { BOCAS, hecha } from '../../mundo/tuneles/trazado.js'; import { ponerTapas } from '../../mundo/tuneles/tapas.js';
 import { ponerMercado, parados, alforjas, SENTADAS } from '../../mundo/plaza/mercado.js';
 import { azar, VECINOS, sale } from '../../mundo/vida/vecinos.js';
-import { dFuerte, suelo, piso, GRILLA } from '../terreno.js';
+import { dFuerte, suelo, sueloMalla, piso, GRILLA } from '../terreno.js';
 import { ponerOeste } from '../../mundo/oeste/oeste.js';
 import { ponerCarteles } from '../../mundo/carteles/carteles.js';
 import { ponerPlantas, FRUTAL } from '../../mundo/plantas/plantas.js';
@@ -105,8 +105,10 @@ function terreno() {
     if (llano) { const c = (J + B / 2) * nx + I + B / 2, b = []; for (let i = 0; i < B; i++) b.push(J * nx + I + i); for (let j = 0; j < B; j++) b.push((J + j) * nx + u); for (let i = 0; i < B; i++) b.push(w * nx + u - i); for (let j = 0; j < B; j++) b.push((w - j) * nx + I); b.forEach((q, i) => pone(c, b[(i + 1) % b.length], q)); }
     else for (let j = J; j < w; j++) for (let i = I; i < u; i++) { const a = j * nx + i; pone(a, a + nx, a + 1, a + 1, a + nx, a + nx + 1); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(ix.slice(0, k), 1)); g.computeVertexNormals();
-  const uso = usoDeLaPlaza(), m = conFina(new THREE.MeshStandardMaterial({ color: '#7d624a', roughness: 1 }), () => materiaSuelo(null, uso));
-  const t = new THREE.Mesh(g, m); t.receiveShadow = true; suelito = t; esc.add(t);
+  // en Liviana el piso no tiene dibujo: al menos la loma del Fuerte, el foso y la playa llevan el color del pasto. Va en un tercio, para que entre en un byte
+  const uso = usoDeLaPlaza(), C = new Uint8Array(nx * nz * 4), TIERRA = [174, 104, 59], PASTO = [108, 124, 34]; for (let q = 0; q < nx * nz; q++) { const y = pos[q * 3 + 1], p = y < -.1 ? pintado(pos[q * 3], pos[q * 3 + 2], y) : 0; for (let i = 0; i < 3; i++) C[q * 4 + i] = TIERRA[i] + (PASTO[i] - TIERRA[i]) * p; } g.setAttribute('color', new THREE.BufferAttribute(C, 4, true));
+  const m = conFina(new THREE.MeshStandardMaterial({ color: new THREE.Color(.3, .3, .3), vertexColors: true, roughness: 1 }), () => materiaSuelo(null, uso));
+  const t = new THREE.Mesh(g, m); t.name = 'piso de la plaza'; t.receiveShadow = true; suelito = t; esc.add(t);
 }
 // ---------- bandera de 1785 ----------
 // el reloj del Cabildo, en hora: estaba clavado a las tres
@@ -198,11 +200,19 @@ const FRUTALES = []; // las matrices de naranjos, limoneros, y los de hoja caduc
 const CARDOS = [], PITAS = [], OMBUES = []; // x y z tamaño: lo que crece en la barranca, el foso y la Alameda
 const TRONCOS = []; // x y z radio alto: para que la fisica no deje atravesar los arboles
 let sem = 7; const az = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
-// cuanto pasto crece en cada medio metro de la ciudad, y si es corto (0) o paja (1). Lo dibuja mundo/oeste/pasto.js, igual que el del campo
+// cuanto pasto crece en la ciudad, y si es corto (0) o paja (1). Lo dibuja mundo/oeste/pasto.js, igual que el del campo.
+// Crece donde el piso esta pintado de verde: son las mismas cuentas que materiaSuelo (materia.js), y si se cambia una hay que cambiar la otra. Las matas sueltas y las de la barranca se anotan aparte, con mancha(), cada medio metro
+function pintado(x, z, y) {
+  const llano = suave(-.7, -.1, y), playa = suave(6.7, 7.8, -y), fino = leeRuido(x * 1.7, -z * 1.7, 1), ruido = (k, c) => leeRuido(x * k + c, -z * k + c); let hay = (1 - llano) * (1 - suave(6.6, 7.6, -y)) * 1.25;
+  if (llano > 0 && Math.max(Math.abs(x) - 66.6, Math.abs(z) - 16.8) > 2.3) { const q = tranquilo(x, z) * .7; if (q > .05) hay += q * suave(.50, .72, ruido(.06, 31) + (cercaMuro(x, z) ? .1 : 0)); }
+  hay = Math.min(1, hay) * suave(.28, .60, fino + .175) * (1 - playa); if (playa > 0) hay += playa * suave(.485, .565, ruido(.10, 31)) * suave(-8.13, -7.95, y); // el manchon de la playa
+  if (hay > 0 && z > 186 && z < 245 && y > -6.5) { const d = dFuerte(x, z); if (d < 0) hay *= suave(.05, .5, y + 9.5 + d * 2.65); } // la loma del Fuerte termina donde sale la pared, que desde la playa sube 2,65 m por metro: mas arriba las hojas asomarian entre los ladrillos
+  return hay;
+}
 const VERDE = (() => {
   const X0 = -202, Z0 = -168, W = 848, H = 822, D = new Uint8Array(W * H * 2);
   return { mancha(x, z, r, cuanto, tipo) { const a = (x - X0) * 2 - .5, b = (z - Z0) * 2 - .5, m = r * 2; for (let j = Math.max(0, Math.ceil(b - m)); j <= Math.min(H - 1, b + m); j++) for (let i = Math.max(0, Math.ceil(a - m)); i <= Math.min(W - 1, a + m); i++) { const v = 255 * cuanto * (1 - suave(m * .35, m, Math.hypot(i - a, j - b))), k = (j * W + i) * 2; if (v > D[k]) { D[k] = v; D[k + 1] = 255 * tipo; } } },
-    en(x, z, o) { const i = Math.floor((x - X0) * 2), j = Math.floor((z - Z0) * 2), k = (j * W + i) * 2, hay = i >= 0 && j >= 0 && i < W && j < H; o[0] = hay ? D[k] / 255 : 0; o[1] = hay ? D[k + 1] / 255 : 0; o[2] = .75; } };
+    en(x, z, y, o) { const i = Math.floor((x - X0) * 2), j = Math.floor((z - Z0) * 2), k = (j * W + i) * 2, en = i >= 0 && j >= 0 && i < W && j < H, mata = en ? D[k] / 255 : 0, p = pintado(x, z, y); o[0] = Math.max(mata, (p - .08) / .92); if (o[0] > .5 && y < -.3 && y > -7.4) o[0] *= Math.min(1.4, Math.hypot(1, 2 * (sueloMalla(x + .5, z) - y), 2 * (sueloMalla(x, z + .5) - y))); o[1] = p > mata ? (y < -.15 && y > -6.7 ? .12 + .5 * leeRuido(x * .3, -z * .3) : -.3) : en ? D[k + 1] / 255 : 0; o[2] = .75; } };
 })();
 function ponerVerde(ARB) {
   const hoja = lienzo(256, 256, (x, w, h) => { for (let i = 0; i < 150; i++) { const a = az() * 6.283, r = Math.sqrt(az()) * 104, px = w / 2 + Math.cos(a) * r, py = h / 2 + Math.sin(a) * r, s = 9 + az() * 13, l = 17 + az() * 26; x.save(); x.translate(px, py); x.rotate(az() * 6.283); x.fillStyle = `hsl(${78 + az() * 34} ${38 + az() * 26}% ${l}%)`; x.beginPath(); x.moveTo(-s, 0); x.quadraticCurveTo(0, -s * .55, s, 0); x.quadraticCurveTo(0, s * .55, -s, 0); x.fill(); x.strokeStyle = `hsl(80 30% ${l + 12}%)`; x.lineWidth = 1; x.beginPath(); x.moveTo(-s, 0); x.lineTo(s, 0); x.stroke(); x.restore(); } });

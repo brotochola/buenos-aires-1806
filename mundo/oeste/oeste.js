@@ -26,7 +26,7 @@ const conFina = (s, f) => { s.userData.hacer = f; return s; };
 const NUEVOS = { naranjo0: 'naranjo0', durazno0: 'durazno0', durazno1: 'durazno1', durazno2: 'durazno0', sauce0: 'sauce0', pita0: 'cerco0' }, DE_AL_LADO = { sauce0: 20, pita0: 7 };
 
 // enPlaza: que pasto crece en la ciudad, que la arma visor.js (ver pasto.js)
-export async function ponerOeste({ esc, falla, enPlaza = (x, z, o) => { o.fill(0); } }) {
+export async function ponerOeste({ esc, falla, enPlaza = (x, z, y, o) => { o.fill(0); } }) {
   const G = new THREE.Group(); G.visible = false; esc.add(G); const grupos = { piso: new THREE.Group(), agua: new THREE.Group(), lejos: new THREE.Group(), casas: new THREE.Group(), cosas: new THREE.Group(), pasto: new THREE.Group(), matas: new THREE.Group() }; for (const g of Object.values(grupos)) G.add(g);
   const [, J, bin, tHojas, tLejos, tCor] = await Promise.all([cargaCampo(), fetch(SITIO + 'mundo/oeste/modelos.json').then(r => r.json()), fetch(SITIO + 'mundo/oeste/modelos.bin').then(r => r.arrayBuffer()), ...['hojas.webp', 'lejos.webp', 'corteza.jpg'].map(n => cargaTextura(SITIO + 'mundo/oeste/tex/' + n)), cargaMallas()]);
   for (const t of [tHojas, tLejos, tCor]) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; } tCor.wrapS = tCor.wrapT = THREE.RepeatWrapping; for (const t of [tHojas, tLejos]) { t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; }
@@ -49,6 +49,9 @@ export async function ponerOeste({ esc, falla, enPlaza = (x, z, o) => { o.fill(0
 
   const OU = [0, 0, 0], en = (i, j, k) => px[(Math.min(h - 1, Math.max(0, j)) * w + Math.min(w - 1, Math.max(0, i))) * 4 + k], uso = (x, z) => { // lo mismo pero mezclando los cuatro puntos de alrededor, como lo lee la placa: cuan pisado, cuan arado, y para donde van los surcos (1: a lo largo de z)
     const a = (z - CU.z0) / paso - .5, b = (x - CU.x0) / paso - .5, i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, lee = k => ((en(i, j, k) * (1 - u) + en(i + 1, j, k) * u) * (1 - v) + (en(i, j + 1, k) * (1 - u) + en(i + 1, j + 1, k) * u) * v) / 255, g = lee(1), s = lee(2); OU[0] = lee(0); OU[1] = Math.max(g, s); OU[2] = g > s ? 1 : 2; return OU; };
+  // cuan pisado es el lugar a grandes rasgos: lo que lee el piso con textureLod(tUso, uU, 3.5). La placa achica el mapa de a mitades, cada una sacada de la anterior, y aca se hace igual: con un promedio de 45 m a secas daba .63 donde la placa lee .73
+  const gruesos = []; for (let a = { W: w, H: h, d: px, paso: 4 }, n = 1; n <= 4; n++) { const W = a.W >> 1, H = a.H >> 1, d = new Uint8Array(W * H); for (let j = 0; j < H; j++) { const v = (j + .5) * a.H / H - .5, j0 = Math.floor(v), q = v - j0, r = j0 * a.W, s = Math.min(j0 + 1, a.H - 1) * a.W; for (let i = 0; i < W; i++) { const u = (i + .5) * a.W / W - .5, i0 = Math.floor(u), p = u - i0, i1 = Math.min(i0 + 1, a.W - 1); d[j * W + i] = (a.d[(r + i0) * a.paso] * (1 - p) + a.d[(r + i1) * a.paso] * p) * (1 - q) + (a.d[(s + i0) * a.paso] * (1 - p) + a.d[(s + i1) * a.paso] * p) * q + .5; } } a = { W, H, d, paso: 1 }; if (n > 2) gruesos.push(a); }
+  uso.ancho = (x, z) => { let s = 0; for (const { W, H, d } of gruesos) { const a = (z - CU.z0) / (CU.z1 - CU.z0) * W - .5, b = (x - CU.x0) / (CU.x1 - CU.x0) * H - .5, i = Math.max(0, Math.min(W - 2, Math.floor(a))), j = Math.max(0, Math.min(H - 2, Math.floor(b))), u = a - i, v = b - j, k = j * W + i; s += ((d[k] * (1 - u) + d[k + 1] * u) * (1 - v) + (d[k + W] * (1 - u) + d[k + W + 1] * u) * v) / 510; } return s; };
 
   let falta = true;
   // ---------- el piso: cuadros que se parten en cuatro cerca de la camara. Cada uno trae una pollera para tapar las rendijas ----------
