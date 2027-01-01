@@ -1642,3 +1642,22 @@ El piso es plano. Lo que parece relieve es un truco: para cada punto se sigue la
 
 Ahora los pasos dependen de cuán de costado se mira, de 7 a 20, y entre los dos últimos se calcula el punto justo. Cuesta lo mismo que antes, un cuarto de milisegundo, porque la altura se lee de una foto más chica. Y al caminar titila entre 11 y 19 % menos.
 
+
+## 72. Gente en las calles
+
+La plaza estaba llena y el resto del centro, vacío. Parado en siete esquinas distintas, de mañana, se veía una sola persona en total. Y era una ciudad de unos cuarenta mil habitantes.
+
+![Arriba, antes. Abajo, ahora](devlog/72-calles.jpg)
+
+El centro mide un kilómetro y medio. Llenarlo de verdad pedía miles de personas, pero nadie se ve a más de 220 metros. Alcanza con ochenta que anden siempre cerca de uno. Ni siquiera son nuevas: el juego crea 400 y muestra 140, y estas salen de las que estaban guardadas.
+
+- **Van de esquina en esquina.** Casi siempre siguen derecho y a veces doblan. Una de cada cuatro está parada en la vereda, de espaldas a la pared.
+- **Charlan.** Cuando dos se cruzan, la mitad de las veces se paran un rato. Y el que se frena ahora baja el pie: antes quedaba congelado a mitad del paso.
+- **Tres jinetes de la plaza se mudan** cuando uno se aleja de ella, entre ellos los dos lecheros. También hay cuatro perros callejeros.
+- **De noche salen pocos**, y varios llevan farol.
+
+El truco es que nadie lo note. El que queda lejos reaparece en otra calle, pero solo si hay una pared en el medio, si queda a la espalda o si está a más de 185 metros, donde una persona mide ocho puntos en la pantalla. En 34 segundos caminando, corriendo y pegando la vuelta, nadie apareció ni desapareció a la vista.
+
+La calle más importante casi queda afuera. La de las Torres, hoy Rivadavia, es también el Camino Real, y en el mapa figuraba como camino y no como calle.
+
+Una calle con gente le cuesta a la placa hasta 1,5 milésimas de segundo más que vacía, y sigue siendo más liviana que la plaza. En la plaza no cambia nada.

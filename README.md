@@ -25,7 +25,7 @@ En la raíz están la página (`index.html`) y seis carpetas. No hay build: lo q
 |---|---|
 | `principal.js` | El hilo de la página: teclado, mouse y panel. Arranca los otros dos |
 | `pinta.js` | El hilo de dibujo: three.js sobre un OffscreenCanvas. Lo que hace está en `dibujo/` |
-| `fisica.js` | El hilo de física: Rapier (WASM) |
+| `fisica.js`, `calles.js` | El hilo de física: Rapier (WASM). Y la gente que anda por las calles cerca de uno |
 | `datos.js`, `terreno.js`, `ajustes.js`, `rutas.js` | Lo que comparten: medidas, vistas, columnas, la forma del piso, los parámetros del dibujo y de dónde se baja todo |
 | `pagina/` | El panel, el mapa, las conversaciones y el sonido |
 | `dibujo/visor.js`, `materia.js` | La escena, y los materiales con su luz |

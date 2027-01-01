@@ -52,7 +52,7 @@ export const TONO = ['#3f7d4e', '#d39a2c', '#b8452a'];
 // ---------- columnas: que dato escribe cada hilo y quien lo lee ----------
 // sab-polyfill junta las columnas que van de un hilo a otro en un SharedArrayBuffer con tres lugares: uno lo llena el que escribe, otro lo mira el que lee y el del medio espera.
 // commit() y pull() cambian el propio por el del medio: nadie espera a nadie, y nunca se lee un paso a medio escribir. Nada llega solo: el que lee llama a pull().
-export const MAXG = 420, MAXC = 256; // personas y objetos sueltos, como maximo
+export const MAXG = 420, MAXC = 256, DE_CALLE = 80; // personas y objetos sueltos, como maximo. DE_CALLE: cuantas de esas personas andan por las calles, cerca del que juega (calles.js)
 export const MAXV = 24, VE = { S: 0, MS: 1, CAB: 2, POR: 17, TURNO: 0, CUAL: 1, CLIP: 2, T: 3, ANTES: 4, T_ANTES: 5, MEZ: 6, VEL: 7, X: 8, Z: 9, GIRO: 10, VX: 11, VZ: 12, VG: 13, CAB_GIRA: 14, CAB_SUBE: 15, TALLE: 16 }; // S y MS: la hora que se esta dibujando. Despues, POR numeros por cuerpo. TURNO: cambia cuando el cuerpo pasa a otra persona; 0 si no lo usa nadie
 export const COLUMNAS = {
   mando: { len: 24, type: 'f32', writer: 'main', readers: ['fisica', 'pinta'] },            // teclas, mirada y modo (indices en M)

@@ -10,11 +10,12 @@ import { ESQUINA, CAJAS } from '../mundo/pulperia/cajas.js';
 import { ponSubsuelo } from './subsuelo.js';
 import { usaMemoria } from '../mundo/vida/tela_nucleo.js';
 import { ponVestidos } from './vestidos.js';
+import { ponCalles, GUARDADO } from './calles.js';
 
 const H = 1 / 60, ANDA = 2.1, CORRE = 5.8, SALTO = 3.3, PESO = 11; // sube 50 cm, como una persona con buenas piernas
 let S, m, ropa, mundo, cuerpo, tubo, pies, rayo; const f4 = new Float32Array(4);
 self.onmessage = ({ data }) => { if (data.t) return RECIBE[data.t]?.(data); S = joinSync(data.sync); m = S.cols.mando; usaMemoria(data.memoria); ropa = ponVestidos(data.puerto); data.puerto.onmessage = ({ data: d }) => RECIBE[d.t]?.(d); arranca().catch(e => postMessage({ t: 'falla', txt: 'No arrancó la física: ' + (e?.message || e) })); };
-const antes = [], RECIBE = { baja: () => mundo ? baja() : antes.push({ t: 'baja' }), mundo: d => mundo ? paredes(d) : antes.push(d), vida: d => mundo ? vida(d) : antes.push(d), viajan: d => mundo && viajan(d.L), vestuario: d => ropa.moldes(d), palos: d => { if (!mundo) return antes.push(d); for (const [a, b, c, r, h] of d.L) mundo.createCollider(C.cylinder(h / 2, r).setTranslation(a, b + h / 2, c)); }, /* los postes de los carteles */ momento: d => { turno = d.k; G.length && muda(true); puertas(); }, charla: d => { charla = d.id ? d : null; if (charla) charla.g = charla.n >= 0 ? G[charla.n] : null; } };
+const antes = [], RECIBE = { baja: () => mundo ? baja() : antes.push({ t: 'baja' }), mundo: d => mundo ? paredes(d) : antes.push(d), vida: d => mundo ? vida(d) : antes.push(d), viajan: d => mundo && viajan(d.L), calles: d => { TRAMOS = d.L; calles(); }, vestuario: d => ropa.moldes(d), palos: d => { if (!mundo) return antes.push(d); for (const [a, b, c, r, h] of d.L) mundo.createCollider(C.cylinder(h / 2, r).setTranslation(a, b + h / 2, c)); }, /* los postes de los carteles */ momento: d => { turno = d.k; G.length && muda(true); puertas(); }, charla: d => { charla = d.id ? d : null; if (charla) charla.g = charla.n >= 0 ? G[charla.n] : null; } };
 let turno = 1, charla = null; // en que momento del dia estamos, y con quien se esta conversando // lo que llega antes que la WASM espera su turno
 const C = RAPIER.ColliderDesc, B = RAPIER.RigidBodyDesc;
 
@@ -85,7 +86,7 @@ function cuerpoYCamara() {
 let G = [], QUIEN = new Map(), CARRO = null, COSAS = [], tope = 0, n = 0;
 const MASA = { barril: 38, barrica: 30, cajon: 14, balde: 2.5, canasta: 2, tinaja: 6, olla: 5, banco: 5, tronco: 26, craneo: 3, soga: 4, trigo: 30 };
 function vida(d) {
-  G = d.gente.map(g => { const b = mundo.createRigidBody((g.pts || g.boyero || g.rol === 'vecino' ? B.kinematicPositionBased() : B.fixed()).setTranslation(g.x, g.y, g.z)), c = mundo.createCollider(g.jinete ? C.cuboid(.34, 1.1, .95).setTranslation(0, 1.1, 0) : C.capsule(.6, .23).setTranslation(0, .83, 0), b); return { ...g, b, c, si: true, esq: 0, lado: 1, ritmo: 1, apuro: 1, i: g.i || 0 }; }); QUIEN = new Map(G.map(g => [g.c.handle, g]));
+  G = d.gente.map(g => { const b = mundo.createRigidBody((g.pts || g.boyero || g.rol === 'vecino' ? B.kinematicPositionBased() : B.fixed()).setTranslation(g.x, g.y, g.z)), c = mundo.createCollider(g.jinete ? C.cuboid(.34, 1.1, .95).setTranslation(0, 1.1, 0) : C.capsule(.6, .23).setTranslation(0, .83, 0), b); return { ...g, b, c, si: true, esq: 0, lado: 1, ritmo: 1, apuro: 1, i: g.i || 0 }; }); for (const g of G) if (deCalle(g)) { g.puesto = false; g.x = g.z = GUARDADO; } QUIEN = new Map(G.map(g => [g.c.handle, g]));
   for (const [bx, by, bz, g, hx, hy, hz, ox, oy, oz, que] of d.fijos) { const c = mundo.createCollider(C.cuboid(hx, hy, hz).setTranslation(bx + ox * Math.cos(g) + oz * Math.sin(g), by + oy, bz - ox * Math.sin(g) + oz * Math.cos(g)).setRotation({ x: 0, y: Math.sin(g / 2), z: 0, w: Math.cos(g / 2) })); if (que) PISO.push([c, que]); }
   for (const [tx, ty, tz, r, h] of d.troncos) mundo.createCollider(C.cylinder(h / 2, r).setTranslation(tx, ty + h / 2, tz));
   if (d.carro) { const c = d.carro, b = mundo.createRigidBody(B.kinematicPositionBased().setTranslation(c.x, 0, c.z)); mundo.createCollider(C.cuboid(1.2, 1.5, 2.1).setTranslation(0, 1.5, 0), b); mundo.createCollider(C.cuboid(1.0, .75, 1.3).setTranslation(0, .75, 5), b); CARRO = { ...c, y: 0, b, i: 1, anda: 1 }; }
@@ -93,9 +94,19 @@ function vida(d) {
     const b = mundo.createRigidBody(B.dynamic().setTranslation(o.p[0], o.p[1], o.p[2]).setRotation({ x: o.q[0], y: o.q[1], z: o.q[2], w: o.q[3] }).setSleeping(true).setLinearDamping(.25).setAngularDamping(2.2)), [hx, hy, hz] = o.h;
     const c = /cajon|banco|craneo|trigo/.test(o.tipo) ? C.cuboid(hx, hy, hz) : o.tipo === 'tronco' ? C.cylinder(hx, (hy + hz) / 2).setRotation({ x: 0, y: 0, z: Math.SQRT1_2, w: Math.SQRT1_2 }) : C.cylinder(hy, (hx + hz) / 2);
     mundo.createCollider(c.setTranslation(o.c[0], o.c[1], o.c[2]).setMass((MASA[o.tipo] || 8) * o.e ** 3).setFriction(.75).setRestitution(.12), b); return b; });
-  COSAS.forEach((b, i) => escribe(b, i)); tope = 0; muda(false);
+  COSAS.forEach((b, i) => escribe(b, i)); tope = 0; muda(false); calles();
 }
-const PISO = [];
+const PISO = [], ubica = (g, alto) => { const p = { x: g.x, y: g.y = alto ?? piso(g.x, g.z), z: g.z }; g.b.setTranslation(p, true); if (g.b.isKinematic()) g.b.setNextKinematicTranslation(p); };
+// los de la calle (calles.js). Uno ve un lugar si cae adelante y no hay una pared en el medio; volando alto, lo que esta a menos de 110 metros
+const deCalle = g => g.calle && !g.jinete; let CALLE = null, TRAMOS = null, salta = 0; function calles() {
+  if (!TRAMOS || !G.length || CALLE) return;
+  const prende = (g, si) => { g.si = si; g.c.setEnabled(si); }; CALLE = ponCalles(TRAMOS, G.filter(g => g.calle), { ve, pone: (g, alto) => { ubica(g, alto); prende(g, true); }, saca: g => prende(g, false), pared: (a, b, dx, dz) => lanza(a, piso(a, b) + 1.3, b, dx, 0, dz, 9), pisa: (a, b) => { const h = piso(a, b) + 1.2; return h - (lanza(a, h, b, 0, -1, 0, 1.5) ?? 1.2); } }); tope = -1;
+}
+const lanza = (a, b, c, dx, dy, dz, l) => { rayo.origin.x = a; rayo.origin.y = b; rayo.origin.z = c; rayo.dir.x = dx; rayo.dir.y = dy; rayo.dir.z = dz; return mundo.castRay(rayo, l, true, RAPIER.QueryFilterFlags.ONLY_FIXED, undefined, tubo)?.timeOfImpact; }; // a cuantos metros pega contra algo fijo
+function ve(a, b) {
+  const t = m[M.TERCERA] && modo === PIE ? kCam : 0, ox = x + dC[0] * t, oy = ey + OJOS + dC[1] * t, oz = z + dC[2] * t, dx = a - ox, dz = b - oz, d = Math.hypot(dx, dz) || 1; if (modo !== PIE && ey - suelo(x, z) > 15) return d < 110;
+  if (-(dx * Math.sin(m[M.YAW]) + dz * Math.cos(m[M.YAW])) / d < .4) return false; return lanza(ox, oy, oz, dx / d, (piso(a, b) + 1.5 - oy) / d, dz / d, d - 1) === undefined;
+}
 // las carretas y los jinetes del Camino Real los mueve el dibujo (mundo/oeste/habitantes.js): aca son solo cuerpos con los que se choca
 const VIAJE = []; function viajan(L) {
   for (let i = 0; i * 5 < L.length; i++) { const [px, py, pz, g, que] = L.subarray(i * 5, i * 5 + 5); let v = VIAJE[i]; if (!que) { if (v?.si) { v.si = false; v.b.setEnabled(false); } continue; }
@@ -105,10 +116,10 @@ const VIAJE = []; function viajan(L) {
 // cambia el momento del dia: los vecinos van a donde les toca, unos entran a su casa y el resto sigue desde otro punto de su camino
 function muda(lejos) {
   G.forEach((g, i) => {
-    g.casa = g.rol ? !sale(g.id, g.rol, turno, g.farol) : false; const v = VECINOS.find(q => q.id === g.id), r = v?.rutina[turno];
+    g.casa = g.rol ? !sale(g.id, g.rol, turno, g.farol) : false; if (deCalle(g)) return; const v = VECINOS.find(q => q.id === g.id), r = v?.rutina[turno];
     if (r) { g.pts = r.pts || null; [g.x, g.z, g.g] = r.pts ? [...r.pts[0], 0] : r; g.i = 0; g.siempre = true; g.g0 = g.g; } else if (lejos && g.pts && !g.boyero) { const k = Math.random(), i = Math.floor(Math.random() * g.pts.length), a = g.pts[i], b = g.pts[(i + 1) % g.pts.length]; g.x = a[0] + (b[0] - a[0]) * k; g.z = a[1] + (b[1] - a[1]) * k; g.i = (i + 1) % g.pts.length; g.g = Math.atan2(b[0] - a[0], b[1] - a[1]); }
-    g.y = piso(g.x, g.z); g.b.setTranslation({ x: g.x, y: g.y, z: g.z }, true); if (g.b.isKinematic()) g.b.setNextKinematicTranslation({ x: g.x, y: g.y, z: g.z });
-  }); for (const [c, id] of PISO) c.setEnabled(sale(id, 'piso', turno)); tope = -1;
+    ubica(g);
+  }); CALLE?.corta(); for (const [c, id] of PISO) c.setEnabled(sale(id, 'piso', turno)); tope = -1;
 }
 const escribe = (b, i) => { const c = S.cols.cosas, p = b.translation(), q = b.rotation(), k = i * 7; c[k] = p.x; c[k + 1] = p.y; c[k + 2] = p.z; c[k + 3] = q.x; c[k + 4] = q.y; c[k + 5] = q.z; c[k + 6] = q.w; };
 const gira = (g, meta, v) => { const d = Math.atan2(Math.sin(meta - g), Math.cos(meta - g)); return [g + clamp(d, -v, v), Math.abs(d)]; };
@@ -119,11 +130,13 @@ function distancia(g) {
   const s = Math.sin(g.g), k = Math.cos(g.g), a = q.x - g.x, b = q.z - g.z; if (g.esq <= 0 || c < .2) g.lado = a * k - b * s > 0 ? -1 : 1; if (g.esq < .3) { g.esq = .3; g.apuro = .25 + (.56 - c); } if (a * s + b * k > .25 && g.freno === 1) g.freno = .7;
 }
 function gente() {
-  const quiero = m[M.TOPE]; if (quiero !== tope) { tope = quiero; G.forEach((g, i) => { const si = (g.siempre || i < tope) && !g.casa; if (g.si !== si) { g.si = si; g.c.setEnabled(si); } }); }
+  const quiero = m[M.TOPE]; if (CALLE) { if (salta !== tele) { salta = tele; CALLE.corta(); } const o = modo === ORBITA; CALLE.paso(o ? m[M.TX] : x, o ? m[M.TZ] : z, quiero); }
+  if (quiero !== tope) { tope = quiero; G.forEach((g, i) => { const si = deCalle(g) ? g.puesto : (g.siempre || i < tope) && !g.casa; if (g.si !== si) { g.si = si; g.c.setEnabled(si); } }); }
   for (let i = 0; i < G.length; i++) { const g = G[i]; if (!g.si) continue; g.g0 ??= g.pts ? undefined : g.g;
     if (charla?.g === g) { if (!g.jinete) [g.g] = gira(g.g, Math.atan2(x - g.x, z - g.z), H * 3.2); g.viaja = g.ritmo = 0; continue; } // conversa: se para y se da vuelta hacia uno
+    if (g.para > 0) { g.para -= H; g.viaja = g.ritmo = 0; if (g.con) [g.g] = gira(g.g, Math.atan2(g.con.x - g.x, g.con.z - g.z), H * 2); if (g.para <= 0) g.con = null; continue; } // conversa con otro
     if (!g.pts) { if (g.g !== g.g0) [g.g] = gira(g.g, g.g0, H * 2); continue; }
-    const [px, pz] = g.pts[g.i], dx = px - g.x, dz = pz - g.z; g.viaja = (g.viaja || 0) + H; if (Math.hypot(dx, dz) < (g.jinete ? 2 : .8) || g.viaja > 150) { g.i = (g.i + 1) % g.pts.length; g.viaja = 0; continue; }
+    const [px, pz] = g.pts[g.i], dx = px - g.x, dz = pz - g.z; g.viaja = (g.viaja || 0) + H; if (Math.hypot(dx, dz) < (g.jinete ? 2 : .8) || g.viaja > 150) { if (g.calle && g.puesto) CALLE.sigue(g, g.viaja > 150); else g.i = (g.i + 1) % g.pts.length; g.viaja = 0; continue; }
     if ((n + i) % 10 === 0) { const l = g.jinete ? 3.2 : 1.5, h = choca(g, g.g, l), a = h?.timeOfImpact ?? l, o = h && QUIEN.get(h.collider.handle), junto = o?.pts && o.ritmo > .6 && Math.cos(o.g - g.g) > .5 && a > l * .4; g.freno = a < (g.jinete ? 1.35 : .42) ? .25 : 1; g.apuro = clamp((l - a) / (l * .7), 0, 1); if (a < l && !junto) { if (g.esq <= 0) g.lado = topa(g, g.g - .8, l) >= topa(g, g.g + .8, l) - .05 ? -1 : 1; g.esq = .7; }
       if (!g.jinete) distancia(g); } // mira metro y medio adelante, y si hay algo dobla para el lado libre: apenas si esta lejos, y rapido si lo tiene encima. Al que va para el mismo lado lo sigue
     if (charla?.g && !g.jinete) { const a = (x + charla.g.x) / 2 - g.x, b = (z + charla.g.z) / 2 - g.z, s = Math.sin(g.g), c = Math.cos(g.g); if (a * a + b * b < 5 && a * s + b * c > 0) { if (g.esq <= 0) g.lado = a * c - b * s > 0 ? -1 : 1; g.esq = .5; g.apuro = .8; } } // no se cruza entre dos que conversan: los rodea
@@ -154,4 +167,4 @@ function bucle() {
     if (t - tM > 250) { const c = S.cols.sitio; c[0] = x; c[1] = y + OJOS; c[2] = z; c[4] = 0; costo.forEach((v, i) => { v = pasos ? v / pasos : 0; c[T_FISICA + i] = v; c[4] += v; }); costo.fill(0); informaEnvio(c, t - tM); c[5] = pasos / (t - tM) * 1000; c[6] = mundo.bodies.len(); c[7] = COSAS.reduce((a, b) => a + !b.isSleeping(), 0); pasos = 0; tM = t; S.commit('sitio'); } }
   setTimeout(bucle, m[M.VISTO] === 0 ? 200 : Math.max(0, prox - clock()));
 }
-self.__fisica = { get sub() { return sub; }, get yo() { return { x, y, z, vx, vy, vz, enPiso, modo, tele }; }, get mundo() { return mundo; }, get G() { return G; }, get COSAS() { return COSAS; }, get ropa() { return ropa; }, get CARRO() { return CARRO; } };
+self.__fisica = { get sub() { return sub; }, get yo() { return { x, y, z, vx, vy, vz, enPiso, modo, tele }; }, get mundo() { return mundo; }, get G() { return G; }, get COSAS() { return COSAS; }, get ropa() { return ropa; }, get CARRO() { return CARRO; }, get CALLE() { return CALLE; }, ve };

@@ -116,9 +116,12 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
   function donde(s, h, o) { const t = T * FPS * s.vel + s.fase; enCuadro(s.k, h, t, o); return s.cu && s.mz < 1 ? o.lerp(enCuadro(tipos[s.q].clips[s.antes], h, t, va), 1 - s.mz) : o; }
   const paso = (s, n = s.clip) => tipos[s.q].clips[n].v * s.vel * s.caja.scale.x; // a cuantos metros por segundo camina, sin patinar
   // las piernas van con lo que avanza de verdad: el que frena para doblar o esquivar da los pasos mas lentos. d: segundos desde el cuadro anterior
-  function marcha(s, d) { const p = s.caja.position, l = Math.hypot(p.x - s.px, p.z - s.pz) / d / paso(s); s.px = p.x; s.pz = p.z; if (!d) return; if (!(l < 3)) { s.ritmo = 1; return; } /* recien aparece, o salto de lugar */ s.ritmo += (l - s.ritmo) * (1 - Math.exp(-d * 12)); s.fase -= d * FPS * s.vel * (1 - s.ritmo); }
+  // El que se para baja el pie: a los 3 decimos de segundo pasa a estar parado, y si tiene a otro al lado, conversa. para: la animacion con la que venia
+  function marcha(s, d) { if (s.habla) return; const p = s.caja.position, l = Math.hypot(p.x - s.px, p.z - s.pz) / d / paso(s, s.para || s.clip); s.px = p.x; s.pz = p.z; if (!d) return; s.quieto = l < .05 ? (s.quieto || 0) + d : 0;
+    if (!s.para && s.quieto > .3) { s.para = s.clip; clip(s, s.clip === 'Walk_Farol' ? 'Idle_Farol' : vista.some(o => o !== s && (o.caja.position.x - p.x) ** 2 + (o.caja.position.z - p.z) ** 2 < 4) && Math.random() < .7 ? 'Idle_Talking_Loop' : 'Idle_Loop'); } else if (s.para && l > .15) { clip(s, s.para); s.para = null; } if (s.para) return;
+    if (!(l < 3)) { s.ritmo = 1; return; } /* recien aparece, o salto de lugar */ s.ritmo += (l - s.ritmo) * (1 - Math.exp(-d * 12)); s.fase -= d * FPS * s.vel * (1 - s.ritmo); }
   // los que tienen farol lo llevan solo de noche: cambia el paso y el brazo
-  function deNoche(si) { for (const s of S) if (s.farol && !s.habla) clip(s, si ? 'Walk_Farol' : s.dia); }
+  function deNoche(si) { for (const s of S) if (s.farol && !s.habla) { s.para = null; clip(s, si ? 'Walk_Farol' : s.dia); } }
   // gente en una sola postura (sentada): una malla con su textura, en dos tamaños
   const listas = {}, quieta = n => listas[n] ??= prepQuieta(n), prepQuieta = n => { const M = {}; g[n].scene.updateMatrixWorld(true); g[n].scene.traverse(o => { if (!o.isMesh) return; const G = o.geometry; for (const k of ['position', 'normal']) { const a = G.attributes[k], F = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { F[i * 3] = a.getX(i); F[i * 3 + 1] = a.getY(i); F[i * 3 + 2] = a.getZ(i); } G.setAttribute(k, new THREE.BufferAttribute(F, 3)); } G.applyMatrix4(o.matrixWorld); M[/lejos/.test(o.name) ? 'lejos' : 'cerca'] = G; M.mat ??= o.material; }); return { ...M, tinta: (c, apaga = 0) => materiaGente(M.mat, { lejos: true, manto: c, apaga }) }; };
   const v = new THREE.Vector3(), vista = []; let T = 0;
@@ -141,7 +144,7 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
   function actualiza(dt, ojo, tope, hora) { // reparte a cada uno en su nivel segun la distancia
     F.actualiza(dt, ojo);
     const dT = Math.max(0, Math.min(.1, (hora - antes) / 1000)); T += dT; antes = hora; tGente.value = T; vista.length = cerca.length = 0; for (const q of CUERPOS) for (const I of tipos[q].multitud) I.count = 0;
-    for (let i = 0; i < S.length; i++) mide(S[i], ojo, i < tope); for (const s of EXTRA) mide(s, ojo, true); for (const s of vista) if (s.k.v) marcha(s, dT); if (propio) mide(propio, ojo, true);
+    for (let i = 0; i < S.length; i++) mide(S[i], ojo, i < tope || S[i].calle); for (const s of EXTRA) mide(s, ojo, true); for (const s of vista) if (s.k.v || s.para) marcha(s, dT); if (propio) mide(propio, ojo, true);
     cerca.sort(porCerca); for (const s of cerca) { const t = tipos[s.q]; if (s.habla && !s.cu && !t.libres.length) { let o = null; for (const x of vista) if (x.cu && x.q === s.q && !x.habla && (!o || x.d > o.d)) o = x; if (o) suelta(o); } if (!s.cu && (s === propio || s.d < A.genteEntera) && t.libres.length) viste(t.libres.pop(), s); }
     // los que estan al lado de un farol que hace sombra van primeros en la lista de dobles, aunque no se vean: esa sombra se dibuja aparte, con esos solos (sombraFaroles, en visor.js)
     for (const s of vista) { const p = s.caja.position; s.alFarol = false; for (const f of faroles) if (f.id !== null && (p.x - f.x) ** 2 + (p.z - f.z) ** 2 < 90) { s.alFarol = true; s.caja.updateMatrix(); anota(tipos[s.q].multitud[3], s); break; } } for (const I of doblesFinos) I.userData.alFarol = I.count;
