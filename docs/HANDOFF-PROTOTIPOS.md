@@ -155,9 +155,10 @@ Los del campo cambian de forma al alejarse. El de media distancia es otro árbol
 ## El pasto
 Está en `mundo/oeste/pasto.js`, explicado arriba de todo. [La página](http://localhost:8000/prototipos/pasto.html) usa ese mismo archivo, así que lo que se prueba ahí es lo del juego. La idea salió de mirar la demo de Grassworks; el código es todo nuestro, porque ese es un producto pago.
 
-**Lo que eligió Facundo el 31/12:** los valores de `CONFIG`. En el panel de la página se cambian los triángulos por hoja y a qué distancia, el largo, el grosor y la cantidad.
+**Lo que eligió Facundo el 31/12:** los valores de `CONFIG`. Después, al sacar el aro que se veía alrededor del jugador, los tres triángulos por hoja pasaron de llegar a 7 metros a llegar a 10. En el panel de la página se cambian los triángulos por hoja y a qué distancia, el largo, el grosor y la cantidad.
 
 - **Qué crece en cada lugar** lo dice `queCrece`: pasto corto, paja, trigo en surcos o nada. En la barranca, el foso y al pie de los muros lo dice `VERDE`, en `visor.js`.
+- **Una hoja es siempre la misma,** de cerca y de lejos. Los anillos (`LADOS`) son para la velocidad: un cuadrado de 4 m son dieciséis de 1 m, con las mismas hojas. Mover `cambia`, en `CONFIG`, no tiene que cambiar la imagen.
 - **Se aplasta** con `pisa(x, z, radio)`. Lo llama `pisan()`, en `visor.js`: el jugador, la gente y los animales grandes. Se levanta en 45 segundos. Faltan las ruedas de las carretas.
 - **De noche** le llega la luz de los faroles, calculada en la punta de cada hoja (`FAROL_EN_PUNTA`, en `materia.js`).
 - **Termina a los 58 metros,** y en campo abierto se nota (tarea 73).

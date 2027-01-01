@@ -4,7 +4,7 @@
 // La idea: la computadora guarda un cuadrado de pasto y la placa lo repite alrededor de la camara. Cada hoja averigua sola, en la placa, donde esta parada:
 //   - tLugar: una imagen de 128 x 128 metros que acompaña a la camara. Dice a que altura esta el piso, cuanto pasto crece, si es corto o paja, y que tan seco esta.
 //   - tPisa: otra, de 64 x 64 metros, con lo que se piso hace poco.
-//   - el azar sale del lugar en el mundo, no del cuadrado: por eso no se nota que se repite.
+//   - el azar sale del lugar en el mundo, no del cuadrado: por eso no se nota que se repite. Y una hoja es siempre la misma, se la mire de cerca o de lejos: al caminar ninguna se cambia por otra.
 // De lejos hay menos hojas y son mas anchas: el piso queda igual de tapado, y ninguna mide menos que un punto de la pantalla (ahi es cuando titilan).
 //
 // Lo que no se hace, para que cueste poco:
@@ -25,7 +25,7 @@ import { parcelaEn, enCasa } from './campo.js';
 // ---------- lo que se puede elegir ----------
 export const CONFIG = { // los valores que eligio el dueño el 31-12
   tramos: [ // de cerca a lejos: cuantos triangulos tiene cada hoja, y hasta cuantos metros. Donde termina el ultimo se termina el pasto
-    { triangulos: 3, hasta: 7 },
+    { triangulos: 3, hasta: 10 },
     { triangulos: 1, hasta: 11.5 },
     { triangulos: 1, hasta: 14 },
     { triangulos: 1, hasta: 58 },
@@ -36,11 +36,12 @@ export const CONFIG = { // los valores que eligio el dueño el 31-12
   grosor: 1.5,   // cuantas veces mas anchas (a 1, de 3 a 7 mm, mas un punto de la pantalla)
   viento: .6,
   pisar: true,   // si se aplasta al caminar
+  cambia: [1.5, 4], // donde termina un anillo y empieza el otro, en veces `tupido`. Es solo para la velocidad: no se tiene que notar
 };
 export const TRIANGULOS = [1, 3, 5, 7, 9, 11, 13], LIMITE = 60; // cuantos puede tener una hoja, y hasta que distancia puede llegar el pasto
 
 const TOPE = 1100, RALEA = 1.8;          // hojas por metro cuadrado, como mucho. Pasado `tupido` quedan (tupido / distancia) ^ RALEA: el ancho crece solo en proporcion a la distancia, porque de lejos se mira casi de costado y unas hojas tapan a otras
-const LADOS = [1, 2, 4], PARTE = [1, .7, .13], CAMBIA = [1.5, 4], BANDA = .88; // los anillos: metros de lado de sus cuadrados, que parte de las hojas guarda cada uno (mas lejos ya no hacen falta todas), y donde termina uno y empieza el otro, en veces `tupido`. Entre BANDA x esa distancia y esa distancia se mezclan
+const LADOS = [1, 2, 4], PARTE = [1, .75, .13]; // los anillos: metros de lado de sus cuadrados, y que parte de las hojas guarda cada uno (mas lejos ya no hacen falta todas). Uno de 2 m son cuatro de 1 m, y uno de 4 son dieciseis: las mismas hojas en el mismo lugar, asi no se ve donde termina un anillo y empieza el otro
 const MAPA = 128, N = 256, MP = MAPA / N; // metros que cubre tLugar, puntos por lado, y cuanto mide un punto
 const CERCA = 16, CRECE = 80;             // al saltar a otro lugar: hasta cuantos metros se averigua en ese mismo cuadro, y a cuantos metros por segundo se extiende el resto a medida que se sabe
 const EMPINADO = 1.4;                    // en una cuesta se ve el suelo de frente, y hacen falta mas hojas por metro: hasta tantas veces
@@ -54,12 +55,12 @@ const HECHOS = {};
 function cuadrado(anillo, triangulos) {
   const ya = HECHOS[anillo + ':' + triangulos]; if (ya) return ya;
   const lado = LADOS[anillo], tramos = (triangulos + 1) / 2, n = TOPE * lado * lado, quedan = Math.round(n * PARTE[anillo]), puntas = tramos * 2 + 1; let s = 1806; const az = () => (s = s * 16807 % 2147483647) / 2147483647;
-  const M = Array.from({ length: 42 * lado * lado }, () => [(az() - .5) * lado, (az() - .5) * lado, .03 + az() ** 2 * .10]);
-  const H = Array.from({ length: n }, (_, i) => { const bajo = i % 10 > 5, m = M[az() * M.length | 0], a = az() * 6.2832, r = m[2] * Math.sqrt(-Math.log(1 - az() * .98)), x = bajo ? (az() - .5) * lado : m[0] + Math.cos(a) * r, z = bajo ? (az() - .5) * lado : m[1] + Math.sin(a) * r; return { x, z, m: bajo ? [x, z] : m, suerte: (.001 + az()) * (bajo ? -1 : 1), t: bajo ? .30 + .70 * az() : .80 * az() }; }).sort((a, b) => a.t - b.t);
+  const M = Array.from({ length: 42 }, () => [az() - .5, az() - .5, .03 + az() ** 2 * .10]); // un metro cuadrado. Los cuadrados mas grandes son este, repetido
+  const H = Array.from({ length: TOPE }, (_, i) => { const bajo = i % 10 > 5, m = M[az() * M.length | 0], a = az() * 6.2832, r = m[2] * Math.sqrt(-Math.log(1 - az() * .98)), x = bajo ? az() - .5 : m[0] + Math.cos(a) * r, z = bajo ? az() - .5 : m[1] + Math.sin(a) * r; return { x, z, m: bajo ? [x, z] : m, suerte: (.001 + az()) * (bajo ? -1 : 1), t: bajo ? .30 + .70 * az() : .80 * az() }; }).sort((a, b) => a.t - b.t);
   const P = new Float32Array(quedan * puntas * 4), Q = new Float32Array(quedan * puntas * 4), I = new Uint32Array(quedan * triangulos * 3); let p = 0, q = 0;
   for (let i = 0; i < quedan; i++) {
-    const { x, z, m, suerte } = H[i], b = i * puntas;
-    for (let k = 0; k <= tramos; k++) for (const l of k < tramos ? [-1, 1] : [0]) { P.set([x, k / tramos, z, l], p); Q.set([m[0], m[1], i / n, suerte], p); p += 4; }
+    const de = Math.floor(i / (lado * lado)), parte = i % (lado * lado), { x, z, m, suerte } = H[de], b = i * puntas; // la hoja, y en cual de los cuadrados de 1 m esta
+    for (let k = 0; k <= tramos; k++) for (const l of k < tramos ? [-1, 1] : [0]) { P.set([x, k / tramos, z, l + 3 * parte], p); Q.set([m[0], m[1], de / TOPE, suerte], p); p += 4; }
     for (let k = 0; k < tramos; k++) { const c = b + k * 2; I[q++] = c; I[q++] = c + 1; I[q++] = c + 2; if (k < tramos - 1) { I[q++] = c + 1; I[q++] = c + 3; I[q++] = c + 2; } }
   }
   return HECHOS[anillo + ':' + triangulos] = { hoja: new THREE.BufferAttribute(P, 4), mata: new THREE.BufferAttribute(Q, 4), indice: new THREE.BufferAttribute(I, 1), hojas: quedan, total: n };
@@ -89,8 +90,8 @@ function queCrece(X, Z, uso, enPlaza, o, k) { // deja en o[k...]: altura del pis
 // ---------- la hoja, en la placa ----------
 const f = (x, d = 1) => x.toFixed(d);
 const HOJA = `
-attribute vec4 hoja,mata;attribute vec3 lugar; // hoja: donde nace, a que altura de la hoja va este punto (0 a 1) y de que lado. mata: el centro de su mata, su turno y su suerte. lugar: el centro del cuadrado, y de que anillo es (mas las hileras, si esta sembrado)
-uniform sampler2D tLugar,tPisa,tLuzP;uniform float uCuanto,uTupido,uHasta,uLargo,uGrosor,uViento,uPisar,uPunto,t,kLuz,cierto,fogDensity;uniform vec2 lTop,uCambia;uniform vec3 sol,solC,lAb,fogColor;centroid varying vec3 vColor;${RUIDO}${FAROL_EN_PUNTA}
+attribute vec4 hoja,mata;attribute vec3 lugar; // hoja: donde nace, a que altura de la hoja va este punto (0 a 1) y de que lado (-1 a 1, mas 3 por el numero del cuadrado de 1 m). mata: el centro de su mata, su turno y su suerte. lugar: el centro del cuadrado, y de que anillo es (mas las hileras, si esta sembrado)
+uniform sampler2D tLugar,tPisa,tLuzP;uniform float uCuanto,uTupido,uHasta,uLargo,uGrosor,uViento,uPisar,uPunto,uRecta,t,kLuz,cierto,fogDensity;uniform vec2 lTop,uCambia;uniform vec3 sol,solC,lAb,fogColor;centroid varying vec3 vColor;${RUIDO}${FAROL_EN_PUNTA}
 #if NUM_DIR_LIGHTS > 0
 struct DirectionalLight{vec3 direction;vec3 color;};uniform DirectionalLight directionalLights[NUM_DIR_LIGHTS];
 #endif
@@ -105,12 +106,15 @@ vec3 colorPiso(vec2 p){float man=fbm(p*.011+3.),mch=fbm(p*.052+17.),z1=fbm(p*.00
 vec2 vuelta(vec2 p,float v){if(mod(v,2.)>.5)p.x=-p.x;if(mod(floor(v*.5),2.)>.5)p.y=-p.y;return v>3.5?p.yx:p;} // el mismo cuadrado, puesto de ocho maneras
 void main(){
  gl_Position=vec4(2.,2.,2.,1.);vColor=vec3(0.); // fuera de la pantalla: asi queda la hoja que no toca dibujar
- vec2 o=lugar.xy;float v=floor(azar(mod(o,64.)+.5)*7.999);vec2 r=vuelta(hoja.xz,v),c=o+vuelta(mata.xy,v),q=o+r;float y=hoja.y,lado=hoja.w;int e=int(lugar.z+.5),surco=e/${SURCO};e-=surco*${SURCO};
- if(surco>0){float w=surco==1?q.x:q.y,m=((floor(w/${f(ENTRE, 6)}+.25)+.25)*${f(ENTRE, 6)}-w)*.88;vec2 k=surco==1?vec2(m,0.):vec2(0.,m);q+=k;c+=k;} // lo sembrado: cada hoja se corre hasta su hilera
- vec4 lu=textureLod(tLugar,q*${f(1 / MAPA, 8)},0.);vec3 aca=cameraPosition-vec3(q.x,lu.x-.02,q.y);float d=length(aca),a1=azar(mod(c,64.)),s=fract(abs(mata.w)+azar(mod(o,64.)+9.7)),s3=fract(s*913.7);
- // cuantas quedan a esta distancia, y si le toca a esta. Entre un anillo y el otro, unas se achican mientras las otras crecen
- float cerca=min(1.,uTupido/d),quedan=pow(cerca,${f(RALEA, 2)})*uCuanto*1.10*max(lu.y,1.)*(1.-smoothstep(uHasta*.72,uHasta,d)),tur=s3*.75;float entra=e<1?1.:smoothstep(uCambia[e-1]*${f(BANDA, 2)},uCambia[e-1],d),sale=e>1?0.:smoothstep(uCambia[e]*${f(BANDA, 2)},uCambia[e],d);
- float k=smoothstep(0.,.25,1.-mata.z/max(quedan,1e-5))*smoothstep(a1-.10,a1+.10,lu.y*1.2-.1)*smoothstep(.25,.6,d)*clamp((entra-tur)*4.,0.,1.)*clamp((tur+.25-sale)*4.,0.,1.);
+ float y=hoja.y,parte=floor((hoja.w+1.5)/3.),lado=hoja.w-3.*parte;int e=int(lugar.z+.5),surco=e/${SURCO};e-=surco*${SURCO};
+ float mide=e<1?1.:e<2?2.:4.;vec2 o=lugar.xy+vec2(mod(parte,mide),floor(parte/mide))+.5-mide*.5; // el centro de su cuadrado de 1 m
+ vec2 oM=mod(o,64.);float v=floor(azar(oM+.5)*7.999);vec2 m=vuelta(mata.xy,v),c=o+fract(m+vec2(azar(oM+3.1),azar(oM+5.3)))-.5,q=c+vuelta(hoja.xz,v)-m; // cada cuadrado corre sus matas y las da vuelta a su manera
+ if(surco>0){float w=surco==1?q.x:q.y,hi=((floor(w/${f(ENTRE, 6)}+.25)+.25)*${f(ENTRE, 6)}-w)*.88;vec2 k=surco==1?vec2(hi,0.):vec2(0.,hi);q+=k;c+=k;} // lo sembrado: cada hoja se corre hasta su hilera
+ vec4 lu=textureLod(tLugar,q*${f(1 / MAPA, 8)},0.);vec3 aca=cameraPosition-vec3(q.x,lu.x-.02,q.y);float d=length(aca),a1=azar(mod(c,64.)),s=fract(abs(mata.w)+azar(oM+9.7)),s3=fract(s*913.7);
+ if(e>0&&d<uCambia[e-1]||e<2&&d>=uCambia[e])return; // la dibuja el otro anillo
+ // cuantas quedan a esta distancia, y si le toca a esta
+ float cerca=min(1.,uTupido/d),quedan=pow(cerca,${f(RALEA, 2)})*uCuanto*1.10*max(lu.y,1.)*(1.-smoothstep(uHasta*.72,uHasta,d));
+ float k=smoothstep(0.,.25,1.-mata.z/max(quedan,1e-5))*smoothstep(a1-.10,a1+.10,lu.y*1.2-.1)*smoothstep(.25,.6,d);
  if(k<.01)return;
  float a2=azar(mod(c,64.)+17.3),bajo=step(mata.w,0.),s2=fract(s*57.31);
  // corto, mediano o paja: lo decide el lugar, y cada mata se aparta un poco
@@ -121,9 +125,9 @@ void main(){
  float ra=smoothstep(.30,.66,fb3(q*.16-W*t*.55)),fz=uViento*(.06+.60*ra)*(.45+.55*smoothstep(.06,.45,h));vec2 cae=fu*h*(.18+.55*s*s+.25*paja*s2)+W*h*fz*.75+fu.yx*vec2(1.,-1.)*h*sin(t*(4.+3.*s2)+s*40.)*.10*uViento*(.3+ra);
  if(surco>0)cae*=.6;cae=mix(cae,normalize(fu+W*.3)*h*.96,pisa);float l=length(cae),tope=h*.96;if(l>tope){cae*=tope/l;l=tope;}float sube=sqrt(max(h*h-l*l,1e-6))*mix(1.,.5,pisa);
  // la hoja es una curva: sale parada y se dobla
- vec3 B=vec3(cae.x*.22,sube*.72,cae.y*.22),C=vec3(cae.x,sube,cae.y),T=normalize(2.*(1.-y)*B+2.*y*(C-B)+vec3(0.,1e-4,0.)),p=2.*y*(1.-y)*B+y*y*C;
+ vec3 B=vec3(cae.x*.22,sube*.72,cae.y*.22),C=vec3(cae.x,sube,cae.y),T=normalize(2.*(1.-y)*B+2.*y*(C-B)+vec3(0.,1e-4,0.)),p=2.*y*(1.-y)*B+y*y*C;float recta=clamp(d/uRecta*1.25-.25,0.,1.);p=mix(p,y*C,recta); // se endereza de a poco, a lo largo de varios metros: cuando le toca quedar en un solo triangulo ya tiene esa forma, y no salta
  // ancho: el de verdad, mas lo que haga falta para tapar igual con menos hojas, mas un punto de la pantalla: asi una hoja sola tambien se ve. De canto casi no se veria: se la gira un poco hacia la camara
- float w=mix(.0034,.0068,s3)*(1.+.25*med)*(1.-.25*bajo)/cerca;w=max((w+uPunto*d)*uGrosor,uPunto*d);w=min(w,h*(.15+.2*uGrosor))*(1.-pow(y,2.6))*k;
+ float w=mix(.0034,.0068,s3)*(1.+.25*med)*(1.-.25*bajo)/cerca;w=max((w+uPunto*d)*uGrosor,uPunto*d);w=min(w,h*(.15+.2*uGrosor))*mix(1.-pow(y,2.6),1.-y,recta)*k;
  vec3 der=normalize(vec3(aca.z,0.,-aca.x)+1e-5),S=vec3(cos(an*1.7),0.,sin(an*1.7));S*=sign(dot(S,der)+1e-5);S=normalize(mix(S,der,.55));
  vec3 va=p+S*lado*w*.5-aca,P=cameraPosition+va;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*va,1.); // va: desde la camara. A 3 km de la plaza, en metros del mundo no alcanzan los decimales para una hoja
  // una hoja es tan fina que el sol la atraviesa: se ilumina siempre la cara que da al sol, y si la camara mira la otra, la luz sale mas verde y mas amarilla
@@ -155,16 +159,16 @@ export function ponerPasto({ esc, uso, enPlaza, config = structuredClone(CONFIG)
   const G = new THREE.Group(); G.name = 'pasto'; esc.add(G);
   const lugares = new Float32Array(N * N * 4), tLugar = new THREE.DataTexture(lugares, N, N, THREE.RGBAFormat, THREE.FloatType), pisado = new Uint8Array(NP * NP), tPisa = new THREE.DataTexture(pisado, NP, NP, THREE.RedFormat, THREE.UnsignedByteType);
   for (const t of [tLugar, tPisa]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; } tPisa.unpackAlignment = 1;
-  const u = Object.fromEntries(['uCuanto', 'uTupido', 'uHasta', 'uLargo', 'uGrosor', 'uViento', 'uPisar', 'uPunto'].map(k => [k, { value: 0 }])), { t, sol, solC, lAb, tLuzP, kLuz, lTop, tRuido, vela, fiesta, uMano, uFar, uPared, tVel, cierto } = U;
+  const u = Object.fromEntries(['uCuanto', 'uTupido', 'uHasta', 'uLargo', 'uGrosor', 'uViento', 'uPisar', 'uPunto', 'uRecta'].map(k => [k, { value: 0 }])), { t, sol, solC, lAb, tLuzP, kLuz, lTop, tRuido, vela, fiesta, uMano, uFar, uPared, tVel, cierto } = U;
   const mat = sinContacto(new THREE.ShaderMaterial({ name: 'pasto', side: THREE.DoubleSide, lights: true, fog: true, vertexShader: HOJA, fragmentShader: 'centroid varying vec3 vColor;void main(){gl_FragColor=vec4(max(vColor,0.),1.);}' }));
   mat.uniforms = Object.assign(THREE.UniformsUtils.merge([THREE.UniformsLib.lights, THREE.UniformsLib.fog]), { t, sol, solC, lAb, tLuzP, kLuz, lTop, tRuido, vela, fiesta, uMano, uFar, uPared, tVel, cierto, tLugar: { value: tLugar }, tPisa: { value: tPisa }, uCambia: { value: new THREE.Vector2() } }, u);
 
   // ---------- los escalones: cada uno es un dibujo, con su cantidad de triangulos y de hojas ----------
   let niveles = LADOS.map(() => []), hasta = 0, cambios = [0, 0], vista = new Float64Array(20), cambio = true;
-  const desde = e => e ? cambios[e - 1] * BANDA : 0, fino = e => Math.min(cambios[e] ?? hasta, hasta); // desde y hasta donde va cada anillo
+  const desde = e => e ? cambios[e - 1] : 0, fino = e => Math.min(cambios[e] ?? hasta, hasta); // desde y hasta donde va cada anillo
   function arma() { // hay que llamarla cada vez que se cambia algo de config, o los ajustes del panel
-    const c = config, tope = Math.min(LIMITE, A.pastoLejos); let ant = 0; const T = c.tramos.map(q => ({ triangulos: q.triangulos, hasta: ant = Math.max(ant, Math.min(tope, q.hasta)) })); hasta = ant; ve = Math.min(ve, hasta); u.uHasta.value = ve; cambios = CAMBIA.map(v => v * c.tupido); mat.uniforms.uCambia.value.fromArray(cambios); cambio = true;
-    Object.entries({ uCuanto: c.cuanto * A.pastoCuanto / 100, uTupido: c.tupido, uLargo: c.largo, uGrosor: c.grosor, uViento: c.viento, uPisar: +c.pisar }).forEach(([k, v]) => { u[k].value = v; });
+    const c = config, tope = Math.min(LIMITE, A.pastoLejos); let ant = 0; const T = c.tramos.map(q => ({ triangulos: q.triangulos, hasta: ant = Math.max(ant, Math.min(tope, q.hasta)) })); hasta = ant; ve = Math.min(ve, hasta); u.uHasta.value = ve; cambios = c.cambia.map(v => v * c.tupido); mat.uniforms.uCambia.value.fromArray(cambios); cambio = true;
+    Object.entries({ uCuanto: c.cuanto * A.pastoCuanto / 100, uTupido: c.tupido, uLargo: c.largo, uGrosor: c.grosor, uViento: c.viento, uPisar: +c.pisar, uRecta: Math.max(.01, ...T.filter(q => q.triangulos > 1).map(q => q.hasta)) }).forEach(([k, v]) => { u[k].value = v; });
     const cortes = [...new Set(T.map(q => q.hasta))]; for (let d = 1.6; d < hasta; d *= 1.25) if (!cortes.some(e => Math.abs(e - d) < e * .12)) cortes.push(d); cortes.sort((a, b) => a - b); // los que elige config, y otros en el medio para no mandar hojas de mas
     const firma = JSON.stringify([T, cambios]); if (firma === arma.firma) return; arma.firma = firma; for (const q of niveles.flat()) { G.remove(q.o); q.g.dispose(); }
     niveles = LADOS.map((lado, anillo) => cortes.map((fin, i) => ({ de: i ? cortes[i - 1] : 0, fin })).filter(({ de, fin }) => fin > desde(anillo) && de < fino(anillo)).map(({ de, fin }) => {

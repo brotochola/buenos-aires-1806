@@ -1754,3 +1754,18 @@ Hacer esa cuenta entera en cada cuadro costaría varios milisegundos, y no hacen
 Las primeras parecían algodón. Una nube de verdad es lisa por abajo y un coliflor por arriba, y eso fue lo que más costó: el ruido que le come el borde tiene que darse vuelta con la altura.
 
 Cuesta alrededor de medio milisegundo de placa por cuadro, y el juego sigue a 60.
+
+## 78. El círculo en el pasto
+
+Caminando por el campo, Facundo vio un círculo de unos dos metros alrededor de su personaje. El pasto cambiaba justo ahí, y el círculo avanzaba con él.
+
+![A la izquierda, antes: a la altura del personaje el pasto cambia de golpe, de hojas largas a otras más finas. A la derecha, ahora](devlog/78-circulo.jpg)
+
+El pasto se dibuja en tres anillos, para que cueste poco: cerca de la cámara están todas las hojas, y más lejos cada vez menos. Pero cada anillo tenía sus propias hojas, repartidas de otra manera. Al cruzar de uno a otro no quedaban menos: se iban todas y salían otras. Eso pasaba a cinco metros de la cámara, que en tercera persona son dos metros adelante del personaje.
+
+- **Ahora los tres anillos tienen las mismas hojas,** cada una en su lugar. Lejos hay menos, y las que quedan no se mueven.
+- **Las hojas se enderezan de a poco.** Las de lejos son un solo triángulo, recto. Antes pasaban de curvas a rectas de golpe, a los siete metros. Ahora lo hacen a lo largo de ocho.
+
+Para medirlo hubo que separar dos cosas que pasan juntas: al caminar cambia todo, porque uno se mueve. Entonces la prueba deja la cámara quieta y le hace creer al pasto que uno avanzó 30 centímetros. Lo que cambia en la foto es lo que salta. Antes era el 15 % de la imagen, todo junto en un aro. Ahora es un 6 % como mucho, repartido.
+
+Cuesta lo mismo que antes.

@@ -99,7 +99,7 @@ npm run ver
 Cuánto trabaja la placa de esta computadora con cada configuración, sin instalar nada (un minuto y medio; los ajustes se escriben como los copia el panel). **La velocidad se mide siempre acá, no en el sitio publicado, y con la ventana de Chrome a la vista:** sin ventana la placa trabaja distinto y los números mienten (devlog, capítulo 59). Las dos primeras ya la abren solas:
 ```
 node pruebas/placa.mjs mercado,vado "alta" "alta sombraHz:30" "maxima"
-node pruebas/pasto.mjs                # si el pasto crece donde el piso está pintado de verde, y si las hojas salen del piso que se ve
+node pruebas/pasto.mjs                # si el pasto crece donde el piso está pintado de verde, si las hojas salen del piso que se ve, y que al caminar no se vea un aro alrededor
 node pruebas/radiografia.mjs mercado alta # en qué se va el tiempo de la placa: el piso, la gente, las paredes, el pasto, el suavizado... (un minuto y medio por lugar)
 node pruebas/saltos.mjs quinta "alta"     # cuánto se nota un cambio de modelo, y cuántos cuadros largos hay corriendo
 node pruebas/carga.mjs                    # la pantalla de carga: cuánto lleva cada parte, y que el juego arranque parejo
