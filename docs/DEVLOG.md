@@ -1538,3 +1538,17 @@ El piso ya tenía surcos y pisadas, pero eran siempre los mismos: pasaba una car
 **Cuánto cuesta.** Casi nada, porque cada marca se dibuja una vez y no en todos los cuadros. En Alta, con ventana, en una GTX 1650, el mercado queda en 12,4 ms de placa con y sin huellas, y entre la gente pasa de 13,1 a 13,2. Siempre a 60 cuadros por segundo. En Liviana y en los teléfonos están apagadas.
 
 **Cómo se comprueba.** [huellas.mjs](../pruebas/huellas.mjs) compara cada marca con el pie del esqueleto en ese instante: las de la gente caen justo, y las de uno a 6 cm. También mira los dos surcos de la carreta, que se borren, que al saltar a otro lugar no quede nada y que el piso no pase de 16 imágenes.
+
+## 65. Los barriles hechos pedazos
+
+Mirando las huellas de cerca apareció otra cosa: el leño que está a un metro de donde arranca el juego tenía agujeros. Y no era el único.
+
+![Arriba, como estaban: el leño, los dos toneles y el cajón, con rajaduras negras. Abajo, los de ahora](devlog/65-mercado.jpg)
+
+**Qué pasaba.** Estos modelos venían con cientos de miles de triángulos y se achicaron a unos dos mil. Pero los triángulos de al lado no estaban soldados entre sí, así que al sacar algunos cada uno se corrió por su cuenta. De lejos no se nota. De cerca se veía el piso a través de las tablas.
+
+**Qué hay ahora** ([mercado.mjs](../blender/mercado.mjs)). Los dos toneles y el cajón son escaneos libres de Poly Haven, de la misma serie que el balde y la canasta: uno con aros de madera, otro con aros de hierro, y un cajón con manijas de soga. Se les sacan triángulos sin abrir las costuras, y se les apagó un poco el color, porque la madera a la intemperie pierde el naranja. El leño está hecho acá: la corteza es una foto de sauce, que es la leña que bajaba del Delta, y los anillos de las puntas están pintados con una cuenta.
+
+**Cuánto cuesta.** Medio mega más de bajada, y la placa trabaja lo mismo: 12,3 ms en el mercado, a 60 cuadros por segundo.
+
+Al cráneo de vaca le quedan rajitas del mismo problema, pero en un hueso viejo parecen grietas.

@@ -99,7 +99,7 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 
 ## Fuentes y licencias
 
-- Texturas: [Poly Haven](https://polyhaven.com), CC0.
+- Texturas, y los toneles, el cajón y la corteza del leño del mercado: [Poly Haven](https://polyhaven.com), CC0.
 - Grabados: Emeric Essex Vidal, *Picturesque Illustrations of Buenos Ayres and Monte Video*, 1820. Digitalización de [Old Book Illustrations](https://www.oldbookillustrations.com/illustrations/market-place/).
 - Planos del Fuerte (c. 1800) y de la plaza (1867): reproducidos en [Arqueología de rescate en la Casa Rosada](https://cau.iaa.fadu.uba.ar/wp-content/uploads/2024/02/Arqueologia_rescate_Casa_Rosada.pdf), Schávelzon y otros.
 - Bandos de 1770 y 1777: [Gutenberg 53421](https://www.gutenberg.org/files/53421/53421-h/53421-h.htm).
