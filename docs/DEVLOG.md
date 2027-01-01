@@ -1614,4 +1614,4 @@ Caminando derecho, el personaje del jugador ya no patinaba. Pero al arrancar cad
 
 Ahora, después de mezclar, se mira cada pie. Si está apoyado queda clavado donde pisó, y la cadera, la rodilla y el tobillo se acomodan para llegar hasta ahí. Cuando la animación lo levanta, vuelve a su lugar en el aire. Si uno frenó con un pie lejos, da un pasito corto y lo junta, de a uno por vez. Al girar, el pie pivotea sobre la punta.
 
-Lo común ahora es que no se corra nada: 0,0 cm caminando y 0,5 corriendo. Parado, además, tenía las botas enterradas 3 cm: la postura era para otro calzado.
+Lo común ahora es que no se corra nada: 0,0 cm caminando y 0,5 corriendo. La peor pisada de tres corridas se corrió 2,5 cm; antes, 47. Parado, además, tenía las botas enterradas 3 cm: la postura era para otro calzado.
