@@ -372,7 +372,7 @@ export function materiaCosa(orig, { propia = false, vert = false, metros = 1, mu
 }
 
 // ---------- suelo ----------
-// uso: la version del campo. Trae de que esta hecho cada lugar en un mapa (tUso: rojo = tierra pisada, verde y azul = surcos en una u otra direccion)
+// uso: la version del campo. Trae de que esta hecho cada lugar en un mapa (tUso: rojo = tierra pisada, verde y azul = surcos en una u otra direccion; los dos juntos sobre tierra pisada = el pasto del fondo de una casa)
 // plaza: la del centro. Trae por donde pasan las carretas y la gente (piso.js)
 export function materiaSuelo(uso, plaza) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }), M = k => (1 / T[k].m).toFixed(4);
@@ -386,7 +386,7 @@ export function materiaSuelo(uso, plaza) {
       #define PASTO 1.
       #define PIE 0.
       #else
-      #define PASTO (gasto.b*(1.-emp)*(1.-pisado))
+      #define PASTO (min(gasto.b,1.)*(1.-emp)*(1.-pisado))
       #define PIE muro
       #endif
       uniform sampler2D tC,tN,bC,bN,pC,pN,hN,tHue;uniform vec4 uHue;uniform float uRel; // en la plaza van justo las 16 imagenes que permite una placa: si hace falta otra, hay que sacar una
@@ -424,7 +424,7 @@ uniform vec4 cajaUso;
       vec2 p=vec2(wP.x,-wP.z),p0=p;gx=dFdx(p);gy=dFdy(p);vec3 V=normalize(cameraPosition-wP),wx=dFdx(wP),wy=dFdy(wP);float dist=length(cameraPosition-wP);
       float a=fbm(p*.035),b=fbm(p*.23+4.);
       #ifdef USO
-      float llano=1.;vec2 uU=vec2((wP.z-cajaUso.x)/cajaUso.z,(wP.x-cajaUso.y)/cajaUso.w);vec4 us=texture2D(tUso,uU);float fuera=abs(vVia.x)-vVia.z,cercaV=1.-smoothstep(170.,300.,dist),borde=9.,tierra=us.r; // fuera: metros hasta el borde del camino
+      float llano=1.;vec2 uU=vec2((wP.z-cajaUso.x)/cajaUso.z,(wP.x-cajaUso.y)/cajaUso.w);vec4 us=texture2D(tUso,uU);float deFondo=min(us.g,us.b)*smoothstep(.35,.60,us.r);us.rgb-=deFondo*vec3(2.,1.,1.);float salto=(abs(dFdx(vVia.x))+abs(dFdy(vVia.x)))/(length(gx)+length(gy)),fuera=vVia.z<.1||salto>2.?30.:abs(vVia.x)-vVia.z,cercaV=1.-smoothstep(170.,300.,dist),borde=9.,tierra=us.r; // fuera: metros hasta el borde del camino. A mitad de camino entre dos calles, la distancia salta de un lado al otro y pasa por cero: sin salto, ahi se pintaba una senda que no existe
       if(cercaV>0.&&fuera<8.75){float ce=cercaV*(1.-smoothstep(2.,6.5,fuera+(F3(p*.3+8.,.3)-.45)*5.)),abierto=textureLod(tUso,uU,3.5).r; // en medio de una plaza de tierra el camino no tiene banquina de pasto
        abierto=smoothstep(.45,.80,abierto+(F3(p*.13+3.,.13)-.45)*.35);if(vVia.z>=.1)borde=fuera+.9+(FB(p*.06+5.,.06)-.5)*9.+(F3(p*.22+2.,.22)-.45)*7.+(F3(p*1.5,1.5)-.45)*2.4;tierra=mix(us.r,max(1.-smoothstep(-.9,1.3,borde),abierto),ce);}
       if(us.r>.075&&fuera>-3.65)tierra=max(tierra,smoothstep(.35,.70,us.r+(F3(p*.4+6.,.4)-.45)*.5)*smoothstep(.2,4.2,fuera+(F3(p*.35+4.,.35)-.45)*7.));
@@ -485,7 +485,7 @@ uniform vec4 cajaUso;
       float fino=fb3(p*1.7),claro=0.,ar=min(1.,us.g+us.b),en=0.;if(tierra<.62)claro=smoothstep(.64,.78,FB(p*.09+41.,.09)+(fino-.45)*.35)*.62;if(ar>.22)en=smoothstep(.22,.42,ar)*(1.-tierra); // en: tierra arada
       float pas=(1.-max(tierra,claro))*(1.-max(pared,barrial));pas=clamp(mix(pas,smoothstep(.30,.62,pas*.8+(fino-.45)*.55+h*.18),1.-smoothstep(60.,140.,dist)),0.,1.);bool pelada=pas<1.||en>0.;
       #else
-      float pas=(1.-llano)*(1.-smoothstep(-6.6,-7.6,wP.y))*1.25,ralo=gasto.b*(1.-emp)*(1.-pisado)*.7;if(ralo>0.)pas+=ralo*smoothstep(.50,.72,FB(p*.06+31.,.06)+muro*.10);pas=min(pas,1.);bool pelada=emp<1.;
+      float pas=(1.-llano)*(1.-smoothstep(-6.6,-7.6,wP.y))*1.25,verdor=max(gasto.b-1.,0.),ralo=min(gasto.b,1.)*(1.-emp)*(1.-pisado)*(.7+.3*verdor);if(ralo>0.)pas+=ralo*smoothstep(.50,.72,FB(p*.06+31.,.06)+muro*.10+verdor*.34);pas=min(pas,1.);bool pelada=emp<1.;
       #endif
       // el color de la tierra: donde el pasto esta cerrado, o abajo de las piedras, no hace falta la foto
       vec3 gruesa=vec3(1.);if(pelada){gruesa=leerG(bC,GI,p+.4,${(1 / T.terron.m * .83).toFixed(4)})/vec3(${T.terron.p});gruesa=mix(vec3(dot(gruesa,vec3(.33))),gruesa,.55);

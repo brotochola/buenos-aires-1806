@@ -1866,3 +1866,36 @@ Había gente que entraba caminando en las casas. Facundo preguntó si teníamos 
 No usamos campos de direcciones (*flowfields*), que es lo que hacen los juegos con multitudes. Sirven cuando cientos van al mismo lugar. Acá cada uno va a una esquina distinta.
 
 La prueba nueva no le cree al mapa: tira un rayo entre cada paso y el siguiente, contra las paredes de verdad.
+
+## 86. Atrás de las casas
+
+La última captura era de un interior de manzana: un descampado con pasto. ¿Qué había ahí en 1806? ¿Más casas, como un PH? ¿Huertas? ¿Gallinas?
+
+![A la izquierda, antes. A la derecha, ahora. Abajo, dos fondos desde adentro](devlog/86-fondos.jpg)
+
+Hubo que investigarlo. Está todo, con las fuentes, en [la ficha](referencias/fondos.md). En resumen: cada casa tenía su propio fondo, angosto y largo. El pasillo con varias casas es de mucho después.
+
+- **Ahora cada casa tiene el suyo.** El juego reparte cada manzana como se repartía de verdad. Las ocho manzanas pegadas a la Plaza tienen el frente modelado a mano, y se les repartió el medio, que era un baldío de 60 metros de lado.
+- **Adentro hay lo que dicen los papeles:** el pozo, el horno de pan, la ramada para la sombra, la letrina lo más lejos posible, gallinas, naranjos, higueras y durazneros, un parral, un cantero de cebollas.
+- **Lejos de la Plaza hay más verde.** Los fondos son más anchos, con más frutales y más tunas.
+- **Había demasiados aljibes.** El aljibe, con su brocal de mármol, era de casa rica. El resto tenía un pozo con balde. Ahora hay uno de cada tres.
+
+La primera versión tenía una tapia prolija, con tejas, entre todas las casas. Facundo miró las fotos y preguntó: ¿de verdad había paredes dividiendo los terrenos? Volvimos a las fuentes, y no en todos. A fines del 1700 se mandaba una y otra vez cerrar los lotes con tapia, con pared o aunque fuera con tunas, señal de que muchos seguían abiertos. Entonces ahora hay de todo: tapias con tejas, otras con el filo comido por la lluvia, algunas desmoronadas, cercos de tuna, y fondos que se juntan con el del vecino. Cuánto había de cada cosa no lo dice nadie: eso lo elegimos nosotros.
+
+Después preguntó otra cosa: ¿no habría pasto en esos patios? Todo tierra parecía un desierto. Tenía razón. En 1772, un marino que miró la ciudad contó que entre las casas se veían "muchos verdores y árboles". Ahora hay fondos verdes, otros a medias y otros pelados. La tierra queda donde se pisa todos los días: atrás de la casa, al pie del pozo y del horno, en los caminitos que van de uno a otro y donde escarban las gallinas.
+
+El pasto destapó un error viejo. En el medio de las manzanas apareció una senda finita, en escalera, que no llevaba a ningún lado. El piso guarda en cada punto la distancia a la calle más cercana, con signo: de un lado más, del otro menos. Justo entre dos calles el signo cambia, la cuenta pasa por cero, y el juego creía que ahí había una calle. Estaba desde siempre; sobre la tierra no se notaba.
+
+No hubo que modelar nada: el horno, el pozo, las plantas y las gallinas ya estaban en el campo. Lo único nuevo es la letrina.
+
+Hubo un tropiezo. Son más de 6.000 troncos, pozos, hornos y cercos contra los que uno puede chocar, y la física los repasaba a todos en cada paso, aunque estuvieran a diez cuadras: costaba la mitad más que antes. Ahora solo existen los que están a 45 metros, y se van cambiando al caminar.
+
+Medido en la GTX 1650, en Alta, con la ventana a la vista, dos vueltas intercaladas de cada versión. Es todo lo de los capítulos 80 a 86 junto:
+
+| Milisegundos de placa | Antes | Ahora | Cuadros ahora |
+|---|---|---|---|
+| Adentro de un fondo con pasto | 11,3 y 12,1 | 11,2 y 10,5 | 60 |
+| Una calle | 13,5 y 22,2 | 12,7 y 12,2 | 60 |
+| Desde el aire | 15,5 y 15,6 | 16,1 y 16,0 | 60 |
+
+El 22,2 no cuenta: algo más usó la placa en ese momento. La física pasó de 1,9 y 2,0 ms por paso a 2,3 y 2,1.

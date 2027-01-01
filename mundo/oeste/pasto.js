@@ -77,13 +77,13 @@ function pintado(X, Z, pisado, fuera, uso) {
 }
 function queCrece(X, Z, uso, enPlaza, o, k) { // deja en o[k...]: altura del piso, cuanto pasto (0 a 1, y hasta EMPINADO en una cuesta), corto o paja (menos de 0: mas corto todavia, de tan pisado), y que tan seco. Devuelve para donde van las hileras, si esta sembrado: 0 no, 1 a lo largo de z, 2 a lo largo de x
   if (enMalla(X, Z)) { const y = sueloMalla(X, Z); enPlaza(X, Z, y, PL3); o[k] = y; o[k + 1] = PL3[0]; o[k + 2] = PL3[1]; o[k + 3] = PL3[2]; return 0; }
-  const y = suelo(X, Z), man = ruido(X * .05, Z * .05, 31), [pisado, arado, rumbo] = uso(X, Z); let hay = 1, surco = 0;
+  const y = suelo(X, Z), man = ruido(X * .05, Z * .05, 31), [pisado, arado, rumbo, fondo] = uso(X, Z); let hay = 1, surco = 0;
   if (enCasa(X, Z, .15) || y < -7.9 && !banado(X, Z)) hay = 0;
   if (hay) { via(X, Z, V4, 0); hay = pintado(X, Z, pisado, Math.abs(V4[0]) - V4[2], uso); }
   if (hay) { orilla(X, Z, OR); if (OR.baja > .06) hay *= .75 * suave(.40, .60, OR.agua) * (1 - suave(.40, .60, OR.corte)); }
   if (hay) { if (laguna(X, Z) * 3.6 > .5) hay = 0; if (hay && arado > .45 && pisado < .4) { if (arado > .66 && parcelaEn(X, Z)?.cul === 'trigo') { surco = rumbo; hay *= .62 * suave(.14, .34, ruido(X * .11, Z * .11, 79)); } else hay = 0; } } // la tierra arada esta pelada, salvo donde ya nacio el trigo
   if (hay && Math.abs(V4[0]) - V4[2] > 3 && parcelaEn(X, Z)?.cul === 'alfalfa') hay *= .25; if (hay && banado(X, Z) > .5) hay *= .5;
-  const patio = hay > 0 && !surco && enCasa(X, Z, 5 + man * 9); if (patio) hay *= .62; // en el patio de una casa el pasto esta comido por las aves y pisado: es corto y ralo
+  const patio = hay > 0 && !surco && (fondo > .03 || enCasa(X, Z, 5 + man * 9)); if (patio) hay *= .62; // en el patio de una casa el pasto esta comido por las aves y pisado: es corto y ralo
   o[k] = y; o[k + 1] = Math.max(0, (hay - .08) / .92); o[k + 2] = patio ? man * .4 : pisado > .3 ? -.45 * suave(.3, .7, pisado) : man; o[k + 3] = Math.max(0, Math.min(1, (ruido(X * .021, Z * .021, 57) - .36) * 4)); return surco; // de menos de .08 no se veia nada, y se mandaban las hojas igual
 }
 
@@ -154,7 +154,7 @@ void main(){
  vColor=mix(co*luz+brillo,fogColor+solC*pow(max(dot(va/L,sol),0.),7.)*.22*step(0.,sol.y),1.-exp(-pow(fogDensity*L*(.35+.95*aire),1.35)));
 }`;
 
-// uso(x, z): que hay en ese lugar del campo: [pisado, arado, rumbo de los surcos]. enPlaza(x, z, y, o): lo mismo de la ciudad, que ya viene resuelto (y: la altura del piso): deja en o cuanto pasto, si es corto o paja, y que tan seco
+// uso(x, z): que hay en ese lugar del campo: [pisado, arado, rumbo de los surcos, fondo de una casa]. enPlaza(x, z, y, o): lo mismo de la ciudad, que ya viene resuelto (y: la altura del piso): deja en o cuanto pasto, si es corto o paja, y que tan seco
 export function ponerPasto({ esc, uso, enPlaza, config = structuredClone(CONFIG) }) {
   const G = new THREE.Group(); G.name = 'pasto'; esc.add(G);
   const lugares = new Float32Array(N * N * 4), tLugar = new THREE.DataTexture(lugares, N, N, THREE.RGBAFormat, THREE.FloatType), pisado = new Uint8Array(NP * NP), tPisa = new THREE.DataTexture(pisado, NP, NP, THREE.RedFormat, THREE.UnsignedByteType);

@@ -10,7 +10,7 @@ const SUELTOS = ['ombu', 'higuera', 'sauce', 'naranjo', 'tala', 'ceibo'], tramo 
 let D = null, setos = null, enPedazo = null, listo = null; const hechos = new Map(), id = (i, j) => (i + 512) * 1024 + j + 512;
 export const cargaCampo = () => listo ??= fetch(new URL('datos.json', import.meta.url)).then(r => { if (!r.ok) throw new Error('datos.json: HTTP ' + r.status); return r.json(); }).then(prepara);
 export const datos = () => D;
-const anota = (x0, x1, z0, z1, que, v) => { for (let i = Math.floor(x0 / LADO); i <= Math.floor(x1 / LADO); i++) for (let j = Math.floor(z0 / LADO); j <= Math.floor(z1 / LADO); j++) { const k = id(i, j); let e = enPedazo.get(k); if (!e) enPedazo.set(k, e = { parcelas: [], setos: [], casas: [], cosas: [], arboles: [] }); e[que].push(v); } };
+const anota = (x0, x1, z0, z1, que, v) => { for (let i = Math.floor(x0 / LADO); i <= Math.floor(x1 / LADO); i++) for (let j = Math.floor(z0 / LADO); j <= Math.floor(z1 / LADO); j++) { const k = id(i, j); let e = enPedazo.get(k); if (!e) enPedazo.set(k, e = { parcelas: [], setos: [], casas: [], cosas: [], arboles: [], gallineros: [] }); e[que].push(v); } };
 const punto = (x, z, que, v) => enLaguna(x, z) || anota(x, x, z, z, que, v);
 export const hechoEnPlaza = (x, z) => Math.abs(x) < 480 && z > -545;
 // el casco denso de afuera de la plaza lo hace otro archivo (las casas de las manzanas): con true, aca no se ponen ni sus casas ni sus iglesias ni sus aljibes
@@ -46,11 +46,16 @@ export function prepara(j) {
   setos = new Float32Array(S); for (let i = 0; i < S.length; i += 5) if (!enCasa(S[i], S[i + 1], .8)) punto(S[i], S[i + 1], 'setos', i); return D;
 }
 export let enCasa = () => null;
+// lo del interior de las manzanas del centro (mundo/ciudad/fondos.js). Lo manda la ciudad, antes de que alguien pida un pedazo
+export function agrega({ cosas, arboles, tunas, gallineros }) {
+  for (const c of cosas) punto(c[1], c[2], 'cosas', c); for (const [x, z, n, e, g] of arboles) punto(x, z, 'arboles', [x, z, PLANTAS.indexOf(/\d$/.test(n) ? n : n + 0), e, g]); for (const q of gallineros) punto(q[0], q[1], 'gallineros', q); hechos.clear();
+  for (const [ax, az, bx, bz] of tunas) { const l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / tramo)), g = Math.atan2(az - bz, bx - ax); for (let k = 0; k < n; k++) { const x = ax + (bx - ax) * (k + .5) / n, z = az + (bz - az) * (k + .5) / n; punto(x, z, 'arboles', [x, z, TUNA, l / n / tramo, g + (H2(x, z, 23) < .5 ? Math.PI : 0)]); } }
+}
 
 // un pedazo del campo, con todo lo que tiene. plantas: [x, y, z, modelo, tamaño, giro]... se calculan recien cuando alguien las pide
 // Se guardan todos los que haya (son unos 2000): cada vez que uno camina 5 metros se miran los 625 de alrededor, y rehacerlos traba el juego un decimo de segundo
 export function pedazo(i, j) {
-  const k = id(i, j); let r = hechos.get(k); if (r) return r; const e = enPedazo?.get(k), x0 = i * LADO, z0 = j * LADO; let P = null; r = { i, j, x: x0, z: z0, get plantas() { return P ??= plantasDe(e, x0, z0); }, casas: e?.casas || [], cosas: e?.cosas || [], parcelas: e?.parcelas || [] };
+  const k = id(i, j); let r = hechos.get(k); if (r) return r; const e = enPedazo?.get(k), x0 = i * LADO, z0 = j * LADO; let P = null; r = { i, j, x: x0, z: z0, get plantas() { return P ??= plantasDe(e, x0, z0); }, casas: e?.casas || [], cosas: e?.cosas || [], parcelas: e?.parcelas || [], gallineros: e?.gallineros || [] };
   if (hechos.size > 4000) hechos.delete(hechos.keys().next().value); hechos.set(k, r); return r;
 }
 function plantasDe(e, x0, z0) {

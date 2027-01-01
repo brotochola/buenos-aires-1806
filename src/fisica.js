@@ -30,7 +30,7 @@ async function arranca() {
   pies = mundo.createCharacterController(.02); pies.enableAutostep(.45, .12, false); pies.enableSnapToGround(.3); pies.setMaxSlopeClimbAngle(.92); pies.setMinSlopeSlideAngle(1.05); pies.setApplyImpulsesToDynamicBodies(false); // el empujon se hace a mano, ver empuja()
   for (const k in CAJAS) PULPE[k] = CAJAS[k].map(([a0, a1, b0, b1, h0, h1]) => mundo.createCollider(C.cuboid((b1 - b0) / 2, (h1 - h0) / 2, (a1 - a0) / 2).setTranslation(ESQUINA[0] - (b0 + b1) / 2, (h0 + h1) / 2, ESQUINA[1] - (a0 + a1) / 2))); puertas();
   for (const d of antes) RECIBE[d.t](d); prox = clock(); bucle();
-  await choques(RAPIER, mundo).then(f => { campo = f; }).catch(e => { console.error(e); postMessage({ t: 'falla', txt: 'No se pudo cargar el campo: ' + (e?.message || e) }); }); while (!firme) await new Promise(r => setTimeout(r, 50)); /* las paredes las manda el dibujo */ postMessage({ t: 'carga', k: 'firme', ya: true }); postMessage({ t: 'lista' });
+  await choques(RAPIER, mundo).then(f => { campo = (x, z) => { if (f(x, z)) enElFondo(x, z); }; }).catch(e => { console.error(e); postMessage({ t: 'falla', txt: 'No se pudo cargar el campo: ' + (e?.message || e) }); }); while (!firme) await new Promise(r => setTimeout(r, 50)); /* las paredes las manda el dibujo */ postMessage({ t: 'carga', k: 'firme', ya: true }); postMessage({ t: 'lista' });
 }
 // la pulperia: de dia las puertas cerradas; de noche abiertas, con los muebles. Si amanece con uno adentro, aparece en la vereda
 const PULPE = {}; function puertas() {
@@ -83,13 +83,19 @@ function cuerpoYCamara() {
   kCam += (k - kCam) * (k < kCam ? .45 : .06); // se acerca de golpe y se aleja despacio
 }
 
+// los pozos, los hornos y los arboles de atras de las casas (mundo/ciudad/fondos.js) son mas de 6.000, y Rapier los repasa a todos en cada paso: un milisegundo mas. Solo estan los que el que juega tiene a 45 metros, y se cambian cada diez que camina
+let FONDO = null, deFondo = []; function enElFondo(x, z, R = 45) {
+  if (!FONDO) return; for (const c of deFondo) mundo.removeCollider(c, false); deFondo = []; const cerca = (a, b, r) => (a - x) ** 2 + (b - z) ** 2 < (R + r) ** 2;
+  for (const q of FONDO.fijos) if (cerca(q[0], q[2], q[4])) deFondo.push(fijo(q)); for (const q of FONDO.troncos) if (cerca(q[0], q[2], 0)) deFondo.push(tronco(q));
+}
+const fijo = ([bx, by, bz, g, hx, hy, hz, ox, oy, oz]) => mundo.createCollider(C.cuboid(hx, hy, hz).setTranslation(bx + ox * Math.cos(g) + oz * Math.sin(g), by + oy, bz - ox * Math.sin(g) + oz * Math.cos(g)).setRotation({ x: 0, y: Math.sin(g / 2), z: 0, w: Math.cos(g / 2) })), tronco = ([x, y, z, r, h]) => mundo.createCollider(C.cylinder(h / 2, r).setTranslation(x, y + h / 2, z));
+
 // ---------- gente, animales, carretas y cosas: la lista la arma el dibujo cuando los crea ----------
 let G = [], QUIEN = new Map(), CARRO = null, COSAS = [], tope = 0, n = 0;
 const MASA = { barril: 38, barrica: 30, cajon: 14, balde: 2.5, canasta: 2, tinaja: 6, olla: 5, banco: 5, tronco: 26, craneo: 3, soga: 4, trigo: 30 };
 function vida(d) {
   G = d.gente.map(g => { const b = mundo.createRigidBody((g.pts || g.boyero || g.rol === 'vecino' ? B.kinematicPositionBased() : B.fixed()).setTranslation(g.x, g.y, g.z)), c = mundo.createCollider(g.jinete ? C.cuboid(.34, 1.1, .95).setTranslation(0, 1.1, 0) : C.capsule(.6, .23).setTranslation(0, .83, 0), b); return { ...g, b, c, si: true, esq: 0, lado: 1, ritmo: 1, apuro: 1, i: g.i || 0 }; }); for (const g of G) if (deCalle(g)) { g.puesto = false; g.x = g.z = GUARDADO; } QUIEN = new Map(G.map(g => [g.c.handle, g]));
-  for (const [bx, by, bz, g, hx, hy, hz, ox, oy, oz, que] of d.fijos) { const c = mundo.createCollider(C.cuboid(hx, hy, hz).setTranslation(bx + ox * Math.cos(g) + oz * Math.sin(g), by + oy, bz - ox * Math.sin(g) + oz * Math.cos(g)).setRotation({ x: 0, y: Math.sin(g / 2), z: 0, w: Math.cos(g / 2) })); if (que) PISO.push([c, que]); }
-  for (const [tx, ty, tz, r, h] of d.troncos) mundo.createCollider(C.cylinder(h / 2, r).setTranslation(tx, ty + h / 2, tz));
+  for (const q of d.fijos) { const c = fijo(q); if (q[10]) PISO.push([c, q[10]]); } for (const q of d.troncos) tronco(q); FONDO = d.fondos; enElFondo(x, z);
   if (d.carro) { const c = d.carro, b = mundo.createRigidBody(B.kinematicPositionBased().setTranslation(c.x, 0, c.z)); mundo.createCollider(C.cuboid(1.2, 1.5, 2.1).setTranslation(0, 1.5, 0), b); mundo.createCollider(C.cuboid(1.0, .75, 1.3).setTranslation(0, .75, 5), b); CARRO = { ...c, y: 0, b, i: 1, anda: 1 }; }
   COSAS = d.cosas.slice(0, MAXC).map(o => { // cada una con la forma mas simple que le calza. Nacen dormidas: no cuestan nada hasta que alguien las toca
     const b = mundo.createRigidBody(B.dynamic().setTranslation(o.p[0], o.p[1], o.p[2]).setRotation({ x: o.q[0], y: o.q[1], z: o.q[2], w: o.q[3] }).setSleeping(true).setLinearDamping(.25).setAngularDamping(2.2)), [hx, hy, hz] = o.h;
@@ -100,7 +106,7 @@ function vida(d) {
 // por donde camina la gente (caminos.js): se arma una sola vez, cuando ya llegaron las paredes, las cosas fijas y las calles
 let CAM = null, MUROS = null, FIJOS = null, buscadas = 0; const PALOS = []; function caminos() {
   if (CAM || !MUROS || !FIJOS || !TRAMOS) return; const X = TRAMOS.flatMap(t => [t[0], t[2]]), Z = TRAMOS.flatMap(t => [t[1], t[3]]), c = creaCaminos({ x0: Math.min(-130, ...X) - 30, x1: Math.max(130, ...X) + 30, z0: Math.min(-200, ...Z) - 30, z1: Math.max(330, ...Z) + 30 }); c.paredes(...MUROS);
-  for (const [bx, by, bz, g, hx, hy, hz, ox, oy, oz, que] of FIJOS.fijos) { const a = bx + ox * Math.cos(g) + oz * Math.sin(g), b = bz - ox * Math.sin(g) + oz * Math.cos(g), h = piso(a, b); if (!que && by + oy - hy < h + 1.7 && by + oy + hy > h + .25) c.caja(a, b, g, hx, hz); } for (const [a, , b, r] of [...FIJOS.troncos, ...PALOS]) c.disco(a, b, r); for (const [a0, a1, b0, b1, h0, h1] of [...CAJAS.siempre, ...CAJAS.dia]) if (h1 > 1) c.caja(ESQUINA[0] - (b0 + b1) / 2, ESQUINA[1] - (a0 + a1) / 2, 0, (b1 - b0) / 2, (a1 - a0) / 2); // las puertas de la pulperia
+  for (const [bx, by, bz, g, hx, hy, hz, ox, oy, oz, que] of [...FIJOS.fijos, ...FONDO.fijos]) { const a = bx + ox * Math.cos(g) + oz * Math.sin(g), b = bz - ox * Math.sin(g) + oz * Math.cos(g), h = piso(a, b); if (!que && by + oy - hy < h + 1.7 && by + oy + hy > h + .25) c.caja(a, b, g, hx, hz); } for (const [a, , b, r] of [...FIJOS.troncos, ...FONDO.troncos, ...PALOS]) c.disco(a, b, r); for (const [a0, a1, b0, b1, h0, h1] of [...CAJAS.siempre, ...CAJAS.dia]) if (h1 > 1) c.caja(ESQUINA[0] - (b0 + b1) / 2, ESQUINA[1] - (a0 + a1) / 2, 0, (b1 - b0) / 2, (a1 - a0) / 2); // las puertas de la pulperia
   c.cierra([[0, -35], [0, 30], ...TRAMOS.map(t => [(t[0] + t[2]) / 2, (t[1] + t[3]) / 2])]); CAM = c; MUROS = FIJOS = null; for (const g of G) despega(g); CALLE?.corta();
 }
 const libre = (a, b, lejos = 2) => !CAM || !CAM.tapa(a, b) ? [a, b] : CAM.cerca(a, b, lejos), despega = g => { g.hacia = null; g.suelto = false; if (!CAM || !g.pts || g.siempre || g.x > 9e5) return; const p = libre(g.x, g.z, 8); if (p) { [g.x, g.z] = p; ubica(g); } }; // despega: al que quedo adentro de algo lo pone en el lugar libre mas cercano

@@ -9,10 +9,10 @@ import { materia, materiaSuelo, materiaPlanta, materiaLejos, materiaArroyo, mate
 import { suelo, GRILLA } from '../../src/terreno.js';
 import { hayOrilla, orilla, alFilo, bordes, aguaLaguna, via, banado, cauce, hondura, AGUA, llano, sueloCampo, lomas, H2, ruido, aLaVia, ARROYOS, LAGOS, RIACHUELO, CAMINOS, CALLES, HUELLAS, alaCosta } from './relieve.js';
 import { COSTA, LLANOS } from './trazos.js';
-import { cargaCampo, datos, pedazo, LADO, PLANTAS, MEMBRILLO, TAPIA, RANCHO, hechoEnPlaza, OESTE } from './campo.js';
+import { cargaCampo, agrega, datos, pedazo, LADO, PLANTAS, MEMBRILLO, TAPIA, RANCHO, hechoEnPlaza, OESTE } from './campo.js';
 import { casa, Molde } from './casas.js';
 import { paradas } from './paradas.js';
-import { A } from '../../src/ajustes.js'; // hasta donde va cada cosa: planta entera, planta simple, foto, casas y pasto
+import { suave } from '../../src/datos.js'; import { A } from '../../src/ajustes.js'; // hasta donde va cada cosa: planta entera, planta simple, foto, casas y pasto
 import { ponerPasto } from './pasto.js';
 import { ponerSembrados } from './sembrados.js';
 import { ponerMatas } from './matas.js';
@@ -27,9 +27,9 @@ const conFina = (s, f) => { s.userData.hacer = f; return s; };
 const NUEVOS = { naranjo0: 'naranjo0', durazno0: 'durazno0', durazno1: 'durazno1', durazno2: 'durazno0', sauce0: 'sauce0', pita0: 'cerco0' }, DE_AL_LADO = { sauce0: 20, pita0: 7 };
 
 // enPlaza: que pasto crece en la ciudad, que la arma visor.js (ver pasto.js)
-export async function ponerOeste({ esc, falla, enPlaza = (x, z, y, o) => { o.fill(0); } }) {
+export async function ponerOeste({ esc, falla, fondos = null, enPlaza = (x, z, y, o) => { o.fill(0); } }) { // fondos: lo del interior de las manzanas del centro (mundo/ciudad/fondos.js)
   const G = new THREE.Group(); G.visible = false; esc.add(G); const grupos = { piso: new THREE.Group(), agua: new THREE.Group(), lejos: new THREE.Group(), casas: new THREE.Group(), cosas: new THREE.Group(), pasto: new THREE.Group(), matas: new THREE.Group() }; for (const g of Object.values(grupos)) G.add(g);
-  const [, J, bin, tHojas, tLejos, tCor] = await Promise.all([cargaCampo(), fetch(SITIO + 'mundo/oeste/modelos.json').then(r => r.json()), fetch(SITIO + 'mundo/oeste/modelos.bin').then(r => r.arrayBuffer()), ...['hojas.webp', 'lejos.webp', 'corteza.jpg'].map(n => cargaTextura(SITIO + 'mundo/oeste/tex/' + n)), cargaMallas()]);
+  const [, J, bin, tHojas, tLejos, tCor] = await Promise.all([cargaCampo(), fetch(SITIO + 'mundo/oeste/modelos.json').then(r => r.json()), fetch(SITIO + 'mundo/oeste/modelos.bin').then(r => r.arrayBuffer()), ...['hojas.webp', 'lejos.webp', 'corteza.jpg'].map(n => cargaTextura(SITIO + 'mundo/oeste/tex/' + n)), cargaMallas()]); if (fondos) agrega(fondos);
   for (const t of [tHojas, tLejos, tCor]) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; } tCor.wrapS = tCor.wrapT = THREE.RepeatWrapping; for (const t of [tHojas, tLejos]) { t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; }
 
   // ---------- de que esta hecho cada lugar: un plano de 4 m por punto, dibujado una sola vez ----------
@@ -37,7 +37,10 @@ export async function ponerOeste({ esc, falla, enPlaza = (x, z, y, o) => { o.fil
   x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.setTransform(0, 1 / paso, 1 / paso, 0, -CU.z0 / paso, -CU.x0 / paso); // de aca en mas se dibuja en metros del juego: (x, z)
   const poli = p => { x.beginPath(); for (let i = 0; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.closePath(); }, linea = (p, a, c) => { x.strokeStyle = c; x.lineWidth = a; x.beginPath(); for (let i = 0; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.stroke(); }; x.lineJoin = 'round';
   D.parcelas.forEach((p, i) => { const c = D.cultivos[p[1]], P = p.slice(3), dir = H2(i, 3) < .5, v = c === 'trigo' ? 150 + H2(i, 4) * 105 : c === 'rastrojo' ? 130 : c === 'huerta' ? 175 + H2(i, 4) * 60 : 0; if (!v) return; poli(P); x.fillStyle = dir ? `rgb(0,${v | 0},0)` : `rgb(0,0,${v | 0})`; x.fill(); });
-  for (const p of D.manzanas) { poli(p); x.fillStyle = '#b00000'; x.fill(); } for (const a of D.abiertos) { poli(a.p); x.fillStyle = a.t === 'corrales' ? '#d00000' : a.id === 'plaza-flores' ? '#c00000' : '#780000'; x.fill(); }
+  for (const p of D.manzanas) { poli(p); x.fillStyle = '#b00000'; x.fill(); }
+  // el pasto del fondo de las casas: verde y azul a la vez, que en el campo no pasa. El rojo queda como estaba, porque de ahi sale que la calle es de tierra y no tiene banquina de pasto
+  if (fondos) { for (const [a, b, c, d, v] of fondos.verdes) { x.fillStyle = `rgb(176,${80 * v | 0},${80 * v | 0})`; x.fillRect(a, c, b - a, d - c); } x.lineCap = 'round'; for (const [a, c, b, d, r] of fondos.pelados) linea([a, c, b + .01, d], r * 2, '#b00000'); x.lineCap = 'butt'; }
+  for (const a of D.abiertos) { poli(a.p); x.fillStyle = a.t === 'corrales' ? '#d00000' : a.id === 'plaza-flores' ? '#c00000' : '#780000'; x.fill(); }
   for (const p of HUELLAS) linea(p, 4.5, '#c00000'); for (const p of CALLES) linea(p, 9.5, '#ff0000'); for (const c of CAMINOS) linea(c.p, c.a, '#ff0000'); for (const [t, a, b, mx, mz] of D.casas) { x.fillStyle = 'rgba(190,0,0,.75)'; x.beginPath(); x.ellipse(a, b, mx * .5 + 4, mz * .5 + 4, 0, 0, 7); x.fill(); } for (const [a, b, r] of D.corrales) { x.fillStyle = '#e00000'; x.beginPath(); x.arc(a, b, r + 1, 0, 7); x.fill(); }
   for (const [a, b, r] of LLANOS) { if (r > 20) continue; x.fillStyle = 'rgba(200,0,0,.9)'; x.beginPath(); x.arc(a, b, 13, 0, 7); x.fill(); } for (const c of canchas()) { x.fillStyle = '#e00000'; x.beginPath(); x.ellipse(c.x, c.z, 5.5, 8.5, -c.g, 0, 7); x.fill(); } // la tierra pisada de la puerta, y la cancha de taba
   for (const r of paradas()) for (const [a, b, m] of [...r.carretas.map(q => [q[0], q[1], q[3] ? 13 : 6]), ...r.reses.map(q => [q[0], q[1], 8]), ...r.fogones.map(q => [q[0], q[1], 5]), ...r.toldos.map(q => [q[0], q[1], 4.5]), ...r.cueros.map(q => [q[0], q[1], 3])]) { x.fillStyle = 'rgba(205,0,0,.8)'; x.beginPath(); x.arc(a, b, m, 0, 7); x.fill(); }
@@ -48,8 +51,8 @@ export async function ponerOeste({ esc, falla, enPlaza = (x, z, y, o) => { o.fil
   const tUso = new THREE.DataTexture(new Uint8Array(px.buffer.slice(0)), w, h); tUso.magFilter = THREE.LinearFilter; tUso.minFilter = THREE.LinearMipmapLinearFilter; tUso.generateMipmaps = true; tUso.anisotropy = 8; tUso.needsUpdate = true;
   const usoEn = (a, b) => { const i = Math.floor((b - CU.z0) / paso), j = Math.floor((a - CU.x0) / paso); return i < 0 || j < 0 || i >= w || j >= h ? 0 : (j * w + i) * 4; };
 
-  const OU = [0, 0, 0], en = (i, j, k) => px[(Math.min(h - 1, Math.max(0, j)) * w + Math.min(w - 1, Math.max(0, i))) * 4 + k], uso = (x, z) => { // lo mismo pero mezclando los cuatro puntos de alrededor, como lo lee la placa: cuan pisado, cuan arado, y para donde van los surcos (1: a lo largo de z)
-    const a = (z - CU.z0) / paso - .5, b = (x - CU.x0) / paso - .5, i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, lee = k => ((en(i, j, k) * (1 - u) + en(i + 1, j, k) * u) * (1 - v) + (en(i, j + 1, k) * (1 - u) + en(i + 1, j + 1, k) * u) * v) / 255, g = lee(1), s = lee(2); OU[0] = lee(0); OU[1] = Math.max(g, s); OU[2] = g > s ? 1 : 2; return OU; };
+  const OU = [0, 0, 0, 0], en = (i, j, k) => px[(Math.min(h - 1, Math.max(0, j)) * w + Math.min(w - 1, Math.max(0, i))) * 4 + k], uso = (x, z) => { // lo mismo pero mezclando los cuatro puntos de alrededor, como lo lee la placa: cuan pisado, cuan arado, y para donde van los surcos (1: a lo largo de z)
+    const a = (z - CU.z0) / paso - .5, b = (x - CU.x0) / paso - .5, i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, lee = k => ((en(i, j, k) * (1 - u) + en(i + 1, j, k) * u) * (1 - v) + (en(i, j + 1, k) * (1 - u) + en(i + 1, j + 1, k) * u) * v) / 255, g = lee(1), s = lee(2), r = lee(0), f = Math.min(g, s) * suave(.35, .60, r); OU[0] = r - f * 2; OU[1] = Math.max(g, s) - f; OU[2] = g > s ? 1 : 2; OU[3] = f; return OU; };
   // cuan pisado es el lugar a grandes rasgos: lo que lee el piso con textureLod(tUso, uU, 3.5). La placa achica el mapa de a mitades, cada una sacada de la anterior, y aca se hace igual: con un promedio de 45 m a secas daba .63 donde la placa lee .73
   const gruesos = []; for (let a = { W: w, H: h, d: px, paso: 4 }, n = 1; n <= 4; n++) { const W = a.W >> 1, H = a.H >> 1, d = new Uint8Array(W * H); for (let j = 0; j < H; j++) { const v = (j + .5) * a.H / H - .5, j0 = Math.floor(v), q = v - j0, r = j0 * a.W, s = Math.min(j0 + 1, a.H - 1) * a.W; for (let i = 0; i < W; i++) { const u = (i + .5) * a.W / W - .5, i0 = Math.floor(u), p = u - i0, i1 = Math.min(i0 + 1, a.W - 1); d[j * W + i] = (a.d[(r + i0) * a.paso] * (1 - p) + a.d[(r + i1) * a.paso] * p) * (1 - q) + (a.d[(s + i0) * a.paso] * (1 - p) + a.d[(s + i1) * a.paso] * p) * q + .5; } } a = { W, H, d, paso: 1 }; if (n > 2) gruesos.push(a); }
   uso.ancho = (x, z) => { let s = 0; for (const { W, H, d } of gruesos) { const a = (z - CU.z0) / (CU.z1 - CU.z0) * W - .5, b = (x - CU.x0) / (CU.x1 - CU.x0) * H - .5, i = Math.max(0, Math.min(W - 2, Math.floor(a))), j = Math.max(0, Math.min(H - 2, Math.floor(b))), u = a - i, v = b - j, k = j * W + i; s += ((d[k] * (1 - u) + d[k + 1] * u) * (1 - v) + (d[k + W] * (1 - u) + d[k + W + 1] * u) * v) / 510; } return s; };
@@ -160,7 +163,7 @@ export async function ponerOeste({ esc, falla, enPlaza = (x, z, y, o) => { o.fil
   { let t = performance.now(); const { x0, x1, z0, z1 } = OESTE, todas = async (L, f) => { for (let x = Math.floor(x0 / L) * L; x <= x1; x += L) for (let z = Math.floor(z0 / L) * L; z <= z1; z += L) { f(x, z); if (performance.now() - t > 8) { await new Promise(r => setTimeout(r)); t = performance.now(); } } }; await todas(LEJOS, fotoDe); await todas(LADO * 2, casasDe); await cede(); juntar(grupos.casas); await cede(); }
   const alrededor = c => { for (const [L, lado, r] of [[fotos, LEJOS, A.plantaFoto * 1.15], [barrios, LADO * 2, A.casasCampo]]) for (const q of L) q.o.visible = Math.hypot(Math.max(0, Math.abs(q.x - c.x) - lado / 2), Math.max(0, Math.abs(q.z - c.z) - lado / 2)) < r; }; // hasta el borde del pedazo
 
-  const pasto = ponerPasto({ esc: grupos.pasto, uso, enPlaza }), terrones = ponerTerrones(grupos.matas), sembrados = await ponerSembrados(grupos.matas, usoEn, px, conFina), matas = ponerMatas(grupos.matas, usoEn, px, materiaPlanta, conFina);
+  const pasto = ponerPasto({ esc: grupos.pasto, uso, enPlaza }), terrones = ponerTerrones(grupos.matas), sembrados = await ponerSembrados(grupos.matas, usoEn, px, conFina, fondos?.canteros), matas = ponerMatas(grupos.matas, usoEn, px, materiaPlanta, conFina);
   // ---------- en cada cuadro ----------
   let daSombra = true; const CERCA = 60, va = new THREE.Vector3(), ulS = new THREE.Vector3(1e9, 0, 0), ulC = new THREE.Vector3(1e9, 0, 0), ulP = new THREE.Vector3(1e9, 0, 0); let primera = true;
   function cuadroOeste(cam, alto, dt, llego) { // alto: puntos de alto del lienzo. llego: en este cuadro la camara salto a otro lugar
