@@ -408,10 +408,16 @@ function leeSondas(t, top, ab) { const c = new OffscreenCanvas(960, 960), x = c.
 // cuanto se aclara lo horneado. A la mañana el cielo daba 0,22 de lo que da el sol en el piso, y con el sol a 22 grados y sin nubes es cerca de 0,44: las sombras salian negras. Con esto queda en 0,39.
 // Con el sol en el horizonte, casi toda la luz del piso es la del cielo
 const CIELO = { amanecer: 1.9, manana: 1.75, atardecer: 1.9 };
+// los faroles de mano no estan en la luz guardada: lo que llega de ellos a un punto, con las mismas unidades y la misma cuenta que velas(), en materia.js
+const deMano = p => { let s = 0; for (const m of U.uMano.value) { if (m.w <= 0) break; const r = (m.x - p.x) ** 2 + (m.y - p.y) ** 2 + (m.z - p.z) ** 2, w = Math.max(0, 1 - r / 40); s += w * w * (.45 / (r * .7 + .35) + .25 / (r * .6 + 1.8)); } return s * .29 * prende; };
+const DEVUELVE = { senora: 1.4, senor: 1.15, negro: .45, negra: .2 }; // cuanta luz devuelve la piel, al lado de la de los demas
 const CIERRA = .21; function acostumbra(dt, ya) {
   const pu = PUL?.adentro(cam.position) || 0, pc = OE?.adentro(cam.position) || 0; // con las velas tan cerca, el ojo se cierra
-  const p = cam.position, i = ((p.x + 150) / 1.25) | 0, j = ((p.z + 170) / 1.25) | 0; let q = 1; if (OJO.d && U.kLuz.value && !E.orbita && i >= 1 && j >= 1 && i < 239 && j < 239 && p.y < 8) { let s = 0; const h = p.y < 1 ? 0 : p.y < 3.1 ? 1 : 2; for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) s += OJO.d[(h * 240 + j + b) * 240 + i + a]; q = clamp((OJO.ref * .62 / Math.max(s / 5, 1e-5)) ** .62, 1, 3.2); }
+  const p = cam.position, i = ((p.x + 150) / 1.25) | 0, j = ((p.z + 170) / 1.25) | 0; let q = 1; if (OJO.d && U.kLuz.value && !E.orbita && i >= 1 && j >= 1 && i < 239 && j < 239 && p.y < 8) { let s = 0; const h = p.y < 1 ? 0 : p.y < 3.1 ? 1 : 2; for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) s += OJO.d[(h * 240 + j + b) * 240 + i + a]; s = s / 5 + deMano(p); q = clamp((OJO.ref * .62 / Math.max(s, 1e-5)) ** .62, 1, 3.2); }
+  if (CH.con) CH.q = CH.con.q; if (CH.k && prende > .02) { const s = deMano(CH.c) * (DEVUELVE[CH.q] || 1); q += (Math.min(q, Math.max(.22, .055 / Math.max(s, 1e-5))) - q) * suave(0, 1, CH.k); } // el que conversa con un farol en la mano tiene la cara al lado de la llama: se quemaba entera, blanca
   q *= 1 + .45 * suave(330, 700, Math.max(Math.abs(p.x), -p.z)) * suave(15.5, 16.8, E.hora) * suave(19, 17.5, E.hora); // en campo abierto, con el sol bajo, el ojo se abre un poco mas
+  // en una charla se mide la luz en la cara, como haria un fotografo: mas clara con el sol atras o en el horizonte (ahi casi todos estan a la sombra de las casas), y un poco mas oscura si le da de frente
+  if (CH.k && prende < .9) { const d = v1.copy(p).sub(CH.c).setY(0).normalize(), c = d.x * luzDir.x + d.z * luzDir.z, alto = suave(.1, .35, luzDir.y); q *= 1 + suave(0, 1, CH.k) * (1 - prende) * (Math.max(.6 * suave(.35, -.25, c), .45 * (1 - alto)) * (1.6 - .6 * Math.min(1, DEVUELVE[CH.q] || 1)) - .22 * alto * suave(.3, .8, c)); }
   q += (CIERRA - q) * pu; q *= 1 + (prende > .02 ? -.42 : 2.2) * pc; OJO.k = ya ? q : OJO.k + (q - OJO.k) * (1 - Math.exp(-dt * (q > OJO.k ? .9 : 2.2))); R.toneMappingExposure = OJO.base * OJO.k;
 }
 let PUL = null, tablaLuz = null; const LUCES = { hay: -1, pide: -1 }, cualMomento = () => MOMENTOS.reduce((a, b, i) => Math.abs(b.hora - E.hora) < Math.abs(MOMENTOS[a].hora - E.hora) ? i : a, 0);

@@ -1576,3 +1576,17 @@ Las tres cosas tienen su perilla en los ajustes, en «Imagen». En Liviana, en M
 **Cuánto cuesta.** En Alta, con ventana, en una GTX 1650: 0,3 ms de placa siempre, y 0,5 más durante una charla. Sigue a 60 cuadros por segundo.
 
 **Cómo se comprueba.** [lente.mjs](../pruebas/lente.mjs) cuenta los puntos rotos de mañana y de noche, y dibuja el mismo cuadro con y sin lente: la cara tiene que conservar todo su detalle, el fondo perderlo, y el brillo aclarar solo al lado de las luces.
+
+## 67. Caras a la sombra y a la luz del farol
+
+Con la cámara tan cerca, las caras pasaron a ser lo más importante de la pantalla, y tenían tres problemas.
+
+![Arriba como eran, abajo como quedaron: el hombre y la vendedora al atardecer, el paisano a la mañana, y el señor y la mujer de noche](devlog/67-caras.jpg)
+
+- **Una franja roja pintada en la cara.** La piel deja pasar un poco de luz, y en el borde entre el sol y la sombra se ve rojiza. Esa cuenta sumaba el rojo aunque a la cara no le diera nada de sol. Ahora el rojo nunca es más que una parte de la luz que de verdad llega.
+- **Ojos como agujeros.** A la sombra no reflejaban nada, y el marrón del iris quedaba negro. Ahora reflejan el cielo que les toca y el iris es más claro.
+- **De noche, quemadas.** El ojo del juego se abre para la oscuridad, once veces más que de día, y no se enteraba del farol que uno levanta para verle la cara al otro: salía blanca. Ahora también cuenta los faroles de mano, y se cierra hasta cuatro veces según cuánta luz devuelve cada piel. La piel conserva el color cálido de la vela.
+
+**La luz se mide en la cara,** como haría un fotógrafo. Al empezar una charla, la imagen se aclara de a poco si el sol queda atrás del que habla o está en el horizonte, y se oscurece apenas si le da de frente. Al despedirse vuelve a lo normal.
+
+**Nadie se cruza en el medio.** El que camina esquivaba a uno y al otro, pero el hueco entre los dos le parecía camino libre. En cinco charlas en los lugares con más paso, había alguien en el medio en 41 de 873 cuadros. Ahora rodean la charla entera: ninguno en 872, y el que más se acercó pasó a 1,8 m.

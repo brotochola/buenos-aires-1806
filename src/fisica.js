@@ -120,6 +120,7 @@ function gente() {
     if (!g.pts) { if (g.g !== g.g0) [g.g] = gira(g.g, g.g0, H * 2); continue; }
     const [px, pz] = g.pts[g.i], dx = px - g.x, dz = pz - g.z; g.viaja = (g.viaja || 0) + H; if (Math.hypot(dx, dz) < (g.jinete ? 2 : .8) || g.viaja > 150) { g.i = (g.i + 1) % g.pts.length; g.viaja = 0; continue; }
     if ((n + i) % 10 === 0) { const l = g.jinete ? 3.2 : 1.5, a = topa(g, g.g, l); g.freno = a < (g.jinete ? 1.35 : .42) ? .25 : 1; if (a < l) { if (g.esq <= 0) g.lado = topa(g, g.g - .8, l) >= topa(g, g.g + .8, l) - .05 ? -1 : 1; g.esq = .7; } } // mira metro y medio adelante, y si hay algo dobla para el lado libre
+    if (charla?.g && !g.jinete) { const a = (x + charla.g.x) / 2 - g.x, b = (z + charla.g.z) / 2 - g.z, s = Math.sin(g.g), c = Math.cos(g.g); if (a * a + b * b < 5 && a * s + b * c > 0) { if (g.esq <= 0) g.lado = a * c - b * s > 0 ? -1 : 1; g.esq = .5; } } // no se cruza entre dos que conversan: los rodea
     if (g.esq > 0) g.esq -= H; const [ng, d] = gira(g.g, g.esq > 0 ? g.g + g.lado * .9 : Math.atan2(dx, dz), H * (g.jinete ? .8 : 2)); g.g = ng; const p = g.v * H * (d > 1 ? .3 : 1) * (g.freno ?? 1); g.x += Math.sin(g.g) * p; g.z += Math.cos(g.g) * p; g.y = piso(g.x, g.z); g.b.setNextKinematicTranslation({ x: g.x, y: g.y, z: g.z }); if (g.jinete) g.b.setNextKinematicRotation({ x: 0, y: Math.sin(g.g / 2), z: 0, w: Math.cos(g.g / 2) }); }
 }
 function carreta() { // dobla despacio; el boyero va al lado de la yunta. Si estas adelante, frena
