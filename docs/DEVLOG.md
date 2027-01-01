@@ -1425,3 +1425,27 @@ La leyenda dice que los túneles de la plaza unían el Cabildo, San Ignacio, la 
 **El tráiler.** `pruebas/trailer.mjs` filma tomas dentro del juego. Mientras graba, el reloj de los tres hilos anda más lento, así la placa llega a cada cuadro con la calidad al máximo.
 
 **Lo que falta.** Probarlos en un teléfono de verdad (79), entrar al Cabildo (77) y la mina de julio de 1806 (78).
+
+## 61. Un arma en la mano
+
+Facundo pidió disparos y golpes en primera persona, con *Outlaws* y *Hunt: Showdown* como referencia. Las armas todavía no están elegidas, así que primero se hizo el sistema, con siete piezas **provisorias**, una por comportamiento: larga de un tiro, corta de un tiro, de perdigones, hoja corta, hoja larga, asta y arrojadiza. No son armas de 1806 ni pretenden serlo.
+
+![Disparo, humo, baqueta, cebado, la bolsa y el fogonazo de noche](devlog/61-armas.jpg)
+
+**Cada arma es un renglón.** Tiempos, pasos de la recarga, alcance, dispersión y golpe están en `mundo/armas/lista.js`. Cuando haya un modelo de Blender, se escribe ahí su archivo. Si le falta una pieza, esa pieza no se mueve y el resto anda.
+
+**Un tiro y a recargar.** La llave cae, prende la cazoleta y un instante después sale el tiro. Quedan el humo, que se abre y se va, y entre 6 y 8 segundos de trabajo: pólvora, bala, baqueta y cebado. Se puede cortar en cualquier momento, y sigue en el paso en que quedó.
+
+**Que ningún clic se pierda.** Los hilos comparten memoria, y ahí solo queda lo último que se escribió: un clic corto podía pasar sin que la física lo viera. Por eso viaja cuántas veces se apretó, y no si está apretado. La física decide a qué se le pega y avisa una sola vez.
+
+**El tiro al blanco** está en la playa, al norte del Fuerte: más de cien metros planos, sin gente, con la barranca a un lado y el río al otro. Hay cinco tablas entre 10 y 82 metros, cinco botellas y dos bolsas. Las tablas se caen, las botellas se rompen, y a los pocos segundos vuelven.
+
+**A nadie se lo puede herir.** La bala se termina en el vecino o en el animal, sin marca ni polvo.
+
+![Las siete piezas de prueba y el arma en un túnel](devlog/61-piezas.jpg)
+
+**De noche y bajo tierra.** El fogonazo alumbra alrededor usando los lugares libres de los faroles de mano: una lámpara nueva obligaba a rehacer todos los materiales.
+
+**Un tropiezo.** Mientras corrían las pruebas, a Facundo se le trababa el mouse. Usaban la misma placa a toda prioridad, y una hacía el clic que captura el mouse. No se comprobó cuál de las dos cosas era: ahora van con prioridad baja, y la captura es de mentira.
+
+**Lo que falta.** Elegir y modelar las armas (80), las manos (82) y los sonidos definitivos (83). No se midió cuánto le suman a la placa.

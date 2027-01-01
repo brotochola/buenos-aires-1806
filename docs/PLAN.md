@@ -29,6 +29,17 @@ Lo que ya se decidió sobre el juego y no hay que volver a discutir. **Lo que fa
 - **El payador** toca pero no canta.
 - **Ojo con las fechas de la música:** el acordeón se inventó en 1829, así que no va. Guitarra sí. El cielito y la vidalita podrían ser un poco posteriores: revisarlo.
 
+**Las armas** (Facundo, 1/1/2027).
+- **Referencias:** *Outlaws* en cómo se juega y *Hunt: Showdown* en cómo se ve y en el tipo de armas. Con la misma estética que el resto del juego.
+- **Sin enemigos por ahora.** Se tira y se golpea a blancos de práctica: tablas, botellas y bolsas.
+- **A los vecinos y a los animales no se los puede herir.** Ni el tiro ni el golpe les hacen nada.
+- **Recarga intermedia:** un tiro y a recargar, con los pasos de verdad acortados a entre 6 y 8 segundos. Se puede interrumpir.
+- **En tercera persona, sacar un arma pasa a primera,** y guardarla vuelve a la vista de antes.
+- **Se llevan todas desde el inicio.**
+- **Cruz fija en el centro,** y se dispara desde la cadera. No se apunta por la mira.
+- **Solo en computadora.** En el teléfono el juego queda sin armas.
+- **Lo que decidió Claude y Facundo todavía no confirmó:** la F saca y guarda; con un arma en la mano, la V la guarda y pasa a tercera; conversar, volar o mirar desde arriba la guarda; en los túneles se puede usar; el clic corta la recarga; la arrojadiza se recupera sola al pasar cerca, o desde lejos con la R; nadie reacciona a los tiros; los blancos están en la playa, al norte del Fuerte, y tienen su botón de vista; la cuenta de aciertos no se guarda.
+
 **La tertulia.** Sale del mismo texto que pasó Facundo para la pulpería: https://actosenlaescuela.com/vida-en-buenos-aires-en-1810/
 
 **El mapa y la brújula.** "Como en el GTA": se abre con la M, se marca a dónde ir, y la brújula va arriba, en español.

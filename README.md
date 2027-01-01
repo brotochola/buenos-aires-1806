@@ -4,7 +4,7 @@ La Plaza Mayor y la Plaza del Fuerte de Buenos Aires en tiempos de las Invasione
 
 **Verla:** https://buenos-aires-1806.vercel.app/
 
-**V** (o la rueda del mouse) cambia entre tercera y primera persona. Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio salta, E habla, L abre la libreta. De 1 a 4 cambia el momento del día y R deja pasar el tiempo. G es el modo Dios: vuelo libre, Espacio sube y C baja. T muestra cuánto tarda cada proceso y M el minimapa.
+**V** (o la rueda del mouse) cambia entre tercera y primera persona. Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio salta, E habla, L abre la libreta. De 1 a 4 cambia el momento del día y R deja pasar el tiempo. **F saca y guarda el arma** (solo en computadora): con ella en la mano, clic izquierdo dispara o pega, clic derecho golpea, R recarga, y la rueda o los números cambian de arma. Las armas son provisorias, y los blancos están en la vista "Tiro al blanco". G es el modo Dios: vuelo libre, Espacio sube y C baja. T muestra cuánto tarda cada proceso y M el minimapa.
 
 ## Qué hay en cada carpeta
 
@@ -26,10 +26,12 @@ En la raíz están la página (`index.html`) y seis carpetas. No hay build: lo q
 | `principal.js` | El hilo de la página: teclado, mouse y panel. Arranca los otros dos |
 | `pinta.js` | El hilo de dibujo: three.js sobre un OffscreenCanvas. Lo que hace está en `dibujo/` |
 | `fisica.js` | El hilo de física: Rapier (WASM) |
+| `punteria.js` | Las armas en el hilo de física: a qué se le pega, los blancos y la que se arroja |
 | `datos.js`, `terreno.js`, `ajustes.js`, `rutas.js` | Lo que comparten: medidas, vistas, columnas, la forma del piso, los parámetros del dibujo y de dónde se baja todo |
 | `pagina/` | El panel, el mapa, las conversaciones y el sonido |
 | `dibujo/visor.js`, `materia.js` | La escena, y los materiales con su luz |
 | `dibujo/imagen.js`, `faroles.js`, `marca.js` | La sombra de los rincones y el color final, las sombras a la luz de los faroles, y la marca del destino |
+| `dibujo/arma.js`, `humo.js`, `blancos.js` | El arma en la mano, el humo y las marcas, y los blancos |
 | `dibujo/estreno.js`, `juntar.js`, `recorte.js`, `detalle.js` | Que ande rápido: no dibujar lo que la placa todavía no preparó, juntar dibujos, mandar solo lo que se ve y fundir un modelo con otro |
 | `lib/` | three.js, Rapier, ink y sab-polyfill, listos para importar desde un worker. `armar.mjs` los vuelve a generar |
 
@@ -48,6 +50,7 @@ En la raíz están la página (`index.html`) y seis carpetas. No hay build: lo q
 | `carteles/` | Los nombres de calles y negocios, y en qué pared va cada uno |
 | `mapa/` | El mapa de 1806 en código, del río a Flores |
 | `tuneles/` | Los túneles: bajo el Cabildo, la Manzana de las Luces y la plaza. `trazado.js` tiene la red en números, y `cavar.mjs` saca de ahí las mallas con su luz, en piezas |
+| `armas/` | Las armas en números, cómo se manejan y dónde están los blancos de práctica. Por ahora son piezas provisorias |
 | `cabildo/` | La planta baja del Cabildo, cuarto por cuarto. Todavía no se usa en el juego |
 | `cielo/` | Estrellas reales y Vía Láctea, y el código que las arma |
 
@@ -64,6 +67,7 @@ En la raíz están la página (`index.html`) y seis carpetas. No hay build: lo q
 | `docs/HANDOFF.md` | Para retomar el proyecto en otro chat: estado, reglas y trampas conocidas |
 | `docs/BACKLOG.md`, `docs/PLAN.md` | Lo que falta, en orden y con número, y las decisiones ya tomadas |
 | `docs/DEVLOG.md` | Cómo se hizo, capítulo por capítulo y con imágenes |
+| `docs/ARMAS-MODELOS.md` | Cómo se entrega el modelo de un arma: ejes, medidas y nombres |
 | `docs/referencias/` | Investigación con fuentes: el río, la naturaleza, el camino al oeste, la pulpería, planos y grabados |
 
 ## Cambiar algo y regenerar

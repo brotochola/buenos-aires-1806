@@ -59,6 +59,7 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | Campo, del centro a Flores | `mundo/oeste/` (ver abajo) |
 | Brújula, mapa con la M y destino | `guia.js` (todo eso, en el hilo principal) y `marca.js` (la columna de chispas en el lugar). Lee `mundo/mapa/mapa.svg` y `OESTE` de `mundo/oeste/campo.js`: si cambian las distancias, no hay que tocar nada. Prueba: `pruebas/mapa.mjs` |
 | Plantas del centro | `mundo/plantas/plantas.js` (modelos, y dónde van en las manzanas de la plaza), `plantasDelPatio()` y `plantasDelFrente()` en `mundo/ciudad/casas.js` (dónde van en el resto). Las hojas y flores se dibujan con `node mundo/plantas/dibuja.mjs` |
+| Armas y blancos | `mundo/armas/`: `lista.js` (cada arma es un renglón, con sus números), `manejo.js` (en qué anda la mano: la máquina de estados, sin física ni dibujo) y `blancos.js` (dónde está cada uno). `src/punteria.js`, en el hilo de física, decide a qué se le pega, arriba y en los túneles. `src/dibujo/arma.js` (el arma en la mano y los modelos), `formas.js` (las formas provisorias), `humo.js` (humo, polvo, fogonazo y marcas) y `blancos.js`. `src/pagina/armas.js` (teclas y pantalla) y `ruidos.js`. Cómo se entrega un modelo: [ARMAS-MODELOS.md](ARMAS-MODELOS.md) |
 | Carteles | `mundo/carteles/` (`nombres.js` dice qué dice cada uno y qué calle es cada eje; `ubicar.mjs` busca la pared; `carteles.js` los dibuja). Fuentes en `docs/referencias/carteles.md` |
 | Mapa | `mundo/mapa/` (`mapa.js` se edita, `mapa.json` lo lee el juego) |
 | Investigación | `docs/referencias/*.md` |
@@ -99,6 +100,7 @@ node pruebas/tirones.mjs "alta"           # de la plaza al campo recién abierto
 node pruebas/noche.mjs                    # las sombras de los faroles y el color de las llamas
 node pruebas/viaje.mjs                    # cuánto se traba al saltar de una vista a otra, y quién la frena
 node pruebas/ropa.mjs                    # el editor de personajes: la tela, la piel que asoma, el uso con clics y cuánto cuesta. Con el nombre de una parte, solo esa
+node pruebas/armas.mjs                    # las armas: disparo, recarga, golpes, blancos, vecinos, túneles y las teclas de siempre. Sin ventana y sin sacarle el mouse a nadie. Con `cuentas`, solo la máquina de estados, un segundo
 node pruebas/memoria.mjs                  # que ningún hilo lea un paso a medio escribir. Cuatro segundos, sin navegador
 ```
 Fotos automáticas, con Playwright instalado. Cada vista tarda unos 2 minutos sin placa de video y la hora va de 0 a 24:
@@ -129,6 +131,9 @@ python ropa_junta.py ../../mundo/pulperia/ropa /tmp/r*.npz
 - **Mover una iglesia es en dos lugares:** `mundo/mapa/mapa.js` y la llamada a `iglesia()` en `plaza.py`.
 - Después de tocar `plaza.py` hay que correr toda la cadena, o el modelo y su luz no coinciden.
 - Lo chico y curvo toma la luz de las sondas y no de la imagen: lo decide la expresión `MENUDO`, que está repetida en `visor.js` y `hornear.py`.
+- **Los clics viajan como contadores** (`M.GATILLO`, `M.GOLPE`, `M.RECARGA`), no como "apretado": las columnas compartidas guardan solo lo último, y un clic corto se perdería. Lo que pasó (un tiro, un golpe) sale de la física como mensaje numerado, `{ t: 'arma' }`, a la página y al dibujo.
+- **Lo que esté vivo lleva `vivo` en su choque** (`collider.vivo = 1`): ahí se termina la bala, sin marca. Si se suma gente o un animal con choque propio, marcarlo. `mat` dice de qué es una pared o un objeto, para el polvo.
+- **El arma en la mano se dibuja en el 4 % más cercano de la profundidad** (`depthRange`), así no atraviesa paredes. Bajo tierra cambia de escena y de materiales: `preparaAbajo()`, en `arma.js`.
 - Si se cambia un material, cambiar también su `customProgramCacheKey`.
 - Una normal al revés se ve gris o negra: revisar el sentido de las caras.
 - Los scripts de `blender/gente/` tienen rutas fijas a `/home/claude/gente/`: ahí van los archivos de la rama `fuentes-pesadas`.
@@ -155,6 +160,7 @@ python ropa_junta.py ../../mundo/pulperia/ropa /tmp/r*.npz
 - El sitio online es igual al repo.
 
 ## Sin verificar
+- Cuánto le suman las armas a la placa y al procesador, medido con ventana. Guardadas no mandan ni dibujan nada, pero los blancos de la playa se dibujan siempre que se los ve.
 - Cuántos cuadros por segundo da el centro nuevo en su notebook: entre 600 y 1.100 llamadas de dibujo y entre 1,3 y 2 millones de triángulos por vista. Si anda lento, bajar `LEJOS` y `LEJISIMO` en `mundo/ciudad/ciudad.js`.
 - Si en 1806 San Ignacio ya tenía la segunda torre. La del sur es de 1686; la fecha de la otra no apareció.
 - Cuántos cuadros por segundo da el campo en su notebook. Se dibuja entre 0,5 y 2,5 millones de triángulos, menos que la plaza (4 millones).

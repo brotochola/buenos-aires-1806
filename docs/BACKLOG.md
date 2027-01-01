@@ -1,6 +1,6 @@
 # Backlog
 
-Todo lo que falta hacer en el juego, en orden. Actualizado el 31/12/2026.
+Todo lo que falta hacer en el juego, en orden. Actualizado el 1/1/2027.
 
 - **Cada tarea tiene un número fijo.** Para pedir una, alcanza con "hacé la 5". El número no indica el orden: lo que está más arriba va antes.
 - **Acá va solo lo que falta.** Lo que se termina se borra de acá y se cuenta en [DEVLOG.md](DEVLOG.md).
@@ -11,6 +11,7 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 31/12/2026.
 | # | Tarea | Está lista cuando |
 |---|---|---|
 | 79 | **Los túneles, en un teléfono de verdad.** Están en el juego (capítulo 60 del devlog) y se probaron solo en computadora | Se baja, se camina y se sube en el teléfono de Facundo sin trabarse |
+| 80 | **Armas en primera persona** (Facundo, 1/1/2027), en la rama `armas`. El sistema anda con piezas provisorias (capítulo 61 del devlog): falta elegir las armas, modelarlas según [el contrato](ARMAS-MODELOS.md) y pasarlo a `main` | Las armas elegidas están en el juego con su modelo, y Facundo probó cómo se tira y se recarga |
 | 62 | **Los árboles cambian de forma con la distancia** (Facundo, en Corrales de Miserere: "queda mal"). El de media distancia no es el de cerca simplificado: es otro, generado con menos ramas. El de lejos es una foto de un solo costado | Propuesto, espera el sí de Facundo: sacar el del medio del de cerca, con las mismas ramas y menos hojas, más grandes, cada una en su lugar; y de lejos, varias fotos alrededor del árbol |
 | 53 | **La cara del parroquiano del pañuelo:** la patilla y el pelo salen negros, macizos, a la luz de las velas |
 | 57 | **Probar los controles de "Campo"** del panel uno por uno |
@@ -23,6 +24,7 @@ Nada de esto frena el resto, salvo donde se aclara.
 
 | # | Qué | Para qué |
 |---|---|---|
+| 81 | **Probar las armas provisorias** en "Tiro al blanco" y decir si van los tiempos, el retroceso, el humo y las decisiones que tomé yo ([lista](PLAN.md#cómo-tiene-que-ser-cada-cosa)) | Frena terminar la 80. Cambiar un tiempo o un alcance es tocar un número en `mundo/armas/lista.js` |
 | 70 | **Mirar en el juego los animales, las plantas y el pasto,** y decir qué no va. Hay cosas que decidí yo: qué flores van en las macetas además del clavel y la rosa (caléndula y salvia), y que las quintas tengan solo cebolla y habas, porque sacamos el repollo y la lechuga | Ya está publicado: lo que no te guste se corrige |
 | 71 | **Decir qué hacemos con los que no nombraste:** chancho rosado, oveja esquilada, oveja con cuernos, gato, y la rosa trepadora | Están solo en [las páginas de prototipos](../prototipos/index.html). Si no van, se borran |
 | 72 | **Apagar GitHub Pages** en el repo (Settings → Pages), o dejar ahí un cartel que mande a la dirección nueva | El juego ya no arranca en la dirección vieja: los hilos piden cabeceras que ahí no se pueden poner |
@@ -47,6 +49,8 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 20 | **Dados o taba en la pulpería** | Hay parroquianos que juegan a algo más que los naipes |
 | 77 | **Entrar al Cabildo** ([ficha con fuentes](referencias/cabildo.md)): la planta baja, cuarto por cuarto, y la Sala Capitular | Se recorre por dentro, y al túnel se baja por el calabozo y no desde la puerta |
 | 78 | **La mina de julio de 1806,** la de Sentenach, sin ingleses a la vista. Va después de la 77 | Se baja desde la casa alquilada y se ve a medio cavar |
+| 82 | **Manos y brazos en primera persona.** Hoy el arma se ve sola, y en la recarga la pólvora y la bala flotan. Va después de la 80 | Las dos manos sostienen cada arma y hacen los pasos de la recarga |
+| 83 | **Sonidos definitivos de las armas.** Los de hoy están hechos por código y son provisorios | Facundo los escuchó y dijo que van |
 
 ## Para arreglar
 
@@ -83,7 +87,7 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **80**. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **84**. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).
