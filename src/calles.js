@@ -24,8 +24,8 @@ export function enUnaCalle(L, x, z, desde, hasta, lado = 2.6) {
   for (let k = 0; k < 90; k++) { const [ax, az, bx, bz] = L[Math.floor(Math.random() * L.length)], u = al(.1, .9), s = Math.random() < .5 ? lado : -lado, l = Math.hypot(bx - ax, bz - az), px = ax + (bx - ax) * u - (bz - az) / l * s, pz = az + (bz - az) * u + (bx - ax) / l * s, d = Math.hypot(px - x, pz - z); if (d > desde && d < hasta) return [px, pz]; } return null;
 }
 
-// G: los de la calle y los jinetes que se prestan. ve(x, z): si se ve ese lugar. pone(g, alto) y saca(g): prenden y apagan a alguien. pared(x, z, dx, dz): a cuantos metros hay una pared para ese lado. pisa(x, z): la altura de lo que se pisa, vereda incluida
-export function ponCalles(L, G, { ve, pone, saca, pared, pisa }) {
+// G: los de la calle y los jinetes que se prestan. libre(x, z): ese lugar si se puede estar ahi, o el mas cercano, o null. ve(x, z): si se ve ese lugar. pone(g, alto) y saca(g): prenden y apagan a alguien. pared(x, z, dx, dz): a cuantos metros hay una pared para ese lado. pisa(x, z): la altura de lo que se pisa, vereda incluida
+export function ponCalles(L, G, { ve, pone, saca, pared, pisa, libre }) {
   const nodos = new Map(), nodo = (x, z) => { const k = x + ',' + z; let n = nodos.get(k); if (!n) nodos.set(k, n = { x, z, t: [] }); return n; }, T = L.map(([ax, az, bx, bz, peso]) => { const t = { a: nodo(ax, az), b: nodo(bx, bz), l: Math.hypot(bx - ax, bz - az), peso, va: 0 }; t.a.t.push(t); t.b.t.push(t); return t; });
   const GENTE = G.filter(g => !g.jinete), MONTADOS = G.filter(g => g.jinete); let cerca = [], suma = 0, ux = 1e9, uz = 1e9, n = 0, corte = true;
   GENTE.forEach((g, i) => { g.orden = i; g.ox = al(1, 3.1) * (i & 1 ? 1 : -1); g.oz = al(1, 3.1) * (i & 2 ? 1 : -1); g.parado = i % 4 === 3; }); for (const g of MONTADOS) { g.ox = al(-1, 1); g.oz = al(-1, 1); g.suyo = g.pts; g.orden = 0; g.puesto = false; } // ox, oz: por que lado de la calle va. Uno de cada cuatro esta parado en la vereda
@@ -43,12 +43,12 @@ export function ponCalles(L, G, { ve, pone, saca, pared, pisa }) {
   function acomoda(g, x, z) {
     let va = null, solo = 0, t = null; for (let k = 0, hay = 0; k < 12 && hay < 3 && suma; k++) { if (!va && k % 3 === 0) { let r = Math.random() * suma; for (t of cerca) if ((r -= t.va) <= 0) break; }
       const u = al(.06, .94), [a, b] = Math.random() < .5 ? [t.a, t.b] : [t.b, t.a], sx = (b.x - a.x) / t.l, sz = (b.z - a.z) / t.l; let px = a.x + sx * t.l * u, pz = a.z + sz * t.l * u, gira = Math.atan2(sx, sz), alto; const d = Math.hypot(px - x, pz - z); if (d > RADIO || d < (corte ? 5 : 40)) continue;
-      if (g.parado) { const w = pared(px, pz, -sz, sx); if (!(w > 3.5 && w < 8)) continue; const q = w - al(.4, .6); px -= sz * q; pz += sx * q; gira = Math.atan2(sz, -sx) + al(-.7, .7); alto = pisa(px, pz); } else { px += g.ox; pz += g.oz; } if (visto(px, pz, d)) continue;
+      if (g.parado) { const w = pared(px, pz, -sz, sx); if (!(w > 3.5 && w < 8)) continue; const q = w - al(.7, .9); px -= sz * q; pz += sx * q; gira = Math.atan2(sz, -sx) + al(-.7, .7); } else { px += g.ox; pz += g.oz; } const s = libre(px, pz); if (!s) continue; [px, pz] = s; if (g.parado) alto = pisa(px, pz); if (visto(px, pz, d)) continue;
       let cual = 900; for (const o of GENTE) if (o.puesto) cual = Math.min(cual, (o.x - px) ** 2 + (o.z - pz) ** 2); if (cual < 4) continue; hay++; if (cual > solo) { solo = cual; va = [a, b, px, pz, gira, alto]; } }
     if (!va) return false; const [a, b, px, pz, gira, alto] = va; rumbo(g, a, b); g.x = px; g.z = pz; g.g = gira; g.para = g.parado ? Infinity : 0; g.ritmo = 1; g.puesto = true; pone(g, alto); return true;
   }
   // pone a g al lado de o, conversando
-  function junto(g, o) { const s = o.parado ? 1 : 0, a = s ? Math.atan2(o.nodo.x - o.de.x, o.nodo.z - o.de.z) : al(0, 6.28), l = al(.85, 1.15); g.x = o.x + Math.sin(a) * l; g.z = o.z + Math.cos(a) * l; rumbo(g, o.nodo, o.de); g.g = a + Math.PI; o.g = a; g.puesto = true; pone(g, s ? pisa(g.x, g.z) : undefined); charlan(o, g); g.para = o.para = s ? Infinity : al(8, 45); }
+  function junto(g, o) { const s = o.parado ? 1 : 0, a = s ? Math.atan2(o.nodo.x - o.de.x, o.nodo.z - o.de.z) : al(0, 6.28), l = al(.85, 1.15); [g.x, g.z] = libre(o.x + Math.sin(a) * l, o.z + Math.cos(a) * l) || [o.x + Math.sin(a) * l, o.z + Math.cos(a) * l]; rumbo(g, o.nodo, o.de); g.g = a + Math.PI; o.g = a; g.puesto = true; pone(g, s ? pisa(g.x, g.z) : undefined); charlan(o, g); g.para = o.para = s ? Infinity : al(8, 45); }
   const guarda = g => { g.puesto = false; if (g.con) { g.con.para = Math.min(g.con.para, 1); g.con.con = null; } g.con = null; g.x = g.z = GUARDADO; saca(g); };
   // dos que se cruzan: la mitad de las veces se paran a conversar un rato
   function cruza(g) {

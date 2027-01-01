@@ -1851,3 +1851,18 @@ Una calle de tierra no termina así. El viento y las ruedas juntan tierra contra
 - **En el piso,** media vara de tierra floja que nadie pisa, con cascaritas de cal que se cayeron.
 
 No es una imagen ni un objeto: lo dibuja la placa a partir de la altura sobre el piso, así que aparece en todas las paredes de la ciudad sin que nadie lo ponga.
+
+## 85. La gente da la vuelta
+
+Había gente que entraba caminando en las casas. Facundo preguntó si teníamos una grilla de por dónde se puede caminar. No: cada uno miraba metro y medio adelante, y si había algo se corría, pero nada lo frenaba.
+
+![El mapa de la Plaza que usa la gente. Lo oscuro no se pisa. En verde, los que pueden ir derecho; en rojo, los que tienen que dar una vuelta](devlog/85-caminos.png)
+
+- **Ahora hay un mapa de cuadritos de 25 centímetros,** hecho con las mismas paredes contra las que choca el que juega. Incluye los puestos, los pozos, los árboles y los postes. Ocupa 8 megas y se arma en menos de un segundo, mientras carga.
+- **Lo que no se alcanza desde la calle queda tapado.** El mapa se inunda desde las veredas, como con agua. Lo que queda seco, adentro de una casa o de un patio, no es lugar para nadie.
+- **Casi todos siguen yendo derecho.** Recién cuando hay algo en el medio se busca una vuelta. Son 399 tramos de 1.113, y cada búsqueda lleva un milisegundo, una sola vez.
+- **Nadie da un paso adentro de una pared.** El que la tiene a un paso afloja y dobla más cerrado. La primera versión se enteraba recién al tocarla, y andaba a los tirones: lo descubrió la prueba de la ropa, que ya no podía seguirle el cuerpo. La segunda fallaba una vez cada varias: el que rozaba un puesto de costado quedaba casi clavado medio segundo, y el juego lo daba por parado. Ahora, al rozar, sigue a paso lento para el lado que puede.
+
+No usamos campos de direcciones (*flowfields*), que es lo que hacen los juegos con multitudes. Sirven cuando cientos van al mismo lugar. Acá cada uno va a una esquina distinta.
+
+La prueba nueva no le cree al mapa: tira un rayo entre cada paso y el siguiente, contra las paredes de verdad.
