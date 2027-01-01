@@ -29,7 +29,7 @@ En la raíz están la página (`index.html`) y seis carpetas. No hay build: lo q
 | `datos.js`, `terreno.js`, `ajustes.js`, `rutas.js` | Lo que comparten: medidas, vistas, columnas, la forma del piso, los parámetros del dibujo y de dónde se baja todo |
 | `pagina/` | El panel, el mapa, las conversaciones y el sonido |
 | `dibujo/visor.js`, `materia.js` | La escena, y los materiales con su luz |
-| `dibujo/imagen.js`, `faroles.js`, `marca.js` | La sombra de los rincones y el color final, las sombras a la luz de los faroles, y la marca del destino |
+| `dibujo/imagen.js`, `aire.js`, `faroles.js`, `marca.js` | La sombra de los rincones, el sol en el polvo del aire y el color final, el polvo al pasar y el humo de los fogones, las sombras a la luz de los faroles, y la marca del destino |
 | `dibujo/estreno.js`, `juntar.js`, `recorte.js`, `detalle.js` | Que ande rápido: no dibujar lo que la placa todavía no preparó, juntar dibujos, mandar solo lo que se ve y fundir un modelo con otro |
 | `lib/` | three.js, Rapier, ink y sab-polyfill, listos para importar desde un worker. `armar.mjs` los vuelve a generar |
 

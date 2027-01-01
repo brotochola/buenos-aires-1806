@@ -1486,3 +1486,31 @@ En el mercado, con la gente como viene, la placa pasa de 11,8 a 12,4 ms.
 **Cómo se comprueba.** [vestidos.mjs](../pruebas/vestidos.mjs) junta a esos veinte y mira cuatro segundos, dos veces. En más de 20 mil miradas ninguna pierna quedó afuera de la pollera y ningún nudo se escapó. La física y el dibujo tienen a cada uno en la misma postura, con 2 centímetros de diferencia en el peor momento.
 
 **Lo que falta.** El saco (22) todavía no tiene física. Los que andan a caballo y los que están sentados llevan la ropa dura.
+
+## 63. Aire con cuerpo
+
+Hasta ahora el aire de la plaza era transparente: las carretas pasaban sin levantar nada, los fogones ardían sin humo y el sol entraba en la Recova sin que se notara. Ahora se ven las tres cosas.
+
+![A la izquierda sin aire, a la derecha con aire. De arriba abajo: la Recova a la mañana, una carreta a contraluz, un fogón al amanecer y otro de noche](devlog/63-aire.jpg)
+
+**El polvo y el humo** ([aire.js](../src/dibujo/aire.js)). Cada bocanada es un cuadrado que mira a la cámara, con los bordes comidos por ruido. Las levantan la gente, los caballos, los perros y las ruedas, cada uno a su medida, y menos cuando el piso tiene barro. Sobre el empedrado de la Recova no hay. El procesador solo anota dónde nace cada una: de ahí en más la mueve la placa, con el mismo viento que mueve la ropa. Le preguntan al mapa de sombras si les da el sol, así que brillan a contraluz y se apagan en la sombra.
+
+**El sol en el aire** (`rayos()`, en [imagen.js](../src/dibujo/imagen.js)). Por cada punto de la imagen se camina desde la cámara hasta lo que se ve, en doce trancos, y en cada uno se pregunta si ahí da el sol. Va a mitad de resolución, en el mismo paso que la sombra de contacto.
+
+**Lo que no salió a la primera:**
+
+- **Bajo la Recova no se veía ningún haz.** La cuenta estaba bien, pero los arcos son tan anchos que casi todo el aire de la galería queda iluminado. Sin partes oscuras no hay haces, y subir la fuerza solo lavaba la plaza del fondo. Ahora bajo techo el polvo va en vetas que siguen la dirección del sol, y al aire libre hay muchísimo menos.
+- **El techo del Cabildo quedaba a rayas.** La luz se alisaba con la misma regla que la sombra de contacto, que no mezcla puntos de distinta profundidad, y entre tirante y tirante la profundidad salta todo el tiempo. Ahora la luz tiene su regla, más permisiva.
+- **De noche los fogones parecían un incendio.** El humo se alumbraba hasta varios metros de altura. Ahora se alumbra el primer metro.
+- **En la sombra, el polvo salía celeste.** Solo le llegaba la luz del cielo, y a la tierra también le rebota luz del piso.
+
+**Cuánto cuesta.** En Alta, con ventana, en una GTX 1650. Los dos lugares siguen en 60 cuadros por segundo:
+
+| Placa, por cuadro | Sin aire | Con aire |
+|---|---|---|
+| Mercado | 11,8 ms | 12,3 ms |
+| Entre la gente | 12,3 ms | 13,0 ms |
+
+Se maneja desde el panel, en "Aire". En Media hay polvo y humo, pero no haces. En Liviana y en los teléfonos está todo apagado.
+
+**Cómo se comprueba.** [aire.mjs](../pruebas/aire.mjs) cuenta las bocanadas atrás de una carreta y arriba de un fogón, compara la Recova sin y con sol en el aire, y se fija que al apagarlo quede todo como antes.

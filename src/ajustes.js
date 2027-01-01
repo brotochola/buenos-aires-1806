@@ -30,6 +30,10 @@ export const GRUPOS = [
     { k: 'oclMuestras', n: 'Muestras', de: [4, 32, 2], valores: [10, 10, 10, 16], rehace: 'oclusion' },
     { k: 'oclFuerza', n: 'Fuerza', de: [0, 100, 5], u: '%', valores: [90], rehace: 'oclusion' },
   ]],
+  ['Aire', [
+    { k: 'solAire', n: 'Sol en el polvo del aire (pide la oclusión en vivo)', de: [0, 200, 10], u: '%', valores: [0, 0, 100, 100], tactil: 0 }, // imagen.js
+    { k: 'polvo', n: 'Polvo al pasar y humo de los fogones', de: [0, 200, 10], u: '%', valores: [0, 100, 100, 100], tactil: 0 }, // aire.js
+  ]],
   ['Gente: con cuánto detalle', [
     { k: 'genteEntera', n: 'Cuerpo entero, hasta', de: [0, 30, .5], u: 'm', valores: [5, 6.5, 9.5, 9.5] },
     { k: 'ropaFisica', n: 'Ropa con física, hasta', de: [0, 30, .5], u: 'm', valores: [0, 6.5, 9.5, 9.5], tactil: 0 }, // solo los de cuerpo entero
