@@ -1838,3 +1838,16 @@ El Río de la Plata es playísimo. Los barcos fondeaban lejos y a los pasajeros 
 - **El agua se entera.** Cada paso abre un anillo, y andando queda una estela.
 
 Probándolo apareció otro error. El juego sabe cuánto cielo ve cada lugar, y por eso bajo la Recova hay sombra. Pero la cuenta estaba hecha para la altura de la plaza, y la playa está ocho metros más abajo: la tomaba como si tuviera techo. Toda la gente de la playa estaba a oscuras desde hacía semanas. Ahora le da el sol.
+
+## 84. El pie de las paredes
+
+En la ciudad, las paredes blancas bajaban derecho hasta la tierra y terminaban en una línea perfecta. Parecían apoyadas arriba del piso.
+
+![Arriba, antes: el corte entre la pared y la calle es una línea. Abajo, ahora: hay tierra amontonada, salpicaduras, y el piso cambia al lado del muro](devlog/84-zocalo.jpg)
+
+Una calle de tierra no termina así. El viento y las ruedas juntan tierra contra el muro, y la lluvia la salpica para arriba.
+
+- **En la pared,** un borde de tierra pegada que sube entre diez centímetros y medio metro, distinto en cada lugar, y más arriba salpicaduras sueltas. Si hay más barro, sube más.
+- **En el piso,** media vara de tierra floja que nadie pisa, con cascaritas de cal que se cayeron.
+
+No es una imagen ni un objeto: lo dibuja la placa a partir de la altura sobre el piso, así que aparece en todas las paredes de la ciudad sin que nadie lo ponga.

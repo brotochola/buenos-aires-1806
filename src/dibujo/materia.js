@@ -129,6 +129,14 @@ vec3 mugre(vec3 c,vec3 p,vec3 n,float k,float pie){
  c=mix(c,vec3(.19,.135,.085)*(.7+.6*f),smoothstep(.55,.95,n.y)*smoothstep(.38,.66,m)*.42*k); // polvo en lo que mira para arriba
  c=mix(c,vec3(.115,.078,.045)*(.7+.6*f),(1.-smoothstep(.02,.30+.55*g,pie))*smoothstep(.25,.6,f+.12)*lado*.75*k); // barro salpicado
  return c*mix(1.,.86+.28*f,k);}
+// Donde la pared se junta con la calle. La calle es de tierra: el viento y las ruedas la amontonan contra el zocalo, y la lluvia la salpica para arriba. Sin esto la cal limpia terminaba en una raya contra el piso.
+// c, n, rg: color, relieve y aspereza de la pared; q: el punto, a lo largo y para arriba; pie: altura sobre el piso. Del color de la tierra del piso (SECA, POLVO y MOJADA, mas abajo)
+void zocalo(inout vec3 c,inout vec3 n,inout float rg,vec2 q,float pie,float lado){
+ vec2 x=dFdx(q),y=dFdy(q);if(pie>1.5||pie<-.5||lado<.5)return;
+ float A=ruidoCon(q*.53+7.,x*.53,y*.53).r,f=ruidoCon(q*2.9+2.,x*2.9,y*2.9).g,g=ruidoCon(q*11.+5.,x*11.,y*11.).g,L=ruidoCon(vec2(q.x*1.9,3.),vec2(x.x*1.9,0.),vec2(y.x*1.9,0.)).g;
+ vec3 t=mix(vec3(.078,.052,.032),mix(vec3(.150,.102,.063),vec3(.300,.227,.150),smoothstep(.35,.7,f)),smoothstep(.25,.65,f*.5+A*.6-.25*(barro-.5)))*(.62+.75*g);
+ float alto=(.20+.50*smoothstep(.30,.66,A))*(.7+.7*barro),pega=max(1.-smoothstep(alto*.12,alto,pie+(f-.45)*.22+(L-.45)*.24),1.-smoothstep(.03,.17,pie+(f-.45)*.16+(g-.45)*.08)),gota=smoothstep(.0,.10,g+(f-.45)*.7-.60-pie*.26)*(1.-smoothstep(.5,1.5,pie));
+ c*=mix(vec3(1.),vec3(.63,.52,.40),(1.-smoothstep(.05,.70+.9*A,pie))*(.55+.45*barro));c=mix(c,t,max(pega*.96,gota*.62));n=normalize(mix(n,vec3((g-.45)*.8,(f-.45)*.8,1.),pega*.7));rg=mix(rg,.96,max(pega,gota*.5));}
 // La ropa puesta. p: el punto de la prenda con la persona quieta (en unidades de cada prenda, cerca de medio metro); al: metros sobre los pies. Polvo de la calle que sube desde el ruedo, y sol en los hombros. Sin parches: con la mugre de las paredes parecian manchas de jirafa
 vec3 gastada(vec3 c,vec3 p,vec3 n,float al){vec2 q=vec2(p.x*.8+p.z,p.y);float g=fbm(q*.7+5.),f=fb3(q*13.+3.),h=fb3(vec2(q.x*5.,q.y*1.3)+9.),l=dot(c,vec3(.3,.59,.11));
  c*=.90+.20*g;c=mix(c,vec3(l)*1.10+c*.10,smoothstep(.2,.9,n.y)*.16);                       // manchas apenas; los hombros, descoloridos
@@ -269,7 +277,7 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
       float ch=smoothstep(.46,.80,fb3(vec2(q.x*3.1,q.y*.13)))*smoothstep(.2,.6,fbm(vec2(q.x*.35,q.y*.2)+9.))*step(abs(cara.y),.5);col*=mix(vec3(1.),vec3(.60,.57,.50),ch*.72*mix(.3,1.,afuera)*min(1.,.35+.65*ru));
       float hu=(1.-smoothstep(.05,.75+gr*1.5,pie))*step(abs(cara.y),.6);col=mix(col,col*vec3(.50,.42,.33)+vec3(.012,.008,.004),hu*(.45+.45*barro));
       col=mix(col,col*vec3(.62,.70,.46),smoothstep(.55,.85,fb3(q*1.3+2.))*(1.-smoothstep(.2,1.8,pie))*.5);
-      rug=mix(.94,.80,w)-hu*barro*.22;diffuseColor.rgb=col;` : ''}
+      rug=mix(.94,.80,w)-hu*barro*.22;zocalo(col,nt,rug,q,pie,step(abs(cara.y),.6)*afuera);diffuseColor.rgb=col;` : ''}
       ${cl === 'foto' ? `
       vec2 u=q/fK.x;float gr=fbm(q*.27),fi=fb3(q*1.7);vec3 c=texture2D(a1,u).rgb,k=texture2D(b1,u).rgb;
       {vec2 uu=u+vec2(.5,fK.w);float mz=smoothstep(.42,.58,fb3(q*.42+17.)+(k.z-.5)*.2)*fT.w;c=mix(c,texture2D(a1,uu).rgb,mz);k=mix(k,texture2D(b1,uu).rgb,mz);}
@@ -282,7 +290,7 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
       col=mix(col,col*vec3(.55,.52,.42),smoothstep(.45,.75,fbm(q*.35+8.))*.8*fT.y);col=mix(col,vec3(.07,.085,.03),smoothstep(.62,.85,mg+(.5-k.z)*.3)*.5*fT.y);
       // pisos: tierra en las juntas
       col=mix(col,vec3(.11,.075,.045)*(.7+.6*fi),smoothstep(.45,.7,mu+(.5-k.z)*.35)*.75*fT.z);
-      float hum=smoothstep(.4,.7,gr+.1)*barro*fT.z;col*=1.-.35*hum;rug=mix(.93,.42,hum);${nombre === 'tosca' ? 'float mj=1.-smoothstep(-8.22,-7.95,wP.y+(fi-.5)*.12);col*=mix(1.,.42,mj);col=mix(col,vec3(.045,.058,.022)*(.6+.8*fi),mj*smoothstep(.42,.66,mg)*.7);rug=mix(.9,.30,mj);' : ''}${a === 'tabla' ? 'col=mugre(col,dP,cara*deCara,flota>0.?1.:.8,pie);if(flota>0.){float ag=wP.y+8.25,vd=fb3(q*1.9+2.);col=mix(col,vec3(.05,.062,.026)*(.6+.8*vd),(1.-smoothstep(.05,.45+.5*vd,' + (suelto ? 'lP.y' : 'ag') + '))*.85);col*=1.-.45*(1.-smoothstep(-.05,.18,ag));rug=mix(rug,.45,1.-smoothstep(0.,.3,ag));}' : ''}diffuseColor.rgb=col;` : ''}
+      float hum=smoothstep(.4,.7,gr+.1)*barro*fT.z;col*=1.-.35*hum;rug=mix(.93,.42,hum);${nombre === 'tosca' ? 'float mj=1.-smoothstep(-8.22,-7.95,wP.y+(fi-.5)*.12);col*=mix(1.,.42,mj);col=mix(col,vec3(.045,.058,.022)*(.6+.8*fi),mj*smoothstep(.42,.66,mg)*.7);rug=mix(.9,.30,mj);' : ''}${a === 'tabla' ? 'col=mugre(col,dP,cara*deCara,flota>0.?1.:.8,pie);if(flota>0.){float ag=wP.y+8.25,vd=fb3(q*1.9+2.);col=mix(col,vec3(.05,.062,.026)*(.6+.8*vd),(1.-smoothstep(.05,.45+.5*vd,' + (suelto ? 'lP.y' : 'ag') + '))*.85);col*=1.-.45*(1.-smoothstep(-.05,.18,ag));rug=mix(rug,.45,1.-smoothstep(0.,.3,ag));}' : ''}${!suelto && /^(tapia|ladrillo|quincha)$/.test(nombre) ? 'zocalo(col,nt,rug,q,pie,step(abs(cara.y),.6));' : ''}diffuseColor.rgb=col;` : ''}
       ${cl === 'liso' ? 'diffuseColor.rgb=mugre(diffuseColor.rgb*(.80+.36*fbm(q*2.1)),dP,cara,' + (/tela|cabo|cuero|paja/.test(nombre) ? '1.' : '.55') + ',pie);' : ''}
       nW=normalize(${suelto ? 'giro*' : ''}(ta*nt.x+bi*nt.y+cara*nt.z));diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rug;')
@@ -290,7 +298,7 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=vela*.5*parpa(h21(floor(wP.xz)));')
       .replace('#include <lights_fragment_end>', LUZ).replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => 'e19' + (suelto ? 'S' : '') + pie + cl + (hoja ? 'h' : '') + (horno ? 'o' : '') + (/tela|cabo|cuero|paja/.test(nombre) ? 's' : '') + (a === 'tabla' ? 't' : '') + (extra?.flota ? 'f' : '') + (nombre === 'tosca' ? 'k' : '') + (extra?.campo ? 'C' : '') + (extra?.junta ? 'J' : ''); return m;
+  m.customProgramCacheKey = () => 'e21' + (suelto ? 'S' : '') + (!suelto && /^(tapia|ladrillo|quincha)$/.test(nombre) ? 'z' : '') + pie + cl + (hoja ? 'h' : '') + (horno ? 'o' : '') + (/tela|cabo|cuero|paja/.test(nombre) ? 's' : '') + (a === 'tabla' ? 't' : '') + (extra?.flota ? 'f' : '') + (nombre === 'tosca' ? 'k' : '') + (extra?.campo ? 'C' : '') + (extra?.junta ? 'J' : ''); return m;
 }
 
 // ---------- gente ----------
@@ -438,12 +446,12 @@ uniform vec4 cajaUso;
       // en lo empinado (la loma del Fuerte, el foso) la foto va de costado: puesta desde arriba se estiraba en rayas
       vec3 cu=normalize(cN);bool parado=cu.y<.74&&emp<=0.;vec2 ej=abs(cu.x)>abs(cu.z)?vec2(0.,1.):vec2(1.,0.);if(parado){p=vec2(dot(wP.xz,ej),wP.y);gx=vec2(dot(wx.xz,ej),wx.y);gy=vec2(dot(wy.xz,ej),wy.y);}
       // al pie de las paredes: el mapa de alturas borroneado dice si hay una cerca
-      float muro=smoothstep(.10,1.1,textureLod(tAlt,(wP.xz-vec2(${CENTRO[0]}.,${CENTRO[1]}.))/${AREA}.+.5,2.6).r*8.-max(wP.y,0.))*llano*(1.-orla);
+      float muro=smoothstep(.10,1.1,textureLod(tAlt,(wP.xz-vec2(${CENTRO[0]}.,${CENTRO[1]}.))/${AREA}.+.5,2.6).r*8.-max(wP.y,0.))*llano*(1.-orla),junto=smoothstep(.04,.55,textureLod(tAlt,(wP.xz-vec2(${CENTRO[0]}.,${CENTRO[1]}.))/${AREA}.+.5,0.).r*8.-max(wP.y,0.))*llano*(1.-orla)*(1.-emp);pisado*=1.-.75*junto; // junto: la franja de medio metro pegada a la pared, donde nadie pisa y queda la tierra suelta
       #endif
       // los surcos de las carretas. lx, lz: cuanto cambia de un pixel al otro la distancia al eje y el largo
       vec3 zx=vec3(0.),zz=zx;vec2 lx,lz;
       #ifdef USO
-      float pisado=tierra*.35,rueda=tierra*cercaV,mugrero=0.,muro=0.,fz=cercaV*vVia.w*step(.1,vVia.z)*(1.-smoothstep(-.4,.6,borde))*(1.-pared);lx=vec2(dFdx(vVia.x),dFdy(vVia.x));lz=vec2(dFdx(vVia.y),dFdy(vVia.y));if(fz>.01)zx=surcos(vVia.x,vVia.y,floor(vVia.z*4.+.5),lx,lz)*fz;
+      float pisado=tierra*.35,rueda=tierra*cercaV,mugrero=0.,muro=0.,junto=0.,fz=cercaV*vVia.w*step(.1,vVia.z)*(1.-smoothstep(-.4,.6,borde))*(1.-pared);lx=vec2(dFdx(vVia.x),dFdy(vVia.x));lz=vec2(dFdx(vVia.y),dFdy(vVia.y));if(fz>.01)zx=surcos(vVia.x,vVia.y,floor(vVia.z*4.+.5),lx,lz)*fz;
       #else
       float leS=(1.-smoothstep(90.,170.,dist))*(1.-emp);if(leS>0.){lx=vec2(wx.z,wy.z);lz=vec2(wx.x,wy.x);if(su.y>.01)zx=surcos(su.x,wP.x,3.,lx,lz)*su.y*leS;if(su.w>.01)zz=surcos(su.z,wP.z,11.,lz,lx)*su.w*leS;}
       #endif
@@ -451,7 +459,7 @@ uniform vec4 cajaUso;
       // el relieve de la tierra. Abajo del empedrado no se ve. sue: terrones, en los bordes de los surcos y en lo revuelto; donde camina la gente la tierra queda lisa. tin: lo que aclaran o escurecen los surcos y las pisadas
       float mz=smoothstep(.35,.65,fb3(p*.31+3.)),c2=fbm(p*.085+21.),hf=.5,sue=0.,h=.5,tin=1.;vec3 nt=vec3(0.,0.,1.),nm=nt;
       if(emp<1.){vec3 n1=leer(tN,p,${M('tierra')}).rgb,n2=derecha(leerG(tN,GI,p,${(1 / T.tierra.m * .57).toFixed(4)}),GI),k1=derecha(leerG(bN,GI,p+.4,${(1 / T.terron.m * .83).toFixed(4)}),GI);hf=mix(n1.z,n2.z,.45);
-       sue=max(smoothstep(-.10,.16,(F3(p*.55+14.,.55)-.52)*1.1+(c2-.5)*.9-.10+rueda*.10-pisado*.35+(k1.z-.5)*.5),smoothstep(.25,.8,lomo+(k1.z-.5)*.7))*(1.-.7*hondo);
+       sue=max(smoothstep(-.10,.16,(F3(p*.55+14.,.55)-.52)*1.1+(c2-.5)*.9-.10+rueda*.10-pisado*.35+junto*.16+(k1.z-.5)*.5),smoothstep(.25,.8,lomo+(k1.z-.5)*.7))*(1.-.7*hondo);
        nm=desn(k1,1.25);nt=normalize(mix(desn(mix(n1,n2,.35+.3*mz),1.05),nm,sue));h=mix(hf,k1.z,sue);
        if(hondo+lomo>.01){
       #ifdef USO
@@ -463,7 +471,7 @@ uniform vec4 cajaUso;
       // las huellas en vivo. hue: la pendiente, y cuanto se hunde (o cuanto sobresale, si es negativo). En los terrones se marca mas: sin eso, el surco de una rueda sale perfecto
       vec3 hue=vec3(0.);if(uHue.z>0.&&emp<1.){vec2 lj=abs(wP.xz-uHue.xy);float ce=(1.-smoothstep(uHue.z*.62,uHue.z,max(lj.x,lj.y)))*(1.-emp)*llano;if(ce>0.){hue=(textureGrad(tHue,wP.xz*uHue.w,wx.xz*uHue.w,wy.xz*uHue.w).rgb-.50196)*2.;hue-=clamp(hue,-.04,.04);hue*=ce*(.55+.95*h);nt=normalize(nt+vec3(-hue.x,hue.y,0.)*2.1);tin*=1.-.47*max(hue.z,0.)-.85*min(hue.z,0.);}}
       float hum=smoothstep(.37,.66,(1.-a)*.62+(.5-(b-.5)*.5)*.36+(barro-.5)*.75+(fb3(p*.4+8.)-.45)*.5+rueda*.05-pisado*.16+muro*.20+hondo*.13+max(hue.z,0.)*.16+mugrero*.06-(hf-.5)*.18);
-      vec3 seco=mix(SECA,POLVO,clamp(smoothstep(.40,.70,c2*.6+a*.4)*.7+pisado*.45,0.,1.))*(.80+.40*b),moj=MOJADA*(.75+.5*b),col=mix(seco,moj,hum);rug=mix(.97,.66,hum*(.3+.7*barro));
+      vec3 seco=mix(SECA,POLVO,clamp(smoothstep(.40,.70,c2*.6+a*.4)*.7+pisado*.45,0.,1.))*(.80+.40*b),moj=MOJADA*(.75+.5*b),col=mix(seco,moj,hum);rug=mix(.97,.66,hum*(.3+.7*barro));if(junto>.01){col=mix(col,mix(MOJADA*1.25,vec3(.300,.227,.150),smoothstep(.30,.62,F3(p*1.3+5.,1.3)))*(.70+.55*b),junto*.62);float ca=F3(p*6.3+3.,6.3)*.6+F3(p*17.+1.,17.)*.4;col=mix(col,vec3(.43,.39,.32)*(.6+.6*b),junto*smoothstep(.585,.64,ca)*(1.-.5*hum));} // y los pedacitos de cal que se le caen a la pared
       // pisadas de gente descalza, bueyes y caballos: donde la tierra esta blanda
       #ifdef USO
       float ma=tierra;
@@ -550,7 +558,7 @@ uniform vec4 cajaUso;
       .replace('#include <lights_fragment_end>', LUZ + 'reflectedLight.directSpecular*=mix(1.,.10,smoothstep(.36,.80,rug));') // con el sol bajo y de frente, la tierra seca y el pasto brillaban blancos como si estuvieran mojados
       .replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => uso ? 'suelo33' : 'suelo23'; return m;
+  m.customProgramCacheKey = () => uso ? 'suelo35' : 'suelo25'; return m;
 }
 
 // ---------- rio ----------
