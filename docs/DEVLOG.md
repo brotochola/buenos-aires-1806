@@ -1425,3 +1425,28 @@ La leyenda dice que los túneles de la plaza unían el Cabildo, San Ignacio, la 
 **El tráiler.** `pruebas/trailer.mjs` filma tomas dentro del juego. Mientras graba, el reloj de los tres hilos anda más lento, así la placa llega a cada cuadro con la calidad al máximo.
 
 **Lo que falta.** Probarlos en un teléfono de verdad (79), entrar al Cabildo (77) y la mina de julio de 1806 (78).
+
+## 61. Las plantas que se pelaban al alejarse
+
+Facundo estaba en una quinta al lado del vado: "las plantas de habas cambian cuando me alejo 1m, ¿por qué?".
+
+**Por qué.** De cada planta hay tres versiones: la entera a los pies, una simple a unos pasos y una foto de lejos. La simple venía hecha de WeedsJS, que aligera la planta tirando hojas. La haba pasaba de 70 hojas a 16 apenas quedaba a 5 metros de la cámara, y a los 15 se volvía a llenar, porque la foto se sacó de la entera. Al ponerlas no se compararon las versiones entre sí.
+
+![Arriba, las habas de antes, miradas desde 4, 5, 6 y 7 metros. Abajo, las de ahora](devlog/61-habas.jpg)
+
+**El arreglo.** La versión simple se hace ahora en el taller, a partir de la entera (`adelgaza`, en `al_juego.mjs`). Quedan todas las hojas, cada una con menos triángulos, y se ensancha un poco para tapar lo mismo. Cuánto tapa la versión simple, sobre la de cerca:
+
+| | Antes | Ahora |
+|---|---|---|
+| Haba | 35 % | 99 % |
+| Alfalfa | 64 % | 96 % |
+| Diente de león | 69 % | 100 % |
+| Junco | 71 % | 81 % |
+| Totora | 80 % | 99 % |
+| Cebolla | 86 % | 96 % |
+
+Lo mismo se hizo con la caña, los cardos y la lengua de vaca, que perdían entre un 10 y un 20 %.
+
+**El primer intento cortaba los tallos.** Un tallo redondo con pocos triángulos se aplasta hasta desaparecer, y el diente de león quedaba con la flor en el aire. Ahora ninguna pieza puede acortarse ni afinarse de más.
+
+**Lo que cuesta.** Más hojas son más puntos para pintar. La escena, en milisegundos de placa (GTX 1650, Alta, con ventana): en la quinta pasa de 7,5 a 8,0; en el alfalfar, de 9,9 a 10,3; en el vado, de 5,8 a 6,1; en el cardal queda igual.

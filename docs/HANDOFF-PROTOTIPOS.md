@@ -102,6 +102,8 @@ Escribe `mundo/plantas/mallas.bin` (9,4 MB) y `mallas.json`, y las fotos de lejo
 **Para tener en cuenta:**
 - El material sabe qué es cada punto por el cuarto valor del color: 1 hoja, 0,67 pétalo, 0,33 tallo o fruta, 0 tronco. El tronco lleva corteza dibujada en la placa.
 - Donde la tierra cae a más de 45 grados no se siembra nada (`aPique`, en `matas.js`).
+- De cada planta hay tres tamaños: cerca, medio y lejos. Los dos últimos de las plantas bajas los hace `adelgaza()`, en `al_juego.mjs`: quedan todas las hojas, cada una con menos triángulos. La biblioteca los aligera tirando hojas, y se notaba al alejarse. `BAJAS` dice cuántos triángulos lleva cada una.
+- `node prototipos/taller/al_juego.mjs mallas` rehace solo las mallas, sin volver a guardar las fotos de lejos, que pierden un poco de calidad cada vez.
 - El árbol de media distancia ahora sale del de cerca en los frutales nuevos y el sauce. Los demás siguen como en la tarea 62.
 - Si se corre el taller viejo (`mundo/oeste/taller/`), después hay que correr `al_juego.mjs`.
 - Los cardos en flor son de primavera y verano, y el juego pasa en julio. Facundo los vio y los quiere.
