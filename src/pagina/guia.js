@@ -68,7 +68,7 @@ export function guia(O) {
   const lugarDe = o => { const r = o.getBoundingClientRect(), c = caja.getBoundingClientRect(), [x, z] = aJuego(r.left + r.width / 2 - c.left, r.top + r.height / 2 - c.top); return { x, z, r: Math.max(r.width, r.height) / 2 * k + 20 }; };
   // si el mapa cambio desde que se marco, la marca va adonde esta ahora ese lugar
   const acomoda = () => { const d = destino(); if (!d?.lugar) return; const o = sombra.getElementById(d.lugar); if (!o) return; const q = lugarDe(o); lleva(q); if (Math.hypot(q.x - d.x, q.z - d.z) > 3) marca({ ...d, x: q.x, z: q.z, r: q.r }); };
-  function lleva(q) { const p = limite([0, 0], q.x, q.z), lejos = Math.hypot(p[0] - q.x, p[1] - q.z); q.x = p[0]; q.z = p[1]; return lejos > 3; }
+  function lleva(q) { const p = limite([0, 0], q.x, q.z, .05), lejos = Math.hypot(p[0] - q.x, p[1] - q.z); q.x = p[0]; q.z = p[1]; return lejos > 3; }
   function toca(e) {
     const c = caja.getBoundingClientRect(), [x, z] = aJuego(e.clientX - c.left, e.clientY - c.top), d = { x, z }, cae = (q, m) => { const r = q.getBoundingClientRect(); return r.width && e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m; };
     const cartel = textos.find(([t, , n, enLinea]) => !enLinea && n !== 1 && n !== 4 && t.style.display !== 'none' && cae(t, 0))?.[0].textContent, conNombre = cartel && [...svg.querySelectorAll('.lugar, #abiertos [data-n], #cruces [data-n]')].find(q => q.dataset.n === cartel || q.dataset.n.endsWith(' ' + cartel)); // vale tocar el nombre

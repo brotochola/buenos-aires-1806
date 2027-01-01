@@ -129,7 +129,7 @@ export function nivelAgua(x, z) {
 }
 function base(x, z) {
   const s = barranca.en(x, z) + (ruido(x * .013, z * .013, 6) - .5) * 26 + (ruido(x * .06, z * .06, 7) - .5) * 5, k = suave(-22, 24, s), c = costa.en(x, z); let y = lomas(x, z) * (1 - k) - 7.6 * k;
-  if (k > 0) y += k * (ruido(x / 40, z / 40, 8) - .5) * .5 * suave(-40, -160, c) - 1.2 * suave(-58, 46, c + (ruido(x * .05, z * .05, 10) - .5) * 9); return y;
+  if (k > 0) y += k * (ruido(x / 40, z / 40, 8) - .5) * .5 * suave(-40, -160, c) - 1.2 * suave(-58, 46, c + (ruido(x * .05, z * .05, 10) - .5) * 9) - .78 * k * suave(6, 52, c); return y;
 }
 export function sueloCampo(x, z) {
   let l = 1; for (const q of lagunasDe(x, z)) { const d = Math.hypot((x - q[0]) / q[2], (z - q[1]) / q[3]); if (d < 1.5) l = Math.min(l, suave(1.1, 1.5, d)); } // el arroyo que entra a una laguna se pierde en ella: si no, queda un pozo

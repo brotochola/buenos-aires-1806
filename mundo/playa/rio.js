@@ -3,10 +3,10 @@ import { SITIO } from '../../src/rutas.js';
 import * as THREE from '../../src/lib/three.js';
 import { GLTFLoader } from '../../src/lib/three.js';
 import { materiaRio, U } from '../../src/dibujo/materia.js';
-import { suelo } from '../../src/terreno.js';
+import { suelo, RIO } from '../../src/terreno.js';
 import { azar } from '../vida/vecinos.js';
 
-export const NIVEL = -8.25, BALDOSA = [36, 7.3]; // metros que cubre cada baldosa de olas
+export const NIVEL = RIO, BALDOSA = [36, 7.3]; // metros que cubre cada baldosa de olas
 // ---------- olas: suma de ondas que entran justo en una baldosa, asi se repite sin costura ----------
 // Cada onda viaja a la velocidad que le toca en dos metros de agua. La placa las suma una vez por cuadro en dos texturas chicas; de ahi leen el agua y los barcos
 const G = 9.81, HONDO = 2, NO = 36, TAU = Math.PI * 2;
@@ -48,11 +48,19 @@ export async function ponerBarcos(esc, materia, fijos) {
   const { scene } = await new GLTFLoader().loadAsync(SITIO + 'mundo/playa/barcos.glb'), M = {}, P = {}; scene.traverse(o => { if (!o.isMesh) return; const [b, m] = (o.name.includes('__') ? o.name : o.parent.name).split('__'); (P[b] ??= []).push([o.geometry, M[m] ??= materia(CASTA[m] || 'madera', o.material.color, '#b8452a', { flota: 1, suelto: 1 }), m]); });
   for (const [n, x, z, g, e, varado] of FLOTA) { const o = new THREE.Group(); for (const [geo, mat, m] of P[n]) { const q = new THREE.Mesh(geo, mat); q.receiveShadow = true; q.castShadow = !!varado && m !== 'jarcia'; o.add(q); } o.rotation.order = 'YXZ'; o.scale.setScalar(e); const largo = { justina: 30, goleta: 16, balandra: 12, lanchon: 7.6, bote: 6, chalana: 4.8 }[n] * e;
     if (varado) { const cala = { balandra: 1.0, lanchon: .36, bote: .26, chalana: .22 }[n], a = Math.sin(g) * largo * .4, c = Math.cos(g) * largo * .4, y0 = suelo(x + c, z - a), y1 = suelo(x - c, z + a); o.position.set(x, (y0 + y1) / 2 + cala * e, z); o.rotation.set(varado, g, Math.atan2(y0 - y1, largo * .8)); fijos.push([x, o.position.y - cala * e, z, g, largo / 2, n === 'balandra' ? 1.1 : .5, n === 'balandra' ? 1.9 : .85, 0, .4, 0]); }
-    else flotan.push({ o, x, z, g, largo, f: azar() * 6, n }); esc.add(o); o.updateMatrixWorld(true); }
+    else { flotan.push({ o, x, z, g, largo, f: azar() * 6, n }); if (z < 345) fijos.push([x, NIVEL - .3, z, g, largo / 2, .8, .85, 0, .4, 0]); } // a los de la orilla se llega caminando
+    esc.add(o); o.updateMatrixWorld(true); }
   // el pabellon de los mercantes ingleses: rojo, con la Union de 1801 en el canton
   const c = new OffscreenCanvas(512, 256), q = c.getContext('2d'); q.fillStyle = '#a3141c'; q.fillRect(0, 0, 512, 256); q.save(); q.beginPath(); q.rect(0, 0, 256, 128); q.clip(); q.fillStyle = '#16244f'; q.fillRect(0, 0, 256, 128); const raya = (x0, y0, x1, y1, w, k) => { q.strokeStyle = k; q.lineWidth = w; q.beginPath(); q.moveTo(x0, y0); q.lineTo(x1, y1); q.stroke(); }, bl = '#e4dccb', ro = '#a3141c';
   raya(0, 0, 256, 128, 26, bl); raya(256, 0, 0, 128, 26, bl); raya(0, 5, 118, 64, 8, ro); raya(256, 123, 138, 64, 8, ro); raya(251, 0, 133, 59, 8, ro); raya(5, 128, 123, 69, 8, ro); raya(128, 0, 128, 128, 42, bl); raya(0, 64, 256, 64, 42, bl); raya(128, 0, 128, 128, 25, ro); raya(0, 64, 256, 64, 25, ro); q.restore();
   const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; const gb = new THREE.PlaneGeometry(4.6, 2.3, 26, 8); gb.translate(2.3, -1.2, 0); pabellon = new THREE.Mesh(gb, new THREE.MeshStandardMaterial({ map: tx, side: THREE.DoubleSide, roughness: .9 })); pabellon.userData.b = gb.attributes.position.array.slice(); const j = flotan.find(f => f.n === 'justina').o; pabellon.position.set(-17.5, 15.4, 0); j.add(pabellon);
+}
+// ---------- el que entra al agua ----------
+// Cada medio paso nace un anillo, que se abre y se apaga en tres segundos. Andando, uno detras de otro hacen la estela. Los dibuja materiaRio()
+const ANDA = { x: 0, z: 0, t: 0, i: 0 };
+export function enElAgua(x, z, hondo, t) {
+  const d = Math.hypot(x - ANDA.x, z - ANDA.z), L = U.uAni.value, c = U.uAniC.value; if (hondo < .03) { if (t - ANDA.t > 4) c.w = 0; return; } c.set(x, z, 7, 1); if (d < .34 && t - ANDA.t < 2.2) return; // quieto, igual se mueve un poco: respira
+  L[ANDA.i = (ANDA.i + 1) % L.length].set(x, z, t, d < .34 ? .16 : Math.min(1, .35 + .6 * hondo) * Math.min(1, .5 + d / Math.max(.02, t - ANDA.t) * .2)); ANDA.x = x; ANDA.z = z; ANDA.t = t;
 }
 export function mueveRio(R, t, dt, cam) {
   if (!paso || !agua) return; agua.visible = cam.position.z > -6200; if (cam.position.z < -1500 && paso.hubo) return; paso.hubo = 1; // desde el campo no se distinguen las olas

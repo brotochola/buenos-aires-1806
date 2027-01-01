@@ -1,5 +1,5 @@
 // Con que se choca en el campo. Lo usa el hilo de la fisica: arma y desarma lo que hay alrededor del que camina, para no tener miles de cuerpos en el mundo.
-import { suelo, GRILLA } from '../../src/terreno.js';
+import { suelo, GRILLA, RIO, CINTURA } from '../../src/terreno.js';
 import { cargaCampo, pedazo, LADO, PLANTAS, MEMBRILLO, TRONCO, TAPIA, RANCHO, OESTE } from './campo.js';
 import { CAJAS } from './pulperia.js';
 import { paradas } from './paradas.js';
@@ -27,5 +27,10 @@ export async function choques(RAPIER, mundo) {
     return true;
   };
 }
-// hasta donde se puede andar: el campo del mapa por el oeste, y el agua del rio por el este
-export function limite(o, x, z) { o[0] = Math.min(OESTE.x1, Math.max(OESTE.x0, x)); o[1] = Math.min(OESTE.z1, Math.max(OESTE.z0, z)); if (Math.abs(x) > 320 && o[1] > -900) { const d = alaCosta(o[0], o[1]); if (d > -6) o[1] -= d + 6; } return o; }
+// hasta donde se puede andar: el campo del mapa por el oeste, y por el este el rio hasta la cintura. El borde es la linea donde el agua llega a esa hondura, y se la recorre de costado, como una pared
+// agua: cuanta se admite. El mapa del juego pide menos: si uno marca un punto en el rio, lo lleva a la orilla
+export function limite(o, x, z, agua = CINTURA) {
+  o[0] = Math.min(OESTE.x1, Math.max(OESTE.x0, x)); o[1] = Math.max(OESTE.z0, z); if (o[1] < 240 && (Math.abs(x) < 330 || alaCosta(o[0], o[1]) < -20)) return o;
+  const h = (a, b) => RIO - agua - suelo(a, b); for (let i = 0, d; i < 4 && (d = h(o[0], o[1])) > 0; i++) { const gx = h(o[0] + .5, o[1]) - h(o[0] - .5, o[1]), gz = h(o[0], o[1] + .5) - h(o[0], o[1] - .5), g = gx * gx + gz * gz; if (g < 1e-5) break; const k = Math.min(d / g, 1 / Math.sqrt(g)); o[0] -= gx * k; o[1] -= gz * k; }
+  while (h(o[0], o[1]) > .03) o[1] -= 1; return o;
+}

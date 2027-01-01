@@ -2,8 +2,8 @@
 // Aca viven el que camina, la gente que va y viene, la carreta y los objetos sueltos. El dibujo solo recibe posiciones.
 import RAPIER from './lib/rapier.js';
 import { joinSync, clock } from './lib/sab-polyfill/index.js';
-import { M, PIE, DIOS, ORBITA, OJOS, ALTO, detras, PUENTE, MAXG, MAXC, ETAPAS_FISICA, T_FISICA, T_ENVIO, clamp } from './datos.js';
-import { suelo, piso, GRILLA } from './terreno.js';
+import { M, PIE, DIOS, ORBITA, OJOS, ALTO, detras, PUENTE, MAXG, MAXC, ETAPAS_FISICA, T_FISICA, T_ENVIO, clamp, suave } from './datos.js';
+import { suelo, piso, GRILLA, RIO } from './terreno.js';
 import { choques, limite } from '../mundo/oeste/choques.js';
 import { VECINOS, sale } from '../mundo/vida/vecinos.js';
 import { ESQUINA, CAJAS } from '../mundo/pulperia/cajas.js';
@@ -63,9 +63,9 @@ function yo() {
   if (mo !== modo) { if (mo === DIOS && y < 12) y += 14; if (mo === PIE) { [x, z] = EN(x, z); campo?.(x, z); y = abajo(x, y + 1, z); } modo = mo; planta(); } // despega para que se note; al bajar, pisa lo que haya: la calle o una azotea
   if (modo === ORBITA) return; const f = charla ? 0 : m[M.F], l = charla ? 0 : m[M.L], s = Math.sin(m[M.YAW]), c = Math.cos(m[M.YAW]);
   if (modo === DIOS) { const v = (m[M.CORRE] ? 90 + Math.max(0, y - 40) * .8 : 24) * H, h = Math.cos(m[M.PIT]); x = clamp(x + (-s * h * f + c * l) * v, -3400, 3300); z = clamp(z + (-c * h * f - s * l) * v, -4950, 900); y = clamp(y + (Math.sin(m[M.PIT]) * f + m[M.U]) * v, suelo(x, z) - 1.2, 500); ey = y; cuerpo.setNextKinematicTranslation({ x, y: y + 900, z }); return; } // volando no choca: la capsula se guarda lejos
-  if (!firme || !campo && (Math.abs(x) > 330 || z < -285)) return; campo?.(x, z); const n = Math.max(1, Math.hypot(f, l)), v = m[M.CORRE] ? CORRE : ANDA, k = 1 - Math.exp(-H * 9); vx += ((-s * f + c * l) / n * v - vx) * k; vz += ((-c * f - s * l) / n * v - vz) * k;
+  if (!firme || !campo && (Math.abs(x) > 330 || z < -285)) return; campo?.(x, z); const n = Math.max(1, Math.hypot(f, l)), agua = z > 200 ? Math.max(0, RIO - y) : 0, v = (m[M.CORRE] ? CORRE : ANDA) * (1 - .45 * suave(.08, .5, agua)) * (1 - (m[M.CORRE] ? .6 : .3) * suave(.4, 1, agua)), /* en el agua hay que empujar: por la rodilla se va a la mitad, y por la cintura ya da lo mismo correr */ k = 1 - Math.exp(-H * (agua > .3 ? 5 : 9)); vx += ((-s * f + c * l) / n * v - vx) * k; vz += ((-c * f - s * l) / n * v - vz) * k;
   if (charla) { const q = charla.g || charla, dx = q.x - x, dz = q.z - z, d = Math.hypot(dx, dz) || 1, w = clamp((d - charla.cerca) * 2.6, -1.3, 1.6); vx += (dx / d * w - vx) * k; vz += (dz / d * w - vz) * k; } // conversando, uno se arrima solo hasta la distancia de charla
-  if (enPiso) { vy = -.6; if (!charla && !impulso && m[M.SALTO] !== salto) impulso = H; if (impulso) { impulso += H * (1 + Math.min(1, va / CORRE) * 3); if (impulso >= IMPULSO) { vy = SALTO; impulso = 0; vuela = 1; } } } else impulso = 0; salto = m[M.SALTO]; vy -= PESO * H; // primero flexiona; corriendo, casi nada
+  if (enPiso) { vy = -.6; if (!charla && !impulso && agua < .6 && m[M.SALTO] !== salto) impulso = H; if (impulso) { impulso += H * (1 + Math.min(1, va / CORRE) * 3); if (impulso >= IMPULSO) { vy = SALTO; impulso = 0; vuela = 1; } } } else impulso = 0; salto = m[M.SALTO]; vy -= PESO * H; // primero flexiona; corriendo, casi nada
   if (enPiso && vy < 0 && Math.hypot(vx, vz) < .004) { vx = vz = va = vuela = 0; } else {
     if (vy > 0) pies.disableSnapToGround(); else pies.enableSnapToGround(.3); pies.computeColliderMovement(tubo, { x: vx * H, y: vy * H, z: vz * H }); empuja(); const q = pies.computedMovement(); va += (Math.min(Math.hypot(q.x, q.z) / H, Math.hypot(vx, vz)) - va) * .3; enPiso = pies.computedGrounded() && vy <= 0;
     [x, z] = EN(x + q.x, z + q.z); y += q.y; if (vy > 0 && q.y < vy * H * .3) vy = 0; if (enPiso) andado += Math.hypot(q.x, q.z); if (y < suelo(x, z) - 3) { y = suelo(x, z); vy = 0; } }

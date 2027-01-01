@@ -16,12 +16,12 @@ import { ponerParroquianos } from '../../mundo/pulperia/parroquianos.js';
 import { ponerPiezas } from '../../mundo/plaza/piezas.js';
 import { materia as materiaFina, leeRuido, claseDe, conDatos, materiaSuelo, materiaGente, animaEnPlaca, tGente, U, RUIDO, tRuido, AREA, CENTRO, AREAV, CENTROV, NV, alCargar, cargaTextura, fotosListas, tex } from './materia.js';
 import { FUERTE, BANDERA, FUENTES, TONO, M, DIOS, ORBITA, PIE, OJOS, ALTO, detras, MAXG, MAXC, DE_CALLE, D, ETAPAS_DIBUJO, T_DIBUJO, T_PLACA, T_LLEGADA, MOMENTOS, RUTAS, clamp, suave } from '../datos.js'; import { usoDeLaPlaza, tranquilo } from '../../mundo/plaza/piso.js';
-import { hacerRio, ponerBarcos, mueveRio } from '../../mundo/playa/rio.js';
+import { hacerRio, ponerBarcos, mueveRio, enElAgua } from '../../mundo/playa/rio.js';
 import { ponerPlaya } from '../../mundo/playa/playa.js';
 import { ponerTuneles } from '../../mundo/tuneles/tuneles.js'; import { BOCAS, hecha } from '../../mundo/tuneles/trazado.js'; import { ponerTapas } from '../../mundo/tuneles/tapas.js';
 import { ponerMercado, parados, alforjas, SENTADAS } from '../../mundo/plaza/mercado.js';
 import { azar, VECINOS, sale } from '../../mundo/vida/vecinos.js';
-import { dFuerte, suelo, sueloMalla, piso, GRILLA } from '../terreno.js';
+import { dFuerte, suelo, sueloMalla, piso, GRILLA, RIO, enElRio } from '../terreno.js';
 import { ponerOeste } from '../../mundo/oeste/oeste.js';
 import { ponerCarteles } from '../../mundo/carteles/carteles.js';
 import { ponerPlantas, FRUTAL } from '../../mundo/plantas/plantas.js';
@@ -580,7 +580,7 @@ function cuadro() {
   U.t.value = uC.t.value = ah / 1000; IMG.t.value = (ah / 1000) % 10; domo.position.copy(cam.position); PUL?.cuadro(ah / 1000); (MARCA ??= ponerMarca(esc, piso))(E.destino || null, ah / 1000, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), E.hora > 19);
   bandera?.cuadro(dt, cam, sol);
   etapa(D.DETALLE); mirar(cam, LZ.height); repartir(false); if (OE?.cuadro(cam, LZ.height, dt, llego)) cambiaQuieto(); trabaja(); if (voy && preparado()) { dice('llegue', { n: voy.n }); voy = null; } vive(dt); pisan(); marcan(dt); airea(dt); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > 1000 / A.sombraHz - 4) { /* 4 ms de changüí: los cuadros no caen justo */ ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
-  { const v = cam.position.z > -2900; if (scene_ && scene_.visible !== v) scene_.visible = suelito.visible = v; } etapa(D.DETALLE); recorta(); repasa(); etapa(D.ESCENA); mueveRio(R, ah / 1000, dt, cam); if (NUB.cuadro(dt)) reflejo(); IMG.escena(); IMG.fotometro(OJO.espera); IMG.rayos(sol, luzDir, U.solC.value, prende < .9 ? A.solAire / 100 * HAZ : 0, 40, 95, U.tAlt.value); if (IMG.hayContacto) IMG.sombra(); IMG.final((.42 + .16 * (1 - prende)) * A.contraste / 100 /* de noche, con mas contraste, la calle se pierde */ / Math.max(1, OJO.k) /* con el ojo abierto en la sombra, tambien: se hundia lo mas oscuro */, A.brillo / 100, CH.k ? -v1.copy(CH.c).applyMatrix4(cam.matrixWorldInverse).z : 1, suave(0, 1, CH.k)); } if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
+  { const v = cam.position.z > -2900; if (scene_ && scene_.visible !== v) scene_.visible = suelito.visible = v; } etapa(D.DETALLE); recorta(); repasa(); etapa(D.ESCENA); enElAgua(YO.p.x, YO.p.z, YO.va && YO.p.z > 200 ? RIO - YO.pie : 0, U.t.value); mueveRio(R, ah / 1000, dt, cam); if (NUB.cuadro(dt)) reflejo(); IMG.escena(); IMG.fotometro(OJO.espera); IMG.rayos(sol, luzDir, U.solC.value, prende < .9 ? A.solAire / 100 * HAZ : 0, 40, 95, U.tAlt.value); if (IMG.hayContacto) IMG.sombra(); IMG.final((.42 + .16 * (1 - prende)) * A.contraste / 100 /* de noche, con mas contraste, la calle se pierde */ / Math.max(1, OJO.k) /* con el ojo abierto en la sombra, tambien: se hundia lo mas oscuro */, A.brillo / 100, CH.k ? -v1.copy(CH.c).applyMatrix4(cam.matrixWorldInverse).z : 1, suave(0, 1, CH.k)); } if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
   const v = mando[M.SEG] * 1000 + mando[M.MS]; if (v !== vMando) { vMando = v; const l = clock() - v; if (l < 1000) reloj.lat = reloj.lat ? reloj.lat * .9 + l * .1 : l; } reloj.n++; reloj.total = (reloj.total || 0) + 1; reloj.peor = Math.max(reloj.peor, real); informa(ah);
   if (A.solo && fino && real < 400 && ++cuenta > 12) { lentos = lentos ? lentos * .96 + real * .04 : real; if (cuenta > 100 && lentos > 36) { if (DPR > .8) { DPR = Math.max(.75, DPR * .8); medir(); } else if (nivel) simplifica(); cuenta = lentos = 0; } }
 }
@@ -742,7 +742,7 @@ function pisan() {
 let HUE = null, carros = null; const DESCALZOS = new Set(['negro', 'negra', 'mujer']), VASOS = new Set(['caballo', 'burro']), TROCHA = 1.02; // TROCHA: de una rueda al eje del carro
 const conRuedas = () => carros ??= [CARRO.c.caja, ...HAB.VIAJAN.filter(w => w.t === 'carreta').map(w => w.o)], ruedas = f => { for (const o of conRuedas()) { const M = o.matrixWorld.elements; for (const l of [-TROCHA, TROCHA]) f(o, l, M[12] + M[0] * l, M[14] + M[2] * l); } };
 function marcan(dt) {
-  if (!V || !HAB || !CARRO) return; HUE ??= ponerHuellas(R); HUE.arma(A.huellas); if (!A.huellas) return; const h = A.huellas + 2, f = .55 + .45 * E.barro / 100, c = cam.position, enTierra = (s, x, z) => Math.abs(s.caja.position.y - piso(x, z)) < .35; // el que anda por una azotea o un balcon no marca la calle
+  if (!V || !HAB || !CARRO) return; HUE ??= ponerHuellas(R); HUE.arma(A.huellas); if (!A.huellas) return; const h = A.huellas + 2, f = .55 + .45 * E.barro / 100, c = cam.position, enTierra = (s, x, z) => Math.abs(s.caja.position.y - piso(x, z)) < .35 && !enElRio(x, z); // el que anda por una azotea o un balcon no marca la calle
   V.pisadas(h, (s, x, z, g, lado) => enTierra(s, x, z) && HUE.estampa(DESCALZOS.has(s.q) ? MOLDE.PIE : MOLDE.BOTA, x, z, g, f * lado)); V.fauna.pisadas(h, (b, x, z, g) => enTierra(b, x, z) && HUE.estampa(VASOS.has(b.t) ? MOLDE.VASO : b.s.radio > 1.5 ? MOLDE.PEZUNA : MOLDE.PATITA, x, z, g, f));
   ruedas((o, l, x, z) => { const q = o.userData.rodo ??= {}, a = q[l] ??= [x, z], dx = x - a[0], dz = z - a[1], d = Math.hypot(dx, dz); if (d < .12) return; a[0] = x; a[1] = z; if (d < 1.5 && Math.abs(x - c.x) < h && Math.abs(z - c.z) < h) HUE.estampa(MOLDE.RUEDA, x - dx / 2, z - dz / 2, Math.atan2(dx, dz), f, d / 2 + .015); });
   HUE.cuadro(c.x, c.z, dt);
@@ -754,7 +754,7 @@ let AIR = null, fuegos = null; const PIE_ = { cada: .74, r0: .09, r1: .5, tapa: 
 const empedrado = (x, z) => Math.abs(z) < 12 && Math.abs(x) < 70; // la Recova y sus veredas
 function airea(dt) {
   const c = cam.position, seco = A.polvo / 100 * (1 - .7 * E.barro / 100); if (!A.polvo || !V || !HAB || !CARRO) { if (AIR) AIR.malla.visible = false; return; } AIR ??= ponerAire({ esc, grupo: DEL_CAMPO, sol, piso }); // en el campo la ciudad entera se esconde (alcance), y el aire se iba con ella
-  const va = (q, x, z, h) => { if (!empedrado(x, z)) AIR.levanta(q, x, z, c, h, seco); }; if (YO.va && !E.dios && !E.orbita) va('yo', YO.p.x, YO.p.z, PIE_);
+  const va = (q, x, z, h) => { if (!empedrado(x, z) && !enElRio(x, z)) AIR.levanta(q, x, z, c, h, seco); }; if (YO.va && !E.dios && !E.orbita) va('yo', YO.p.x, YO.p.z, PIE_);
   for (const s of V.vista) va(s, s.caja.position.x, s.caja.position.z, PIE_); for (const b of V.fauna.TODOS) { if (b.fuera || !b.ve) continue; const M = b.caja.matrixWorld.elements; va(b, M[12], M[14], b.s.radio > 1 ? b.vel > 3 ? GALOPE : CASCO : PATA); } // ve, y no caja.visible: la caja de un animal solo se prende si lleva algo colgado
   ruedas((o, l, x, z) => va(l < 0 ? o : o.uuid, x, z, RUEDA));
   fuegos ??= [...FOGONES.map(([x, z]) => [x, piso(x, z) + .2, z]), ...paradas().flatMap(r => r.fogones.map(([x, z]) => [x, piso(x, z) + .2, z]))]; AIR.humea(fuegos, c, dt); AIR.cuadro(esc.fog.density, CIELO_.copy(cielo.color).multiplyScalar(cielo.intensity * .5 + esc.environmentIntensity * .5));

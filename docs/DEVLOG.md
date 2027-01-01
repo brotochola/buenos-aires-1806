@@ -1825,3 +1825,16 @@ La bandera del Fuerte era una lámina que se ondulaba con una fórmula, siempre 
 - **El escudo se dibujó de nuevo:** castillo, león y corona, sobre rojo, amarillo y rojo, que es la que mandó usar el rey en 1785 para los barcos y después para los fuertes. Tiene el borde gastado por el viento.
 
 La cuenta de la tela lleva un cuarto de milisegundo por cuadro.
+
+## 83. Al río, hasta la cintura
+
+Antes uno caminaba por la playa y chocaba con una pared invisible en la orilla.
+
+![Entrando al río: los anillos en el agua, los caballos de la carretilla con el agua por la panza, y el Fuerte visto desde adentro](devlog/83-rio.jpg)
+
+El Río de la Plata es playísimo. Los barcos fondeaban lejos y a los pasajeros los bajaban en carretas de ruedas enormes, que entraban al agua. Ahora uno también puede entrar.
+
+- **El fondo baja de a poco.** Se camina cada vez más despacio, hasta que el agua llega a la cintura. Más allá no se pasa: no hace falta nadar.
+- **El agua se entera.** Cada paso abre un anillo, y andando queda una estela.
+
+Probándolo apareció otro error. El juego sabe cuánto cielo ve cada lugar, y por eso bajo la Recova hay sombra. Pero la cuenta estaba hecha para la altura de la plaza, y la playa está ocho metros más abajo: la tomaba como si tuviera techo. Toda la gente de la playa estaba a oscuras desde hacía semanas. Ahora le da el sol.
