@@ -13,7 +13,6 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 31/12/2026.
 | 80 | **Las habas cambian de forma al alejarse un metro** (Facundo, en una quinta del vado). Arreglado, junto con las demás plantas bajas (capítulo 61 del devlog). Está en la rama `optimizar` | Facundo dice que sí y se publica |
 | 79 | **Los túneles, en un teléfono de verdad.** Están en el juego (capítulo 60 del devlog) y se probaron solo en computadora | Se baja, se camina y se sube en el teléfono de Facundo sin trabarse |
 | 62 | **Los árboles cambian de forma con la distancia** (Facundo, en Corrales de Miserere: "queda mal"). El de media distancia no es el de cerca simplificado: es otro, generado con menos ramas. El de lejos es una foto de un solo costado | Propuesto, espera el sí de Facundo: sacar el del medio del de cerca, con las mismas ramas y menos hojas, más grandes, cada una en su lugar; y de lejos, varias fotos alrededor del árbol |
-| 53 | **La cara del parroquiano del pañuelo:** la patilla y el pelo salen negros, macizos, a la luz de las velas |
 | 57 | **Probar los controles de "Campo"** del panel uno por uno |
 | 41 | **El mercado como lo contó Vidal:** se vende en el suelo sobre cueros y desde las carretas, no en ocho mesas con toldo. Los que compran son criados, y a la tarde ya se fue casi todo | Lo que hay a cada hora coincide con Vidal (p. 23) y Gillespie (p. 118) |
 | 12 y 13 | **El suelo, y la gente de cerca** | Están más abajo, en la lista |

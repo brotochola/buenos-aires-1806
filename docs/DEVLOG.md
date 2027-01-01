@@ -1615,3 +1615,20 @@ Caminando derecho, el personaje del jugador ya no patinaba. Pero al arrancar cad
 Ahora, después de mezclar, se mira cada pie. Si está apoyado queda clavado donde pisó, y la cadera, la rodilla y el tobillo se acomodan para llegar hasta ahí. Cuando la animación lo levanta, vuelve a su lugar en el aire. Si uno frenó con un pie lejos, da un pasito corto y lo junta, de a uno por vez. Al girar, el pie pivotea sobre la punta.
 
 Lo común ahora es que no se corra nada: 0,0 cm caminando y 0,5 corriendo. La peor pisada de tres corridas se corrió 2,5 cm; antes, 47. Parado, además, tenía las botas enterradas 3 cm: la postura era para otro calzado.
+
+## 70. Donde nace el pelo, y el cuello del saco
+
+En una charla la cara ocupa media pantalla, y ahí el pelo era lo más flojo. Abajo del pañuelo había parches negros como de papel, las patillas del señor eran dos rectángulos, y el pelo de las mujeres y del negro terminaba en la frente como una gorra de baño.
+
+![Arriba, antes. Abajo, ahora](devlog/70-pelo.jpg)
+
+Eran tres cosas distintas:
+
+- **El color.** La foto del pelo traía los mechones dibujados, pero casi apagados: 13 de 255. Ahora cada uno tiene su castaño.
+- **El borde.** Se cortaba de golpe donde el pelo se hacía transparente. Ahora se funde con la piel, pelito por pelito. Las patillas están dibujadas de nuevo: 10.000 trazos, cada uno con su largo y su tono.
+- **La raíz.** Desde cada punto de la cabeza se tira una línea hacia afuera: si choca con el pelo, está tapado. Así sale por dónde pasa exactamente el nacimiento. Ahí el pelo baja hasta tocar la piel, y en la piel se pintan las raíces.
+
+Al hombre, además, le faltaba un pedazo de pelo entre la oreja y la nuca. El paisano lleva el mismo peinado y lo tenía: se copió, ajustado a su cabeza.
+
+El cuello del saco era otro problema viejo. La solapa venía recortada de una camisa, con más de 2.000 triángulos de trapo rasgado que asomaban por el hombro. Ahora queda la solapa sola, y el saco tiene una pieza nueva, de unos 300, que llega hasta abajo de ella.
+
