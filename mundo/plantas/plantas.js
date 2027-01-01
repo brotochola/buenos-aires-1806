@@ -3,7 +3,7 @@
 // Parra, jazmin, madreselva y clavel son tarjetas con mundo/plantas/hojas.webp (las dibuja mundo/plantas/dibuja.mjs). La higuera es la de mundo/oeste/taller. Las demas tienen hojas de verdad: mallas.js.
 import { SITIO } from '../../src/rutas.js';
 import * as THREE from '../../src/lib/three.js';
-import { porVista } from '../../src/dibujo/recorte.js';
+import { porVista, SOLO_SOMBRA } from '../../src/dibujo/recorte.js';
 import { reparte } from '../../src/dibujo/detalle.js';
 import { mergeGeometries } from '../../src/lib/three.js';
 import { materiaPlanta, cargaTextura } from '../../src/dibujo/materia.js';
@@ -79,20 +79,22 @@ export async function ponerPlantas({ esc, INS, CIU, frutales, cardos, pitas, omb
   const FR = [['naranjo', altoDe('naranjo'), .84], ['limonero', altoDe('limonero'), .84], ['higuera', 4.97, .70], ['durazno', altoDe('durazno'), .88]], frutal = [[], [], [], []]; frutales.forEach((M, k) => { for (let i = 0; i < M.length; i += 16) { const y = Math.hypot(M[i + 4], M[i + 5], M[i + 6]), j = k < 2 ? k : 2 + (i / 16) % 2, e = y / FR[j][1]; frutal[j].push([M[i + 12], M[i + 13], M[i + 14], Math.atan2(-M[i + 2], M[i]), e * FR[j][2], e]); } }); const arboles = frutal.flat().map(a => [a[0], a[2]]);
   enLaPlaza(INS, PL, choca, arboles); const nuevos = {}; for (const [i, k] of ['pl_naranjo', 'pl_limonero'].entries()) { const deCasa = (PL[k] || []).map(([x, y, z, g, a, h]) => [x, y, z, g, a * CASA, h * CASA]); nuevos[k] = deCasa.length; PL[k] = [...deCasa, ...frutal[i]]; }
   const G = new THREE.Group(), T = []; esc.add(G);
-  const tipo = (L, niveles, radio) => { if (!L?.length) return; const n = L.length, M = new Float32Array(n * 16), m = new THREE.Matrix4(), q = new THREE.Quaternion(); L.forEach((l, i) => m.compose(V(l[0], l[1], l[2]), q.setFromAxisAngle(Y, l[3]), V(l[4], l[5], l[4])).toArray(M, i * 16));
-    T.push({ M, n, niveles: niveles.map(([f, r, sombra]) => { let tope = 1; for (const a of L) { let c = 0; for (const b of L) if ((a[0] - b[0]) ** 2 + (a[2] - b[2]) ** 2 < (2.3 * r + 10) ** 2) c++; tope = Math.max(tope, c); } return { hasta: r, L: Object.entries(f).map(([k, g]) => { const o = new THREE.InstancedMesh(g, MAT[k], Math.min(n, tope)); o.frustumCulled = false; o.castShadow = sombra; o.receiveShadow = true; o.count = 0; G.add(o); return porVista(o); }) }; }) }); };
+  // niveles: [mallas, hasta donde van, si dan sombra]. La sombra la da siempre el mismo modelo, deSombra, a cualquier distancia: antes la daba el que se estuviera viendo, y al acercarse a un naranjo la sombra cambiaba de forma a los 26 m y otra vez a los 9
+  const tipo = (L, niveles, deSombra = 0) => { if (!L?.length) return; const n = L.length, M = new Float32Array(n * 16), m = new THREE.Matrix4(), q = new THREE.Quaternion(); L.forEach((l, i) => m.compose(V(l[0], l[1], l[2]), q.setFromAxisAngle(Y, l[3]), V(l[4], l[5], l[4])).toArray(M, i * 16));
+    const arma = ([f], r, sombra) => { let tope = 1; for (const a of L) { let c = 0; for (const b of L) if ((a[0] - b[0]) ** 2 + (a[2] - b[2]) ** 2 < (2.3 * r + 10) ** 2) c++; tope = Math.max(tope, c); } return { hasta: r, L: Object.entries(f).map(([k, g]) => { const o = new THREE.InstancedMesh(g, MAT[k], Math.min(n, tope)); o.frustumCulled = false; o.castShadow = sombra; o.receiveShadow = !sombra; o.count = 0; G.add(o); if (sombra) o.layers.set(SOLO_SOMBRA); return sombra ? o : porVista(o); }) }; }, lejos = Math.max(0, ...niveles.map(q => q[2] ? q[1] : 0));
+    T.push({ M, n, niveles: niveles.map(q => arma(q, q[1], false)) }); if (lejos) T.push({ M, n, niveles: [arma(niveles[deSombra], lejos, true)] }); };
   const talla = (q, H) => TALLAS.map((t, i) => [{ malla: malla(q, t) }, H[i], H[i] < 50 || H[i] === FRUTAL]);
-  for (const [k, q] of [['pl_naranjo', 'naranjo0'], ['pl_limonero', 'limonero0']]) tipo(PL[k], talla(q, [9, 26, FRUTAL])); for (const v of [0, 1]) tipo(frutal[3].filter((_, i) => i % 2 === v), talla('durazno' + v, [9, 24, FRUTAL]));
+  for (const [k, q] of [['pl_naranjo', 'naranjo0'], ['pl_limonero', 'limonero0']]) tipo(PL[k], talla(q, [9, 26, FRUTAL]), 1); for (const v of [0, 1]) tipo(frutal[3].filter((_, i) => i % 2 === v), talla('durazno' + v, [9, 24, FRUTAL]), 1);
   tipo(frutal[2], ['a', 'b'].map((v, i) => [{ otra: saca(`higuera0.${v}.hoja`), corteza: saca(`higuera0.${v}.rama`) }, i ? FRUTAL : 24, true]));
   // las macetas: un dibujo por recipiente y otro por flor, asi cualquiera va con cualquiera
   const { potes, flores } = llenaMacetas(PL); for (const m in potes) tipo(potes[m], [[{ palo: geoMaceta(m) }, 75, true]]); for (const v of [0, 1]) tipo((flores.clavel || []).filter((_, i) => i % 2 === v), [[clavel(v, 1), LEJOS.clavel[0], true], [clavel(v, 0), LEJOS.clavel[1], false]]);
-  for (const v of [0, 1]) tipo((flores.rosa || []).filter((_, i) => i % 2 === v), talla('rosa' + v, [5, 15, 65])); for (const q of ['calendula', 'salvia']) tipo(flores[q], talla(q + '0', [4, 12, 55]));
+  for (const v of [0, 1]) tipo((flores.rosa || []).filter((_, i) => i % 2 === v), talla('rosa' + v, [5, 15, 65]), 1); for (const q of ['calendula', 'salvia']) tipo(flores[q], talla(q + '0', [4, 12, 55]), 1);
   for (const [v, alto] of [[0, 10.76], [1, 11.67]]) tipo(ombues.filter((_, i) => i % 2 === v).map(([x, y, z, h], i) => [x, y - .05, z, i * 2.1 + v, h / alto, h / alto]), ['a', 'b'].map((q, i) => [{ otra: saca(`ombu${v}.${q}.hoja`), corteza: saca(`ombu${v}.${q}.rama`) }, i ? 700 : 130, true]));
-  for (const v of [0, 1]) tipo(pitas.filter((_, i) => i % 2 === v).map(([x, y, z, e], i) => [x, y - .05, z, i * 2.4, e, e]), talla('pita' + v, [7, 24, 95]));
+  for (const v of [0, 1]) tipo(pitas.filter((_, i) => i % 2 === v).map(([x, y, z, e], i) => [x, y - .05, z, i * 2.4, e, e]), talla('pita' + v, [7, 24, 95]), 1);
   // en la barranca y el foso, cardos: de cada cuatro, tres son cardo negro y uno de Castilla
-  for (const [q, si] of [['abrojo0', i => i % 4 < 2], ['abrojo1', i => i % 4 === 2], ['cardo0', i => i % 4 === 3]]) tipo(cardos.filter((_, i) => si(i)).map(([x, y, z, e], i) => [x, y - .03, z, i * 2.4, e * .72, e * .72]), talla(q, [4, 12, 60]));
+  for (const [q, si] of [['abrojo0', i => i % 4 < 2], ['abrojo1', i => i % 4 === 2], ['cardo0', i => i % 4 === 3]]) tipo(cardos.filter((_, i) => si(i)).map(([x, y, z, e], i) => [x, y - .03, z, i * 2.4, e * .72, e * .72]), talla(q, [4, 12, 60]), 1);
   tipo(PL.pl_parral, [[parral(1), LEJOS.parral[0], true], [parral(0), LEJOS.parral[1], true]]);
-  for (const [i, c] of ['jazmin', 'madreselva'].entries()) { tipo(PL['pl_pared_' + c], [[pared(c, 1, 11 + i), LEJOS.pared[0], true], [pared(c, 0, 11 + i), LEJOS.pared[1], false]]); tipo(PL['pl_tapia_' + c], [[tapia(c, 1, 21 + i), LEJOS.tapia[0], true], [tapia(c, 0, 21 + i), LEJOS.tapia[1], false]]); }
+  for (const [i, c] of ['jazmin', 'madreselva'].entries()) { tipo(PL['pl_pared_' + c], [[pared(c, 1, 11 + i), LEJOS.pared[0], true], [pared(c, 0, 11 + i), LEJOS.pared[1], true]], 1); tipo(PL['pl_tapia_' + c], [[tapia(c, 1, 21 + i), LEJOS.tapia[0], true], [tapia(c, 0, 21 + i), LEJOS.tapia[1], true]], 1); }
   // contra que se choca: macetas del suelo, troncos y postes del parral
   for (const m in potes) for (const l of potes[m]) if (Math.abs(l[1] - suelo(l[0], l[2])) < 1) troncos.push([l[0], l[1], l[2], MACETAS[m].radio * l[4], .6]);
   for (const k in PL) for (const l of PL[k]) { const s = l[4]; if (/naranjo|limonero/.test(k) && PL[k].indexOf(l) >= nuevos[k]) continue; if (k === 'pl_parral') for (const a of [-1.6, 1.6]) for (const b of [-1.6, 1.6]) troncos.push([l[0] + Math.cos(l[3]) * a + Math.sin(l[3]) * b, l[1], l[2] - Math.sin(l[3]) * a + Math.cos(l[3]) * b, .08, 2.3]); else if (/naranjo|limonero/.test(k)) troncos.push([l[0], l[1], l[2], .13 * s, 2.2]); }

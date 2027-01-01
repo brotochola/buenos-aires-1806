@@ -1802,3 +1802,13 @@ La segunda era de esquinas que vibran. Pasa cuando dos paredes están exactament
 
 - **Se corrige al cargar, sin tocar el modelo.** Una lista dice qué material manda sobre cuál, y el otro se corre dos o tres centímetros. Quedan 35 metros cuadrados, en rincones. Las esquinas se corren enteras: la primera versión movía cada cara por su lado y dejaba una rendija de tres centímetros.
 - **La prueba ahora mira también la plaza.** Antes solo revisaba las casas que arma el juego, y por eso nadie lo había visto.
+
+## 81. La sombra que cambiaba de forma
+
+Caminando hacia un naranjo, su sombra pegaba un salto: de golpe cambiaba de largo y de dibujo.
+
+![La sombra del mismo naranjo a 26, 19 y 9 metros. Arriba, antes: de lejos es más corta y más maciza. Abajo, ahora: es la misma en las tres](devlog/81-sombra.jpg)
+
+Cada árbol tiene tres modelos, del más fino al más simple, y se cambia uno por otro según la distancia. El cambio del árbol se funde de a poco y no se nota. Pero la sombra la daba el modelo que se estuviera viendo, y una sombra no se puede fundir.
+
+Ahora la da siempre el mismo modelo, el del medio, a cualquier distancia. Lo que se ve puede cambiar; la sombra no se entera.
