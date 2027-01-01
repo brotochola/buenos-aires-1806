@@ -26,7 +26,7 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 
 **Dónde está cada archivo.** Más abajo se los nombra sin la carpeta:
 - `src/`: `principal.js`, `fisica.js`, `pinta.js` (los hilos), `datos.js`, `terreno.js`, `ajustes.js`, `rutas.js`, `calles.js` (la gente de las calles).
-- `src/dibujo/`: `visor.js`, `carga.js`, `materia.js`, `imagen.js`, `lente.js`, `aire.js`, `huellas.js`, `faroles.js`, `estreno.js`, `juntar.js`, `recorte.js`, `detalle.js`, `marca.js`.
+- `src/dibujo/`: `visor.js`, `carga.js`, `materia.js`, `imagen.js`, `lente.js`, `aire.js`, `nubes.js`, `huellas.js`, `faroles.js`, `estreno.js`, `juntar.js`, `recorte.js`, `detalle.js`, `marca.js`.
 - `src/pagina/`: `carga.js`, `panel.js`, `guia.js`, `charla.js`, `sonido.js`.
 - `mundo/`: una carpeta por tema. En `plaza/` están `piezas.js`, `piso.js` y `mercado.js`; en `playa/`, `playa.js` y `rio.js`; en `vida/`, `vida.js`, `vecinos.js` y `personas.js`; en `pulperia/`, `pulperia.js`, `parroquianos.js` y `posturas.js`.
 - **Para bajar un archivo** se escribe la ruta desde la raíz: `fetch(SITIO + 'recursos/tex/luz.json')`, con `SITIO` de `src/rutas.js`.
@@ -39,6 +39,7 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | Edificios de la plaza, sus ocho manzanas y las iglesias | `blender/plaza.py` |
 | El resto de las casas del centro | `mundo/ciudad/casas.js` (qué forma tiene cada una) y `mundo/ciudad/ciudad.js` (qué se dibuja según la distancia). Salen de `mundo/mapa/mapa.json` al cargar, sin Blender |
 | Luz horneada | `blender/hornear_luz.py` → `recursos/tex/luz_*` (imagen para paredes, imagen para piso, sondas en el aire) |
+| El cielo | `nubes.js`: pinta las nubes de a cuadraditos en una imagen (el cielo visto desde abajo, con el cenit al medio) y funde cada una con la anterior. En la imagen va luz, no color: el color lo pone el domo, en `visor.js`. La forma de las nubes son las constantes de `PINTA`. El pedazo de cielo de la mañana es `ELEGIDO`. `reflejo()`, en `visor.js`, rehace el reflejo para el agua y los metales; el río lo devuelve entero con `uEspejo`. Ninguna nube puede tapar el sol (`claro()`), porque la ciudad tiene la luz horneada |
 | Parámetros del dibujo y calidades | `ajustes.js`: la tabla con el valor de cada calidad. Un control nuevo es un renglón ahí y leer `A.clave` donde haga falta; si hay que rehacer algo cuando cambia, va en `REHACE`, en `visor.js`. `panel.js` arma los controles solo |
 | Animales | `mundo/animales/`: `especies.js` (tamaño, pelajes y qué hace cada uno), `fauna.js` (cómo se dibujan) y `sueltos.js` (los que andan solos). Para saber si uno se ve, `b.ve`: `b.caja.visible` solo sirve en los que llevan algo colgado. Los jinetes no tienen esqueleto: cada andar se graba en fase con el del caballo en `prototipos/taller/jinetes.mjs` y `animales_al_juego.mjs` lo mete en `fauna.bin`. `F.gesto(b, 'lazo')` cambia el gesto del jinete y `F.mano(b, 'der', o)` dice dónde tiene la mano |
 | Gente | `vida.js`, `vecinos.js` (también a qué hora está cada uno: `sale()`), `personas.js`, `blender/gente/` |
@@ -107,6 +108,7 @@ node pruebas/noche.mjs                    # las sombras de los faroles y el colo
 node pruebas/lazo.mjs                     # el que enlaza en Miserere: que tire, agarre y se zafe, que la soga salga de la mano, que nadie atraviese nada y que esquive a uno. MINUTOS=12 para una corrida larga
 node pruebas/aire.mjs                     # el polvo al pasar, el humo de los fogones y los haces de sol bajo la Recova. Con SALE=carpeta, fotos de los cuatro momentos
 node pruebas/lente.mjs                    # sin números rotos en la imagen, el brillo solo al lado de las luces, y en una charla el fondo borroso y la cara nítida. Con SALE=carpeta, fotos de la entrada y de los cuatro momentos
+node pruebas/cielo.mjs                    # las nubes: que haya en cada hora, que ninguna tape el sol, que al cambiar la hora el cielo nuevo llegue rápido y que no se note el reemplazo. Con SALE=carpeta, una foto por hora
 node pruebas/ojo.mjs                      # que las calles en sombra se aclaren y la plaza al sol no, sin saltos de luz al girar. Con SALE=carpeta, una foto de cada lugar
 node pruebas/huellas.mjs                  # cada marca cae abajo del pie que la hace, la carreta deja sus dos surcos, se borran de a poco y el piso no pasa de 16 imágenes. Con SALE=carpeta, fotos de los cuatro momentos
 node pruebas/pasos.mjs                    # cuánto patina el pie de cada uno al caminar. Con SALE=carpeta, fotos de costado y de atrás

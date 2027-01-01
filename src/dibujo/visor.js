@@ -35,6 +35,7 @@ import { porVista, mirar, entra, recorta, congela, soloLoQueSeVe, SOLO_SOMBRA } 
 import { juntar, repasa, atajo, LOTES } from './juntar.js';
 import { sombraDeFaroles } from './faroles.js';
 import { ponerEstreno } from './estreno.js';
+import { ponerNubes, MIRA_NUBES } from './nubes.js';
 import { usaMemoria } from '../../mundo/vida/tela_nucleo.js';
 
 const { lienzo: LZ, mapa: MAPA, puerto, memoria, E, tactil, sync } = self.inicio, dice = (t, d) => postMessage({ t, ...d });
@@ -59,20 +60,18 @@ const cielo = new THREE.HemisphereLight(0xffffff, 0x7a5b40, .5); esc.add(cielo);
 esc.fog = new THREE.FogExp2(0xc9bda8, .002);
 
 // ---------- cielo ----------
-const uC = { dir: { value: new THREE.Vector3(0, 1, 0) }, lun: { value: new THREE.Vector3(.45, .62, -.64).normalize() }, ceni: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, luz: { value: new THREE.Color() }, br: { value: 0 }, t: { value: 0 }, noche: { value: 0 }, luna: { value: .03 }, tRuido, tVia: { value: null }, aEq: { value: new THREE.Matrix3() } };
+const uC = { dir: { value: new THREE.Vector3(0, 1, 0) }, lun: { value: new THREE.Vector3(.45, .62, -.64).normalize() }, ceni: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, luz: { value: new THREE.Color() }, br: { value: 0 }, t: { value: 0 }, noche: { value: 0 }, luna: { value: .03 }, tRuido, tVia: { value: null }, tNa: { value: null }, tNb: { value: null }, uNa: { value: new THREE.Vector2() }, uNb: { value: new THREE.Vector2() }, kNub: { value: 0 }, aEq: { value: new THREE.Matrix3() } };
 const domo = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 24), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false, uniforms: uC,
   vertexShader: `varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `varying vec3 d;uniform vec3 dir,lun,ceni,hor,luz;uniform float br,t,noche,luna;uniform sampler2D tVia;uniform mat3 aEq;${RUIDO}
+  fragmentShader: `varying vec3 d;uniform vec3 dir,lun,ceni,hor,luz;uniform float br,t,noche,luna;uniform sampler2D tVia;uniform mat3 aEq;${RUIDO}${MIRA_NUBES}
   void main(){vec3 n=normalize(d);float y=max(n.y,0.);vec3 c=mix(hor,ceni,pow(y,.5));float s=max(dot(n,dir),0.);vec2 az=normalize(dir.xz+1e-4);float lado=.5+.5*dot(normalize(n.xz+1e-4),az);
   float bajo=1.-smoothstep(.0,.35,abs(dir.y));c+=luz*(pow(s,6.)*.18+pow(s,60.)*.35);c+=luz*bajo*pow(lado,3.)*exp(-y*7.)*.55*(1.-noche);
-  float k=0.;if(n.y>.01){vec2 q=n.xz/(n.y+.16)*1.25;vec2 sd=normalize(dir.xz+1e-4)*.10;float w=fb3(q*2.3+7.)*.35;float m=fbm(q+w*.25+t*.004)*.78+fbm(q*3.7+t*.008)*.22,m2=fbm(q+w*.25+sd+t*.004)*.78+fbm(q*3.7+sd*1.4+t*.008)*.22;
-  k=smoothstep(.505,.625,m)*smoothstep(.02,.13,n.y);float lz=clamp(.5+(m-m2)*5.5,0.,1.),gr=smoothstep(.55,.78,m);
-  vec3 nub=mix(hor*.72+luz*.08,luz*.78+hor*.40,lz)*(1.-.28*gr*(1.-lz));nub+=luz*pow(s,8.)*.35*(1.-gr);nub+=vec3(.55,.62,.8)*.02*luna*noche;c=mix(c,nub,k*.9);}
+  vec4 nb=nubes(n);float k=nb.a,aire=exp(-cruza(n.y,1500.)/60000.);k*=aire;nb*=aire;c=c*(1.-k)+(luz+vec3(.55,.62,.8)*.03*luna*noche)*nb.r*1.05+(ceni*.45+hor*.55)*nb.g;
   if(noche>0.){vec3 e=aEq*n;vec3 vl=textureLod(tVia,vec2(atan(e.y,e.x)/6.2831853,.5+asin(clamp(e.z,-1.,1.))/3.14159265),0.).rgb;c+=vl*(.25+vl)*.17*noche*(1.-k)*smoothstep(.0,.35,n.y)*(1.-br*.8)*(1.-.8*luna);
   float dl=dot(n,lun);vec3 lx=normalize(cross(vec3(0.,1.,0.),lun)),ly=cross(lun,lx);vec2 q=vec2(dot(n,lx),dot(n,ly))/.0135;float dd=length(q);float x0=(1.-2.*luna)*sqrt(max(1.-q.y*q.y,0.));float lit=smoothstep(-.05,.05,q.x-x0);
   c+=vec3(.95,.93,.86)*smoothstep(1.03,.97,dd)*step(0.,dl)*(lit*(.7+.3*vn(q*3.))*.55+.004)*noche;c+=vec3(.55,.65,.85)*pow(max(dl,0.),180.)*.05*luna*noche;}
-  c+=luz*(1.-k*.75)*(smoothstep(.99993,.99997,s)*90.+pow(s,2600.)*4.5+pow(s,320.)*.55);
+  c+=luz*(1.-k)*(1.-k)*(smoothstep(.99993,.99997,s)*90.+pow(s,2600.)*4.5+pow(s,320.)*.55);
   c=mix(c,hor,br*(1.-smoothstep(0.,.35,n.y)));gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -84,13 +83,14 @@ let estrellas; fetch(SITIO + 'mundo/cielo/estrellas.json').then(r => r.json()).t
   const n = L.length / 4, P = new Float32Array(n * 3), C = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const a = L[i * 4] * Math.PI / 180, d = L[i * 4 + 1] * Math.PI / 180, m = L[i * 4 + 2], b = clamp(L[i * 4 + 3], -.3, 1.8); P.set([Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)], i * 3); C.set([Math.min(1, .72 + b * .32), .86 - Math.abs(b - .4) * .10, clamp(1.08 - b * .42, .4, 1), m], i * 4); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('col', new THREE.BufferAttribute(C, 4));
   estrellas = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, uniforms: { ...uC, px: { value: 1 } },
-    vertexShader: `attribute vec4 col;varying vec3 vc;uniform mat3 aEq;uniform float t,noche,br,luna,px;${RUIDO}
-    void main(){vec3 n=position*aEq;float k=0.;if(n.y>.01){vec2 q=n.xz/(n.y+.16)*1.25;float w=textureLod(tRuido,(q*2.3+7.)*.03125,0.).g*.35;k=smoothstep(.505,.625,textureLod(tRuido,(q+w*.25+t*.004)*.03125,0.).r*.78+textureLod(tRuido,(q*3.7+t*.008)*.03125,0.).r*.22);}
+    vertexShader: `attribute vec4 col;varying vec3 vc;uniform mat3 aEq;uniform float t,noche,br,luna,px;${MIRA_NUBES}
+    void main(){vec3 n=position*aEq;float k=nubes(n).a;
     float f=pow(2.512,-col.w),l=pow(f,.74)*(.86+.14*sin(t*7.+position.x*900.)*(1.-n.y*.6));float s=clamp(1.5+pow(f,.33)*3.6,1.7,7.5);gl_PointSize=s*px;
     vc=col.rgb*l*4.2/(s*s)*4.*noche*(1.-k)*(1.-br*.9)*(1.-.55*luna)*smoothstep(.0,.22,n.y);gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(n*3800.),1.);if(n.y<.01||noche<.02)gl_Position=vec4(2.,2.,2.,1.);}`,
     fragmentShader: `varying vec3 vc;void main(){vec2 q=gl_PointCoord*2.-1.;float d=dot(q,q);if(d>1.)discard;gl_FragColor=vec4(vc*exp(-d*3.2),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` }));
   estrellas.frustumCulled = false; estrellas.renderOrder = -1; esc.add(estrellas); pide.luz = true;
 });
+const NUB = ponerNubes(R, uC, tRuido, A.nubes);
 const pmrem = new THREE.PMREMGenerator(R), escCielo = new THREE.Scene(); let env = null;
 
 // ---------- terreno: plaza a nivel, foso, barranca y playa ----------
@@ -155,9 +155,10 @@ function luz() {
   cielo.color.copy(uC.ceni.value).lerp(uC.hor.value, .5); cielo.groundColor.set('#7a5b40').multiplyScalar(cr * cr + osc); cielo.intensity = .06 + br * .5 + no * 1.6;
   U.barro.value = E.barro / 100; U.cierto.value = E.cierto ? 1 : 0; U.vela.value = prende * 1.7; U.fiesta.value = E.fiesta ? prende : 0;
   OJO.base = 1.42 + 15 * no * no; esc.background = null;
-  escCielo.add(domo); domo.position.set(0, 0, 0); const v = pmrem.fromScene(escCielo, 0, .1, 5000); esc.add(domo); env?.dispose(); env = v; esc.environment = v.texture; esc.environmentIntensity = .42 + br * .4 + no * 1.5;
+  NUB.cambia(E.hora, .38 + .05 * suave(.3, .05, sn) * (1 - no) - .07 * no); reflejo(); esc.environmentIntensity = .42 + br * .4 + no * 1.5; U.uEspejo.value = Math.max(1, .95 / esc.environmentIntensity);
   enHora(); if (faroles) { faroles.visible = prende > .02; } if (llamas) llamas.visible = prende > .02; if (candil) candil.visible = E.fiesta && prende > .02; sombra(true);
 }
+function reflejo() { escCielo.add(domo); domo.position.set(0, 0, 0); const v = pmrem.fromScene(escCielo, 0, .1, 5000); esc.add(domo); env?.dispose(); env = v; esc.environment = v.texture; } // el cielo que se refleja en las cosas
 const luzDir = new THREE.Vector3(0, 1, 0);
 const uls = new THREE.Vector3(1e9, 0, 0); let ulr = 0;
 function sombra(ya) {
@@ -448,7 +449,7 @@ const REHACE = {
   oclusion() { IMG.contacto(!!A.ocl, A.oclRadio, A.oclMuestras, A.oclFuerza / 100); IMG.lente(A.brillo, A.desenfoque); },
   sombra() { const s = sol.shadow; if (s.mapSize.x !== A.sombraMapa) { s.mapSize.setScalar(A.sombraMapa); } s.radius = A.sombraBorde; s.intensity = A.sombraFuerza / 100; sombra(true); },
   materiales() { nivel = A.finos; if (!nivel) return void simplifica(); esc.traverse(o => { if (o.isMesh && o.userData.fina) o.material = o.userData.fina; }); if (!fino && lista) afinar(); },
-  relieve() { U.uRel.value = A.relieve; }, campo() { OE?.rehace(); }, ciudad() { repartir(true); }, piedritas() { piedritas?.(true); },
+  nubes() { if (NUB.lista) NUB.mide(A.nubes); }, relieve() { U.uRel.value = A.relieve; }, campo() { OE?.rehace(); }, ciudad() { repartir(true); }, piedritas() { piedritas?.(true); },
 };
 function ajusta(todo) { // todo: tambien lo que no cambio (al arrancar, y al cambiar el tamaño de la ventana)
   const B = calcula(E.calidad, E.toques, tactil), H = new Set(todo || A.solo || B.solo ? ['imagen', 'materiales'] : []); for (const q of AJUSTES) { if (q.rehace && (todo || A[q.k] !== B[q.k])) H.add(q.rehace); A[q.k] = B[q.k]; }
@@ -581,7 +582,7 @@ function cuadro() {
   U.t.value = uC.t.value = ah / 1000; IMG.t.value = (ah / 1000) % 10; domo.position.copy(cam.position); PUL?.cuadro(ah / 1000); (MARCA ??= ponerMarca(esc, piso))(E.destino || null, ah / 1000, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), E.hora > 19);
   if (bandera) { const p = bandera.geometry.attributes.position, b = bandera.userData.b; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 1.7 - ah * .006) * .11 * x; p.array[i * 3 + 1] = b[i * 3 + 1] - x * x * .018; } p.needsUpdate = true; }
   etapa(D.DETALLE); mirar(cam, LZ.height); repartir(false); if (OE?.cuadro(cam, LZ.height, dt, llego)) cambiaQuieto(); trabaja(); if (voy && preparado()) { dice('llegue', { n: voy.n }); voy = null; } vive(dt); pisan(); marcan(dt); airea(dt); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > 1000 / A.sombraHz - 4) { /* 4 ms de changüí: los cuadros no caen justo */ ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
-  { const v = cam.position.z > -2900; if (scene_ && scene_.visible !== v) scene_.visible = suelito.visible = v; } etapa(D.DETALLE); recorta(); repasa(); etapa(D.ESCENA); mueveRio(R, ah / 1000, dt, cam); IMG.escena(); IMG.fotometro(OJO.espera); IMG.rayos(sol, luzDir, U.solC.value, prende < .9 ? A.solAire / 100 * HAZ : 0, 40, 95, U.tAlt.value); if (IMG.hayContacto) IMG.sombra(); IMG.final((.42 + .16 * (1 - prende)) * A.contraste / 100 /* de noche, con mas contraste, la calle se pierde */ / Math.max(1, OJO.k) /* con el ojo abierto en la sombra, tambien: se hundia lo mas oscuro */, A.brillo / 100, CH.k ? -v1.copy(CH.c).applyMatrix4(cam.matrixWorldInverse).z : 1, suave(0, 1, CH.k)); } if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
+  { const v = cam.position.z > -2900; if (scene_ && scene_.visible !== v) scene_.visible = suelito.visible = v; } etapa(D.DETALLE); recorta(); repasa(); etapa(D.ESCENA); mueveRio(R, ah / 1000, dt, cam); if (NUB.cuadro(dt)) reflejo(); IMG.escena(); IMG.fotometro(OJO.espera); IMG.rayos(sol, luzDir, U.solC.value, prende < .9 ? A.solAire / 100 * HAZ : 0, 40, 95, U.tAlt.value); if (IMG.hayContacto) IMG.sombra(); IMG.final((.42 + .16 * (1 - prende)) * A.contraste / 100 /* de noche, con mas contraste, la calle se pierde */ / Math.max(1, OJO.k) /* con el ojo abierto en la sombra, tambien: se hundia lo mas oscuro */, A.brillo / 100, CH.k ? -v1.copy(CH.c).applyMatrix4(cam.matrixWorldInverse).z : 1, suave(0, 1, CH.k)); } if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
   const v = mando[M.SEG] * 1000 + mando[M.MS]; if (v !== vMando) { vMando = v; const l = clock() - v; if (l < 1000) reloj.lat = reloj.lat ? reloj.lat * .9 + l * .1 : l; } reloj.n++; reloj.total = (reloj.total || 0) + 1; reloj.peor = Math.max(reloj.peor, real); informa(ah);
   if (A.solo && fino && real < 400 && ++cuenta > 12) { lentos = lentos ? lentos * .96 + real * .04 : real; if (cuenta > 100 && lentos > 36) { if (DPR > .8) { DPR = Math.max(.75, DPR * .8); medir(); } else if (nivel) simplifica(); cuenta = lentos = 0; } }
 }
@@ -771,9 +772,9 @@ const MENUDO = /^(mercado__(?!ladrillo|teja)|.*__(urna|hierro|bronce|tela|fruta|
 async function empezar() {
   try {
     ritmo(40); const cuerpos = cargarVida({ materiaGente, animaEnPlaca, tGente, sol: luzDir, madera: (m, x) => materiaFina(m.name === 'cuero' ? 'tela' : m.name, m.color, '#d39a2c', x) }); cuerpos.catch(() => { }); // se bajan mientras se arma la ciudad; si falla, lo dice poblar()
-    const [campo, verde] = await parte('plaza', levanta), cosas = pueblo(campo, verde, cuerpos);
+    const [campo, verde] = await parte('plaza', levanta), cosas = pueblo(campo, verde, cuerpos), nubes = parte('cielo', async () => { await NUB.prepara(cede); reflejo(); });
     await parte('materiales', async () => { // se van armando en la placa mientras este hilo hace el resto: cada tanto se piden los de lo que haya aparecido
-      const barre = setInterval(() => { afinar(); estrena(); }, 1500); await afinar(); await cosas; clearInterval(barre); await afinar(); await afinar(); /* el primero puede ser uno que ya estaba en marcha */ await fotosListas(); await estrena(); await EST.sube(mallas()); await dibujaTodo();
+      const barre = setInterval(() => { afinar(); estrena(); }, 1500); await afinar(); await cosas; clearInterval(barre); await afinar(); await afinar(); /* el primero puede ser uno que ya estaba en marcha */ await fotosListas(); await estrena(); await EST.sube(mallas()); await dibujaTodo(); await nubes;
     }, { cuenta: EST.cuenta });
     termina(); await parte('ensayo', ensaya); entero = true; ritmo(8); dice('lista');
   } catch (e) { console.error(e); falla(`No se pudo cargar la plaza: ${e?.message || e}. Recargá la página.`); }
@@ -808,4 +809,4 @@ const PARED = []; function paredes() { // la fisica choca contra los mismos tria
   puerto.postMessage({ t: 'mundo', pos, ix }, [pos.buffer, ix.buffer]);
 }
 proximo(cuadro); empezar();
-self.__plaza = { CARGAS, IMG, OJO, get TUN() { return TUN; }, get CARTELES() { return CARTELES; }, get PUL() { return PUL; }, get PLA() { return PLA; }, get PARR() { return PARR; }, get OE() { return OE; }, get HAB() { return HAB; }, get MESA() { return MESA; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => entero, bajados, EST: () => EST, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, get CARRO() { return CARRO; }, get HUE() { return HUE; }, get IMG() { return IMG; }, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT, A, esc };
+self.__plaza = { CARGAS, NUB, uC, IMG, OJO, get TUN() { return TUN; }, get CARTELES() { return CARTELES; }, get PUL() { return PUL; }, get PLA() { return PLA; }, get PARR() { return PARR; }, get OE() { return OE; }, get HAB() { return HAB; }, get MESA() { return MESA; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => entero, bajados, EST: () => EST, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, get CARRO() { return CARRO; }, get HUE() { return HUE; }, get IMG() { return IMG; }, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT, A, esc };

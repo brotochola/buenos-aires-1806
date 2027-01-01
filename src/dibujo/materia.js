@@ -47,7 +47,7 @@ const hueco = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1); hueco.needsUp
 export const U = {
   barro: { value: .45 }, cierto: { value: 0 }, t: { value: 0 }, sol: { value: new THREE.Vector3(0, 1, 0) }, solC: { value: new THREE.Color() }, lAb: { value: new THREE.Color(.3, .31, .33) },
   tAlt: { value: vacia }, tHue: { value: vacia }, uHue: { value: new THREE.Vector4() }, tVel: { value: vacia }, // tHue, uHue: las huellas en vivo (huellas.js): el centro, hasta donde llega y uno sobre el lado
-  uMano: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uPared: { value: new Uint32Array(96) }, vela: { value: 0 }, fiesta: { value: 0 }, tRuido, tFar: { value: null }, uFar: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
+  uMano: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uPared: { value: new Uint32Array(96) }, vela: { value: 0 }, fiesta: { value: 0 }, uEspejo: { value: 1 }, tRuido, tFar: { value: null }, uFar: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
   tAirA: { value: hueco }, tAirD: { value: hueco }, airO: { value: new THREE.Vector3() }, airT: { value: new THREE.Vector3(1, 1, 1) }, airN: { value: new THREE.Vector3(2, 2, 2) }, uPul: { value: new THREE.Vector4(0, 1, 1, 1) }, uLla: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) }, // la pulperia: luz en el aire, prendida o no, maximos y parpadeo, y donde esta cada llama
   tLuz: { value: vacia }, tLuzP: { value: vacia }, tSon: { value: vacia }, kLuz: { value: 0 }, lTop: { value: new THREE.Vector2(1, 1) }, tOlaA: { value: vacia }, tOlaB: { value: vacia }, // la luz horneada del momento: paredes, piso y sondas en el aire; si ya llego, y el valor maximo de cada una. lAb: la luz de cielo a campo abierto
 };
@@ -577,8 +577,8 @@ export function materiaRio() {
       diffuseColor.rgb=mix(diffuseColor.rgb*vec3(1.35,1.2,1.05),diffuseColor.rgb*vec3(.86,.92,1.02),smoothstep(.1,1.6,vH));diffuseColor.rgb*=.92+.22*fbm(p*.03+t*.01);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60,.52,.40),esp);
       diffuseColor.a=max(smoothstep(0.,.012,vH)*(1.-exp(-max(vH,0.)*9.))*.93+.07*smoothstep(0.,.03,vH),esp*smoothstep(0.,.02,vH));oscuro=1.;nW=normalize(vec3(-pe.x,1.,-pe.y));`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.07+.20*smoothstep(15.,420.,dis)+.05*raf,.85,esp);')
-      .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(nW,0.)).xyz);').replace('#include <fog_fragment>', AIRE);
-  }; m.customProgramCacheKey = () => 'rio4'; return m;
+      .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(nW,0.)).xyz);').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectSpecular*=uEspejo;').replace('#include <common>', '#include <common>\nuniform float uEspejo;').replace('#include <fog_fragment>', AIRE);
+  }; m.customProgramCacheKey = () => 'rio5'; return m;
 }
 
 // ---------- plantas del campo ----------

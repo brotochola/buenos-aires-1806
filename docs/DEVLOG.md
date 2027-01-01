@@ -1734,3 +1734,23 @@ Ahora al lado del corral pasa eso todo el tiempo. El novillo da vueltas al galop
 Mirando la polvareda apareció un error viejo. El capítulo 63 dice que los caballos y los perros levantan polvo, y no era cierto: el juego preguntaba si el animal se ve mirando una marca que solo tienen los que llevan algo colgado. De 25 a la vista, ninguno levantaba nada. Y en el campo no se dibujaba polvo ni humo de nadie, porque lejos de la ciudad se apaga lo que es de la ciudad, y el aire estaba anotado ahí. Las dos cosas andan, y la prueba del aire ahora las mira.
 
 De paso, los jinetes de poncho dejaron de usar un pantalón que parecía de jean.
+
+## 77. El cielo
+
+En esta ciudad chata el cielo es la mitad de la pantalla, mire uno donde mire. Y era lo más pobre del juego: un degradé con unas manchas blancas borrosas.
+
+![A la izquierda, antes. A la derecha, ahora. De arriba abajo: la mañana, el amanecer, el atardecer en el río y la noche](devlog/77-cielo.jpg)
+
+Ahora las nubes tienen volumen. Cada punto del cielo manda un rayo que camina adentro de la nube, y en cada paso pregunta cuánto sol llega hasta ahí. De eso salen solas las panzas grises, los bordes encendidos a contraluz y las nubes que se achican hasta el horizonte.
+
+Hacer esa cuenta entera en cada cuadro costaría varios milisegundos, y no hacen falta: una nube tarda minutos en cambiar.
+
+- **El cielo se pinta de a cuadraditos, en una imagen aparte.** Uno por cuadro. Completarla lleva tres segundos y medio; después se funde con la anterior y empieza otra. Mientras tanto, el viento corre la que se ve. En la pantalla cambia lo mismo por cuadro cuando se funden que cuando solo sopla el viento.
+- **La imagen guarda luz, no color.** Cuánto sol y cuánto cielo devuelve cada nube. El color lo pone la hora, así que al pasar de la mañana a la tarde cambia en el momento, y en un segundo está pintado el cielo nuevo.
+- **Cada hora tiene el suyo.** El de la mañana está elegido: es lo primero que se ve.
+- **Ninguna nube tapa el sol.** La luz de la ciudad está calculada de antemano, con el sol a pleno. Una nube delante del sol y la plaza iluminada igual se notaría enseguida. Alrededor del sol las nubes se deshacen.
+- **Las estrellas se esconden atrás de las nubes,** y el río refleja el cielo entero. Antes lo devolvía a medias.
+
+Las primeras parecían algodón. Una nube de verdad es lisa por abajo y un coliflor por arriba, y eso fue lo que más costó: el ruido que le come el borde tiene que darse vuelta con la altura.
+
+Cuesta alrededor de medio milisegundo de placa por cuadro, y el juego sigue a 60.

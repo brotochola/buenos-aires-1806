@@ -34,6 +34,7 @@ export const GRUPOS = [
     { k: 'oclFuerza', n: 'Fuerza', de: [0, 100, 5], u: '%', valores: [90], rehace: 'oclusion' },
   ]],
   ['Aire y huellas', [
+    { k: 'nubes', n: 'Nubes, puntos de la imagen', op: [[1024, '1024'], [2048, '2048'], [3072, '3072'], [4096, '4096']], valores: [1024, 2048, 2048, 3072], tactil: 1024, rehace: 'nubes' }, // nubes.js
     { k: 'solAire', n: 'Sol en el polvo del aire (pide la oclusión en vivo)', de: [0, 200, 10], u: '%', valores: [0, 0, 100, 100], tactil: 0 }, // imagen.js
     { k: 'huellas', n: 'Huellas en la tierra, hasta', de: [0, 20, 1], u: 'm', valores: [0, 8, 14, 14], tactil: 0 }, // huellas.js
     { k: 'polvo', n: 'Polvo al pasar y humo de los fogones', de: [0, 200, 10], u: '%', valores: [0, 100, 100, 100], tactil: 0 }, // aire.js

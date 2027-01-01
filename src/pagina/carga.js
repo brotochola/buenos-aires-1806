@@ -7,6 +7,7 @@ const PARTES = [ // que parte, que se lee, cuanto ocupa en la barra, y como se e
   ['firme', 'Haciendo firmes el piso y las paredes', .5],
   ['campo', 'Armando el campo, de la plaza a Flores', 3],
   ['verde', 'Plantando árboles y yuyos', 1],
+  ['cielo', 'Pintando el cielo', .5],
   ['materiales', 'Preparando los materiales en la placa de video', 7, cuantos],
   ['pulperia', 'Abriendo la pulpería', 1],
   ['gente', 'Vistiendo a la gente', 2, cuantos],
