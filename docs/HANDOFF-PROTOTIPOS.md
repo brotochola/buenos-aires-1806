@@ -102,6 +102,8 @@ Escribe `mundo/plantas/mallas.bin` (9,4 MB) y `mallas.json`, y las fotos de lejo
 **Para tener en cuenta:**
 - El material sabe qué es cada punto por el cuarto valor del color: 1 hoja, 0,67 pétalo, 0,33 tallo o fruta, 0 tronco. El tronco lleva corteza dibujada en la placa.
 - Donde la tierra cae a más de 45 grados no se siembra nada (`aPique`, en `matas.js`).
+- De cada planta hay tres tamaños: cerca, medio y lejos. Los dos últimos de las plantas bajas los hace `adelgaza()`, en `al_juego.mjs`: quedan todas las hojas, cada una con menos triángulos. La biblioteca los aligera tirando hojas, y se notaba al alejarse. `BAJAS` dice cuántos triángulos lleva cada una.
+- `node prototipos/taller/al_juego.mjs mallas` rehace solo las mallas, sin volver a guardar las fotos de lejos, que pierden un poco de calidad cada vez.
 - El árbol de media distancia ahora sale del de cerca en los frutales nuevos y el sauce. Los demás siguen como en la tarea 62.
 - Si se corre el taller viejo (`mundo/oeste/taller/`), después hay que correr `al_juego.mjs`.
 - Los cardos en flor son de primavera y verano, y el juego pasa en julio. Facundo los vio y los quiere.
@@ -153,9 +155,10 @@ Los del campo cambian de forma al alejarse. El de media distancia es otro árbol
 ## El pasto
 Está en `mundo/oeste/pasto.js`, explicado arriba de todo. [La página](http://localhost:8000/prototipos/pasto.html) usa ese mismo archivo, así que lo que se prueba ahí es lo del juego. La idea salió de mirar la demo de Grassworks; el código es todo nuestro, porque ese es un producto pago.
 
-**Lo que eligió Facundo el 31/12:** los valores de `CONFIG`. En el panel de la página se cambian los triángulos por hoja y a qué distancia, el largo, el grosor y la cantidad.
+**Lo que eligió Facundo el 31/12:** los valores de `CONFIG`. Después, al sacar el aro que se veía alrededor del jugador, los tres triángulos por hoja pasaron de llegar a 7 metros a llegar a 10. En el panel de la página se cambian los triángulos por hoja y a qué distancia, el largo, el grosor y la cantidad.
 
 - **Qué crece en cada lugar** lo dice `queCrece`: pasto corto, paja, trigo en surcos o nada. En la barranca, el foso y al pie de los muros lo dice `VERDE`, en `visor.js`.
+- **Una hoja es siempre la misma,** de cerca y de lejos. Los anillos (`LADOS`) son para la velocidad: un cuadrado de 4 m son dieciséis de 1 m, con las mismas hojas. Mover `cambia`, en `CONFIG`, no tiene que cambiar la imagen.
 - **Se aplasta** con `pisa(x, z, radio)`. Lo llama `pisan()`, en `visor.js`: el jugador, la gente y los animales grandes. Se levanta en 45 segundos. Faltan las ruedas de las carretas.
 - **De noche** le llega la luz de los faroles, calculada en la punta de cada hoja (`FAROL_EN_PUNTA`, en `materia.js`).
 - **Termina a los 58 metros,** y en campo abierto se nota (tarea 73).

@@ -6,6 +6,7 @@ import { materia } from '../../src/dibujo/materia.js';
 import { suelo } from '../../src/terreno.js';
 import { H2 } from './relieve.js';
 import { paradas } from './paradas.js';
+import { ponerEnlazada } from './enlazada.js';
 import { cede } from '../../src/dibujo/detalle.js';
 const VER = 230, FINO = 110;
 export async function ponerTropas({ esc, V }) {
@@ -42,6 +43,7 @@ export async function ponerTropas({ esc, V }) {
   // el toro enlazado: los dos lazos van tirantes, de la cincha de cada caballo a las guampas y a una pata
   const EN = L.find(r => r.enlace.length), T0 = EN?.enlace[0], toro = EN && V.animal('toro', 'quieto', 1.04), H = {}; if (toro) { esc.add(toro.caja); toro.fuera = true; toro.caja.position.set(T0[0], suelo(T0[0], T0[1]), T0[1]); toro.caja.rotation.y = T0[2]; H.a = V.ata(toro, [.3, 1.6, 1.2]); H.b = V.ata(toro, [.2, .3, -.9]); }
   const lazo = ['a', 'b'].map(() => { const g = new THREE.CylinderGeometry(.022, .022, 1, 5); g.translate(0, .5, 0); g.rotateX(Math.PI / 2); const o = new THREE.Mesh(g, cuero[2]); o.castShadow = true; o.userData.mueve = 14; o.visible = false; o.frustumCulled = false; esc.add(o); return o; }), va = new THREE.Vector3();
+  const corrida = EN && ponerEnlazada({ esc, V, cuero: cuero[2] }); // y al lado, el que corre a otro
   function enlaza() { if (!toro) return; const si = EN.dibujo.visible; toro.fuera = !si; lazo.forEach((o, i) => { const j = EN.jinetes[i], q = JI.find(q => q.s === j), h = i ? H.b : H.a; o.visible = !!(si && q && h); if (!o.visible) return; const s = i ? .5 : -.45; o.position.set(j[0] + Math.sin(j[2]) * s, suelo(j[0], j[1]) + 1.12, j[1] + Math.cos(j[2]) * s); h(va); o.lookAt(va); o.scale.z = va.distanceTo(o.position); }); }
-  return { adorna, yunta, enlaza, mira: c => { for (const r of L) { const d = Math.hypot(r.x - c.x, r.z - c.z); r.dibujo.visible = d < VER + 40; if (r.dibujo.visible) for (const o of r.dibujo.children) if (o.userData.cerca) { o.visible = d < FINO; o.castShadow = d < 55; } } reparte(TC, CA, c); reparte(TJ, JI, c); } };
+  return { adorna, yunta, enlaza, corrida, seVeLaCorrida: () => EN.dibujo.visible, mira: c => { for (const r of L) { const d = Math.hypot(r.x - c.x, r.z - c.z); r.dibujo.visible = d < VER + 40; if (r.dibujo.visible) for (const o of r.dibujo.children) if (o.userData.cerca) { o.visible = d < FINO; o.castShadow = d < 55; } } reparte(TC, CA, c); reparte(TJ, JI, c); } };
 }

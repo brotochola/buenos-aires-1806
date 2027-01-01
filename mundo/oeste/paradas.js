@@ -30,7 +30,7 @@ export function paradas() { // despues de cargaCampo()
       pon(r.enlace, 0, 0, 0, 1); pon(r.jinetes, .5, 7.6, 0, 1); pon(r.jinetes, -.6, -5.2, .1, 1); pon(r.gente, -7.5, 13, -2.4, 0, 'mujer', '');
       [[13, 1.5], [15.5, 6], [11, 9]].forEach(([a, b], i) => { pon(r.reses, a, b, h(i, 80) * 6.28, 1, .95 + h(i, 81) * .12); if (i < 2) { pon(r.gente, a - .4, b - 1.7, .2, 0, 'paisano', 'carnea'); if (!i) pon(r.gente, a + .9, b + 1.8, Math.PI, 0, 'negro', 'carnea'); } });
       pon(r.carretas, 20, 3, 1.9, 1); pon(r.carretas, 17, 13, 1.2, 1); for (let i = 0; i < 9; i++) i % 3 ? pon(r.bichos, 6 + h(i, 82) * 13, -6 + h(i, 83) * 17, h(i, 87) * 6.28, 1, 'gaviota') : cosa('craneo', 3 + h(i, 82) * 13, -6 + h(i, 83) * 17, 150 + i); for (let i = 0; i < 5; i++) pon(r.bichos, 9 + h(i, 88) * 9, -1 + h(i, 89) * 14, h(i, 90) * 6.28, 1, 'chancho_lanudo'); // los limpiaban las gaviotas y las piaras (Vidal, pp. 36 y 38)
-      pon(r.bichos, 14, -6, 1, 1, 'perro'); for (let i = 0; i < 4; i++) pon(r.bichos, 22 + h(i, 84) * 12, -16 + h(i, 85) * 22, h(i, 86) * 6.28, 1, i % 2 ? 'buey' : 'vaca'); }
+      pon(r.bichos, 14, -2, 1, 1, 'perro'); for (let i = 0; i < 4; i++) pon(r.bichos, 22 + h(i, 84) * 12, 6 + h(i, 85) * 18, h(i, 86) * 6.28, 1, i % 2 ? 'buey' : 'vaca'); }
     if (que.rota) { // la del pantano: una carreta que se rompio en el barro, ya seco, y el buey que no salio
       for (const l of [0, 3, -3]) { const [x, z] = en(l, 0); if (!r.carretas.length && va(x, z, 3)) { r.carretas.push([x, z, G + .35, 1]); pon(r.reses, l + 1.2, 6.2, 1.7, 1, 1); cosa('craneo', l - 3, 3, 170); cosa('barril', l + 2.6, -1.5, 171, .3, 1.5); cosa('cajon', l - 2.4, -3, 172); } } }
     for (let i = 0; i < (que.enlaza || 0); i++) pon(r.jinetes, 26 + i * 9, 19 + i * 5, h(i, 70) * 6.28, 1);

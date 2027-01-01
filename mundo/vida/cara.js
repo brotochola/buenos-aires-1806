@@ -8,6 +8,7 @@
 // Los gestos se calculan en los 4.800 puntos de la malla original y despues la malla se suaviza: cada punto que se dibuja es un promedio fijo de los originales.
 // Todo en metros, en la postura de reposo del modelo. De ahi en mas la mueven los huesos, como a cualquier piel.
 import * as THREE from '../../src/lib/three.js';
+import { trae } from './partes.js';
 import { creaPelo, lineaDelPelo, peinado } from './cara/pelo.js';
 import { creaMechones } from './cara/mechones.js';
 import { reduce } from './cara/detalle.js';
@@ -17,8 +18,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), PI = Math.PI;
 // ---------- la cabeza de cualquiera ----------
 // Toda la gente salio de la misma malla de MakeHuman: el punto 1234 es la misma puntita de la nariz en todos. Asi que la malla, los gestos y los rasgos se bajan una sola vez,
 // y de cada persona, solo donde esta cada punto. canon: la cabeza de referencia (la de la señora). En ella se miden la linea del pelo, los labios y el escote, y valen para todos
-const GENTE_ = new URL('./gente/', import.meta.url), TIPOS = { f4: Float32Array, u1: Uint8Array, u2: Uint16Array, i2: Int16Array }, unaVez = {}, una = (k, f) => unaVez[k] ??= f();
-async function abre(n) { const r = await fetch(new URL(n, GENTE_)); if (!r.ok) throw new Error('no está mundo/vida/gente/' + n); const b = await r.arrayBuffer(), l = new DataView(b).getUint32(0, true), { partes, ...C } = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, l))); for (const [k, [t, o, c]] of Object.entries(partes)) C[k] = new TIPOS[t](b, 4 + l + o, c); return C; }
+const GENTE_ = new URL('./gente/', import.meta.url), unaVez = {}, una = (k, f) => unaVez[k] ??= f(), abre = n => trae(new URL(n, GENTE_));
 export const foto = n => una('foto ' + n, () => new THREE.ImageBitmapLoader().setOptions({ premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).loadAsync(new URL(n + '.webp', GENTE_).href).then(b => { const t = new THREE.Texture(b); t.needsUpdate = true; t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }));
 export const traeComun = () => una('comun', async () => { const C = await abre('comun.bin'); return { ...C, fina: suaviza(C.canon.length / 3 - C.extra, C.caras, C.uvs) }; });
 export const traePelos = () => una('pelos', () => abre('pelos.bin'));

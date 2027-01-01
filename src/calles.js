@@ -1,0 +1,67 @@
+// La gente de las calles. El centro mide un kilometro y medio y nadie se ve a mas de 220 metros: alcanza con unos pocos (DE_CALLE) que viven alrededor del que juega.
+// Unos caminan de esquina en esquina y otros estan parados en la vereda. El que queda lejos se guarda, y reaparece en otra calle donde uno no lo vea aparecer: detras de una pared, a la espalda o muy al fondo.
+// Tres de los jinetes de la plaza hacen lo mismo cuando uno se aleja de ella, y vuelven a lo suyo cuando uno vuelve. Corre en el hilo de la fisica, que es el que los mueve.
+const RADIO = 212, LEJOS = 228, FONDO = 185, ESPALDA = 120, CADA = 48, MIA = 5, MUCHOS = 140; // CADA: una persona cada tantos metros de calle. MIA: cuanta mas gente hay en la calle donde uno esta. MUCHOS: con el control "Gente" en este numero salen todos
+const PLAZA = { x0: -81, x1: 78, z0: -150, z1: 117, x: 0, z: -35 }, IDA = 330, VUELTA = 270; // a cuantos metros de la plaza se vienen los jinetes, y a cuantos se vuelven
+export const GUARDADO = 1e6; // donde esta el que no esta
+const al = (a, b) => a + Math.random() * (b - a), entre = (v, a, b) => Math.max(a, Math.min(b, v)), enPlaza = (x, z) => x > PLAZA.x0 && x < PLAZA.x1 && z > PLAZA.z0 && z < PLAZA.z1;
+
+// las calles de mundo/mapa/mapa.json que tienen casas a los costados. peso: 1 si esta toda edificada y cerca de la plaza; las de las orillas son mas tranquilas
+export function tramosDe({ calles, caminos, casas }) {
+  const L = [], C = new Map(), esquinas = new Map(calles.flatMap(c => c.p).map(p => [p.join(), p])), estan = new Set(calles.map(c => c.p.join('|'))), faltan = [];
+  // la calle de las Torres, hoy Rivadavia, es el Camino Real y en el mapa figura como camino: se la parte en las esquinas que toca
+  for (const { p } of caminos) { const Q = []; let s = 0; for (let i = 1; i < p.length; i++) { const [ax, az] = p[i - 1], dx = p[i][0] - ax, dz = p[i][1] - az, l = Math.hypot(dx, dz); for (const [x, z] of esquinas.values()) { const k = ((x - ax) * dx + (z - az) * dz) / l; if (k >= 0 && k < l && Math.abs((z - az) * dx - (x - ax) * dz) / l < 6) Q.push([s + k, x, z]); } s += l; }
+    Q.sort((a, b) => a[0] - b[0]); for (let i = 1; i < Q.length; i++) { const [a, ...A] = Q[i - 1], [b, ...B] = Q[i]; if (b - a > 40 && b - a < 170 && !estan.has(A + '|' + B) && !estan.has(B + '|' + A)) faltan.push({ p: [A, B], t: 'calle' }); } }
+  for (const { p } of casas) { const k = Math.floor(p[0] / 100) + ',' + Math.floor(p[1] / 100); C.has(k) ? C.get(k).push(p) : C.set(k, [p]); } // en cuadros de cien metros: mirar todas las casas por cada calle son 160 ms
+  for (const { p: [[ax, az], [bx, bz]], t } of [...calles, ...faltan]) {
+    if (t !== 'calle' || enPlaza(ax, az) && enPlaza(bx, bz)) continue; const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l; let n = 0;
+    for (let i = Math.floor((Math.min(ax, bx) - 24) / 100); i <= Math.floor((Math.max(ax, bx) + 24) / 100); i++) for (let j = Math.floor((Math.min(az, bz) - 24) / 100); j <= Math.floor((Math.max(az, bz) + 24) / 100); j++) for (const [x, z] of C.get(i + ',' + j) || []) { const k = (x - ax) * ux + (z - az) * uz; if (k > 0 && k < l && Math.abs((z - az) * ux - (x - ax) * uz) < 24) n++; } if (n > 5) L.push([ax, az, bx, bz, Math.min(1, n / 12) * entre(1.25 - Math.hypot((ax + bx) / 2 - PLAZA.x, (az + bz) / 2 - PLAZA.z) / 1000, .4, 1)]); }
+  return L;
+}
+
+// un punto cualquiera de una calle, a entre `desde` y `hasta` metros de x, z y a `lado` metros del medio
+export function enUnaCalle(L, x, z, desde, hasta, lado = 2.6) {
+  for (let k = 0; k < 90; k++) { const [ax, az, bx, bz] = L[Math.floor(Math.random() * L.length)], u = al(.1, .9), s = Math.random() < .5 ? lado : -lado, l = Math.hypot(bx - ax, bz - az), px = ax + (bx - ax) * u - (bz - az) / l * s, pz = az + (bz - az) * u + (bx - ax) / l * s, d = Math.hypot(px - x, pz - z); if (d > desde && d < hasta) return [px, pz]; } return null;
+}
+
+// G: los de la calle y los jinetes que se prestan. ve(x, z): si se ve ese lugar. pone(g, alto) y saca(g): prenden y apagan a alguien. pared(x, z, dx, dz): a cuantos metros hay una pared para ese lado. pisa(x, z): la altura de lo que se pisa, vereda incluida
+export function ponCalles(L, G, { ve, pone, saca, pared, pisa }) {
+  const nodos = new Map(), nodo = (x, z) => { const k = x + ',' + z; let n = nodos.get(k); if (!n) nodos.set(k, n = { x, z, t: [] }); return n; }, T = L.map(([ax, az, bx, bz, peso]) => { const t = { a: nodo(ax, az), b: nodo(bx, bz), l: Math.hypot(bx - ax, bz - az), peso, va: 0 }; t.a.t.push(t); t.b.t.push(t); return t; });
+  const GENTE = G.filter(g => !g.jinete), MONTADOS = G.filter(g => g.jinete); let cerca = [], suma = 0, ux = 1e9, uz = 1e9, n = 0, corte = true;
+  GENTE.forEach((g, i) => { g.orden = i; g.ox = al(1, 3.1) * (i & 1 ? 1 : -1); g.oz = al(1, 3.1) * (i & 2 ? 1 : -1); g.parado = i % 4 === 3; }); for (const g of MONTADOS) { g.ox = al(-1, 1); g.oz = al(-1, 1); g.suyo = g.pts; g.orden = 0; g.puesto = false; } // ox, oz: por que lado de la calle va. Uno de cada cuatro esta parado en la vereda
+  function alrededor(x, z) { // las calles que quedan cerca. va: cuanta gente le toca a cada una
+    if ((x - ux) ** 2 + (z - uz) ** 2 < 100) return; ux = x; uz = z; suma = 0; cerca = T.filter(t => { const { a, b, l, peso } = t, k = entre(((x - a.x) * (b.x - a.x) + (z - a.z) * (b.z - a.z)) / l / l, 0, 1), d = Math.hypot(a.x + (b.x - a.x) * k - x, a.z + (b.z - a.z) * k - z), recta = Math.abs((z - a.z) * (b.x - a.x) - (x - a.x) * (b.z - a.z)) / l; if (d > RADIO) return false; t.va = l * peso * (recta < 9 ? MIA : 1); suma += t.va; return true; });
+  }
+  const rumbo = (g, a, b) => { g.de = a; g.nodo = b; g.pts = [[b.x + g.ox, b.z + g.oz]]; g.i = 0; g.viaja = 0; };
+  // en la esquina: casi siempre sigue derecho, a veces dobla, y vuelve solo si no hay otra
+  function sigue(g, tarde) { // tarde: no llega hace rato, algo lo frena. Pega la vuelta
+    if (tarde) return rumbo(g, g.nodo, g.de); const { nodo: e, de } = g, O = e.t.map(t => { const o = t.a === e ? t.b : t.a, c = ((o.x - e.x) * (e.x - de.x) + (o.z - e.z) * (e.z - de.z)) / t.l / (Math.hypot(e.x - de.x, e.z - de.z) || 1); return [o, o === de ? .01 : (c > .8 ? 2.2 : 1) * t.peso]; }); let r = Math.random() * O.reduce((a, [, p]) => a + p, 0), q = de; for (const [o, p] of O) { q = o; if ((r -= p) <= 0) break; }
+    rumbo(g, e, q);
+  }
+  const visto = (x, z, d) => !corte && d < FONDO && ve(x, z);
+  // le busca lugar: elige una calle y de ahi, entre tres lugares que sirvan, el que tiene a los demas mas lejos. Tras un salto de vista no importa si se lo ve aparecer
+  function acomoda(g, x, z) {
+    let va = null, solo = 0, t = null; for (let k = 0, hay = 0; k < 12 && hay < 3 && suma; k++) { if (!va && k % 3 === 0) { let r = Math.random() * suma; for (t of cerca) if ((r -= t.va) <= 0) break; }
+      const u = al(.06, .94), [a, b] = Math.random() < .5 ? [t.a, t.b] : [t.b, t.a], sx = (b.x - a.x) / t.l, sz = (b.z - a.z) / t.l; let px = a.x + sx * t.l * u, pz = a.z + sz * t.l * u, gira = Math.atan2(sx, sz), alto; const d = Math.hypot(px - x, pz - z); if (d > RADIO || d < (corte ? 5 : 40)) continue;
+      if (g.parado) { const w = pared(px, pz, -sz, sx); if (!(w > 3.5 && w < 8)) continue; const q = w - al(.4, .6); px -= sz * q; pz += sx * q; gira = Math.atan2(sz, -sx) + al(-.7, .7); alto = pisa(px, pz); } else { px += g.ox; pz += g.oz; } if (visto(px, pz, d)) continue;
+      let cual = 900; for (const o of GENTE) if (o.puesto) cual = Math.min(cual, (o.x - px) ** 2 + (o.z - pz) ** 2); if (cual < 4) continue; hay++; if (cual > solo) { solo = cual; va = [a, b, px, pz, gira, alto]; } }
+    if (!va) return false; const [a, b, px, pz, gira, alto] = va; rumbo(g, a, b); g.x = px; g.z = pz; g.g = gira; g.para = g.parado ? Infinity : 0; g.ritmo = 1; g.puesto = true; pone(g, alto); return true;
+  }
+  // pone a g al lado de o, conversando
+  function junto(g, o) { const s = o.parado ? 1 : 0, a = s ? Math.atan2(o.nodo.x - o.de.x, o.nodo.z - o.de.z) : al(0, 6.28), l = al(.85, 1.15); g.x = o.x + Math.sin(a) * l; g.z = o.z + Math.cos(a) * l; rumbo(g, o.nodo, o.de); g.g = a + Math.PI; o.g = a; g.puesto = true; pone(g, s ? pisa(g.x, g.z) : undefined); charlan(o, g); g.para = o.para = s ? Infinity : al(8, 45); }
+  const guarda = g => { g.puesto = false; if (g.con) { g.con.para = Math.min(g.con.para, 1); g.con.con = null; } g.con = null; g.x = g.z = GUARDADO; saca(g); };
+  // dos que se cruzan: la mitad de las veces se paran a conversar un rato
+  function cruza(g) {
+    for (const o of GENTE) { if (o === g || !o.puesto || o.para > 0 || n < o.libre || Math.cos(o.g - g.g) > -.3) continue; const d = (o.x - g.x) ** 2 + (o.z - g.z) ** 2; if (d > 3.6 || d < .5) continue; if (Math.random() < .5) g.libre = o.libre = n + 600; else { charlan(g, o); g.para = o.para = al(14, 45); } return; }
+  }
+  function charlan(g, o) { g.con = o; o.con = g; g.libre = o.libre = n + 60 * 75; }
+  // de a uno por paso: a cada uno le toca una vez por segundo
+  function paso(x, z, tope) {
+    n++; alrededor(x, z); const pidio = Math.round(GENTE.length * Math.min(1, tope / MUCHOS)), van = Math.min(pidio, Math.round(suma / CADA)); // pidio: cuantos deja el control "Gente"; van: los que entran en estas calles
+    if (corte) { for (const g of GENTE) if (g.puesto) guarda(g); let solo = null; for (const g of GENTE) if (g.orden < van && !g.casa) { if (solo?.parado === g.parado) { junto(g, solo); solo = null; } else if (acomoda(g, x, z) && Math.random() < .3) solo = g; } } // varios ya estan conversando
+    else { const g = GENTE[n % GENTE.length], d = Math.hypot(g.x - x, g.z - z); if (g.puesto) { if (d > LEJOS || g.orden >= pidio || (g.casa || g.orden >= van || d > ESPALDA && Math.random() < .1) && !ve(g.x, g.z)) guarda(g); else if (!(g.para > 0) && !(n < g.libre)) cruza(g); } else if (!g.casa && g.orden < van) acomoda(g, x, z); } // los de atras se van pasando para adelante
+    const g = corte ? null : MONTADOS[n % (MONTADOS.length * 20)], f = Math.hypot(x - PLAZA.x, z - PLAZA.z); for (const q of corte ? MONTADOS : g ? [g] : []) { const lejos = Math.hypot(q.x - x, q.z - z) > LEJOS;
+      if (!lejos && !corte) continue; if (q.puesto && (corte || f < VUELTA)) { q.puesto = false; q.pts = q.suyo; q.i = 0; [q.x, q.z] = q.suyo.find(p => !ve(...p)) || q.suyo[0]; pone(q); } if (f > (q.puesto ? VUELTA : IDA)) acomoda(q, x, z); } corte = false;
+  }
+  return { paso, sigue, corta() { corte = true; }, GENTE, MONTADOS, get cerca() { return cerca; }, get suma() { return suma; } };
+}

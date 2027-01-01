@@ -11,6 +11,7 @@ import { panelFino } from './pagina/panel.js';
 import { deTexto } from './ajustes.js';
 import * as sonido from './pagina/sonido.js';
 import { pantallaDeCarga } from './pagina/carga.js';
+import { nuevaMemoria } from '../mundo/vida/tela_nucleo.js';
 import { BOCAS } from '../mundo/tuneles/trazado.js';
 
 const $ = id => document.getElementById(id), cv = $('c'), tactil = matchMedia('(pointer:coarse)').matches;
@@ -32,10 +33,10 @@ let pinta = null, fisica = null, lista = false; const carga = pantallaDeCarga($(
 function listo(hilo) { FALTAN.delete(hilo); if (FALTAN.size) return; lista = true; carga.fin(); ayuda(modo !== ORBITA && !E.p); } // recien aca empieza el juego
 if (!cv.transferControlToOffscreen) falla('Este navegador no puede dibujar en otro hilo (OffscreenCanvas). Probá con una versión nueva de Chrome, Edge, Firefox o Safari.');
 else {
-  pinta = hilo('./pinta.js', 'dibujo'); fisica = hilo('./fisica.js', 'física'); const directo = new MessageChannel(); // por aca el dibujo le cuenta a la fisica como es la plaza, una sola vez
+  pinta = hilo('./pinta.js', 'dibujo'); fisica = hilo('./fisica.js', 'física'); const directo = new MessageChannel(), memoria = nuevaMemoria(); // memoria: donde la fisica mueve la ropa y el dibujo la mira // por aca el dibujo le cuenta a la fisica como es la plaza, una sola vez
   const c = cv.transferControlToOffscreen(), mapa = $('mapa').transferControlToOffscreen();
-  pinta.postMessage({ sync: sync.setup('pinta'), lienzo: c, mapa, puerto: directo.port1, E, tactil, pantalla: pantalla() }, [c, mapa, directo.port1, ...sync.transfer('pinta')]);
-  fisica.postMessage({ sync: sync.setup('fisica'), puerto: directo.port2 }, [directo.port2, ...sync.transfer('fisica')]);
+  pinta.postMessage({ sync: sync.setup('pinta'), lienzo: c, mapa, puerto: directo.port1, memoria, E, tactil, pantalla: pantalla() }, [c, mapa, directo.port1, ...sync.transfer('pinta')]);
+  fisica.postMessage({ sync: sync.setup('fisica'), puerto: directo.port2, memoria }, [directo.port2, ...sync.transfer('fisica')]);
   const NOTA = $('nota').textContent;
   pinta.onmessage = ({ data: d }) => {
     if (d.t === 'carga') carga.avisa(d); else if (d.t === 'lista') listo('dibujo'); else if (d.t === 'nota') $('nota').textContent = d.txt || NOTA; else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt); else if (d.t === 'luz') luzLista?.(); else if (d.t === 'gente') { charla.censo(d.lista); charla.precarga(); } else if (d.t === 'cerca') enfrente(d); else if (d.t === 'tunel') tunelListo?.('dibujo', d.mal); else if (d.t === 'ladra') sonido.ladra(d); else if (d.t === 'mirada') { yaw = d.yaw; pit = d.pit; envia(); } else if (d.t === 'llegue') { if (d.n === viaje.n) viaje.ya ? viaje.ya() : llega(viaje.v); }

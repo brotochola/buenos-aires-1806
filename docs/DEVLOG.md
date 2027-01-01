@@ -1425,3 +1425,347 @@ La leyenda dice que los túneles de la plaza unían el Cabildo, San Ignacio, la 
 **El tráiler.** `pruebas/trailer.mjs` filma tomas dentro del juego. Mientras graba, el reloj de los tres hilos anda más lento, así la placa llega a cada cuadro con la calidad al máximo.
 
 **Lo que falta.** Probarlos en un teléfono de verdad (79), entrar al Cabildo (77) y la mina de julio de 1806 (78).
+
+## 61. Las plantas que se pelaban al alejarse
+
+Facundo estaba en una quinta al lado del vado: "las plantas de habas cambian cuando me alejo 1m, ¿por qué?".
+
+**Por qué.** De cada planta hay tres versiones: la entera a los pies, una simple a unos pasos y una foto de lejos. La simple venía hecha de WeedsJS, que aligera la planta tirando hojas. La haba pasaba de 70 hojas a 16 apenas quedaba a 5 metros de la cámara, y a los 15 se volvía a llenar, porque la foto se sacó de la entera. Al ponerlas no se compararon las versiones entre sí.
+
+![Arriba, las habas de antes, miradas desde 4, 5, 6 y 7 metros. Abajo, las de ahora](devlog/61-habas.jpg)
+
+**El arreglo.** La versión simple se hace ahora en el taller, a partir de la entera (`adelgaza`, en `al_juego.mjs`). Quedan todas las hojas, cada una con menos triángulos, y se ensancha un poco para tapar lo mismo. Cuánto tapa la versión simple, sobre la de cerca:
+
+| | Antes | Ahora |
+|---|---|---|
+| Haba | 35 % | 99 % |
+| Alfalfa | 64 % | 96 % |
+| Diente de león | 69 % | 100 % |
+| Junco | 71 % | 81 % |
+| Totora | 80 % | 99 % |
+| Cebolla | 86 % | 96 % |
+
+Lo mismo se hizo con la caña, los cardos y la lengua de vaca, que perdían entre un 10 y un 20 %.
+
+**El primer intento cortaba los tallos.** Un tallo redondo con pocos triángulos se aplasta hasta desaparecer, y el diente de león quedaba con la flor en el aire. Ahora ninguna pieza puede acortarse ni afinarse de más.
+
+**Lo que cuesta.** Más hojas son más puntos para pintar. La escena, en milisegundos de placa (GTX 1650, Alta, con ventana): en la quinta pasa de 7,5 a 8,0; en el alfalfar, de 9,9 a 10,3; en el vado, de 5,8 a 6,1; en el cardal queda igual.
+
+## 62. La ropa con física, en el juego
+
+Facundo la miró en el editor y dijo que sí. Ahora la llevan en el juego todas las polleras, los rebozos y los ponchos que están cerca: hasta 9,5 metros en Alta y Máxima, y hasta 6,5 en Media. En Liviana y en los teléfonos queda apagada. Se cambia en el panel, en "Ropa con física, hasta".
+
+![Arriba, veinte personas caminando pegadas a la cámara. Abajo, un poncho en cinco momentos del mismo paso](devlog/62-ropa.jpg)
+
+**Cómo está armado.** En el juego hay hasta veinte cuerpos enteros, los de cerca, y se van turnando entre la gente. Cada uno tiene su tela hecha desde la carga, así que jugando no se crea nada. Dos hilos se reparten el trabajo:
+
+| Hilo | Qué hace |
+|---|---|
+| La física ([vestidos.js](../src/vestidos.js)) | Calcula la tela 30 veces por segundo, media gente en un paso y media en el siguiente. Apunta siempre a la postura del paso que viene, para que el dibujo nunca tenga que esperarla |
+| El dibujo ([vestuario.js](../mundo/vida/vestuario.js)) | Dice quién está en cada cuerpo y en qué momento del paso va. Lee la tela de la memoria compartida y le cuelga la ropa fina |
+
+**La ropa viene cosida.** El editor tarda un rato en armar cada prenda: le saca la piel que queda tapada, rehace las camisas y busca en qué lugar de la red cae cada punto. Hacer eso en la carga del juego era mucho. Ahora se hace una sola vez, con [ropa_hornear.mjs](../mundo/vida/ropa_hornear.mjs), y el juego baja el resultado: 1,9 MB para los ocho tipos de persona. De paso llegan al juego las camisas y los chalecos que no dejan asomar la piel, y el rebozo atado de la negra. Ese también se puso en las versiones de lejos, porque si no cambiaba de golpe al acercarse.
+
+**La tela tiene que nacer con el cuerpo adentro.** Cuando alguien se acerca, casi siempre está a mitad de un paso. Si la pollera arranca ahí, una pierna puede quedar del lado de afuera, y no vuelve a entrar nunca. Por eso arranca como se cosió, con la persona quieta, y en doce cálculos seguidos se la lleva a la postura en que está. Se muestra recién cuando terminó.
+
+**La sombra la hace la red.** Las sombras de la gente se dibujan con una versión simple del cuerpo, y esa tenía la ropa dura: aparecían manchas oscuras en la pollera, que eran la sombra de una pollera que no estaba ahí. Ahora el cuerpo hace sombra sin la ropa, y la de la ropa la hace la red de la tela.
+
+**Un error que solo se veía en Liviana.** Con la física apagada, la ropa desaparecía: quedaban la camisa, la cabeza y los pies. La tabla de la tela estaba vacía, de ahí salía un número roto, y mezclarlo al 0 % alcanza para arruinar la cuenta. En Alta no se notaba, porque la tabla ya estaba llena. Lo mismo con las piernas: la pantorrilla que le agregué a las mujeres atraviesa la pollera dura, así que aparece solo cuando la tela está viva. Las dos cosas las mira ahora la prueba.
+
+**Cuánto cuesta.** Con veinte personas caminando a menos de seis metros, todas con tela (Alta, GTX 1650, con ventana):
+
+| | Sin ropa viva | Con ropa viva |
+|---|---|---|
+| Cuadros por segundo | 60 | 60 |
+| Hilo de física, por paso | 2,3 ms | 5,9 ms |
+| Hilo de dibujo | 11,0 ms | 11,8 ms |
+| Placa | 15,9 ms | 16,1 ms |
+
+En el mercado, con la gente como viene, la placa pasa de 11,8 a 12,4 ms.
+
+**Cómo se comprueba.** [vestidos.mjs](../pruebas/vestidos.mjs) junta a esos veinte y mira cuatro segundos, dos veces. En más de 20 mil miradas ninguna pierna quedó afuera de la pollera y ningún nudo se escapó. La física y el dibujo tienen a cada uno en la misma postura, con 2 centímetros de diferencia en el peor momento.
+
+**Lo que falta.** El saco no tiene física todavía (llegó en el capítulo 73). Los que andan a caballo y los que están sentados llevan la ropa dura.
+
+## 63. Aire con cuerpo
+
+Hasta ahora el aire de la plaza era transparente: las carretas pasaban sin levantar nada, los fogones ardían sin humo y el sol entraba en la Recova sin que se notara. Ahora se ven las tres cosas.
+
+![A la izquierda sin aire, a la derecha con aire. De arriba abajo: la Recova a la mañana, una carreta a contraluz, un fogón al amanecer y otro de noche](devlog/63-aire.jpg)
+
+**El polvo y el humo** ([aire.js](../src/dibujo/aire.js)). Cada bocanada es un cuadrado que mira a la cámara, con los bordes comidos por ruido. Las levantan la gente, los caballos, los perros y las ruedas, cada uno a su medida, y menos cuando el piso tiene barro. Sobre el empedrado de la Recova no hay. El procesador solo anota dónde nace cada una: de ahí en más la mueve la placa, con el mismo viento que mueve la ropa. Le preguntan al mapa de sombras si les da el sol, así que brillan a contraluz y se apagan en la sombra.
+
+**El sol en el aire** (`rayos()`, en [imagen.js](../src/dibujo/imagen.js)). Por cada punto de la imagen se camina desde la cámara hasta lo que se ve, en doce trancos, y en cada uno se pregunta si ahí da el sol. Va a mitad de resolución, en el mismo paso que la sombra de contacto.
+
+**Lo que no salió a la primera:**
+
+- **Bajo la Recova no se veía ningún haz.** La cuenta estaba bien, pero los arcos son tan anchos que casi todo el aire de la galería queda iluminado. Sin partes oscuras no hay haces, y subir la fuerza solo lavaba la plaza del fondo. Ahora bajo techo el polvo va en vetas que siguen la dirección del sol, y al aire libre hay muchísimo menos.
+- **El techo del Cabildo quedaba a rayas.** La luz se alisaba con la misma regla que la sombra de contacto, que no mezcla puntos de distinta profundidad, y entre tirante y tirante la profundidad salta todo el tiempo. Ahora la luz tiene su regla, más permisiva.
+- **De noche los fogones parecían un incendio.** El humo se alumbraba hasta varios metros de altura. Ahora se alumbra el primer metro.
+- **El campo amaneció con bruma.** Lo que está bajo techo se reconoce comparando alturas, y el campo y la playa están más abajo que la plaza: la cuenta los daba por techados y les ponía el polvo de una galería. Ahora hace falta que ahí haya algo construido, y la prueba mira también Miserere y el río.
+- **En la sombra, el polvo salía celeste.** Solo le llegaba la luz del cielo, y a la tierra también le rebota luz del piso.
+
+**Cuánto cuesta.** En Alta, con ventana, en una GTX 1650. Los dos lugares siguen en 60 cuadros por segundo:
+
+| Placa, por cuadro | Sin aire | Con aire |
+|---|---|---|
+| Mercado | 11,8 ms | 12,3 ms |
+| Entre la gente | 12,3 ms | 13,0 ms |
+
+Se maneja desde el panel, en "Aire". En Media hay polvo y humo, pero no haces. En Liviana y en los teléfonos está todo apagado.
+
+**Cómo se comprueba.** [aire.mjs](../pruebas/aire.mjs) cuenta las bocanadas atrás de una carreta y arriba de un fogón, compara la Recova sin y con sol en el aire, y se fija que al apagarlo quede todo como antes.
+
+## 64. Huellas en la tierra
+
+El piso ya tenía surcos y pisadas, pero eran siempre los mismos: pasaba una carreta y la tierra quedaba igual. Ahora todo lo que pasa deja su marca. Los descalzos dejan los dedos, los calzados la suela y el taco, el caballo la herradura, el buey la pezuña partida y las carretas sus dos surcos. También las deja uno, caminando o a caballo.
+
+![La carreta con los bueyes, un jinete, las pisadas de uno y los surcos a la luz de un farol](devlog/64-huellas.jpg)
+
+**Cómo se hace** ([huellas.js](../src/dibujo/huellas.js)). Hay una imagen de 31 metros de lado alrededor de la cámara, vista desde arriba. Cuando un pie apoya, se estampa ahí su marca, una sola vez: hacia dónde se inclina la tierra y cuánto se hunde. El piso lee esa imagen y con eso se ilumina, así que de mañana, con el sol bajo, cada pisada tiene su borde claro y su sombra. Al caminar no se mueve nada: la imagen da la vuelta sobre sí misma y solo se limpia la franja por donde entra tierra nueva.
+
+**Se borran de a poco.** Cada medio segundo se aclara una franja distinta. Al minuto y medio queda un tercio de la marca, y a los cuatro minutos nada. Con más barro marcan más.
+
+**Dónde cae cada pie** lo dice la animación. Al cargar se recorre cada paso, de la gente y de los animales, y se anota en qué cuadro llega cada pie más adelante y en qué lugar. Después alcanza con ver cuándo pasa cada uno por ese cuadro.
+
+**Lo que no salió a la primera:**
+
+- **No había lugar para una imagen más.** Una placa permite 16 por material y el piso de la plaza ya usaba las 16. Salió la foto del pasto, que en la plaza solo pintaba unos manchones ralos: ahora ese color sale de una cuenta. En el campo la foto sigue.
+- **Las pisadas de uno no se veían.** Estaban, y en su lugar, pero perdidas entre las huellas fijas. La tierra recién pisada ahora es más oscura.
+- **A la sombra, los surcos parecían rayas pintadas.** Ese mismo oscuro, a lo largo de una rueda y sin sol que marque el relieve, quedaba plano. La rueda oscurece la mitad que un pie.
+- **Los surcos salían perfectos,** como hechos con regla. Ahora se marcan más en los terrones y menos en lo duro.
+
+**Cuánto cuesta.** Casi nada, porque cada marca se dibuja una vez y no en todos los cuadros. En Alta, con ventana, en una GTX 1650, el mercado queda en 12,4 ms de placa con y sin huellas, y entre la gente pasa de 13,1 a 13,2. Siempre a 60 cuadros por segundo. En Liviana y en los teléfonos están apagadas.
+
+**Cómo se comprueba.** [huellas.mjs](../pruebas/huellas.mjs) compara cada marca con el pie del esqueleto en ese instante: las de la gente caen justo, y las de uno a 6 cm. También mira los dos surcos de la carreta, que se borren, que al saltar a otro lugar no quede nada y que el piso no pase de 16 imágenes.
+
+## 65. Los barriles hechos pedazos
+
+Mirando las huellas de cerca apareció otra cosa: el leño que está a un metro de donde arranca el juego tenía agujeros. Y no era el único.
+
+![Arriba, como estaban: el leño, los dos toneles y el cajón, con rajaduras negras. Abajo, los de ahora](devlog/65-mercado.jpg)
+
+**Qué pasaba.** Estos modelos venían con cientos de miles de triángulos y se achicaron a unos dos mil. Pero los triángulos de al lado no estaban soldados entre sí, así que al sacar algunos cada uno se corrió por su cuenta. De lejos no se nota. De cerca se veía el piso a través de las tablas.
+
+**Qué hay ahora** ([mercado.mjs](../blender/mercado.mjs)). Los dos toneles y el cajón son escaneos libres de Poly Haven, de la misma serie que el balde y la canasta: uno con aros de madera, otro con aros de hierro, y un cajón con manijas de soga. Se les sacan triángulos sin abrir las costuras, y se les apagó un poco el color, porque la madera a la intemperie pierde el naranja. El leño está hecho acá: la corteza es una foto de sauce, que es la leña que bajaba del Delta, y los anillos de las puntas están pintados con una cuenta.
+
+**Cuánto cuesta.** Medio mega más de bajada, y la placa trabaja lo mismo: 12,3 ms en el mercado, a 60 cuadros por segundo.
+
+Al cráneo de vaca le quedan rajitas del mismo problema, pero en un hueso viejo parecen grietas.
+
+## 66. La charla es un retrato
+
+Al conversar, el fondo ahora se desenfoca, como en una foto hecha con una buena cámara. También hay un brillo leve alrededor de las luces fuertes, y de día un poco más de contraste.
+
+![Una charla a la mañana y otra a la noche: a la izquierda como era, a la derecha con el fondo desenfocado](devlog/66-camara.jpg)
+
+**El desenfoque** ([lente.js](../src/dibujo/lente.js)). Cada punto de la imagen sabe a qué distancia está. Lo que queda hasta 40 cm detrás de la cara se ve nítido, y de ahí para atrás cada punto se abre en un disco, más grande cuanto más lejos. La cara no mancha el fondo ni el fondo la cara, porque un punto nítido no se mezcla en los discos de los demás. Entra y sale junto con el acercamiento de la cámara.
+
+**El brillo.** Se aparta solo lo que es mucho más claro de lo que entra en la pantalla, se achica cinco veces y se vuelve a sumar. Así un farol brilla de cerca y un poco de lejos. De noche se nota en los faroles y los fogones; de día, las paredes al sol no se lavan. La primera versión hacía brillar hasta el pañuelo de la vendedora al lado de un farol: ahora solo brillan las llamas.
+
+**El contraste** sube solo de día. De noche, el mismo cambio se comía la calle.
+
+Las tres cosas tienen su perilla en los ajustes, en «Imagen». En Liviana, en Media y en los teléfonos el brillo y el desenfoque están apagados.
+
+**Mirar tan de cerca destapó tres defectos viejos:**
+
+- **Puntos rotos.** Apareció una mancha blanca con el centro negro sobre una mujer. Había puntos de la imagen cuya cuenta daba «no es un número», por dividir por cero. Sueltos no se ven, pero la lente los reparte. Salían de tres lados: las plumas que las aves esconden, que miden cero; 16 puntos de la montura de los caballos; y la faja de las mujeres con pollera de tela viva. Ahora no queda ninguno: eran 3.770 en cuatro lugares.
+- **Un cuadradito rojo en la barbilla del señor.** Era el interior de la boca, que asomaba al inclinar la cabeza. En el juego nadie abre la boca, así que ahora ese interior es más chico.
+- **Pilares de colores.** De noche, bajo los arcos, había franjas amarillas, azules y rojas. La luz rebotada viene guardada en una imagen, y en lo muy oscuro la compresión cambiaba el color de a saltos. Donde hay tan poca luz, el color ahora es el del cielo; de día, el tibio de la tierra.
+
+**Cuánto cuesta.** En Alta, con ventana, en una GTX 1650: 0,3 ms de placa siempre, y 0,5 más durante una charla. Sigue a 60 cuadros por segundo.
+
+**Cómo se comprueba.** [lente.mjs](../pruebas/lente.mjs) cuenta los puntos rotos de mañana y de noche, y dibuja el mismo cuadro con y sin lente: la cara tiene que conservar todo su detalle, el fondo perderlo, y el brillo aclarar solo al lado de las luces.
+
+## 67. Caras a la sombra y a la luz del farol
+
+Con la cámara tan cerca, las caras pasaron a ser lo más importante de la pantalla, y tenían tres problemas.
+
+![Arriba como eran, abajo como quedaron: el hombre y la vendedora al atardecer, el paisano a la mañana, y el señor y la mujer de noche](devlog/67-caras.jpg)
+
+- **Una franja roja pintada en la cara.** La piel deja pasar un poco de luz, y en el borde entre el sol y la sombra se ve rojiza. Esa cuenta sumaba el rojo aunque a la cara no le diera nada de sol. Ahora el rojo nunca es más que una parte de la luz que de verdad llega.
+- **Ojos como agujeros.** A la sombra no reflejaban nada, y el marrón del iris quedaba negro. Ahora reflejan el cielo que les toca y el iris es más claro.
+- **De noche, quemadas.** El ojo del juego se abre para la oscuridad, once veces más que de día, y no se enteraba del farol que uno levanta para verle la cara al otro: salía blanca. Ahora también cuenta los faroles de mano, y se cierra hasta cuatro veces según cuánta luz devuelve cada piel. La piel conserva el color cálido de la vela.
+
+**La luz se mide en la cara,** como haría un fotógrafo. Al empezar una charla, la imagen se aclara de a poco si el sol queda atrás del que habla o está en el horizonte, y se oscurece apenas si le da de frente. Al despedirse vuelve a lo normal.
+
+**Nadie se cruza en el medio.** El que camina esquivaba a uno y al otro, pero el hueco entre los dos le parecía camino libre. En cinco charlas en los lugares con más paso, había alguien en el medio en 41 de 873 cuadros. Ahora rodean la charla entera: ninguno en 872, y el que más se acercó pasó a 1,8 m.
+
+## 68. Cada uno camina a su manera
+
+La gente de la plaza usaba dos pasos de biblioteca para todos: encorvados, con las piernas abiertas, y el pie apoyado se corría por la tierra entre 16 y 47 cm por segundo. Con las huellas nuevas se notaba más, porque el pie resbalaba sobre su propia marca.
+
+![Arriba los pasos viejos, abajo los nuevos](devlog/68-pasos.jpg)
+
+- **Catorce caminatas de personas reales.** Salen de la misma base de capturas que el paso del forastero. Cada personaje tiene dos propias: la señora va corta y derecha, el paisano suelto, el señor con el pecho afuera. El que lleva farol tiene la suya.
+- **El largo del paso sale de la pierna de cada uno.** Con piernas más cortas el paso es más corto y más seguido, como un péndulo. De ahí sale la velocidad, y por eso el pie no patina: quedó en menos de 1 cm por segundo. Si alguien frena o esquiva, las piernas frenan con él.
+- **Se esquivan con más calma.** Antes giraban de golpe aunque el otro estuviera lejos. Ahora doblan más cuanto más cerca está, siguen al que va para el mismo lado y guardan 75 cm. Los giros bruscos bajaron de 14 a 11 de cada 100, y los que quedaban casi trabados, a menos de la mitad. Se pisan lo mismo que antes: un par entre 400 personas.
+- **El canasto apoya en la cabeza.** Estaba quieto a una altura fija y flotaba 5 cm. Ahora acompaña el paso, con un rodete de trapo retorcido en el medio, como se llevaba.
+
+**Caminar derecho destapó tres fallas de la ropa.** Al no ir encorvados, la panza atravesaba el poncho: la tela no sabía que ahí había un cuerpo. El cuello del saco es una pieza aparte que bajaba hasta los hombros, y asomaba por la espalda al adelantar el brazo. Y todos los modelos se cosieron con los hombros echados para atrás: con los hombros en la postura de descanso del esqueleto, el saco se arrugaba.
+
+**Lo que costó.** Una captura es de otra persona: otro largo de piernas, otra dirección y los marcadores pegados distinto. Copiar los ángulos tal cual daba gente inclinada, con los brazos abiertos o los pies hundidos. Se copia el movimiento, se corrige la postura promedio, y las rodillas se calculan al final para que el pie caiga donde tiene que caer.
+
+## 69. El pie queda donde pisa
+
+Caminando derecho, el personaje del jugador ya no patinaba. Pero al arrancar cada pisada se corría 7 cm, al darse vuelta 23 y al frenar de una corrida 35. En esos momentos se mezclan dos animaciones, la de parado y la de caminar, y la mezcla no sabe dónde está el piso.
+
+![Arranca, camina y frena. El último pasito junta los pies](devlog/69-pies.jpg)
+
+Ahora, después de mezclar, se mira cada pie. Si está apoyado queda clavado donde pisó, y la cadera, la rodilla y el tobillo se acomodan para llegar hasta ahí. Cuando la animación lo levanta, vuelve a su lugar en el aire. Si uno frenó con un pie lejos, da un pasito corto y lo junta, de a uno por vez. Al girar, el pie pivotea sobre la punta.
+
+Lo común ahora es que no se corra nada: 0,0 cm caminando y 0,5 corriendo. La peor pisada de tres corridas se corrió 2,5 cm; antes, 47. Parado, además, tenía las botas enterradas 3 cm: la postura era para otro calzado.
+
+## 70. Donde nace el pelo, y el cuello del saco
+
+En una charla la cara ocupa media pantalla, y ahí el pelo era lo más flojo. Abajo del pañuelo había parches negros como de papel, las patillas del señor eran dos rectángulos, y el pelo de las mujeres y del negro terminaba en la frente como una gorra de baño.
+
+![Arriba, antes. Abajo, ahora](devlog/70-pelo.jpg)
+
+Eran tres cosas distintas:
+
+- **El color.** La foto del pelo traía los mechones dibujados, pero casi apagados: 13 de 255. Ahora cada uno tiene su castaño.
+- **El borde.** Se cortaba de golpe donde el pelo se hacía transparente. Ahora se funde con la piel, pelito por pelito. Las patillas están dibujadas de nuevo: 10.000 trazos, cada uno con su largo y su tono.
+- **La raíz.** Desde cada punto de la cabeza se tira una línea hacia afuera: si choca con el pelo, está tapado. Así sale por dónde pasa exactamente el nacimiento. Ahí el pelo baja hasta tocar la piel, y en la piel se pintan las raíces.
+
+Al hombre, además, le faltaba un pedazo de pelo entre la oreja y la nuca. El paisano lleva el mismo peinado y lo tenía: se copió, ajustado a su cabeza.
+
+El cuello del saco era otro problema viejo. La solapa venía recortada de una camisa, con más de 2.000 triángulos de trapo rasgado que asomaban por el hombro. Ahora queda la solapa sola, y el saco tiene una pieza nueva, de unos 300, que llega hasta abajo de ella.
+
+## 71. Las piedras, sin fetas
+
+Con la cámara detrás del hombro el empedrado ocupa media pantalla, y las piedras salían cortadas en fetas, como un salame.
+
+![A la izquierda, antes. A la derecha, ahora](devlog/71-empedrado.jpg)
+
+El piso es plano. Lo que parece relieve es un truco: para cada punto se sigue la mirada por adentro de la piedra hasta chocar con ella. Eran 7 pasos siempre, de hasta 7 cm, y se quedaba en el paso donde chocaba. Cada paso era una feta.
+
+Ahora los pasos dependen de cuán de costado se mira, de 7 a 20, y entre los dos últimos se calcula el punto justo. Cuesta lo mismo que antes, un cuarto de milisegundo, porque la altura se lee de una foto más chica. Y al caminar titila entre 11 y 19 % menos.
+
+
+## 72. Gente en las calles
+
+La plaza estaba llena y el resto del centro, vacío. Parado en siete esquinas distintas, de mañana, se veía una sola persona en total. Y era una ciudad de unos cuarenta mil habitantes.
+
+![Arriba, antes. Abajo, ahora](devlog/72-calles.jpg)
+
+El centro mide un kilómetro y medio. Llenarlo de verdad pedía miles de personas, pero nadie se ve a más de 220 metros. Alcanza con ochenta que anden siempre cerca de uno. Ni siquiera son nuevas: el juego crea 400 y muestra 140, y estas salen de las que estaban guardadas.
+
+- **Van de esquina en esquina.** Casi siempre siguen derecho y a veces doblan. Una de cada cuatro está parada en la vereda, de espaldas a la pared.
+- **Charlan.** Cuando dos se cruzan, la mitad de las veces se paran un rato. Y el que se frena ahora baja el pie: antes quedaba congelado a mitad del paso.
+- **Tres jinetes de la plaza se mudan** cuando uno se aleja de ella, entre ellos los dos lecheros. También hay cuatro perros callejeros.
+- **De noche salen pocos**, y varios llevan farol.
+
+El truco es que nadie lo note. El que queda lejos reaparece en otra calle, pero solo si hay una pared en el medio, si queda a la espalda o si está a más de 185 metros, donde una persona mide ocho puntos en la pantalla. En 34 segundos caminando, corriendo y pegando la vuelta, nadie apareció ni desapareció a la vista.
+
+La calle más importante casi queda afuera. La de las Torres, hoy Rivadavia, es también el Camino Real, y en el mapa figuraba como camino y no como calle.
+
+Una calle con gente le cuesta a la placa hasta 1,5 milésimas de segundo más que vacía, y sigue siendo más liviana que la plaza. En la plaza no cambia nada.
+
+
+## 73. El saco, en vivo
+
+El saco del que juega ya se movía, pero de memoria. Cada animación traía grabado su vaivén, calculado una sola vez. Al mezclar dos, la tela hacía el promedio de las dos. Saltando se inflaba como una campana, con el ruedo metido para adentro, y en el salto quieto se iba para adelante sola.
+
+![Arriba, antes. Abajo, ahora. Las cuatro primeras, al caer de un salto corriendo; las otras, al frenar de golpe](devlog/73-faldon.jpg)
+
+Ahora se calcula en el momento. Son once hileras de tres huesos que cuelgan de la cintura, con peso, aire y choque contra las piernas. Si uno frena, el saco sigue de largo, vuelve y se acomoda.
+
+Salió en siete intentos, y cada uno enseñó algo sobre cómo cae un paño grueso:
+
+- **No se dobla como un pañuelo.** Sin resistencia a lo largo, se plegaba como un acordeón.
+- **Cuelga a plomo.** Al correr la cadera se inclina, pero el saco no la sigue del todo.
+- **Se arruga.** La pantorrilla que sube empuja el ruedo. Si la tela no puede acortarse ni un poco, se quiebra arriba y hace un bulto en la cadera.
+- **Está cosido firme.** Arriba casi no se mueve; abajo, mucho.
+
+De paso se arregló algo que no se había visto: corriendo, la pierna atravesaba el saco hasta 6 cm. Ahora, nada. Cuesta 0,13 milésimas de segundo por cuadro, y es para una sola persona.
+
+**Falta:** la sombra del jugador en el piso todavía usa el vaivén grabado.
+
+
+## 74. Las calles en sombra dejaron de ser negras
+
+Con gente en las calles se empezó a mirar las calles, y se veía poco: al amanecer y al atardecer el suelo era una mancha casi negra.
+
+![A la izquierda, antes. A la derecha, ahora. De arriba abajo: atardecer, amanecer y mañana](devlog/74-sombra.jpg)
+
+La luz estaba bien calculada. Una calle en sombra manda de verdad siete veces menos luz que la plaza al sol. Lo que faltaba era el ojo, que en la sombra se abre. El juego ya lo hacía, pero leyendo la luz guardada alrededor de la plaza: en el resto de la ciudad no hay, y el ojo quedaba fijo.
+
+- **Ahora mide lo que se ve,** como un teléfono al sacar una foto. Resume la imagen en 336 cuadritos, descarta los más claros y los más oscuros, y compara con una vista normal de esa hora. Aclara poco más de la mitad de lo que falta: del todo, el atardecer parecería mediodía.
+- **El contraste afloja junto con el ojo.** El último paso de la imagen hundía justo lo más oscuro.
+- **La pared de enfrente devuelve luz.** A la mañana, la fachada que le da la espalda al sol tiene otra enfrente que lo recibe de lleno. Esa luz rebotada, tibia, no estaba, y las paredes en sombra salían azules.
+
+En una charla sigue mandando la cara. Si no, al que tiene un farol en la mano se le quemaba.
+
+Al girar la cabeza la imagen cambia menos de un 2 % de un cuadro al otro, y al saltar a otro lugar queda lista en menos de dos décimas de segundo.
+
+## 75. Donde el piso es verde, hay pasto
+
+El pasto de hojas de verdad crecía en el campo, pero en varios lugares el piso estaba pintado de verde y no salía ni una hoja: la playa, la plaza de Flores, las esquinas del sur. Y al pie del Fuerte, del lado del río, el verde era una foto borrosa y estirada.
+
+![A la izquierda, antes. A la derecha, ahora. De arriba abajo: la loma del Fuerte, la ribera sur, el foso y la plaza de Flores](devlog/75-pasto.jpg)
+
+El motivo era siempre el mismo. Dónde se pinta verde lo decide una cuenta en la placa de video, y dónde se planta una hoja lo decidía otra, más simple. Ahora son la misma.
+
+- **La loma del Fuerte se queda, y es verde.** No la había puesto nadie a propósito: la muralla baja hasta la playa, y la tierra le pasa por delante. Pero Vidal pintó el Fuerte apoyado en una loma verde, así que lo que faltaba era el pasto. Tiene más hojas por metro que el llano, porque una cuesta se mira de frente y se le ve el suelo.
+- **Las hojas salen del piso que se ve.** En la loma nacían de la fórmula del terreno, y el piso dibujado, que va derecho entre punto y punto, se aparta de ella 26 centímetros en promedio, y hasta dos metros en una punta.
+- **Donde se pisa mucho, es corto.** En una plaza donde paran carretas quedan manchones ralos de un palmo, no pastizal.
+- **Una raya menos.** El piso de la plaza termina a 330 metros y sigue el del campo. Eran dos tonos de la misma tierra, y el borde se veía como una línea recta en medio de la calle. Ahora uno pasa al otro de a poco.
+
+Hubo que copiar hasta una manía de la placa. Para saber si un lugar está en medio de una plaza de tierra, el piso lee el mapa muy achicado. La placa lo achica de a mitades, y el resultado no es un promedio común: daba 0,73 donde yo calculaba 0,63, y con esa diferencia Flores se llenaba de pasto en lugares pelados.
+
+Como son dos cuentas que tienen que ir siempre iguales, hay una prueba nueva. Mira el piso desde arriba, sin hojas, y compara lo que está verde con el mapa de las hojas: en Flores coinciden 0,91 de 1.
+
+En la playa hay treinta veces más hojas que antes, y el juego sigue a 60 cuadros por segundo.
+
+## 76. El lazo
+
+Vidal pintó en 1817 el matadero del sur: un novillo que dispara y un jinete atrás, con el brazo en alto y el lazo girando. En Miserere estaban el corral, las carretas y los cueros, pero nadie enlazaba.
+
+![Revolea, tira, lo agarra de las guampas y el caballo se planta](devlog/76-lazo.jpg)
+
+Ahora al lado del corral pasa eso todo el tiempo. El novillo da vueltas al galope, el jinete lo corre, revolea, tira, lo agarra de las guampas y frena. Forcejean, el novillo se zafa y vuelve a disparar. Se ve con el botón del matadero, y llegando a pie.
+
+- **El brazo va con el caballo.** El jinete no es un muñeco articulado: cada movimiento se graba antes, en fase con el galope. Se grabaron dos nuevos, revolear y tirar, y el lazo da una vuelta por cada tranco.
+- **La soga sale del puño.** Son 59 puntos que pasan por la mano, a 3 centímetros. El resto va enrollado en la otra, y se acorta cuando el lazo sale.
+- **El que frena es el caballo.** La soga va atada a la cincha, no a la mano. Por eso se pone de costado y se planta, como en la lámina.
+- **No atropella a nadie.** Si uno se para en el medio, los dos abren la curva. Y las vacas que pastaban ahí se corrieron.
+
+Mirando la polvareda apareció un error viejo. El capítulo 63 dice que los caballos y los perros levantan polvo, y no era cierto: el juego preguntaba si el animal se ve mirando una marca que solo tienen los que llevan algo colgado. De 25 a la vista, ninguno levantaba nada. Y en el campo no se dibujaba polvo ni humo de nadie, porque lejos de la ciudad se apaga lo que es de la ciudad, y el aire estaba anotado ahí. Las dos cosas andan, y la prueba del aire ahora las mira.
+
+De paso, los jinetes de poncho dejaron de usar un pantalón que parecía de jean.
+
+## 77. El cielo
+
+En esta ciudad chata el cielo es la mitad de la pantalla, mire uno donde mire. Y era lo más pobre del juego: un degradé con unas manchas blancas borrosas.
+
+![A la izquierda, antes. A la derecha, ahora. De arriba abajo: la mañana, el amanecer, el atardecer en el río y la noche](devlog/77-cielo.jpg)
+
+Ahora las nubes tienen volumen. Cada punto del cielo manda un rayo que camina adentro de la nube, y en cada paso pregunta cuánto sol llega hasta ahí. De eso salen solas las panzas grises, los bordes encendidos a contraluz y las nubes que se achican hasta el horizonte.
+
+Hacer esa cuenta entera en cada cuadro costaría varios milisegundos, y no hacen falta: una nube tarda minutos en cambiar.
+
+- **El cielo se pinta de a cuadraditos, en una imagen aparte.** Uno por cuadro. Completarla lleva tres segundos y medio; después se funde con la anterior y empieza otra. Mientras tanto, el viento corre la que se ve. En la pantalla cambia lo mismo por cuadro cuando se funden que cuando solo sopla el viento.
+- **La imagen guarda luz, no color.** Cuánto sol y cuánto cielo devuelve cada nube. El color lo pone la hora, así que al pasar de la mañana a la tarde cambia en el momento, y en un segundo está pintado el cielo nuevo.
+- **Cada hora tiene el suyo.** El de la mañana está elegido: es lo primero que se ve.
+- **Ninguna nube tapa el sol.** La luz de la ciudad está calculada de antemano, con el sol a pleno. Una nube delante del sol y la plaza iluminada igual se notaría enseguida. Alrededor del sol las nubes se deshacen.
+- **Las estrellas se esconden atrás de las nubes,** y el río refleja el cielo entero. Antes lo devolvía a medias.
+
+Las primeras parecían algodón. Una nube de verdad es lisa por abajo y un coliflor por arriba, y eso fue lo que más costó: el ruido que le come el borde tiene que darse vuelta con la altura.
+
+Cuesta alrededor de medio milisegundo de placa por cuadro, y el juego sigue a 60.
+
+## 78. El círculo en el pasto
+
+Caminando por el campo, Facundo vio un círculo de unos dos metros alrededor de su personaje. El pasto cambiaba justo ahí, y el círculo avanzaba con él.
+
+![A la izquierda, antes: a la altura del personaje el pasto cambia de golpe, de hojas largas a otras más finas. A la derecha, ahora](devlog/78-circulo.jpg)
+
+El pasto se dibuja en tres anillos, para que cueste poco: cerca de la cámara están todas las hojas, y más lejos cada vez menos. Pero cada anillo tenía sus propias hojas, repartidas de otra manera. Al cruzar de uno a otro no quedaban menos: se iban todas y salían otras. Eso pasaba a cinco metros de la cámara, que en tercera persona son dos metros adelante del personaje.
+
+- **Ahora los tres anillos tienen las mismas hojas,** cada una en su lugar. Lejos hay menos, y las que quedan no se mueven.
+- **Las hojas se enderezan de a poco.** Las de lejos son un solo triángulo, recto. Antes pasaban de curvas a rectas de golpe, a los siete metros. Ahora lo hacen a lo largo de ocho.
+
+Para medirlo hubo que separar dos cosas que pasan juntas: al caminar cambia todo, porque uno se mueve. Entonces la prueba deja la cámara quieta y le hace creer al pasto que uno avanzó 30 centímetros. Lo que cambia en la foto es lo que salta. Antes era el 15 % de la imagen, todo junto en un aro. Ahora es un 6 % como mucho, repartido.
+
+Cuesta lo mismo que antes.

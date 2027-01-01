@@ -25,11 +25,11 @@ En la raíz están la página (`index.html`) y seis carpetas. No hay build: lo q
 |---|---|
 | `principal.js` | El hilo de la página: teclado, mouse y panel. Arranca los otros dos |
 | `pinta.js` | El hilo de dibujo: three.js sobre un OffscreenCanvas. Lo que hace está en `dibujo/` |
-| `fisica.js` | El hilo de física: Rapier (WASM) |
+| `fisica.js`, `calles.js` | El hilo de física: Rapier (WASM). Y la gente que anda por las calles cerca de uno |
 | `datos.js`, `terreno.js`, `ajustes.js`, `rutas.js` | Lo que comparten: medidas, vistas, columnas, la forma del piso, los parámetros del dibujo y de dónde se baja todo |
 | `pagina/` | El panel, el mapa, las conversaciones y el sonido |
 | `dibujo/visor.js`, `materia.js` | La escena, y los materiales con su luz |
-| `dibujo/imagen.js`, `faroles.js`, `marca.js` | La sombra de los rincones y el color final, las sombras a la luz de los faroles, y la marca del destino |
+| `dibujo/imagen.js`, `lente.js`, `aire.js`, `huellas.js`, `faroles.js`, `marca.js` | La sombra de los rincones, el sol en el polvo del aire y el color final, el brillo de las luces y el fondo desenfocado de las charlas, el polvo al pasar y el humo de los fogones, las huellas que quedan en la tierra, las sombras a la luz de los faroles, y la marca del destino |
 | `dibujo/estreno.js`, `juntar.js`, `recorte.js`, `detalle.js` | Que ande rápido: no dibujar lo que la placa todavía no preparó, juntar dibujos, mandar solo lo que se ve y fundir un modelo con otro |
 | `lib/` | three.js, Rapier, ink y sab-polyfill, listos para importar desde un worker. `armar.mjs` los vuelve a generar |
 
@@ -44,7 +44,7 @@ En la raíz están la página (`index.html`) y seis carpetas. No hay build: lo q
 | `oeste/` | El campo: relieve, arroyos, quintas, chacras, ranchos y quién vive ahí. Sale del mapa |
 | `plantas/` | Parrales, macetas, enredaderas y frutales del centro, y las plantas de hojas de verdad que usan la ciudad y el campo |
 | `animales/` | Todos los animales, los que montan, y qué hace cada uno |
-| `vida/` | Gente y carretas: los modelos, quién es cada uno (`vecinos.js`), qué dice (`personas.js`). `muestra.html` los muestra juntos. `personajes.html` es el editor de personajes: caras, gestos, ropa con física y cuánto cuesta cada uno |
+| `vida/` | Gente y carretas: los modelos, quién es cada uno (`vecinos.js`), qué dice (`personas.js`). `muestra.html` los muestra juntos. `vestuario.js` y `ropa/` son la ropa con física de los que están cerca. `personajes.html` es el editor de personajes: caras, gestos, ropa con física y cuánto cuesta cada uno |
 | `carteles/` | Los nombres de calles y negocios, y en qué pared va cada uno |
 | `mapa/` | El mapa de 1806 en código, del río a Flores |
 | `tuneles/` | Los túneles: bajo el Cabildo, la Manzana de las Luces y la plaza. `trazado.js` tiene la red en números, y `cavar.mjs` saca de ahí las mallas con su luz, en piezas |
@@ -99,7 +99,7 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 
 ## Fuentes y licencias
 
-- Texturas: [Poly Haven](https://polyhaven.com), CC0.
+- Texturas, y los toneles, el cajón y la corteza del leño del mercado: [Poly Haven](https://polyhaven.com), CC0.
 - Grabados: Emeric Essex Vidal, *Picturesque Illustrations of Buenos Ayres and Monte Video*, 1820. Digitalización de [Old Book Illustrations](https://www.oldbookillustrations.com/illustrations/market-place/).
 - Planos del Fuerte (c. 1800) y de la plaza (1867): reproducidos en [Arqueología de rescate en la Casa Rosada](https://cau.iaa.fadu.uba.ar/wp-content/uploads/2024/02/Arqueologia_rescate_Casa_Rosada.pdf), Schávelzon y otros.
 - Bandos de 1770 y 1777: [Gutenberg 53421](https://www.gutenberg.org/files/53421/53421-h/53421-h.htm).
@@ -113,6 +113,7 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 - Estrellas y Vía Láctea: [d3-celestial](https://github.com/ofrohn/d3-celestial), de Olaf Frohn, BSD-3.
 - Animaciones de la gente: [Quaternius](https://quaternius.com), CC0.
 - Caminata, trote, corrida y saltos del forastero: capturas 08_08, 35_20, 16_46, 13_41 y 49_05 de la [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), uso libre, en la versión BVH de Bruce Hahne. *The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.*
+- Caminatas de la gente de la plaza: capturas 02_01, 05_01, 06_01, 07_04, 07_06, 08_04, 10_04, 12_01, 16_15, 32_01, 49_01, 69_01, 69_02 y 82_08 de la misma base de datos.
 - Cuerpos, pieles, ojos y pelo corto, y en el editor de personajes también los gestos, las cejas, las pestañas, los dientes y los peinados: [MakeHuman / MPFB](https://static.makehumancommunity.org), CC0. Pieles de jartur69 y Mindfront (CC0).
 - Prendas base CC0: pantalón, pollera y zapatos de Margaret Toigo; botas de culturalibre.
 - Prendas base **CC-BY** (modificadas: simuladas y con otra tela): camisa "Boho top" y peinado "Braid bun" de Elvaerwyn; blusa "Lace-up blouse" de punkduck; camisa "Male shirt untucked" y blusa "Ruffle sleeve peasant blouse" de Elvaerwyn; pantalón "Male trousers 1" y saco "Cardigan long open front" de Mindfront.

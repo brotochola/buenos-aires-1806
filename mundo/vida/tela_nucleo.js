@@ -66,7 +66,7 @@ function tandas(K, fijo, A, R2, T2, clases) {
 // ---------- una tela puesta ----------
 const RONDA = 4;
 export function creaTela(receta, capsulas = 0, opciones = {}) { // receta: compilada o no
-  const red = receta.en ? receta : compila(receta), { K, L } = red, N = K * L, S = lugares(N), V = [F, S * 3], id = ++numero;
+  const red = receta.en ? receta : compila(receta), { K, L } = red, N = K * L, S = lugares(N), V = [F, S * 3], id = ++numero; let espera = 0;
   const b = bloque({ yo: [E, 40], huesos: [F, red.huesos.length * 16], ahora: [F, capsulas * 8], antesCaps: [F, capsulas * 8], cerca: [E, capsulas * S / 4], cuantos: [E, capsulas], p: V, antes: V, vel: V, normal: V, q0: V, dq: V, mira: V, ve: V, renglon: [F, enFila(K)], ronda: [E, 1], horas: [Float64Array, RONDA], datos: [F, S * 3 * RONDA] }), { v, en } = b, yo = new F(v.yo.buffer, en.yo, 40);
   // Muchos pasitos cortos salen mejor y mas baratos que uno largo con muchas vueltas. Siempre del mismo largo, asi la tela cae igual en una pantalla de 60 que en una de 144
   const O = { peso: 9.8, sopla: 2.6, roce: .05, apoyo: .06, frena: .9, viento: [0, 0, 0], margen: .016, brazos: Infinity, /* las primeras capsulas son brazos: se empuja a la tela para afuera */ pasito: 1 / 360, ...opciones };
@@ -80,10 +80,15 @@ export function creaTela(receta, capsulas = 0, opciones = {}) { // receta: compi
     // los numeros de la receta estan pensados para pasitos de 1/360. Con pasitos mas largos cada uno tiene que hacer mas, para que en un segundo den lo mismo
     const t = Math.min(dt, 1 / 24), n = Math.max(1, Math.round(t / O.pasito)), h = t / n, largo = O.pasito * 360, enUno = k => 1 - (1 - k) ** largo;
     yo[5] = O.peso; yo[6] = O.sopla; yo[7] = enUno(O.roce); yo[8] = enUno(O.apoyo); yo[9] = Math.exp(-O.frena * h); yo[10] = O.margen; yo[11] = 1 - .7 ** (t * 60); yo.set(O.viento, 12); red.clases.forEach((c, i) => { yo[15 + i] = enUno(c.vuelve); });
-    nucleo.paso(en.yo, n, h, hora); for (const k in afuera) trae(k);
+    nucleo.paso(en.yo, n, h, hora); if (espera) { Atomics.store(v.yo, 1, espera); espera = 0; } for (const k in afuera) trae(k);
   }
-  return { K, L, N, en: en.yo, id, huesos: v.huesos, capsulas: v.ahora, opciones: O, paso, reinicia() { v.yo[4] = 1; }, suelta() { v.yo[1] = 0; b.suelta(); }, get p() { return afuera.p ?? trae('p'); }, get ve() { return afuera.ve ?? trae('ve'); }, get corre() { return afuera.corre ?? trae('corre'); } };
+  return { K, L, N, en: en.yo, id, huesos: v.huesos, capsulas: v.ahora, opciones: O, paso, reinicia() { v.yo[4] = 1; },
+    estrena() { Atomics.store(v.yo, 1, 0); Atomics.store(v.ronda, 0, 0); v.yo[4] = 1; espera = 0; }, muestra(id) { espera = id; }, // la misma tela, para otra persona: empieza de cero, y el otro hilo no la ve hasta que termina el calculo que sigue a muestra()
+    suelta() { v.yo[1] = 0; b.suelta(); }, get p() { return afuera.p ?? trae('p'); }, get ve() { return afuera.ve ?? trae('ve'); }, get corre() { return afuera.corre ?? trae('corre'); } };
 }
+
+// Para el otro hilo: una tela de la que solo se sabe en que lugar de la memoria esta. yo[1] es el id de quien la lleva ahora
+export const apunta = en => ({ en, id: 0, yo: new E(memoria.buffer, en, 2) });
 
 // ---------- lo que lee la placa ----------
 // tabla: por nudo, el lugar, hacia donde mira y para donde da la vuelta (3 texeles). Es la misma memoria: se la sube a la placa derecho de ahi.

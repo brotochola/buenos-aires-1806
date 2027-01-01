@@ -21,6 +21,9 @@ export const GRUPOS = [
     { k: 'resolucion', n: 'Resolución', de: [50, 200, 5], u: '%', valores: [100], rehace: 'imagen' },
     { k: 'puntos', n: 'Puntos por pixel, como mucho', de: [.5, 3, .25], valores: [1, 1, 1.5, 1.5], tactil: 1.25, rehace: 'imagen' },
     { k: 'bordes', n: 'Suavizado de bordes', op: [[0, 'No'], [2, '2 muestras'], [4, '4 muestras'], [8, '8 muestras']], valores: [2, 2, 4, 4], rehace: 'imagen' },
+    { k: 'contraste', n: 'Contraste', de: [0, 200, 10], u: '%', valores: [100] },
+    { k: 'brillo', n: 'Brillo alrededor de las luces', de: [0, 200, 10], u: '%', valores: [0, 0, 100, 100], tactil: 0, rehace: 'oclusion' }, // lente.js
+    { k: 'desenfoque', n: 'Fondo desenfocado al conversar (pide la oclusión en vivo)', de: SI, valores: [0, 0, 1, 1], tactil: 0, rehace: 'oclusion' },
     { k: 'tope', n: 'Tope de cuadros', op: [[0, 'Sin tope'], [30, '30 por segundo'], [60, '60 por segundo']], valores: [0] },
     { k: 'solo', n: 'Bajar la resolución si va lento', de: SI, valores: [0] }, // prendido solo en Automatica: ver calcula()
   ]],
@@ -30,8 +33,15 @@ export const GRUPOS = [
     { k: 'oclMuestras', n: 'Muestras', de: [4, 32, 2], valores: [10, 10, 10, 16], rehace: 'oclusion' },
     { k: 'oclFuerza', n: 'Fuerza', de: [0, 100, 5], u: '%', valores: [90], rehace: 'oclusion' },
   ]],
+  ['Aire y huellas', [
+    { k: 'nubes', n: 'Nubes, puntos de la imagen', op: [[1024, '1024'], [2048, '2048'], [3072, '3072'], [4096, '4096']], valores: [1024, 2048, 2048, 3072], tactil: 1024, rehace: 'nubes' }, // nubes.js
+    { k: 'solAire', n: 'Sol en el polvo del aire (pide la oclusión en vivo)', de: [0, 200, 10], u: '%', valores: [0, 0, 100, 100], tactil: 0 }, // imagen.js
+    { k: 'huellas', n: 'Huellas en la tierra, hasta', de: [0, 20, 1], u: 'm', valores: [0, 8, 14, 14], tactil: 0 }, // huellas.js
+    { k: 'polvo', n: 'Polvo al pasar y humo de los fogones', de: [0, 200, 10], u: '%', valores: [0, 100, 100, 100], tactil: 0 }, // aire.js
+  ]],
   ['Gente: con cuánto detalle', [
     { k: 'genteEntera', n: 'Cuerpo entero, hasta', de: [0, 30, .5], u: 'm', valores: [5, 6.5, 9.5, 9.5] },
+    { k: 'ropaFisica', n: 'Ropa con física, hasta', de: [0, 30, .5], u: 'm', valores: [0, 6.5, 9.5, 9.5], tactil: 0 }, // solo los de cuerpo entero
     { k: 'genteSimple', n: 'Cuerpo simple, hasta', de: [0, 100, 1], u: 'm', valores: [14, 17, 24, 24] },
     { k: 'genteNada', n: 'Se ve hasta', de: [40, 400, 10], u: 'm', valores: [220] },
   ]],

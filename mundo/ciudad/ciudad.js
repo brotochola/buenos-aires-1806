@@ -5,6 +5,7 @@ import { armar } from './casas.js';
 import { suelo } from '../../src/terreno.js';
 import { cruceDe } from '../oeste/relieve.js';
 import { A } from '../../src/ajustes.js';
+import { tramosDe } from '../../src/calles.js';
 
 const SUPER = 4; // a mas de A.ciudadCajas metros, de a 4 x 4 bloques en una sola malla
 const BASE = { teja: [.42, .17, .09], azotea: [.45, .30, .22] }; // los demas traen el color en cada punto
@@ -16,5 +17,5 @@ export async function ponerCiudad({ esc, materia, tono }) {
   for (const b of bloques) { const c = new THREE.Group(), l = new THREE.Group(); for (const n in b.cerca.m) c.add(malla(n, [b.cerca.m[n]], !/vereda|losa|madera|azotea/.test(n))); for (const n in b.lejos.m) { const o = malla(n, [b.lejos.m[n]], !/vereda|losa|madera|azotea/.test(n)); l.add(o); solidos.push(o); } c.visible = false; grupo.add(c, l); const k = [b.x, b.z].map(v => Math.floor(v / 131 / SUPER)).join(); (S[k] ??= { b: [], g: [] }).b.push({ x: b.x, z: b.z, c, l }); for (const n in b.lejos.m) if (n !== 'losa') { const q = b.lejos.m[n], t = BASE[n]; S[k].g.push(t ? { ...q, c: q.c.map((v, i) => v * t[i % 3]) } : q); } }
   for (const s of Object.values(S)) { s.m = malla('cal', s.g, false); s.m.visible = false; s.g = null; grupo.add(s.m); Z.push(s); }
   esc.add(grupo);
-  return { grupo, solidos, arboles, piezas: INS, reparte(c) { for (const s of Z) { const B = s.b.map(b => Math.max(Math.abs(b.x - c.x), Math.abs(b.z - c.z)) - 65), le = Math.min(...B) > A.ciudadCajas; s.m.visible = le; s.b.forEach((b, i) => { if (le) { b.c.visible = b.l.visible = false; return; } const d = Math.max(Math.abs(b.x - c.x), Math.abs(b.z - c.z)) - 65, cerca = d < A.ciudadCerca - 65 && c.y < 90; b.c.visible = cerca; b.l.visible = !cerca; }); } } };
+  return { grupo, solidos, arboles, piezas: INS, calles: tramosDe(mapa), reparte(c) { for (const s of Z) { const B = s.b.map(b => Math.max(Math.abs(b.x - c.x), Math.abs(b.z - c.z)) - 65), le = Math.min(...B) > A.ciudadCajas; s.m.visible = le; s.b.forEach((b, i) => { if (le) { b.c.visible = b.l.visible = false; return; } const d = Math.max(Math.abs(b.x - c.x), Math.abs(b.z - c.z)) - 65, cerca = d < A.ciudadCerca - 65 && c.y < 90; b.c.visible = cerca; b.l.visible = !cerca; }); } } };
 }

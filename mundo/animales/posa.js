@@ -9,7 +9,9 @@ export const POSA = `attribute vec4 iA,iB,skinIndex,skinWeight;attribute vec2 iT
 mat4 huesoEn(int b,int f){vec4 x=texelFetch(tH,ivec2(b*3,f),0),y=texelFetch(tH,ivec2(b*3+1,f),0),z=texelFetch(tH,ivec2(b*3+2,f),0);return mat4(x.x,y.x,z.x,0.,x.y,y.y,z.y,0.,x.z,y.z,z.z,0.,x.w,y.w,z.w,1.);}
 mat4 cuadro(vec4 c,int h){float t=mod(tG*c.w+c.z,c.y);int a=int(c.x)+int(t),b=int(c.x)+int(mod(floor(t)+1.,c.y));return huesoEn(h,a)*(1.-fract(t))+huesoEn(h,b)*fract(t);}
 mat4 pose_;bool pose_ya=false;mat4 posa(){if(pose_ya)return pose_;pose_ya=true;float k=smoothstep(0.,1.,(tG-iT.x)/iT.y);mat4 m=mat4(0.);
- for(int i=0;i<4;i++){float w=skinWeight[i];if(w>0.){int h=int(skinIndex[i]);if(k<1.)m+=cuadro(iA,h)*w*(1.-k);if(k>0.)m+=cuadro(iB,h)*w*k;}}pose_=m;return m;}`;
+ for(int i=0;i<4;i++){float w=skinWeight[i];if(w>0.){int h=int(skinIndex[i]);if(k<1.)m+=cuadro(iA,h)*w*(1.-k);if(k>0.)m+=cuadro(iB,h)*w*k;}}pose_=m;return m;}
+// la pluma que se esconde mide cero, y su direccion tambien: dividir por ese largo daba un numero roto, y el brillo de las luces hacia de cada uno una mancha
+vec3 unidad(vec3 v){float l=dot(v,v);return l>1e-12?v*inversesqrt(l):vec3(0.,1.,0.);}`;
 // El pelo, las plumas y la lana: una foto que se repite y se proyecta al animal quieto, de costado, de arriba y de frente, asi no hace falta que la malla la tenga pegada. Da color y relieve (las dibujan taller/pelo.mjs y taller/plumas_y_lana.mjs)
 //   foto     pelo, plumas o lana.  escala: cuantas veces entra en un metro.  fuerza: cuanto se marca
 //   donde    en que parte del animal va, de 0 a 1 (en lenguaje de la placa)
@@ -32,7 +34,7 @@ c*=mix(1.,(.68+.64*f.r)*(.74+.52*g.g),esPelo*${N(fuerza)});diffuseColor.rgb=mix(
 export function enPlaca(m, tH, pelo, hondo = 0, pelaje = null, tintes = null) { // le agrega a un material la lectura de posturas, y si pelo, el color de cada animal: iPelo = tinte, y cuanto se le saca al color de la foto (mas 2 si va ensillado: se hunde la piel que tapa el recado; mas 4 por el numero de dibujo si es overo)
   const antes = m.onBeforeCompile, clave = m.customProgramCacheKey(); m.onBeforeCompile = s => { antes(s); s.uniforms.tH = { value: tH }; s.uniforms.tG = tG;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + POSA + (pelo ? '\nattribute vec4 iPelo;attribute float _bajo;varying vec4 vPelo;' : ''))
-      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal=normalize(mat3(posa())*objectNormal);')
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal=unidad(mat3(posa())*objectNormal);')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (pelo ? 'float puesto=step(1.5,mod(iPelo.w,4.));vPelo=vec4(iPelo.rgb,iPelo.w-2.*puesto);transformed-=normal*_bajo*puesto*.034;' : '') + 'transformed=(posa()*vec4(transformed,1.)).xyz;');
     if (hondo) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float tapado;').replace('#include <logdepthbuf_vertex>', `#include <logdepthbuf_vertex>\nfloat atras_=mvPosition.z-tapado*${hondo.toFixed(3)};vec4 mas_=projectionMatrix*vec4(mvPosition.xy,atras_,1.);gl_Position.z=mas_.z/mas_.w*gl_Position.w;`);
     if (pelo && !m.isMeshDepthMaterial) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPelo;').replace('#include <color_fragment>', '#include <color_fragment>\nvec3 propio=diffuseColor.rgb;float dibujo=floor(vPelo.w/4.+.01);diffuseColor.rgb=min(mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),max(0.,vPelo.w-4.*dibujo))*vPelo.rgb,vec3(.8));'); if (pelaje && !m.isMeshDepthMaterial) conPelo(s, pelaje);

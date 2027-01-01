@@ -16,6 +16,7 @@ const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)
 function curva(P) { const Q = []; for (let i = 0; i < P.length; i += 2) Q.push([P[i], P[i + 1]]); const R = [], en = i => Q[Math.min(Q.length - 1, Math.max(0, i))]; // pasa por todos los puntos, sin codos
   for (let i = 0; i < Q.length - 1; i++) { const [a, b, c, d] = [en(i - 1), en(i), en(i + 1), en(i + 2)], n = Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / 5); for (let k = 0; k < n; k++) { const t = k / n; R.push([0, 1].map(e => .5 * (2 * b[e] + (c[e] - a[e]) * t + (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e]) * t * t + (3 * b[e] - a[e] - 3 * c[e] + d[e]) * t * t * t))); } } R.push(Q.at(-1)); return R; }
 
+export let tranquilo = () => 0; // (x, z): que tan tranquilo es un lugar, de 0 a 1, como lo lee el piso para pintar pasto. Anda despues de usoDeLaPlaza()
 export function usoDeLaPlaza() {
   const N = 1024, { x0, x1, z0, z1 } = GRILLA, px = (x1 - x0) / N, pz = (z1 - z0) / N, D = new Float32Array(N * N).fill(1e9), Lt = new Float32Array(N * N), S = new Uint16Array(N * N * 8), U8 = new Uint8Array(N * N * 4), medio = THREE.DataUtils.toHalfFloat;
   // recorre los puntos a menos de `m` metros de la linea y le da a `hace` el casillero y los metros al costado, con signo
@@ -31,5 +32,6 @@ export function usoDeLaPlaza() {
   for (const r of RUTAS) linea(r.flat(), 7, (q, l) => mas(q, 0, 1 - suave(.6, 6.5, Math.abs(l))));
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = x0 + (i + .5) * px, z = z0 + (j + .5) * pz, q = (j * N + i) * 4, dx = Math.max(-66 - x, x - 66, 0), dz = Math.max(18 - z, z - 62, 0); U8[q + 1] = 255 * (1 - suave(0, 14, Math.hypot(dx, dz))); U8[q + 2] = 255 * (1 - Math.max(U8[q], U8[q + 3]) / 255) ** 1.5 * (1 - U8[q + 1] / 255) ** 2; }
   for (let q = 0; q < N * N * 4; q++) S[N * N * 4 + q] = medio(U8[q] / 255); const t = new THREE.DataTexture(S, N, 2 * N, THREE.RGBAFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+  tranquilo = (x, z) => { const i = Math.floor((x - x0) / px), j = Math.floor((z - z0) / pz); return i < 0 || j < 0 || i >= N || j >= N ? 0 : U8[(j * N + i) * 4 + 2] / 255 * (1 - U8[(j * N + i) * 4] / 255); };
   return { tUsoP: { value: t }, cajaP: { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) } };
 }
