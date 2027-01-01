@@ -1515,3 +1515,26 @@ Hasta ahora el aire de la plaza era transparente: las carretas pasaban sin levan
 Se maneja desde el panel, en "Aire". En Media hay polvo y humo, pero no haces. En Liviana y en los teléfonos está todo apagado.
 
 **Cómo se comprueba.** [aire.mjs](../pruebas/aire.mjs) cuenta las bocanadas atrás de una carreta y arriba de un fogón, compara la Recova sin y con sol en el aire, y se fija que al apagarlo quede todo como antes.
+
+## 64. Huellas en la tierra
+
+El piso ya tenía surcos y pisadas, pero eran siempre los mismos: pasaba una carreta y la tierra quedaba igual. Ahora todo lo que pasa deja su marca. Los descalzos dejan los dedos, los calzados la suela y el taco, el caballo la herradura, el buey la pezuña partida y las carretas sus dos surcos. También las deja uno, caminando o a caballo.
+
+![La carreta con los bueyes, un jinete, las pisadas de uno y los surcos a la luz de un farol](devlog/64-huellas.jpg)
+
+**Cómo se hace** ([huellas.js](../src/dibujo/huellas.js)). Hay una imagen de 31 metros de lado alrededor de la cámara, vista desde arriba. Cuando un pie apoya, se estampa ahí su marca, una sola vez: hacia dónde se inclina la tierra y cuánto se hunde. El piso lee esa imagen y con eso se ilumina, así que de mañana, con el sol bajo, cada pisada tiene su borde claro y su sombra. Al caminar no se mueve nada: la imagen da la vuelta sobre sí misma y solo se limpia la franja por donde entra tierra nueva.
+
+**Se borran de a poco.** Cada medio segundo se aclara una franja distinta. Al minuto y medio queda un tercio de la marca, y a los cuatro minutos nada. Con más barro marcan más.
+
+**Dónde cae cada pie** lo dice la animación. Al cargar se recorre cada paso, de la gente y de los animales, y se anota en qué cuadro llega cada pie más adelante y en qué lugar. Después alcanza con ver cuándo pasa cada uno por ese cuadro.
+
+**Lo que no salió a la primera:**
+
+- **No había lugar para una imagen más.** Una placa permite 16 por material y el piso de la plaza ya usaba las 16. Salió la foto del pasto, que en la plaza solo pintaba unos manchones ralos: ahora ese color sale de una cuenta. En el campo la foto sigue.
+- **Las pisadas de uno no se veían.** Estaban, y en su lugar, pero perdidas entre las huellas fijas. La tierra recién pisada ahora es más oscura.
+- **A la sombra, los surcos parecían rayas pintadas.** Ese mismo oscuro, a lo largo de una rueda y sin sol que marque el relieve, quedaba plano. La rueda oscurece la mitad que un pie.
+- **Los surcos salían perfectos,** como hechos con regla. Ahora se marcan más en los terrones y menos en lo duro.
+
+**Cuánto cuesta.** Casi nada, porque cada marca se dibuja una vez y no en todos los cuadros. En Alta, con ventana, en una GTX 1650, el mercado queda en 12,4 ms de placa con y sin huellas, y entre la gente pasa de 13,1 a 13,2. Siempre a 60 cuadros por segundo. En Liviana y en los teléfonos están apagadas.
+
+**Cómo se comprueba.** [huellas.mjs](../pruebas/huellas.mjs) compara cada marca con el pie del esqueleto en ese instante: las de la gente caen justo, y las de uno a 6 cm. También mira los dos surcos de la carreta, que se borren, que al saltar a otro lugar no quede nada y que el piso no pase de 16 imágenes.

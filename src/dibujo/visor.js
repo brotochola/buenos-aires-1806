@@ -6,6 +6,7 @@ import * as THREE from '../lib/three.js';
 import { GLTFLoader, mergeGeometries } from '../lib/three.js';
 import { ponerImagen } from './imagen.js';
 import { ponerAire } from './aire.js';
+import { ponerHuellas, MOLDE } from './huellas.js';
 import { paradas } from '../../mundo/oeste/paradas.js';
 import { joinSync, clock } from '../lib/sab-polyfill/index.js';
 import { cargarVida, alguien, HOMBRES, MUJERES, MANO } from '../../mundo/vida/vida.js';
@@ -559,7 +560,7 @@ function cuadro() {
   if (bajoTierra()) cuadroAbajo(ah, dt); else {
   U.t.value = uC.t.value = ah / 1000; IMG.t.value = (ah / 1000) % 10; domo.position.copy(cam.position); PUL?.cuadro(ah / 1000); (MARCA ??= ponerMarca(esc, piso))(E.destino || null, ah / 1000, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), E.hora > 19);
   if (bandera) { const p = bandera.geometry.attributes.position, b = bandera.userData.b; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 1.7 - ah * .006) * .11 * x; p.array[i * 3 + 1] = b[i * 3 + 1] - x * x * .018; } p.needsUpdate = true; }
-  etapa(D.DETALLE); mirar(cam, LZ.height); repartir(false); if (OE?.cuadro(cam, LZ.height, dt, llego)) cambiaQuieto(); trabaja(); if (voy && preparado()) { dice('llegue', { n: voy.n }); voy = null; } vive(dt); pisan(); airea(dt); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > 1000 / A.sombraHz - 4) { /* 4 ms de changüí: los cuadros no caen justo */ ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
+  etapa(D.DETALLE); mirar(cam, LZ.height); repartir(false); if (OE?.cuadro(cam, LZ.height, dt, llego)) cambiaQuieto(); trabaja(); if (voy && preparado()) { dice('llegue', { n: voy.n }); voy = null; } vive(dt); pisan(); marcan(dt); airea(dt); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > 1000 / A.sombraHz - 4) { /* 4 ms de changüí: los cuadros no caen justo */ ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
   { const v = cam.position.z > -2900; if (scene_ && scene_.visible !== v) scene_.visible = suelito.visible = v; } etapa(D.DETALLE); recorta(); repasa(); etapa(D.ESCENA); mueveRio(R, ah / 1000, dt, cam); IMG.escena(); IMG.rayos(sol, luzDir, U.solC.value, prende < .9 ? A.solAire / 100 * HAZ : 0, 40, 95, U.tAlt.value); if (IMG.hayContacto) IMG.sombra(); IMG.final(); } if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
   const v = mando[M.SEG] * 1000 + mando[M.MS]; if (v !== vMando) { vMando = v; const l = clock() - v; if (l < 1000) reloj.lat = reloj.lat ? reloj.lat * .9 + l * .1 : l; } reloj.n++; reloj.total = (reloj.total || 0) + 1; reloj.peor = Math.max(reloj.peor, real); informa(ah);
   if (A.solo && fino && real < 400 && ++cuenta > 12) { lentos = lentos ? lentos * .96 + real * .04 : real; if (cuenta > 100 && lentos > 36) { if (DPR > .8) { DPR = Math.max(.75, DPR * .8); medir(); } else if (nivel) simplifica(); cuenta = lentos = 0; } }
@@ -711,15 +712,25 @@ function pisan() {
   const F = V.fauna.TODOS, G = HAB?.cuerpos.gente || PESAN, n = V.S.length + F.length + G.length; for (let k = Math.ceil(n / 8); k--;) { let i = PISA.i = (PISA.i + 1) % n, o, r = .26; if (i < V.S.length) o = V.S[i].caja; else if ((i -= V.S.length) < F.length) { o = F[i].caja; r = F[i].pisa; if (!r || F[i].fuera) continue; } else o = G[i - F.length].b.caja; const M = o.matrixWorld.elements; if (o.visible && Math.abs(M[12] - c.x) < 26 && Math.abs(M[14] - c.z) < 26) P.pisa(M[12], M[14], r); }
 }
 
+// ---------- las huellas (huellas.js): cada uno marca donde apoya, y las ruedas, a medida que avanzan ----------
+let HUE = null, carros = null; const DESCALZOS = new Set(['negro', 'negra', 'mujer']), VASOS = new Set(['caballo', 'burro']), TROCHA = 1.02; // TROCHA: de una rueda al eje del carro
+const conRuedas = () => carros ??= [CARRO.c.caja, ...HAB.VIAJAN.filter(w => w.t === 'carreta').map(w => w.o)], ruedas = f => { for (const o of conRuedas()) { const M = o.matrixWorld.elements; for (const l of [-TROCHA, TROCHA]) f(o, l, M[12] + M[0] * l, M[14] + M[2] * l); } };
+function marcan(dt) {
+  if (!V || !HAB || !CARRO) return; HUE ??= ponerHuellas(R); HUE.arma(A.huellas); if (!A.huellas) return; const h = A.huellas + 2, f = .55 + .45 * E.barro / 100, c = cam.position, enTierra = (s, x, z) => Math.abs(s.caja.position.y - piso(x, z)) < .35; // el que anda por una azotea o un balcon no marca la calle
+  V.pisadas(h, (s, x, z, g, lado) => enTierra(s, x, z) && HUE.estampa(DESCALZOS.has(s.q) ? MOLDE.PIE : MOLDE.BOTA, x, z, g, f * lado)); V.fauna.pisadas(h, (b, x, z, g) => enTierra(b, x, z) && HUE.estampa(VASOS.has(b.t) ? MOLDE.VASO : b.s.radio > 1.5 ? MOLDE.PEZUNA : MOLDE.PATITA, x, z, g, f));
+  ruedas((o, l, x, z) => { const q = o.userData.rodo ??= {}, a = q[l] ??= [x, z], dx = x - a[0], dz = z - a[1], d = Math.hypot(dx, dz); if (d < .12) return; a[0] = x; a[1] = z; if (d < 1.5 && Math.abs(x - c.x) < h && Math.abs(z - c.z) < h) HUE.estampa(MOLDE.RUEDA, x - dx / 2, z - dz / 2, Math.atan2(dx, dz), f, d / 2 + .015); });
+  HUE.cuadro(c.x, c.z, dt);
+}
+
 // ---------- el polvo que se levanta al pasar y el humo de los fogones (aire.js) ----------
 // cada: metros entre una bocanada y otra. r0 y r1: tamaño al nacer y al morir. lejos: hasta donde se ve
-let AIR = null, fuegos = null, carros = null; const PIE_ = { cada: .74, r0: .09, r1: .5, tapa: .55, vive: 1.9, lejos: 20 }, CASCO = { cada: .4, r0: .2, r1: 1.25, tapa: 1, vive: 3.6, lejos: 60 }, PATA = { cada: .5, r0: .05, r1: .28, tapa: .34, vive: 1.2, lejos: 13 }, RUEDA = { cada: .26, r0: .22, r1: 1.5, tapa: .95, vive: 4.2, lejos: 80 };
+let AIR = null, fuegos = null; const PIE_ = { cada: .74, r0: .09, r1: .5, tapa: .55, vive: 1.9, lejos: 20 }, CASCO = { cada: .4, r0: .2, r1: 1.25, tapa: 1, vive: 3.6, lejos: 60 }, PATA = { cada: .5, r0: .05, r1: .28, tapa: .34, vive: 1.2, lejos: 13 }, RUEDA = { cada: .26, r0: .22, r1: 1.5, tapa: .95, vive: 4.2, lejos: 80 };
 const empedrado = (x, z) => Math.abs(z) < 12 && Math.abs(x) < 70; // la Recova y sus veredas
 function airea(dt) {
   const c = cam.position, seco = A.polvo / 100 * (1 - .7 * E.barro / 100); if (!A.polvo || !V || !HAB || !CARRO) { if (AIR) AIR.malla.visible = false; return; } AIR ??= ponerAire({ esc, sol, piso });
   const va = (q, x, z, h) => { if (!empedrado(x, z)) AIR.levanta(q, x, z, c, h, seco); }; if (YO.va && !E.dios && !E.orbita) va('yo', YO.p.x, YO.p.z, PIE_);
   for (const s of V.vista) va(s, s.caja.position.x, s.caja.position.z, PIE_); for (const b of V.fauna.TODOS) { if (b.fuera || !b.caja.visible) continue; const M = b.caja.matrixWorld.elements; va(b, M[12], M[14], b.s.radio > 1 ? CASCO : PATA); }
-  for (const o of carros ??= [CARRO.c.caja, ...HAB.VIAJAN.filter(w => w.t === 'carreta').map(w => w.o)]) { const M = o.matrixWorld.elements; for (const l of [-.9, .9]) va(l < 0 ? o : o.uuid, M[12] + M[0] * l, M[14] + M[2] * l, RUEDA); }
+  ruedas((o, l, x, z) => va(l < 0 ? o : o.uuid, x, z, RUEDA));
   fuegos ??= [...FOGONES.map(([x, z]) => [x, piso(x, z) + .2, z]), ...paradas().flatMap(r => r.fogones.map(([x, z]) => [x, piso(x, z) + .2, z]))]; AIR.humea(fuegos, c, dt); AIR.cuadro(esc.fog.density, CIELO_.copy(cielo.color).multiplyScalar(cielo.intensity * .5 + esc.environmentIntensity * .5));
 }
 const CIELO_ = new THREE.Color();
@@ -770,4 +781,4 @@ const PARED = []; function paredes() { // la fisica choca contra los mismos tria
   puerto.postMessage({ t: 'mundo', pos, ix }, [pos.buffer, ix.buffer]);
 }
 proximo(cuadro); empezar();
-self.__plaza = { get TUN() { return TUN; }, get CARTELES() { return CARTELES; }, get PUL() { return PUL; }, get PLA() { return PLA; }, get PARR() { return PARR; }, get OE() { return OE; }, get HAB() { return HAB; }, get MESA() { return MESA; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => entero, bajados, EST: () => EST, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, get CARRO() { return CARRO; }, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT, A, esc };
+self.__plaza = { get TUN() { return TUN; }, get CARTELES() { return CARTELES; }, get PUL() { return PUL; }, get PLA() { return PLA; }, get PARR() { return PARR; }, get OE() { return OE; }, get HAB() { return HAB; }, get MESA() { return MESA; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => entero, bajados, EST: () => EST, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, get CARRO() { return CARRO; }, get HUE() { return HUE; }, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT, A, esc };

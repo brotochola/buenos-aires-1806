@@ -46,7 +46,8 @@ const vacia = new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat,
 const hueco = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1); hueco.needsUpdate = true;
 export const U = {
   barro: { value: .45 }, cierto: { value: 0 }, t: { value: 0 }, sol: { value: new THREE.Vector3(0, 1, 0) }, solC: { value: new THREE.Color() }, lAb: { value: new THREE.Color(.3, .31, .33) },
-  tAlt: { value: vacia }, tVel: { value: vacia }, uMano: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uPared: { value: new Uint32Array(96) }, vela: { value: 0 }, fiesta: { value: 0 }, tRuido, tFar: { value: null }, uFar: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
+  tAlt: { value: vacia }, tHue: { value: vacia }, uHue: { value: new THREE.Vector4() }, tVel: { value: vacia }, // tHue, uHue: las huellas en vivo (huellas.js): el centro, hasta donde llega y uno sobre el lado
+  uMano: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uPared: { value: new Uint32Array(96) }, vela: { value: 0 }, fiesta: { value: 0 }, tRuido, tFar: { value: null }, uFar: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
   tAirA: { value: hueco }, tAirD: { value: hueco }, airO: { value: new THREE.Vector3() }, airT: { value: new THREE.Vector3(1, 1, 1) }, airN: { value: new THREE.Vector3(2, 2, 2) }, uPul: { value: new THREE.Vector4(0, 1, 1, 1) }, uLla: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) }, // la pulperia: luz en el aire, prendida o no, maximos y parpadeo, y donde esta cada llama
   tLuz: { value: vacia }, tLuzP: { value: vacia }, tSon: { value: vacia }, kLuz: { value: 0 }, lTop: { value: new THREE.Vector2(1, 1) }, tOlaA: { value: vacia }, tOlaB: { value: vacia }, // la luz horneada del momento: paredes, piso y sondas en el aire; si ya llego, y el valor maximo de cada una. lAb: la luz de cielo a campo abierto
 };
@@ -377,11 +378,14 @@ export function materiaSuelo(uso, plaza) {
       #define PASTO (gasto.b*(1.-emp)*(1.-pisado))
       #define PIE muro
       #endif
-      uniform sampler2D tC,tN,bC,bN,pC,pN,gC,hN;uniform float uRel;
+      uniform sampler2D tC,tN,bC,bN,pC,pN,hN,tHue;uniform vec4 uHue;uniform float uRel; // en la plaza van justo las 16 imagenes que permite una placa: si hace falta otra, hay que sacar una
       #ifdef USO
+      uniform sampler2D gC;
+      #define VERDE leer(gC,p,${M('pasto')}).rgb
       varying vec4 vVia,vZona;uniform sampler2D tUso; // vZona: bañado, cuanto baja la orilla, metros sobre el agua, y si es un corte
 uniform vec4 cajaUso;
       #else
+      #define VERDE (vec3(.0795,.0456,.0055)*(.35+1.35*F3(p*6.,6.)))
       uniform sampler2D tUsoP;uniform vec4 cajaP; // por donde pasan carretas y gente (piso.js)
       #endif
       vec2 gx,gy;const mat2 GI=mat2(.82,.57,-.57,.82);
@@ -441,7 +445,9 @@ uniform vec4 cajaUso;
         vec2 pe=clamp(vec2(zz.y,-zx.y)*.075,-.85,.85);nt=normalize(nt+vec3(-pe.x,pe.y,0.)); // el costado del camino es casi z en unos y x en otros. Sacarlo de las diferencias entre pixeles daba un puntillado: el mapa guarda media precision
       #endif
         tin=(1.-.15*hondo*(.6+.8*k1.z))*(1.+.12*lomo);h*=1.-.5*hondo;}}
-      float hum=smoothstep(.37,.66,(1.-a)*.62+(.5-(b-.5)*.5)*.36+(barro-.5)*.75+(fb3(p*.4+8.)-.45)*.5+rueda*.05-pisado*.16+muro*.20+hondo*.13+mugrero*.06-(hf-.5)*.18);
+      // las huellas en vivo. hue: la pendiente, y cuanto se hunde (o cuanto sobresale, si es negativo). En los terrones se marca mas: sin eso, el surco de una rueda sale perfecto
+      vec3 hue=vec3(0.);if(uHue.z>0.&&emp<1.){vec2 lj=abs(wP.xz-uHue.xy);float ce=(1.-smoothstep(uHue.z*.62,uHue.z,max(lj.x,lj.y)))*(1.-emp)*llano;if(ce>0.){hue=(textureGrad(tHue,wP.xz*uHue.w,wx.xz*uHue.w,wy.xz*uHue.w).rgb-.50196)*2.;hue-=clamp(hue,-.04,.04);hue*=ce*(.55+.95*h);nt=normalize(nt+vec3(-hue.x,hue.y,0.)*2.1);tin*=1.-.47*max(hue.z,0.)-.85*min(hue.z,0.);}}
+      float hum=smoothstep(.37,.66,(1.-a)*.62+(.5-(b-.5)*.5)*.36+(barro-.5)*.75+(fb3(p*.4+8.)-.45)*.5+rueda*.05-pisado*.16+muro*.20+hondo*.13+max(hue.z,0.)*.16+mugrero*.06-(hf-.5)*.18);
       vec3 seco=mix(SECA,POLVO,clamp(smoothstep(.40,.70,c2*.6+a*.4)*.7+pisado*.45,0.,1.))*(.80+.40*b),moj=MOJADA*(.75+.5*b),col=mix(seco,moj,hum);rug=mix(.97,.66,hum*(.3+.7*barro));
       // pisadas de gente descalza, bueyes y caballos: donde la tierra esta blanda
       #ifdef USO
@@ -487,7 +493,7 @@ uniform vec4 cajaUso;
       if(barrial>0.){float mj=smoothstep(.30,.02,vZona.z);col=mix(col,moj*mix(vec3(1.05,.92,.78),vec3(.62,.54,.46),mj)*(.65+.6*b),barrial*.92);rug=mix(rug,mix(.72,.40,mj),barrial);nt=normalize(mix(nt,vec3(0.,0.,1.),barrial*mix(.15,.55,mj)));}
       #else
       // pasto ralo en bordes, foso y barranca
-      if(pas>0.){pas*=smoothstep(.28,.60,F3(p*1.7,1.7)+h*.35);col=mix(col,leer(gC,p,${M('pasto')}).rgb*vec3(.95,2.0,2.2)*(.7+.7*b),pas*.88);rug=mix(rug,.95,pas);}
+      if(pas>0.){pas*=smoothstep(.28,.60,F3(p*1.7,1.7)+h*.35);col=mix(col,VERDE*vec3(.95,2.0,2.2)*(.7+.7*b),pas*.88);rug=mix(rug,.95,pas);}
       #endif
       nt=normalize(mix(nt,vec3(0.,0.,1.),.10+.40*smoothstep(3.,22.,dist)+.32*smoothstep(50.,220.,dist))); // con el sol bajo, los terrones se veian como rayas negras; de lejos, sin el dibujo que se repite
       #ifndef USO
@@ -500,7 +506,7 @@ uniform vec4 cajaUso;
       #ifdef USO
       ply*=(1.-vZona.x)*(1.-smoothstep(.07,.45,vZona.y));
       #endif
-      if(ply>0.){vec3 ba=mix(seco*vec3(.62,.66,.70),moj*vec3(1.05,1.,.95),smoothstep(.40,.62,FB(p*.05+11.,.05)));float pc=smoothstep(.485,.565,FB(p*.10+31.,.10)+(h-.5)*.10)*smoothstep(-8.13,-7.95,wP.y);if(pc>0.)ba=mix(ba,leer(gC,p,${M('pasto')}).rgb*vec3(.92,1.28,1.25)*(.7+.7*b),pc*.92);col=mix(col,ba,ply);rug=mix(rug,.95,pc*ply);
+      if(ply>0.){vec3 ba=mix(seco*vec3(.62,.66,.70),moj*vec3(1.05,1.,.95),smoothstep(.40,.62,FB(p*.05+11.,.05)));float pc=smoothstep(.485,.565,FB(p*.10+31.,.10)+(h-.5)*.10)*smoothstep(-8.13,-7.95,wP.y);if(pc>0.)ba=mix(ba,VERDE*vec3(.92,1.28,1.25)*(.7+.7*b),pc*.92);col=mix(col,ba,ply);rug=mix(rug,.95,pc*ply);
        float mo=ply*smoothstep(-7.98,-8.20,wP.y+(F3(p*.9,.9)-.45)*.10);col*=mix(vec3(1.),vec3(.40,.37,.34),mo);rug=mix(rug,.34,mo);nt=normalize(mix(nt,vec3(0.,0.,1.),mo*.55));}
       // los bajos quedan mas oscuros y humedos, pero sin agua
       if(barro>=.03){float niv=(1.-fbm(p*.055+2.))*.62+(1.-b)*.38+(barro-.5)*.52-.600-emp*.045;col*=1.-.34*smoothstep(-.10,.10,niv-(h-.35)*.17)*llano;}

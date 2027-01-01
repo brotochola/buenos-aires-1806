@@ -73,6 +73,15 @@ export async function cargaFauna({ datos: b, materiaGente, ropaDe, tintesDe, gen
   function cuelga(b, [cerca, lejos], mat) { const m = new THREE.Mesh(cerca, mat); m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = true; b.caja.add(m); b.caja.userData.mueve = 2.4; b.cosas.push({ m, cerca, lejos, desde: parado(b.s, lomo, new THREE.Matrix4()).invert() }); return b; }
   function ata(b, [x, y, z]) { const s = b.s, g = s.mallas.medio[0].geo.attributes, v = new THREE.Vector3(), t = new THREE.Vector3(), pos = (i, m) => { t.set(0, 0, 0); for (let c = 0; c < 4; c++) { const w = huesoDe(g.skinWeight, i, c); if (w > 0) t.addScaledVector(v.fromBufferAttribute(g.position, i).applyMatrix4(m(huesoDe(g.skinIndex, i, c))), w); } return t; }; let mejor = 1e9, cual = 0; for (let i = 0; i < g.position.count; i++) { const p = pos(i, h => parado(s, h, m2)), d = (p.x - x) ** 2 + (p.y - y) ** 2 + (p.z - z) ** 2; if (d < mejor) { mejor = d; cual = i; } } return o => o.copy(pos(cual, h => hueso(b, h, m2))).applyMatrix4(b.caja.matrixWorld); }
 
+  // ---------- donde pisa ----------
+  // pies: en que cuadro del paso apoya cada pata (cuando llega mas adelante) y donde. De cada pata se sigue el punto mas bajo
+  for (const s of Object.values(especies)) { if (s.ave || s.largo < .5) continue; const g = s.mallas.medio[0].geo.attributes, w = new THREE.Vector3(), lugar = (i, m, o) => { o.set(0, 0, 0); for (let c = 0; c < 4; c++) { const k = huesoDe(g.skinWeight, i, c); if (k > 0) o.addScaledVector(w.fromBufferAttribute(g.position, i).applyMatrix4(m(huesoDe(g.skinIndex, i, c))), k); } return o; };
+    const P = []; for (let i = 0; i < g.position.count; i++) P.push(lugar(i, h => parado(s, h, m2), new THREE.Vector3())); const abajo = P.map((p, i) => [p, i]).filter(([p]) => p.y < s.alto * .06), zs = abajo.map(([p]) => p.z), medio = (Math.min(...zs) + Math.max(...zs)) / 2, patas = [0, 1, 2, 3].map(q => abajo.filter(([p]) => p.x > 0 === !!(q & 1) && p.z > medio === !!(q & 2)).sort((a, b) => a[0].y - b[0].y)[0]?.[1]).filter(i => i !== undefined);
+    for (const c of Object.values(s.clips)) if (c.v) c.pies = patas.map(i => { const q = { f: 0, x: 0, z: -9 }, o = new THREE.Vector3(); for (let f = 0; f < c.n; f++) { lugar(i, h => { const E = m2.elements; E.fill(0); E[15] = 1; suma(E, s, c, f, h, 1); return m2; }, o); if (o.z > q.z) Object.assign(q, { f: (f + 1) % c.n, x: o.x, z: o.z }); } return q; }); }
+  // le avisa a f(animal, x, z, rumbo) cada vez que uno apoya una pata, a menos de `hasta` metros
+  function pisadas(hasta, f) { for (const b of TODOS) { const P = b.B.pies; if (!P || !b.anda || b.fuera || b.d > hasta || b.vel < .1) { b.iba = -1; continue; } const a = b.iba, z = b.b, M = b.caja.matrixWorld.elements; b.iba = z; if (a < 0 || b.pisaba !== b.B) { b.pisaba = b.B; continue; }
+    for (const q of P) if (a <= z ? q.f > a && q.f <= z : q.f > a || q.f <= z) f(b, M[0] * q.x + M[8] * q.z + M[12], M[2] * q.x + M[10] * q.z + M[14], Math.atan2(M[8], M[10])); } }
+
   // ---------- en cada cuadro ----------
   const colgadoDeAlgoApagado = o => { for (o = o.parent; o; o = o.parent) if (!o.visible) return true; return false; }; let faroles = [];
   function actualiza(dt, ojo) {
@@ -90,7 +99,7 @@ export async function cargaFauna({ datos: b, materiaGente, ropaDe, tintesDe, gen
     if (b.som) { const n = d < 14 ? 'medio' : 'lejos'; pon(s, n, true); if (j) { pon(recado, n, true); pon(j, n, true, 1 / TALLE); } } }
   // en que listas de sombra esta un animal, para la luz de los faroles (alrededor, en visor.js)
   const enSombra = b => { const n = b.d < 14 ? 'medio' : 'lejos'; return (b.jinete ? [b.s, recado, b.jinete] : [b.s]).flatMap(q => tanda(q, n, true)?.I ?? []); };
-  return { animal, monta, hace, empieza, anda, bulto, cuelga, ata, actualiza, enSombra, TODOS, grupo, conFaroles(l) { faroles = l; }, sombras: () => TANDAS.filter(t => t.I[0].castShadow).flatMap(t => t.I),
+  return { animal, monta, hace, empieza, anda, bulto, cuelga, ata, actualiza, pisadas, enSombra, TODOS, grupo, conFaroles(l) { faroles = l; }, sombras: () => TANDAS.filter(t => t.I[0].castShadow).flatMap(t => t.I),
     // lo que se ve ahora de los animales, para el panel y las pruebas
     cuenta() { let animales = 0, triangulos = 0, dibujos = 0; for (const b of TODOS) animales += b.ve; for (const t of TANDAS) if (t.n && !t.I[0].castShadow) { dibujos += t.I.length; triangulos += t.n * t.I.reduce((a, I) => a + I.geometry.index.count / 3, 0); } return { hay: TODOS.length, animales, triangulos, dibujos }; } };
 }
