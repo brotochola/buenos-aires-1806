@@ -10,12 +10,13 @@ const PARTES = [ // que parte, que se lee, cuanto ocupa en la barra, y como se e
   ['materiales', 'Preparando los materiales en la placa de video', 7, cuantos],
   ['pulperia', 'Abriendo la pulpería', 1],
   ['gente', 'Vistiendo a la gente', 2, cuantos],
+  ['armas', 'Poniendo los blancos de práctica', .3],
   ['carteles', 'Colgando los carteles', 1],
   ['ensayo', 'Probando que ande fluido', 2, n => `${n} cuadros por segundo`]];
 
-export function pantallaDeCarga(raiz) {
-  const lista = raiz.querySelector('ol'), barra = raiz.querySelector('#barra i'), cien = raiz.querySelector('#cien'), total = PARTES.reduce((a, p) => a + p[2], 0); let va = 0;
-  const P = new Map(PARTES.map(([k, txt, peso, escribe]) => { const li = document.createElement('li'), s = document.createElement('span'); li.append(txt, s); lista.append(li); return [k, { li, s, peso, escribe, parte: 0 }]; }));
+export function pantallaDeCarga(raiz, tactil) { // en el telefono no hay armas
+  const lista = raiz.querySelector('ol'), barra = raiz.querySelector('#barra i'), cien = raiz.querySelector('#cien'), total = PARTES.reduce((a, p) => a + (p[0] === 'armas' && tactil ? 0 : p[2]), 0); let va = 0;
+  const P = new Map(PARTES.filter(([k]) => k !== 'armas' || !tactil).map(([k, txt, peso, escribe]) => { const li = document.createElement('li'), s = document.createElement('span'); li.append(txt, s); lista.append(li); return [k, { li, s, peso, escribe, parte: 0 }]; }));
   const tapados = [...document.body.children].filter(o => o !== raiz && !/^(SCRIPT|STYLE)$/.test(o.tagName) && !o.inert); for (const o of tapados) o.inert = true; // lo de atras no se toca, tampoco con el teclado
   return {
     avisa({ k, n, de, ya }) {

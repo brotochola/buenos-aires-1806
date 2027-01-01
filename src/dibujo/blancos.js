@@ -1,0 +1,26 @@
+// Los blancos de practica (mundo/armas/blancos.js), dibujados. Donde esta cada uno, si se cayo y si se rompio, lo dice la fisica en la columna `blancos`. Las formas son provisorias, como las armas.
+import * as THREE from '../lib/three.js';
+import { mergeGeometries } from '../lib/three.js';
+import { BLANCOS, MESA, TABLA, BOTELLA, BOLSA } from '../../mundo/armas/blancos.js';
+const caja = (w, h, l, x, y, z) => { const g = new THREE.BoxGeometry(w, h, l); g.translate(x, y, z); return g; }, palo = (r, h, x, y, z) => { const g = new THREE.CylinderGeometry(r * .92, r, h, 9); g.translate(x, y, z); return g; };
+const disco = (r0, r1, x) => { const g = new THREE.RingGeometry(r0, r1, 40); g.rotateY(-Math.PI / 2); g.translate(x, TABLA.alto - .46, 0); return g; }; // mira al que tira, que esta hacia -x
+export function ponerBlancos(esc, materia) {
+  const G = new THREE.Group(), C = (r, g, b) => new THREE.Color(r, g, b), q = { suelto: 1, alto: 1 }, M = { palo: materia('madera', C(.20, .135, .08), '#b8452a', q), tabla: materia('madera', C(.62, .50, .34), '#b8452a', q), blanco: materia('tela', C(1, .97, .86), '#b8452a', { ...q, polygonOffset: true, polygonOffsetFactor: -1 }), rojo: materia('tela', C(.50, .07, .03), '#b8452a', { ...q, polygonOffset: true, polygonOffsetFactor: -1 }), vidrio: materia('vidrio', C(.018, .040, .016), '#b8452a', q), bolsa: materia('tela', C(.33, .25, .155), '#b8452a', q), soga: materia('cabo', C(.30, .22, .12), '#b8452a', q) };
+  const pon = (L, m, padre) => { const o = new THREE.Mesh(L.length > 1 ? mergeGeometries(L) : L[0], m); o.castShadow = o.receiveShadow = true; padre.add(o); return o; }, W = TABLA.ancho, A = TABLA.alto, GR = TABLA.grueso, fijos = [];
+  const tabla = [[-1, .17], [0, .175], [1, .17]].map(([k, w], i) => caja(GR, A - .05 + i * .02, w, 0, A / 2 + i * .008, k * W * .325)); tabla.push(caja(GR * .8, .07, W * .96, GR * .9, A * .22, 0), caja(GR * .8, .07, W * .96, GR * .9, A * .84, 0)); // tres tablas y dos travesaños atras
+  const botella = new THREE.LatheGeometry([[0, 0], [.040, 0], [.045, .012], [.045, .145], [.038, .172], [.018, .200], [.0145, .250], [.018, .252], [.018, .264], [.012, .27], [.009, .262]].map(p => new THREE.Vector2(...p)), 18), B0 = -BOLSA.soga, R = BOLSA.r, h = BOLSA.alto * 2;
+  const bolsa = new THREE.LatheGeometry(new THREE.SplineCurve([[.012, B0 + .05], [.045, B0 + .02], [.03, B0 - .03], [R * .7, B0 - .10], [R * .98, B0 - .24], [R * 1.05, B0 - h * .62], [R * .96, B0 - h * .85], [R * .6, B0 - h * .97], [0, B0 - h]].map(p => new THREE.Vector2(...p))).getPoints(44), 40); { const P = bolsa.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.atan2(z, x), k = 1 + .035 * Math.sin(a * 5 + y * 9) + .025 * Math.sin(a * 3 - y * 17); P.setXYZ(i, x * k, y, z * k); } bolsa.computeVertexNormals(); }
+  const O = BLANCOS.map(b => {
+    const o = new THREE.Group(); o.position.set(b.x, b.y, b.z); o.userData.mueve = b.que === 'botella' ? .3 : 1.9; G.add(o);
+    if (b.que === 'tabla') { pon(tabla, M.tabla, o); const x = -GR / 2 - .002; for (const [m, L] of [[M.blanco, [[.10, .17], [.17, .24]]], [M.rojo, [[0, .055]]]]) { const o1 = pon(L.map(([a, c]) => disco(a, c, x)), m, o); o1.castShadow = false; } pon([disco(.235, .255, x), disco(.095, .115, x - .0005), disco(.165, .18, x - .0005)], M.rojo, o).castShadow = false; for (const d of [-1, 1]) fijos.push(palo(.035, .42, b.x + .045, b.y + .1, b.z + d * (W / 2 + .045))); }
+    else if (b.que === 'botella') pon([botella], M.vidrio, o); else { pon([bolsa], M.bolsa, o); pon([palo(.011, BOLSA.soga, 0, -BOLSA.soga / 2, 0)], M.soga, o); for (const d of [-.55, .55]) fijos.push(palo(.05, 2.1, b.x, b.y - .95, b.z + d)); const t = new THREE.CylinderGeometry(.042, .046, 1.35, 9); t.rotateX(Math.PI / 2); t.translate(b.x, b.y + .03, b.z); fijos.push(t); }
+    return o; });
+  for (const d of [-1, 0, 1]) fijos.push(caja(MESA.hondo / 3 - .006, .04, MESA.largo + d * .02, MESA.x + d * MESA.hondo / 3, MESA.y + MESA.alto - .02, MESA.z)); for (const d of [-1, 1]) for (const e of [-1, 1]) fijos.push(caja(.06, MESA.alto - .04, .06, MESA.x + e * .12, MESA.y + MESA.alto / 2 - .02, MESA.z + d * (MESA.largo / 2 - .2))); for (const d of [-1, 1]) fijos.push(caja(.26, .05, .04, MESA.x, MESA.y + .28, MESA.z + d * (MESA.largo / 2 - .2)));
+  pon(fijos.map(g => g.index ? g.toNonIndexed() : g), M.palo, G); esc.add(G); G.updateMatrixWorld(true); const q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion();
+  return { G, O,
+    cuadro(c, ANT, ACT, mez, movio) { // movio(i, objeto): para las marcas que lleva encima
+      const ve = (c.x - 170) ** 2 + (c.z - 252) ** 2 < 62500; if (G.visible !== ve) G.visible = ve; if (!ve) return;
+      for (let i = 0; i < O.length; i++) { const k = i * 8, o = O[i], roto = ACT[k + 7] > .5; if (o.visible === roto) { o.visible = !roto; } let igual = true; for (let e = 0; e < 4; e++) if (ACT[k + e] !== ANT[k + e] || Math.abs(ACT[k + e] - (o.userData.q?.[e] ?? 9)) > 1e-6) igual = false; if (igual) continue;
+        q0.fromArray(ANT, k); q1.fromArray(ACT, k); if (q1.lengthSq() < .5) continue; if (q0.lengthSq() < .5) q0.copy(q1); o.quaternion.copy(q0.slerp(q1, Math.min(1, mez))); (o.userData.q ??= [0, 0, 0, 0]).forEach((_, e, L) => { L[e] = o.quaternion.toArray()[e]; }); o.updateMatrixWorld(true); movio(i, o); }
+    } };
+}

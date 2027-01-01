@@ -11,8 +11,8 @@ import { ponerPulperia } from '../../mundo/pulperia/pulperia.js';
 import { ponerCiudad } from '../../mundo/ciudad/ciudad.js';
 import { ponerParroquianos } from '../../mundo/pulperia/parroquianos.js';
 import { ponerPiezas } from '../../mundo/plaza/piezas.js';
-import { materia as materiaFina, leeRuido, claseDe, conDatos, materiaSuelo, materiaGente, animaEnPlaca, tGente, U, RUIDO, tRuido, AREA, CENTRO, AREAV, CENTROV, NV, alCargar, cargaTextura, fotosListas, tex } from './materia.js';
-import { FUERTE, BANDERA, FUENTES, TONO, M, DIOS, ORBITA, PIE, OJOS, ALTO, detras, MAXG, MAXC, D, ETAPAS_DIBUJO, T_DIBUJO, T_PLACA, T_LLEGADA, MOMENTOS, RUTAS, clamp, suave } from '../datos.js'; import { usoDeLaPlaza } from '../../mundo/plaza/piso.js';
+import { materia as materiaFina, leeRuido, claseDe, conDatos, materiaSuelo, materiaGente, materiaCosa, animaEnPlaca, tGente, U, RUIDO, tRuido, AREA, CENTRO, AREAV, CENTROV, NV, alCargar, cargaTextura, fotosListas, tex } from './materia.js';
+import { FUERTE, BANDERA, FUENTES, TONO, M, DIOS, ORBITA, PIE, OJOS, ALTO, detras, MAXG, MAXC, MAXB, D, ETAPAS_DIBUJO, T_DIBUJO, T_PLACA, T_LLEGADA, MOMENTOS, RUTAS, clamp, suave } from '../datos.js'; import { usoDeLaPlaza } from '../../mundo/plaza/piso.js';
 import { hacerRio, ponerBarcos, mueveRio } from '../../mundo/playa/rio.js';
 import { ponerPlaya } from '../../mundo/playa/playa.js';
 import { ponerTuneles } from '../../mundo/tuneles/tuneles.js'; import { BOCAS, hecha } from '../../mundo/tuneles/trazado.js'; import { ponerTapas } from '../../mundo/tuneles/tapas.js';
@@ -32,6 +32,7 @@ import { porVista, mirar, entra, recorta, congela, soloLoQueSeVe, SOLO_SOMBRA } 
 import { juntar, repasa, atajo, LOTES } from './juntar.js';
 import { sombraDeFaroles } from './faroles.js';
 import { ponerEstreno } from './estreno.js';
+import { ponerArmas } from './arma.js';
 
 const { lienzo: LZ, mapa: MAPA, puerto, E, tactil, sync } = self.inicio, dice = (t, d) => postMessage({ t, ...d });
 let { pantalla } = self.inicio; Object.assign(A, calcula(E.calidad, E.toques, tactil)); // los ajustes del dibujo: ajustes.js
@@ -328,7 +329,7 @@ function hastaPared(id, x, z) {
 const choca = (x, z) => { if (x > -82.7 && x < -74.9 && z > -28.7 && z < -19.9) return true; /* adentro de la pulpería */ const a = ((x - G.x) * 4) | 0, b = ((z - G.z) * 4) | 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (G.d[(b + j) * G.n + a + i]) return true; return false; };
 
 // ---------- lo que llega de la fisica: se guardan los dos ultimos pasos y se dibuja en el medio, asi 60 pasos se ven suaves a 40, 60 o 144 cuadros ----------
-const RETRASO = 22, col = n => new Float32Array(n), ANT = { ojo: col(4), yo: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) }, ACT = { ojo: col(4), yo: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) };
+const RETRASO = 22, col = n => new Float32Array(n), ANT = { ojo: col(4), yo: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) }, ACT = { ojo: col(4), yo: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) }; if (!tactil) for (const L of [ANT, ACT]) { L.arma = col(16); L.blancos = col(MAXB * 8); } // el arma y los blancos, solo en la computadora
 let tAnt = 0, tAct = 0, saltoAct = -1, mez = 1, todas = false; // mez: cuanto del ultimo paso y cuanto del anterior; todas: tras un corte hay que volver a ubicar todos los objetos
 function recibe() {
   S.pull(); const ch = S.chunks('reloj')[0]; if (ch.heldNew) {
@@ -337,6 +338,14 @@ function recibe() {
   } S.release(); mez = clamp((clock() - RETRASO - tAnt) / Math.max(1, tAct - tAnt), 0, 1.25);
 }
 const entre = (k, i) => ANT[k][i] + (ACT[k][i] - ANT[k][i]) * mez, giro = (k, i) => { const a = ANT[k][i], d = ACT[k][i] - a; return a + Math.atan2(Math.sin(d), Math.cos(d)) * mez; };
+
+// ---------- el arma en la mano, el humo y los blancos (arma.js). Lo que pasa llega por el puerto directo, cada cosa una sola vez; lo que llega mientras se carga se olvida ----------
+let ARMA = null; if (!tactil) puerto.onmessage = ({ data: d }) => { if (d.t === 'arma') ARMA?.evento(d.d); };
+async function armas() { ARMA = await ponerArmas({ esc, cam, gl, materia: materiaFina, materiaCosa, niebla: esc.fog, sol }); }
+const PA = { dt: 0, t: 0, ACT, ANT, mez: 1, ojos: false, va: 0, bajo: false, aire: 1 }; 
+// de noche el fogonazo alumbra alrededor: por unas centesimas ocupa los lugares libres de los faroles de mano (uMano), que ya saben dar luz sin sumar una lampara, que obligaria a rehacer todos los materiales
+function destello(dt) { if (!ARMA) return; const b = ARMA.fogonazo, u = U.uMano.value; if (b && prende > .02) for (let i = 0; i < 6; i++) if (u[i].w <= 0 || i > 3) { u[i].set(b.x, b.y, b.z, .5); PARED8.fill(255, i * 64, i * 64 + 64); } ARMA.alumbra(dt); }
+function conArma(ah, dt) { if (!ARMA) return; PA.dt = dt; PA.t = ah / 1000; PA.mez = mez; PA.ojos = YO.va && YO.t < .05 && CH.k < .05 && !E.orbita && !E.dios; PA.va = ACT.yo[1]; PA.bajo = bajoTierra(); PA.aire = OJO.k; ARMA.cuadro(PA); }
 
 // ---------- camara: la mirada llega derecho del hilo principal; los pies, de la fisica ----------
 const YO = { p: new THREE.Vector3(), pie: 0, t: 0, va: false, d: [0, 0, 0] }; // el que juega: ojos, pies, y cuanto se esta en tercera persona (0 a 1)
@@ -538,10 +547,10 @@ function aplica() { const p = pide; if (p.calidad) ajusta(); if (p.pantalla) { R
 // ---------- bajo tierra: los tuneles (mundo/tuneles) son otra escena. Se traen la primera vez que uno baja, con la pantalla en negro ----------
 let TUN = null, hace = null; function bajoTierra() { return !!TUN && mando[M.BAJO] === 1; }
 function traeTunel(p) { // p: la boca, [x, z]. La primera vez se arma todo; despues, solo faltan las piezas de ese lado
-  (hace ??= (async () => { const t = await ponerTuneles({ tex, cargaTextura, aniso: Math.min(8, R.capabilities.getMaxAnisotropy()) }); await Promise.all([t.trae(p), fotosListas()]); R.setRenderTarget(IMG.lienzo); const q = R.compileAsync(t.esc, cam); R.setRenderTarget(null); await q; for (const k in t.U) { const f = t.U[k].value; if (f?.isTexture) { R.initTexture(f); await cede(); } } return t; })()).then(async t => { await t.trae(p); TUN = t; dice('tunel'); }).catch(e => { if (!TUN) hace = null; console.error('tunel', e); dice('tunel', { mal: e?.message || String(e) }); });
+  (hace ??= (async () => { const t = await ponerTuneles({ tex, cargaTextura, aniso: Math.min(8, R.capabilities.getMaxAnisotropy()) }); await Promise.all([t.trae(p), fotosListas()]); ARMA?.preparaAbajo(t); R.setRenderTarget(IMG.lienzo); const q = R.compileAsync(t.esc, cam); R.setRenderTarget(null); await q; for (const k in t.U) { const f = t.U[k].value; if (f?.isTexture) { R.initTexture(f); await cede(); } } return t; })()).then(async t => { await t.trae(p); TUN = t; dice('tunel'); }).catch(e => { if (!TUN) hace = null; console.error('tunel', e); dice('tunel', { mal: e?.message || String(e) }); });
 }
 function cuadroAbajo(ah, dt) { // la ciudad queda quieta y guardada: no se recorre, no se anima y no se dibuja
-  trabaja(); if (voy && preparado()) { dice('llegue', { n: voy.n }); voy = null; } mira(ah); IMG.t.value = (ah / 1000) % 10; R.toneMappingExposure = OJO.base * TUN.cuadro(cam, dt, ah / 1000, E.hora, llego); etapa(D.ESCENA); IMG.escena(TUN.esc); if (IMG.hayContacto) IMG.sombra(); IMG.final();
+  trabaja(); if (voy && preparado()) { dice('llegue', { n: voy.n }); voy = null; } mira(ah); IMG.t.value = (ah / 1000) % 10; R.toneMappingExposure = OJO.base * TUN.cuadro(cam, dt, ah / 1000, E.hora, llego); ARMA?.alumbra(dt); etapa(D.ESCENA); IMG.escena(TUN.esc); if (IMG.hayContacto) IMG.sombra(); IMG.final();
 }
 
 // ---------- bucle ----------
@@ -550,11 +559,11 @@ let voy = null, llego = false; // voy: { n, p }, un salto a otra vista. La pagin
 let avisaLuz = 0, ulS = 0, ult = performance.now(), lentos = 0, cuenta = 0, lista = false, vMando = 0; const proximo = self.requestAnimationFrame ? f => self.requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
 function cuadro() {
   proximo(cuadro); S.pull(); const ah = performance.now(), real = ah - ult; if (A.tope && lista && real < 1000 / A.tope - 3) return; const dt = Math.min(.1, real / 1000); ult = ah; if (!lista || mando[M.VISTO] === 0) { reloj.t = ah; reloj.n = 0; cpu.fill(0); return; }
-  if (entero) EST.corre(); juntaPlaca(); etapa(D.RECIBE); recibe(); etapa(D.CAMARA); aplica(); camara(dt); if (vuelta) { cam.rotation.y += vuelta; R.shadowMap.needsUpdate = true; } acostumbra(dt, OJO.ya || mando[M.TELE] !== OJO.salto); OJO.ya = false; OJO.salto = mando[M.TELE]; R.info.reset();
+  if (entero) EST.corre(); juntaPlaca(); etapa(D.RECIBE); recibe(); etapa(D.CAMARA); aplica(); camara(dt); if (vuelta) { cam.rotation.y += vuelta; R.shadowMap.needsUpdate = true; } acostumbra(dt, OJO.ya || mando[M.TELE] !== OJO.salto); OJO.ya = false; OJO.salto = mando[M.TELE]; conArma(ah, dt); R.info.reset();
   if (bajoTierra()) cuadroAbajo(ah, dt); else {
   U.t.value = uC.t.value = ah / 1000; IMG.t.value = (ah / 1000) % 10; domo.position.copy(cam.position); PUL?.cuadro(ah / 1000); (MARCA ??= ponerMarca(esc, piso))(E.destino || null, ah / 1000, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), E.hora > 19);
   if (bandera) { const p = bandera.geometry.attributes.position, b = bandera.userData.b; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 1.7 - ah * .006) * .11 * x; p.array[i * 3 + 1] = b[i * 3 + 1] - x * x * .018; } p.needsUpdate = true; }
-  etapa(D.DETALLE); mirar(cam, LZ.height); repartir(false); if (OE?.cuadro(cam, LZ.height, dt, llego)) cambiaQuieto(); trabaja(); if (voy && preparado()) { dice('llegue', { n: voy.n }); voy = null; } vive(dt); pisan(); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > 1000 / A.sombraHz - 4) { /* 4 ms de changüí: los cuadros no caen justo */ ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
+  etapa(D.DETALLE); mirar(cam, LZ.height); repartir(false); if (OE?.cuadro(cam, LZ.height, dt, llego)) cambiaQuieto(); trabaja(); if (voy && preparado()) { dice('llegue', { n: voy.n }); voy = null; } vive(dt); destello(dt); pisan(); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > 1000 / A.sombraHz - 4) { /* 4 ms de changüí: los cuadros no caen justo */ ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
   { const v = cam.position.z > -2900; if (scene_ && scene_.visible !== v) scene_.visible = suelito.visible = v; } etapa(D.DETALLE); recorta(); repasa(); etapa(D.ESCENA); mueveRio(R, ah / 1000, dt, cam); IMG.escena(); if (IMG.hayContacto) IMG.sombra(); IMG.final(); } if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
   const v = mando[M.SEG] * 1000 + mando[M.MS]; if (v !== vMando) { vMando = v; const l = clock() - v; if (l < 1000) reloj.lat = reloj.lat ? reloj.lat * .9 + l * .1 : l; } reloj.n++; reloj.total = (reloj.total || 0) + 1; reloj.peor = Math.max(reloj.peor, real); informa(ah);
   if (A.solo && fino && real < 400 && ++cuenta > 12) { lentos = lentos ? lentos * .96 + real * .04 : real; if (cuenta > 100 && lentos > 36) { if (DPR > .8) { DPR = Math.max(.75, DPR * .8); medir(); } else if (nivel) simplifica(); cuenta = lentos = 0; } }
@@ -628,7 +637,7 @@ let cuelga = null; async function poblar(cuerpos) {
   for (const [x, z] of [[-6, 34], [33, 40], [-58, 49]]) V.sueltos.pon('perro', esc, x, z, 9, 'sentado'); // y tres que dan vueltas
   // carretas: dos desuncidas con los bueyes pastando al lado, una con la yunta esperando y otra en viaje, con su boyero a pie
   for (const [x, z, g] of [[-50, 60, .5], [-41, 66, 1.1]]) { const c = V.carreta(); c.caja.position.set(x, piso(x, z), z); c.caja.rotation.y = g; esc.add(c.caja); FIJOS.push([x, piso(x, z), z, g, 1.15, 1.5, 2.0, 0, 1.5, 0]); } for (const [x, z, g] of [[-46, 55.5, 2], [-44.2, 57.5, .7], [-36, 61, 4.4]]) bicho('buey', 'pasta', x, z, g);
-  await cede(); { const c = V.carreta(true); c.caja.position.set(34, piso(34, 60), 60); c.caja.rotation.y = 2.2; esc.add(c.caja); FIJOS.push([34, piso(34, 60), 60, 2.2, 1.15, 1.5, 2.0, 0, 1.5, 0], [34, piso(34, 60), 60, 2.2, 1.0, .75, 1.2, 0, .75, 5]); }
+  await cede(); { const c = V.carreta(true); c.caja.position.set(34, piso(34, 60), 60); c.caja.rotation.y = 2.2; esc.add(c.caja); FIJOS.push([34, piso(34, 60), 60, 2.2, 1.15, 1.5, 2.0, 0, 1.5, 0], [34, piso(34, 60), 60, 2.2, 1.0, .75, 1.2, 0, .75, 5, 0, 1]); }
   await cede(); { const c = V.carreta(true), h = V.persona('hombre', 'Walk_Loop'); h.vel = .74; h.boyero = true; esc.add(c.caja); CARRO = { c, px: null, fis: { x: -20, z: 52, g: 0, v: .72, h: V.S.length - 1, pts: [[-55, 51], [28, 53], [52, 47], [44, 71], [-20, 75], [-46, 71.5], [-58, 66]] } }; }
   await cede(); await ponerBarcos(esc, materiaFina, FIJOS).catch(e => console.error('barcos', e)); await ponerPlaya(esc, { materia: materiaFina, materiaGente, lod, lienzo, fijos: FIJOS, V }).catch(e => console.error('playa', e)); await cede(); ponerTapas(esc, materiaFina, FIJOS); trastos(); await cede(); cuelga = parte('carteles', async () => { await papeles(); CARTELES = await ponerCarteles({ esc, suelo }); puerto.postMessage({ t: 'palos', L: CARTELES.palos }); }, { que: 'los carteles' }); /* los carteles usan la letra que baja papeles() */
   // los que caminan: van y vienen por rutas de puntos. Se crean todos y el control "Gente" decide cuantos se ven
@@ -724,8 +733,8 @@ async function empezar() {
 async function pueblo(campo, verde, cuerpos) { // todo lo que va sobre la plaza ya levantada
   cuerpos.then(v => { v.probador(); estrena(v.grupo, 1); }, () => { }); // la ropa es la mitad de los programas: se piden apenas estan los cuerpos
   PLA = await verde; if (PLA) repartir(true); OE = await campo; if (OE) OE.G.visible = true;
-  const pulpe = parte('pulperia', async () => { const p = await ponerPulperia({ esc, halo, falla }); PUL = p; p.momento(cualMomento() === 3); await OE?.amuebla(); }, { que: 'la pulpería' });
-  await parte('gente', async () => { await poblar(cuerpos); await gente(); await pulpe; if (PUL) await traeParroquia(); if (OE) await traeMesa(); }, { que: 'la gente', cuenta: () => [V?.S.length || 0, 396] }); await pulpe; await cuelga;
+  const pulpe = parte('pulperia', async () => { const p = await ponerPulperia({ esc, halo, falla }); PUL = p; p.momento(cualMomento() === 3); await OE?.amuebla(); }, { que: 'la pulpería' }), arma = tactil ? null : parte('armas', armas, { que: 'las armas' }); // se arma antes de preparar los materiales: asi sus programas quedan listos con los demas
+  await parte('gente', async () => { await poblar(cuerpos); await gente(); await pulpe; if (PUL) await traeParroquia(); if (OE) await traeMesa(); }, { que: 'la gente', cuenta: () => [V?.S.length || 0, 396] }); await pulpe; await cuelga; await arma;
 }
 // Con la pantalla de carga todavia puesta se dibuja de verdad. Primero una vuelta entera, para que todo lo de alrededor llegue a la placa. Despues, hasta que ande parejo: al principio la placa viene
 // de estar quieta, con el reloj bajo, y el navegador todavia no optimizo este codigo. Son unos 3 segundos a 35 o 40 cuadros. Termina cuando en un segundo no se pierden mas de tres cuadros, o cuando deja de
@@ -751,4 +760,4 @@ const PARED = []; function paredes() { // la fisica choca contra los mismos tria
   puerto.postMessage({ t: 'mundo', pos, ix }, [pos.buffer, ix.buffer]);
 }
 proximo(cuadro); empezar();
-self.__plaza = { get TUN() { return TUN; }, get CARTELES() { return CARTELES; }, get PUL() { return PUL; }, get PLA() { return PLA; }, get PARR() { return PARR; }, get OE() { return OE; }, get HAB() { return HAB; }, get MESA() { return MESA; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => entero, bajados, EST: () => EST, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT, A, esc };
+self.__plaza = { get ARMA() { return ARMA; }, mando, get TUN() { return TUN; }, get CARTELES() { return CARTELES; }, get PUL() { return PUL; }, get PLA() { return PLA; }, get PARR() { return PARR; }, get OE() { return OE; }, get HAB() { return HAB; }, get MESA() { return MESA; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => entero, bajados, EST: () => EST, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT, A, esc };
