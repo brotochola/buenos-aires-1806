@@ -49,7 +49,6 @@ Nada de esto frena el resto, salvo donde se aclara.
 
 | # | Qué se ve mal | Está listo cuando |
 |---|---|---|
-| 22 | **El saco se infla atrás** al saltar | Cae como tela también en el aire |
 | 24 | **Aduana, Coliseo, Consulado y Casa de la Virreina,** sin comparar con imágenes | Se corrigieron mirando las imágenes de la tarea 7 |
 | 25 | **Pueden quedar franjas finas que vibran** en paredes de la plaza | Facundo recorre la plaza y no ve ninguna. Si ve una, sirve una captura |
 | 30 | **Ningún jinete revolea el lazo** en Miserere, como en la lámina de Vidal | Uno tiene el brazo en alto y el lazo girando |

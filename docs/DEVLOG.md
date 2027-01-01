@@ -1485,7 +1485,7 @@ En el mercado, con la gente como viene, la placa pasa de 11,8 a 12,4 ms.
 
 **Cómo se comprueba.** [vestidos.mjs](../pruebas/vestidos.mjs) junta a esos veinte y mira cuatro segundos, dos veces. En más de 20 mil miradas ninguna pierna quedó afuera de la pollera y ningún nudo se escapó. La física y el dibujo tienen a cada uno en la misma postura, con 2 centímetros de diferencia en el peor momento.
 
-**Lo que falta.** El saco (22) todavía no tiene física. Los que andan a caballo y los que están sentados llevan la ropa dura.
+**Lo que falta.** El saco no tiene física todavía (llegó en el capítulo 73). Los que andan a caballo y los que están sentados llevan la ropa dura.
 
 ## 63. Aire con cuerpo
 
@@ -1661,3 +1661,23 @@ El truco es que nadie lo note. El que queda lejos reaparece en otra calle, pero 
 La calle más importante casi queda afuera. La de las Torres, hoy Rivadavia, es también el Camino Real, y en el mapa figuraba como camino y no como calle.
 
 Una calle con gente le cuesta a la placa hasta 1,5 milésimas de segundo más que vacía, y sigue siendo más liviana que la plaza. En la plaza no cambia nada.
+
+
+## 73. El saco, en vivo
+
+El saco del que juega ya se movía, pero de memoria. Cada animación traía grabado su vaivén, calculado una sola vez. Al mezclar dos, la tela hacía el promedio de las dos. Saltando se inflaba como una campana, con el ruedo metido para adentro, y en el salto quieto se iba para adelante sola.
+
+![Arriba, antes. Abajo, ahora. Las cuatro primeras, al caer de un salto corriendo; las otras, al frenar de golpe](devlog/73-faldon.jpg)
+
+Ahora se calcula en el momento. Son once hileras de tres huesos que cuelgan de la cintura, con peso, aire y choque contra las piernas. Si uno frena, el saco sigue de largo, vuelve y se acomoda.
+
+Salió en siete intentos, y cada uno enseñó algo sobre cómo cae un paño grueso:
+
+- **No se dobla como un pañuelo.** Sin resistencia a lo largo, se plegaba como un acordeón.
+- **Cuelga a plomo.** Al correr la cadera se inclina, pero el saco no la sigue del todo.
+- **Se arruga.** La pantorrilla que sube empuja el ruedo. Si la tela no puede acortarse ni un poco, se quiebra arriba y hace un bulto en la cadera.
+- **Está cosido firme.** Arriba casi no se mueve; abajo, mucho.
+
+De paso se arregló algo que no se había visto: corriendo, la pierna atravesaba el saco hasta 6 cm. Ahora, nada. Cuesta 0,13 milésimas de segundo por cuadro, y es para una sola persona.
+
+**Falta:** la sombra del jugador en el piso todavía usa el vaivén grabado.
