@@ -4,7 +4,7 @@ La Plaza Mayor y la Plaza del Fuerte de Buenos Aires en tiempos de las Invasione
 
 **Verla:** https://buenos-aires-1806.vercel.app/
 
-**V** (o la rueda del mouse) cambia entre tercera y primera persona. Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio salta, E habla, L abre la libreta. De 1 a 4 cambia el momento del día y R deja pasar el tiempo. **F saca y guarda el arma** (solo en computadora): con ella en la mano, clic izquierdo dispara o pega, clic derecho golpea, R recarga, y la rueda o los números cambian de arma. Las armas son provisorias, y los blancos están en la vista "Tiro al blanco". G es el modo Dios: vuelo libre, Espacio sube y C baja. T muestra cuánto tarda cada proceso y M el minimapa.
+**V** (o la rueda del mouse) cambia entre tercera y primera persona. Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio salta, E habla, L abre la libreta. De 1 a 4 cambia el momento del día y R deja pasar el tiempo. **F saca y guarda el arma** (solo en computadora): con ella en la mano, clic izquierdo dispara o pega, clic derecho golpea, R recarga, y la rueda o los números cambian de arma. Las boleadoras (8) se revolean manteniendo el clic y salen al soltarlo. Las armas son provisorias, y los blancos están en la vista "Tiro al blanco". G es el modo Dios: vuelo libre, Espacio sube y C baja. T muestra cuánto tarda cada proceso y M el minimapa.
 
 ## Qué hay en cada carpeta
 

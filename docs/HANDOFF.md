@@ -60,6 +60,7 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | Brújula, mapa con la M y destino | `guia.js` (todo eso, en el hilo principal) y `marca.js` (la columna de chispas en el lugar). Lee `mundo/mapa/mapa.svg` y `OESTE` de `mundo/oeste/campo.js`: si cambian las distancias, no hay que tocar nada. Prueba: `pruebas/mapa.mjs` |
 | Plantas del centro | `mundo/plantas/plantas.js` (modelos, y dónde van en las manzanas de la plaza), `plantasDelPatio()` y `plantasDelFrente()` en `mundo/ciudad/casas.js` (dónde van en el resto). Las hojas y flores se dibujan con `node mundo/plantas/dibuja.mjs` |
 | Armas y blancos | `mundo/armas/`: `lista.js` (cada arma es un renglón, con sus números), `manejo.js` (en qué anda la mano: la máquina de estados, sin física ni dibujo) y `blancos.js` (dónde está cada uno). `src/punteria.js`, en el hilo de física, decide a qué se le pega, arriba y en los túneles. `src/dibujo/arma.js` (el arma en la mano y los modelos), `formas.js` (las formas provisorias), `humo.js` (humo, polvo, fogonazo y marcas) y `blancos.js`. `src/pagina/armas.js` (teclas y pantalla) y `ruidos.js`. Cómo se entrega un modelo: [ARMAS-MODELOS.md](ARMAS-MODELOS.md) |
+| Boleadoras | `src/boleo.js`, en el hilo de física: tres bolas y un nudo unidos por sogas que no se estiran, y cómo se enroscan en patas y postes finos. Viajan al dibujo en la columna `bolas`. `src/dibujo/boleadora.js` dobla las sogas en cada cuadro. Los modelos de Blender (`mundo/armas/modelos/`) miran a la soga por −Z, y ese dibujo usa +Y: hay que girarlos al ponerlos. Se hacen con `blender/armas/` |
 | Carteles | `mundo/carteles/` (`nombres.js` dice qué dice cada uno y qué calle es cada eje; `ubicar.mjs` busca la pared; `carteles.js` los dibuja). Fuentes en `docs/referencias/carteles.md` |
 | Mapa | `mundo/mapa/` (`mapa.js` se edita, `mapa.json` lo lee el juego) |
 | Investigación | `docs/referencias/*.md` |
@@ -100,6 +101,7 @@ node pruebas/tirones.mjs "alta"           # de la plaza al campo recién abierto
 node pruebas/noche.mjs                    # las sombras de los faroles y el color de las llamas
 node pruebas/viaje.mjs                    # cuánto se traba al saltar de una vista a otra, y quién la frena
 node pruebas/ropa.mjs                    # el editor de personajes: la tela, la piel que asoma, el uso con clics y cuánto cuesta. Con el nombre de una parte, solo esa
+node pruebas/boleadoras.mjs               # las boleadoras: revoleo, vuelo, enredo, piso, vecinos y túnel. Se puede pedir por partes; de a una, porque dos juntas compiten por la placa
 node pruebas/armas.mjs                    # las armas: disparo, recarga, golpes, blancos, vecinos, túneles y las teclas de siempre. Sin ventana y sin sacarle el mouse a nadie. Con `cuentas`, solo la máquina de estados, un segundo
 node pruebas/memoria.mjs                  # que ningún hilo lea un paso a medio escribir. Cuatro segundos, sin navegador
 ```
@@ -131,6 +133,7 @@ python ropa_junta.py ../../mundo/pulperia/ropa /tmp/r*.npz
 - **Mover una iglesia es en dos lugares:** `mundo/mapa/mapa.js` y la llamada a `iglesia()` en `plaza.py`.
 - Después de tocar `plaza.py` hay que correr toda la cadena, o el modelo y su luz no coinciden.
 - Lo chico y curvo toma la luz de las sondas y no de la imagen: lo decide la expresión `MENUDO`, que está repetida en `visor.js` y `hornear.py`.
+- **El clic apretado** (`M.APRIETA`) existe solo para las boleadoras: 1 apretado, 0 suelto, 2 dejar sin tirar.
 - **Los clics viajan como contadores** (`M.GATILLO`, `M.GOLPE`, `M.RECARGA`), no como "apretado": las columnas compartidas guardan solo lo último, y un clic corto se perdería. Lo que pasó (un tiro, un golpe) sale de la física como mensaje numerado, `{ t: 'arma' }`, a la página y al dibujo.
 - **Lo que esté vivo lleva `vivo` en su choque** (`collider.vivo = 1`): ahí se termina la bala, sin marca. Si se suma gente o un animal con choque propio, marcarlo. `mat` dice de qué es una pared o un objeto, para el polvo.
 - **El arma en la mano se dibuja en el 4 % más cercano de la profundidad** (`depthRange`), así no atraviesa paredes. Bajo tierra cambia de escena y de materiales: `preparaAbajo()`, en `arma.js`.

@@ -1448,4 +1448,18 @@ Facundo pidió disparos y golpes en primera persona, con *Outlaws* y *Hunt: Show
 
 **Un tropiezo.** Mientras corrían las pruebas, a Facundo se le trababa el mouse. Usaban la misma placa a toda prioridad, y una hacía el clic que captura el mouse. No se comprobó cuál de las dos cosas era: ahora van con prioridad baja, y la captura es de mentira.
 
-**Lo que falta.** Elegir y modelar las armas (80), las manos (82) y los sonidos definitivos (83). No se midió cuánto le suman a la placa.
+**Las boleadoras.** Facundo pidió probarlas con tres bolas unidas, porque pueden ser lo distintivo del juego. Con el clic apretado se revolean, y un aro alrededor de la cruz muestra la fuerza. Hay que soltar cuando pasan por adelante: antes o después, se desvían.
+
+![Revoleando las boleadoras](devlog/61-revoleo.jpg)
+
+No es una animación: son tres bolas y un nudo que vuelan y giran, unidos por sogas que no se estiran. Cuando una soga cruza una pata o un poste fino, las bolas siguen de largo y se enroscan solas. Para eso hay cuatro bichos de paja con patas de palo, dos de ellos corriendo. El que queda atado se cae, y no se levanta hasta que uno va a buscar las boleadoras.
+
+![Un bicho de paja con las patas atadas](devlog/61-atado.jpg)
+
+Dos ajustes salieron de las pruebas. Acertarle justo a las patas era demasiado difícil, así que si la soga le cruza el lomo, resbala hasta abajo. Y en los túneles rebotaban en la pared y volvían a la mano en pleno vuelo: ahora primero caen.
+
+**Los primeros modelos.** Las boleadoras y la chuza están hechas en Blender, pero todavía no están en el juego.
+
+![Las boleadoras de Blender, al lado de las del Museo Histórico Nacional](devlog/61-modelos.jpg)
+
+**Lo que falta.** Terminar los modelos de las armas (80), las manos (82) y los sonidos definitivos (83). No se midió cuánto le suman a la placa.

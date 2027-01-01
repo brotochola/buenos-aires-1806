@@ -38,7 +38,10 @@ Lo que ya se decidió sobre el juego y no hay que volver a discutir. **Lo que fa
 - **Se llevan todas desde el inicio.**
 - **Cruz fija en el centro,** y se dispara desde la cadera. No se apunta por la mira.
 - **Solo en computadora.** En el teléfono el juego queda sin armas.
-- **Lo que decidió Claude y Facundo todavía no confirmó:** la F saca y guarda; con un arma en la mano, la V la guarda y pasa a tercera; conversar, volar o mirar desde arriba la guarda; en los túneles se puede usar; el clic corta la recarga; la arrojadiza se recupera sola al pasar cerca, o desde lejos con la R; nadie reacciona a los tiros; los blancos están en la playa, al norte del Fuerte, y tienen su botón de vista; la cuenta de aciertos no se guarda.
+- **Los modelos salen de modelos libres,** retocados. Los que piden nombrar al autor (CC BY) lo llevan en el README. Lo que no existe libre se hace en Blender.
+- **Las armas no cambian con la fecha del juego.** Alcanza con que sean de la época.
+- **Boleadoras de tres bolas unidas,** con un sistema propio: pueden ser lo distintivo del juego.
+- **Lo que decidió Claude y Facundo todavía no confirmó:** la F saca y guarda; con un arma en la mano, la V la guarda y pasa a tercera; conversar, volar o mirar desde arriba la guarda; en los túneles se puede usar; el clic corta la recarga; la arrojadiza se recupera sola al pasar cerca, o desde lejos con la R; nadie reacciona a los tiros; los blancos están en la playa, al norte del Fuerte, y tienen su botón de vista; la cuenta de aciertos no se guarda. Las seis armas: fusil español con bayoneta, pistola de arzón, trabuco, cuchillo largo, chuza y boleadoras. En las boleadoras: mantener el clic revolea, soltarlo cuando pasan por adelante las tira derecho, el clic derecho las baja, y los blancos para enredar son bichos de paja.
 
 **La tertulia.** Sale del mismo texto que pasó Facundo para la pulpería: https://actosenlaescuela.com/vida-en-buenos-aires-en-1810/
 
