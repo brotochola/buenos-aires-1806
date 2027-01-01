@@ -9,7 +9,7 @@ export async function ponSubsuelo(RAPIER, H) {
   for (const { pie: [x0, y0, z], punta: [x1, y1], ancho: a } of ESCALERAS) w.createCollider(RAPIER.ColliderDesc.convexHull(new Float32Array([-a / 2, a / 2].flatMap(d => [[x0, y0], [x1, y1], [x0 + .3, y0], [x1 + .3, y1]].flatMap(([x, y]) => [x, y, z + d]))))); // las escaleras de mano: no se suben con los pies, se sale con la E
   const cuerpo = w.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased()), tubo = w.createCollider(RAPIER.ColliderDesc.capsule(ALTO, RADIO).setTranslation(0, ALTO + RADIO, 0), cuerpo), pies = w.createCharacterController(.012), rayo = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 });
   pies.enableAutostep(.43, .06, false); pies.enableSnapToGround(.3); pies.setMaxSlopeClimbAngle(1); pies.setMinSlopeSlideAngle(1.15); w.step();
-  const A = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, ey: 0, ojos: PARADO, piso: true, andado: 0, va: 0, mundo: w };
+  const A = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, ey: 0, ojos: PARADO, piso: true, andado: 0, va: 0, mundo: w, tubo };
   const techo = (x, z, y) => { rayo.origin.x = x; rayo.origin.y = y + .5; rayo.origin.z = z; const t = w.castRay(rayo, 4, true, undefined, undefined, tubo); return t ? t.timeOfImpact + .5 : 4; };
   A.pon = (x, y, z) => { A.x = x; A.y = A.ey = y + .03; A.z = z; A.vx = A.vy = A.vz = A.va = 0; A.piso = true; cuerpo.setTranslation({ x, y: A.y, z }, true); w.step(); A.ojos = clamp(techo(x, z, A.y) - .16, BAJO, PARADO); };
   A.anda = (f, l, yaw, corre) => { // un paso de 1/60

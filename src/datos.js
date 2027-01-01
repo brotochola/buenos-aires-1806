@@ -17,6 +17,7 @@ export const VISTAS = [
   { id: 'catedral', n: 'Catedral', p: [36, 1.7, -82], a: [95, 11, -114], f: 62 },
   { id: 'calle', n: 'Vereda norte', p: [76.4, 1.72, -90], a: [79.6, 2.9, -52], f: 64 },
   { id: 'rio', n: 'Desde la playa', p: [-52, -6, 282], a: [6, 4, 214], f: 62 },
+  { id: 'tiro', n: 'Tiro al blanco', p: [139.2, -5.95, 253.6], a: [165, -7.1, 253.4], f: 60, armas: 1 }, // armas: en el telefono no va (mundo/armas)
   { id: 'fuerte', n: 'Puerta del Fuerte', p: [-6, 1.7, 66], a: [12, 4, 118], f: 60 },
   { id: 'francisco', n: 'San Francisco', p: [-206, 1.7, -18], a: [-236, 9, 2], f: 66 },
   { id: 'domingo', n: 'Santo Domingo', p: [-467, 1.7, -17], a: [-491, 9, 6], f: 66 },
@@ -52,19 +53,21 @@ export const TONO = ['#3f7d4e', '#d39a2c', '#b8452a'];
 // ---------- columnas: que dato escribe cada hilo y quien lo lee ----------
 // sab-polyfill junta las columnas que van de un hilo a otro en un SharedArrayBuffer con tres lugares: uno lo llena el que escribe, otro lo mira el que lee y el del medio espera.
 // commit() y pull() cambian el propio por el del medio: nadie espera a nadie, y nunca se lee un paso a medio escribir. Nada llega solo: el que lee llama a pull().
-export const MAXG = 420, MAXC = 256; // personas y objetos sueltos, como maximo
+export const MAXG = 420, MAXC = 256, MAXB = 16; // personas, objetos sueltos y blancos de practica, como maximo
 export const COLUMNAS = {
-  mando: { len: 24, type: 'f32', writer: 'main', readers: ['fisica', 'pinta'] },            // teclas, mirada y modo (indices en M)
+  mando: { len: 32, type: 'f32', writer: 'main', readers: ['fisica', 'pinta'] },            // teclas, mirada y modo (indices en M)
   reloj: { len: 3, type: 'f32', writer: 'fisica', readers: ['pinta'] },                    // hora del paso (segundos, milisegundos) y ultimo salto de vista atendido
   ojo: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },           // ojos del que camina
   yo: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },            // en tercera persona: hacia donde mira el cuerpo, a que velocidad va, si esta en el aire y cuanto se puede alejar la camara (0 a 1)
   gente: { len: MAXG * 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },  // x y z giro
   carro: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },         // la carreta en viaje: x y z giro
   cosas: { len: MAXC * 7, type: 'f32', stride: 7, writer: 'fisica', readers: ['pinta'] },  // x y z + cuaternion
+  arma: { len: 16, type: 'f32', stride: 16, writer: 'fisica', readers: ['pinta'] },         // el arma en la mano y la arrojada (el orden, en src/punteria.js)
+  blancos: { len: MAXB * 8, type: 'f32', stride: 8, writer: 'fisica', readers: ['pinta'] }, // cuaternion, tres lugares libres y si esta roto
   sitio: { len: 32, type: 'f32', writer: 'fisica', readers: ['main'] },                    // cuatro veces por segundo: posicion para guardar y medidas
   medidas: { len: 48, type: 'f32', writer: 'pinta', readers: ['main'] },                   // dos veces por segundo: cuadros, tiempos, dibujos
 };
-export const M = { MODO: 0, YAW: 1, PIT: 2, F: 3, L: 4, U: 5, CORRE: 6, SALTO: 7, TOPE: 8, TELE: 9, PX: 10, PY: 11, PZ: 12, TX: 13, TY: 14, TZ: 15, DIST: 16, FOV: 17, VISTO: 18, SEG: 19, MS: 20, TERCERA: 21, ZOOM: 22, BAJO: 23 }; // BAJO: 1 si se esta en los tuneles (mundo/tuneles)
+export const M = { MODO: 0, YAW: 1, PIT: 2, F: 3, L: 4, U: 5, CORRE: 6, SALTO: 7, TOPE: 8, TELE: 9, PX: 10, PY: 11, PZ: 12, TX: 13, TY: 14, TZ: 15, DIST: 16, FOV: 17, VISTO: 18, SEG: 19, MS: 20, TERCERA: 21, ZOOM: 22, BAJO: 23, ARMA: 24, GATILLO: 25, GOLPE: 26, RECARGA: 27 }; // BAJO: 1 si se esta en los tuneles (mundo/tuneles). ARMA: cual se quiere en la mano, 0 es ninguna; los tres que siguen cuentan cuantas veces se apreto cada uno, como SALTO
 export const PIE = 0, DIOS = 1, ORBITA = 2, OJOS = 1.68;
 // tercera persona: de donde cuelga la camara, a que altura y cuanto se corre hacia el hombro derecho. La fisica prueba el camino y el dibujo la pone
 export const HOMBRO = .42, ALTO = 1.52;
