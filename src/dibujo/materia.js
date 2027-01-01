@@ -21,7 +21,7 @@ export async function fotosListas() { while (BAJAN.size) await Promise.allSettle
 async function trae(url, gris) { // gris: un solo canal (o los tres, con 'color'), sin dar vuelta y sin mipmaps
   const r = await fetch(url); if (!r.ok) throw new Error(url + ': HTTP ' + r.status); const t = new THREE.Texture(await createImageBitmap(await r.blob(), { imageOrientation: gris ? 'none' : 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })); t.flipY = false; if (gris) { if (gris !== 'color') t.format = THREE.RedFormat; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; } t.needsUpdate = true; return t;
 }
-function tex(k, q) { // arranca con el color promedio y se reemplaza cuando llega la foto
+export function tex(k, q) { // arranca con el color promedio y se reemplaza cuando llega la foto
   const id = k + q; if (cache[id]) return cache[id];
   const c = new OffscreenCanvas(4, 4), x = c.getContext('2d'), p = T[k].p; x.fillStyle = q === '_c' ? `rgb(${p.map(g8)})` : 'rgb(128,128,128)'; x.fillRect(0, 0, 4, 4);
   const u = { value: new THREE.CanvasTexture(c) }; if (q === '_c') u.value.colorSpace = THREE.SRGBColorSpace;

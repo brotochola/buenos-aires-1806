@@ -1403,3 +1403,25 @@ Con el juego andando normal, contando todo el cuadro (sombras, gente, rincones y
 **Lo que se probó y no quedó.** El mismo arreglo en las paredes ahorra 0,04 milisegundos en el mercado. Pintar el cielo al final, 0,08. Filtrar más grueso el ruido, nada. Suavizar los bordes con 2 muestras en vez de 4 ahorra medio milisegundo, y las rejas de la Recova se ven dentadas. Ninguno valía la pena.
 
 **Un susto.** La herramienta se colgaba en el campo y parecía que el juego se trababa ahí. Era la foto: pesaba más de 4 MB, y Node corta la conexión con Chrome cuando un mensaje pasa de ese tamaño. Ahora avisa.
+
+## 60. Los túneles
+
+La leyenda dice que los túneles de la plaza unían el Cabildo, San Ignacio, la Catedral y el Fuerte. Facundo los quiso enteros, como licencia declarada: tiene que quedar dicho qué es cierto y qué no.
+
+**Lo que se sabe.** Las galerías del Cabildo existen: se excavaron en 1991 y 1992, y hay medidas. Las de la Manzana de las Luces también, aunque casi todo lo que se cuenta de ellas es posterior. Que cruzaran la plaza no lo probó nadie. De los 992 metros del plano, 64 son seguros, 290 probables, 76 supuestos y 562 licencia. Cada tramo lleva su rótulo en [la ficha](referencias/tuneles.md) y en [el plano](referencias/tuneles-plano.svg).
+
+![El calabozo, la bajada del Colegio, la bodega, la galería de la Catedral, un derrumbe y el silo del Fuerte](devlog/60-tuneles.jpg)
+
+**Cómo se hacen.** La red está escrita en números en `trazado.js`: por dónde va cada galería, qué ancho tiene y con qué forma se cavó. `cavar.mjs` la convierte en paredes con los golpes del pico, calcula la luz de los pozos y la parte en 23 piezas que pesan 5,9 MB. Las piezas se bajan al caminar, de a una. Abajo la única luz es el candil que se lleva en la mano y el día que entra por los pozos.
+
+**Cuatro bocas,** con la E: la puerta del Cabildo, la del Colegio, una tapa en el pórtico de la Catedral y otra en el patio del Fuerte. Del Cabildo al Colegio hay 3 minutos caminando.
+
+**El escalón que trababa.** Para que la física pesara menos, simplifiqué las paredes a 2 centímetros de error. En un escalón del Cabildo, 5 de 96 maneras de entrar torcido quedaban frenadas. Con 5 milímetros en esa pieza sola, ninguna.
+
+**Sin agujeros.** Se tiraron 322.200 rayos desde adentro contra las paredes que frenan y otros tantos contra las que se ven. No se escapó ninguno.
+
+**Lo que cuesta.** Abajo la placa trabaja entre 4,3 y 5,4 milisegundos, contra 7,9 a 9,6 en la plaza (Alta, GTX 1650, con ventana). Cuando llegaba una pieza el juego se trababa 41 milisegundos. Desempacándola en pasos, el peor cuadro corriendo es de 22.
+
+**El tráiler.** `pruebas/trailer.mjs` filma tomas dentro del juego. Mientras graba, el reloj de los tres hilos anda más lento, así la placa llega a cada cuadro con la calidad al máximo.
+
+**Lo que falta.** Probarlos en un teléfono de verdad (79), entrar al Cabildo (77) y la mina de julio de 1806 (78).

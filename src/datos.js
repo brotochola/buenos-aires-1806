@@ -13,6 +13,7 @@ export const VISTAS = [
   { id: 'mercado', n: 'El mercado', p: [15, 1.7, 47], a: [-11, 6.2, 9], f: 60 },
   { id: 'arco', n: 'Bajo el arco', p: [1.2, 1.9, 7.5], a: [-1.5, 6.5, -60], f: 62 },
   { id: 'cabildo', n: 'Cabildo', p: [-22, 1.7, -112], a: [-31, 8.5, -152], f: 62 },
+  { id: 'tunel', n: 'Túnel del Cabildo', p: [-31, 1.68, -155.3], a: [-31, 1.7, -140], f: 62, boca: 'cabildo' }, // boca: el boton baja al tunel (mundo/tuneles/trazado.js)
   { id: 'catedral', n: 'Catedral', p: [36, 1.7, -82], a: [95, 11, -114], f: 62 },
   { id: 'calle', n: 'Vereda norte', p: [76.4, 1.72, -90], a: [79.6, 2.9, -52], f: 64 },
   { id: 'rio', n: 'Desde la playa', p: [-52, -6, 282], a: [6, 4, 214], f: 62 },
@@ -35,6 +36,8 @@ export const FUENTES = [
   ['recova', 'Recova', 0, 'Largo y fondo del plano de 1867; frente según Vidal.', 'mercado'],
   ['fuerte', 'Fuerte', 1, 'Planta del plano de 1800. Las alturas son supuestas.', 'fuerte'],
   ['cabildo', 'Cabildo', 1, 'Once arcos y torre según Vidal. Medidas estimadas.', 'cabildo'],
+  ['tunel', 'Túneles del Cabildo', 1, 'El trazado sale del plano de 1936 y la forma, de la excavación de 1991. El lugar del calabozo y cómo se une al túnel son supuestos.', 'tunel'],
+  ['tuneles', 'Túneles bajo la plaza', 2, 'Una licencia: nadie encontró el que une el Cabildo con San Ignacio, la Catedral y el Fuerte. Las galerías de San Ignacio existen; su lugar exacto y sus medidas son probables.', 'tunel'],
   ['catedral', 'Catedral', 1, 'Sin fachada, según Vidal. Medidas estimadas.', 'catedral'],
   ['casas', 'Casas', 2, 'Las calles salen del plano de c. 1809. Cada casa es inventada, salvo el lugar de las que tienen nombre: Consulado, Aduana, Real Colegio y otras.', 'aire'],
   ['iglesias', 'Iglesias', 2, 'San Francisco y San Roque, según el plano de 1867. San Ignacio, Santo Domingo y La Merced, en la cuadra donde están hoy. Las formas son supuestas.', 'aire'],
@@ -61,7 +64,7 @@ export const COLUMNAS = {
   sitio: { len: 32, type: 'f32', writer: 'fisica', readers: ['main'] },                    // cuatro veces por segundo: posicion para guardar y medidas
   medidas: { len: 48, type: 'f32', writer: 'pinta', readers: ['main'] },                   // dos veces por segundo: cuadros, tiempos, dibujos
 };
-export const M = { MODO: 0, YAW: 1, PIT: 2, F: 3, L: 4, U: 5, CORRE: 6, SALTO: 7, TOPE: 8, TELE: 9, PX: 10, PY: 11, PZ: 12, TX: 13, TY: 14, TZ: 15, DIST: 16, FOV: 17, VISTO: 18, SEG: 19, MS: 20, TERCERA: 21, ZOOM: 22 };
+export const M = { MODO: 0, YAW: 1, PIT: 2, F: 3, L: 4, U: 5, CORRE: 6, SALTO: 7, TOPE: 8, TELE: 9, PX: 10, PY: 11, PZ: 12, TX: 13, TY: 14, TZ: 15, DIST: 16, FOV: 17, VISTO: 18, SEG: 19, MS: 20, TERCERA: 21, ZOOM: 22, BAJO: 23 }; // BAJO: 1 si se esta en los tuneles (mundo/tuneles)
 export const PIE = 0, DIOS = 1, ORBITA = 2, OJOS = 1.68;
 // tercera persona: de donde cuelga la camara, a que altura y cuanto se corre hacia el hombro derecho. La fisica prueba el camino y el dibujo la pone
 export const HOMBRO = .42, ALTO = 1.52;

@@ -11,6 +11,7 @@ import { panelFino } from './pagina/panel.js';
 import { deTexto } from './ajustes.js';
 import * as sonido from './pagina/sonido.js';
 import { pantallaDeCarga } from './pagina/carga.js';
+import { BOCAS } from '../mundo/tuneles/trazado.js';
 
 const $ = id => document.getElementById(id), cv = $('c'), tactil = matchMedia('(pointer:coarse)').matches;
 const E = { vista: 'mercado', gente: 140, hora: 8.8, luz: 2, bruma: 8, barro: 45, luna: 3, fiesta: false, calidad: 'auto', toques: {}, ab: null, avanzado: false, mapa: true, sonido: true, fps: false, tiempos: false, tercera: true, zoom: 3.2, dios: false, plano: false, cierto: false, panel: false, p: null, yaw: 0, pit: 0, orb: null };
@@ -37,19 +38,29 @@ else {
   fisica.postMessage({ sync: sync.setup('fisica'), puerto: directo.port2 }, [directo.port2, ...sync.transfer('fisica')]);
   const NOTA = $('nota').textContent;
   pinta.onmessage = ({ data: d }) => {
-    if (d.t === 'carga') carga.avisa(d); else if (d.t === 'lista') listo('dibujo'); else if (d.t === 'nota') $('nota').textContent = d.txt || NOTA; else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt); else if (d.t === 'luz') luzLista?.(); else if (d.t === 'gente') { charla.censo(d.lista); charla.precarga(); } else if (d.t === 'cerca') enfrente(d); else if (d.t === 'ladra') sonido.ladra(d); else if (d.t === 'mirada') { yaw = d.yaw; pit = d.pit; envia(); } else if (d.t === 'llegue') { if (d.n === viaje.n) llega(viaje.v); }
+    if (d.t === 'carga') carga.avisa(d); else if (d.t === 'lista') listo('dibujo'); else if (d.t === 'nota') $('nota').textContent = d.txt || NOTA; else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt); else if (d.t === 'luz') luzLista?.(); else if (d.t === 'gente') { charla.censo(d.lista); charla.precarga(); } else if (d.t === 'cerca') enfrente(d); else if (d.t === 'tunel') tunelListo?.('dibujo', d.mal); else if (d.t === 'ladra') sonido.ladra(d); else if (d.t === 'mirada') { yaw = d.yaw; pit = d.pit; envia(); } else if (d.t === 'llegue') { if (d.n === viaje.n) viaje.ya ? viaje.ya() : llega(viaje.v); }
     else if (d.t === 'perdida') { falla('La placa de video se reinició. Recargá la página y elegí la calidad Liviana.'); E.calidad = 'baja'; E.toques = {}; E.ab = null; guarda(); }
   };
-  fisica.onmessage = ({ data: d }) => { if (d.t === 'carga') carga.avisa(d); else if (d.t === 'lista') listo('fisica'); else if (d.t === 'falla') falla(d.txt); };
+  fisica.onmessage = ({ data: d }) => { if (d.t === 'carga') carga.avisa(d); else if (d.t === 'tunel') tunelListo?.('fisica', d.mal); else if (d.t === 'lista') listo('fisica'); else if (d.t === 'falla') falla(d.txt); };
 }
 // ---------- hablar con alguien: el dialogo se lleva aca; la fisica lo frena y lo da vuelta, y el dibujo le acerca la camara ----------
-let cerca = null; function enfrente(d) { cerca = d.id ? d : null; const b = $('hablar'); b.classList.toggle('on', !!cerca && !charla.charlando()); if (cerca) b.lastElementChild.textContent = `Hablar con ${charla.comoLoLlamo(cerca.id).replace(/^el /, 'el ')}`; }
+let cerca = null; function enfrente(d) { cerca = d.id ? d : null; const b = $('hablar'); b.classList.toggle('on', !!cerca && !charla.charlando()); if (cerca) b.lastElementChild.textContent = cerca.boca ? (bajo ? `Salir por ${deBoca(cerca.boca).n}` : 'Bajar al túnel') : `Hablar con ${charla.comoLoLlamo(cerca.id).replace(/^el /, 'el ')}`; }
 function habla() {
-  if (!cerca || charla.charlando() || cambiando || modo !== PIE) return; const q = cerca; $('hablar').classList.remove('on'); suelta(); if (document.pointerLockElement) document.exitPointerLock();
+  if (!cerca || charla.charlando() || cambiando || modo !== PIE) return; if (cerca.boca) return bajo ? sube(cerca.boca) : baja(cerca.boca); const q = cerca; $('hablar').classList.remove('on'); suelta(); if (document.pointerLockElement) document.exitPointerLock();
   fisica.postMessage({ t: 'charla', id: q.id, n: q.n, x: q.x, z: q.z, cerca: q.cerca });
   charla.empieza(q.id, x => { pinta.postMessage({ t: 'charla', d: { id: q.id, ...x } }); if (x.fin) { fisica.postMessage({ t: 'charla' }); try { if (!tactil) cv.requestPointerLock()?.catch?.(() => { }); } catch { } cv.focus({ preventScroll: true }); } });
 }
 $('hablar').onclick = habla;
+// ---------- los tuneles (mundo/tuneles). Se bajan a la computadora la primera vez que uno entra, con la pantalla en negro. Se sale por cualquier boca: lo de alrededor se prepara antes de aparecer ----------
+let bajo = null, tunelListo = null; const deBoca = id => BOCAS.find(b => b.id === id), respiro = q => new Promise(r => setTimeout(r, q)); // bajo: la boca por la que se entro, o null si se esta arriba
+async function cruza(titulo, antes, llega) {
+  if (cambiando || !lista || charla.charlando()) return false; cambiando = 'tunel'; const v = $('velo'); $('hablar').classList.remove('on'); v.firstElementChild.textContent = titulo; v.lastElementChild.textContent = ''; v.classList.remove('dia'); v.classList.add('on'); await respiro(750); let mal = null;
+  try { await antes?.(); } catch (e) { mal = e; console.error(e); } if (!mal) llega(); await respiro(mal ? 0 : 450); if (mal) v.lastElementChild.textContent = 'No se pudo abrir el túnel. Probá de nuevo.'; if (mal) await respiro(2200); v.classList.remove('on'); cambiando = null; guardaLuego(); return !mal;
+}
+const traeTunel = b => new Promise((ya, no) => { const faltan = new Set(['dibujo', 'fisica']), fin = setTimeout(() => no(new Error('el túnel tardó demasiado')), 30000); tunelListo = (h, mal) => { if (mal) { clearTimeout(fin); no(new Error(mal)); } faltan.delete(h); if (!faltan.size) { clearTimeout(fin); ya(); } }; pinta.postMessage({ t: 'baja', d: b.abajo.p }); fisica.postMessage({ t: 'baja' }); });
+const prepara = p => new Promise(ya => { const fin = setTimeout(() => viaje.ya?.(), 8000); viaje.n++; viaje.v = null; viaje.ya = () => { clearTimeout(fin); viaje.ya = null; viaje.n++; ya(); }; pinta.postMessage({ t: 'voy', d: { n: viaje.n, p } }); });
+const baja = id => { const b = deBoca(id); return cruza(`Bajo ${b.n}`, () => traeTunel(b), () => { bajo = b; modo = PIE; fov = 64; yaw = b.abajo.yaw; pit = -.06; envia([b.abajo.p[0], b.abajo.piso, b.abajo.p[1]]); textosModo(); }); };
+const sube = id => { const b = id ? deBoca(id) : bajo; return cruza(b.arriba.n, () => prepara(b.arriba.p), () => { bajo = null; yaw = b.arriba.yaw; pit = 0; envia(b.arriba.p); textosModo(); }); };
 const manda = d => pinta?.postMessage({ t: 'E', d }); // ajustes: el dibujo los junta y los aplica una vez por cuadro
 
 // ---------- mando: lo que decide el que mira. Va entero en cada cambio; si no hay buffer libre sale apenas vuelve uno, con lo ultimo ----------
@@ -58,19 +69,20 @@ function envia(tele) {
   const t0 = performance.now();
   const k = (a, b) => (tecla[a] || tecla[b] ? 1 : 0);
   m[M.MODO] = modo; m[M.YAW] = yaw; m[M.PIT] = pit; m[M.F] = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') - palo[1]; m[M.L] = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + palo[0]; m[M.U] = k('Space', modo === DIOS ? 'KeyE' : 'Space') - k('KeyC', 'KeyQ');
-  m[M.CORRE] = k('ShiftLeft', 'ShiftRight'); m[M.TOPE] = E.gente; m[M.TX] = T[0]; m[M.TY] = T[1]; m[M.TZ] = T[2]; m[M.DIST] = dist; m[M.FOV] = fov; m[M.TERCERA] = E.tercera ? 1 : 0; m[M.ZOOM] = E.zoom; m[M.VISTO] = document.hidden || G?.abierto() ? 0 : 1; /* con el mapa abierto el juego espera */
+  m[M.CORRE] = k('ShiftLeft', 'ShiftRight'); m[M.TOPE] = E.gente; m[M.TX] = T[0]; m[M.TY] = T[1]; m[M.TZ] = T[2]; m[M.DIST] = dist; m[M.FOV] = fov; m[M.BAJO] = bajo ? 1 : 0; m[M.TERCERA] = E.tercera && !bajo ? 1 : 0; m[M.ZOOM] = E.zoom; m[M.VISTO] = document.hidden || G?.abierto() ? 0 : 1; /* con el mapa abierto el juego espera */
   if (tele) { m[M.TELE] = (m[M.TELE] + 1) % 1e6; m[M.PX] = tele[0]; m[M.PY] = tele[1]; m[M.PZ] = tele[2]; }
   const t = clock(); m[M.SEG] = Math.floor(t / 1000); m[M.MS] = t % 1000; s.commit(); evento.ms += performance.now() - t0; evento.n++;
 }
 const ojo = () => { const h = Math.cos(pit); return [T[0] + Math.sin(yaw) * h * dist, T[1] - Math.sin(pit) * dist, T[2] + Math.cos(yaw) * h * dist]; }; // de donde mira la orbita
 const viaje = { n: 0, v: null }; // a que vista se esta yendo. El hilo de dibujo arma lo de alrededor mientras se sigue viendo el lugar de siempre, y contesta 'llegue': son dos o tres decimas de segundo, en lugar de quedar quieto
-function ir(id) { const v = VISTAS.find(o => o.id === id) || VISTAS[0]; E.vista = v.id; boton(); if (!lista) return llega(v); viaje.n++; viaje.v = v; pinta.postMessage({ t: 'voy', d: { n: viaje.n, p: v.p } }); }
+function ir(id) { const v = VISTAS.find(o => o.id === id) || VISTAS[0]; if (v.boca && lista) { quedate(); if (!bajo) baja(v.boca); return; } E.vista = v.id; boton(); if (!lista) return llega(v); viaje.n++; viaje.v = v; pinta.postMessage({ t: 'voy', d: { n: viaje.n, p: v.p } }); }
 function quedate() { if (viaje.v) { viaje.n++; viaje.v = null; pinta?.postMessage({ t: 'voy', d: null }); } } // se arrepintio
 function llega(v) {
-  viaje.v = null; const alta = innerWidth < innerHeight, d = v.a.map((a, i) => a - v.p[i]), h = Math.hypot(d[0], d[2]); E.vista = v.id; modo = v.orb ? ORBITA : PIE; fov = v.f + (alta ? 14 : 0);
+  viaje.v = null; const alta = innerWidth < innerHeight, d = v.a.map((a, i) => a - v.p[i]), h = Math.hypot(d[0], d[2]); E.vista = v.id; bajo = null; modo = v.orb ? ORBITA : PIE; fov = v.f + (alta ? 14 : 0);
   yaw = Math.atan2(-d[0], -d[2]); pit = Math.atan2(d[1], h); if (v.orb) { T.splice(0, 3, ...v.a); dist = Math.hypot(h, d[1]) * (alta ? 1.5 : 1); } E.dios = false; envia(v.p); boton(); textosModo(); $('stick').classList.toggle('on', !v.orb); guardaLuego();
 }
 function dios(si) {
+  if (bajo) return; // bajo tierra no hay donde volar
   quedate(); const deOrbita = modo === ORBITA ? ojo() : null; if (deOrbita) { E.vista = ''; boton(); }
   E.dios = si; modo = si ? DIOS : PIE; envia(deOrbita); textosModo(); guardaLuego(); // al bajar o despegar, el lugar lo busca la fisica
 }
@@ -80,13 +92,13 @@ let teniaMouse = false; G = guia({ E, donde: () => { const p = sitio(); return m
   pausa: si => { if (si) { teniaMouse = document.pointerLockElement === cv; suelta(); if (teniaMouse) document.exitPointerLock(); } else { envia(); if (teniaMouse) try { cv.requestPointerLock()?.catch?.(() => { }); } catch { } cv.focus({ preventScroll: true }); } } });
 
 // ---------- guardar ----------
-let tg; function guarda() { const p = sitio(); if (lista) { E.p = modo === ORBITA ? null : [p[0], p[1], p[2]]; E.orb = modo === ORBITA ? { t: [...T], d: dist } : null; E.yaw = yaw; E.pit = pit; } try { localStorage.setItem('plaza1806', JSON.stringify(E)); } catch { } }
+let tg; function guarda() { const p = sitio(); if (lista) { E.p = modo === ORBITA ? null : bajo ? bajo.arriba.p : [p[0], p[1], p[2]]; /* el que cierra estando abajo, vuelve en la boca */ E.orb = modo === ORBITA ? { t: [...T], d: dist } : null; E.yaw = yaw; E.pit = pit; } try { localStorage.setItem('plaza1806', JSON.stringify(E)); } catch { } }
 function guardaLuego() { clearTimeout(tg); tg = setTimeout(guarda, 700); }
 
 // ---------- panel ----------
 let yaAyudo = false;
 function boton() { for (const b of $('vistas').children) b.setAttribute('aria-pressed', b.dataset.v === E.vista); }
-function tercera(si) { if (modo !== PIE) { if (modo === DIOS) dios(false); else return; } E.tercera = si; if (si && E.zoom < 1.8) E.zoom = 3.2; envia(); textosModo(); guardaLuego(); }
+function tercera(si) { if (bajo) return; if (modo !== PIE) { if (modo === DIOS) dios(false); else return; } E.tercera = si; if (si && E.zoom < 1.8) E.zoom = 3.2; envia(); textosModo(); guardaLuego(); }
 function textosModo() { $('persona').textContent = E.tercera ? 'Primera persona (V)' : 'Tercera persona (V)';  $('dios').setAttribute('aria-pressed', !!E.dios); $('mira').classList.toggle('on', modo === PIE && !tactil && !E.tercera); }
 function textos() {
   for (const b of $('momentos').children) b.setAttribute('aria-pressed', +b.dataset.h === E.hora); $('v-bruma').textContent = E.bruma + '%'; $('v-barro').textContent = E.barro + '%'; $('v-luna').textContent = E.luna + '%'; $('v-gente').textContent = E.gente;
@@ -180,5 +192,5 @@ addEventListener('resize', () => pinta?.postMessage({ t: 'pantalla', d: pantalla
 { const { p, orb, yaw: y, pit: i, dios: d, vista } = E; $('panel').open = !!E.panel; ir(vista); if (modo === ORBITA && orb) { T.splice(0, 3, ...orb.t); dist = orb.d; yaw = y; pit = i; envia(); } else if (modo === PIE && p) { yaw = y; pit = i; E.dios = !!d; modo = d ? DIOS : PIE; envia(p); textosModo(); } textos(); }
 fisica?.postMessage({ t: 'momento', k: ahora() }); charla.ajusta(ahora());
 // lo que usan las pruebas. ajusta('alta sombraHz:30'): lo mismo que pegar ese texto en el panel. junta: si es una lista, va guardando las medidas
-window.__plaza = { fino, junta: null, ajusta: t => { const r = deTexto(t); fino.pon(r.calidad || E.calidad, r.toques); }, habla, G, E, momento, ir, dios, cambia, s, sync, mira: (p, y, i) => { yaw = y; pit = i; modo = PIE; envia(p); }, vuela: (p, y, i) => { yaw = y; pit = i; modo = DIOS; envia(p); }, tecla: (k, v) => { tecla[k] = v; envia(); } };
+window.__plaza = { baja, sube, bajo: () => bajo?.id || null, gira: (y, i) => { yaw = y; pit = i; envia(); }, fino, junta: null, ajusta: t => { const r = deTexto(t); fino.pon(r.calidad || E.calidad, r.toques); }, habla, G, E, momento, ir, dios, cambia, s, sync, mira: (p, y, i) => { yaw = y; pit = i; modo = PIE; envia(p); }, vuela: (p, y, i) => { yaw = y; pit = i; modo = DIOS; envia(p); }, tecla: (k, v) => { tecla[k] = v; envia(); } };
 window.__visor = 1;

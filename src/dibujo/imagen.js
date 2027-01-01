@@ -53,7 +53,7 @@ export function ponerImagen(R, esc, cam, muestras) {
       if (si !== era) { lienzo.dispose(); lienzo.depthTexture?.dispose(); lienzo.depthTexture = si ? new THREE.DepthTexture(w, h) : null; lienzo.resolveDepthBuffer = si; tD.value = lienzo.depthTexture; final.defines = si ? { CONTACTO: '' } : {}; final.needsUpdate = true; } mide(w, h);
     },
     get hayContacto() { return !!contacto; },
-    escena() { R.setRenderTarget(lienzo); R.render(esc, cam); R.setRenderTarget(null); },
+    escena(otra = esc) { R.setRenderTarget(lienzo); R.render(otra, cam); R.setRenderTarget(null); },
     sombra() {
       const n = cam.near, f = cam.far, e = cam.projectionMatrix.elements; K.value.set(n * f, n - f, f, 0); tan2.value.set(1 / e[0], 1 / e[5]); alto.value = e[5] / 2;
       pinta(contacto, medio[0]); tA.value = medio[0].texture; va.value.set(1, 0); pinta(alisa, medio[1]); tA.value = medio[1].texture; va.value.set(0, 1); pinta(alisa, medio[0]); tA.value = medio[0].texture;
