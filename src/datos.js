@@ -4,7 +4,7 @@ export const suave = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v
 
 // ---------- planta del Fuerte (contorno exterior) y puente, sale de planta.json ----------
 export const FUERTE = [[-71.89,97.86],[-42.36,102.68],[-40.47,115.73],[56.78,113.36],[56.19,99.96],[99.11,95.04],[90.11,136.91],[81.13,137.9],[83.27,189.37],[94.23,189.16],[103.33,237.23],[50.44,233.35],[49.02,219.47],[-60.03,220.28],[-60.74,234.68],[-110.96,233.69],[-94.17,197.39],[-83.34,199.14],[-68.03,128.53],[-75.43,126.22]];
-export const PUENTE = { x0: 6.6, x1: 11.0, z0: 99, z1: 119 };
+export const PUENTE = { x0: 6.6, x1: 11.0, z0: 101, z1: 118, z2: 121 }; // las tablas y el pasaje de la puerta, a .12 del suelo; de z1 a z2 baja hasta el patio (pasaje(), en dibujo/arreglos.js)
 export const BANDERA = [82.33, 123.98];
 
 // ---------- vistas ----------

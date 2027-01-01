@@ -21,7 +21,7 @@ export function suelo(x, z) {
   const a = Math.abs(x); if (z < 100) return a < 480 && z > -545 ? sueloPlaza(x, z) : sueloCampo(x, z); if (a <= 340) return sueloPlaza(x, z);
   const t = suave(340, 640, a); return t < 1 ? (sueloPlaza(x, z) + lomas(x, z)) * (1 - t) + sueloCampo(x, z) * t : sueloCampo(x, z);
 }
-export const piso = (x, z) => (x > PUENTE.x0 && x < PUENTE.x1 && z > PUENTE.z0 && z < PUENTE.z1) ? .12 : suelo(x, z);
+export const piso = (x, z) => x > PUENTE.x0 && x < PUENTE.x1 && z > PUENTE.z0 && z < PUENTE.z2 ? .12 * Math.min(1, (PUENTE.z2 - z) / (PUENTE.z2 - PUENTE.z1)) : suelo(x, z);
 // la grilla del piso cercano: la malla que se dibuja y el mapa de alturas de Rapier salen de los mismos puntos
 export const GRILLA = { x0: -330, x1: 330, z0: -290, z1: 331.6, p: 2.4 };
 // la altura de la malla, y no la de la cuenta: entre punto y punto la malla va derecha, y en la loma del Fuerte se apartan 26 cm en promedio, y hasta 2 m en una punta. Lo que se apoya en el piso a la vista (el pasto) usa esta

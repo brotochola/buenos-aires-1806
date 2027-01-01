@@ -1789,3 +1789,16 @@ Lo más difícil fue juntar el hueso del piso. Los gestos se arman sobre el esqu
 También se notaba la ropa: agachados, el poncho se metía en la espalda. La tela choca contra unas cápsulas que siguen a los huesos, y faltaban las de atrás. Se sumaron seis, y calcular cada poncho pasó de 0,18 a 0,19 milisegundos.
 
 La gente del juego se atraviesa caminando, menos en la plaza. Estos ocho no: se les choca, y el que va a buscar el hueso espera a que uno se corra.
+
+## 80. El Fuerte tiene piso, y las esquinas dejaron de vibrar
+
+Facundo jugó un rato y volvió con seis capturas. Los capítulos que siguen salen de ahí. En la primera estaba parado en la puerta del Fuerte, en el aire.
+
+![Arriba, la entrada del Fuerte: antes no había nada abajo de los pies, ahora hay un pasaje de ladrillo. Abajo, una esquina de la Recova: antes dos paredes se peleaban por el mismo lugar](devlog/80-fuerte.jpg)
+
+El puente que se ve terminaba cinco metros antes que el que se pisa. Ahora hay un pasaje de ladrillo que cruza la muralla, y una bajada corta hasta el patio.
+
+La segunda era de esquinas que vibran. Pasa cuando dos paredes están exactamente en el mismo plano: la placa no sabe cuál va adelante, y en cada cuadro elige distinto. El modelo de la plaza tenía 1.700 metros cuadrados así, casi todo en lugares que no se miran.
+
+- **Se corrige al cargar, sin tocar el modelo.** Una lista dice qué material manda sobre cuál, y el otro se corre dos o tres centímetros. Quedan 35 metros cuadrados, en rincones. Las esquinas se corren enteras: la primera versión movía cada cara por su lado y dejaba una rendija de tres centímetros.
+- **La prueba ahora mira también la plaza.** Antes solo revisaba las casas que arma el juego, y por eso nadie lo había visto.
