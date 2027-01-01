@@ -82,7 +82,7 @@ export function creaTela(receta, capsulas = 0, opciones = {}) { // receta: compi
     yo[5] = O.peso; yo[6] = O.sopla; yo[7] = enUno(O.roce); yo[8] = enUno(O.apoyo); yo[9] = Math.exp(-O.frena * h); yo[10] = O.margen; yo[11] = 1 - .7 ** (t * 60); yo.set(O.viento, 12); red.clases.forEach((c, i) => { yo[15 + i] = enUno(c.vuelve); });
     nucleo.paso(en.yo, n, h, hora); if (espera) { Atomics.store(v.yo, 1, espera); espera = 0; } for (const k in afuera) trae(k);
   }
-  return { K, L, N, en: en.yo, id, huesos: v.huesos, capsulas: v.ahora, opciones: O, paso, reinicia() { v.yo[4] = 1; },
+  return { K, L, N, en: en.yo, id, huesos: v.huesos, capsulas: v.ahora, vel: v.vel, normal: v.normal, /* las x juntas, las y juntas y las z juntas: para empujarla desde afuera */ opciones: O, paso, reinicia() { v.yo[4] = 1; },
     estrena() { Atomics.store(v.yo, 1, 0); Atomics.store(v.ronda, 0, 0); v.yo[4] = 1; espera = 0; }, muestra(id) { espera = id; }, // la misma tela, para otra persona: empieza de cero, y el otro hilo no la ve hasta que termina el calculo que sigue a muestra()
     suelta() { v.yo[1] = 0; b.suelta(); }, get p() { return afuera.p ?? trae('p'); }, get ve() { return afuera.ve ?? trae('ve'); }, get corre() { return afuera.corre ?? trae('corre'); } };
 }

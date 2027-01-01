@@ -1812,3 +1812,16 @@ Caminando hacia un naranjo, su sombra pegaba un salto: de golpe cambiaba de larg
 Cada árbol tiene tres modelos, del más fino al más simple, y se cambia uno por otro según la distancia. El cambio del árbol se funde de a poco y no se nota. Pero la sombra la daba el modelo que se estuviera viendo, y una sombra no se puede fundir.
 
 Ahora la da siempre el mismo modelo, el del medio, a cualquier distancia. Lo que se ve puede cambiar; la sombra no se entera.
+
+## 82. La bandera es tela
+
+La bandera del Fuerte era una lámina que se ondulaba con una fórmula, siempre igual. Facundo pidió que usáramos la misma cuenta que mueve las polleras.
+
+![Arriba, la bandera de antes y la de ahora. Abajo, dos momentos de la misma ráfaga](devlog/82-bandera.jpg)
+
+- **Es un paño de verdad,** atado al palo por un costado. Pesa, se dobla, y se cae cuando afloja el viento.
+- **El viento va y viene.** Hay ráfagas que recorren la tela desde el palo hasta la punta, que es la que más se sacude.
+- **Ahora sopla para el mismo lado que todo.** La bandera vieja flameaba en contra del humo y de las polleras.
+- **El escudo se dibujó de nuevo:** castillo, león y corona, sobre rojo, amarillo y rojo, que es la que mandó usar el rey en 1785 para los barcos y después para los fuertes. Tiene el borde gastado por el viento.
+
+La cuenta de la tela lleva un cuarto de milisegundo por cuadro.

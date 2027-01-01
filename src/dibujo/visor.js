@@ -26,6 +26,7 @@ import { ponerOeste } from '../../mundo/oeste/oeste.js';
 import { ponerCarteles } from '../../mundo/carteles/carteles.js';
 import { ponerPlantas, FRUTAL } from '../../mundo/plantas/plantas.js';
 import { separaMalla, pasaje } from './arreglos.js';
+import { creaBandera } from './bandera.js';
 import { trabaja, reparte, cede, ritmo, obras, preparado, noVa } from './detalle.js';
 import { nivelAgua } from '../../mundo/oeste/relieve.js';
 import { ponerHabitantes } from '../../mundo/oeste/habitantes.js';
@@ -111,18 +112,14 @@ function terreno() {
   const m = conFina(new THREE.MeshStandardMaterial({ color: new THREE.Color(.3, .3, .3), vertexColors: true, roughness: 1 }), () => materiaSuelo(null, uso));
   const t = new THREE.Mesh(g, m); t.name = 'piso de la plaza'; t.receiveShadow = true; suelito = t; esc.add(t);
 }
-// ---------- bandera de 1785 ----------
+// ---------- el reloj y la bandera ----------
 // el reloj del Cabildo, en hora: estaba clavado a las tres
 let agujas = null; function ponerReloj() {
   const m = materia('hierro', new THREE.Color(.03, .03, .03), '#888'), aguja = (l, a) => { const s = new THREE.Shape([[-a * .7, -l * .22], [a * .7, -l * .22], [a * .45, 0], [a, l * .62], [0, l], [-a, l * .62], [-a * .45, 0]].map(p => new THREE.Vector2(...p))), g = new THREE.ExtrudeGeometry(s, { depth: .02, bevelEnabled: false }); g.deleteAttribute('uv'); const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o; };
   agujas = [aguja(.52, .062), aguja(.80, .042)]; agujas.forEach((o, i) => { o.position.set(-31, 16.3, -152.64 + i * .03); esc.add(o); }); enHora();
 }
 function enHora() { if (!agujas) return; agujas[0].rotation.z = -E.hora / 12 * 2 * Math.PI; agujas[1].rotation.z = -(E.hora % 1) * 2 * Math.PI; for (const o of agujas) o.updateMatrix(), o.updateMatrixWorld(true); }
-let bandera; function flamea() {
-  const c = new OffscreenCanvas(8, 64); const x = c.getContext('2d'); x.fillStyle = '#9c1c1a'; x.fillRect(0, 0, 8, 64); x.fillStyle = '#d9a21b'; x.fillRect(0, 16, 8, 32);
-  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const g = new THREE.PlaneGeometry(5.4, 3.4, 24, 8); g.translate(2.7, 0, 0);
-  bandera = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tx, side: THREE.DoubleSide, roughness: .9 })); bandera.position.set(BANDERA[0], 15.8, BANDERA[1]); bandera.rotation.y = 2.5; bandera.userData.b = g.attributes.position.array.slice(); esc.add(bandera);
-}
+let bandera; function flamea() { bandera = creaBandera({ x: BANDERA[0], y: 15.8, z: BANDERA[1], U }); esc.add(bandera); }
 // ---------- plano de 1867 sobre el piso ----------
 let plano; function verPlano() {
   if (E.plano && !plano) {
@@ -581,7 +578,7 @@ function cuadro() {
   if (entero) EST.corre(); juntaPlaca(); etapa(D.RECIBE); recibe(); etapa(D.CAMARA); aplica(); camara(dt); if (vuelta) { cam.rotation.y += vuelta; R.shadowMap.needsUpdate = true; } acostumbra(dt, OJO.ya || mando[M.TELE] !== OJO.salto); OJO.ya = false; OJO.salto = mando[M.TELE]; R.info.reset();
   if (bajoTierra()) cuadroAbajo(ah, dt); else {
   U.t.value = uC.t.value = ah / 1000; IMG.t.value = (ah / 1000) % 10; domo.position.copy(cam.position); PUL?.cuadro(ah / 1000); (MARCA ??= ponerMarca(esc, piso))(E.destino || null, ah / 1000, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), E.hora > 19);
-  if (bandera) { const p = bandera.geometry.attributes.position, b = bandera.userData.b; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 1.7 - ah * .006) * .11 * x; p.array[i * 3 + 1] = b[i * 3 + 1] - x * x * .018; } p.needsUpdate = true; }
+  bandera?.cuadro(dt, cam, sol);
   etapa(D.DETALLE); mirar(cam, LZ.height); repartir(false); if (OE?.cuadro(cam, LZ.height, dt, llego)) cambiaQuieto(); trabaja(); if (voy && preparado()) { dice('llegue', { n: voy.n }); voy = null; } vive(dt); pisan(); marcan(dt); airea(dt); mira(ah); ponManchas(); etapa(D.CAMARA); if (V && ah - ulS > 1000 / A.sombraHz - 4) { /* 4 ms de changüí: los cuadros no caen justo */ ulS = ah; R.shadowMap.needsUpdate = true; } sombra(false); if (llamas) { const h = LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360); for (const o of [llamas, candil, halosMano]) { if (!o) continue; o.material.uniforms.k.value = h; o.material.uniforms.niebla.value = E.bruma / 100; } }
   { const v = cam.position.z > -2900; if (scene_ && scene_.visible !== v) scene_.visible = suelito.visible = v; } etapa(D.DETALLE); recorta(); repasa(); etapa(D.ESCENA); mueveRio(R, ah / 1000, dt, cam); if (NUB.cuadro(dt)) reflejo(); IMG.escena(); IMG.fotometro(OJO.espera); IMG.rayos(sol, luzDir, U.solC.value, prende < .9 ? A.solAire / 100 * HAZ : 0, 40, 95, U.tAlt.value); if (IMG.hayContacto) IMG.sombra(); IMG.final((.42 + .16 * (1 - prende)) * A.contraste / 100 /* de noche, con mas contraste, la calle se pierde */ / Math.max(1, OJO.k) /* con el ojo abierto en la sombra, tambien: se hundia lo mas oscuro */, A.brillo / 100, CH.k ? -v1.copy(CH.c).applyMatrix4(cam.matrixWorldInverse).z : 1, suave(0, 1, CH.k)); } if (avisaLuz && !--avisaLuz) { E.aviso = 0; dice('luz'); } etapa(D.MAPA); mapita(); etapa(-1); if (midePlaca) cola.push([null]); // la marca separa un cuadro del otro
   const v = mando[M.SEG] * 1000 + mando[M.MS]; if (v !== vMando) { vMando = v; const l = clock() - v; if (l < 1000) reloj.lat = reloj.lat ? reloj.lat * .9 + l * .1 : l; } reloj.n++; reloj.total = (reloj.total || 0) + 1; reloj.peor = Math.max(reloj.peor, real); informa(ah);
