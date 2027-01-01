@@ -20,7 +20,7 @@ const MANTO = {
   negro: [C(1, 1, 1), C(.45, 1.7, 2.4), C(1.2, 2.8, 1.7), C(.55, 1.4, 1.3), C(1.6, 3.4, 2.6)],
   negra: [C(1, 1, 1), C(.32, 1.0, 5.2), C(1.15, .36, 1.1), C(1.5, 3.2, 9), C(.55, 1.5, 2.2)], senor: [C(1, 1, 1), C(2.3, .95, .34), C(.75, .42, .22), C(1.0, 1.35, .48), C(2.6, 1.5, .75)], senora: [C(1, 1, 1)], forastero: [C(1, 1, 1)] };
 const ABAJO = { hombre: [C(1, 1, 1), C(1.7, 1.5, 1.2), C(.9, 1.1, 1.6)], mujer: [C(1, 1, 1), C(.3, 1.4, 3.0), C(.6, 1.8, 1.1), C(1.25, 2.6, 1.3), C(.35, .95, .9)],
-  paisano: [C(1, 1, 1), C(.45, .55, .75), C(.8, .66, .5)], negro: [C(1, 1, 1), C(2.2, 1.8, 1.2), C(3.6, 3.2, 2.3)], negra: [C(1, 1, 1), C(.85, .32, .28), C(.40, .52, 1.0), C(1.9, 1.95, 2.1), C(.55, .35, .8)], senor: [C(1, 1, 1), C(.42, .42, .48), C(1.4, 1.5, 1.6)], senora: [C(1, 1, 1), C(1.6, .7, .8)], forastero: [C(1, 1, 1)] };
+  paisano: [C(1, 1, 1), C(.60, .44, .36), C(.8, .66, .5)], /* el azul que habia parecia un pantalon de jean */ negro: [C(1, 1, 1), C(2.2, 1.8, 1.2), C(3.6, 3.2, 2.3)], negra: [C(1, 1, 1), C(.85, .32, .28), C(.40, .52, 1.0), C(1.9, 1.95, 2.1), C(.55, .35, .8)], senor: [C(1, 1, 1), C(.42, .42, .48), C(1.4, 1.5, 1.6)], senora: [C(1, 1, 1), C(1.6, .7, .8)], forastero: [C(1, 1, 1)] };
 // quienes son: un tercio de la ciudad era negra o mulata (censos de 1778 y 1810); ricos hay pocos
 export const GENTE = { hombre: .16, paisano: .20, negro: .19, negra: .15, mujer: .17, senor: .08, senora: .05 }, HOMBRES = ['hombre', 'paisano', 'negro', 'senor'], MUJERES = ['negra', 'mujer', 'senora'];
 export const alguien = (de = Object.keys(GENTE)) => { let t = azar() * de.reduce((a, q) => a + GENTE[q], 0); for (const q of de) if ((t -= GENTE[q]) <= 0) return q; return de[0]; };

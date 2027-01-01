@@ -35,7 +35,7 @@ Nada de esto frena el resto, salvo donde se aclara.
 |---|---|---|
 | 9 | **Que suene la guitarra** | Sale del payador, en loop y sin voz, y se oye más fuerte al acercarse |
 | 11 | **Entrar a los ranchos** | Se entra al menos a uno, con sus cosas adentro |
-| 13 | **Gente mejor de cerca** | La ropa tiene arrugas, costuras y mugre, hay más caras, y los jinetes no parecen de jean |
+| 13 | **Gente mejor de cerca** | La ropa tiene arrugas, costuras y mugre, y hay más caras |
 | 14 | **Gauchos de la época** | Los hay a pie y a caballo, como en la [pintura de Pueyrredón](referencias/pueyrredon-un-alto-en-la-pulperia-c1860.jpg), con ropa de 1806 |
 | 17 | **Tertulia en una casa rica** | Se entra a una sala con velas y gente que baila minué |
 | 19 | **Muelle de piedra y Alameda** | El muelle está al norte del Fuerte, y la Alameda tiene ombúes chicos y bancos de ladrillo |
@@ -49,7 +49,6 @@ Nada de esto frena el resto, salvo donde se aclara.
 |---|---|---|
 | 24 | **Aduana, Coliseo, Consulado y Casa de la Virreina,** sin comparar con imágenes | Se corrigieron mirando las imágenes de la tarea 7 |
 | 25 | **Pueden quedar franjas finas que vibran** en paredes de la plaza | Facundo recorre la plaza y no ve ninguna. Si ve una, sirve una captura |
-| 30 | **Ningún jinete revolea el lazo** en Miserere, como en la lámina de Vidal | Uno tiene el brazo en alto y el lazo girando |
 | 31 | **Las paredes de la pulpería de campo,** por dentro, tienen manchas cuadradas de revoque caído | Las manchas tienen bordes irregulares, como en la plaza |
 
 ## Para confirmar con fuentes

@@ -1717,3 +1717,20 @@ Hubo que copiar hasta una manía de la placa. Para saber si un lugar está en me
 Como son dos cuentas que tienen que ir siempre iguales, hay una prueba nueva. Mira el piso desde arriba, sin hojas, y compara lo que está verde con el mapa de las hojas: en Flores coinciden 0,91 de 1.
 
 En la playa hay treinta veces más hojas que antes, y el juego sigue a 60 cuadros por segundo.
+
+## 76. El lazo
+
+Vidal pintó en 1817 el matadero del sur: un novillo que dispara y un jinete atrás, con el brazo en alto y el lazo girando. En Miserere estaban el corral, las carretas y los cueros, pero nadie enlazaba.
+
+![Revolea, tira, lo agarra de las guampas y el caballo se planta](devlog/76-lazo.jpg)
+
+Ahora al lado del corral pasa eso todo el tiempo. El novillo da vueltas al galope, el jinete lo corre, revolea, tira, lo agarra de las guampas y frena. Forcejean, el novillo se zafa y vuelve a disparar. Se ve con el botón del matadero, y llegando a pie.
+
+- **El brazo va con el caballo.** El jinete no es un muñeco articulado: cada movimiento se graba antes, en fase con el galope. Se grabaron dos nuevos, revolear y tirar, y el lazo da una vuelta por cada tranco.
+- **La soga sale del puño.** Son 59 puntos que pasan por la mano, a 3 centímetros. El resto va enrollado en la otra, y se acorta cuando el lazo sale.
+- **El que frena es el caballo.** La soga va atada a la cincha, no a la mano. Por eso se pone de costado y se planta, como en la lámina.
+- **No atropella a nadie.** Si uno se para en el medio, los dos abren la curva. Y las vacas que pastaban ahí se corrieron.
+
+Mirando la polvareda apareció un error viejo. El capítulo 63 dice que los caballos y los perros levantan polvo, y no era cierto: el juego preguntaba si el animal se ve mirando una marca que solo tienen los que llevan algo colgado. De 25 a la vista, ninguno levantaba nada. Y en el campo no se dibujaba polvo ni humo de nadie, porque lejos de la ciudad se apaga lo que es de la ciudad, y el aire estaba anotado ahí. Las dos cosas andan, y la prueba del aire ahora las mira.
+
+De paso, los jinetes de poncho dejaron de usar un pantalón que parecía de jean.

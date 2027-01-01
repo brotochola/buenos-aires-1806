@@ -22,7 +22,7 @@ export const ESPECIES = {
 // Que movimientos baja el juego de cada malla. Con estos, prototipos/taller/animales_al_juego.mjs arma fauna.bin
 const GANADO = ['paso', 'quieto', 'alerta', 'pasta', 'descansa', 'rumia', 'baja', 'sube'], PERRO = ['paso', 'trote', 'quieto', 'sentado', 'ladra', 'jadea', 'se_rasca', 'duerme'], CORRAL = ['paso', 'quieto', 'picotea'];
 export const USA = {
-  caballo: ['paso', 'trote', 'quieto', 'alerta', 'pasta', 'descansa', 'baja', 'sube'], burro: ['paso', 'quieto', 'alerta', 'pasta', 'baja', 'sube'], toro: GANADO, vaca: GANADO, ternero: GANADO, oveja: GANADO, chancho_lanudo: ['paso', 'quieto', 'hoza', 'descansa', 'baja', 'sube'],
+  caballo: ['paso', 'trote', 'galopito', 'quieto', 'alerta', 'pasta', 'descansa', 'baja', 'sube'], burro: ['paso', 'quieto', 'alerta', 'pasta', 'baja', 'sube'], toro: [...GANADO, 'trote', 'galope'], vaca: GANADO, ternero: GANADO, oveja: GANADO, chancho_lanudo: ['paso', 'quieto', 'hoza', 'descansa', 'baja', 'sube'],
   perro: PERRO, perrito: PERRO, rata: ['galope', 'quieto', 'olfatea'], gallina: [...CORRAL, 'tierra'], gallo: CORRAL, pavo: [...CORRAL, 'rueda'], pato: CORRAL, paloma_barrada: ['paso', 'quieto', 'vuela'], gaviota: ['paso', 'quieto', 'vuela'], garza_mora: ['paso', 'quieto'] };
 // Que hace cada uno cuando nadie lo mueve, segun con que empezo: [movimiento, de cuantos segundos, a cuantos, cuan seguido]. Los que no estan aca siguen siempre con lo mismo (los echados, por ejemplo)
 export const VIDAS = {

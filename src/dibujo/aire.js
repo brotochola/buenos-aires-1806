@@ -20,12 +20,12 @@ void main(){float a=t-nace.w,k=a/va.w;if(k<0.||k>=1.||como.z<=0.){gl_Position=ve
 const FRAG = `precision highp float;in vec2 vU;in vec4 vC;flat in float vS;flat in vec2 vH;in float vY;uniform float t;out vec4 sale;${RUIDO.replaceAll('texture2D', 'texture')}
 void main(){float r=length(vU);if(r>1.||vC.a<.002)discard;float n=fbm(vU*(1.3+vH.x*.5)+vS*91.+t*.05),d=(1.-r*r);d=d*smoothstep(.16+.30*r,.62+.25*r,n+.10)*1.5;float a=vC.a*clamp(d,0.,1.)*clamp(vY,0.,1.);sale=vec4(vC.rgb*(.86+.28*n),a);}`;
 
-export function ponerAire({ esc, sol, piso }) {
+export function ponerAire({ esc, grupo, sol, piso }) {
   const g = new THREE.InstancedBufferGeometry(), at = n => new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4).setUsage(THREE.DynamicDrawUsage), nace = at(), va = at(), como = at(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
   g.setAttribute('nace', nace); g.setAttribute('va', va); g.setAttribute('como', como); g.instanceCount = MAX;
   const V = { tSombra: { value: null }, mSombra: { value: sol.shadow.matrix }, haySol: { value: 0 }, t: U.t, sol: U.sol, solC: U.solC, vela: U.vela, tRuido: U.tRuido, cielo: { value: new THREE.Color() }, fogColor: { value: esc.fog.color }, fogDensity: { value: 0 } };
   const m = new THREE.RawShaderMaterial({ name: 'aire', glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG, uniforms: V, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }); // el alfa del lienzo dice cuanto pesa la sombra de contacto: no se toca
-  const o = new THREE.Mesh(g, m); o.name = 'aire'; o.frustumCulled = false; o.renderOrder = 6; o.visible = false; esc.add(o);
+  const o = new THREE.Mesh(g, m); o.name = 'aire'; o.frustumCulled = false; o.renderOrder = 6; o.visible = false; grupo.add(o);
   let i = 0, desde = -1, hubo = 0; const GRIS = new THREE.Color(), az = (a, b) => a + Math.random() * (b - a);
   function nacer(x, y, z, vx, vy, vz, vive, r0, r1, tapa, suelo, humo) {
     const q = i * 4; nace.array[q] = x; nace.array[q + 1] = y; nace.array[q + 2] = z; nace.array[q + 3] = U.t.value; va.array[q] = vx; va.array[q + 1] = vy; va.array[q + 2] = vz; va.array[q + 3] = vive; como.array[q] = r0; como.array[q + 1] = r1; como.array[q + 2] = tapa; como.array[q + 3] = suelo + (humo ? 100 : 0);

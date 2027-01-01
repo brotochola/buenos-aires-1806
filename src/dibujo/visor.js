@@ -729,14 +729,14 @@ function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino en
   tP += dt; for (const { M, L, o } of PICAN) { if (M.boundingSphere.center.distanceTo(cam.position) > 90) continue; const e = new THREE.Euler(); L.forEach((l, i) => { const k = Math.sin(tP * (.5 + (i % 5) * .09) + i * 2.4), c = k > .25 ? Math.max(0, Math.sin(tP * 7 + i)) * .55 : 0; v0.set(l[0], l[1], l[2]); qt.setFromEuler(e.set(c, l[3] + Math.sin(tP * .21 + i * 3) * .7, 0, 'YXZ')); v1.setScalar(l[4]); M.setMatrixAt(i, mt4.compose(v0, qt, v1).multiply(o.matrixWorld)); }); M.instanceMatrix.needsUpdate = true; }
   if (V.propio) { // el cuerpo propio: vida.js mezcla los pasos segun la velocidad
     const s = V.propio; s.caja.position.set(YO.p.x, YO.pie, YO.p.z); V.anda(s, dt, entre('yo', 1), ACT.yo[2], giro('yo', 0)); s.fuera = !YO.va; s.sombra = YO.t < .02 || cam.position.distanceTo(YO.p) < .85; }
-  HAB?.cuadro(cam.position, dt, YO.p, E.dios || E.orbita, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), prende > .02); etapa(D.ANIMA); cuzcos(dt); V.sueltos.cuadro(dt, E.dios || E.orbita ? null : YO.p, prende > .02); { const hora = tAnt + (tAct - tAnt) * mez; V.actualiza(dt, cam.position, E.gente, hora); V.publicaRopa(S.cols.vestidos, hora); S.commit('vestidos'); } llevar(); eligeFaroles(dt); parroquia(dt); mesa(dt);
+  HAB?.cuadro(cam.position, dt, YO.p, E.dios || E.orbita, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), prende > .02); etapa(D.ANIMA); cuzcos(dt); V.sueltos.cuadro(dt, E.dios || E.orbita ? null : YO.p, prende > .02); { const hora = tAnt + (tAct - tAnt) * mez; V.actualiza(dt, cam.position, E.gente, hora); V.publicaRopa(S.cols.vestidos, hora); S.commit('vestidos'); } HAB?.sogas(dt, cam.position); llevar(); eligeFaroles(dt); parroquia(dt); mesa(dt);
 }
 
 // ---------- el pasto se aplasta por donde pasa alguien: el que juega, un pie de cada lado; y la gente y los animales que esten cerca, unos pocos en cada cuadro ----------
 const PISA = { x: 1e9, z: 0, pie: 1, i: 0 }, PESAN = [];
 function pisan() {
   if (!OE || !V) return; const c = cam.position, P = OE.pasto; if (!E.dios && !E.orbita && YO.va) { const dx = YO.p.x - PISA.x, dz = YO.p.z - PISA.z, l = Math.hypot(dx, dz); if (l > .38) { if (l < 2) { const e = (PISA.pie = -PISA.pie) * .13 / l; P.pisa(YO.p.x - dz * e, YO.p.z + dx * e, .27); } PISA.x = YO.p.x; PISA.z = YO.p.z; } }
-  const F = V.fauna.TODOS, G = HAB?.cuerpos.gente || PESAN, n = V.S.length + F.length + G.length; for (let k = Math.ceil(n / 8); k--;) { let i = PISA.i = (PISA.i + 1) % n, o, r = .26; if (i < V.S.length) o = V.S[i].caja; else if ((i -= V.S.length) < F.length) { o = F[i].caja; r = F[i].pisa; if (!r || F[i].fuera) continue; } else o = G[i - F.length].b.caja; const M = o.matrixWorld.elements; if (o.visible && Math.abs(M[12] - c.x) < 26 && Math.abs(M[14] - c.z) < 26) P.pisa(M[12], M[14], r); }
+  const F = V.fauna.TODOS, G = HAB?.cuerpos.gente || PESAN, n = V.S.length + F.length + G.length; for (let k = Math.ceil(n / 8); k--;) { let i = PISA.i = (PISA.i + 1) % n, o, r = .26; if (i < V.S.length) o = V.S[i].caja; else if ((i -= V.S.length) < F.length) { o = F[i].caja; r = F[i].pisa; if (!r || F[i].fuera || !F[i].ve) continue; } else o = G[i - F.length].b.caja; const M = o.matrixWorld.elements; if ((o.visible || F[i]?.caja === o) && Math.abs(M[12] - c.x) < 26 && Math.abs(M[14] - c.z) < 26) P.pisa(M[12], M[14], r); }
 }
 
 // ---------- las huellas (huellas.js): cada uno marca donde apoya, y las ruedas, a medida que avanzan ----------
@@ -751,12 +751,12 @@ function marcan(dt) {
 
 // ---------- el polvo que se levanta al pasar y el humo de los fogones (aire.js) ----------
 // cada: metros entre una bocanada y otra. r0 y r1: tamaño al nacer y al morir. lejos: hasta donde se ve
-let AIR = null, fuegos = null; const PIE_ = { cada: .74, r0: .09, r1: .5, tapa: .55, vive: 1.9, lejos: 20 }, CASCO = { cada: .4, r0: .2, r1: 1.25, tapa: 1, vive: 3.6, lejos: 60 }, PATA = { cada: .5, r0: .05, r1: .28, tapa: .34, vive: 1.2, lejos: 13 }, RUEDA = { cada: .26, r0: .22, r1: 1.5, tapa: .95, vive: 4.2, lejos: 80 };
+let AIR = null, fuegos = null; const PIE_ = { cada: .74, r0: .09, r1: .5, tapa: .55, vive: 1.9, lejos: 20 }, GALOPE = { cada: .5, r0: .38, r1: 2.3, tapa: 1, vive: 4.4, lejos: 150 }, CASCO = { cada: .4, r0: .2, r1: 1.25, tapa: 1, vive: 3.6, lejos: 60 }, PATA = { cada: .5, r0: .05, r1: .28, tapa: .34, vive: 1.2, lejos: 13 }, RUEDA = { cada: .26, r0: .22, r1: 1.5, tapa: .95, vive: 4.2, lejos: 80 };
 const empedrado = (x, z) => Math.abs(z) < 12 && Math.abs(x) < 70; // la Recova y sus veredas
 function airea(dt) {
-  const c = cam.position, seco = A.polvo / 100 * (1 - .7 * E.barro / 100); if (!A.polvo || !V || !HAB || !CARRO) { if (AIR) AIR.malla.visible = false; return; } AIR ??= ponerAire({ esc, sol, piso });
+  const c = cam.position, seco = A.polvo / 100 * (1 - .7 * E.barro / 100); if (!A.polvo || !V || !HAB || !CARRO) { if (AIR) AIR.malla.visible = false; return; } AIR ??= ponerAire({ esc, grupo: DEL_CAMPO, sol, piso }); // en el campo la ciudad entera se esconde (alcance), y el aire se iba con ella
   const va = (q, x, z, h) => { if (!empedrado(x, z)) AIR.levanta(q, x, z, c, h, seco); }; if (YO.va && !E.dios && !E.orbita) va('yo', YO.p.x, YO.p.z, PIE_);
-  for (const s of V.vista) va(s, s.caja.position.x, s.caja.position.z, PIE_); for (const b of V.fauna.TODOS) { if (b.fuera || !b.caja.visible) continue; const M = b.caja.matrixWorld.elements; va(b, M[12], M[14], b.s.radio > 1 ? CASCO : PATA); }
+  for (const s of V.vista) va(s, s.caja.position.x, s.caja.position.z, PIE_); for (const b of V.fauna.TODOS) { if (b.fuera || !b.ve) continue; const M = b.caja.matrixWorld.elements; va(b, M[12], M[14], b.s.radio > 1 ? b.vel > 3 ? GALOPE : CASCO : PATA); } // ve, y no caja.visible: la caja de un animal solo se prende si lleva algo colgado
   ruedas((o, l, x, z) => va(l < 0 ? o : o.uuid, x, z, RUEDA));
   fuegos ??= [...FOGONES.map(([x, z]) => [x, piso(x, z) + .2, z]), ...paradas().flatMap(r => r.fogones.map(([x, z]) => [x, piso(x, z) + .2, z]))]; AIR.humea(fuegos, c, dt); AIR.cuadro(esc.fog.density, CIELO_.copy(cielo.color).multiplyScalar(cielo.intensity * .5 + esc.environmentIntensity * .5));
 }
