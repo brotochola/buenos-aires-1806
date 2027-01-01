@@ -422,7 +422,9 @@ uniform vec4 cajaUso;
       float llano=smoothstep(-.7,-.1,wP.y),dr=caja(p,vec2(0.),vec2(66.6,16.8+3.5*(b-.5))),emp=0.;if(dr<-2.72)emp=llano;else if(dr<2.3)emp=(1.-smoothstep(-1.2,1.2,dr+2.6*(F3(p*.7,.7)-.42)))*llano;
       // relieve por paralaje, solo en las piedras: se corre la textura segun la altura que ve el ojo. La tierra es chata y no lo necesita
       float cerca=uRel>0.?(1.-smoothstep(uRel*.45,uRel,dist))*step(.02,emp):0.;
-      if(cerca>.01){vec2 pa=vec2(V.x,-V.z)/max(V.y,.16)*.075*cerca*smoothstep(.0,.5,emp);float hh=1.;vec2 q=p;for(int i=0;i<7;i++){hh-=1./7.;q-=pa/7.;if(leer(pN,q,${M('piedra')}).z>=hh)break;}p=q;}
+      // cuanto mas rasante se mira, mas pasos. Y entre los dos ultimos se busca el punto justo: sin eso cada piedra salia cortada en fetas
+      if(cerca>.01){float ras=max(V.y,.20),np=floor(mix(20.,7.,smoothstep(.15,.75,V.y))),lod=.5*log2(max(length(gx)*length(gy),1e-12))+${Math.log2(1 / T.piedra.m).toFixed(3)}+log2(float(textureSize(pN,0).x));vec2 pa=vec2(V.x,-V.z)/ras*.062*cerca*smoothstep(.0,.5,emp),q=p,qa=p;
+       float hh=1.,al=textureLod(pN,q*${M('piedra')},lod).z,da=0.;for(int i=0;i<20;i++){if(al>=hh||float(i)>=np)break;qa=q;da=hh-al;hh-=1./np;q-=pa/np;al=textureLod(pN,q*${M('piedra')},lod).z;}float pas=max(al-hh,0.);p=mix(q,qa,pas/max(pas+da,1e-4));}
       vec2 uP=(vec2(wP.x,wP.z)-cajaP.xy)/cajaP.zw;uP.y=clamp(uP.y,.001,.999)*.5;vec4 gasto=texture2D(tUsoP,uP+vec2(0.,.5)),su=texture2D(tUsoP,uP);float pisado=gasto.r*llano,rueda=gasto.a*llano,mugrero=gasto.g*llano*(1.-emp);
       // al pie de las paredes: el mapa de alturas borroneado dice si hay una cerca
       float muro=smoothstep(.10,1.1,textureLod(tAlt,(wP.xz-vec2(${CENTRO[0]}.,${CENTRO[1]}.))/${AREA}.+.5,2.6).r*8.-max(wP.y,0.))*llano;

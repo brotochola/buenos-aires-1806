@@ -1632,3 +1632,13 @@ Al hombre, además, le faltaba un pedazo de pelo entre la oreja y la nuca. El pa
 
 El cuello del saco era otro problema viejo. La solapa venía recortada de una camisa, con más de 2.000 triángulos de trapo rasgado que asomaban por el hombro. Ahora queda la solapa sola, y el saco tiene una pieza nueva, de unos 300, que llega hasta abajo de ella.
 
+## 71. Las piedras, sin fetas
+
+Con la cámara detrás del hombro el empedrado ocupa media pantalla, y las piedras salían cortadas en fetas, como un salame.
+
+![A la izquierda, antes. A la derecha, ahora](devlog/71-empedrado.jpg)
+
+El piso es plano. Lo que parece relieve es un truco: para cada punto se sigue la mirada por adentro de la piedra hasta chocar con ella. Eran 7 pasos siempre, de hasta 7 cm, y se quedaba en el paso donde chocaba. Cada paso era una feta.
+
+Ahora los pasos dependen de cuán de costado se mira, de 7 a 20, y entre los dos últimos se calcula el punto justo. Cuesta lo mismo que antes, un cuarto de milisegundo, porque la altura se lee de una foto más chica. Y al caminar titila entre 11 y 19 % menos.
+
