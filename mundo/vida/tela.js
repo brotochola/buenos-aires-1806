@@ -132,7 +132,7 @@ function plancha(g, P, Q, tope, quieta = false) {
 function base(M) { const no = new THREE.Vector3(M[3], M[4], M[5]).normalize(), tu = new THREE.Vector3(M[6], M[7], M[8]); tu.addScaledVector(no, -tu.dot(no)).normalize(); return [no, tu, new THREE.Vector3().crossVectors(tu, no)]; }
 
 // ---------- el material: la placa cuelga la tela fina de la red ----------
-// tRed: la tabla en una textura, 3 texeles por nudo. uFisica: 0 la mueven los huesos, y la tabla no se mira: si nunca se calculo esta en cero, y de ahi salen numeros rotos; 1 la mueve la red. uLugar: desde donde se cuenta la red, y en la cuarta cuanto mide la persona contra el modelo
+// tRed: la tabla en una textura, 3 texeles por nudo. uFisica: 0 la mueven los huesos, y la tabla no se mira: si nunca se calculo esta en cero, y de ahi salen numeros rotos; 1 la mueve la red. Tampoco la mira lo que no cuelga (lugar.z en cero, como la faja): un numero roto por cero sigue roto. uLugar: desde donde se cuenta la red, y en la cuarta cuanto mide la persona contra el modelo
 const LEE = `
 uniform sampler2D tRed;uniform vec2 uRed;uniform float uFisica;uniform vec4 uLugar;attribute vec3 lugar,aparta,mira;vec3 telaP,telaN;
 void cuelgaTela(){ivec2 K=ivec2(uRed);vec2 f=fract(lugar.xy);ivec2 a=ivec2(floor(lugar.xy));a.x%=K.x;ivec2 b=ivec2((a.x+1)%K.x,min(a.y+1,K.y-1));vec4 w=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);
@@ -143,8 +143,8 @@ export function tinteFisico(material, uniformes, adelanta = 0) {
   const otro = material.onBeforeCompile, clave = material.customProgramCacheKey?.call(material) ?? ''; material.onBeforeCompile = (s, r) => {
     otro?.call(material, s, r); Object.assign(s.uniforms, { uLugar: { value: new THREE.Vector4(0, 0, 0, 1) } }, uniformes);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + LEE)
-      .replace('#include <skinnormal_vertex>', '#include <skinnormal_vertex>\n#ifdef USE_SKINNING\nif(uFisica>0.){cuelgaTela();objectNormal=mix(normalize(objectNormal),normalize(mat3(bindMatrixInverse)*telaN),uFisica*lugar.z);}\n#endif')
-      .replace('#include <skinning_vertex>', `#include <skinning_vertex>\n#ifdef USE_SKINNING\nif(uFisica>0.){${/skinnormal_vertex/.test(s.vertexShader) && !/USE_DISPLACEMENTMAP/.test(s.vertexShader) ? '' : 'cuelgaTela();'}transformed=mix(transformed,(bindMatrixInverse*vec4(telaP,1.)).xyz,uFisica*lugar.z);}\n#endif`);
+      .replace('#include <skinnormal_vertex>', '#include <skinnormal_vertex>\n#ifdef USE_SKINNING\nif(uFisica*lugar.z>0.){cuelgaTela();objectNormal=mix(normalize(objectNormal),normalize(mat3(bindMatrixInverse)*telaN),uFisica*lugar.z);}\n#endif')
+      .replace('#include <skinning_vertex>', `#include <skinning_vertex>\n#ifdef USE_SKINNING\nif(uFisica*lugar.z>0.){${/skinnormal_vertex/.test(s.vertexShader) && !/USE_DISPLACEMENTMAP/.test(s.vertexShader) ? '' : 'cuelgaTela();'}transformed=mix(transformed,(bindMatrixInverse*vec4(telaP,1.)).xyz,uFisica*lugar.z);}\n#endif`);
     if (adelanta) s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n{vec4 q=projectionMatrix*vec4(mvPosition.xyz*(1.-${adelanta.toFixed(4)}/length(mvPosition.xyz)),1.);gl_Position.z=q.z/q.w*gl_Position.w;}`);
   }; material.customProgramCacheKey = () => clave + 'tela' + adelanta; return material;
 }

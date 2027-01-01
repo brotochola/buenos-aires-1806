@@ -163,7 +163,9 @@ const VERT = s => s.replace('#include <common>', '#include <common>\nvarying vec
 const LUZ = `#include <lights_fragment_end>
  {vec3 B;bool fijas=true;
  #ifdef HORNO
- if(kLuz>.5){B=texture2D(tLuz,vHorno).rgb;B=llama(B*B*lTop.x);fijas=false;}
+ if(kLuz>.5){B=texture2D(tLuz,vHorno).rgb;
+ // en lo mas oscuro, y sobre todo de noche bajo los arcos, la luz guardada vale menos de 30 sobre 255, y ahi la compresion de la imagen cambia el color de a saltos: los pilares quedaban con franjas amarillas, azules y rojas. Donde hay tan poca, el color es el del cielo; de dia, el tibio que rebota en la tierra
+ vec3 po=vela>0.?lAb/max(dot(lAb,vec3(.3,.59,.11)),1e-5):vec3(1.20,1.,.76);B=mix(dot(B,vec3(.3,.59,.11))*sqrt(po),B,smoothstep(.05,.17,max(B.r,max(B.g,B.b))));B=llama(B*B*lTop.x);fijas=false;}
  else B=lAb*(.25+.75*cielo(wP,nW))*(.85+.2*nW.y);
  #elif defined(HORNO_PISO)
  #ifdef CAMPO

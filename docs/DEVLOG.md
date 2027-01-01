@@ -1552,3 +1552,27 @@ Mirando las huellas de cerca apareció otra cosa: el leño que está a un metro 
 **Cuánto cuesta.** Medio mega más de bajada, y la placa trabaja lo mismo: 12,3 ms en el mercado, a 60 cuadros por segundo.
 
 Al cráneo de vaca le quedan rajitas del mismo problema, pero en un hueso viejo parecen grietas.
+
+## 66. La charla es un retrato
+
+Al conversar, el fondo ahora se desenfoca, como en una foto hecha con una buena cámara. También hay un brillo leve alrededor de las luces fuertes, y de día un poco más de contraste.
+
+![Una charla a la mañana y otra a la noche: a la izquierda como era, a la derecha con el fondo desenfocado](devlog/66-camara.jpg)
+
+**El desenfoque** ([lente.js](../src/dibujo/lente.js)). Cada punto de la imagen sabe a qué distancia está. Lo que queda hasta 40 cm detrás de la cara se ve nítido, y de ahí para atrás cada punto se abre en un disco, más grande cuanto más lejos. La cara no mancha el fondo ni el fondo la cara, porque un punto nítido no se mezcla en los discos de los demás. Entra y sale junto con el acercamiento de la cámara.
+
+**El brillo.** Se aparta solo lo que es mucho más claro de lo que entra en la pantalla, se achica cinco veces y se vuelve a sumar. Así un farol brilla de cerca y un poco de lejos. De noche se nota en los faroles y los fogones; de día, las paredes al sol no se lavan. La primera versión hacía brillar hasta el pañuelo de la vendedora al lado de un farol: ahora solo brillan las llamas.
+
+**El contraste** sube solo de día. De noche, el mismo cambio se comía la calle.
+
+Las tres cosas tienen su perilla en los ajustes, en «Imagen». En Liviana, en Media y en los teléfonos el brillo y el desenfoque están apagados.
+
+**Mirar tan de cerca destapó tres defectos viejos:**
+
+- **Puntos rotos.** Apareció una mancha blanca con el centro negro sobre una mujer. Había puntos de la imagen cuya cuenta daba «no es un número», por dividir por cero. Sueltos no se ven, pero la lente los reparte. Salían de tres lados: las plumas que las aves esconden, que miden cero; 16 puntos de la montura de los caballos; y la faja de las mujeres con pollera de tela viva. Ahora no queda ninguno: eran 3.770 en cuatro lugares.
+- **Un cuadradito rojo en la barbilla del señor.** Era el interior de la boca, que asomaba al inclinar la cabeza. En el juego nadie abre la boca, así que ahora ese interior es más chico.
+- **Pilares de colores.** De noche, bajo los arcos, había franjas amarillas, azules y rojas. La luz rebotada viene guardada en una imagen, y en lo muy oscuro la compresión cambiaba el color de a saltos. Donde hay tan poca luz, el color ahora es el del cielo; de día, el tibio de la tierra.
+
+**Cuánto cuesta.** En Alta, con ventana, en una GTX 1650: 0,3 ms de placa siempre, y 0,5 más durante una charla. Sigue a 60 cuadros por segundo.
+
+**Cómo se comprueba.** [lente.mjs](../pruebas/lente.mjs) cuenta los puntos rotos de mañana y de noche, y dibuja el mismo cuadro con y sin lente: la cara tiene que conservar todo su detalle, el fondo perderlo, y el brillo aclarar solo al lado de las luces.

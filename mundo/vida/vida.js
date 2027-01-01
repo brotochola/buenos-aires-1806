@@ -28,7 +28,13 @@ export const MANO = [-.157, 1.40, .536]; // donde queda la mano que lleva el far
 const MEDIO = Uint16Array.from({ length: 256 }, (_, i) => THREE.DataUtils.toHalfFloat(i));
 // el que despues lea el hueso, con getX..getW: getComponent devuelve el numero sin traducir
 export const decimales = g => { const a = g.attributes.skinIndex; if (!a || a.isFloat16BufferAttribute) return g; const H = new Uint16Array(a.count * 4); for (let i = 0; i < a.count; i++) for (let k = 0; k < 4; k++) H[i * 4 + k] = MEDIO[a.getComponent(i, k)]; g.setAttribute('skinIndex', new THREE.Float16BufferAttribute(H, 4)); return g; };
-const L = new GLTFLoader(), trae = u => fetch(new URL(u + '.glb', import.meta.url)).then(r => r.arrayBuffer()).then(async b => { await cede(); return L.parseAsync(b, ''); }).then(r => { r.scene.traverse(o => { if (o.isSkinnedMesh) decimales(o.geometry); }); return r; }), FPS = 24;
+// El interior de la boca: aca no se abre nunca, y al inclinar la cabeza asomaba por la barbilla como un cuadradito rojo. Se achica hacia adentro sin despegarlo de los labios. Son siempre los mismos puntos, los de ese rincon de la foto
+const bocaAdentro = ({ attributes: { position: P, uv: U } }) => {
+  const es = i => U.getX(i) > .757 && U.getY(i) > .862 && Math.abs(P.getX(i)) < .1, clave = i => Math.round(P.getX(i) * 1e5) + ',' + Math.round(P.getY(i) * 1e5) + ',' + Math.round(P.getZ(i) * 1e5), D = [], borde = new Set(); let l = -1;
+  for (let i = 0; i < P.count; i++) if (es(i)) { D.push(i); if (l < 0 || P.getZ(i) > P.getZ(l)) l = i; } else if (P.getY(i) > .6) borde.add(clave(i)); if (l < 0) return;
+  const y = P.getY(l), z = P.getZ(l) - .05, q = D.filter(i => !borde.has(clave(i))); for (const i of q) P.setXYZ(i, P.getX(i) * .65, y + (P.getY(i) - y) * .65, z + (P.getZ(i) - z) * .65);
+};
+const L = new GLTFLoader(), trae = u => fetch(new URL(u + '.glb', import.meta.url)).then(r => r.arrayBuffer()).then(async b => { await cede(); return L.parseAsync(b, ''); }).then(r => { r.scene.traverse(o => { if (o.isSkinnedMesh) { decimales(o.geometry); if (/^piel/.test(o.material.name)) bocaAdentro(o.geometry); } }); return r; }), FPS = 24;
 const RESERVA = { hombre: 4, mujer: 5, senor: 3, senora: 3, forastero: 1 };
 // muchas prendas usan la misma imagen (tejidos, ojos, piel): cada una sube a la placa una sola vez
 function unicas(G) { const V = new Map(); for (const { parser, scene } of G) scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k in m) { const t = m[k]; if (!t?.isTexture) continue; const J = parser.json, a = parser.associations.get(t), i = a && J.textures[a.textures], im = i && J.images[i.extensions?.EXT_texture_webp?.source ?? i.source], n = im && J.bufferViews[im.bufferView]?.byteLength; if (!n) continue;

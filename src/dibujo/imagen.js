@@ -7,7 +7,7 @@
 // Sol en el polvo del aire: en el mismo paso, por cada punto se camina desde la camara hasta lo que se ve, y en cada tranco se pregunta al mapa de sombras si ahi da el sol. Lo que junta se suma al final: por eso bajo la
 // Recova se ven los chorros de luz entre los pilares. Va a media resolucion y se alisa y se amplia junto con la sombra de contacto, asi que cuesta solo la caminata.
 import * as THREE from '../lib/three.js';
-import { tRuido } from './materia.js';
+import { tRuido } from './materia.js'; import { ponerLente, DISCO } from './lente.js';
 
 const TRI = new THREE.BufferGeometry(); TRI.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
 const VERT = 'varying vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', LEE = 'uniform highp sampler2D tD;uniform vec4 K;float hondo(vec2 p){return K.x/(K.y*textureLod(tD,p,0.).r+K.z);}'; // K: para pasar de la profundidad guardada a metros
@@ -28,28 +28,29 @@ float ao=max(0.,1.-s*fuerza*3.6/(r2*r2*r2*float(MUESTRAS))*radio);gl_FragColor=v
 const ALISA = `varying vec2 u;uniform sampler2D tA;uniform vec2 px,va;void main(){vec3 c=textureLod(tA,u,0.).rgb;vec2 s=c.rb,t=vec2(1.);
 for(int i=-3;i<=3;i++){if(i==0)continue;vec3 q=textureLod(tA,u+va*px*float(i),0.).rgb;vec2 w=(1.-abs(float(i))*.18)*max(vec2(0.),1.-abs(q.g-c.g)/vec2(.02*c.g+.03,.4*c.g+.5));s+=q.rb*w;t+=w;}s/=t;gl_FragColor=vec4(s.x,c.g,s.y,1.);} // a la luz del aire le importa poco que el fondo salte: con el peso de la sombra, entre tirante y tirante quedaba a rayas`;
 
-const FINAL = `varying vec2 u;uniform sampler2D tC;uniform float t;
+const FINAL = `varying vec2 u;uniform sampler2D tC,tG;uniform float t,gK,cK;
 #ifdef CONTACTO
-uniform sampler2D tA;uniform vec2 pxA;uniform vec3 hazC;${LEE}
+uniform sampler2D tA,tB;uniform vec2 pxA;uniform vec3 hazC;${LEE}${DISCO}
 vec2 sombra(){float z=hondo(u);vec2 g=u/pxA-.5,f=fract(g),b=(floor(g)+.5)*pxA;vec2 s=vec2(0.),n=vec2(1e-4);
 for(int i=0;i<4;i++){vec2 o=vec2(float(i&1),float(i>>1)),w=mix(1.-f,f,o);vec3 q=textureLod(tA,b+o*pxA,0.).rgb;vec2 k=(w.x*w.y+.02)/(vec2(.02,.3)+abs(q.g-z)/z*vec2(8.,2.));s+=q.rb*k;n+=k;}return s/n;}
 #endif
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 void main(){gl_FragColor=texture2D(tC,u);
 #ifdef CONTACTO
-{vec2 luz=sombra();float a=mix(1.,.3+.7*luz.x,.2+.8*min(gl_FragColor.a,1.)),l=dot(gl_FragColor.rgb,vec3(.3,.59,.11))*EXPONE;gl_FragColor.rgb*=mix(a,1.,.6*smoothstep(.35,1.3,l));gl_FragColor.rgb+=hazC*luz.y;} // al rincon mas tapado le llega igual luz rebotada: el .3. En las hojas (alfa 0, sinContacto en materia.js) casi no va. Al sol pesa menos: ahi casi toda la luz viene derecha, y no del cielo
+{vec2 luz=sombra();float a=mix(1.,.3+.7*luz.x,.2+.8*min(gl_FragColor.a,1.)),l=dot(gl_FragColor.rgb,vec3(.3,.59,.11))*EXPONE;gl_FragColor.rgb*=mix(a,1.,.6*smoothstep(.35,1.3,l));gl_FragColor.rgb+=hazC*luz.y;
+if(foco.y>0.){vec2 e=pxA*.5;float d=(disco(hondo(u))*2.+disco(hondo(u+vec2(e.x,0.)))+disco(hondo(u-vec2(e.x,0.)))+disco(hondo(u+vec2(0.,e.y)))+disco(hondo(u-vec2(0.,e.y))))/6.,m=smoothstep(.25,1.1,d);if(m>0.){vec3 b=vec3(0.);for(int i=0;i<4;i++)b+=textureLod(tB,u+(vec2(float(i&1),float(i>>1))-.5)*pxA,0.).rgb;gl_FragColor.rgb=mix(gl_FragColor.rgb,b*.25,m);}}} // al rincon mas tapado le llega igual luz rebotada: el .3. En las hojas (alfa 0, sinContacto en materia.js) casi no va. Al sol pesa menos: ahi casi toda la luz viene derecha, y no del cielo
 #endif
+if(gK>0.)gl_FragColor.rgb+=textureLod(tG,u,0.).rgb*gK;
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
-vec3 c=gl_FragColor.rgb;float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.22);c=mix(c,c*c*(3.-2.*c),.42);c*=mix(vec3(.96,.985,1.03),vec3(1.03,1.,.955),l);vec2 q=u-.5;c*=1.-dot(q,q)*.55;c+=(h(gl_FragCoord.xy+fract(t)*517.)-.5)*.016;gl_FragColor=vec4(c,1.);}`.replace('EXPONE', 'toneMappingExposure');
+vec3 c=gl_FragColor.rgb;float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.22);c=mix(c,c*c*(3.-2.*c),cK);c*=mix(vec3(.96,.985,1.03),vec3(1.03,1.,.955),l);vec2 q=u-.5;c*=1.-dot(q,q)*.55;c+=(h(gl_FragCoord.xy+fract(t)*517.)-.5)*.016;gl_FragColor=vec4(c,1.);}`.replace('EXPONE', 'toneMappingExposure');
 
 export function ponerImagen(R, esc, cam, muestras) {
   const lienzo = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: muestras, resolveDepthBuffer: false }), malla = new THREE.Mesh(TRI), plana = new THREE.Camera(), uno = v => ({ value: v }); malla.frustumCulled = false; malla.matrixAutoUpdate = false;
-  const K = uno(new THREE.Vector4()), tan2 = uno(new THREE.Vector2()), alto = uno(1), px = uno(new THREE.Vector2()), pxA = uno(new THREE.Vector2()), radio = uno(.7), fuerza = uno(1), haz = uno(new THREE.Vector3()), hazC = uno(new THREE.Color()), tS = uno(null), sM = uno(new THREE.Matrix3()), sA = uno(new THREE.Vector3()), hSol = uno(new THREE.Vector3()), aM = uno(new THREE.Matrix3()), ojo = uno(new THREE.Vector3()), tAlt = uno(null), vA = uno(new THREE.Vector3()), vB = uno(new THREE.Vector3()), M4 = new THREE.Matrix4(), t = uno(0), tC = uno(lienzo.texture), tD = uno(null), tA = uno(null);
+  const K = uno(new THREE.Vector4()), tan2 = uno(new THREE.Vector2()), alto = uno(1), px = uno(new THREE.Vector2()), pxA = uno(new THREE.Vector2()), radio = uno(.7), fuerza = uno(1), haz = uno(new THREE.Vector3()), hazC = uno(new THREE.Color()), tS = uno(null), sM = uno(new THREE.Matrix3()), sA = uno(new THREE.Vector3()), hSol = uno(new THREE.Vector3()), aM = uno(new THREE.Matrix3()), ojo = uno(new THREE.Vector3()), tAlt = uno(null), vA = uno(new THREE.Vector3()), vB = uno(new THREE.Vector3()), M4 = new THREE.Matrix4(), t = uno(0), tC = uno(lienzo.texture), tD = uno(null), tA = uno(null), cK = uno(.42);
   const hace = (fragmentShader, uniforms, defines = {}) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms, defines, depthTest: false, depthWrite: false });
-  const final = hace(FINAL, { tC, tA, tD, K, pxA, t, hazC }), va = uno(new THREE.Vector2()), alisa = hace(ALISA, { tA, px: pxA, va }); let contacto = null, medio = [], w = 4, h = 4;
-  const pinta = (m, rt) => { malla.material = m; const a = R.autoClear; R.autoClear = false; R.setRenderTarget(rt); R.render(malla, plana); R.autoClear = a; };
-  const mide = (a, b) => { w = a; h = b; lienzo.setSize(w, h); px.value.set(1 / w, 1 / h); const c = Math.ceil(w / 2), d = Math.ceil(h / 2); pxA.value.set(1 / c, 1 / d); for (const m of medio) m.setSize(c, d); };
+  const pinta = (m, rt) => { malla.material = m; const a = R.autoClear; R.autoClear = false; R.setRenderTarget(rt); R.render(malla, plana); R.autoClear = a; }, L = ponerLente(pinta, { tC, tA, tD, K, hazC }), final = hace(FINAL, { tC, tA, tD, K, pxA, t, hazC, cK, ...L.usa }), va = uno(new THREE.Vector2()), alisa = hace(ALISA, { tA, px: pxA, va }); let contacto = null, medio = [], w = 4, h = 4;
+  const mide = (a, b) => { w = a; h = b; lienzo.setSize(w, h); px.value.set(1 / w, 1 / h); const c = Math.ceil(w / 2), d = Math.ceil(h / 2); pxA.value.set(1 / c, 1 / d); for (const m of medio) m.setSize(c, d); L.mide(w, h); };
   return {
     lienzo, mide, t,
     muestras(n) { if (lienzo.samples !== n) { lienzo.samples = n; lienzo.dispose(); } },
@@ -66,6 +67,8 @@ export function ponerImagen(R, esc, cam, muestras) {
       const n = cam.near, f = cam.far, e = cam.projectionMatrix.elements; K.value.set(n * f, n - f, f, 0); tan2.value.set(1 / e[0], 1 / e[5]); alto.value = e[5] / 2;
       pinta(contacto, medio[0]); tA.value = medio[0].texture; va.value.set(1, 0); pinta(alisa, medio[1]); tA.value = medio[1].texture; va.value.set(0, 1); pinta(alisa, medio[0]); tA.value = medio[0].texture;
     },
-    final() { pinta(final, null); },
+    lente(brillo, desenfoque) { L.arma(brillo, desenfoque && !!contacto); },
+    // contraste: cuanto se oscurece lo oscuro y se aclara lo claro. brillo: de 0 a 1. cara: metros hasta el que habla. charla: de 0 a 1
+    final(contraste = .42, brillo = 0, cara = 1, charla = 0) { cK.value = contraste; L.corre(brillo * .9, R.toneMappingExposure, cara, charla); pinta(final, null); },
   };
 }

@@ -40,7 +40,6 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 12 | **Piso con huellas** | Hay huellas de carreta, senderos pisados y barro al pie de las paredes, y yuyos escaneados en lugar del pasto pintado |
 | 13 | **Gente mejor de cerca** | La ropa tiene arrugas, costuras y mugre, hay más caras, y los jinetes no parecen de jean |
 | 14 | **Gauchos de la época** | Los hay a pie y a caballo, como en la [pintura de Pueyrredón](referencias/pueyrredon-un-alto-en-la-pulperia-c1860.jpg), con ropa de 1806 |
-| 15 | **Cámara** | Hay brillo leve y más contraste, y el fondo se desenfoca al conversar |
 | 16 | **Gente en las calles alejadas de la plaza** | Al caminar por el centro no se siente vacío |
 | 17 | **Tertulia en una casa rica** | Se entra a una sala con velas y gente que baila minué |
 | 19 | **Muelle de piedra y Alameda** | El muelle está al norte del Fuerte, y la Alameda tiene ombúes chicos y bancos de ladrillo |

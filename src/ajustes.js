@@ -21,6 +21,9 @@ export const GRUPOS = [
     { k: 'resolucion', n: 'Resolución', de: [50, 200, 5], u: '%', valores: [100], rehace: 'imagen' },
     { k: 'puntos', n: 'Puntos por pixel, como mucho', de: [.5, 3, .25], valores: [1, 1, 1.5, 1.5], tactil: 1.25, rehace: 'imagen' },
     { k: 'bordes', n: 'Suavizado de bordes', op: [[0, 'No'], [2, '2 muestras'], [4, '4 muestras'], [8, '8 muestras']], valores: [2, 2, 4, 4], rehace: 'imagen' },
+    { k: 'contraste', n: 'Contraste', de: [0, 200, 10], u: '%', valores: [100] },
+    { k: 'brillo', n: 'Brillo alrededor de las luces', de: [0, 200, 10], u: '%', valores: [0, 0, 100, 100], tactil: 0, rehace: 'oclusion' }, // lente.js
+    { k: 'desenfoque', n: 'Fondo desenfocado al conversar (pide la oclusión en vivo)', de: SI, valores: [0, 0, 1, 1], tactil: 0, rehace: 'oclusion' },
     { k: 'tope', n: 'Tope de cuadros', op: [[0, 'Sin tope'], [30, '30 por segundo'], [60, '60 por segundo']], valores: [0] },
     { k: 'solo', n: 'Bajar la resolución si va lento', de: SI, valores: [0] }, // prendido solo en Automatica: ver calcula()
   ]],
