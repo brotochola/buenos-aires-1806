@@ -32,8 +32,10 @@ import { porVista, mirar, entra, recorta, congela, soloLoQueSeVe, SOLO_SOMBRA } 
 import { juntar, repasa, atajo, LOTES } from './juntar.js';
 import { sombraDeFaroles } from './faroles.js';
 import { ponerEstreno } from './estreno.js';
+import { usaMemoria } from '../../mundo/vida/tela_nucleo.js';
 
-const { lienzo: LZ, mapa: MAPA, puerto, E, tactil, sync } = self.inicio, dice = (t, d) => postMessage({ t, ...d });
+const { lienzo: LZ, mapa: MAPA, puerto, memoria, E, tactil, sync } = self.inicio, dice = (t, d) => postMessage({ t, ...d });
+usaMemoria(memoria); // donde la fisica mueve la ropa
 let { pantalla } = self.inicio; Object.assign(A, calcula(E.calidad, E.toques, tactil)); // los ajustes del dibujo: ajustes.js
 // lo que manda la fisica se lee sin copiar ('hold'): se agarra el ultimo buffer y se devuelve en el mismo cuadro
 const S = joinSync(sync, { hold: ['reloj'] }), mando = S.cols.mando;
@@ -615,6 +617,7 @@ const CERCANOS = [], PICAN = []; let tP = 0;
 function junto(q) { reparte(q.todas, q.n, cam.position, [{ L: [q.M], hasta: 14 }, { L: [q.F], hasta: q.r }], 5); q.M.visible = q.M.count > 0; q.F.visible = q.F.count > 0; }
 let cuelga = null; async function poblar(cuerpos) {
   V = await cuerpos; V.sueltos = ponerSueltos({ F: V.fauna, piso, libre: (x, z) => !choca(x, z) }); V.grupo.visible = false; /* aparecen todos juntos y vestidos: ver gente(), abajo */ esc.add(V.grupo);
+  puerto.onmessage = ({ data: d }) => d.t === 'telas' && V.ropa.enchufa(d.L); puerto.postMessage(V.ropa.moldes()); // la ropa de los de cerca la mueve la fisica
   const pone1 = (s, x, z, g) => { s.caja.position.set(x, piso(x, z), z); s.caja.rotation.y = g; return s; }, az2 = L => L[Math.floor(azar() * L.length)], P = Math.PI;
   for (const v of VECINOS) { const s = V.persona(v.q, 'Idle_Loop', { rol: 'vecino', i: v.i, j: v.j }), [x, z, g] = v.rutina[1]; pone1(s, x, z, g); s.id = v.id; s.caja.scale.setScalar(1); }
   for (const { q, x, z, g, rol } of parados()) pone1(V.persona(q, azar() < .6 ? 'Idle_Talking_Loop' : 'Idle_Loop', { rol }), x, z, g); // el mercado: los que venden parados y los que compran
@@ -695,7 +698,7 @@ function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino en
   tP += dt; for (const { M, L, o } of PICAN) { if (M.boundingSphere.center.distanceTo(cam.position) > 90) continue; const e = new THREE.Euler(); L.forEach((l, i) => { const k = Math.sin(tP * (.5 + (i % 5) * .09) + i * 2.4), c = k > .25 ? Math.max(0, Math.sin(tP * 7 + i)) * .55 : 0; v0.set(l[0], l[1], l[2]); qt.setFromEuler(e.set(c, l[3] + Math.sin(tP * .21 + i * 3) * .7, 0, 'YXZ')); v1.setScalar(l[4]); M.setMatrixAt(i, mt4.compose(v0, qt, v1).multiply(o.matrixWorld)); }); M.instanceMatrix.needsUpdate = true; }
   if (V.propio) { // el cuerpo propio: vida.js mezcla los pasos segun la velocidad
     const s = V.propio; s.caja.position.set(YO.p.x, YO.pie, YO.p.z); V.anda(s, dt, entre('yo', 1), ACT.yo[2], giro('yo', 0)); s.fuera = !YO.va; s.sombra = YO.t < .02 || cam.position.distanceTo(YO.p) < .85; }
-  HAB?.cuadro(cam.position, dt, YO.p, E.dios || E.orbita, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), prende > .02); etapa(D.ANIMA); V.sueltos.cuadro(dt, E.dios || E.orbita ? null : YO.p, prende > .02); V.actualiza(dt, cam.position, E.gente); llevar(); eligeFaroles(dt); parroquia(dt); mesa(dt);
+  HAB?.cuadro(cam.position, dt, YO.p, E.dios || E.orbita, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), prende > .02); etapa(D.ANIMA); V.sueltos.cuadro(dt, E.dios || E.orbita ? null : YO.p, prende > .02); { const hora = tAnt + (tAct - tAnt) * mez; V.actualiza(dt, cam.position, E.gente, hora); V.publicaRopa(S.cols.vestidos, hora); S.commit('vestidos'); } llevar(); eligeFaroles(dt); parroquia(dt); mesa(dt);
 }
 
 // ---------- el pasto se aplasta por donde pasa alguien: el que juega, un pie de cada lado; y la gente y los animales que esten cerca, unos pocos en cada cuadro ----------

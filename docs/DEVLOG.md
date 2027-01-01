@@ -1450,3 +1450,39 @@ Lo mismo se hizo con la caña, los cardos y la lengua de vaca, que perdían entr
 **El primer intento cortaba los tallos.** Un tallo redondo con pocos triángulos se aplasta hasta desaparecer, y el diente de león quedaba con la flor en el aire. Ahora ninguna pieza puede acortarse ni afinarse de más.
 
 **Lo que cuesta.** Más hojas son más puntos para pintar. La escena, en milisegundos de placa (GTX 1650, Alta, con ventana): en la quinta pasa de 7,5 a 8,0; en el alfalfar, de 9,9 a 10,3; en el vado, de 5,8 a 6,1; en el cardal queda igual.
+
+## 62. La ropa con física, en el juego
+
+Facundo la miró en el editor y dijo que sí. Ahora la llevan en el juego todas las polleras, los rebozos y los ponchos que están cerca: hasta 9,5 metros en Alta y Máxima, y hasta 6,5 en Media. En Liviana y en los teléfonos queda apagada. Se cambia en el panel, en "Ropa con física, hasta".
+
+![Arriba, veinte personas caminando pegadas a la cámara. Abajo, un poncho en cinco momentos del mismo paso](devlog/62-ropa.jpg)
+
+**Cómo está armado.** En el juego hay hasta veinte cuerpos enteros, los de cerca, y se van turnando entre la gente. Cada uno tiene su tela hecha desde la carga, así que jugando no se crea nada. Dos hilos se reparten el trabajo:
+
+| Hilo | Qué hace |
+|---|---|
+| La física ([vestidos.js](../src/vestidos.js)) | Calcula la tela 30 veces por segundo, media gente en un paso y media en el siguiente. Apunta siempre a la postura del paso que viene, para que el dibujo nunca tenga que esperarla |
+| El dibujo ([vestuario.js](../mundo/vida/vestuario.js)) | Dice quién está en cada cuerpo y en qué momento del paso va. Lee la tela de la memoria compartida y le cuelga la ropa fina |
+
+**La ropa viene cosida.** El editor tarda un rato en armar cada prenda: le saca la piel que queda tapada, rehace las camisas y busca en qué lugar de la red cae cada punto. Hacer eso en la carga del juego era mucho. Ahora se hace una sola vez, con [ropa_hornear.mjs](../mundo/vida/ropa_hornear.mjs), y el juego baja el resultado: 1,9 MB para los ocho tipos de persona. De paso llegan al juego las camisas y los chalecos que no dejan asomar la piel, y el rebozo atado de la negra. Ese también se puso en las versiones de lejos, porque si no cambiaba de golpe al acercarse.
+
+**La tela tiene que nacer con el cuerpo adentro.** Cuando alguien se acerca, casi siempre está a mitad de un paso. Si la pollera arranca ahí, una pierna puede quedar del lado de afuera, y no vuelve a entrar nunca. Por eso arranca como se cosió, con la persona quieta, y en doce cálculos seguidos se la lleva a la postura en que está. Se muestra recién cuando terminó.
+
+**La sombra la hace la red.** Las sombras de la gente se dibujan con una versión simple del cuerpo, y esa tenía la ropa dura: aparecían manchas oscuras en la pollera, que eran la sombra de una pollera que no estaba ahí. Ahora el cuerpo hace sombra sin la ropa, y la de la ropa la hace la red de la tela.
+
+**Un error que solo se veía en Liviana.** Con la física apagada, la ropa desaparecía: quedaban la camisa, la cabeza y los pies. La tabla de la tela estaba vacía, de ahí salía un número roto, y mezclarlo al 0 % alcanza para arruinar la cuenta. En Alta no se notaba, porque la tabla ya estaba llena. Lo mismo con las piernas: la pantorrilla que le agregué a las mujeres atraviesa la pollera dura, así que aparece solo cuando la tela está viva. Las dos cosas las mira ahora la prueba.
+
+**Cuánto cuesta.** Con veinte personas caminando a menos de seis metros, todas con tela (Alta, GTX 1650, con ventana):
+
+| | Sin ropa viva | Con ropa viva |
+|---|---|---|
+| Cuadros por segundo | 60 | 60 |
+| Hilo de física, por paso | 2,3 ms | 5,9 ms |
+| Hilo de dibujo | 11,0 ms | 11,8 ms |
+| Placa | 15,9 ms | 16,1 ms |
+
+En el mercado, con la gente como viene, la placa pasa de 11,8 a 12,4 ms.
+
+**Cómo se comprueba.** [vestidos.mjs](../pruebas/vestidos.mjs) junta a esos veinte y mira cuatro segundos, dos veces. En más de 20 mil miradas ninguna pierna quedó afuera de la pollera y ningún nudo se escapó. La física y el dibujo tienen a cada uno en la misma postura, con 2 centímetros de diferencia en el peor momento.
+
+**Lo que falta.** El saco (22) todavía no tiene física. Los que andan a caballo y los que están sentados llevan la ropa dura.

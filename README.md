@@ -44,7 +44,7 @@ En la raíz están la página (`index.html`) y seis carpetas. No hay build: lo q
 | `oeste/` | El campo: relieve, arroyos, quintas, chacras, ranchos y quién vive ahí. Sale del mapa |
 | `plantas/` | Parrales, macetas, enredaderas y frutales del centro, y las plantas de hojas de verdad que usan la ciudad y el campo |
 | `animales/` | Todos los animales, los que montan, y qué hace cada uno |
-| `vida/` | Gente y carretas: los modelos, quién es cada uno (`vecinos.js`), qué dice (`personas.js`). `muestra.html` los muestra juntos. `personajes.html` es el editor de personajes: caras, gestos, ropa con física y cuánto cuesta cada uno |
+| `vida/` | Gente y carretas: los modelos, quién es cada uno (`vecinos.js`), qué dice (`personas.js`). `muestra.html` los muestra juntos. `vestuario.js` y `ropa/` son la ropa con física de los que están cerca. `personajes.html` es el editor de personajes: caras, gestos, ropa con física y cuánto cuesta cada uno |
 | `carteles/` | Los nombres de calles y negocios, y en qué pared va cada uno |
 | `mapa/` | El mapa de 1806 en código, del río a Flores |
 | `tuneles/` | Los túneles: bajo el Cabildo, la Manzana de las Luces y la plaza. `trazado.js` tiene la red en números, y `cavar.mjs` saca de ahí las mallas con su luz, en piezas |

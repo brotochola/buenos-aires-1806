@@ -6,7 +6,7 @@
 //   recorta()         una vez por cuadro, justo antes de dibujar
 //   entra(x, y, z, r) si una esfera toca la vista; entraSombra, si la toca la sombra de alguien
 //   envia(a, n)        manda a la placa solo los primeros n lugares de una columna, y no la columna entera
-//   perezoso(o)       mientras `o` no se ve, no se recalculan las matrices de lo que tiene adentro (los huesos, sobre todo)
+//   perezoso(o)       mientras `o` no se ve, no se recalculan las matrices de lo que tiene adentro (los huesos, sobre todo). Y si tiene o.puesto, tampoco: ya las calculo otro en este cuadro
 //   congela(o)        lo que no se mueve nunca: su matriz se calcula una sola vez, y despues ni se recorre
 //   soloLoQueSeVe(e)  lo que esta apagado tampoco se recorre: su posicion se calcula al volver a prenderlo
 import * as THREE from '../lib/three.js';
@@ -57,7 +57,7 @@ export function recorta() {
 }
 
 const base = THREE.Object3D.prototype.updateMatrixWorld;
-export const perezoso = o => { o.updateMatrixWorld = function (f) { if (this.visible) base.call(this, f); }; return o; };
+export const perezoso = o => { o.updateMatrixWorld = function (f) { if (this.visible && !this.puesto) base.call(this, f); }; return o; };
 // three.js recorre toda la escena en cada cuadro para rehacer las posiciones, tambien lo apagado: de 10.000 objetos, 8.000. Era 1 ms del hilo.
 // enCuadro: solo en ese recorrido. Quien pide una posicion a mano (updateMatrixWorld(true), getWorldPosition) la recibe siempre al dia
 let enCuadro = false; THREE.Object3D.prototype.updateMatrixWorld = function (f) { if (enCuadro && !this.visible) { if (f) this.matrixWorldNeedsUpdate = true; return; } base.call(this, f); };

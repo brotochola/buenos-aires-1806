@@ -53,6 +53,7 @@ export const TONO = ['#3f7d4e', '#d39a2c', '#b8452a'];
 // sab-polyfill junta las columnas que van de un hilo a otro en un SharedArrayBuffer con tres lugares: uno lo llena el que escribe, otro lo mira el que lee y el del medio espera.
 // commit() y pull() cambian el propio por el del medio: nadie espera a nadie, y nunca se lee un paso a medio escribir. Nada llega solo: el que lee llama a pull().
 export const MAXG = 420, MAXC = 256; // personas y objetos sueltos, como maximo
+export const MAXV = 24, VE = { S: 0, MS: 1, CAB: 2, POR: 17, TURNO: 0, CUAL: 1, CLIP: 2, T: 3, ANTES: 4, T_ANTES: 5, MEZ: 6, VEL: 7, X: 8, Z: 9, GIRO: 10, VX: 11, VZ: 12, VG: 13, CAB_GIRA: 14, CAB_SUBE: 15, TALLE: 16 }; // S y MS: la hora que se esta dibujando. Despues, POR numeros por cuerpo. TURNO: cambia cuando el cuerpo pasa a otra persona; 0 si no lo usa nadie
 export const COLUMNAS = {
   mando: { len: 24, type: 'f32', writer: 'main', readers: ['fisica', 'pinta'] },            // teclas, mirada y modo (indices en M)
   reloj: { len: 3, type: 'f32', writer: 'fisica', readers: ['pinta'] },                    // hora del paso (segundos, milisegundos) y ultimo salto de vista atendido
@@ -61,6 +62,7 @@ export const COLUMNAS = {
   gente: { len: MAXG * 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },  // x y z giro
   carro: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },         // la carreta en viaje: x y z giro
   cosas: { len: MAXC * 7, type: 'f32', stride: 7, writer: 'fisica', readers: ['pinta'] },  // x y z + cuaternion
+  vestidos: { len: VE.CAB + MAXV * VE.POR, type: 'f32', writer: 'pinta', readers: ['fisica'] }, // los que estan cerca y llevan ropa con fisica: quien, donde y en que momento de que animacion (indices en VE)
   sitio: { len: 32, type: 'f32', writer: 'fisica', readers: ['main'] },                    // cuatro veces por segundo: posicion para guardar y medidas
   medidas: { len: 48, type: 'f32', writer: 'pinta', readers: ['main'] },                   // dos veces por segundo: cuadros, tiempos, dibujos
 };
@@ -71,7 +73,7 @@ export const HOMBRO = .42, ALTO = 1.52;
 export const detras = (o, yaw, pit, d) => { const h = Math.cos(pit), s = Math.sin(yaw), c = Math.cos(yaw), k = Math.min(1, d / 2); o[0] = c * HOMBRO * k + s * h * d; o[1] = -Math.sin(pit) * d; o[2] = -s * HOMBRO * k + c * h * d; return o; };
 
 // ---------- tiempos: en que se parte el trabajo de cada hilo. Cada hilo escribe sus milisegundos desde el lugar T_* de su columna ----------
-export const ETAPAS_FISICA = ['El que camina', 'Gente que camina', 'Carreta', 'Rapier: choques y empujones', 'Leer los objetos', 'Escribir las columnas'];
+export const ETAPAS_FISICA = ['El que camina', 'Gente que camina', 'Carreta', 'Rapier: choques y empujones', 'Ropa con física', 'Leer los objetos', 'Escribir las columnas'];
 export const ETAPAS_DIBUJO = ['Recibir y mezclar pasos', 'Cámara y ajustes', 'Detalle según distancia', 'Ubicar gente y objetos', 'Animar gente y animales', 'Sombras', 'Escena', 'Oclusión en vivo', 'Color final', 'Minimapa'];
 export const D = { RECIBE: 0, CAMARA: 1, DETALLE: 2, UBICA: 3, ANIMA: 4, SOMBRAS: 5, ESCENA: 6, OCLUSION: 7, FINAL: 8, MAPA: 9 }; // de SOMBRAS a FINAL trabaja tambien la placa
 export const T_FISICA = 8, T_ENVIO = 16, T_DIBUJO = 16, T_PLACA = 28, T_LLEGADA = 36;

@@ -1,4 +1,4 @@
-// Ropa con fisica en vivo: la pollera, el rebozo y el poncho. Prototipo (BACKLOG 45): por ahora la usa solo el editor, mundo/vida/personajes.html.
+// Ropa con fisica en vivo: la pollera, el rebozo y el poncho. La usan el editor (personajes.html), que ademas saca las redes de los modelos, y el juego (vestuario.js), que las trae ya hechas.
 //
 // La idea: la tela que se ve tiene miles de puntos, demasiados para calcular en cada cuadro. Se simula una red gruesa, de unos cientos de nudos,
 // y la placa le cuelga encima la tela fina, con sus pliegues. El procesador hace la fisica; la placa, la deformacion.
@@ -37,7 +37,7 @@ export function redManto(K, L, reposo, { ancho, alto, agarre, cabeza, juego = 1.
   const plano = (a, b) => Math.hypot((a % K - b % K) * du, (Math.floor(a / K) - Math.floor(b / K)) * dv), cede = (a, b, r) => Math.max(r * 1.02, Math.min(plano(a, b), r * juego)), orilla = P => P.filter(([a, b]) => [a, b].every(i => i % K === 0 || i % K === K - 1) || [a, b].every(i => i >= N - K));
   // el ancla de cada nudo es el cosido mas cercano, midiendo por encima de la tela
   const ancla = new Int32Array(N), cuelga = new Float32Array(N).fill(9), cos = [...fijo.keys()].filter(i => fijo[i]); for (let i = 0; i < N; i++) for (const c of cos) { const d = plano(i, c); if (d < cuelga[i]) { cuelga[i] = d; ancla[i] = c; } }
-  return { K, L, cerrada: false, reposo, ...lleva, fijo, ancla, cuelga, cuerpo: Float32Array.from({ length: N }, (_, i) => 14 + 700 * cabeza[i] ** 2),
+  return { K, L, cerrada: false, reposo, ...lleva, con: { ancho, alto, agarre, cabeza, juego }, fijo, ancla, cuelga, cuerpo: Float32Array.from({ length: N }, (_, i) => 14 + 700 * cabeza[i] ** 2),
     hilos: [{ corto: .88, tope: cede, vuelve: .12, pares: pares(0, 1) }, { corto: .84, tope: cede, vuelve: .10, pares: pares(1, 0) }, { corto: .78, tope: 1.15, vuelve: .03, pares: [...pares(1, 1), ...pares(-1, 1)] },
       { corto: .74, tope: 1.40, vuelve: .05, pares: pares(0, 2) }, { corto: .74, tope: 1.40, vuelve: .05, pares: pares(2, 0) }, { corto: .92, tope: 1.06, vuelve: .15, pares: orilla([...pares(1, 0), ...pares(0, 1)]) }] };
 }
@@ -132,19 +132,19 @@ function plancha(g, P, Q, tope, quieta = false) {
 function base(M) { const no = new THREE.Vector3(M[3], M[4], M[5]).normalize(), tu = new THREE.Vector3(M[6], M[7], M[8]); tu.addScaledVector(no, -tu.dot(no)).normalize(); return [no, tu, new THREE.Vector3().crossVectors(tu, no)]; }
 
 // ---------- el material: la placa cuelga la tela fina de la red ----------
-// tRed: la tabla en una textura, 3 texeles por nudo. uFisica: 0 la mueven los huesos, como hoy; 1 la mueve la red
+// tRed: la tabla en una textura, 3 texeles por nudo. uFisica: 0 la mueven los huesos, y la tabla no se mira: si nunca se calculo esta en cero, y de ahi salen numeros rotos; 1 la mueve la red. uLugar: desde donde se cuenta la red, y en la cuarta cuanto mide la persona contra el modelo
 const LEE = `
-uniform sampler2D tRed;uniform vec2 uRed;uniform float uFisica;attribute vec3 lugar,aparta,mira;vec3 telaP,telaN;
+uniform sampler2D tRed;uniform vec2 uRed;uniform float uFisica;uniform vec4 uLugar;attribute vec3 lugar,aparta,mira;vec3 telaP,telaN;
 void cuelgaTela(){ivec2 K=ivec2(uRed);vec2 f=fract(lugar.xy);ivec2 a=ivec2(floor(lugar.xy));a.x%=K.x;ivec2 b=ivec2((a.x+1)%K.x,min(a.y+1,K.y-1));vec4 w=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);
 #define NUDO(c) (texelFetch(tRed,ivec2(a.x*3+c,a.y),0).xyz*w.x+texelFetch(tRed,ivec2(b.x*3+c,a.y),0).xyz*w.y+texelFetch(tRed,ivec2(a.x*3+c,b.y),0).xyz*w.z+texelFetch(tRed,ivec2(b.x*3+c,b.y),0).xyz*w.w)
-vec3 n=normalize(NUDO(1)),u=NUDO(2);u=normalize(u-n*dot(u,n));vec3 v=cross(u,n);telaP=NUDO(0)+u*aparta.x+v*aparta.y+n*aparta.z;telaN=u*mira.x+v*mira.y+n*mira.z;}`;
+vec3 n=normalize(NUDO(1)),u=NUDO(2);u=normalize(u-n*dot(u,n));vec3 v=cross(u,n);telaP=(NUDO(0)+u*aparta.x+v*aparta.y+n*aparta.z)*uLugar.w+uLugar.xyz;telaN=u*mira.x+v*mira.y+n*mira.z;}`;
 // adelanta: cuantos metros mas cerca de la camara se la cuenta al decidir que tapa a que. Es para que no asome por un pelo la ropa de abajo; el dibujo no se mueve
 export function tinteFisico(material, uniformes, adelanta = 0) {
   const otro = material.onBeforeCompile, clave = material.customProgramCacheKey?.call(material) ?? ''; material.onBeforeCompile = (s, r) => {
-    otro?.call(material, s, r); Object.assign(s.uniforms, uniformes);
+    otro?.call(material, s, r); Object.assign(s.uniforms, { uLugar: { value: new THREE.Vector4(0, 0, 0, 1) } }, uniformes);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + LEE)
-      .replace('#include <skinnormal_vertex>', '#include <skinnormal_vertex>\n#ifdef USE_SKINNING\ncuelgaTela();objectNormal=mix(normalize(objectNormal),normalize(mat3(bindMatrixInverse)*telaN),uFisica*lugar.z);\n#endif')
-      .replace('#include <skinning_vertex>', `#include <skinning_vertex>\n#ifdef USE_SKINNING\n${/skinnormal_vertex/.test(s.vertexShader) && !/USE_DISPLACEMENTMAP/.test(s.vertexShader) ? '' : 'cuelgaTela();'}transformed=mix(transformed,(bindMatrixInverse*vec4(telaP,1.)).xyz,uFisica*lugar.z);\n#endif`);
+      .replace('#include <skinnormal_vertex>', '#include <skinnormal_vertex>\n#ifdef USE_SKINNING\nif(uFisica>0.){cuelgaTela();objectNormal=mix(normalize(objectNormal),normalize(mat3(bindMatrixInverse)*telaN),uFisica*lugar.z);}\n#endif')
+      .replace('#include <skinning_vertex>', `#include <skinning_vertex>\n#ifdef USE_SKINNING\nif(uFisica>0.){${/skinnormal_vertex/.test(s.vertexShader) && !/USE_DISPLACEMENTMAP/.test(s.vertexShader) ? '' : 'cuelgaTela();'}transformed=mix(transformed,(bindMatrixInverse*vec4(telaP,1.)).xyz,uFisica*lugar.z);}\n#endif`);
     if (adelanta) s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n{vec4 q=projectionMatrix*vec4(mvPosition.xyz*(1.-${adelanta.toFixed(4)}/length(mvPosition.xyz)),1.);gl_Position.z=q.z/q.w*gl_Position.w;}`);
   }; material.customProgramCacheKey = () => clave + 'tela' + adelanta; return material;
 }

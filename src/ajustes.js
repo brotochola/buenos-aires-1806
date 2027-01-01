@@ -32,6 +32,7 @@ export const GRUPOS = [
   ]],
   ['Gente: con cuánto detalle', [
     { k: 'genteEntera', n: 'Cuerpo entero, hasta', de: [0, 30, .5], u: 'm', valores: [5, 6.5, 9.5, 9.5] },
+    { k: 'ropaFisica', n: 'Ropa con física, hasta', de: [0, 30, .5], u: 'm', valores: [0, 6.5, 9.5, 9.5], tactil: 0 }, // solo los de cuerpo entero
     { k: 'genteSimple', n: 'Cuerpo simple, hasta', de: [0, 100, 1], u: 'm', valores: [14, 17, 24, 24] },
     { k: 'genteNada', n: 'Se ve hasta', de: [40, 400, 10], u: 'm', valores: [220] },
   ]],

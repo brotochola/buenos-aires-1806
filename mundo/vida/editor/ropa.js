@@ -61,11 +61,12 @@ export function completaMujer(T, piel) {
 }
 
 // ---------- lo que la fisica necesita de cada modelo ----------
-const PLEGADO = { sopla: 3.2, roce: .10, margen: .010, brazos: 6 }, chocaCon = (cual, red) => cual !== 'manto' ? PIERNAS : red.geoFlecos ? EN_PANTALON : EN_POLLERA;
+const PLEGADO = { sopla: 3.2, roce: .10, margen: .010, brazos: 6 }; export const chocaCon = (cual, red) => cual !== 'manto' ? PIERNAS : red.geoFlecos ? EN_PANTALON : EN_POLLERA, opcionesDe = cual => cual === 'manto' ? PLEGADO : {};
+export const cuantoAdelanta = (cual, red) => cual !== 'manto' ? 0 : red.geo.attributes.plano ? .010 : .022; // ver tinteFisico(), en tela.js. El rebozo atado se simulo con lugar para la blusa, y no necesita tanto: con mas, taparia las puntas del pañuelo, que le caen encima
 const hecha = red => red.hecha ??= compila(red); // la receta en la memoria de los dos hilos. Aparte, porque la usan el que calcula y el que cuelga
 // La tabla de sus animaciones y sus telas, sin nada de three.js: se manda una sola vez
 export function molde(T, cual) {
-  const L = redesDe(T, cual), telas = Object.fromEntries(Object.entries(L).map(([c, red]) => [c, { red: hecha(red), inversas: Float32Array.from(red.inversas.flatMap(M => M.elements)), choca: chocaCon(c, red), opciones: c === 'manto' ? PLEGADO : {} }]));
+  const L = redesDe(T, cual), telas = Object.fromEntries(Object.entries(L).map(([c, red]) => [c, { red: hecha(red), inversas: Float32Array.from(red.inversas.flatMap(M => M.elements)), choca: chocaCon(c, red), opciones: opcionesDe(c) }]));
   T.tabla ??= (() => { const todos = Object.entries(L).flatMap(([c, red]) => [...red.huesos, ...chocaCon(c, red).flatMap(([a, b]) => [a, b])]).flatMap(n => T.raiz.getObjectByName(n) ? [n] : [n + '_l', n + '_r']); return graba(T.raiz, T.mz, CLIPS.map(c => T.clips[c]), [...new Set([...todos, 'neck_01', 'head'])]); })(); return { tabla: T.tabla, telas };
 }
 
@@ -73,7 +74,7 @@ export function molde(T, cual) {
 export function cose(red, prendas, cual) { // prendas: las mallas que lleva. Con poncho son dos: el paño y los flecos
   const { K, L } = red, colgado = creaColgado(hecha(red)), tRed = new THREE.DataTexture(colgado.tabla, K * 3, L, THREE.RGBAFormat, THREE.FloatType), choca = chocaCon(cual, red);
   const U = { tRed: { value: tRed }, uRed: { value: new THREE.Vector2(K, L) }, uFisica: { value: 0 } }, flecos = red.geoFlecos && prendas.find(o => o.name === 'flecos'), malla = prendas.find(o => o !== flecos), mallas = [[malla, red.geo]]; if (flecos) mallas.push([flecos, red.geoFlecos]); const antes = mallas.map(([o]) => o.geometry);
-  const adelanta = cual !== 'manto' ? 0 : red.geo.attributes.plano ? .010 : .022; /* el rebozo atado se simulo con lugar para la blusa, y no necesita tanto. Con mas, taparia las puntas del pañuelo, que le caen encima */
+  const adelanta = cuantoAdelanta(cual, red);
   for (const [o, geo] of mallas) { o.geometry = geo; tinteFisico(o.material, U, adelanta); o.material.needsUpdate = true; o.customDepthMaterial = tinteFisico(new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }), U); }
   const t = { cual, red, malla, choca, colgado, tRed, U, tela: null, dibujo: null, suelta() { tRed.dispose(); colgado.suelta(); muestraRed(t, false); for (const [o] of mallas) o.customDepthMaterial.dispose(); }, descose() { t.suelta(); mallas.forEach(([o], i) => { o.material = o.userData.original.clone(); o.geometry = antes[i]; o.customDepthMaterial = undefined; }); } }; return t;
 }
