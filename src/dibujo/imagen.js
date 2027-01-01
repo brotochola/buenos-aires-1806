@@ -45,14 +45,21 @@ if(gK>0.)gl_FragColor.rgb+=textureLod(tG,u,0.).rgb*gK;
 #include <colorspace_fragment>
 vec3 c=gl_FragColor.rgb;float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.22);c=mix(c,c*c*(3.-2.*c),cK);c*=mix(vec3(.96,.985,1.03),vec3(1.03,1.,.955),l);vec2 q=u-.5;c*=1.-dot(q,q)*.55;c+=(h(gl_FragCoord.xy+fract(t)*517.)-.5)*.016;gl_FragColor=vec4(c,1.);}`.replace('EXPONE', 'toneMappingExposure');
 
+// El fotometro: cuanta luz hay en lo que se ve. La imagen se resume en 24 x 14 cuadritos, cada uno con el promedio de 16 puntos (del logaritmo: asi mide el ojo), y se lee sin frenar la placa: llega dos o tres cuadros despues
+const ANCHO = 24, ALTO = 14, FOTOMETRO = `varying vec2 u;uniform sampler2D tC;void main(){float s=0.;for(int i=0;i<16;i++){vec2 o=(vec2(float(i&3),float(i>>2))+.5)/4.-.5;s+=log2(clamp(dot(textureLod(tC,u+o/vec2(${ANCHO}.,${ALTO}.),0.).rgb,vec3(.3,.59,.11)),1e-4,8.));}gl_FragColor=vec4((s/16.+14.)/17.);}`;
+
 export function ponerImagen(R, esc, cam, muestras) {
   const lienzo = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: muestras, resolveDepthBuffer: false }), malla = new THREE.Mesh(TRI), plana = new THREE.Camera(), uno = v => ({ value: v }); malla.frustumCulled = false; malla.matrixAutoUpdate = false;
   const K = uno(new THREE.Vector4()), tan2 = uno(new THREE.Vector2()), alto = uno(1), px = uno(new THREE.Vector2()), pxA = uno(new THREE.Vector2()), radio = uno(.7), fuerza = uno(1), haz = uno(new THREE.Vector3()), hazC = uno(new THREE.Color()), tS = uno(null), sM = uno(new THREE.Matrix3()), sA = uno(new THREE.Vector3()), hSol = uno(new THREE.Vector3()), aM = uno(new THREE.Matrix3()), ojo = uno(new THREE.Vector3()), tAlt = uno(null), vA = uno(new THREE.Vector3()), vB = uno(new THREE.Vector3()), M4 = new THREE.Matrix4(), t = uno(0), tC = uno(lienzo.texture), tD = uno(null), tA = uno(null), cK = uno(.42);
   const hace = (fragmentShader, uniforms, defines = {}) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms, defines, depthTest: false, depthWrite: false });
   const pinta = (m, rt) => { malla.material = m; const a = R.autoClear; R.autoClear = false; R.setRenderTarget(rt); R.render(malla, plana); R.autoClear = a; }, L = ponerLente(pinta, { tC, tA, tD, K, hazC }), final = hace(FINAL, { tC, tA, tD, K, pxA, t, hazC, cK, ...L.usa }), va = uno(new THREE.Vector2()), alisa = hace(ALISA, { tA, px: pxA, va }); let contacto = null, medio = [], w = 4, h = 4;
   const mide = (a, b) => { w = a; h = b; lienzo.setSize(w, h); px.value.set(1 / w, 1 / h); const c = Math.ceil(w / 2), d = Math.ceil(h / 2); pxA.value.set(1 / c, 1 / d); for (const m of medio) m.setSize(c, d); L.mide(w, h); };
+  const fotometro = hace(FOTOMETRO, { tC }), chico = new THREE.WebGLRenderTarget(ANCHO, ALTO, { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), cuadritos = new Uint8Array(ANCHO * ALTO * 4), orden = new Uint8Array(ANCHO * ALTO); let leyendo = false, turno = 0;
+  const luz = { hay: null, n: 0 }; // hay: cuanta luz, en pasos de al doble (log2). n: cuantas veces se midio
+  const midio = () => { leyendo = false; for (let i = 0; i < orden.length; i++) orden[i] = cuadritos[i * 4]; orden.sort(); const a = orden.length * .2 | 0, b = orden.length - a; let s = 0; for (let i = a; i < b; i++) s += orden[i]; luz.hay = s / (b - a) / 255 * 17 - 14; luz.n++; }; // sin el quinto mas oscuro ni el mas claro: ni el saco del que juega ni el cielo mandan
   return {
-    lienzo, mide, t,
+    lienzo, mide, t, luz,
+    fotometro(ya) { if (leyendo || !ya && turno++ % 6) return; leyendo = true; pinta(fotometro, chico); R.readRenderTargetPixelsAsync(chico, 0, 0, ANCHO, ALTO, cuadritos).then(midio, () => { leyendo = false; }); },
     muestras(n) { if (lienzo.samples !== n) { lienzo.samples = n; lienzo.dispose(); } },
     contacto(si, r, n, f) { // r: radio en metros; n: puntos que mira alrededor; f: fuerza
       radio.value = r; fuerza.value = f; const era = !!contacto; if (si === era && (!si || contacto.defines.MUESTRAS === n)) return; contacto?.dispose(); contacto = null; for (const m of medio) m.dispose(); medio = [];

@@ -1681,3 +1681,20 @@ Salió en siete intentos, y cada uno enseñó algo sobre cómo cae un paño grue
 De paso se arregló algo que no se había visto: corriendo, la pierna atravesaba el saco hasta 6 cm. Ahora, nada. Cuesta 0,13 milésimas de segundo por cuadro, y es para una sola persona.
 
 **Falta:** la sombra del jugador en el piso todavía usa el vaivén grabado.
+
+
+## 74. Las calles en sombra dejaron de ser negras
+
+Con gente en las calles se empezó a mirar las calles, y se veía poco: al amanecer y al atardecer el suelo era una mancha casi negra.
+
+![A la izquierda, antes. A la derecha, ahora. De arriba abajo: atardecer, amanecer y mañana](devlog/74-sombra.jpg)
+
+La luz estaba bien calculada. Una calle en sombra manda de verdad siete veces menos luz que la plaza al sol. Lo que faltaba era el ojo, que en la sombra se abre. El juego ya lo hacía, pero leyendo la luz guardada alrededor de la plaza: en el resto de la ciudad no hay, y el ojo quedaba fijo.
+
+- **Ahora mide lo que se ve,** como un teléfono al sacar una foto. Resume la imagen en 336 cuadritos, descarta los más claros y los más oscuros, y compara con una vista normal de esa hora. Aclara poco más de la mitad de lo que falta: del todo, el atardecer parecería mediodía.
+- **El contraste afloja junto con el ojo.** El último paso de la imagen hundía justo lo más oscuro.
+- **La pared de enfrente devuelve luz.** A la mañana, la fachada que le da la espalda al sol tiene otra enfrente que lo recibe de lleno. Esa luz rebotada, tibia, no estaba, y las paredes en sombra salían azules.
+
+En una charla sigue mandando la cara. Si no, al que tiene un farol en la mano se le quemaba.
+
+Al girar la cabeza la imagen cambia menos de un 2 % de un cuadro al otro, y al saltar a otro lugar queda lista en menos de dos décimas de segundo.

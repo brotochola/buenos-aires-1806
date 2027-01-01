@@ -183,6 +183,7 @@ const LUZ = `#include <lights_fragment_end>
  else B=lAb;
  #ifdef CAMPO
  B*=vExt.y*(.74+.30*nW.y);B+=solC*(.318*.6*max(sol.y,0.)*(.5-.5*nW.y)*vExt.y)*vec3(.24,.17,.10); // el sol que rebota en la tierra de la calle: tibio, y sobre todo en lo que mira para abajo
+ B+=solC*((fijas?.318:.22)*.45*max(-dot(nW.xz,sol.xz),0.)*smoothstep(.04,.3,sol.y)*(1.-vExt.y)*smoothstep(.2,.45,vExt.y))*vec3(1.,.88,.68); // en la calle, la fachada que le da la espalda al sol tiene enfrente otra que lo recibe de lleno, y le devuelve una luz tibia
  if(nW.y<-.5)B+=solC*(.318*.09*smoothstep(.02,.2,sol.y)*vExt.y)*vec3(1.,.90,.72); // y el que rebota en la pared blanca de al lado: sin eso, abajo de cada cornisa habia una raya negra
  B=mix(B,dot(B,vec3(.3,.5,.2))*vec3(2.1,1.62,1.13),.8*smoothstep(.55,.25,vExt.y)); // bajo techo la luz llega rebotada en el ladrillo y la cal, no directo del cielo
  #endif
