@@ -11,17 +11,18 @@ Buenos Aires en 1806, del río a San José de Flores, en las mismas coordenadas 
 |---|---|
 | `mapa.js` | **Lo que se edita a mano:** costa, barranca, arroyos, caminos, plazas, edificios, rótulos. |
 | `acortar.mjs` | Pasa las medidas de verdad a las del juego. Lo ubicado a mano para el juego está en `JUEGO`, al final de `mapa.js`. |
-| `calco.json` | Manzanas y casas sueltas calcadas del plano de c. 1809. |
+| `calco.json` | Manzanas, calles y casas sueltas calcadas del plano de c. 1800. |
+| `calcar_casas.py` | Busca las casas en el plano y las deja en `calco.json`, con su medida y su forma. Con un nombre de archivo, guarda el plano con lo que encontró marcado, para revisarlo. |
 | `generar.mjs` | Inventa quintas, chacras, casas, pozos y árboles, siempre igual (semilla 1806). |
 | `dibujar.mjs` | Colores, tramas y visor. |
 | `DIFERENCIAS.md` | En qué difieren hoy el mapa y el juego. |
 | `mapa.json`, `mapa.svg`, `ver.html` | Resultado. No se editan: `node mundo/mapa/generar.mjs` los vuelve a hacer. |
 
-`mapa.json` es lo que puede leer el juego: cada casa es `p` [x, z], `m` [largo en x, largo en z] y `g` giro; cada parcela tiene polígono, cultivo y cerco.
+`mapa.json` es lo que puede leer el juego: cada casa es `p` [x, z], `m` [largo en x, largo en z] y `g` giro. Una casa en L, en U o con patio son varias, una por ala: `de` es el centro de la primera, y `junta`, la punta que se pega. `calcada`: sale del plano; cada parcela tiene polígono, cultivo y cerco.
 
 ## De dónde sale cada cosa
 
-- **Calcado:** damero, qué manzanas estaban edificadas, unas 650 casas sueltas, huecos, calles, dos terceros, costa y barranca, de Retiro a San Telmo y hasta la cuadra 20. Plano: *Plan de la Ville de Buenos-Ayres*, [c. 1809](https://kingscollections.org/exhibitions/specialcollections/latin-america/colonialism).
+- **Calcado:** damero, qué manzanas estaban edificadas, unas 1.200 casas sueltas con su forma ([cómo](../../docs/referencias/quintas.md)), huecos, calles, dos terceros, costa y barranca, de Retiro a San Telmo y hasta la cuadra 20. Plano: *Plan de la Ville de Buenos-Ayres*, [c. 1809](https://kingscollections.org/exhibitions/specialcollections/latin-america/colonialism).
 - **Del oeste:** `docs/referencias/oeste.md`. El trazado del camino, el Maldonado, la barranca sur y el Riachuelo siguen la ciudad de hoy: error estimado de 50 a 200 m.
 - **Terceros:** [Pulpería Argentina](https://pulperia.ar/arroyos-de-buenos-aires-terceros-en-discordia/) y [Junta de Parque Patricios](https://buenosaireshistoria.org/juntas/geografia-de-la-ciudad-asiento-de-parque-de-los-patricios/). **Huecos y plaza de toros:** [Barriada](https://www.barriada.com.ar/las-plazas-de-buenos-aires-y-su-historia/). **Chacarita:** [La Nación](https://www.lanacion.com.ar/economia/campo/la-chacarita-de-los-padres-el-corazon-rural-que-latia-en-buenos-aires-nid10012026/).
 - **Copiado del juego:** contorno del Fuerte, pulpería de la Plaza, Altos de Escalada, puestos del mercado (`MERCADO`) y los dos frentes que dan a la plaza por el sur (`FRENTES`). Si se mueven en el juego, hay que moverlos acá.

@@ -2139,3 +2139,40 @@ En el campo había 585 ranchos y eran dos: uno de barro y uno encalado, estirado
 **Lo que cuesta.** Cada rancho tiene tres mallas: la de cerca, hasta 28 metros, tiene entre 8.000 y 24.000 triángulos; la del medio, hasta 80, unos 3.500; la de lejos, unos 1.000. Un rancho entero es un solo dibujo, con un solo material: antes eran cuatro. Las mallas no se bajan: se arman al cargar, en menos de un segundo. Se bajan 3,8 MB de fotos, el techo y la leña, y se fueron 0,4 de los ranchos viejos. Falta medir los cuadros por segundo en una computadora con placa de video.
 
 **Lo que salió mal.** La galería sale dos metros para adelante, y en siete casas el cerco de tunas o la tapia le pasaba por adentro: el campo contaba la casa sin la galería. Ahora la cuenta. Se encontró revisando las 585 casas con un script, no mirando fotos. Con el mismo método se probaron las puertas: se entra en las 34 taperas, y los otros 551 ranchos cierran el paso. Las gallinas (capítulo 91) tampoco van a las taperas, y donde hay galería andan delante de ella.
+
+## 94. Las quintas, casa por casa
+
+Facundo encontró una copia mucho mejor del plano del que salió nuestro mapa: en color, de 2400 puntos de ancho en vez de 1024. En la copia vieja una casa era un punto borroso. Se sabía dónde estaba, más o menos, y la medida se sorteaba. En la nueva se ve la forma de cada una, y muchas son en L, sobre la esquina.
+
+![El plano, el mapa de antes y el de ahora, en las quintas del sudoeste. En rojo, las casas calcadas](devlog/94-plano.jpg)
+
+**Un programa las busca en el plano.** `mundo/mapa/calcar_casas.py` borra los surcos y los cercos, que son líneas finas, y deja las manchas gruesas. A cada mancha le prueba tres formas, una caja, una L y una U, y se queda con la que mejor la tapa. Encontró 1.561. De esas entran al juego 1.208, contra 570 de antes: las demás caían en el bañado del sur, en la orilla, en la barranca, en una plaza, encima de un camino o en partes que se hicieron a mano. Hay 194 en L, en U o con patio.
+
+![El mismo lugar, antes y después](devlog/94-antes-y-despues.jpg)
+
+**Una casa de varias alas es una sola casa.** Las alas comparten el color, el alto y el techo. Donde se juntan no hay pared, y en los techos de tejas la cumbrera de una entra en la otra, como en una limahoya de verdad. El corredor mira al patio, hay ventanas a los dos lados y el patio es de tierra pisada, sin sembrar. La que el plano dibuja sobre la vereda va justo en la línea de la calle.
+
+![Una casa en U, y el patio de una en L](devlog/94-casas.jpg)
+
+**Qué es dato y qué no** está en [quintas.md](referencias/quintas.md). El lugar y la forma salen del plano. Las medidas son un supuesto, porque el trazo agranda el dibujo, y también cuáles eran ranchos. Donde el plano no dibuja casas, el juego ya no inventa una.
+
+**Lo que salió mal.**
+- En el informe dije que sobraban entre 40 y 60 tramos de calle entre quintas, porque este plano no los dibuja. Cuando Facundo subió el de Giannini, de 1805, resultó que casi todos estaban ahí, y también en el de Cerviño. No se sacó ninguna. Que falte algo en un solo plano no prueba nada.
+- El giro de las casas inclinadas estaba al revés: el mapa gira para un lado y three.js para el otro. En las calcadas quedó bien; en las inventadas del campo sigue como estaba, para no moverlas.
+- Las primeras casas en U tenían la huerta sembrada en el medio del patio, y la pared que da al patio era un paredón de 60 metros con una sola puerta.
+- Cambiar una casa movía el azar de todo lo demás, y se resembraba el campo entero. Ahora cada manzana tiene su propio azar, y lo de afuera de la ciudad arranca siempre del mismo. Los cultivos de las manzanas de quintas sí cambiaron, esta única vez.
+
+**Lo que cuesta,** contado sin placa de video:
+
+| | Antes | Ahora |
+|---|---|---|
+| Casas de material en el campo | 628 | 1.345 (cada ala cuenta como una) |
+| Ranchos | 550 | 701 |
+| Triángulos de todas las casas de material | 157.302 | 587.590 |
+| Armarlas al cargar (Node, dos veces cada una) | 97 y 94 ms | 337 y 343 ms |
+| Triángulos de la vista de la foto de arriba | 373.340 | 503.724 |
+| Dibujos de esa vista | 150 | 156 |
+
+Son más casas y con más ventanas. En memoria serían unos 40 MB más de puntos, por cuenta y no por medida. **Faltan los cuadros por segundo en una computadora con placa de video** (tarea 107). Si pesa mucho, lo primero es una versión sin rejas ni tableros para las casas lejanas.
+
+Se mira en [/prototipos/quintas.html](../prototipos/quintas.html), con un botón para ver cómo era antes. `pruebas/alas.mjs` tira 204.206 rayos contra las casas de varias alas: no hay huecos ni alas sueltas.

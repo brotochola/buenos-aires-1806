@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Las quintas, casa por casa</title>
+<link rel="stylesheet" href="panel.css">
+<style>
+  #carga { position: fixed; inset: 0; display: grid; place-items: center; font-size: 18px; color: #3a2f22 }
+  #panel h2 { font-size: 14px; margin: 14px 0 4px }
+  .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 5px } #compara { width: 100%; margin-top: 14px }
+</style>
+<div id="carga">Armando las quintas…</div>
+<div id="panel" hidden>
+  <h1>Las quintas, casa por casa</h1>
+  <nav><a href="./">Animales</a> <a href="gallinas.html">Gallinas</a> <a href="plantas.html">Plantas</a> <a href="pasto.html">Pasto</a> <a href="cuadra.html">Cuadra</a> <a href="casas/">Casas</a> <b>Quintas</b></nav>
+  <button id="compara">Ver cómo era antes</button>
+  <h2>Dónde pararse</h2>
+  <div class="opciones" id="lugares"></div>
+  <h2>Hora</h2>
+  <div class="opciones" id="horas"></div>
+  <table id="datos"></table>
+  <p id="ayuda">Cada casa está donde la dibuja el plano de c. 1800, con su medida y su forma: cajas, en L, en U o con patio. Arrastrá para mirar. <b>W A S D</b> para caminar, <b>Shift</b> para ir rápido, <b>H</b> para esconder este panel. Acá se atraviesan las paredes, no hay gente y falta el centro.</p>
+</div>
+<script type="module" src="ver_quintas.js"></script>
+</html>

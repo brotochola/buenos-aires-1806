@@ -72,12 +72,37 @@ for (const l of LUG.filter(l => l.tarde)) { const [x0, x1, z0, z1] = [l.p[0] - l
     casas.splice(i, 1); const queda = (p0, p1, q0, q1, fr) => { if (p1 - p0 > 4 && q1 - q0 > 4) { casa((p0 + p1) / 2, (q0 + q1) / 2, p1 - p0, q1 - q0, 'casa'); casas.at(-1).fr = fr; } };
     if (c.fr !== 'N') { queda(a0, x0 - .4, b0, b1, c.fr); queda(Math.max(a0, x0), a1, b0, z0 - .4, 'N'); } }
   for (let i = pozos.length - 1; i >= 0; i--) { const [x, z] = pozos[i].p; if (x > x0 - 3 && x < x1 + 3 && z > z0 - 3 && z < z1 + 3) pozos.splice(i, 1); } }
-// el azar de las quintas arranca siempre del mismo lugar: mover un edificio de la ciudad no cambia el campo
-sem = -497031224;
+// ---------- casas sueltas, una por una, del plano: su lugar, su medida y su forma (las calca calcar_casas.py) ----------
+// Una casa en L, en U o con patio son varias alas. La primera es la que da a la calle; las otras miran al patio. de: el centro de la primera. junta: por que punta se pega (1, -1, o 2 por las dos)
+const RANCHITO = 105, enCuadra = (x, z) => cuadras.some(c => dentro(x, z, c.p)), RIO = [...COSTA, [MARCO.x1 + 900, 4000], [MARCO.x0 - 900, 4000]], FUERA = {};
+{ const { callesEO: EO, callesNS: NS } = calco, LINEA = 5.8, puestas = [], MIRA = { N: [1, 0], S: [-1, 0], E: [0, 1], O: [0, -1] }, AL = { N: [0, -1], S: [0, 1], E: [1, 0], O: [-1, 0] }, quien = (dx, dz) => Math.abs(dx) > Math.abs(dz) ? dx > 0 ? 'N' : 'S' : dz > 0 ? 'E' : 'O', OTRO = { N: 'S', S: 'N', E: 'O', O: 'E' };
+  const celda = (v, l) => { for (let i = 0; i < l.length - 1; i++) if (v >= l[i] && v < l[i + 1]) return i; return -1; }, caja = A => [Math.min(...A.map(a => a[0] - a[2] / 2)), Math.max(...A.map(a => a[0] + a[2] / 2)), Math.min(...A.map(a => a[1] - a[3] / 2)), Math.max(...A.map(a => a[1] + a[3] / 2))];
+  const L = calco.casas.map(([x, z, g, ...r]) => { const A = [[0, 0, r[0], r[1]]]; for (let k = 2; k < r.length; k += 4) A.push(r.slice(k, k + 4)); return { x, z, g, A, b: caja(A) }; }).sort((a, b) => (b.b[1] - b.b[0]) * (b.b[3] - b.b[2]) - (a.b[1] - a.b[0]) * (a.b[3] - a.b[2]));
+  for (const [x, z, w, d, t] of M.JUEGO.bajo) casa(x, z, w, d, t, 0, 1);
+  for (const q of L) {
+    let { x, z, g, A, b } = q; const no = n => { FUERA[n] = (FUERA[n] || 0) + 1; }; if (x < -2080 && z > -700) { no('bañado'); continue; } if (Math.abs(x) < 490 && z > 100) { no('bajo de la Plaza'); continue; }
+    // contra la calle: la casa que el plano dibuja sobre la vereda va justo en la linea, y ninguna la pasa
+    const diag = dentro(x, z, M.DIAGONALES), cx = x + (b[0] + b[1]) / 2, cz = z + (b[2] + b[3]) / 2, i = celda(cx, xs), j = celda(cz, zs); let calle = '';
+    if (!g && !diag && i >= 0 && j >= 0) { const corre = (a0, a1, l0, l1, h0, h1, n0, n1) => { const d0 = h0 ? l0 + LINEA - a0 : -1e9, d1 = a1 - (l1 - LINEA), m = -4; if (d0 > m && d0 >= (h1 ? d1 : -1e9)) { calle += n0; return d0; } if (h1 && d1 > m) { calle += n1; return -d1; } return 0; };
+      x += corre(x + b[0], x + b[1], xs[i], xs[i + 1], EO[j][i] === '1', EO[j][i + 1] === '1', 'S', 'N'); z += corre(z + b[2], z + b[3], zs[j], zs[j + 1], NS[j][i] === '1', NS[j + 1][i] === '1', 'O', 'E'); }
+    const c = Math.cos(g * Math.PI / 180), s = Math.sin(g * Math.PI / 180), P = (u, v) => [x + u * c - v * s, z + u * s + v * c], [b0, b1, b2, b3] = b, W = b1 - b0, D = b3 - b2, medio = P((b0 + b1) / 2, (b2 + b3) / 2), puntas = [[b0, b2], [b1, b2], [b1, b3], [b0, b3]].map(p => P(...p)), T = [medio, ...puntas], R = Math.min(W, D) / 2;
+    const mal = T.some(p => enCuadra(...p)) ? 'manzana edificada' : chocaLugar(...medio, R + 2) ? 'lugar con nombre' : T.some(p => CAM.some(c => dLinea(...p, c.p) < c.ancho / 2 + 3)) ? 'camino' : T.some(p => SENDAS.some(l => dLinea(...p, l) < 6)) ? 'senda' : T.some(p => ARR.some(a => dLinea(...p, a.p) < a.ancho / 2 + 5)) ? 'arroyo' : T.some(p => ABI.some(a => a.t === 'plaza' && dentro(...p, a.p))) ? 'plaza' : T.some(p => dLinea(...p, COSTA) < 50 || dentro(...p, RIO)) ? 'orilla' : T.some(p => dLinea(...p, BARR) < 9) ? 'barranca' : g && !diag && i >= 0 && j >= 0 && T.some(([u, v]) => EO[j][i] === '1' && u < xs[i] + LINEA || EO[j][i + 1] === '1' && u > xs[i + 1] - LINEA || NS[j][i] === '1' && v < zs[j] + LINEA || NS[j + 1][i] === '1' && v > zs[j + 1] - LINEA) ? 'calle' : puestas.some(([a, d, r]) => Math.hypot(a - medio[0], d - medio[1]) < r + Math.hypot(W, D) / 2 && pegan(puntas, a, d)) ? 'otra casa' : '';
+    if (mal) { no(mal); continue; }
+    // de que lado va el frente: a la calle; si no toca ninguna, lo decide mundo/oeste/campo.js, hacia la que tenga mas cerca
+    let F = null; if (A.length === 1 && Math.min(W, D) > 16) { const f = 6.5, fr = calle[0] || 'E', ns = fr === 'N' || fr === 'S', m = fr === 'N' || fr === 'E' ? 1 : -1; F = [fr, fr, ns ? 'E' : 'N', ns ? 'O' : 'S']; // una caja muy honda no es un cuarto: es una casa con su patio
+      const u = m * ((ns ? W : D) - f) / 2, v = ((ns ? D : W) - f) / 2, e = (ns ? W : D) - 2 * f, l = ns ? D : W; A = ns ? [[u, 0, f, l], [-u, 0, f, l], [0, -v, e, f], [0, v, e, f]] : [[0, u, l, f], [0, -u, l, f], [-v, 0, f, e], [v, 0, f, e]]; }
+    else if (A.length > 1) { const [, , w0, d0] = A[0], largoX = w0 > d0, lado = largoX ? quien(0, A[1][1]) : quien(A[1][0], 0); F = [OTRO[lado], ...A.slice(1).map(a => largoX ? quien((b0 + b1) / 2 - a[0], 0) : quien(0, (b2 + b3) / 2 - a[1]))]; }
+    const patio = A.length === 4, [px, pz] = P(A[0][0], A[0][1]), de = [Math.round(px * 10) / 10, Math.round(pz * 10) / 10], t = A.length === 1 && W * D < RANCHITO ? 'rancho' : 'casa';
+    A.forEach((a, k) => { casa(...P(a[0], a[1]), a[2], a[3], t, g, 1); const q = casas.at(-1); if (A.length === 1) { if (t === 'casa' && calle) { q.fr = (W >= D ? /[EO]/ : /[NS]/).exec(calle)?.[0] || calle[0]; q.calle = 1; } return; }
+      q.fr = F[k]; q.de = de; if (k) { const hacia = a2 => { const d = MIRA[quien(a2[0], a2[1])], e = AL[F[k]]; return d[0] * e[0] + d[1] * e[1]; }; q.junta = patio ? k === 1 ? 0 : 2 : hacia(A[0][2] > A[0][3] ? [0, A[0][1] - a[1]] : [A[0][0] - a[0], 0]); } });
+    puestas.push([...medio, Math.hypot(W, D) / 2, puntas]); }
+  function pegan(p, a, d) { const o = puestas.find(q => q[0] === a && q[1] === d)[3]; for (const q of [p, o]) for (let k = 0; k < 2; k++) { const e = [q[k + 1][0] - q[k][0], q[k + 1][1] - q[k][1]], l = Math.hypot(...e), v = s => s.map(r => (r[0] * e[0] + r[1] * e[1]) / l), A = v(p), B = v(o); if (Math.max(...A) < Math.min(...B) + .0 || Math.max(...B) < Math.min(...A)) return false; } return true; }
+}
+console.log('casas del plano', calco.casas.length, 'puestas', casas.filter(c => c.calcada && (!c.de || c.de + '' === c.p + '')).length, 'afuera', FUERA);
 // manzanas cercadas con huerta, y quintas de una a seis manzanas al alejarse
 const partir = (p, n, fn) => { if (n <= 0) return fn(p); const [a, b, c, d] = p, t = az(.38, .62), m = (u, v) => [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t]; if (Math.hypot(a[0] - b[0], a[1] - b[1]) > Math.hypot(b[0] - c[0], b[1] - c[1])) { partir([a, m(a, b), m(d, c), d], n - 1, fn); partir([m(a, b), b, c, m(d, c)], n - 1, fn); } else { partir([a, b, m(b, c), m(a, d)], n - 1, fn); partir([m(a, d), m(b, c), c, d], n - 1, fn); } };
 for (let j = zs.length - 2; j >= 0; j--) for (let i = 0; i < xs.length - 1; i++) {
-  if (usado.has(i + ',' + j) || tipo(i, j) === 'o' && zs[j] > -1917) continue; const lejos = Math.max(0, -zs[j] - 900, xs[i] - 1200, -xs[i] - 1500);
+  if (usado.has(i + ',' + j) || tipo(i, j) === 'o' && zs[j] > -1917) continue; const lejos = Math.max(0, -zs[j] - 900, xs[i] - 1200, -xs[i] - 1500); sem = Math.imul(i * 64 + calco.fila[j] * 4, 0x9E3779B1) | 0; // cada manzana tiene su propio azar: una casa de mas en una no cambia lo sembrado en las otras
   if (dentro((xs[i] + xs[i + 1]) / 2, (zs[j] + zs[j + 1]) / 2, M.DIAGONALES)) { usado.add(i + ',' + j); continue; }
   // una quinta ocupa todas las manzanas que el plano no separa con calles
   const { callesEO: EO, callesNS: NS } = calco, vale = (a, b) => { for (let u = 0; u < a; u++) for (let v = 0; v < b; v++) { if (i + u >= xs.length - 1 || j - v < 0 || usado.has(`${i + u},${j - v}`) || tipo(i + u, j - v) !== 'q') return false; if (u && EO[j - v][i + u] === '1' || v && NS[j - v + 1][i + u] === '1') return false; } return true; };
@@ -87,17 +112,12 @@ for (let j = zs.length - 2; j >= 0; j--) for (let i = 0; i < xs.length - 1; i++)
   if (!ok) { for (let u = 0; u < nx; u++) for (let v = 0; v < nz; v++) usado.add(`${i + u},${j - v}`); const trozo = (q, k) => { if (libre(q, { agua: 7, calle: 5.4 }) && muestras(q).every(([x, z]) => !dentro(x, z, M.DIAGONALES))) parcela(mete(q, 1.5), zona, CULT_CERCA); else if (k) partir(q, 1, r => trozo(r, k - 1)); }; partir(p, 1, q => trozo(q, 4)); continue; }
   for (let u = 0; u < nx; u++) for (let v = 0; v < nz; v++) usado.add(`${i + u},${j - v}`);
   partir(p, zona === 'huerta' ? Math.floor(az(1, 3.4)) : Math.floor(az(1, 2.6)) + (nx * nz > 2 ? 1 : 0), r => parcela(mete(r, 2), zona, zona === 'huerta' ? CULT_CERCA : CULT_QUINTA));
-  const cc = calco.casas.filter(([x, z]) => dentro(x, z, p)).length; if (!cc && az() < (zona === 'quinta' ? .6 : .9)) poblar(p, zona); else if (az() < .7) { const c = centro(p); pozo(c[0] + az(-25, 25), c[1] + az(-25, 25), az() < .25 ? 'aljibe' : 'pozo'); }
-}
-// casas sueltas, una por una, del plano
-const enCuadra = (x, z) => cuadras.some(c => dentro(x, z, c.p));
-const RIO = [...COSTA, [MARCO.x1 + 900, 4000], [MARCO.x0 - 900, 4000]], correr = (v, ejes, m) => { for (const e of ejes) if (Math.abs(v - e) < m) return e + (v < e ? -m : m); return v; };
-for (let [x, z, w, h, n] of calco.casas) {
-  if (z < 115 && z > -1957 && !dentro(x, z, M.DIAGONALES)) { const m = n > 14 ? 17 : 11; x = correr(x, xs, m); z = correr(z, zs, m); } // el punto del plano es grueso: que no pise la calle
-  if (x < -2080 && z > -700 || enCuadra(x, z) || chocaLugar(x, z, 6) || CAM.some(c => dLinea(x, z, c.p) < c.ancho / 2 + 5) || SENDAS.some(l => dLinea(x, z, l) < 9) || ARR.some(a => dLinea(x, z, a.p) < 9) || ABI.some(a => a.t === 'plaza' && dentro(x, z, a.p)) || dLinea(x, z, COSTA) < 50 || dentro(x, z, RIO)) continue;
-  const g = n > 14; casa(x, z, g ? az(12, 20) : az(5, 9), g ? az(12, 22) : az(7, 12), n > 5 ? 'casa' : 'rancho', dentro(x, z, M.DIAGONALES) ? 35 : 0, 1);
+  // donde el plano no dibuja casas, no hay. Cada casa grande, y una de las chicas, con su pozo
+  const suyas = casas.filter(c => c.calcada && (!c.de || c.de + '' === c.p + '') && dentro(...c.p, p)).sort((a, b) => b.m[0] * b.m[1] - a.m[0] * a.m[1]); let n = 0;
+  for (const q of suyas) { if (q.t === 'rancho' && n || n > 3) break; const c = centro(p), dx = c[0] - q.p[0], dz = c[1] - q.p[1], l = Math.hypot(dx, dz) || 1, d = Math.max(...q.m) / 2 + 7; for (let k = 0; k < 6; k++) { const a = az(-.9, .9), e = d + az(0, 8), x = q.p[0] + (dx * Math.cos(a) - dz * Math.sin(a)) / l * e, z = q.p[1] + (dx * Math.sin(a) + dz * Math.cos(a)) / l * e; if (!dentro(x, z, p) || casas.some(o => Math.abs(o.p[0] - x) < o.m[0] / 2 + 3 && Math.abs(o.p[1] - z) < o.m[1] / 2 + 3)) continue; pozo(x, z, q.t === 'casa' && az() < .4 ? 'aljibe' : 'pozo'); if (q.t === 'casa' && az() < .3) arbol(x + az(-9, 9), z + az(-9, 9), elige([['ombu', 1], ['higuera', 2], ['naranjo', 2]])); n++; break; } }
 }
 // ---------- a lo largo del Camino Real: quintas hasta Almagro, después chacras largas y angostas ----------
+sem = 1381165747; // desde aca el azar es otro, siempre el mismo: lo que cambie en la ciudad o en las quintas no mueve el resto del campo
 const MALD = ARR.find(a => a.id === 'maldonado').p;
 function franja(z1, z0, v0, v1, lado, zona, pedazos) { const X = (z, v) => en(real, z) + lado * v; const p = lado > 0 ? [[X(z0, v0), z0], [X(z0, v1), z0], [X(z1, v1), z1], [X(z1, v0), z1]] : [[X(z0, v1), z0], [X(z0, v0), z0], [X(z1, v0), z1], [X(z1, v1), z1]]; if (!libre(p, { agua: zona === 'quinta' ? 16 : 45 })) return 0; partir(p, pedazos, r => parcela(mete(r, 2), zona, zona === 'chacra' ? CULT_CHACRA : CULT_QUINTA)); return p; }
 for (const lado of [1, -1]) {
@@ -141,6 +161,8 @@ huella([42, -2900], [470, -3270], [180, -3120]); huella([30, -3127], [490, -2900
 { const F = M.JUEGO.flores, calcadas = new Set(F.map(f => f[0] + ',' + f[1])), pisa = (x, z, r) => LUG.some(l => l.p[1] < -1500 && Math.hypot(x - l.p[0], z - l.p[1]) < Math.hypot(...l.m) / 2 + r) || enAbierto(x, z, r) && z < -1500 || CAM.some(c => dLinea(x, z, c.p) < c.ancho / 2 + r) || z < -3400 && F.some(f => Math.hypot(x - f[0], z - f[1]) < 14 + r);
   for (let i = casas.length - 1; i >= 0; i--) { const c = casas[i]; if (c.p[1] < -1500 && !calcadas.has(c.p + '') && pisa(...c.p, Math.max(...c.m) / 2 + 1)) casas.splice(i, 1); }
   for (const [l, r] of [[pozos, 3], [arboles, 4]]) for (let i = l.length - 1; i >= 0; i--) if (l[i].p[1] < -1500 && !(l === pozos && dentro(...l[i].p, PLAZAF.p)) && pisa(...l[i].p, r)) l.splice(i, 1); }
+
+for (let i = casas.length - 1; i >= 0; i--) { const c = casas[i]; if (!c.calcada && !c.fr && casas.some(o => o.calcada && Math.hypot(o.p[0] - c.p[0], o.p[1] - c.p[1]) < (Math.hypot(...o.m) + Math.hypot(...c.m)) / 2)) casas.splice(i, 1); }
 
 // ---------- calles y cruces ----------
 // Cada tramo de calle existe solo si el plano lo dibuja. Donde el zanjón ocupa la calle, el tramo se corta. Donde la cruza: puente, tablones o vado.
