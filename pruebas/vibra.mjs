@@ -1,6 +1,6 @@
 // Mueve la camara de a un centimetro y saca cuatro fotos: lo que cambia mucho entre ellas titila.  TT='[[nombre,[x,y,z],[mirax,y,z],hora]]' node ve.mjs 8700 vibra.mjs
 export default async({pg,dib,espera})=>{ const S=process.env.SALE||'/tmp'; for(let i=0;i<60&&!(await dib.evaluate(()=>self.__plaza?.gente()));i++)await espera(1000);
- await pg.evaluate(()=>{for(const i of ['ayuda','tit','vistas','panel','botones','dios','persona','verLibreta','grab','mapa','mira']){const e=document.getElementById(i);if(e)e.style.visibility='hidden'}});
+ await pg.evaluate(()=>{for(const i of ['marcador', 'obra', 'mira', 'pausa']){const e=document.getElementById(i);if(e)e.style.visibility='hidden'}});
  for(let i=0;i<60&&!(await dib.evaluate(()=>self.__plaza.listo()));i++)await espera(1500);
  const v=()=>dib.evaluate(()=>self.__plaza.reloj.total||0),cuadros=async n=>{const a=await v();for(let q=0;q<150;q++){await espera(300);if(await v()>=a+n)break;}};
  for(const [n,p,m,h] of JSON.parse(process.env.TT)){ const y=Math.atan2(-(m[0]-p[0]),-(m[2]-p[2])),i=Math.atan2(m[1]-p[1],Math.hypot(m[0]-p[0],m[2]-p[2]));

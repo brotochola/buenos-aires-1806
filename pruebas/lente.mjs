@@ -12,7 +12,7 @@ try {
     // el mismo cuadro, revelado con la lente que se pida. Devuelve la luz de cada punto, de 0 a 255
     self.revela = (...a) => { IMG.final(.42, ...a); const w = g.drawingBufferWidth, h = g.drawingBufferHeight, b = new Uint8Array(w * h * 4), L = new Float32Array(w * h); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, b); for (let i = 0; i < L.length; i++) L[i] = b[i * 4] * .3 + b[i * 4 + 1] * .59 + b[i * 4 + 2] * .11; return Object.assign(L, { w, h }); }; return 1; })()`);
   // 1) numeros rotos: las aves, los caballos y la ropa con fisica dieron los que hubo
-  const cuenta = async (vistas, seg) => { let n = 0, c = 0; for (const v of vistas) { await J.pg(`document.querySelector('[data-v="${v}"]').click()`); await espera(1500); const fin = Date.now() + seg * 1000; while (Date.now() < fin) { n += await J.dib(`rotos()`); c++; await espera(60); } } return [n, c]; };
+  const cuenta = async (vistas, seg) => { let n = 0, c = 0; for (const v of vistas) { await J.pg(`__plaza.ir('${v}')`); await espera(1500); const fin = Date.now() + seg * 1000; while (Date.now() < fin) { n += await J.dib(`rotos()`); c++; await espera(60); } } return [n, c]; };
   { const [n, c] = await cuenta(['gente', 'mercado', 'arco'], 6); dice(n === 0, `de mañana, ${n} puntos rotos en ${c} imágenes`); }
   // 2) la charla: el mismo cuadro con y sin desenfoque
   // alguien que este parado en la plaza, y uno a metro y medio, de frente

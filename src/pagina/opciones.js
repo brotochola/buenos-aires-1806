@@ -27,5 +27,7 @@ export const SECCIONES = [
     { k: 'recuerda', n: 'Recordar las teclas', si: 1, ayuda: 'Al empezar muestra con qué tecla se abre cada cosa.' } ] },
   { id: 'teclas', n: 'Las teclas', sub: 'con qué se hace cada cosa', teclas: [['W A S D', 'Caminar'], ['Shift', 'Correr'], ['Espacio', 'Saltar'], ['E', 'Hablar, entrar'], ['V', 'Cambiar la vista'], ['R', 'Esperar'], ['M', 'El mapa'], ['L', 'La libreta'], ['Esc', 'La pausa'], ['T', 'Depuración']], ayuda: 'El mouse mueve la mirada y la rueda acerca o aleja la cámara.' },
 ];
-// los valores de fabrica. La resolucion, el tope, el contraste y el desenfoque son ajustes del dibujo (ajustes.js)
+// estas son ajustes del dibujo (ajustes.js): lo elegido va con lo que se toca a mano en la depuracion
+export const DEL_DIBUJO = new Set(['resolucion', 'tope', 'contraste', 'desenfoque']);
+// los valores de fabrica
 export const FABRICA = { calidad: 'auto', resolucion: 100, tope: 0, gente: 140, contraste: 100, desenfoque: true, completa: false, sonido: true, volumen: 70, tercera: true, zoom: 3.2, angulo: 60, pulso: 100, alreves: false, letra: 1, brujula: true, mapa: true, reloj: 'cambia', recuerda: true };

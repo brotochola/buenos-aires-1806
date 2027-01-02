@@ -5,16 +5,15 @@
 <title>La Reconquista: Buenos Aires 1806</title>
 <meta name="claude:search" content="Visor 3D en three.js de la Plaza Mayor de Buenos Aires en 1806, reconstruida desde planos y grabados: Recova, Cabildo, Fuerte, Catedral sin fachada y casas. Se camina a la altura de los ojos o se mira desde el aire, con controles de hora, bruma y barro. Muestra el plano de 1867 sobre el piso y qué es dato y qué es supuesto. Se actualiza con cada exportación del modelo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Homemade+Apple&family=Nothing+You+Could+Do&family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&family=IM+Fell+DW+Pica:ital@0;1&display=swap">
-<link rel="stylesheet" href="src/pagina/carga.css"><link rel="preload" as="image" href="recursos/interfaz/titulo.webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Homemade+Apple&family=Nothing+You+Could+Do&family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&family=IM+Fell+DW+Pica:ital@0;1&family=IM+Fell+English:ital@0;1&family=Meddon&display=swap">
+<link rel="stylesheet" href="src/pagina/interfaz.css"><link rel="stylesheet" href="src/pagina/carga.css"><link rel="preload" as="image" href="recursos/interfaz/titulo.webp">
 <style>
-:root{color-scheme:light;--cal:#f3ead9;--tinta:#2a1d14;--teja:#a3401f;--raya:#2a1d1433;--sombra:0 6px 28px #1a100966}
+:root{color-scheme:light;--teja:#a3401f}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden}
 body{user-select:none;-webkit-user-select:none;background:#b9ad99;color:var(--tinta);font:500 16px/1.4 "Alegreya Sans",system-ui,sans-serif}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}canvas#c:active{cursor:grabbing}
 button,summary{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--teja);outline-offset:2px}
-h1{font:700 clamp(26px,4vw,40px)/1 Alegreya,Georgia,serif;margin:0;color:#fff8ea;text-shadow:0 1px 3px #1a1009cc,0 0 22px #1a100999}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -22,75 +21,11 @@ h1{font:700 clamp(26px,4vw,40px)/1 Alegreya,Georgia,serif;margin:0;color:#fff8ea
 <canvas id="c" tabindex="0" aria-label="Plaza Mayor de Buenos Aires en 1806, vista 3D"></canvas>
 
 <style>
-#tit{position:fixed;left:18px;top:16px;pointer-events:none;max-width:min(60vw,480px)}
-#tit p{margin:5px 0 0;color:#fff8ea;text-shadow:0 1px 3px #1a1009,0 0 14px #1a1009cc;font-size:15px}
-</style>
-<div id="tit"><h1>La Reconquista</h1><p id="nota">Buenos Aires, 1806</p></div>
-
-<style>
-#vistas{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;overflow-x:auto;padding:10px 14px 14px;scrollbar-width:none}
-#vistas button{flex:none;min-height:44px;padding:0 15px;border:0;background:var(--cal);box-shadow:var(--sombra)}
-#vistas button[aria-pressed=true]{background:var(--teja);color:#fff}
-#panel{position:fixed;right:14px;top:14px;width:276px;max-height:calc(100% - 96px);overflow:auto;background:var(--cal);box-shadow:var(--sombra)}
-#panel>summary{list-style:none;min-height:44px;padding:11px 16px;font-weight:700}#panel>summary::-webkit-details-marker{display:none}
-#panel>summary::after{content:"Abrir";float:right;font-weight:500;color:var(--teja)}#panel[open]>summary::after{content:"Cerrar"}
-.in{padding:0 16px 14px}.in label{display:block;margin-top:10px}.in label span{float:right;font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--teja)}
-.ck{display:flex!important;align-items:center;gap:10px;min-height:44px;margin:0!important;border-top:1px solid var(--raya)}.ck input{width:20px;height:20px;accent-color:var(--teja);margin:0}
-.in label+.ck{margin-top:8px!important}
-#momentos{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}#momentos button{min-height:40px;border:1px solid var(--raya);background:#fff}#momentos button[aria-pressed=true]{background:var(--teja);color:#fff;border-color:var(--teja)}
-#velo{position:fixed;inset:0;background:#0b0705;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s;z-index:5}#velo.on{opacity:1;visibility:visible;transition:opacity .7s}#velo b{font:700 clamp(30px,5vw,56px)/1.1 Alegreya,Georgia,serif;color:#f3ead9}
-#tiempos{position:fixed;left:18px;top:140px;width:590px;max-width:calc(100vw - 36px);max-height:calc(100% - 226px);overflow:auto;background:var(--cal);box-shadow:var(--sombra);padding:10px 14px 12px;font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums lining-nums;display:none;z-index:2}#tiempos.on{display:block}
-#tiempos p{margin:0}#t-fps{font:700 24px/1.1 Alegreya,serif;font-variant-numeric:lining-nums}#grupos{columns:2;column-gap:20px;margin-top:8px}#grupos section{break-inside:avoid;padding:7px 0 8px;border-top:1px solid var(--raya)}#grupos h3{display:flex;justify-content:space-between;font-size:15px;margin:0}#grupos p{opacity:.75;font-size:13px;margin-bottom:3px}
-#grupos div{position:relative;display:flex;justify-content:space-between;gap:8px;padding:0 4px;margin-bottom:1px}#grupos div>*{position:relative}#grupos div i{position:absolute;inset:0;background:#e2a58c;transform-origin:0 0;transform:scaleX(0)}#grupos .espera i{background:#dfd0b6}#t-pie{opacity:.75;font-size:13px}
-@media(max-width:700px){#grupos{columns:1}}
-#fps{position:fixed;left:50%;top:92px;transform:translateX(-50%);background:var(--cal);padding:3px 12px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:var(--sombra);display:none;pointer-events:none}#fps.on{display:block}
-#diag{margin:0;padding-top:10px;border-top:1px solid var(--raya);font-size:14px;overflow-wrap:anywhere}.sel{display:flex!important;align-items:center;justify-content:space-between;min-height:44px}select{font:inherit;min-height:40px;padding:0 8px;background:#fff;color:inherit;border:1px solid var(--raya)}select:focus-visible{outline:3px solid var(--teja)}
-#fuentes{display:none;border-top:1px solid var(--raya);padding-top:6px}#fuentes.on{display:block}
-#fuentes button{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 0;font-size:15px;line-height:1.3}
-#fuentes i{display:inline-block;width:12px;height:12px;margin-right:7px}#fuentes b{font-weight:700}
-#ayuda{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#2a1d14d9;color:#fff8ea;padding:12px 18px;pointer-events:none;text-align:center;transition:opacity .6s;max-width:88vw}
 #stick{position:fixed;left:22px;bottom:86px;width:116px;height:116px;border-radius:50%;background:#fff8ea3d;border:2px solid #fff8ea99;display:none;touch-action:none}#stick i{position:absolute;left:36px;top:36px;width:40px;height:40px;border-radius:50%;background:#fff8eae0}
 @media(pointer:coarse){#stick.on{display:block}}
-#mapa{position:fixed;right:14px;bottom:76px;width:170px;height:170px;border:4px solid var(--cal);box-shadow:var(--sombra);display:none;pointer-events:none}#mapa.on{display:block}
-#botones{position:fixed;left:18px;top:84px;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100vw - 36px);pointer-events:none}#botones button{min-height:44px;padding:0 15px;border:0;background:var(--cal);box-shadow:var(--sombra);pointer-events:auto}#dios[aria-pressed=true]{background:var(--teja);color:#fff}
 #mira{position:fixed;left:50%;top:50%;width:5px;height:5px;margin:-2px;border-radius:50%;background:#fff8eacc;pointer-events:none;display:none}#mira.on{display:block}
-@media(max-width:620px){#mapa{width:112px;height:112px}}
-#panel:has(#avanzado[open]){width:350px}#avanzado{border-top:1px solid var(--raya)}#avanzado>summary{min-height:44px;padding:11px 0;font-weight:700}#avanzado summary{cursor:pointer}#perillas{padding-bottom:10px;font-variant-numeric:tabular-nums lining-nums}
-.pf-ab,.pf-bot{display:grid;grid-auto-flow:column;gap:6px}.pf-ab{grid-auto-columns:1fr}#perillas button{min-height:40px;padding:0 10px;border:1px solid var(--raya);background:#fff}#perillas button:disabled{opacity:.45}.pf-ab button[aria-pressed=true]{background:var(--teja)!important;color:#fff;border-color:var(--teja)}.pf-nota{margin:7px 0 9px;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
-.pf-g{border-top:1px solid var(--raya)}.pf-g:first-of-type{margin-top:12px}.pf-g>summary{padding:9px 0;font-weight:700}.pf-r{padding:0 0 9px}.pf-r label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;margin:0;min-height:40px}.pf-r.ran label{min-height:0}.pf-r label span{float:none;flex:1}.pf-r input[type=range]{flex:0 0 100%}.pf-r input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--teja)}
-.pf-e{display:flex;justify-content:space-between;align-items:center;gap:8px}.pf-e small{font-size:14px;color:var(--teja);font-weight:700}#perillas .pf-atras{min-height:26px;padding:0 8px;font-size:13px;margin-left:auto}.pf-atras[hidden]{display:none}
-#panel{z-index:2}#panel:not([open]){width:auto}#panel>summary::after{margin-left:18px}
-@media(max-width:620px){#panel{width:230px}#tit{max-width:calc(100vw - 200px)}}
-</style>
-<div id="stick"><i></i></div>
-<div id="ayuda" style="opacity:0">Clic para mirar con el mouse, Esc para soltarlo. WASD camina, Shift corre, Espacio salta, E habla, V cambia entre primera y tercera persona, M abre el mapa, L abre la libreta.</div>
-<details id="panel"><summary>Ajustes</summary><div class="in">
-<div class="mom"><span>Momento del día (1 a 4)</span><div id="momentos" role="group" aria-label="Momento del día"></div><button id="esperar" type="button">Dejar pasar el tiempo (R)</button></div>
-<label>Bruma <span id="v-bruma"></span><input id="bruma" type="range" min="0" max="100"></label>
-<label>Barro <span id="v-barro"></span><input id="barro" type="range" min="0" max="100"></label>
-<label>Luna <span id="v-luna"></span><input id="luna" type="range" min="0" max="100"></label>
-<label>Gente <span id="v-gente"></span><input id="gente" type="range" min="0" max="400" step="10"></label>
-<label class="ck"><input id="fiesta" type="checkbox">Noche de luminarias en el Cabildo</label>
-<label class="sel" for="calidad">Calidad <select id="calidad"><option value="auto">Automática</option><option value="maxima">Máxima, para fotos</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Liviana</option><option value="propia" hidden></option></select></label>
-<details id="avanzado"><summary>Todos los parámetros</summary><div id="perillas"></div></details>
-<label class="ck"><input id="suena" type="checkbox">Sonido</label>
-<label class="ck"><input id="verMapa" type="checkbox">Minimapa</label>
-<label class="ck"><input id="verFps" type="checkbox">Cuadros por segundo siempre a la vista</label>
-<label class="ck"><input id="verTiempos" type="checkbox">Tiempo de cada proceso (T)</label>
-<label class="ck"><input id="plano" type="checkbox">Plano de 1867 sobre el piso</label>
-<label class="ck"><input id="cierto" type="checkbox">Pintar qué es dato y qué supuesto</label>
-<div id="fuentes"></div>
-<p id="diag"></p>
-</div></details>
-<div id="botones"><button id="persona" type="button">Primera persona (V)</button><button id="verMapon" type="button">Mapa (M)</button><button id="verLibreta" type="button">Libreta (L)</button><button id="dios" type="button" aria-pressed="false">Modo Dios (G)</button></div>
-<canvas id="mapa" width="340" height="340" aria-label="Minimapa"></canvas>
-<div id="mira"></div>
-<div id="velo" aria-live="polite"><b></b><span></span></div>
-<style>
-#velo{align-content:center;justify-items:center;gap:10px}#velo span{color:#f3ead9b8;font:500 22px/1.2 "Alegreya Sans",system-ui,sans-serif}
-#hablar{position:fixed;left:50%;top:62%;transform:translate(-50%,6px);display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px 0 8px;border:0;background:#1d130cd9;color:#fff8ea;opacity:0;visibility:hidden;transition:opacity .16s,transform .16s;font-size:18px}#hablar.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
-#hablar kbd{font:700 17px/1 "Alegreya Sans",system-ui,sans-serif;background:#ffd98a;color:#2a1d14;min-width:30px;height:30px;display:grid;place-items:center}
+#velo{position:fixed;inset:0;background:#0b0705;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s;z-index:5}#velo.on{opacity:1;visibility:visible;transition:opacity .7s}#velo b{font:400 calc(64*var(--u))/1.1 var(--plomo);color:#f3ead9}
+#velo{align-content:center;justify-items:center;gap:10px}#velo span{color:#f3ead9b8;font:italic 400 calc(30*var(--u))/1.2 var(--plomo)}
 #charla{position:fixed;inset:0;z-index:4;visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s;touch-action:none}#charla.on{visibility:visible;opacity:1;transition:opacity .35s}
 #charla::after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(#0b070500,#0b0705bf 60%,#0b0705e6);z-index:-1}
 #ch-dice{position:absolute;left:50%;top:5.5%;transform:translateX(-50%);width:min(860px,calc(100vw - 36px));margin:0;text-align:center;text-wrap:balance;font:700 clamp(23px,2.7vw,36px)/1.24 Alegreya,Georgia,serif;color:var(--voz,#ffd98a);text-shadow:-2px -2px 0 #140b06,2px -2px 0 #140b06,-2px 2px 0 #140b06,2px 2px 0 #140b06,0 3px 14px #000a;opacity:0}
@@ -100,49 +35,14 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--teja)}
 #ch-op{display:flex;flex-direction:column;overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#fff8ea55 #0000}
 #ch-op button{flex:none;text-align:left;background:none;border:0;padding:5px 10px;min-height:36px;color:#d9c9ac;font:500 clamp(18px,1.6vw,22px)/1.25 "Alegreya Sans",system-ui,sans-serif}#ch-op button.ya{background:#ffd98a;color:#2a1d14}#ch-op button.chau{margin-top:4px}
 #ch-mas{position:absolute;right:26px;bottom:24px;color:#d9c9ac;margin:0;font-size:16px}#ch-nota{position:absolute;left:22px;top:20px;margin:0;color:#fff8ea;background:#1d130cd9;padding:7px 13px;opacity:0;transition:opacity .3s}#ch-nota.on{opacity:1}
-.charlando :is(#guia,#tit,#panel,#vistas,#mapa,#botones,#mira,#ayuda,#hablar,#stick,#tiempos){visibility:hidden!important}
-
-#libreta{border:0;padding:0;background:var(--cal);color:var(--tinta);width:min(620px,calc(100vw - 28px));max-height:min(720px,calc(100dvh - 40px));box-shadow:var(--sombra)}#libreta::backdrop{background:#0b0705a6}#libreta[open]{display:flex;flex-direction:column}
-#libreta header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 20px 10px;border-bottom:1px solid var(--raya)}#libreta h2{font:700 26px/1.1 Alegreya,Georgia,serif;margin:0}#lb-lista{overflow:auto;padding:4px 20px 14px}#lb-lista section{padding:12px 0;border-bottom:1px solid var(--raya)}#lb-lista section:last-child{border:0}#lb-lista h3{font:700 20px/1.2 Alegreya,Georgia,serif;margin:0}#lb-lista p{margin:2px 0 0;font-size:16px}#lb-lista ul{margin:8px 0 0;padding-left:20px}#lb-lista li{margin:3px 0}
-#libreta footer{display:flex;justify-content:space-between;gap:10px;padding:10px 20px 14px;border-top:1px solid var(--raya)}#libreta footer button{min-height:44px;padding:0 15px;border:1px solid var(--raya);background:#fff}#lb-cerrar{background:var(--teja)!important;color:#fff}
-#esperar{width:100%;min-height:44px;margin-top:6px;border:1px solid var(--raya);background:#fff}
+.charlando :is(#marcador,#mira,#stick,#obra),.menu :is(#mira,#stick){visibility:hidden!important}
 @media(max-width:620px){#ch-mas{bottom:8px;right:16px}#ch-abajo{padding-bottom:16px;max-height:54%}}
 </style>
-<style>
-#guia{position:fixed;left:50%;top:0;transform:translateX(-50%);width:min(560px,38vw);height:92px;pointer-events:none;text-align:center;background:radial-gradient(ellipse 50% 100% at 50% 0,#140b0666,#140b0600)}
-#brujula{display:block;width:100%;height:54px;margin-top:8px}#br-destino{margin:2px 0 0;color:#fff8ea;font-weight:700;font-size:17px;line-height:1.2;text-shadow:0 1px 3px #140b06,0 0 10px #140b06;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:1000px){#guia{width:min(560px,100vw)}#tit{top:92px}#botones{top:160px}#tit p{white-space:nowrap}#panel{top:92px;max-height:calc(100% - 180px)}#fps{top:auto;bottom:84px}}
-#mapon{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#5a4b37;color:var(--tinta);overflow:hidden;overscroll-behavior:none}#mapon::backdrop{background:#0b0705}
-#mp-hoja{position:absolute;inset:0;overflow:hidden;cursor:crosshair;touch-action:none;outline:none}#mp-hoja:active{cursor:grabbing}#mp-capa{position:absolute;left:-25%;top:-25%;width:150%;height:150%;will-change:transform}
-#mp-yo,#mp-pin{position:absolute;left:0;top:0;width:0;height:0}#mp-yo{pointer-events:none}#mp-yo svg{position:absolute;left:-19px;top:-19px;width:38px;height:38px;overflow:visible;filter:drop-shadow(0 1px 3px #1a1009)}
-#mp-pin{padding:0;border:0;background:none}#mp-pin[hidden]{display:none}#mp-pin svg{position:absolute;left:-18px;top:-46px;width:36px;height:48px;filter:drop-shadow(0 2px 3px #1a100999)}
-#mapon .mp{position:absolute;background:var(--cal);box-shadow:var(--sombra)}#mapon button:not(#mp-pin){min-height:44px;min-width:44px;padding:0 15px;border:0;background:var(--cal)}#mapon .mp button:hover{background:#fff}
-#mp-arriba{left:18px;top:16px;display:flex;align-items:center}#mp-arriba h2{font:700 24px/1 Alegreya,Georgia,serif;margin:0;padding:0 16px}#mp-arriba button{border-left:1px solid var(--raya)!important}
-#mp-cierra{position:absolute;right:18px;top:16px;box-shadow:var(--sombra)}#mp-zoom{right:18px;bottom:18px;display:grid}#mp-zoom button{font-size:24px;padding:0!important}#mp-zoom button+button{border-top:1px solid var(--raya)!important}
-#mp-ficha{left:18px;bottom:18px;padding:14px 16px;width:min(360px,calc(100vw - 100px))}#mp-ficha[hidden]{display:none}#mp-ficha b{font:700 22px/1.15 Alegreya,Georgia,serif}#mp-ficha p{margin:4px 0 0}#mp-quita{margin-top:10px;border:1px solid var(--raya)!important;background:#fff!important}
-#mp-pie{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:grid;justify-items:center;gap:8px;pointer-events:none}#mp-pie p{margin:0;background:#2a1d14d9;color:#fff8ea;padding:6px 14px;white-space:nowrap}
-#mp-escala{border:2px solid var(--tinta);border-top:0;font-weight:700;font-size:15px;line-height:1.3;text-align:center;text-shadow:0 0 3px #efe4c2,0 0 3px #efe4c2,0 0 5px #efe4c2;white-space:nowrap}
-#mp-espera{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;color:#fff8ea;font:700 24px/1.2 Alegreya,Georgia,serif;text-align:center}
-@media(max-width:1000px){#mp-pie p{display:none}}@media(max-width:620px){#mp-arriba{left:10px;top:10px}#mp-arriba h2{display:none}#mp-cierra{right:10px;top:10px}#mp-pie{left:auto;right:76px;transform:none}#mp-ficha{bottom:70px;left:10px}}
-</style>
-<div id="guia"><canvas id="brujula" role="img" aria-label="Brújula"></canvas><p id="br-destino"></p></div>
-<dialog id="mapon" aria-label="Mapa de Buenos Aires en 1806">
-<div id="mp-hoja" tabindex="0" aria-label="Mapa. Clic para marcar a dónde ir, flechas para moverlo"><div id="mp-capa"></div>
-<div id="mp-yo"><svg viewBox="-19 -19 38 38"><path d="M0-17L12 13 0 6-12 13Z" fill="#a3401f" stroke="#fff8ea" stroke-width="2.5" stroke-linejoin="round"/></svg></div></div>
-<button id="mp-pin" type="button" aria-label="Quitar la marca" hidden><svg viewBox="0 0 36 48"><path d="M18 46C16 34 4 28 4 16a14 14 0 0 1 28 0c0 12-12 18-14 30Z" fill="#e2603a" stroke="#fff8ea" stroke-width="2.5"/><circle cx="18" cy="16" r="5" fill="#fff8ea"/></svg></button>
-<p id="mp-espera"></p>
-<div id="mp-arriba" class="mp"><h2>Buenos Aires, 1806</h2><button id="mp-aca" type="button">Dónde estoy</button><button id="mp-todo" type="button">Ver todo</button></div>
-<button id="mp-cierra" type="button">Volver al juego (M)</button>
-<div id="mp-ficha" class="mp" aria-live="polite" hidden><b id="mp-n"></b><p id="mp-d"></p><p id="mp-nota"></p><button id="mp-quita" type="button">Quitar la marca</button></div>
-<div id="mp-pie"><div id="mp-escala"></div><p>Clic para marcar a dónde ir. Arrastrá para moverte, rueda para acercar.</p></div>
-<div id="mp-zoom" class="mp"><button id="mp-mas" type="button" aria-label="Acercar">+</button><button id="mp-menos" type="button" aria-label="Alejar">−</button></div>
-</dialog>
-<button id="hablar" type="button"><kbd>E</kbd><span></span></button>
+<div id="stick"><i></i></div>
+<div id="mira"></div>
+<div id="velo" aria-live="polite"><b></b><span></span></div>
 <div id="charla"><p id="ch-dice" aria-live="polite"></p><p id="ch-nota">Anotado en la libreta</p><div id="ch-abajo"><p id="ch-quien"></p><div id="ch-op" role="group" aria-label="Qué contestar"></div></div><p id="ch-mas" hidden>Clic o Espacio</p></div>
 <dialog id="libreta" aria-labelledby="lb-t"><header><h2 id="lb-t">Libreta</h2><span id="lb-fecha"></span></header><div id="lb-lista"></div><footer><button id="lb-nuevo" type="button">Empezar de nuevo</button><button id="lb-cerrar" type="button" autofocus>Cerrar</button></footer></dialog>
-<output id="fps"></output>
-<section id="tiempos" aria-label="Tiempo de cada proceso"><div id="t-fps">– fps</div><p id="t-res"></p><p id="t-pie"></p><div id="grupos"></div></section>
-<div id="vistas" role="group" aria-label="Vistas"></div>
 <div id="carga"><p id="ct" role="alert"></p></div>
 
 <script>

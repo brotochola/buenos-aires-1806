@@ -3,8 +3,8 @@
 import RAPIER from './lib/rapier.js';
 import { joinSync, clock } from './lib/sab-polyfill/index.js';
 import { M, PIE, DIOS, ORBITA, OJOS, ALTO, detras, PUENTE, MAXG, MAXC, ETAPAS_FISICA, T_FISICA, T_ENVIO, clamp, suave } from './datos.js';
-import { suelo, piso, GRILLA, RIO } from './terreno.js';
-import { choques, limite } from '../mundo/oeste/choques.js';
+import { suelo, piso, GRILLA, RIO, enElRio } from './terreno.js';
+import { choques, limite } from '../mundo/oeste/choques.js'; import { ARROYOS, RIACHUELO, enLaguna } from '../mundo/oeste/relieve.js';
 import { VECINOS, sale } from '../mundo/vida/vecinos.js';
 import { ESQUINA, CAJAS } from '../mundo/pulperia/cajas.js'; import { PRESENTES, BULTO, PARADO, esta } from '../mundo/cabildo/presentes.js'; import { CABILDO } from '../mundo/tuneles/trazado.js';
 import { ponSubsuelo } from './subsuelo.js';
@@ -16,7 +16,7 @@ import { creaCaminos } from './caminos.js';
 const H = 1 / 60, ANDA = 2.1, CORRE = 5.8, SALTO = 3.3, PESO = 11; // sube 50 cm, como una persona con buenas piernas
 let S, m, ropa, mundo, cuerpo, tubo, pies, rayo; const f4 = new Float32Array(4);
 self.onmessage = ({ data }) => { if (data.t) return RECIBE[data.t]?.(data); S = joinSync(data.sync); m = S.cols.mando; usaMemoria(data.memoria); ropa = ponVestidos(data.puerto); data.puerto.onmessage = ({ data: d }) => RECIBE[d.t]?.(d); arranca().catch(e => postMessage({ t: 'falla', txt: 'No arrancó la física: ' + (e?.message || e) })); };
-const antes = [], RECIBE = { baja: () => mundo ? baja() : antes.push({ t: 'baja' }), mundo: d => mundo ? paredes(d) : antes.push(d), vida: d => mundo ? vida(d) : antes.push(d), viajan: d => mundo && viajan(d.L), calles: d => { TRAMOS = d.L; calles(); caminos(); }, vestuario: d => ropa.moldes(d), palos: d => { if (!mundo) return antes.push(d); for (const [a, b, c, r, h] of d.L) { mundo.createCollider(C.cylinder(h / 2, r).setTranslation(a, b + h / 2, c)); PALOS.push([a, b, c, r]); CAM?.disco(a, c, r); } }, /* los postes de los carteles */ momento: d => { turno = d.k; G.length && muda(true); puertas(); }, charla: d => { charla = d.id ? d : null; if (charla) charla.g = charla.n >= 0 ? G[charla.n] : null; } };
+const antes = [], RECIBE = { baja: () => mundo ? baja() : antes.push({ t: 'baja' }), mundo: d => mundo ? paredes(d) : antes.push(d), vida: d => mundo ? vida(d) : antes.push(d), viajan: d => mundo && viajan(d.L), calles: d => { TRAMOS = d.L; calles(); caminos(); }, vestuario: d => ropa.moldes(d), palos: d => { if (!mundo) return antes.push(d); for (const [a, b, c, r, h] of d.L) { mundo.createCollider(C.cylinder(h / 2, r).setTranslation(a, b + h / 2, c)); PALOS.push([a, b, c, r]); CAM?.disco(a, c, r); } }, /* los postes de los carteles */ momento: d => { turno = d.k; G.length && muda(true); puertas(); }, hueco: d => { busca = { x: d.x, z: d.z, e: d.e, n: 4 }; }, charla: d => { charla = d.id ? d : null; if (charla) charla.g = charla.n >= 0 ? G[charla.n] : null; } };
 let turno = 1, charla = null; // en que momento del dia estamos, y con quien se esta conversando // lo que llega antes que la WASM espera su turno
 const C = RAPIER.ColliderDesc, B = RAPIER.RigidBodyDesc;
 
@@ -59,6 +59,30 @@ const abajoEsta = () => sub && m[M.BAJO] === 1;
 function bajoTierra() {
   if (m[M.TELE] !== tele) { tele = m[M.TELE]; modo = PIE; salto = m[M.SALTO]; sub.pon(m[M.PX], m[M.PY], m[M.PZ]); } sub.anda(m[M.F], m[M.L], m[M.YAW], m[M.CORRE]);
   ({ x, y, z, vx, vy, vz, ey, va, andado } = sub); enPiso = true; brinco = vuela = impulso = 0;
+}
+// ---------- aparecer en un lugar tocado en el mapa. En el medio de un edificio no se puede: se busca un lugar parado afuera, del lado que tiene mas aire y de donde se pueda salir caminando ----------
+let busca = null, parado = null; // busca: { x, z, e: [x, z, medio largo en x, medio en z, giro] si es un edificio, n: pasos que faltan }. Rapier se entera de las paredes nuevas recien en el paso siguiente
+function hallando() {
+  campo?.(busca.x, busca.z); if (--busca.n) return; const { x: a, z: b, e } = busca, D = [0, 0]; busca = null; let p = null, resto = null; ronda = 0; visto.fill(0); cx = a; cz = b;
+  if (e) { let m = -1e9; const s = Math.sin(e[4]), c = Math.cos(e[4]); for (const [i, j] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) for (let d = 14; d > 3; d -= 2.5) { // de cada lado, lo mas lejos que se pueda hasta 14 metros
+    const u = i * (e[2] + d), v = j * (e[3] + d), q = e[0] + u * c - v * s, w = e[1] + u * s + v * c; if (!sePuede(q, w) || !salida(q, w)) continue; const aire = Math.min(45, tiro(q, piso(q, w) + 1.2, w, i * c - j * s, 0, i * s + j * c, 45)) - Math.hypot(q, w) / 200 - (14 - d); if (aire > m) { m = aire; p = [q, w]; } break; } } // entre dos iguales, el que mira a la plaza
+  for (let r = 0; !p && r < 90; r += 1.5) for (let k = 0, n = Math.max(1, Math.ceil(r * 4)); k < n; k++) { const g = k / n * Math.PI * 2; D[0] = a + Math.cos(g) * r; D[1] = b + Math.sin(g) * r; if (sePuede(D[0], D[1])) { if (salida(D[0], D[1])) { p = D; break; } resto ??= [D[0], D[1]]; } }
+  p ??= resto ?? EN(a, b); postMessage({ t: 'hueco', p: [p[0], abajo(p[0], piso(p[0], p[1]) + 2.5, p[1]) + OJOS, p[1]] });
+}
+const tiro = (a, b, c, dx, dy, dz, max) => { rayo.origin.x = a; rayo.origin.y = b; rayo.origin.z = c; rayo.dir.x = dx; rayo.dir.y = dy; rayo.dir.z = dz; const t = mundo.castRay(rayo, max, true, RAPIER.QueryFilterFlags.ONLY_FIXED, undefined, tubo); return t ? t.timeOfImpact : max; }; // cuantos metros hay libres para ese lado
+const QUIETO = { x: 0, y: 0, z: 0, w: 1 }, aLaLinea = (p, x, z) => { let d = 1e9; for (let i = 2; i < p.length; i += 2) { const dx = p[i] - p[i - 2], dz = p[i + 1] - p[i - 1], t = clamp(((x - p[i - 2]) * dx + (z - p[i - 1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); d = Math.min(d, Math.hypot(p[i - 2] + dx * t - x, p[i - 1] + dz * t - z)); } return d; };
+const mojado = (x, z) => enElRio(x, z) > .1 || aLaLinea(RIACHUELO, x, z) < 40 || ARROYOS.some(a => aLaLinea(a.p, x, z) < a.a * .8) || enLaguna(x, z);
+function sePuede(a, b) { // parado ahi: adentro del mapa, en seco, sin nada que lo toque y sin techo
+  const [q, w] = EN(a, b); if (Math.abs(q - a) + Math.abs(w - b) > .1 || CAM?.tapa(a, b) || mojado(a, b)) return false; const h = piso(a, b); parado ??= new RAPIER.Capsule(.5, .32); return !mundo.intersectionWithShape({ x: a, y: h + 1.05, z: b }, QUIETO, parado, undefined, undefined, tubo) && tiro(a, h + 1, b, 0, 1, 0, 30) === 30;
+}
+// ¿se puede salir de ahi? Un patio tapiado no sirve: hay que poder caminar 60 metros. Se prueba de a un metro, derecho hasta chocar y despues doblando. Cada vuelta deja su numero en las celdas, asi un patio se recorre una sola vez
+const LADO = 320, LEJOS = 60, visto = new Uint16Array(LADO * LADO), pila = new Int32Array(LADO * LADO), llega = new Uint8Array(4096); let ronda = 0, cx = 0, cz = 0;
+function salida(q, w) {
+  const i0 = Math.round(q - cx) + LADO / 2, j0 = Math.round(w - cz) + LADO / 2, k0 = i0 * LADO + j0; if (visto[k0]) return !!llega[visto[k0]]; if (++ronda >= llega.length) return false; llega[ronda] = 0; let n = 0; pila[n++] = k0; visto[k0] = ronda;
+  while (n) { const k = pila[--n], i = k / LADO | 0, j = k % LADO; if (Math.hypot(i - i0, j - j0) >= LEJOS) { llega[ronda] = 1; return true; }
+    for (let d = 0; d < 4; d++) { const u = i + (d === 0) - (d === 1), v = j + (d === 2) - (d === 3), c = u * LADO + v; if (u < 0 || v < 0 || u >= LADO || v >= LADO) continue; if (visto[c]) { if (visto[c] !== ronda && llega[visto[c]]) { llega[ronda] = 1; return true; } continue; }
+      const a = cx + u - LADO / 2, b = cz + v - LADO / 2, y = piso(a, b) + 1.05; if (tiro(a, y, b, i - u, 0, j - v, 1) < 1) continue; /* una pared fina entre las dos */ visto[c] = ronda; if (!mundo.intersectionWithShape({ x: a, y, z: b }, QUIETO, parado, RAPIER.QueryFilterFlags.ONLY_FIXED, undefined, tubo)) pila[n++] = c; } }
+  return false;
 }
 function planta() { cuerpo.setTranslation({ x, y, z }, true); cuerpo.setNextKinematicTranslation({ x, y, z }); vx = vz = vy = va = 0; ey = y; enPiso = true; }
 function yo() {
@@ -176,7 +200,7 @@ function carreta() { // dobla despacio; el boyero va al lado de la yunta. Si est
 // ---------- bucle: pasos fijos de 1/60. Si se atrasa recupera hasta cuatro; con la pestaña oculta descansa ----------
 let prox = 0, pasos = 0, tM = 0, tE = 0; const costo = new Float64Array(ETAPAS_FISICA.length), corta = k => { const t = performance.now(); costo[k] += t - tE; tE = t; }; // corta(k): lo que paso desde el corte anterior fue la etapa k
 function paso() {
-  tE = performance.now(); n++; if (abajoEsta()) { bajoTierra(); cuerpoYCamara(); corta(0); pasos++; return; } /* arriba todo queda quieto hasta que uno vuelve */ yo(); cuerpoYCamara(); corta(0); gente(); corta(1); carreta(); corta(2); mundo.step(); corta(3); ropa.paso(S.cols.vestidos, prox, G); corta(4); for (let i = 0; i < COSAS.length; i++) { const b = COSAS[i]; if (!b.isSleeping()) { if (b.translation().y < -25) b.setTranslation({ x: b.translation().x, y: suelo(b.translation().x, b.translation().z) + 1, z: b.translation().z }, true); escribe(b, i); } }
+  tE = performance.now(); n++; if (busca) { hallando(); if (abajoEsta()) mundo.step(); } if (abajoEsta()) { bajoTierra(); cuerpoYCamara(); corta(0); pasos++; return; } /* arriba todo queda quieto hasta que uno vuelve */ if (!busca) yo(); cuerpoYCamara(); corta(0); gente(); corta(1); carreta(); corta(2); mundo.step(); corta(3); ropa.paso(S.cols.vestidos, prox, G); corta(4); for (let i = 0; i < COSAS.length; i++) { const b = COSAS[i]; if (!b.isSleeping()) { if (b.translation().y < -25) b.setTranslation({ x: b.translation().x, y: suelo(b.translation().x, b.translation().z) + 1, z: b.translation().z }, true); escribe(b, i); } }
   corta(5); pasos++;
 }
 function informaEnvio(c, dt) { // sab-polyfill lleva la cuenta de cada canal
@@ -191,4 +215,4 @@ function bucle() {
     if (t - tM > 250) { const c = S.cols.sitio; c[0] = x; c[1] = y + OJOS; c[2] = z; c[4] = 0; costo.forEach((v, i) => { v = pasos ? v / pasos : 0; c[T_FISICA + i] = v; c[4] += v; }); costo.fill(0); informaEnvio(c, t - tM); c[5] = pasos / (t - tM) * 1000; c[6] = mundo.bodies.len(); c[7] = COSAS.reduce((a, b) => a + !b.isSleeping(), 0); pasos = 0; tM = t; S.commit('sitio'); } }
   setTimeout(bucle, m[M.VISTO] === 0 ? 200 : Math.max(0, prox - clock()));
 }
-self.__fisica = { get sub() { return sub; }, get yo() { return { x, y, z, vx, vy, vz, enPiso, modo, tele }; }, get mundo() { return mundo; }, get G() { return G; }, get COSAS() { return COSAS; }, get ropa() { return ropa; }, get CARRO() { return CARRO; }, get CALLE() { return CALLE; }, ve };
+self.__fisica = { get sub() { return sub; }, get yo() { return { x, y, z, vx, vy, vz, enPiso, modo, tele }; }, get mundo() { return mundo; }, get G() { return G; }, get COSAS() { return COSAS; }, get ropa() { return ropa; }, get CARRO() { return CARRO; }, get CALLE() { return CALLE; }, ve, salida };

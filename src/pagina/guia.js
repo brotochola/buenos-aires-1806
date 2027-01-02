@@ -9,38 +9,48 @@ export const rumbo = yaw => Math.atan2(-Math.cos(yaw), -Math.sin(yaw)); // desde
 const vuelta = a => a - TAU * Math.round(a / TAU); // entre -180 y 180 grados
 export const metros = d => d < 995 ? `${d < 100 ? Math.round(d) : Math.round(d / 10) * 10} m` : `${(d / 1000).toFixed(1).replace('.0', '').replace('.', ',')} km`;
 
-// O: { E, donde() -> [x, z], yaw(), aPie(), cambia(clave, valor), pausa(si) }. De mas: letra y estrella (una imagen para el norte), y aparece(destino), para saltar a un lugar tocado en el mapa si E.aparece
+const HTML = `<div id="mp-hoja" tabindex="0" aria-label="Mapa. Clic para elegir un lugar, flechas para moverlo"><div id="mp-capa"></div><div id="mp-yo"><svg viewBox="-19 -19 38 38"><path d="M0-17L12 13 0 6-12 13Z" fill="#b4404a" stroke="#1d140d" stroke-width="2.5" stroke-linejoin="round"/></svg></div></div>
+<button id="mp-pin" type="button" aria-label="Quitar la marca" hidden><svg viewBox="0 0 36 48"><path d="M18 46C16 34 4 28 4 16a14 14 0 0 1 28 0c0 12-12 18-14 30Z" fill="#b4404a" stroke="#1d140d" stroke-width="2.5"/><circle cx="18" cy="16" r="5" fill="#ede2c8"/></svg></button>
+<p id="mp-espera"></p><div class="marco"></div>
+<div id="mp-arriba" class="mp"><h2>BUENOS AIRES, 1806</h2><button id="mp-aca" type="button">Dónde estoy</button><button id="mp-todo" type="button">Ver todo</button></div>
+<button id="mp-cierra" class="mp" type="button"><kbd class="tecla">M</kbd>Volver al juego</button>
+<div id="mp-ficha" class="mp" aria-live="polite" hidden><b id="mp-n"></b><p id="mp-d"></p><p id="mp-nota"></p><div id="mp-que"><button id="mp-aparece" type="button"><i class="ad manecilla"></i>Aparecer acá<kbd class="tecla">Enter</kbd></button><button id="mp-camina" type="button"><i class="ad manecilla"></i>Ir caminando</button><button id="mp-quita" type="button"><i class="ad manecilla"></i>Quitar la marca</button></div></div>
+<div id="mp-pie" class="mp"><div id="mp-escala"></div><p>Clic en un lugar para elegirlo. Arrastrá para moverte, rueda para acercar.</p></div>
+<div id="mp-zoom" class="mp"><button id="mp-mas" type="button" aria-label="Acercar">+</button><button id="mp-menos" type="button" aria-label="Alejar">−</button></div>`;
+
+// O: { E, donde() -> [x, z], yaw(), aPie(), cambia(clave, valor), pausa(si), aparece(destino) }. aparece: saltar al lugar tocado en el mapa, si E.aparece. La brujula se dibuja en #brujula, que pone marcador.js
 export function guia(O) {
   const { E } = O, destino = () => E.destino || null, lejosDe = () => { const d = destino(), [x, z] = O.donde(); return d ? Math.hypot(d.x - x, d.z - z) : 0; };
   if (E.destino && !(Number.isFinite(E.destino.x) && Number.isFinite(E.destino.z))) E.destino = null;
 
   // ---------- la brujula ----------
-  const LETRA = O.letra || 'Alegreya, Georgia, serif', cv = $('brujula'), g = cv.getContext('2d'), rotulo = $('br-destino'), ABRE = 80 / GR; let antes = '', texto = '', aviso = '', hastaCuando = 0; // se ven 80 grados para cada lado
-  document.fonts?.ready.then(() => { antes = ''; });
+  const LETRA = '"IM Fell DW Pica", Georgia, serif', cv = $('brujula'), g = cv.getContext('2d'), rotulo = $('br-destino'), ABRE = 80 / GR, GRANDE = '400 23px ' + LETRA, CHICA = '400 18px ' + LETRA, GRADOS = '400 14px ' + LETRA; const ul = new Float64Array(6); let sucia = true, aCuanto = -1, texto = '', aviso = '', hastaCuando = 0; // se ven 80 grados para cada lado
+  document.fonts?.ready.then(() => { sucia = true; }); const estrella = document.createElement('canvas'); estrella.width = estrella.height = 80; // la del norte, de un solo color
+  { const im = new Image(); im.onload = () => { const g = estrella.getContext('2d'); g.drawImage(im, 0, 0, 80, 80); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#f6ecd6'; g.fillRect(0, 0, 80, 80); sucia = true; }; im.src = SITIO + 'recursos/interfaz/estrella.svg'; }
   function brujula() {
-    requestAnimationFrame(brujula); if (!cv.offsetWidth) return; const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(3, devicePixelRatio || 1), a = rumbo(O.yaw()), d = destino(), [x, z] = O.donde(), b = d ? Math.atan2(d.z - z, d.x - x) : 0, k = [a.toFixed(4), W, dpr, d ? b.toFixed(3) : ''].join();
-    if (k !== antes) { antes = k; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } dibuja(W, H, dpr, a, d, b); cv.setAttribute('aria-label', 'Brújula: mirás al ' + PUNTOS[Math.round(((a * GR + 360) % 360) / 45) % 8 * 45]); }
-    const t = performance.now() < hastaCuando ? aviso : d ? `${d.n || 'Tu marca'} · ${metros(lejosDe())}` : ''; if (t !== texto) { texto = t; rotulo.textContent = t; }
+    requestAnimationFrame(brujula); if (!cv.offsetWidth) return; const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(3, devicePixelRatio || 1), a = rumbo(O.yaw()), d = destino(), q = O.donde(), x = q[0], z = q[1], b = d ? Math.atan2(d.z - z, d.x - x) : 9;
+    if (sucia || Math.abs(a - ul[0]) > 1e-4 || Math.abs(b - ul[1]) > 1e-3 || W !== ul[2] || H !== ul[3] || dpr !== ul[4]) { sucia = false; ul[0] = a; ul[1] = b; ul[2] = W; ul[3] = H; ul[4] = dpr; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } dibuja(W, H, dpr, a, d, b); cv.setAttribute('aria-label', 'Brújula: mirás al ' + PUNTOS[Math.round(((a * GR + 360) % 360) / 45) % 8 * 45]); }
+    const l = performance.now() < hastaCuando ? -2 : d ? Math.round(lejosDe()) : -3; const n = l === -2 ? aviso : d?.n; if (l === aCuanto && n === texto) return; aCuanto = l; texto = n; rotulo.textContent = l === -2 ? aviso : d ? `${d.n || 'Tu marca'} · ${metros(l)}` : ''; // el texto se arma recien cuando cambia
   }
   function dibuja(W, H, dpr, a, d, b) {
     const U = H / 54; W /= U; H = 54; dpr *= U; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); // los numeros de abajo son para una tira de 54 de alto
     const px = W / 2 / ABRE, borde = u => clamp((1 - Math.abs(u) / (W / 2)) * 4, 0, 1); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.shadowColor = '#140b06'; g.shadowBlur = 5 * dpr;
     for (let q = Math.ceil((a - ABRE) * GR / 5) * 5; q <= (a + ABRE) * GR; q += 5) {
-      const u = (q / GR - a) * px, n = (q % 360 + 360) % 360, P = PUNTOS[n], medio = n % 15 === 0; g.globalAlpha = borde(u); g.fillStyle = '#fff8ea'; const X = W / 2 + u; if (n === 0 && O.estrella?.complete) g.drawImage(O.estrella, X - 10, -2, 20, 20); else g.fillRect(X - (P ? 1 : .5), 3, P ? 2 : 1, P ? 10 : medio ? 7 : 4);
-      if (P) { g.font = `${O.letra ? 400 : 700} ${P.length > 1 ? 18 : 23}px ${LETRA}`; g.fillText(P, X, 33); } else if (medio && W > 330) { g.globalAlpha *= .82; g.font = O.letra ? `400 14px ${LETRA}` : '500 13px "Alegreya Sans", system-ui, sans-serif'; g.fillText(n, X, 29); }
+      const u = (q / GR - a) * px, n = (q % 360 + 360) % 360, P = PUNTOS[n], medio = n % 15 === 0; g.globalAlpha = borde(u); g.fillStyle = '#fff8ea'; const X = W / 2 + u; if (n === 0) g.drawImage(estrella, X - 10, -2, 20, 20); else g.fillRect(X - (P ? 1 : .5), 3, P ? 2 : 1, P ? 10 : medio ? 7 : 4);
+      if (P) { g.font = P.length > 1 ? CHICA : GRANDE; g.fillText(P, X, 33); } else if (medio && W > 330) { g.globalAlpha *= .82; g.font = GRADOS; g.fillText(n, X, 29); }
     }
     g.globalAlpha = 1; g.fillStyle = '#ffd98a'; g.beginPath(); g.moveTo(W / 2 - 5, 0); g.lineTo(W / 2 + 5, 0); g.lineTo(W / 2, 7); g.fill();
-    if (d) { const u = vuelta(b - a), fuera = Math.abs(u) > ABRE * .93, X = W / 2 + clamp(u, -ABRE * .93, ABRE * .93) * px; g.fillStyle = '#e2603a'; g.strokeStyle = '#fff8ea'; g.lineWidth = 1.5; g.beginPath(); // un rombo donde queda; si esta atras, una flecha en la punta
+    if (d) { const u = vuelta(b - a), fuera = Math.abs(u) > ABRE * .93, X = W / 2 + clamp(u, -ABRE * .93, ABRE * .93) * px; g.fillStyle = '#d4555f'; g.strokeStyle = '#fff8ea'; g.lineWidth = 1.5; g.beginPath(); // un rombo donde queda; si esta atras, una flecha en la punta
       if (fuera) { const s = Math.sign(u); g.moveTo(X + s * 8, 44); g.lineTo(X - s * 4, 37); g.lineTo(X - s * 4, 51); } else { g.moveTo(X, 37); g.lineTo(X + 7, 44); g.lineTo(X, 51); g.lineTo(X - 7, 44); } g.closePath(); g.fill(); g.shadowBlur = 0; g.stroke(); }
   }
   const avisa = t => { aviso = t; hastaCuando = performance.now() + 6000; };
 
   // ---------- el destino ----------
-  function marca(d) { O.cambia('destino', d); antes = ''; ficha(); pone(); }
+  function marca(d) { O.cambia('destino', d); sucia = true; ficha(); pone(); }
   setInterval(() => { const d = destino(); if (!d || abierto || !O.aPie()) return; const l = lejosDe(), r = d.r || 12; if (l > r + 5) d.fue = 1; else if (d.fue && l < r) { avisa(d.n ? `Llegaste: ${d.n}` : 'Llegaste a tu marca'); marca(null); } }, 300);
 
   // ---------- el mapa ----------
-  const D = $('mapon'), caja = $('mp-hoja'), capa = $('mp-capa'), yo = $('mp-yo'), pin = $('mp-pin'), MAS = 1.5; // el dibujo sobra media pantalla: al arrastrar se corre, y se vuelve a dibujar recien al soltar
+  const D = document.createElement('dialog'); D.id = 'mapon'; D.setAttribute('aria-label', 'Mapa de Buenos Aires en 1806'); D.innerHTML = HTML; document.body.append(D); const caja = $('mp-hoja'), capa = $('mp-capa'), yo = $('mp-yo'), pin = $('mp-pin'), MAS = 1.5; // el dibujo sobra media pantalla: al arrastrar se corre, y se vuelve a dibujar recien al soltar
   let abierto = false, svg = null, F = null, sombra = null, textos = [], limite = null, cx = 0, cy = 0, k = 1.6, base = null, kTexto = 0, tQuieto = 0, elegido = null, pidiendo = null;
   const ANCHO = () => caja.clientWidth, ALTO = () => caja.clientHeight, aPantalla = (x, z) => [ANCHO() / 2 + (z - cx) / k, ALTO() / 2 + (-x - cy) / k], aJuego = (px, py) => [-(cy + (py - ALTO() / 2) * k), cx + (px - ANCHO() / 2) * k];
   const trae = () => pidiendo ??= (async () => {
@@ -77,7 +87,7 @@ export function guia(O) {
     if (lugar) { Object.assign(d, lugarDe(o)); if (o.id) d.lugar = o.id; } const siembra = o?.classList.contains('cultivo'); if (o && !siembra) d.n = o.dataset.n; elegido = { nota: (siembra ? o.dataset.n + '.' : o?.dataset.nota) || '', corrido: lleva(d) }; if (elegido.corrido) { delete d.lugar; delete d.n; delete d.r; } marca(d);
   }
   function ficha() {
-    const d = destino(), b = $('mp-ficha'); b.hidden = !d; if (!d) { elegido = null; return; } $('mp-n').textContent = d.n || 'Tu marca'; $('mp-d').textContent = `A ${metros(lejosDe())} en línea recta.` + (elegido?.corrido ? ' Hasta ahí no se puede llegar: la marca quedó en lo más cerca.' : ''); const t = elegido?.nota || ''; $('mp-nota').textContent = t; $('mp-nota').hidden = !t; const a = $('mp-aparece'); if (a) a.hidden = !E.aparece;
+    const d = destino(), b = $('mp-ficha'); b.hidden = !d; if (!d) { elegido = null; return; } $('mp-n').textContent = d.n || 'Tu marca'; $('mp-d').textContent = `A ${metros(lejosDe())} en línea recta.` + (elegido?.corrido ? ' Hasta ahí no se puede llegar: la marca quedó en lo más cerca.' : ''); const t = elegido?.nota || ''; $('mp-nota').textContent = t; $('mp-nota').hidden = !t; $('mp-aparece').hidden = !E.aparece;
   }
   async function abre() {
     if (abierto) return; abierto = true; O.pausa(true); D.showModal(); caja.focus({ preventScroll: true }); ficha(); if (!svg) { $('mp-espera').hidden = false; $('mp-espera').textContent = 'Abriendo el mapa…'; }
@@ -88,7 +98,7 @@ export function guia(O) {
     if (e.code === 'KeyM' || e.code === 'Escape') { e.preventDefault(); if (!e.repeat) cierra(); return; } if (!svg) return; const c = e.code, paso = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] }[c];
     if (paso) { cx += paso[0] * 90 * k; cy += paso[1] * 90 * k; pone(); } else if (e.key === '+' || e.key === '=') zoom(.7); else if (e.key === '-') zoom(1.43); else if (c === 'Delete' || c === 'Backspace') marca(null); else if (c === 'Enter' && !e.target.closest?.('button')) aparece(); else return; e.preventDefault();
   }
-  function aparece() { const d = destino(); if (!d || !E.aparece || !O.aparece) return; marca(null); cierra(); O.aparece(d); }
+  function aparece() { const d = destino(); if (!d || !E.aparece) return; marca(null); cierra(); O.aparece(d); }
   const dedos = new Map(); let movio = 0, sep = 0;
   caja.addEventListener('wheel', e => { e.preventDefault(); const c = caja.getBoundingClientRect(); zoom(Math.exp(clamp(e.deltaY * (e.deltaMode ? 30 : 1), -90, 90) * .0035), e.clientX - c.left, e.clientY - c.top); }, { passive: false });
   caja.addEventListener('pointerdown', e => { if (e.button) return; caja.setPointerCapture(e.pointerId); dedos.set(e.pointerId, [e.clientX, e.clientY]); if (dedos.size === 1) movio = 0; sep = 0; });
@@ -97,8 +107,8 @@ export function guia(O) {
     cx -= dx * k / dedos.size; cy -= dy * k / dedos.size; if (dedos.size > 1) { const [p, q] = [...dedos.values()], l = Math.hypot(p[0] - q[0], p[1] - q[1]), c = caja.getBoundingClientRect(); if (sep && l) zoom(sep / l, (p[0] + q[0]) / 2 - c.left, (p[1] + q[1]) / 2 - c.top); sep = l; } pone();
   });
   for (const t of ['pointerup', 'pointercancel']) caja.addEventListener(t, e => { const era = dedos.delete(e.pointerId); sep = 0; if (era && t === 'pointerup' && !dedos.size && movio < 6 && svg) toca(e); });
-  pin.onclick = $('mp-quita').onclick = () => { marca(null); caja.focus({ preventScroll: true }); }; if ($('mp-aparece')) $('mp-aparece').onclick = aparece; $('mp-mas').onclick = () => zoom(.6); $('mp-menos').onclick = () => zoom(1.67); $('mp-cierra').onclick = cierra;
-  $('mp-aca').onclick = () => { if (svg) centra(...O.donde(), Math.min(1500, ANCHO() * 1.6)); }; $('mp-todo').onclick = () => { if (svg) centra(-(F.y + F.h / 2), F.x + F.w / 2, Math.max(F.w, F.h * ANCHO() / ALTO())); }; $('verMapon').onclick = abre;
-  D.addEventListener('cancel', e => { e.preventDefault(); cierra(); }); addEventListener('resize', () => { base = null; antes = ''; pone(); });
+  pin.onclick = $('mp-quita').onclick = () => { marca(null); caja.focus({ preventScroll: true }); }; $('mp-aparece').onclick = aparece; $('mp-camina').onclick = cierra; $('mp-mas').onclick = () => zoom(.6); $('mp-menos').onclick = () => zoom(1.67); $('mp-cierra').onclick = cierra;
+  $('mp-aca').onclick = () => { if (svg) centra(...O.donde(), Math.min(1500, ANCHO() * 1.6)); }; $('mp-todo').onclick = () => { if (svg) centra(-(F.y + F.h / 2), F.x + F.w / 2, Math.max(F.w, F.h * ANCHO() / ALTO())); };
+  D.addEventListener('cancel', e => { e.preventDefault(); cierra(); }); addEventListener('resize', () => { base = null; sucia = true; pone(); });
   brujula(); return { abre, cierra, tecla, abierto: () => abierto, marca, centra };
 }

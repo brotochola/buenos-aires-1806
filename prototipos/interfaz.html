@@ -2,30 +2,11 @@
 <html lang="es"><head><meta charset="utf-8"><title>La Reconquista: la interfaz, prototipo</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@0;1&family=IM+Fell+English:ital@0;1&family=Meddon&family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@500;700&display=swap">
 <link rel="stylesheet" href="../src/pagina/interfaz.css">
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#1b110a;user-select:none}#fondo,#fondo2{position:fixed;inset:0;background:center/cover;cursor:grab}#fondo2{opacity:0;transition:opacity .5s;pointer-events:none}
+<style>*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;overflow:hidden;background:#1b110a;user-select:none;font:500 16px/1.4 "Alegreya Sans",system-ui,sans-serif}#mr-mapa canvas{visibility:hidden}#fondo,#fondo2{position:fixed;inset:0;background:center/cover;cursor:grab}#fondo2{opacity:0;transition:opacity .5s;pointer-events:none}
 #velo{position:fixed;inset:0;z-index:5;background:#0b0705;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}#velo.on{opacity:1;visibility:visible;transition:opacity .5s}
 #proto{position:fixed;z-index:9;right:calc(260*var(--u));top:0;font:13px/1 system-ui,sans-serif;color:#f3ead9;background:#241c14d9;padding:7px 10px;display:flex;gap:8px;align-items:center}#proto button{font:inherit;color:inherit;background:#46382a;border:1px solid #6b573f;padding:4px 8px;cursor:pointer}.limpio #proto{display:none}</style></head>
 <body>
 <div id="fondo"></div><div id="fondo2"></div>
-<div id="marcador">
-  <div id="guia"><canvas id="brujula" role="img" aria-label="Brújula"></canvas><p id="br-destino"></p></div>
-  <output id="mr-fps"><span>60</span> <small>por segundo</small></output>
-  <button id="hablar" type="button"><kbd class="tecla">E</kbd><span></span></button>
-  <p id="mr-aviso"><i></i><span></span></p>
-  <div id="mr-hora"><i></i><div><b></b><span></span></div></div>
-  <div id="mr-teclas"><span><kbd class="tecla">M</kbd>Mapa</span><span><kbd class="tecla">L</kbd>Libreta</span><span><kbd class="tecla">Esc</kbd>Pausa</span></div>
-  <div id="mr-mapa"><i class="ad estrella"></i><svg viewBox="-19 -19 38 38"><path d="M0-17L12 13 0 6-12 13Z" fill="#b4404a" stroke="#1d140d" stroke-width="2.5" stroke-linejoin="round"/></svg></div>
-</div>
-<dialog id="mapon" aria-label="Mapa de Buenos Aires en 1806">
-  <div id="mp-hoja" tabindex="0" aria-label="Mapa. Clic para elegir un lugar, flechas para moverlo"><div id="mp-capa"></div><div id="mp-yo"><svg viewBox="-19 -19 38 38"><path d="M0-17L12 13 0 6-12 13Z" fill="#b4404a" stroke="#1d140d" stroke-width="2.5" stroke-linejoin="round"/></svg></div></div>
-  <button id="mp-pin" type="button" aria-label="Quitar la marca" hidden><svg viewBox="0 0 36 48"><path d="M18 46C16 34 4 28 4 16a14 14 0 0 1 28 0c0 12-12 18-14 30Z" fill="#b4404a" stroke="#1d140d" stroke-width="2.5"/><circle cx="18" cy="16" r="5" fill="#ede2c8"/></svg></button>
-  <p id="mp-espera"></p><div class="marco"></div>
-  <div id="mp-arriba" class="mp"><h2>BUENOS AIRES, 1806</h2><button id="mp-aca" type="button">Dónde estoy</button><button id="mp-todo" type="button">Ver todo</button></div>
-  <button id="mp-cierra" class="mp" type="button"><kbd class="tecla">M</kbd>Volver al juego</button>
-  <div id="mp-ficha" class="mp" aria-live="polite" hidden><b id="mp-n"></b><p id="mp-d"></p><p id="mp-nota"></p><div id="mp-que"><button id="mp-aparece" type="button"><i class="ad manecilla"></i>Aparecer acá<kbd class="tecla">Enter</kbd></button><button id="mp-camina" type="button"><i class="ad manecilla"></i>Ir caminando</button><button id="mp-quita" type="button"><i class="ad manecilla"></i>Quitar la marca</button></div></div>
-  <div id="mp-pie" class="mp"><div id="mp-escala"></div><p>Clic en un lugar para elegirlo. Arrastrá para moverte, rueda para acercar.</p></div>
-  <div id="mp-zoom" class="mp"><button id="mp-mas" type="button" aria-label="Acercar">+</button><button id="mp-menos" type="button" aria-label="Alejar">−</button></div>
-</dialog><button id="verMapon" hidden></button>
 <div id="velo"></div>
 <div id="proto">Prototipo. Fondo: <button id="pr-menos">‹</button><span id="pr-n"></span><button id="pr-mas">›</button> Esc pausa, T depuración, M mapa</div>
 <script type="module" src="ver_interfaz.js"></script></body></html>

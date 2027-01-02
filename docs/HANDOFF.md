@@ -22,12 +22,12 @@ Para retomar en un chat nuevo. Leé esto primero, después [CLAUDE.md](../CLAUDE
 - Sin ciclo de día y noche: cuatro momentos fijos (teclas 1 a 4).
 
 ## Cómo está armado
-Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → `visor.js` (three.js en un OffscreenCanvas). Se pasan columnas de datos definidas en `datos.js`, por memoria compartida (`src/lib/sab-polyfill`, transporte `shared`): el que escribe llama a `commit()` y el que lee a `pull()`. Nada llega solo. Sin build.
+Tres hilos: `principal.js` (teclado, mouse y menús) → `fisica.js` (Rapier, 60 Hz) → `visor.js` (three.js en un OffscreenCanvas). Se pasan columnas de datos definidas en `datos.js`, por memoria compartida (`src/lib/sab-polyfill`, transporte `shared`): el que escribe llama a `commit()` y el que lee a `pull()`. Nada llega solo. Sin build.
 
 **Dónde está cada archivo.** Más abajo se los nombra sin la carpeta:
 - `src/`: `principal.js`, `fisica.js`, `pinta.js` (los hilos), `datos.js`, `terreno.js`, `ajustes.js`, `rutas.js`, `calles.js` (la gente de las calles), `caminos.js` (por dónde se puede caminar).
 - `src/dibujo/`: `visor.js`, `carga.js`, `materia.js`, `imagen.js`, `lente.js`, `aire.js`, `nubes.js`, `huellas.js`, `faroles.js`, `estreno.js`, `juntar.js`, `recorte.js`, `detalle.js`, `marca.js`, `arreglos.js`, `bandera.js`.
-- `src/pagina/`: `carga.js`, `carga.css`, `postales.js`, `panel.js`, `guia.js`, `charla.js`, `sonido.js`.
+- `src/pagina/`: `carga.js`, `carga.css`, `postales.js`, `interfaz.css`, `marcador.js`, `pausa.js`, `opciones.js`, `obra.js`, `panel.js`, `papel.js`, `guia.js`, `lugares.js`, `charla.js`, `sonido.js`.
 - `mundo/`: una carpeta por tema. En `plaza/` están `piezas.js`, `piso.js` y `mercado.js`; en `playa/`, `playa.js` y `rio.js`; en `vida/`, `vida.js`, `vecinos.js` y `personas.js`; en `pulperia/`, `pulperia.js`, `parroquianos.js` y `posturas.js`.
 - **Para bajar un archivo** se escribe la ruta desde la raíz: `fetch(SITIO + 'recursos/tex/luz.json')`, con `SITIO` de `src/rutas.js`.
 
@@ -73,10 +73,14 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | Meterse al río | El fondo sale de `suelo()`, como todo. `RIO` y `CINTURA` están en `terreno.js`, el borde lo pone `limite()` en `choques.js`, y los anillos, `enElAgua()` en `rio.js` |
 | La bandera del Fuerte | `bandera.js`: el dibujo del paño y una tela de `tela_nucleo.js`, con sus ráfagas |
 | Campo, del centro a Flores | `mundo/oeste/` (ver abajo) |
+| Lo que se ve jugando | `marcador.js`: la hora, el lugar, el mapa chico, con quién se habla y los avisos (`mr.avisa(texto)`). Qué nombre tiene cada lugar lo dice `lugares.js`, que lee `mundo/mapa/nombres.js`. El mapa chico lo dibuja `mapita()`, en `visor.js`, con las hojas de `recursos/mapa/` |
+| La pausa y la configuración | `pausa.js`. **Una opción nueva es un renglón en `opciones.js`**, y que alguien la lea de `E`; si hay que hacer algo cuando cambia, va en `cambia()`, en `principal.js`. El aspecto está en `interfaz.css`, y de dónde sale, en [interfaz.md](referencias/interfaz.md). Prueba: `pruebas/interfaz.mjs` |
+| La depuración (T) | `obra.js`, y `panel.js` para los parámetros del dibujo. Los tiempos salen de `GRUPOS`, en `principal.js` |
 | Brújula, mapa con la M y destino | `guia.js` (todo eso, en el hilo principal) y `marca.js` (la columna de chispas en el lugar). Lee `mundo/mapa/mapa.svg` y `OESTE` de `mundo/oeste/campo.js`: si cambian las distancias, no hay que tocar nada. Prueba: `pruebas/mapa.mjs` |
+| Aparecer en un lugar del mapa | `aparece()`, en `principal.js`. En el medio de un edificio no se puede: `hallando()`, en `fisica.js`, busca afuera un lugar en seco, sin techo y sin nada que lo toque, del lado que tiene más aire |
 | Plantas del centro | `mundo/plantas/plantas.js` (modelos, y dónde van en las manzanas de la plaza), `plantasDelPatio()` y `plantasDelFrente()` en `mundo/ciudad/casas.js` (dónde van en el resto). Las hojas y flores se dibujan con `node mundo/plantas/dibuja.mjs` |
 | Carteles | `mundo/carteles/` (`nombres.js` dice qué dice cada uno y qué calle es cada eje; `ubicar.mjs` busca la pared; `carteles.js` los dibuja). Fuentes en `docs/referencias/carteles.md` |
-| Mapa | `mundo/mapa/` (`mapa.js` se edita, `mapa.json` lo lee el juego) |
+| Mapa | `mundo/mapa/` (`mapa.js` se edita, `mapa.json` lo lee el juego). **Después de tocarlo, `npm run mapa`**, que también rehace el mapa chico y los nombres |
 | Investigación | `docs/referencias/*.md` |
 
 **Pulpería:** la esquina está en x = −75, z = −20. Adentro se mide con `a` (hacia −z) y `b` (hacia −x). Los choques están en `mundo/pulperia/cajas.js`. La fuerza de las velas es `FUERZA` en `pulperia.js`, y cuánto se cierra el ojo al entrar es `CIERRA` en `visor.js`.
@@ -88,7 +92,7 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 - **Al correr el taller** (`mundo/oeste/taller/taller.mjs`), descartar los cambios de `mundo/oeste/tex/` y `recursos/tex/`: las imágenes de hojas tienen un retoque hecho a mano.
 - `relieve.js`: lomadas, cauces, barranca y distancia al camino. La forma de las orillas sale de `barranca_()`: `B.filo` y `B.pie` son el borde y el pie del corte, y `dobla` dice de qué lado come el agua. `orilla()`, `alFilo()` y `bordes()` se la pasan al dibujo. Después de tocarla, `node pruebas/orillas.mjs`: camina los arroyos y avisa si hay un tramo largo de donde no se puede salir. `terreno.js` lo une con la plaza: `suelo(x, z)` sirve para cualquier lugar.
 - `campo.js`: qué hay en cada pedazo. Lo leen el dibujo y la física, y a los dos les da lo mismo.
-- `oeste.js`: piso, agua, plantas (enteras hasta unos 34 m, simples hasta 120, y después una foto; a cuántos metros cambia cada una está en `HASTA`, en `campo.js`), casas y minimapa. `pasto.js`: el pasto, la paja y el trigo, hoja por hoja. `matas.js`: totoras, juncos, cardos y alfalfa. `sembrados.js`: las hileras de cebollas y habas. `casas.js` arma las casas de material. Las calcadas del plano (`plano` en `campo.js`) se dibujan todas acá, también las del borde del casco; una casa en L o en U son varias alas con el mismo `grupo`, que comparten color, alto y techo. Si se toca cómo se pegan, `node pruebas/alas.mjs`.
+- `oeste.js`: piso, agua, plantas (enteras hasta unos 34 m, simples hasta 120, y después una foto; a cuántos metros cambia cada una está en `HASTA`, en `campo.js`) y casas. `pasto.js`: el pasto, la paja y el trigo, hoja por hoja. `matas.js`: totoras, juncos, cardos y alfalfa. `sembrados.js`: las hileras de cebollas y habas. `casas.js` arma las casas de material. Las calcadas del plano (`plano` en `campo.js`) se dibujan todas acá, también las del borde del casco; una casa en L o en U son varias alas con el mismo `grupo`, que comparten color, alto y techo. Si se toca cómo se pegan, `node pruebas/alas.mjs`.
 - `ranchos.js`: los doce ranchos y cuál le toca a cada lugar. Ahí están las clases (cuidado, común, pobre, caído, tapera), cuántos hay de cada una (`CUANTOS`), cuánto se estiran y con qué se choca. Para sumar uno alcanza con un renglón: si es de techo de paja, no hace falta tocar nada más. `rancho.js` levanta paredes, techo y puerta con esos números, y `armar_ranchos.js` lo deja en una sola malla al cargar (menos de un segundo los doce, sin bajar modelos). Son tres mallas: hasta 28 m, hasta 80 y de ahí en más. El material es `materiaRancho`, en `materia.js`. Se miran de cerca en `/prototipos/casas/`.
 - Lo que rodea a cada rancho (leña, tocones, lo tirado) se reparte en `campo.js`, al lado del horno y la ramada. Las mallas salen de `prototipos/taller/cosas_de_rancho.mjs`.
 - `habitantes.js`: vacas, caballos, gente de los ranchos, carretas y jinetes. Las gallinas las mueve `mundo/animales/gallinas.js`; cuántas hay en cada casa lo dice `campo.js`. Son pocos cuerpos que cambian de lugar cuando no se ven. También las luces de noche. A la física le avisa dónde van las carretas (`viajan`).
@@ -102,6 +106,7 @@ pip install bpy numpy scipy trimesh embreex pillow
 npm install
 npm run modelo      # plaza y su luz, unos 15 minutos
 npm run pulperia    # pulpería, unos 5 minutos
+npm run mapa        # el mapa, el mapa chico y los nombres de los lugares, medio minuto
 npm run oeste       # del mapa al campo, un segundo
 npm run carteles    # busca pared para cada cartel de la ciudad, 5 segundos
 npm run ver
@@ -115,6 +120,7 @@ node pruebas/pasto.mjs                # si el pasto crece donde el piso está pi
 node pruebas/radiografia.mjs mercado alta # en qué se va el tiempo de la placa: el piso, la gente, las paredes, el pasto, el suavizado... (un minuto y medio por lugar)
 node pruebas/saltos.mjs quinta "alta"     # cuánto se nota un cambio de modelo, y cuántos cuadros largos hay corriendo
 node pruebas/carga.mjs                    # la pantalla de carga: cuánto lleva cada parte, y que el juego arranque parejo
+node pruebas/interfaz.mjs menus           # la interfaz con teclas y mouse de verdad: la pausa, cada opción, la depuración. Con `mapa`, aparecer en doce lugares; con `tamanos`, seis tamaños de pantalla. SALE=carpeta guarda fotos
 node pruebas/tirones.mjs "alta"           # de la plaza al campo recién abierto: qué se traba la primera vez que aparece
 node pruebas/noche.mjs                    # las sombras de los faroles y el color de las llamas
 node pruebas/lazo.mjs                     # el que enlaza en Miserere: que tire, agarre y se zafe, que la soga salga de la mano, que nadie atraviese nada y que esquive a uno. MINUTOS=12 para una corrida larga
@@ -158,7 +164,7 @@ python ropa_junta.py ../../mundo/pulperia/ropa /tmp/r*.npz
 - **La ropa con física en el juego:** la calcula `src/vestidos.js`, en el hilo de física, y la dibuja `mundo/vida/vestuario.js`. La llevan solo los cuerpos de cerca (`RESERVA`, en `vida.js`), hasta la distancia del ajuste `ropaFisica`. Lo que cuesta armar viene hecho en `mundo/vida/ropa/*.bin`. **Si cambian los modelos de la gente (`*.glb`), las camisas (`gente/*.bin`), `tela.js` o `editor/ropa.js`, hay que correr `node mundo/vida/ropa_hornear.mjs`** (abre el editor solo, un minuto) y después `node pruebas/vestidos.mjs`.
 - La luz del Cabildo por dentro se guarda distinta a la de la plaza: cada cara contra su propio máximo (`topes.bin`) y en escala de logaritmo. La cuenta de ida está en `blender/cabildo/hornear.py` y la de vuelta en `src/dibujo/materia.js` (`TOPES`): si se cambia una, hay que cambiar la otra y volver a hornear.
 - En `plaza.py` todas las variables son globales, y el Cabildo se arma en dos partes separadas por la pulpería. Antes de usar un nombre corto (`c0`, `y0`, `half`), buscar si ya existe: así se corrió medio Cabildo.
-- **Mover una casa o una calle de afuera de la plaza:** se toca `mundo/mapa/mapa.js`, se corre `node mundo/mapa/generar.mjs` y listo. Si el cambio está a menos de unos 100 m de la plaza, correr también `npm run modelo`, porque esas casas le hacen sombra (`blender/ciudad.mjs` se las pasa al horneado).
+- **Mover una casa o una calle de afuera de la plaza:** se toca `mundo/mapa/mapa.js`, se corre `npm run mapa` y listo. Si el cambio está a menos de unos 100 m de la plaza, correr también `npm run modelo`, porque esas casas le hacen sombra (`blender/ciudad.mjs` se las pasa al horneado).
 - **Después de tocar la forma de las casas,** correr `node pruebas/huecos.mjs` (busca huecos entre paredes: tiene que dar 0), `node pruebas/encimadas.mjs` (busca caras en el mismo plano, que son las que titilan) y `node pruebas/torcidas.mjs` (que al torcerlas nada se despegue de lo que tiene al lado, y que cada manzana entre en su lugar de la memoria). Tardan segundos y no abren el navegador. `pruebas/vibra.mjs` lo comprueba con fotos.
 - **Edificios con nombre** (Aduana, Consulado y otros): cómo es cada uno está en `COMO`, en `mundo/ciudad/casas.js`; dónde está, en `mundo/mapa/mapa.js`; de dónde sale, en `docs/referencias/edificios.md`.
 - **Carteles:** los de la ciudad tienen su lugar guardado en `mundo/carteles/ciudad.json`. Si cambian las casas del mapa, `mundo/ciudad/casas.js` o `plaza.glb`, correr `npm run carteles`, o quedan en el aire. Los del campo se ubican solos al cargar, por el `id` del lugar en el mapa.
