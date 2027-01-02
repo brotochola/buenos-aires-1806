@@ -6,17 +6,19 @@
 //   F[PZ + pieza * 7]       x y z y cuaternion. Un huevo roto lleva 9 en el ultimo lugar
 import { TIPOS } from './puestos.js';
 export const MAXM = 256, MAXV = 64, MAXP = 2200, MON = 1, DANO = MON + MAXM, PZ = DANO + MAXV, LARGO = PZ + MAXP * 7;
-const { sqrt, cos, sin, hypot, min, max } = Math, PIE = 6.5, LEJOS = 75, ROTO = 9; // PIE: lo que pesa la pierna que patea, en kilos: de eso depende a que velocidad sale cada cosa. LEJOS: a esta distancia todo vuelve a su lugar
+const { sqrt, cos, sin, min, max } = Math, PIE = 6.5, LEJOS = 75, ROTO = 9; // PIE: lo que pesa la pierna que patea, en kilos: de eso depende a que velocidad sale cada cosa. LEJOS: a esta distancia todo vuelve a su lugar
+const ACOSTADA = { x: 0, y: 0, z: Math.SQRT1_2, w: Math.SQRT1_2 };
+const hypot = (a, b, c = 0) => sqrt(a * a + b * b + c * c); // la de Math pide memoria cada vez que se la llama
 // Las piezas no frenan al que camina (se patean a mano, mas abajo) ni lo hacen tropezar, pero chocan con todo lo demas: entre ellas, con el suelo, las paredes y la gente
 export const G_PIEZA = 0x0002 << 16 | 0xfffb, G_YO = 0x0004 << 16 | 0xfffd;
 
-export function ponMercaderia(RAPIER, mundo, A, { piso, colision = true }) {
+export function ponMercaderia(RAPIER, mundo, A, { piso, F = new Float32Array(LARGO) }) {
   const { n, rep, e, de, mon, M } = A, NM = M.length, C = RAPIER.ColliderDesc, B = RAPIER.RigidBodyDesc; if (n > MAXP || NM > MAXM || A.V.length > MAXV) throw new Error(`No entra la mercadería: ${n} piezas, ${NM} montones`);
-  const F = new Float32Array(LARGO), cuerpos = new Array(n).fill(null), kg = new Float32Array(n), radio = new Float32Array(n), huevo = new Uint8Array(n), dura = new Uint8Array(NM), suelto = new Uint8Array(NM), hay = new Uint8Array(NM).fill(1), vel = new Float32Array(n * 3), calma = new Uint16Array(n), v = { x: 0, y: 0, z: 0 }, w = { x: 0, y: 0, z: 0 }, q = { x: 0, y: 0, z: 0, w: 1 }; let sueltas = 0, vivas = 0, turno = 0, s = 7919;
+  if (F.length !== LARGO) throw new Error('La columna de la mercadería tiene que medir ' + LARGO); const cuerpos = new Array(n).fill(null), kg = new Float32Array(n), radio = new Float32Array(n), huevo = new Uint8Array(n), dura = new Uint8Array(NM), suelto = new Uint8Array(NM), hay = new Uint8Array(NM).fill(1), vel = new Float32Array(n * 3), calma = new Uint16Array(n), v = { x: 0, y: 0, z: 0 }, w = { x: 0, y: 0, z: 0 }, q = { x: 0, y: 0, z: 0, w: 1 }; let sueltas = 0, vivas = 0, turno = 0, s = 7919;
   const azar = () => (s = s * 16807 % 2147483647) / 2147483647; F.set(rep, PZ);
   const MOLDE = {}; for (const c in TIPOS) { const t = TIPOS[c]; MOLDE[c] = B.dynamic().setLinearDamping(.12).setAngularDamping(t.rueda); } // el pedido de cada cuerpo se reusa
   for (let i = 0; i < n; i++) { const t = TIPOS[M[de[i]].q]; radio[i] = t.caja ? t.r * e[i] : e[i]; kg[i] = t.kg * (e[i] / (t.caja ? 1 : t.r)) ** 3; huevo[i] = M[de[i]].q === 'huevo' ? 1 : 0; if (t.dura) dura[de[i]] = 1; } // una pila mas chica tiene cosas mas chicas, que pesan menos
-  function nace(i) { const c = M[de[i]].q, t = TIPOS[c], k = PZ + i * 7, r = radio[i], d = MOLDE[c]; q.x = F[k + 3]; q.y = F[k + 4]; q.z = F[k + 5]; q.w = F[k + 6]; const b = cuerpos[i] = mundo.createRigidBody(d.setTranslation(F[k], F[k + 1], F[k + 2]).setRotation(q)), f = t.caja ? C.cuboid(t.caja[0] * e[i], t.caja[1] * e[i], t.caja[2] * e[i]).setTranslation(0, t.sube * e[i], 0) : t.disco ? C.roundCylinder(r * t.disco * .55, r * .62, r * .32) : C.ball(r * .94);
+  function nace(i) { const c = M[de[i]].q, t = TIPOS[c], k = PZ + i * 7, r = radio[i], d = MOLDE[c]; q.x = F[k + 3]; q.y = F[k + 4]; q.z = F[k + 5]; q.w = F[k + 6]; const b = cuerpos[i] = mundo.createRigidBody(d.setTranslation(F[k], F[k + 1], F[k + 2]).setRotation(q)), f = t.caja ? C.cuboid(t.caja[0] * e[i], t.caja[1] * e[i], t.caja[2] * e[i]).setTranslation(0, t.sube * e[i], 0) : t.disco ? C.cylinder(r * t.disco, r * .92) : t.largo ? C.capsule(r * .5, r * .55).setRotation(ACOSTADA) : C.ball(r * .94);
     f.setMass(kg[i]).setFriction(.8).setRestitution(t.rebota); if (!t.dura) f.setCollisionGroups(G_PIEZA); mundo.createCollider(f, b); calma[i] = 0; vivas++; vel[i * 3] = vel[i * 3 + 1] = vel[i * 3 + 2] = 0; return b; }
   const muere = i => { if (!cuerpos[i]) return; mundo.removeRigidBody(cuerpos[i]); cuerpos[i] = null; vivas--; };
   for (let j = 0; j < NM; j++) if (dura[j]) { suelto[j] = 1; F[MON + j] = 1; sueltas++; nace(M[j].i0).sleep(); }

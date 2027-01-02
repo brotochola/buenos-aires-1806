@@ -2,7 +2,8 @@
 // Los pesos salen del tamaño que tiene cada cosa en el juego y de que esta hecha. El tronco: 86 cm por 36 de grueso son 87 litros; de madera estacionada, a 650 gramos el litro, unos 55 kilos. Un barril vacio de roble de ese tamaño ronda los 45.
 // El craneo, la soga y el balde son livianos de verdad: salen rodando. Una tinaja de barro con algo adentro, no
 export const MASA = { barril: 46, barrica: 34, cajon: 22, balde: 3.5, canasta: 2, tinaja: 13, olla: 7, banco: 7, tronco: 56, craneo: 5, soga: 6, trigo: 34 };
-const { hypot, max, min } = Math;
+const { max, min, sqrt } = Math;
+const hypot = (a, b, c = 0) => sqrt(a * a + b * b + c * c); // la de Math pide memoria cada vez que se la llama
 // Una persona empuja parada, a la altura de la mano, unos 50 kilos (500 N). Algo que no le llega a la rodilla lo empuja con el pie o agachado: la mitad. Por eso un tronco apenas rueda, y hay que rodearlo o saltarlo
 export const FUERZA_ALTO = 500, FUERZA_BAJO = 270, BAJO = .5;
 const NADA = { x: 0, y: 0, z: 0 }, J = { ...NADA }, P = { ...NADA }, T = { ...NADA }, V = { ...NADA }; let CHOQUE = null;

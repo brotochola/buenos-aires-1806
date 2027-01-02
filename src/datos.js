@@ -63,6 +63,9 @@ export const COLUMNAS = {
   gente: { len: MAXG * 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },  // x y z giro
   carro: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },         // la carreta en viaje: x y z giro
   cosas: { len: MAXC * 7, type: 'f32', stride: 7, writer: 'fisica', readers: ['pinta'] },  // x y z + cuaternion
+  fruta: { len: 15721, type: 'f32', writer: 'fisica', readers: ['pinta'] },                // la mercaderia que alguien desparramo: LARGO, en mundo/plaza/patadas.js
+  tirados: { len: 1025, type: 'f32', writer: 'fisica', readers: ['pinta'] },               // los troncos, las piedras y los leños de alrededor: LARGO, en mundo/oeste/tirados.js
+  gritos: { len: 12, type: 'f32', stride: 4, writer: 'pinta', readers: ['main'] },         // donde va escrito cada uno de los tres gritos: x, y, talle y borde (src/pagina/gritos.js)
   vestidos: { len: VE.CAB + MAXV * VE.POR, type: 'f32', writer: 'pinta', readers: ['fisica'] }, // los que estan cerca y llevan ropa con fisica: quien, donde y en que momento de que animacion (indices en VE)
   sitio: { len: 32, type: 'f32', writer: 'fisica', readers: ['main'] },                    // cuatro veces por segundo: posicion para guardar y medidas
   ...columnas('pinta', 'sonido'),                                                           // lo que suena y desde donde se escucha (src/sonido/columnas.js). Lo lee el hilo del audio

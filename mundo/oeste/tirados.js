@@ -3,7 +3,8 @@
 // Lo leen el hilo de la fisica (ponTirados) y el de dibujo (tirados_dibujo.js). No usa three.js.
 import { suelo } from '../../src/terreno.js';
 import { MASA, ponPeso } from '../plaza/pesados.js';
-const { sin, cos, hypot, min, max, sqrt, abs } = Math;
+const { sin, cos, min, max, sqrt, abs } = Math;
+const hypot = (a, b, c = 0) => sqrt(a * a + b * b + c * c); // la de Math pide memoria cada vez que se la llama
 // kg: lo que pesa a tamaño natural. h: medio tamaño; c: donde tiene el medio. bajo: se pisa y se patea, no frena como una pared. forma: palo (acostado a lo largo de x), tarro (parado) o, si no dice, caja
 // Las medidas las da prototipos/taller/cosas_de_rancho.mjs. El peso de las piedras, a 2,6 kilos el litro; el de los leños, a 700 gramos
 export const CLASE = {
@@ -23,13 +24,16 @@ export function arma(basuras, cosas, alto = suelo) { // basuras: [x, z, giro]; c
   for (const [x, z, g] of basuras) { const s = sin(g), c = cos(g); for (const [q, a, y, b, h, e, v = 0] of MONTON) { const u = x + a * c + b * s, w = z - a * s + b * c; pon(q, u, alto(u, w) + y, w, g + h, e, v); } }
   for (const [x, z, g, q, e, y = 0, v = 0] of cosas) pon(q, x, alto(x, z) + y, z, g, e, v); return { N, que, P, E };
 }
+// la del juego: lo de al lado de los ranchos (campo.js) y lo de las paradas (paradas.js). Primero tiene que haber llegado cargaCampo()
+export const delCampo = (basuras, paradas) => arma(basuras, paradas.flatMap(r => r.cosas.filter(c => CLASE[c[3]])));
 
 export const MAXT = 128, LARGO = 1 + MAXT * 8; // la columna que escribe la fisica: un numero que cambia cada vez que algo se movio, y por cada cuerpo: cual es (mas uno) y x y z y cuaternion
 const CERCA = 30, LEJOS = 48, PIE = 6.5;
 const G_PIEZA = 0x0002 << 16 | 0xfffb; // como lo del mercado (plaza/patadas.js): lo que esta a ras del suelo no le hace de pared al que camina
 // L: la lista. Solo tienen cuerpo las que estan cerca del que camina, y nacen dormidas: no cuestan nada hasta que alguien las toca. Donde queda cada una se recuerda mientras dure la partida
-export function ponTirados(RAPIER, mundo, L) {
-  const C = RAPIER.ColliderDesc, B = RAPIER.RigidBodyDesc, F = new Float32Array(LARGO), { N, que, E } = L, P = L.P.slice(), donde = new Int16Array(N).fill(-1), cuerpo = new Array(MAXT).fill(null), cual = new Int32Array(MAXT).fill(-1), espera = new Uint8Array(MAXT), v = { x: 0, y: 0, z: 0 }, w = { x: 0, y: 0, z: 0 }, q = { x: 0, y: 0, z: 0, w: 1 }, pt = { x: 0, y: 0, z: 0 }; let vivos = 0;
+export function ponTirados(RAPIER, mundo, L, F = new Float32Array(LARGO)) {
+  if (F.length !== LARGO) throw new Error('La columna de lo tirado tiene que medir ' + LARGO);
+  const C = RAPIER.ColliderDesc, B = RAPIER.RigidBodyDesc, { N, que, E } = L, P = L.P.slice(), donde = new Int16Array(N).fill(-1), cuerpo = new Array(MAXT).fill(null), cual = new Int32Array(MAXT).fill(-1), espera = new Uint8Array(MAXT), v = { x: 0, y: 0, z: 0 }, w = { x: 0, y: 0, z: 0 }, q = { x: 0, y: 0, z: 0, w: 1 }, pt = { x: 0, y: 0, z: 0 }; let vivos = 0;
   const MOLDE = B.dynamic().setSleeping(true).setLinearDamping(.35).setAngularDamping(2.4), toca = () => { F[0] = F[0] % 1e6 + 1; }, kg = i => CLASE[que[i]].kg * E[i] ** 3;
   function nace(i) { const s = cuerpo.indexOf(null); if (s < 0) return; const t = CLASE[que[i]], e = E[i], k = i * 7, [hx, hy, hz] = t.h; q.x = P[k + 3]; q.y = P[k + 4]; q.z = P[k + 5]; q.w = P[k + 6]; const b = cuerpo[s] = mundo.createRigidBody(MOLDE.setTranslation(P[k], P[k + 1], P[k + 2]).setRotation(q));
     const r = (hy + hz) / 2, o = t.forma === 'palo' ? C.cylinder(hx * e, r * e).setRotation({ x: 0, y: 0, z: Math.SQRT1_2, w: Math.SQRT1_2 }) : t.forma === 'tarro' ? C.cylinder(hy * e, (hx + hz) / 2 * e) : t.bajo ? C.roundCuboid(hx * e * .7, hy * e * .7, hz * e * .7, hy * e * .3) : C.cuboid(hx * e, hy * e, hz * e);

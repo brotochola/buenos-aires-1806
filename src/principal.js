@@ -9,6 +9,7 @@ import * as charla from './pagina/charla.js';
 import { marcador } from './pagina/marcador.js'; // lo que se ve jugando
 import { guia } from './pagina/guia.js'; // la brujula y el mapa
 import { pausa } from './pagina/pausa.js'; import { FABRICA, DEL_DIBUJO } from './pagina/opciones.js'; // la pausa y la configuracion
+import { gritos } from './pagina/gritos.js'; // lo que le gritan a uno, escrito
 import { obra } from './pagina/obra.js'; // la depuracion
 import { lugarEn, NOMBRES, EDIFICIOS } from './pagina/lugares.js';
 import { calcula, deTexto } from './ajustes.js';
@@ -27,7 +28,9 @@ E.completa = false; // la pantalla completa hay que pedirla en cada visita
 sonido.prende(E.sonido); sonido.volumen(E.volumen); const letra = () => document.documentElement.style.setProperty('--letra', E.letra); letra();
 E.hora = MOMENTOS.reduce((a, b) => Math.abs(b.hora - E.hora) < Math.abs(a.hora - E.hora) ? b : a).hora;
 
-const mr = marcador({ E });
+const mr = marcador({ E }), GR = gritos(3); // los lugares: LUGARES, en mundo/plaza/vendedoras.js
+let sigueGritos = false; function grita(d) { GR.dice(d.i, d.texto, d.id); if (GR.hay && !sigueGritos) { sigueGritos = true; requestAnimationFrame(siguenGritos); } }
+function siguenGritos() { if (!GR.hay) { sigueGritos = false; return; } s.pull(); const g = s.cols.gritos; for (let i = 0; i < 3; i++) GR.lugar(i, g[i * 4], g[i * 4 + 1], g[i * 4 + 2], g[i * 4 + 3]); requestAnimationFrame(siguenGritos); } // solo mientras alguien grita
 
 // ---------- los otros dos hilos ----------
 const falla = t => { const c = $('ct'); if (c) c.textContent = t; mr.avisa(t, true); }; // si el juego igual puede empezar, queda escrito abajo a la izquierda
@@ -45,7 +48,7 @@ else {
   pinta.postMessage({ sync: sync.setup('pinta'), lienzo: c, mapa, puerto: directo.port1, memoria, E, tactil, pantalla: pantalla() }, [c, mapa, directo.port1, ...sync.transfer('pinta')]);
   fisica.postMessage({ sync: sync.setup('fisica'), puerto: directo.port2, memoria }, [directo.port2, ...sync.transfer('fisica')]);
   pinta.onmessage = ({ data: d }) => {
-    if (d.t === 'carga') carga.avisa(d); else if (d.t === 'lista') listo('dibujo'); else if (d.t === 'nota') mr.avisa(d.txt, true); else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt); else if (d.t === 'luz') luzLista?.(); else if (d.t === 'gente') { charla.censo(d.lista); charla.precarga(); } else if (d.t === 'cerca') enfrente(d); else if (d.t === 'tunel') tunelListo?.('dibujo', d.mal); else if (d.t === 'mirada') { yaw = d.yaw; pit = d.pit; envia(); } else if (d.t === 'llegue') { if (d.n === viaje.n) viaje.ya ? viaje.ya() : llega(viaje.v); }
+    if (d.t === 'carga') carga.avisa(d); else if (d.t === 'lista') listo('dibujo'); else if (d.t === 'nota') mr.avisa(d.txt, true); else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt); else if (d.t === 'luz') luzLista?.(); else if (d.t === 'gente') { charla.censo(d.lista); charla.precarga(); } else if (d.t === 'cerca') enfrente(d); else if (d.t === 'grito') grita(d); else if (d.t === 'tunel') tunelListo?.('dibujo', d.mal); else if (d.t === 'mirada') { yaw = d.yaw; pit = d.pit; envia(); } else if (d.t === 'llegue') { if (d.n === viaje.n) viaje.ya ? viaje.ya() : llega(viaje.v); }
     else if (d.t === 'perdida') { falla('La placa de video se reinició. Recargá la página y elegí la calidad Liviana.'); E.calidad = 'baja'; E.toques = {}; E.ab = null; guarda(); }
   };
   fisica.onmessage = ({ data: d }) => { if (d.t === 'carga') carga.avisa(d); else if (d.t === 'tunel') tunelListo?.('fisica', d.mal); else if (d.t === 'hueco') hallado?.(d.p); else if (d.t === 'lista') listo('fisica'); else if (d.t === 'falla') falla(d.txt); };

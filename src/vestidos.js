@@ -4,7 +4,7 @@ import { VE } from './datos.js';
 import { Vestido } from '../mundo/vida/ropaviva.js';
 
 const PASO = 1000 / 60, CADA = 2, VIEJA = 250, SALTA = .5; // CADA: la tela se calcula 30 veces por segundo, media gente en un paso y media en el siguiente. VIEJA: ms sin noticias del dibujo, y se deja de calcular. SALTA: metros; el que se corre mas que esto de un paso al otro no camino
-const SIN_POLLERA = 10, QUIETA = 2, REPOSO = 10 / 24, ACOMODA = 12; // la animacion y el momento en que se hizo la ropa (POSE, en editor/ropa.js), y en cuantos calculos se pasa de ahi a como este cada uno. SIN_POLLERA: desde esa animacion (CLIPS, en vestuario.js) la pollera va con los huesos
+const QUIETA = 2, REPOSO = 10 / 24, ACOMODA = 12; // la animacion y el momento en que se hizo la ropa (POSE, en editor/ropa.js), y en cuantos calculos se pasa de ahi a como este cada uno
 export function ponVestidos(puerto) {
   let L = [], n = 0, seg = 0; const viento = [0, 0, 0], capas = new Float64Array(9), cabeza = [0, 0, 0];
   // una tela por prenda y por cuerpo de la reserva, todas de entrada: jugando no se crea nada
@@ -23,10 +23,10 @@ export function ponVestidos(puerto) {
       const de = G[C[o + VE.CUAL]]; if (de) { const ya = q.vio === turno, dx = de.x - q.px, dz = de.z - q.pz, anda = ya && Math.hypot(dx, dz) < SALTA ? sigue : 0; q.vx = anda ? dx / PASO * 1000 : 0; q.vz = anda ? dz / PASO * 1000 : 0; g = de.g + (anda ? tuerce(de.g, q.pg) * sigue : 0); q.px = de.x; q.pz = de.z; q.pg = de.g; x = de.x + dx * anda; z = de.z + dz * anda; } else { q.vx = C[o + VE.VX]; q.vz = C[o + VE.VZ]; } // a los de la plaza los mueve este hilo: se sabe justo donde estan
       if (q.vio !== turno) { q.vio = turno; continue; } // recien en el segundo paso se sabe a que velocidad va
       const sola = q.turno !== turno || meta - q.hora > VIEJA || Math.hypot(x - q.x, z - q.z) > SALTA; if (sola ? !estrena : (n + i) % CADA) continue; // empezar cuesta como doce calculos: de a uno por paso
-      const e = C[o + VE.TALLE], vel = C[o + VE.VEL] * va, antes = C[o + VE.ANTES], m = antes < 0 ? 1 : Math.min(1, C[o + VE.MEZ] + va * 3); capas[0] = C[o + VE.CLIP]; capas[1] = C[o + VE.T] + vel; capas[3] = Math.max(0, antes); capas[4] = C[o + VE.T_ANTES] + vel; capas[6] = QUIETA; capas[7] = REPOSO; cabeza[0] = C[o + VE.CAB_GIRA]; cabeza[1] = C[o + VE.CAB_SUBE]; const dt = PASO * CADA / 1000, sin = capas[0] >= SIN_POLLERA ? 'abajo' : '';
+      const e = C[o + VE.TALLE], vel = C[o + VE.VEL] * va, antes = C[o + VE.ANTES], m = antes < 0 ? 1 : Math.min(1, C[o + VE.MEZ] + va * 3); capas[0] = C[o + VE.CLIP]; capas[1] = C[o + VE.T] + vel; capas[3] = Math.max(0, antes); capas[4] = C[o + VE.T_ANTES] + vel; capas[6] = QUIETA; capas[7] = REPOSO; cabeza[0] = C[o + VE.CAB_GIRA]; cabeza[1] = C[o + VE.CAB_SUBE]; const dt = PASO * CADA / 1000;
       // La tela tiene que nacer con el cuerpo adentro. Si alguien esta a mitad de un paso, la pierna ya quedaria del lado de afuera de la pollera, y de ahi no vuelve. Asi que nace como se hizo, con la persona quieta, y de ahi se la lleva de a poco a la postura en que esta. No se ve: recien se la muestra con el ultimo de estos calculos
-      if (sola) { estrena = false; q.ox = x; q.oz = z; for (const t of q.v.telas) t.fis.estrena(); for (let k = 0; k < ACOMODA; k++) { const u = k / ACOMODA, falta = (k - ACOMODA) * dt; capas[2] = m * u; capas[5] = (1 - m) * u; capas[8] = 1 - u; q.v.postura.pone(capas, q.vx * falta / e, q.vz * falta / e, g, cabeza); q.v.cae(dt, viento, meta + falta * 1000, sin); } for (const t of q.v.telas) t.fis.muestra(turno); q.turno = turno; }
-      capas[2] = m; capas[5] = 1 - m; capas[8] = 0; q.v.postura.pone(capas, (x - q.ox) / e, (z - q.oz) / e, g, cabeza); q.v.cae(sola ? dt : Math.min(.05, (meta - q.hora) / 1000), viento, meta, sin); q.hora = meta; q.x = x; q.z = z;
+      if (sola) { estrena = false; q.ox = x; q.oz = z; for (const t of q.v.telas) t.fis.estrena(); for (let k = 0; k < ACOMODA; k++) { const u = k / ACOMODA, falta = (k - ACOMODA) * dt; capas[2] = m * u; capas[5] = (1 - m) * u; capas[8] = 1 - u; q.v.postura.pone(capas, q.vx * falta / e, q.vz * falta / e, g, cabeza); q.v.cae(dt, viento, meta + falta * 1000); } for (const t of q.v.telas) t.fis.muestra(turno); q.turno = turno; }
+      capas[2] = m; capas[5] = 1 - m; capas[8] = 0; q.v.postura.pone(capas, (x - q.ox) / e, (z - q.oz) / e, g, cabeza); q.v.cae(sola ? dt : Math.min(.05, (meta - q.hora) / 1000), viento, meta); q.hora = meta; q.x = x; q.z = z;
     }
   }
   return { moldes, paso, get L() { return L; } };

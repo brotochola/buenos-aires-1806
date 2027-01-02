@@ -15,11 +15,13 @@ import { ponerCiudad } from '../../mundo/ciudad/ciudad.js'; import { ponerTienda
 import { ponerParroquianos } from '../../mundo/pulperia/parroquianos.js'; import { ponerGente } from '../../mundo/cabildo/gente.js';
 import { ponerPiezas } from '../../mundo/plaza/piezas.js';
 import { materia as materiaFina, leeRuido, claseDe, conDatos, materiaSuelo, materiaGente, animaEnPlaca, tGente, U, RUIDO, tRuido, AREA, CENTRO, AREAV, CENTROV, NV, alCargar, cargaTextura, fotosListas, tex } from './materia.js';
-import { FUERTE, BANDERA, FUENTES, TONO, M, DIOS, ORBITA, PIE, OJOS, ALTO, detras, MAXG, MAXC, DE_CALLE, D, ETAPAS_DIBUJO, T_DIBUJO, T_PLACA, T_LLEGADA, T_PERFIL, PERFIL, MOMENTOS, RUTAS, clamp, suave } from '../datos.js'; import { usoDeLaPlaza, tranquilo, verdor } from '../../mundo/plaza/piso.js';
+import { FUERTE, BANDERA, FUENTES, TONO, M, DIOS, ORBITA, PIE, OJOS, ALTO, detras, MAXG, MAXC, DE_CALLE, COLUMNAS, D, ETAPAS_DIBUJO, T_DIBUJO, T_PLACA, T_LLEGADA, T_PERFIL, PERFIL, MOMENTOS, RUTAS, clamp, suave } from '../datos.js'; import { usoDeLaPlaza, tranquilo, verdor } from '../../mundo/plaza/piso.js';
 import { hacerRio, ponerBarcos, mueveRio, enElAgua } from '../../mundo/playa/rio.js';
 import { ponerPlaya } from '../../mundo/playa/playa.js';
 import { ponerTuneles } from '../../mundo/tuneles/tuneles.js'; import { BOCAS, hecha } from '../../mundo/tuneles/trazado.js'; import { ponerTapas } from '../../mundo/tuneles/tapas.js'; import { pideCabildo, ponerCabildo, bajoTecho } from '../../mundo/cabildo/cabildo.js';
 import { ponerMercado, parados, alforjas, SENTADAS } from '../../mundo/plaza/mercado.js';
+import { ponVendedoras, LUGARES } from '../../mundo/plaza/vendedoras.js'; import { VENDEN } from '../../mundo/plaza/puestos.js'; import { enPantalla } from '../pagina/gritos.js'; // lo que se patea, y como se enojan
+import { delCampo } from '../../mundo/oeste/tirados.js'; import { dibujaTirados } from '../../mundo/oeste/tirados_dibujo.js'; import { basuras } from '../../mundo/oeste/campo.js';
 import { azar, VECINOS, sale } from '../../mundo/vida/vecinos.js';
 import { dFuerte, suelo, sueloMalla, enMalla, piso, GRILLA, RIO, enElRio } from '../terreno.js';
 import { ponerOeste } from '../../mundo/oeste/oeste.js';
@@ -192,10 +194,11 @@ function alcance(lejos, c) {
     for (const h of o.children) ve(h); };
   for (const o of esc.children) ve(o);
 }
+const deNuevo = (l, c) => reparte(l.M, l.n, c, l.c.length ? [{ L: l.a, hasta: l.radio }, { L: l.b, hasta: l.medio }, { L: l.c, hasta: 0 }] : l.b.length ? [{ L: l.a, hasta: l.radio }, { L: l.b, hasta: l.hasta || 0 }] : [{ L: l.a, hasta: l.radio }], 5);
 function repartir(ya) {
   piedritas?.();
   if (!ya && ulL.distanceTo(cam.position) < 5) return; ulL.copy(cam.position); const c = cam.position, lejos = Math.hypot(c.x, c.z) > 1100; if (lejos !== repartir.lejos) { repartir.lejos = lejos; for (const l of LODS) for (const o of [...l.a, ...l.b, ...l.c]) o.visible = !lejos; } alcance(lejos, c); PLA?.reparte(c, lejos); if (lejos) return; CIUDAD?.reparte(c); TIENDAS?.reparte(c.x, c.z, cualMomento() === 3);
-  for (const l of LODS) reparte(l.M, l.n, c, l.c.length ? [{ L: l.a, hasta: l.radio }, { L: l.b, hasta: l.medio }, { L: l.c, hasta: 0 }] : l.b.length ? [{ L: l.a, hasta: l.radio }, { L: l.b, hasta: l.hasta || 0 }] : [{ L: l.a, hasta: l.radio }], 5); for (const q of CERCANOS) junto(q); cambiaQuieto();
+  for (const l of LODS) deNuevo(l, c); for (const q of CERCANOS) junto(q); cambiaQuieto();
 }
 const matrices = (L, f) => { const M = new Float32Array(L.length * 16); L.forEach((l, i) => { f(l, i); mt4.compose(v0, qt, v1).toArray(M, i * 16); }); return M; };
 const plana = o => { const g = o.geometry.clone(), p = g.attributes.position, n = g.attributes.normal, P = new Float32Array(p.count * 3), N = new Float32Array(p.count * 3), nm = new THREE.Matrix3().getNormalMatrix(o.matrixWorld), w = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { w.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).toArray(P, i * 3); w.fromBufferAttribute(n, i).applyMatrix3(nm).normalize().toArray(N, i * 3); } const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.BufferAttribute(P, 3)); r.setAttribute('normal', new THREE.BufferAttribute(N, 3)); r.setIndex(g.index); return r; };
@@ -339,12 +342,12 @@ function hastaPared(id, x, z) {
 const choca = (x, z) => { if (x > -82.7 && x < -74.9 && z > -28.7 && z < -19.9) return true; /* adentro de la pulpería */ const a = ((x - G.x) * 4) | 0, b = ((z - G.z) * 4) | 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (G.d[(b + j) * G.n + a + i]) return true; return false; };
 
 // ---------- lo que llega de la fisica: se guardan los dos ultimos pasos y se dibuja en el medio, asi 60 pasos se ven suaves a 40, 60 o 144 cuadros ----------
-const RETRASO = 22, col = n => new Float32Array(n), ANT = { ojo: col(4), yo: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) }, ACT = { ojo: col(4), yo: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) };
+const RETRASO = 22, col = n => new Float32Array(n), pasoDe = () => ({ ojo: col(4), yo: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7), fruta: col(COLUMNAS.fruta.len), tirados: col(COLUMNAS.tirados.len) }), ANT = pasoDe(), ACT = pasoDe(), CUENTA = { fruta: 1, tirados: 1 }; // las de CUENTA llevan adelante un numero que cambia solo cuando algo se movio: si es el mismo, no se copian
 let tAnt = 0, tAct = 0, saltoAct = -1, mez = 1, todas = false; // mez: cuanto del ultimo paso y cuanto del anterior; todas: tras un corte hay que volver a ubicar todos los objetos
 function recibe() {
   S.pull(); const ch = S.chunks('reloj')[0]; if (ch.heldNew) {
     const lee = k => { const [a, b] = ch.ranges[k]; return new Float32Array(ch.held.buffer, ch.held.byteOffset + ch.offsets[k], b - a); }, r = lee('reloj'), t = r[0] * 1000 + r[1], corte = r[2] !== saltoAct || t - tAct > 400;
-    for (const k in ACT) { if (!corte) ANT[k].set(ACT[k]); ACT[k].set(lee(k)); if (corte) ANT[k].set(ACT[k]); } if (corte) todas = true; tAnt = corte ? t - 1 : tAct; tAct = t; saltoAct = r[2];
+    for (const k in ACT) { const n = lee(k); if (CUENTA[k] && n[0] === ACT[k][0]) { if (ANT[k][0] !== n[0]) ANT[k].set(ACT[k]); continue; } if (!corte) ANT[k].set(ACT[k]); ACT[k].set(n); if (corte) ANT[k].set(ACT[k]); } if (corte) todas = true; tAnt = corte ? t - 1 : tAct; tAct = t; saltoAct = r[2];
   } S.release(); mez = clamp((clock() - RETRASO - tAnt) / Math.max(1, tAct - tAnt), 0, 1.25);
 }
 const entre = (k, i) => ANT[k][i] + (ACT[k][i] - ANT[k][i]) * mez, giro = (k, i) => { const a = ANT[k][i], d = ACT[k][i] - a; return a + Math.atan2(Math.sin(d), Math.cos(d)) * mez; };
@@ -368,12 +371,13 @@ function camara(dt) {
 
 // ---------- conversar: quien esta adelante, y la camara que se le acerca ----------
 // El hilo principal lleva el dialogo. Aca solo se avisa a quien se tiene enfrente, se encuadra al que habla y se lo hace gesticular
-let mercado = null; const HABLAN = [], CH = { con: null, k: 0, baja: 0, fov: 36, c: new THREE.Vector3(), y: 0, i: 0 }; let enfrente = null, tCerca = 0;
-function turno() { if (!V) return; const k = cualMomento(); for (const s of V.S) s.fuera = !sale(s.id, s.rol, k, s.farol); const esta = id => sale(id, 'piso', k); for (const h of HABLAN) if (h.rol === 'piso') h.fuera = !esta(h.id); if (mercado) { mercado(esta); repartir(true); }
+let mercado = null, VEN = null, TIR = null; /* lo que se vende en el suelo, las que lo venden y lo que esta tirado por el campo */ const HABLAN = [], CH = { con: null, k: 0, baja: 0, fov: 36, c: new THREE.Vector3(), y: 0, i: 0 }; let enfrente = null, tCerca = 0;
+function turno() { if (!V) return; const k = cualMomento(); for (const s of V.S) s.fuera = !sale(s.id, s.rol, k, s.farol); const esta = id => sale(id, 'piso', k); for (const h of HABLAN) if (h.rol === 'piso') h.fuera = !esta(h.id); if (mercado) { mercado.turno(esta); VEN.presentes(esta); repartir(true); }
   for (const v of VECINOS) { const s = V.S.find(q => q.id === v.id), r = v.rutina[k]; if (s && r) { s.reposo = r.pts ? 'Walk_Loop' : 'Idle_Loop'; V.clip(s, s.reposo); } } }
 function charlar({ id, dice: habla, fin }) {
-  if (fin) { if (CH.con?.w) CH.con.w.habla = false; if (CH.con?.b) CH.con.b.habla = null; if (CH.con) { lis.yaw = CH.y; lis.pit = CH.i; dice('mirada', { yaw: CH.y, pit: CH.i }); } const s = CH.con?.s; if (s) { s.habla = null; V.clip(s, s.farol && prende > .02 ? 'Walk_Farol' : s.vuelve); } CH.con = null; return; }
+  if (fin) { if (CH.con?.w) CH.con.w.habla = false; if (CH.con?.b) CH.con.b.habla = null; if (CH.con) { lis.yaw = CH.y; lis.pit = CH.i; dice('mirada', { yaw: CH.y, pit: CH.i }); } const s = CH.con?.s; if (s) { s.habla = null; V.clip(s, s.farol && prende > .02 ? 'Walk_Farol' : s.vuelve); } const v = CH.con?.v?.s; if (v) { v.habla = null; V.clip(v, 'Vende_Espera'); } CH.con = null; return; }
   const h = HABLAN.find(q => q.id === id) || HAB?.hablan.find(q => q.id === id) || MESA?.hablan.find(q => q.id === id) || ENC?.hablan.find(q => q.id === id && !q.fuera); if (!h) return; if (CH.con !== h) { CH.con = h; if (h.s) { h.s.vuelve = h.s.farol ? h.s.dia : h.s.para || h.s.clip; h.s.para = null; } }
+  if (h.v) { h.v.s.habla = habla ? 'dice' : 'oye'; V.clip(h.v.s, habla ? 'Vende_Ofrece' : 'Vende_Espera'); } // la que vende sigue sentada, y muestra lo suyo
   if (h.w) h.w.habla = true; if (h.b) h.b.habla = habla ? 'dice' : 'oye'; // el de la pulperia sigue en lo suyo, pero levanta la cabeza
   if (h.s) { h.s.habla = habla ? 'dice' : 'oye'; V.clip(h.s, h.s.farol && prende > .02 ? 'Idle_Farol' : habla ? 'Idle_Talking_Loop' : 'Idle_Loop'); }
 }
@@ -387,7 +391,7 @@ function encuadra(dt) {
 }
 function mira(ah) { // diez veces por segundo: el mas centrado de los que estan a menos de tres metros
   if (ah - tCerca < 100 || !HABLAN.length) return; tCerca = ah; let m = null, mv = 1e9; const abajo = bajoTierra(); if (!abajo && !E.orbita && !E.dios && !CH.con) { cam.getWorldDirection(v0); const l = Math.hypot(v0.x, v0.z) || 1, ex = v0.x / l, ez = v0.z / l;
-    for (const h of [...HABLAN, ...HAB?.hablan || [], ...MESA?.hablan || [], ...ENC?.hablan || []]) { if (h.s ? h.s.fuera || h.n >= E.gente && h.rol !== 'vecino' && !h.s.calle : h.fuera || h.rol === 'pulperia' && !PUL?.G[2].visible || h.w && !h.w.o.visible || h.tapa && Math.hypot(h.p.x - YO.p.x, h.p.z - YO.p.z) < 3.2 && h.tapa(YO.p)) continue; const dx = h.p.x - YO.p.x, dz = h.p.z - YO.p.z, d = Math.hypot(dx, dz), t = (h.rol === 'jinete' ? 4 : 3.1) - YO.t * .4; if (d > t || d < .1) continue; const c = Math.max((dx * ex + dz * ez) / d, YO.t > .5 ? (dx * Math.sin(ACT.yo[0]) + dz * Math.cos(ACT.yo[0])) / d - .05 : -1); if (c < (YO.t > .5 ? .55 : .86)) continue; const v = d - c * (YO.t > .5 ? 2.5 : 6) - (h.antes || 0); if (v < mv) { mv = v; m = h; } } }
+    for (const h of [...HABLAN, ...HAB?.hablan || [], ...MESA?.hablan || [], ...ENC?.hablan || []]) { if (h.s ? h.s.fuera || h.n >= E.gente && h.rol !== 'vecino' && !h.s.calle : h.fuera || h.v?.e || h.rol === 'pulperia' && !PUL?.G[2].visible || h.w && !h.w.o.visible || h.tapa && Math.hypot(h.p.x - YO.p.x, h.p.z - YO.p.z) < 3.2 && h.tapa(YO.p)) continue; const dx = h.p.x - YO.p.x, dz = h.p.z - YO.p.z, d = Math.hypot(dx, dz), t = (h.rol === 'jinete' ? 4 : 3.1) - YO.t * .4; if (d > t || d < .1) continue; const c = Math.max((dx * ex + dz * ez) / d, YO.t > .5 ? (dx * Math.sin(ACT.yo[0]) + dz * Math.cos(ACT.yo[0])) / d - .05 : -1); if (c < (YO.t > .5 ? .55 : .86)) continue; const v = d - c * (YO.t > .5 ? 2.5 : 6) - (h.antes || 0); if (v < mv) { mv = v; m = h; } } }
   if (!m && YO.va && !CH.con) for (const b of BOCAS) { if (!hecha(b)) continue; const q = abajo ? b.abajo.p : [b.arriba.p[0], b.arriba.p[2]]; if (Math.hypot(q[0] - YO.p.x, q[1] - YO.p.z) < b.cerca) m = { id: (abajo ? 'sale-' : 'entra-') + b.id, boca: b.id, p: { x: q[0], z: q[1] } }; } // la boca de un tunel
   const id = m?.id ?? null; if (id !== enfrente || m && Math.hypot(m.p.x - mira.x, m.p.z - mira.z) > .5) { enfrente = id; mira.x = m?.p.x; mira.z = m?.p.z; /* los que andan cambian de lugar */ dice('cerca', { id, boca: m?.boca, n: m?.n, x: m?.p.x, z: m?.p.z, cerca: m?.cerca }); }
 }
@@ -682,12 +686,13 @@ let cuelga = null; async function poblar(cuerpos, techos) { // techos: lugares.b
     const r = R1[n % R1.length], an = n % R1.length ? 3.2 : 1.1, /* la primera va por el pasillo del mercado, entre las dos filas */ dx = al(-an, an), dz = al(-an, an), pts = r.map(p => [p[0] + dx + al(-.8, .8), p[1] + dz + al(-.8, .8)]); if (azar() < .5) pts.reverse();
     const s = V.persona(alguien(), azar() < .7 ? 'Walk_Formal_Loop' : 'Walk_Loop'), i = Math.floor(al(0, pts.length)), a = pts[i], b = pts[(i + 1) % pts.length], k = azar(); s.caja.position.set(a[0] + (b[0] - a[0]) * k, 0, a[1] + (b[1] - a[1]) * k); s.caja.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); s.ruta = { v: V.paso(s), pts, i: (i + 1) % pts.length }; s.calle = V.S.length > 396 - DE_CALLE; // los ultimos andan por las calles (src/calles.js)
   }
-  mercado = await ponerMercado({ V, lod: (...a) => (lod(...a), LODS.at(-1)), lienzo, materiaGente, fijos: FIJOS }); await cede(); cargas(); await jinetes(R1); await cede(); V.S.forEach((s, i) => { s.id = 's' + i; s.rol ??= 'camina'; }); JINETES.forEach((j, i) => { j.id = 'j' + i; });
+  mercado = await ponerMercado({ V, lod: (...a) => { lod(...a); DEL_MERCADO.push(LODS.at(-1)); return LODS.at(-1); }, lienzo, materiaGente, fijos: FIJOS, grupo: esc }); VEN = ponVendedoras({ V, L: VENDEN, grita: d => dice('grito', d) }); await cede(); cargas(); await jinetes(R1); await cede(); V.S.forEach((s, i) => { s.id = 's' + i; s.rol ??= 'camina'; }); JINETES.forEach((j, i) => { j.id = 'j' + i; });
   // la lista de con quien se puede hablar: los que caminan, los que venden en el piso y los jinetes
-  HABLAN.push(...V.S.map((s, n) => ({ id: s.id, n, q: s.q, rol: s.rol, s, alto: 1.60, cerca: 1.55, p: s.caja.position })), ...SENTADAS.map(({ id, q, x, y, z }) => ({ id, n: -1, q, rol: 'piso', alto: .93, cerca: 1.75, p: new THREE.Vector3(x, y, z) })), ...JINETES.map((j, i) => ({ id: j.id, n: V.S.length + i, q: j.q, rol: 'jinete', que: j.que, alto: 2.28, cerca: 2.5, p: j.b.caja.position, o: j.b.caja })));
+  HABLAN.push(...V.S.map((s, n) => ({ id: s.id, n, q: s.q, rol: s.rol, s, alto: 1.60, cerca: 1.55, p: s.caja.position })), ...SENTADAS.map(({ id, q, x, y, z }, i) => ({ id, v: VEN.T[i], n: -1, q, rol: 'piso', alto: .93, cerca: 1.75, p: new THREE.Vector3(x, y, z) })), ...JINETES.map((j, i) => ({ id: j.id, n: V.S.length + i, q: j.q, rol: 'jinete', que: j.que, alto: 2.28, cerca: 2.5, p: j.b.caja.position, o: j.b.caja })));
   V.forastero(); dice('gente', { lista: HABLAN.map(({ id, n, q, rol, que }) => ({ id, n, q, rol, que })) }); turno(); V.deNoche(prende > .02);
   puerto.postMessage({ t: 'vida', gente: [...V.S.map(s => ({ id: s.id, rol: s.rol, farol: s.farol, calle: s.calle, x: s.caja.position.x, y: s.caja.position.y, z: s.caja.position.z, g: s.caja.rotation.y, boyero: s.boyero, v: V.paso(s, 'Walk_Loop'), ...s.ruta })), ...JINETES.map(j => j.fis)], fijos: FIJOS, troncos: TRONCOS, fondos: { fijos: CIUDAD.fijos, troncos: CIUDAD.troncos }, carro: CARRO.fis, cosas: SUELTAS.map(c => c.fis) });
-  if (OE) { esc.add(DEL_CAMPO); await cede(); HAB = await ponerHabitantes({ esc: DEL_CAMPO, V, halo, avisa: L => puerto.postMessage({ t: 'viajan', L }), ladra: (x, z, i, h) => SON?.ladra(x, z, i, h) }); V.deNoche(prende > .02); }
+  if (OE) { esc.add(DEL_CAMPO); await cede(); HAB = await ponerHabitantes({ esc: DEL_CAMPO, V, halo, avisa: L => puerto.postMessage({ t: 'viajan', L }), ladra: (x, z, i, h) => SON?.ladra(x, z, i, h) }); V.deNoche(prende > .02);
+    await cede(); TIR = dibujaTirados({ L: delCampo(basuras(), paradas()), grupo: DEL_CAMPO, malla: q => { const t = OE.TIRADAS[q], o = V.objetos[q]; return t || o && { g: o.geometry, m: o.material, mundo: o.matrixWorld }; } }); }
   await cede(); V.palomas = await ponerPalomas({ F: V.fauna, esc, asustan: V.asustan, piso: sueloMalla, estorbos, datos: techos }); // al final, cuando ya esta todo lo que no atraviesan
 }
 async function gente() { V.probador(); await estrena(V.grupo, 1); V.grupo.visible = true; }
@@ -742,9 +747,22 @@ function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino en
       v0.set(entre('cosas', k), entre('cosas', k + 1), entre('cosas', k + 2)); qt.set(A[k + 3], A[k + 4], A[k + 5], A[k + 6]).slerp(qa.set(B[k + 3], B[k + 4], B[k + 5], B[k + 6]), Math.min(1, mez)); mt4.compose(v0, qt, v1.setScalar(c.e)).multiply(c.o.matrixWorld).toArray(c.de.todas, c.i * 16); c.de.quieta = 2; }); todas = false; }
   for (const c of CERCANOS) { const u = c.M.userData, f = c.F.userData; if (c.quieta > 0) { if (!u.mueve) { u.mueve = f.mueve = c.ocupa; cambiaQuieto(); } junto(c); c.quieta -= dt; } else if (u.mueve) { u.mueve = f.mueve = 0; junto(c); cambiaQuieto(); } } // uno de estos se movio hace menos de dos segundos, o ya no
   tP += dt; for (const { M, L, o } of PICAN) { if (M.boundingSphere.center.distanceTo(cam.position) > 90) continue; const e = new THREE.Euler(); L.forEach((l, i) => { const k = Math.sin(tP * (.5 + (i % 5) * .09) + i * 2.4), c = k > .25 ? Math.max(0, Math.sin(tP * 7 + i)) * .55 : 0; v0.set(l[0], l[1], l[2]); qt.setFromEuler(e.set(c, l[3] + Math.sin(tP * .21 + i * 3) * .7, 0, 'YXZ')); v1.setScalar(l[4]); M.setMatrixAt(i, mt4.compose(v0, qt, v1).multiply(o.matrixWorld)); }); M.instanceMatrix.needsUpdate = true; }
+  desparramo(dt);
   if (V.propio) { // el cuerpo propio: vida.js mezcla los pasos segun la velocidad
     const s = V.propio; s.caja.position.set(YO.p.x, YO.pie, YO.p.z); V.anda(s, dt, entre('yo', 1), ACT.yo[2], giro('yo', 0)); s.fuera = !YO.va; s.sombra = YO.t < .02 || cam.position.distanceTo(YO.p) < .85; }
   HAB?.cuadro(cam.position, dt, YO.p, E.dios || E.orbita, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), prende > .02); etapa(D.ANIMA); cuzcos(dt); V.sueltos.cuadro(dt, E.dios || E.orbita ? null : YO.p, prende > .02); V.asustan.cuadro(dt, E.dios || E.orbita ? null : YO.p, YO.pie, A.avesPiensan); V.gallinas.B.gustos.piensan = A.avesPiensan; V.gallinas.cuadro(dt, cam.position); V.palomas?.cuadro(dt, cam.position, prende > .02); { const hora = tAnt + (tAct - tAnt) * mez; V.actualiza(dt, cam.position, E.gente, hora); V.publicaRopa(S.cols.vestidos, hora); S.commit('vestidos'); } HAB?.sogas(dt, cam.position); llevar(); eligeFaroles(dt); parroquia(dt); mesa(dt); ENC?.cuadro(dt, cam.position, YO.p.x, YO.p.z, cualMomento() !== 3);
+}
+
+// ---------- lo que se patea: la mercaderia de la plaza y lo que esta tirado por el campo. Y como se enojan las que venden ----------
+const DEL_MERCADO = [], PIES = { x: 0, y: 0, z: 0 }; let sombraVieja = false, tSombra = 0, gritan = false;
+function desparramo(dt) {
+  const c = cam.position, aPie = !E.dios && !E.orbita; PIES.x = YO.p.x; PIES.y = YO.pie; PIES.z = YO.p.z;
+  if (TIR?.cuadro(ANT.tirados, ACT.tirados, mez, c)) sombraVieja = true;
+  if (mercado && (gritan || c.x * c.x + c.z * c.z < 250 * 250)) {
+    if (mercado.cuadro(ANT.fruta, ACT.fruta, mez, c)) { for (const l of DEL_MERCADO) deNuevo(l, c); sombraVieja = true; } // una pila que se desarma deja de ser un dibujo solo
+    const hay = VEN.cuadro(dt, ACT.fruta, aPie ? PIES : null); if (hay) for (let i = 0; i < LUGARES; i++) enPantalla(S.cols.gritos, i * 4, VEN.LETRA[i].p, cam); if (hay || gritan) S.commit('gritos'); gritan = hay;
+  }
+  tSombra += dt; if (sombraVieja && tSombra > .4) { sombraVieja = false; tSombra = 0; cambiaQuieto(); } // la sombra de lo quieto se rehace entera: corriendo por el mercado, no mas de dos veces por segundo
 }
 
 // ---------- el pasto se aplasta por donde pasa alguien: el que juega, un pie de cada lado; y la gente y los animales que esten cerca, unos pocos en cada cuadro ----------
@@ -838,4 +856,4 @@ const PARED = []; function paredes(tapa) { // la fisica choca contra los mismos 
   const { q, M } = TIENDAS.negocios; puerto.postMessage({ t: 'mundo', pos, ix, tiendas: { q, M }, tapa: { pos: tapa.attributes.position.array, ix: tapa.index.array } }, [pos.buffer, ix.buffer]);
 }
 proximo(cuadro); empezar();
-self.__plaza = { S, get SON() { return SON; }, CARGAS, get CIUDAD() { return CIUDAD; }, NUB, uC, IMG, OJO, get TUN() { return TUN; }, get CARTELES() { return CARTELES; }, get PUL() { return PUL; }, get CAB() { return CAB; }, get PLA() { return PLA; }, get PARR() { return PARR; }, get OE() { return OE; }, get HAB() { return HAB; }, get MESA() { return MESA; }, get ENC() { return ENC; }, get TIENDAS() { return TIENDAS; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => entero, bajados, EST: () => EST, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, get CARRO() { return CARRO; }, get HUE() { return HUE; }, get IMG() { return IMG; }, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT, A, esc };
+self.__plaza = { S, get SON() { return SON; }, CARGAS, get CIUDAD() { return CIUDAD; }, NUB, uC, IMG, OJO, get TUN() { return TUN; }, get CARTELES() { return CARTELES; }, get PUL() { return PUL; }, get CAB() { return CAB; }, get PLA() { return PLA; }, get PARR() { return PARR; }, get OE() { return OE; }, get HAB() { return HAB; }, get MESA() { return MESA; }, get ENC() { return ENC; }, get TIENDAS() { return TIENDAS; }, get VEN() { return VEN; }, get TIR() { return TIR; }, get mercado() { return mercado; }, LUCES, U, HABLAN, CH, gente: () => V?.S.length || 0, V: () => V, pegados: PEGADOS, listo: () => entero, bajados, EST: () => EST, avisos, E, cam, choca, piso, R, S, SUELTAS, JINETES, get CARRO() { return CARRO; }, get HUE() { return HUE; }, get IMG() { return IMG; }, info: () => ({ ...R.info.render }), reloj, get mez() { return mez; }, ANT, ACT, A, esc };

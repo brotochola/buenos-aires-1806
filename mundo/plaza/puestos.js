@@ -17,14 +17,14 @@ export const VENDEN = []; {
 }
 
 // ---------- que forma y que peso tiene cada cosa ----------
-// n: cuantas van en la pila. r: radio, en metros. kg: lo que pesa una. rueda: cuanto la frena girar. Es una bola, o un disco (cuanto mide de alto contra el ancho), o una caja (media, y a que alto tiene el medio). dura: no se patea, frena al que camina
+// n: cuantas van en la pila. r: radio, en metros. kg: lo que pesa una. rueda: cuanto la frena girar. Es una bola, un disco (cuanto mide de alto contra el ancho), algo largo y redondo (la perdiz), o una caja (media, y a que alto tiene el medio). dura: no se patea, frena al que camina
 export const TIPOS = {
   naranja: { n: 19, r: .040, kg: .22, rueda: 1.1, rebota: .28 },
   zapallo: { n: 5, r: .155, pila: { tapa: .2, chato: .72, varia: .2, abre: 1.05 }, kg: 6.5, rueda: 1.6, rebota: .05, disco: .70 },
   papa: { n: 28, r: .034, pila: { tapa: .35, varia: .25 }, kg: .17, rueda: 5, rebota: .1 },
   cebolla: { n: 22, r: .034, kg: .15, rueda: 2.6, rebota: .12 },
   huevo: { n: 30, r: .021, pila: { tapa: .3, varia: .05 }, kg: .055, rueda: 5, rebota: .05 },
-  perdiz: { n: 11, r: .075, pila: { tapa: .35, tira: 1, varia: .06, abre: 1.15 }, kg: .30, rueda: 7, rebota: .02, disco: .8 }, // la perdiz chica del campo pesa unos 300 gramos
+  perdiz: { n: 11, r: .075, pila: { tapa: .35, tira: 1, varia: .06, abre: 1.15 }, kg: .30, rueda: 7, rebota: .02, largo: 1 }, // la perdiz chica del campo pesa unos 300 gramos
   canasta: { n: 1, kg: 1.6, rueda: 2.2, rebota: .12, caja: [.28, .095, .21], sube: .095, r: .30 },
   gallina: { n: 1, kg: 1.9, rueda: 5, rebota: .02, caja: [.09, .12, .17], sube: .17, r: .24 },
   petaca: { n: 1, kg: 34, rueda: 3, rebota: .02, caja: [.32, .35, .22], sube: .35, r: .38, dura: 1 }, // cuatro cajas de cuero llenas, una arriba de otra

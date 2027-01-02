@@ -25,7 +25,7 @@ export const LUGARES = 3; // cuantos gritos se leen a la vez
 // L: [{ x, y, z, g, que, id, q }]. grita({ i, texto, id }): aparece uno; sin texto, se va
 export function ponVendedoras({ V, L, grita = () => { } }) {
   const al = semilla(1822), uno = l => l[Math.floor(al() * l.length)], tt = new THREE.Vector3(), LETRA = Array.from({ length: LUGARES }, () => ({ de: null, t: 0, p: new THREE.Vector3() }));
-  const T = L.map((v, n) => { const s = V.extra(v.q, 'Vende_Espera'); s.i = v.manto ?? n; s.j = v.abajo ?? (n * 2 + 1) % 5; s.caja.position.set(v.x, v.y, v.z); s.caja.rotation.y = v.g; s.px = v.x; s.pz = v.z; s.id = v.id; return { v, s, n, e: ESPERA, t: al() * 9, dano: -1, furia: 0, veces: 0, ofrece: 0, gira: v.g, mira: null, tMira: 0, ult: '' }; });
+  const T = L.map((v, n) => { const s = V.extra(v.q, 'Vende_Espera'); s.sinManto = true; s.i = n; s.j = v.abajo ?? (n * 2 + 1) % 5; s.caja.position.set(v.x, v.y, v.z); s.caja.rotation.y = v.g; s.px = v.x; s.pz = v.z; s.id = v.id; return { v, s, n, e: ESPERA, t: al() * 9, dano: -1, furia: 0, veces: 0, ofrece: 0, gira: v.g, mira: null, tMira: 0, ult: '' }; });
   const PASO = new THREE.Vector3(); // la cabeza del que juega, para mirarlo
   function pasa(w, e) { w.e = e; w.t = 0; V.gesto(w.s, CLIP[e]); }
   function dice(w, lista, dura = 2.6) { let x = null; for (const l of LETRA) if (l.de === w) x = l; for (const l of LETRA) if (!x && !l.de) x = l; if (!x) return; let t = uno(lista); if (t === w.ult) t = uno(lista); w.ult = t; x.de = w; x.t = dura; grita({ i: LETRA.indexOf(x), texto: t, id: w.v.id }); }
