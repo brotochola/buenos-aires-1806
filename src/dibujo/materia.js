@@ -688,15 +688,15 @@ const TONO = 'vec3 tonoDe(vec2 o){vec2 q=fract(o*vec2(.1931,.2717));float a=frac
 export function materiaLejos(map) {
   const m = new THREE.MeshStandardMaterial({ map, roughness: .95, side: THREE.DoubleSide, alphaTest: .4 }); m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; m.alphaToCoverage = true; m.envMapIntensity = .4;
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#b8452a') } }); s.vertexShader = VERT(s.vertexShader).replace('#include <common>', '#include <common>\nattribute vec4 lugar,forma,celda;uniform vec2 uFoto;varying vec3 vTo;' + TONO).replace('#include <fog_vertex>', '#include <fog_vertex>\nvTo=tonoDe(lugar.xz);')
+    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#b8452a') } }); s.vertexShader = VERT(s.vertexShader).replace('#include <common>', '#include <common>\nattribute vec4 lugar,forma,celda;uniform vec2 uFoto;varying vec3 vTo;' + TONO).replace('#include <fog_vertex>', '#include <fog_vertex>\n{float c=floor(forma.w*.5);vTo=mix(vec3(1.),tonoDe(lugar.xz),c<1.5?1.:c<2.5?0.:.4);}')
       .replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv=celda.xy+uv*celda.zw;')
-      // forma: ancho, alto, giro, y si es un cerco (no gira). Dos fotos cruzadas para los arboles
-      .replace('#include <begin_vertex>', `vec3 transformed;{vec2 d=cameraPosition.xz-lugar.xz;bool cerco=forma.w>1.5;float l=length((cameraPosition-lugar.xyz)*vec3(1.,.5,1.)),f=cerco?forma.w-2.:forma.w;vLod=vec2(1.-clamp((l/(min(lugar.w,uFoto.x)*f)-.94)/.12,0.,1.),1.-clamp((l/(uFoto.y*f)-.94)/.12,0.,1.));vec2 e=cerco?vec2(cos(forma.z),-sin(forma.z)):normalize(vec2(d.y,-d.x));transformed=vec3(lugar.x+e.x*position.x*forma.x,lugar.y+position.y*forma.y,lugar.z+e.y*position.x*forma.x);if(vLod.x>=1.||vLod.y<=0.)transformed=vec3(0.,-9e3,0.);}`)
-      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal;{vec2 d=normalize(cameraPosition.xz-lugar.xz),e=vec2(d.y,-d.x);objectNormal=normalize(vec3(d.x*.5+e.x*position.x*.8,.75,d.y*.5+e.y*position.x*.8));}');
+      // forma: ancho, alto, giro, y cuanto se adelanta en aparecer. Si es un cerco (no gira), mas 2, 4 o 6: cuanto lleva del tono de cada planta (CERCO, en oeste.js)
+      .replace('#include <begin_vertex>', `vec3 transformed;{vec2 d=cameraPosition.xz-lugar.xz;bool cerco=forma.w>1.5;float l=length((cameraPosition-lugar.xyz)*vec3(1.,.5,1.)),f=mod(forma.w,2.);vLod=vec2(1.-clamp((l/(min(lugar.w,uFoto.x)*f)-.94)/.12,0.,1.),1.-clamp((l/(uFoto.y*f)-.94)/.12,0.,1.));vec2 e=cerco?vec2(cos(forma.z),-sin(forma.z)):normalize(vec2(d.y,-d.x));transformed=vec3(lugar.x+e.x*position.x*forma.x,lugar.y+position.y*forma.y,lugar.z+e.y*position.x*forma.x);if(vLod.x>=1.||vLod.y<=0.)transformed=vec3(0.,-9e3,0.);}`)
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal;{vec2 d=normalize(cameraPosition.xz-lugar.xz),e=vec2(d.y,-d.x)*position.x*(forma.w>1.5?0.:.8);objectNormal=normalize(vec3(d.x*.5+e.x,.75,d.y*.5+e.y));}' /* la copa de un arbol es redonda: un costado mas claro que el otro. Un cerco no: cada tramo quedaba mitad claro y mitad oscuro */);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono;varying vec3 vTo;${COMUN}`).replace('#include <color_fragment>', '#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=vTo*(.80+.42*vn(wP.xz*.21))*1.2;diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);')
       .replace('#include <normal_fragment_maps>', 'nW=normalize(inverseTransformDirection(vNormal,viewMatrix));normal=normalize(vNormal);').replace('#include <lights_fragment_end>', LUZ.replace('vec3 nC=inverseTransformDirection(normalize(nonPerturbedNormal),viewMatrix);if(dot(nC,nW)<0.)nC=-nC;', 'vec3 nC=nW;')).replace('#include <fog_fragment>', AIRE);
     fundido(s, true);
-  }; m.customProgramCacheKey = () => 'lj6'; return m;
+  }; m.customProgramCacheKey = () => 'lj7'; return m;
 }
 // El agua quieta y barrosa de los arroyos: refleja el cielo, con ondas chicas
 export function materiaArroyo() {

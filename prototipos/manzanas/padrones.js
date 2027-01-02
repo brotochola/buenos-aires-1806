@@ -124,9 +124,9 @@ S1.f|o|Juan Sarló|fondero|1807|c|Pardo libre de la isla Mauricio. Casa propia s
 S1.f|e|Carlos Baneti|herrero|1807 y 1809|d|De Milán. Casa propia, donde también trabajaba el herrero prusiano Juan Coiks
 S2.f|n|Juan Baque|sastre|1809|d|De Burdeos. Esquina de León Rosas
 S2.f|n|Blas Esperiet|carpintero|1807|c|De Marsella. Casa de Santiago Ávila
-S2.f|ne|Andrés Cancharo|armero|1807|c|Cuarto y esquina de José Mouso. Falta saber cuál de las esquinas de Alsina
-S2.f|n|Esteban Brisoleyse|fideero|1807|c|Genovés. Cuarto y esquina de José Mouso. En 1809 estaba en otro cuartel
-S2.f|e|Jaime Egans|herrero|1807 y 1809|d|De Dublín. Casa de Isidoro Peña
+S2.f|no|Andrés Cancharo|armero|1807|c|Cuarto y esquina de José Mouso. El padrón la anota después de las Capuchinas, que están en la otra punta de la cuadra
+S2.f|no|Esteban Brisoleyse|fideero|1807|c|Genovés. Cuarto y esquina de José Mouso. En 1809 estaba en otro cuartel
+S3.f|e|Jaime Egans|herrero|1807 y 1809|c|De Dublín. Casa de Isidoro Peña, sobre Piedras. Se la puso una cuadra al sur de las Capuchinas, porque el convento ocupaba la vereda
 S3.g|e|Manuel Díaz|escultor|1807 y 1809|d|De Oporto. Casa propia, sobre Tacuarí
 S3.g|o|Pedro Safores|fabricante de velas y sebo|1809|c|Casa de Juan Barbarin
 S1.g|n|Antonio Silis|sombrerero|1809|c|De Ámsterdam. Cuarto de Antonio Obligado
