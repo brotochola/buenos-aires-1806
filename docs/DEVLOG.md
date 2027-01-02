@@ -2267,6 +2267,23 @@ El juego ya tenía ombúes, pero no se notaban: eran dos modelos parecidos a un 
 
 ![Un rancho al atardecer](devlog/97-rancho.jpg)
 
+## 98. El bajo, del Retiro a la Recoleta
+
+Entre la barranca y el río, al norte, había un camino junto al agua y nada más. Los planos muestran otra cosa: una fila de quintas al pie de la barranca, un camino que las bordea y calles que bajan hasta él. Facundo aprobó la propuesta ("sí, hacé todas").
+
+![La misma zona en los planos de c. 1800, 1805 y 1814, y en el mapa del juego. En rojo, lo nuevo](devlog/98-plano.jpg)
+
+**Qué se puso:** el camino al pie, siete bajadas, siete quintas con su cerco, dos montes en la barranca y tres casas del plano que se habían quedado afuera: una en el pajonal y dos en el filo. Las fuentes y lo supuesto, en [bajo.md](referencias/bajo.md). Se mira en [/prototipos/bajo.html](../prototipos/bajo.html).
+
+![El camino del pie, una quinta, el pajonal y la barranca con los Recoletos](devlog/98-bajo.jpg)
+
+**Lo que salió mal:**
+- **El camino no se veía.** Primero iba por el medio de la franja vacía del plano de c. 1800, a 45 metros de las quintas, y se perdía en el campo. El plano de 1805 lo dibuja pegado a los cercos. Ahí quedó, y los cercos lo marcan.
+- **Crecían totoras adentro de las quintas.** El juego las ponía en toda la tierra baja. Ahora, en lo sembrado, no. También cambia en las quintas de Barracas.
+- **Las dos casas del filo caían en la pendiente,** porque el borde del juego pasa más al oeste que el del plano. Se corrieron 24 y 44 metros tierra adentro.
+
+**Lo que cuesta,** contado sin placa de video: los triángulos de las casas del campo pasan de 606.652 a 611.764 (0,8 % más) y las plantas, de 205.293 a 206.455. `pruebas/huecos.mjs` y `pruebas/alas.mjs` (197 casas de varias alas) no encuentran huecos. En el juego entero se camina por el camino, una bajada y el filo sin errores. Falta medir los cuadros por segundo con placa de video.
+
 ## 99. Los negocios, desde la calle
 
 Facundo pidió las fachadas de las tiendas de la ciudad, "si tenían carteles o letreros", y que primero fueran un prototipo. Hay once, en una cuadra del centro, en [/prototipos/tiendas.html](../prototipos/tiendas.html). **No están en el juego.** (El número salta al 99 para dejarles lugar a los pedidos de cambio que estaban abiertos.)
