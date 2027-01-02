@@ -12,6 +12,7 @@ try {
   r.sale.forEach((s, i) => { const n = ['Fuerte', 'Aduana'][i]; dice(!s.roto, `${n}: ningún número roto`);
     for (const k of ['carros', 'botes', 'manos', 'hilera']) if (s[k].length) { const peor = Math.max(...s[k].map(e => e.peor)), menos = Math.min(...s[k].map(e => e.n)); dice(peor < 130 && menos >= (k === 'manos' ? 2 : MIN / 2.5), `${n}, ${k}: el que menos hizo cambió ${menos} veces de tarea; la espera más larga, ${peor.toFixed(0)} s`); } });
   dice(r.pide < 2200 /* son numeros sueltos, de los que pasan de una funcion a otra. Un objeto por persona lo pasaria */, `memoria que pide cada cuadro: ${r.pide.toFixed(0)} bytes`); console.log(`      cada cuadro lleva ${(r.ms * 1000).toFixed(0)} microsegundos en los dos lugares`);
+  const fijas = await J.pg(`(() => { const L = new Set(), ve = (o, m) => { m ||= !!o.userData.mueve; if (m && o.material?.userData?.fija) L.add(o.material.name || o.material.type); for (const h of o.children) ve(h, m); }; ve(PROTO.esc.getObjectByName('puerto'), false); for (const o of PROTO.PUERTO.CARROS) ve(o, true); return [...L].join(', '); })()`); dice(!fijas, 'nada que se mueve lleva una textura clavada en el mundo ' + fijas);
   dice(!J.errores.length, 'sin errores ' + J.errores.slice(0, 3).join(' | ').slice(0, 500));
 } catch (e) { mal++; console.log('MAL  ', e.message); }
 await J.cierra(); console.log(mal ? `MAL: ${mal}` : 'El puerto anda bien.'); process.exit(mal ? 1 : 0);

@@ -2930,6 +2930,8 @@ Facundo pidió (2/1/2027) averiguar cómo era el movimiento del puerto y llevarl
 - **La bolsa que ya estaba en el juego era un atado de trigo.** Las de arpillera, los tercios y los fardos se hicieron de nuevo.
 - **La espuma, primero, era una mancha blanca pareja,** y después casi no se veía. Ahora es pareja solo pegada a la cosa.
 - **El pasto tapaba la pila de la Aduana** y el camino. Ahí el piso quedó pisado.
+- **Se veía el río adentro del bote.** El piso quedaba abajo del agua. Ahora tiene tablas, apenas más altas.
+- **El dibujo de los listones se corría** al andar la carretilla: estaba medido desde el mundo y no desde ella. Lo encontró `pruebas/quietos.mjs`.
 - **Preguntar la altura del piso era lo más caro.** Se hace unas cuarenta veces por cuadro, y cada vez se sumaban varios ruidos. Ahora se hornea al cargar.
 
 **Números,** en la máquina de la nube: mover los dos lugares llevaba 56 microsegundos por cuadro con la altura calculada, y lleva 34 con la altura horneada. La memoria que pide cada cuadro bajó de 2.659 a 1.461 bytes: son números sueltos, sin objetos ni listas. Si uno está a más de 300 metros, no se mueve nada.
