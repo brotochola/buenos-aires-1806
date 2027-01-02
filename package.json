@@ -12,8 +12,9 @@
     "carteles": "node mundo/carteles/ubicar.mjs",
     "papeles": "node mundo/papeles/pintar.mjs && node mundo/papeles/ubicar.mjs && node mundo/papeles/apoyar.mjs",
     "sonidos": "node mundo/sonido/armar.mjs crudos && node mundo/sonido/papel.mjs",
-    "aves": "node mundo/animales/ubicar.mjs",
+    "aves": "node mundo/animales/ubicar.mjs && node mundo/animales/costa.mjs",
     "tiendas": "node mundo/tiendas/pinta.mjs && node mundo/tiendas/armar.mjs && node mundo/tiendas/tarjetas.mjs",
+    "cuartos": "python blender/cuartos/cuartos.py",
     "ver": "node pruebas/servidor.mjs",
     "dev": "node pruebas/servidor.mjs",
     "start": "node pruebas/servidor.mjs"

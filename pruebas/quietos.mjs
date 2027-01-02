@@ -3,7 +3,7 @@
 // Tambien avisa si algo que se mueve lleva una textura medida desde el mundo (materia() sin `suelto`, en materia.js): se le corre por encima al andar.
 //   node pruebas/quietos.mjs [vista,vista...]
 import { abre, espera } from './placa.mjs';
-const V = (process.argv[2] || 'mercado,arco,calle,rio,domingo,miserere,vado').split(',');
+const V = (process.argv[2] || 'mercado,arco,calle,rio,puerto,domingo,miserere,vado').split(',');
 const EXTRA = `
 { const X = [0, 1].map(() => null), n0 = () => sol.shadow.map.width; let sal = null, cu = null;
 self.__compara = async () => { const n = n0(); for (const i of [0, 1]) if (X[i]?.width !== n) { const T = new THREE.DepthTexture(n, n, THREE.UnsignedShortType); T.minFilter = T.magFilter = THREE.NearestFilter; X[i] = new THREE.WebGLRenderTarget(n, n, { format: THREE.RedFormat, depthTexture: T }); R.initRenderTarget(X[i]); }

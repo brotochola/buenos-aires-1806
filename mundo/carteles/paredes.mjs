@@ -15,6 +15,8 @@ for (const L of [lee('mundo/plaza/piezas.json'), PZ]) for (const k in PIEZA) for
 for (const k in PZ) if (k.startsWith('tienda_')) for (const [x, y, z] of PZ[k]) TAPA.push([x, y, y + 4.2, z, /pulperia(_i)?$|botica/.test(k) ? 2.5 : 1.9]); // los negocios, con lo que cuelga y su letrero
 for (const [x, y, z] of lee('mundo/tiendas/lugares_plaza.json')) TAPA.push([x, y, y + 4.2, z, 1.9]);
 for (const [x, y, z] of lee('mundo/plaza/faroles.json')) TAPA.push([x, y - .5, y + .8, z, .5]);
+// las puntas de las casas van redondas (mundo/ciudad/esquinas.js): ahi un cartel quedaria en el aire
+for (const b of bloques) for (const q of b.zonas) TAPA.push([q.x, q.y + q.de, q.y + 15, q.z, q.r + .04]); for (const [x, z, , , , , r, de] of lee('mundo/plaza/esquinas.json').zonas) TAPA.push([x, de, 15, z, r + .04]);
 const G = new Map(); TAPA.forEach(t => { const k = clave(Math.floor(t[0] / 8), Math.floor(t[3] / 8)); G.has(k) ? G.get(k).push(t) : G.set(k, [t]); });
 export const tapado = (x, z, y0, y1, w) => { const i = Math.floor(x / 8), j = Math.floor(z / 8); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const t of G.get(clave(i + a, j + b)) || []) if (y1 > t[1] && y0 < t[2] && Math.hypot(t[0] - x, t[3] - z) < t[4] + w / 2) return true; return false; };
 

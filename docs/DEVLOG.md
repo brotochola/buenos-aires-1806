@@ -2950,3 +2950,183 @@ Facundo mandó una captura trepando una tapia del campo: las manos asomaban por 
 **En el juego** (en la nube, sin placa de video) trepé dos tapias de la quinta de Flores. Como dibuja un cuadro por segundo, clavé la animación en tres momentos para mirarla. Ahí también apareció que **contra una tapia con tapa no se caía al chocar**: la tapa da en la cabeza, el golpe viene en diagonal para abajo y se descartaba como si fuera techo. Después choqué contra un árbol y contra una tapia: cae y se levanta en los dos.
 
 ![En el juego: colgado del filo de una tapia del campo, y asomándose por arriba](devlog/112-tapia-juego.jpg)
+
+**Las puntas sueltas de las tapias** (después del capítulo 114). Las tapias pasaron a terminar en media vuelta, y las cajas de la física quedaban 22 a 25 cm más cortas: esa punta se atravesaba. Ahora llegan hasta el final. Como son cajas y la punta es redonda, en la diagonal sobran unos 10 cm que no se ven.
+
+## 113. Animales que no se atraviesan y gaviotas en toda la costa
+
+Facundo avisó que había animales que se podían atravesar, y pidió más gaviotas por toda la costa.
+
+### Los animales
+
+**Qué pasaba.** Tenían cuerpo algunos: casi todos los jinetes y parte de los bueyes, los perros, los burros y los toros. El resto era solo dibujo. Se contó en seis lugares, a menos de 45 metros: de 54 animales, 32 no tenían cuerpo. Entre ellos, todas las vacas, los terneros, los chanchos, los pavos y los patos. La cuenta puede exagerar con los jinetes: sin placa de video el dibujo va unos metros atrás de la física, y alguno figura sin cuerpo aunque lo tenga.
+
+**Cómo está hecho.** El dibujo, que es el que sabe dónde está cada animal, anota en la memoria compartida el centro, el rumbo y las medidas de los que están a menos de 26 metros, hasta 64. La física le pone una caja a cada uno y la mueve con él. No se crea nada en cada cuadro. El que se echa tiene la caja más baja. Con cuáles se choca lo dice `choca`, en `especies.js`.
+
+**Los que no tienen caja:** gallinas, palomas, gaviotas y ratas, que se escapan solas. Ahora las gallinas se corren antes si uno viene corriendo. Y los sueltos frenan si uno está adelante, así no lo empujan.
+
+**Cómo se probó.** `pruebas/animales.mjs` corre derecho contra uno de cada especie. Perro, caballo, toro, vaca, ternero, buey, chancho, pavo, pato y oveja: no se entró en ninguno. Si uno aparece adentro de una vaca, puede salir caminando. **Falta la garza:** tiene caja, pero no apareció ninguna en la prueba.
+
+### La gente del campo
+
+Al revisar los animales apareció lo mismo con la gente. Los vecinos de la ciudad tienen cuerpo, porque los mueve la física. En el campo solo lo tenían los que juegan a la taba. Se atravesaba a los 12 que están parados, a los 4 que van a pie por el camino y a los 3 que guían los bueyes.
+
+Ahora van en la misma memoria que los animales, con sus propios 24 lugares, así muchos animales juntos no los dejan afuera. La caja es de 44 cm de ancho y 1,66 m de alto.
+
+### Las gaviotas
+
+Había 28, todas enfrente de la plaza. Ahora son 706, en 83 bandos, a lo largo de toda la orilla. Están más juntas frente a la ciudad. Hudson cuenta que en invierno había muchas en la región; el número es un supuesto nuestro ([animales.md](referencias/animales.md)).
+
+![Una bandada levantando vuelo abajo del Fuerte](devlog/113-gaviotas.jpg)
+
+![Gaviotas en la orilla, al sur de la ciudad](devlog/113-sur.jpg)
+
+**Solo se calculan las que están cerca.** Cada bando se queda en su tramo de 90 metros. Parado en la playa, trabajan unas cien. Los cuerpos también se comparten: al alejarse de un bando, los suyos pasan al siguiente.
+
+**La altura de la costa va horneada.** Las gaviotas necesitan saber qué hay debajo para no volar por adentro de un árbol o de un rancho. `costa.mjs` lo calcula una vez y lo guarda en `costa.bin`, de 19 KB. Con `npm run aves` se rehace.
+
+**Lo que salió mal:**
+- **Pedían unos 20 KB de memoria por cuadro.** Afuera de la plaza, cada gaviota preguntaba la altura del piso a la función del terreno, que crea objetos. Por eso se horneó.
+- **Una quedaba parada donde no se puede,** por un redondeo en el borde de un cuadrado.
+- **Dos bandos de la punta sur no bajaban nunca.** Buscaban un lugar distinto del que habían dejado, y en su tramo no hay otro. Ahora vuelven al suyo. Las pruebas cortas, de 40 segundos, no lo mostraban: apareció en la de cuatro minutos.
+
+**Velocidad.** Son números de la máquina de la nube, sin placa de video. Sirven para la cuenta del procesador, no para los cuadros por segundo. **Falta medir en la computadora de Facundo.**
+
+| | ms por cuadro |
+|---|---|
+| Calcular las aves, parado en la playa | 0,04 |
+| Calcular las aves, parado en la plaza | 0,05 |
+| La física con 18 cajas de animales | 1,2 a 1,6 |
+| La física sin ellas | 1,1 a 1,8 |
+
+La física varía más entre una vuelta y otra que lo que cuestan las cajas.
+
+`pruebas/aves.mjs` marca mal la memoria: unos 1.000 a 1.400 bytes por cuadro, contra un tope de 400. En esta máquina el `main` de antes da lo mismo (1.035 a 1.374), así que no viene de este cambio. Dentro del juego, `pruebas/palomas.mjs` mide entre 300 y 900 bytes y pasa. Falta ver por qué dan distinto.
+
+## 114. Las esquinas, redondas de verdad
+
+Facundo, mirando la ciudad: "las aristas de las casas en las esquinas siguen súper rectas y filosas, pensé que lo habíamos resuelto". Y al trepar una tapia del campo: "esa pared además debería no tener aristas tan filosas".
+
+Tenía razón. **Lo del capítulo 90 doblaba la luz, no la pared:** en los últimos 4 cm de cada canto el sombreador hacía de cuenta que la cara giraba, pero el contorno contra el cielo seguía siendo un ángulo recto. Las casas de la plaza, que vienen del modelo de Blender, no tenían ni eso. Ahora cambia la forma.
+
+![Antes y después](devlog/114-antes-despues.jpg)
+
+**Qué se redondeó.**
+
+| Qué | Radio | Dónde está |
+|---|---|---|
+| Las casas de la ciudad | 26 a 42 cm en la cal, 16 a 26 en el ladrillo, 20 a 32 en los ranchos | `mundo/ciudad/esquinas.js` |
+| Las tapias de la ciudad, en la esquina | 34 a 50 cm | el mismo |
+| Las 285 puntas de las casas de la plaza | 10 a 42 cm | `src/dibujo/redondas.js`, al cargar y sin Blender |
+| Las casas de campo | 24 a 38 cm | `puntasDe()`, en `mundo/oeste/casas.js` |
+| Las tapias de las quintas | El borde de arriba entero y cada punta, en media vuelta | `mundo/oeste/tapia.js` |
+
+Los centímetros son un supuesto: [paredes.md](referencias/paredes.md).
+
+![Una esquina de la plaza, de cerca](devlog/114-plaza.jpg)
+
+**Cómo funciona.** Hay una sola cuenta por esquina, que depende del lugar y no de la cara. La pared, el zócalo, la cornisa y el borde de la vereda se cortan en los mismos planos y se doblan alrededor del mismo eje, así que nada se despega de nada. A la altura en que roza la gente, el canto está un poco más comido. Si la casa de al lado es más baja, se redondea desde donde termina para arriba.
+
+**Las tapias del campo** eran cajas de tres metros puestas en fila, y se veía el corte entre una y otra. Ahora cada tramo termina en media vuelta: en una tapia seguida queda escondida adentro del siguiente, y en una esquina o donde se corta es la punta redonda. El dibujo de la tierra pasa de un tramo al otro.
+
+![Una tapia de las quintas](devlog/114-tapia.jpg)
+
+**Lo que salió mal.**
+- **La cornisa quedaba con una muesca en la punta.** En el modelo de la plaza cada lado termina por su cuenta. Ahora se alargan hasta tocarse en diagonal.
+- **El revoque se cortaba en el filo.** El dibujo de cada pared empezaba en cualquier lado. Ahora el de una sigue al de la otra. Una casa da la vuelta entera y no cierra justo: en la plaza quedan 23 puntas con el corte, todas arriba del techo del vecino.
+- **El sol se cortaba de golpe en la mitad de la curva,** como si siguiera filosa. Para saber si un punto está a la sombra, three.js lo separa un poco de la pared, hacia donde mira la cara. La cara seguía diciendo que miraba para el lado de antes, y medio arco se separaba para adentro. Costó encontrarlo, porque parecía un problema de la luz horneada.
+- **La luz horneada también saltaba:** cada pared tiene la suya. En la curva se mezclan las dos.
+- **Un pilar blanco suelto en algunas esquinas.** Ya estaba de antes: era un relleno entre la casa y la punta de la manzana. Se sacó.
+
+**Los números.** Contados sin placa de video, en la máquina de la nube:
+
+| Qué | Antes | Ahora |
+|---|---|---|
+| Triángulos de las 120 manzanas vistas de cerca | 1.555.312 | 1.924.438 |
+| Armar una manzana, en el hilo aparte | 44 ms | 69 ms |
+| Memoria de las nueve manzanas de cerca | 23,8 MB | 27,9 MB |
+| Una casa de campo, en promedio | 323 triángulos | 546 |
+| Un tramo de tapia del campo | 20 triángulos | 420 a menos de 22 m, 92 más lejos |
+
+De las manzanas, solo las nueve de alrededor están en la versión de cerca: a más de 60 m se ve la de antes, con la punta recta, y ahí la diferencia es de un punto de la pantalla. **Falta medir los milisegundos con placa de video** (tarea 119).
+
+**Lo que se probó.** `huecos.mjs` da 0. `encimadas.mjs` da lo mismo que antes. `torcidas.mjs`: lo apoyado en un frente se separa 1,54 cm como mucho, igual que antes. Los 227 negocios siguen con su hueco bien. Se rehicieron los lugares de los carteles y de los pájaros.
+
+**Lo que queda derecho:** el Cabildo, la Recova, el Fuerte y las iglesias, que levantaron maestros de obra. La física también sigue con la punta recta: son pocos centímetros.
+
+## 115. El puerto
+
+Facundo pidió (2/1/2027) averiguar cómo era el movimiento del puerto y llevarlo al juego: los botes que iban y venían de los barcos, los caballos con el agua a media panza y la gente con cajas y bolsas. Lo que se encontró, con sus fuentes, está en [referencias/puerto.md](referencias/puerto.md).
+
+**Cómo era.** No había muelle que sirviera. El río es tan playo que los barcos grandes quedaban a varias leguas. De ahí se pasaba a un bote, y del bote a una carretilla de ruedas de 2,4 metros que se metía en el agua, con dos caballos y el que manejaba montado en uno. Todo eso lo dibujó y lo contó Emeric Essex Vidal, que vivió acá entre 1816 y 1818.
+
+![Al lado del Fuerte: los pasajeros pasan del bote a la carretilla](devlog/115-desembarco.jpg)
+
+**Qué se ve ahora.**
+- **Al lado del Fuerte, los pasajeros.** Dos carretillas entran al río y esperan. El bote llega a remo, levanta los remos, gira y arrima la punta a la cola. La gente cruza, la carretilla vuelve a tierra y baja por una escalerita. Cerca, una lancha varada se descarga a mano.
+- **Frente a la Aduana, la carga.** Entran cajones, barriles, tercios de yerba y bolsas; salen cueros. Los cargadores los llevan al hombro entre la pila y un portón.
+- **Gente a caballo** por el agua, y tres barcos más fondeados cerca.
+- **De noche no trabaja nadie.** Es un supuesto.
+
+![Frente a la Aduana: la pila de bultos y los cargadores](devlog/115-aduana.jpg)
+
+**La espuma.** Facundo vio las primeras fotos y pidió "un toque blanco" alrededor de lo que toca el agua. Una imagen de 64 × 64 metros acompaña a la cámara, y veinte veces por segundo cada cosa estampa ahí su forma. Lo que ya estaba se apaga de a poco, y así el que anda deja una estela sin que haya que guardar por dónde pasó. El agua lee esa imagen una vez por punto y la rompe en burbujas: cuesta casi lo mismo con diez cosas que con cien.
+
+![La espuma en la rueda y al lado de los caballos](devlog/115-espuma.jpg)
+
+**Lo que salió mal.**
+- **El palo cruzado de la punta** les atravesaba el pecho a los caballos. Según Vidal iban atados al pértigo con lonjas de cuero, así que se sacó.
+- **La bolsa que ya estaba en el juego era un atado de trigo.** Las de arpillera, los tercios y los fardos se hicieron de nuevo.
+- **La espuma, primero, era una mancha blanca pareja,** y después casi no se veía. Ahora es pareja solo pegada a la cosa.
+- **El pasto tapaba la pila de la Aduana** y el camino. Ahí el piso quedó pisado.
+- **Se veía el río adentro del bote.** El piso quedaba abajo del agua. Ahora tiene tablas, apenas más altas.
+- **El dibujo de los listones se corría** al andar la carretilla: estaba medido desde el mundo y no desde ella. Lo encontró `pruebas/quietos.mjs`.
+- **Preguntar la altura del piso era lo más caro.** Se hace unas cuarenta veces por cuadro, y cada vez se sumaban varios ruidos. Ahora se hornea al cargar.
+
+**Números,** en la máquina de la nube: mover los dos lugares llevaba 56 microsegundos por cuadro con la altura calculada, y lleva 34 con la altura horneada. La memoria que pide cada cuadro bajó de 2.659 a 1.461 bytes: son números sueltos, sin objetos ni listas. Si uno está a más de 300 metros, no se mueve nada.
+
+**Cómo se prueba.** `node pruebas/puerto.mjs` corre 25 minutos de trabajo en [el prototipo](../prototipos/puerto.html) y mira que nadie quede esperando más de la cuenta.
+
+**Lo que falta.** Medirlo con placa de video, conversar con la gente del puerto y que se oigan los remos. Tampoco está el camino hondo de la Aduana, con el jinete que frenaba los carros con el lazo: hay que tocar el terreno.
+
+## 116. La llegada: un cuarto y veinte naranjas
+
+Facundo pidió (2/1/2027) la historia del juego. Uno llega de Tucumán en carreta por el Camino Real, sin conocer a nadie. Le agradece al carretero, habla con la gente del camino, alquila un cuarto con la última plata y al día siguiente junta naranjas.
+
+Por ahora está en [su página](../prototipos/historia.html), para probarla antes de pasarla al juego. De punta a punta lleva unos diez minutos.
+
+![Arriba, la sala de doña Petrona Arce y el rancho de Rosa Cabral, de tarde. Abajo, el taller de Jaime Puig y el cuarto que alquila Petrona, a la mañana](devlog/116-casas.jpg)
+
+**Cómo funciona.**
+1. **La carreta** hace el último tramo, 39 segundos. Uno va sentado atrás de los bueyes. Con Espacio se saltea.
+2. **La gente.** Son ocho, con el mismo sistema de charla del juego. El libreto es `recursos/dialogos/llegada.ink`.
+3. **Las tres casas.** Se golpea y contestan de adentro. Una es de una viuda, otra de una parda libre que hace empanadas y la tercera de un tonelero catalán. Todas piden un peso por semana, ocho reales, que es lo que uno trae. Los dueños cuentan dónde comer y qué negocios hay.
+4. **Las naranjas.** Las que se alcanzan se encienden. Con E, el personaje se acomoda, estira el brazo y la agarra. Con veinte, don Cipriano paga tres reales y regala diez.
+5. **Lo que se lleva** se abre con la I. Las naranjas se pueden comer.
+
+![La mano llega a la naranja](devlog/116-naranja.jpg)
+
+![El inventario](devlog/116-bolsa.jpg)
+
+**Las casas se hacen con un script,** `npm run cuartos`, y vienen con la luz calculada para la mañana, la tarde y la noche. Tarda un minuto. Son 83 mil, 72 mil y 110 mil triángulos, y las tres pesan 13,1 MB. Los cantos de las paredes, las aberturas y las cornisas son redondos en la forma: el radio va de 3 cm en las cornisas a 7,5 en el adobe.
+
+![Las tres casas por afuera, y el viaje](devlog/116-afuera.jpg)
+
+**Qué es dato y qué no** está en [referencias/historia.md](referencias/historia.md). Alquilar cuartos de la propia casa era común, y muchas viudas vivían de eso. El precio y la paga son supuestos: no aparecieron los de 1806.
+
+**La fecha.** La había puesto en julio, con los ingleses adentro. Facundo aclaró que se llega una semana antes que ellos, así que el día 0 es el miércoles 18 de junio. Es el mismo calendario que usan los hilos de los vecinos y de los periódicos.
+
+**Lo que salió mal.**
+- **El pasto crecía adentro de las casas.** Ahora `reserva`, en `campo.js`, deja un lugar sin plantas.
+- **Los cuartos eran una cueva a la mañana.** La luz estaba bien calculada, pero el ojo se acostumbra a un cuarto con una ventanita y la pantalla no. Ahora la luz del día se sube adentro, sin tocar la de afuera.
+- **Manchas en las paredes.** Con 384 rayos por punto, unos le pegaban a la ventana y otros no. Con 1.200 quedaron lisas.
+- **Una raya de luz en un rincón** de lo de Petrona. Faltaba un pedazo de pared en la punta, y los costados de las puertas miraban para adentro del muro.
+- **Una charla que no terminaba nunca:** el libreto no se enteraba de que uno ya había alquilado. Ahora lo anota él mismo.
+
+**Los árboles blancos, también en el juego.** Mirando para el lado del sol, las copas a más de unos metros salían blancas, como florecidas. La foto de las hojas guarda el promedio de para dónde miran, y visto de costado ese promedio brillaba como un espejo. Se corrigió en `materia.js`.
+
+![Antes y después, desde el mismo lugar](devlog/116-naranjos.jpg)
+
+**Cómo se probó.** `node pruebas/historia.mjs` juega la historia entera, una vez con cada casa: las tres llegan al final con tres reales y diez naranjas. Los textos entran en 1024 × 768, 1280 × 720, 1920 × 1080, 2560 × 1440 y 2560 × 1080.
+
+**Falta medir en la computadora de Facundo.** Todo se hizo en la nube, sin placa de video: no se sabe a cuántos cuadros va, ni cuánto cuesta el cambio en los árboles.
