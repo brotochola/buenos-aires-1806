@@ -11,7 +11,7 @@ const PLAZA = 1, CIUDAD = 2, PLAYA = 4, CAMPO = 8, TUNEL = 16, AMANECE = 1, MANA
 // lo suelto que no tiene un cuerpo en pantalla: [sonido, donde, cuando, cada cuantos segundos mas o menos, de cuantos metros a cuantos, a que altura]
 const AMBIENTE = [
   ['hornero', CAMPO | CIUDAD, DIA, 38, 18, 70, 4], ['benteveo', CAMPO | CIUDAD, DIA, 34, 18, 80, 6], ['chingolo', CAMPO | CIUDAD, DIA, 24, 10, 45, 1.5], ['zorzal', CAMPO, AMANECE | TARDE, 50, 20, 60, 4], ['cotorra', CAMPO, DIA, 46, 25, 80, 8], ['tero', CAMPO, SIEMPRE, 42, 35, 130, 1], ['chimango', CAMPO, DIA, 70, 40, 110, 14],
-  ['lechucita', CAMPO, TARDE | NOCHE, 48, 25, 80, .5], ['lechuza', CAMPO | CIUDAD, NOCHE, 75, 20, 70, 9], ['gaviota', PLAYA, DIA, 9, 15, 90, 9], ['garza', PLAYA, DIA, 90, 30, 70, 2], ['paloma', PLAZA | CIUDAD, DIA, 16, 5, 22, 5], ['paloma_vuela', PLAZA, DIA, 45, 6, 25, 5],
+  ['lechucita', CAMPO, TARDE | NOCHE, 48, 25, 80, .5], ['lechuza', CAMPO | CIUDAD, NOCHE, 75, 20, 70, 9], ['gaviota', PLAYA, DIA, 9, 15, 90, 9], ['garza', PLAYA, DIA, 90, 30, 70, 2], ['paloma', PLAZA | CIUDAD, DIA, 16, 5, 22, 5],
   ['gallo', CIUDAD | CAMPO, AMANECE, 9, 40, 220, 1], ['gallo', CIUDAD | CAMPO, MANANA | TARDE | NOCHE, 80, 60, 260, 1], ['perro', CIUDAD | CAMPO, NOCHE, 22, 70, 200, .5], ['perro', CIUDAD | CAMPO, DIA, 60, 70, 200, .5], ['rata', CIUDAD, NOCHE, 40, 4, 10, 0], ['ranita', CAMPO, NOCHE, 60, 20, 45, 0],
   ['rafaga', CAMPO | PLAYA, SIEMPRE, 30, 15, 60, 8], ['leña', CIUDAD | CAMPO, DIA, 45, 45, 150, 0], ['bisagra', CIUDAD, SIEMPRE, 50, 12, 30, 1.5], ['porton', CIUDAD, SIEMPRE, 75, 20, 60, 1.5], ['cerrojo', CIUDAD, NOCHE, 70, 10, 22, 1.2], ['escoba', CIUDAD, AMANECE | MANANA, 20, 9, 26, 0], ['toldo', PLAZA, DIA, 14, 5, 26, 2],
   ['monedas', PLAZA, DIA, 7, 2, 11, 1], ['cajon', PLAZA, DIA, 11, 5, 32, .3], ['cuchilla', PLAZA, DIA, 6, 4, 24, .9], ['agua_cae', PLAZA | PLAYA, DIA, 24, 4, 18, .6], ['soga_barco', PLAYA, SIEMPRE, 15, 15, 45, 1], ['gota', TUNEL, SIEMPRE, 2.6, 2, 18, 1], ['rata', TUNEL, SIEMPRE, 32, 4, 11, 0], ['cadena', TUNEL, SIEMPRE, 90, 12, 32, 0] ];
@@ -73,10 +73,12 @@ export async function ponerSonidos({ S, E, V, HAB, arboles, fogones, moscas, ban
     if ((lento -= dt) < 0) { lento = .25; cerca(); } for (let i = 0; i < carros.length; i++) rueda(carros[i], dt);
     if (toca) { K.fuente(L_GUITARRA, n.guitarra, toca.x, toca.y, toca.z, 1, 1, adentro ? 0 : .35); K.fuente(L_BRASERO, n.brasero, toca.x + 1, toca.y, toca.z + 1, 1, 1, adentro ? 0 : .6); } else { K.calla(L_GUITARRA); K.calla(L_BRASERO); }
     if (golpesReloj && (tReloj -= dt) < 0) { golpesReloj = 0; K.golpe(n.campana_cabildo, CABILDO[0], CABILDO[1], CABILDO[2]); } if (tReza > 0 && (tReza -= dt) <= 0) { const r = (Math.random() * 3) | 0, q = REPICAN[d > 2000 ? 3 : r]; if (hora & (AMANECE | TARDE)) K.golpe(n.repique, 300, 15, -620, 1); K.golpe(n[q[0]], q[1], q[2], q[3]); }
-    ambiente(dt); trabajan(dt); hablan(dt); juegan(dt);
+    ambiente(dt); trabajan(dt); hablan(dt); bandadas(); juegan(dt);
     if (yo) { const dx = yo.x - yoX, dz = yo.z - yoZ, l = Math.sqrt(dx * dx + dz * dz); yoX = yo.x; yoZ = yo.z; if (l < 2) { yoD += l; const v = l / Math.max(dt, .004), largo = v > 2.5 ? 1.15 : .72; if (yoD > largo) { yoD = 0; const q = pisa(yo.x, yo.z, alto); K.golpe(q, yo.x, alto, yo.z, v > 2.5 ? 1 : .75); if (v > 2.5) K.golpe(n.ropa, yo.x, alto + 1, yo.z); } } }
     S.commit('golpes');
   }
+  // un bando que levanta vuelo (mundo/animales/palomas.js): modo 1 es volando
+  const volaba = new Uint8Array(64); function bandadas() { const B = V.palomas?.B; if (!B) return; const m = B.bandos < 64 ? B.bandos : 64; for (let b = 0; b < m; b++) { const va = B.modo[b] === 1 ? 1 : 0; if (va === volaba[b]) continue; volaba[b] = va; if (!va || B.duerme[b] || B.esp[b] !== 0) continue; const i = B.i0[b]; K.golpe(n.paloma_vuela, B.x[i], B.y[i], B.z[i]); } }
   // la taba que cae y el que enlaza
   function juegan(dt) { const t = HAB?.taba, l = HAB?.corrida; if (t && t.estado !== taba) { taba = t.estado; if (taba === 'rueda' && t.hueso) K.golpe(n.taba_cae, t.hueso.position.x, t.hueso.position.y, t.hueso.position.z); } if (!l || l.jinete.b.fuera) return; if (l.estado !== estado) { estado = l.estado; if (estado === 'tironea') K.golpe(n.toro, l.novillo.x, l.novillo.y + 1, l.novillo.z); if (estado === 'corre') K.golpe(n.rebenque, l.jinete.x, l.jinete.y + 1.5, l.jinete.z); } if (estado === 'corre' && (lazo -= dt) < 0) { lazo = .8; K.golpe(n.lazo_gira, l.jinete.x, l.jinete.y + 2.6, l.jinete.z); } }
   // bajo tierra: solo lo del tunel, con el que escucha corrido lejos de la ciudad
