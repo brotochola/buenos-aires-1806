@@ -18,6 +18,8 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 1/1/2027.
 | 118 | **Medir cuánto cuestan las gaviotas de la costa y los cuerpos de los animales,** con placa de video (capítulo 113 del devlog). Hay 706 gaviotas donde había 28 | Están los números de antes y de después, en el devlog |
 | 120 | **Medir cuánto cuestan el puerto y la espuma** (capítulo 115 del devlog), con placa de video | Están los números de antes y de después, en el devlog |
 | 121 | **Hablar con la gente del puerto y que se oigan los remos.** Los cargadores, los que manejan las carretillas y los pasajeros todavía no conversan. El sonido de los remos está en la lista (`bote`), sin usar | Se conversa con ellos, y los botes se oyen al acercarse |
+| 122 | **Medir cuánto cuestan las charlas de los vecinos** (capítulo 116 del devlog), con placa de video | Están los números de antes y de después, en el devlog |
+| 123 | **Que los que conversan en la calle hagan los gestos del que habla.** El texto ya avisa quién habla y por cuánto tiempo (`habla`, en `src/dibujo/dichos.js`); falta unirlo con los gestos de la calle | El que habla mueve las manos y el otro lo mira, justo mientras se lee su renglón |
 | 114 | **Que el ombú cueste menos de cerca** (Facundo: "por ahora dejalo así"). Parado a 28 metros, él solo le lleva a la placa 1 milisegundo de los 9,2 del cuadro. Son 28.900 triángulos, y a esa distancia se dibuja entero. Al sauce, al naranjo y a los duraznos ya se les hizo una versión de media distancia; el ombú no la tiene (capítulo 108 del devlog) | En el mismo lugar cuesta bastante menos, medido con `node pruebas/placa.mjs`, y no se nota el cambio |
 | 113 | **La parra, el jazmín, la madreselva y el clavel se oscurecen al alejarse.** En su foto de hojas (`mundo/plantas/hojas.webp`) los huecos entre hoja y hoja son negros, y de lejos se mezclan con el verde. Es lo mismo que les pasaba a los árboles (capítulo 108 del devlog) | De lejos tienen el mismo color que de cerca |
 | 57 | **Probar los controles de "Campo"** de la depuración (T, Dibujo) uno por uno |
@@ -41,6 +43,9 @@ Nada de esto frena el resto, salvo donde se aclara.
 | # | Tarea | Está lista cuando |
 |---|---|---|
 | 112 | **Los sonidos que faltan** (Facundo): la carreta en el vado, la llama de la antorcha y el cuarto cerrado, sin grabación que sirva en la [lista entera](referencias/sonidos.md). Y el aguatero y los centinelas, que tienen sonido pero no están en el juego (capítulo 105 del devlog) | Están las tres grabaciones, y está medido lo que cuesta todo en la computadora de Facundo |
+| 124 | **Ponerles voz a las charlas de los vecinos** (Facundo: "después les ponemos audio, por ahora no"). Son 124 charlas, en `recursos/dichos/charlas.txt` | Se los oye hablar mientras se lee el texto |
+| 125 | **La bandera del Fuerte según el día.** Hoy es siempre la española, pero del 28 de junio al 12 de agosto flameó la inglesa | Cambia con la fecha, sin que se note |
+| 126 | **Que los vecinos se acuerden de lo que uno les hizo,** además de lo que hablaron: si les pateó la fruta o los llevó por delante. El lugar para guardarlo ya está en `src/pagina/memoria.js` | Al hablarles después, lo mencionan |
 | 11 | **Entrar a los ranchos** donde vive gente. Hoy se entra solo a las taperas, que están vacías (capítulo 93 del devlog) | Se entra al menos a uno, con sus cosas adentro |
 | 13 | **Gente mejor de cerca** | La ropa tiene arrugas, costuras y mugre, y hay más caras |
 | 14 | **Gauchos de la época** | Los hay a pie y a caballo, como en la [pintura de Pueyrredón](referencias/pueyrredon-un-alto-en-la-pulperia-c1860.jpg), con ropa de 1806 |
@@ -74,6 +79,7 @@ Anotado el 1/1/2027 a pedido de Facundo. **No se empieza ninguna hasta que él l
 |---|---|---|
 | 24 | **Aduana, Coliseo, Consulado y Casa de la Virreina,** sin comparar con imágenes | Se corrigieron mirando las imágenes de la tarea 7 |
 | 31 | **Las paredes de la pulpería de campo,** por dentro, tienen manchas cuadradas de revoque caído | Las manchas tienen bordes irregulares, como en la plaza |
+| 127 | **Las charlas se leen a través de una pared** si uno está del otro lado a menos de siete metros | No se ve el texto de alguien que no se ve |
 
 ## Para confirmar con fuentes
 
@@ -99,7 +105,7 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **122**: los del 91 al 110 que no están acá los usan otras ramas. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **128**: los del 91 al 110 que no están acá los usan otras ramas. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).
