@@ -2782,6 +2782,6 @@ Entraron los diez: ombú, higuera, tala, ceibo, membrillo, sauce, naranjo, limon
 - **En la página, la foto del ombú salía mal.** Dos materiales con distinta cantidad de fotos compartían el mismo programa de la placa.
 - **El programa viejo de los ombúes no andaba en Windows,** por cómo armaba la ruta de los archivos.
 
-**Cómo se prueba.** `node pruebas/arboles.mjs` compara la silueta de cada árbol de lejos con la del de cerca, sin navegador y en cinco segundos. Hoy tapan entre el 94 y el 106 %. Si alguien toca un árbol de cerca y se olvida de rehacer los de lejos, avisa. Además se miraron en el juego en los cuatro momentos del día y en calidad liviana, media y alta. De noche, el color de cerca y el de lejos se llevan como mucho 5 puntos de 255.
+**Cómo se prueba.** `node pruebas/arboles.mjs` compara la silueta de cada árbol de lejos con la del de cerca, sin navegador y en cinco segundos. Hoy tapan entre el 94 y el 106 %. Si alguien toca un árbol de cerca y se olvida de rehacer los de lejos, avisa. Además se miraron en el juego en los cuatro momentos del día y en calidad liviana, media y alta. De noche, el color de cerca y el de lejos se llevan como mucho 5 puntos de 255. Al atardecer la diferencia es un poco mayor que de día: el ombú y el tala se aclaran un 14 % al pasar a la versión de lejos.
 
 **Lo que queda.** La parra, el jazmín, la madreselva y el clavel tienen el mismo problema del aire entre las hojas, pero en negro: de lejos se oscurecen (tarea 113).
