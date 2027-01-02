@@ -3,19 +3,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Los cactus, de cerca y de lejos</title>
+<title>Los cactus al alejarse</title>
 <link rel="stylesheet" href="panel.css">
+<style>
+  .cartel { font-size: 17px; padding: 4px 14px; border-radius: 14px }
+  #mirar { margin: 8px 0 }
+  #botones { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 8px 0 }
+  #solo { width: 100% }
+</style>
 <div id="carteles"></div>
 <div id="panel">
-  <h1>Los cactus, de cerca y de lejos</h1>
+  <h1>Los cactus al alejarse</h1>
   <nav><a href="./">Animales</a> <a href="gallinas.html">Gallinas</a> <a href="plantas.html">Plantas</a> <b>Cactus</b> <a href="pasto.html">Pasto</a> <a href="cuadra.html">Cuadra</a> <a href="casas/">Casas</a> <a href="quintas.html">Quintas</a> <a href="tiendas.html">Negocios</a></nav>
-  <label><span>Cerco de</span><select id="que"><option value="tuna">Tuna</option><option value="pita">Pita</option></select></label>
-  <label><span>Distancia: <b id="metros"></b></span><input type="range" id="d" min="4" max="119" step=".5" value="10"></label>
-  <label><span>Con catalejo: siempre del mismo tamaño</span><input type="checkbox" id="catalejo" checked></label>
-  <label id="fila_antes"><span>Ver también cómo era</span><input type="checkbox" id="antes" checked></label>
+  <p id="mirar"></p>
+  <div id="botones"><button data-que="tuna">Cactus (tuna)</button><button data-que="pita">Pita</button></div>
+  <button id="solo"></button>
+  <label><span>Estás a <b id="metros"></b></span><input type="range" id="d" min="5" max="110" step=".5" value="12" aria-label="A cuántos metros estás"></label>
+  <label><span>Que se achique al alejarte, como en el juego</span><input type="checkbox" id="real"></label>
   <label><span>Ver los triángulos</span><input type="checkbox" id="red"></label>
-  <table id="datos"></table>
-  <p id="ayuda">Mové la distancia y mirá si el cerco cambia de forma. El de la izquierda está siempre completo; el otro es el que pone el juego a esa distancia. Arrastrar gira la cámara y la rueda aleja.</p>
+  <p id="ayuda">Si no se achica, es porque la página agranda la imagen para que puedas comparar. Arrastrar gira la cámara.</p>
 </div>
 <script type="module" src="ver_cercos.js"></script>
 </html>

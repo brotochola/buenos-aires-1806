@@ -2294,4 +2294,6 @@ Con la tuna no se nota diferencia. Con la pita, en el peor lugar, es un cuarto d
 - La primera explicación de por qué el cerco se veía marrón desde lejos, que era el color de cada tramo, estaba incompleta. Lo que más pesaba era la luz redonda.
 - El taller completo (`taller.js`) se cambió para usar la tuna nueva, pero no se volvió a correr entero: necesita EZ-Tree. `tunas.mjs` rehace solo la tuna, y las otras 59 mallas de `modelos.bin` quedaron iguales byte por byte.
 
-**Los árboles tienen el mismo problema** (tarea 62) y no se tocaron. Se mira en [/prototipos/cercos.html](../prototipos/cercos.html): un cerco completo al lado del que pone el juego a esa distancia. En la tuna se puede ver también cómo era antes.
+**Los árboles tienen el mismo problema** (tarea 62) y no se tocaron. Se mira en [/prototipos/cercos.html](../prototipos/cercos.html): dos cercos, como era antes y como es ahora, y la cámara se aleja sola y vuelve.
+
+La primera versión de esa página no se entendía. Tenía tres cercos, una casilla que decía "catalejo" y ninguna pista de qué mirar. Facundo: "no me doy cuenta qué mirar". Una página de prueba tiene que decir arriba de todo qué hay que mirar y qué tendría que pasar.
