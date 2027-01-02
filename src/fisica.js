@@ -2,7 +2,7 @@
 // Aca viven el que camina, la gente que va y viene, la carreta y los objetos sueltos. El dibujo solo recibe posiciones.
 import RAPIER from './lib/rapier.js';
 import { joinSync, clock } from './lib/sab-polyfill/index.js';
-import { M, PIE, DIOS, ORBITA, OJOS, ALTO, detras, PUENTE, MAXG, MAXC, ETAPAS_FISICA, T_FISICA, T_ENVIO, clamp, suave } from './datos.js';
+import { M, PIE, DIOS, ORBITA, OJOS, ALTO, detras, PUENTE, MAXG, MAXC, MAXB, PORB, ETAPAS_FISICA, T_FISICA, T_ENVIO, clamp, suave } from './datos.js';
 import { suelo, piso, GRILLA, RIO, enElRio } from './terreno.js';
 import { choques, limite } from '../mundo/oeste/choques.js'; import { ARROYOS, RIACHUELO, enLaguna } from '../mundo/oeste/relieve.js';
 import { VECINOS, sale } from '../mundo/vida/vecinos.js';
@@ -160,6 +160,13 @@ const VIAJE = []; function viajan(L) {
     if (!v) { const b = mundo.createRigidBody(B.kinematicPositionBased().setTranslation(px, py, pz)); if (que === 1) { mundo.createCollider(C.cuboid(1.2, 1.5, 2.1).setTranslation(0, 1.5, 0), b); mundo.createCollider(C.cuboid(1.0, .75, 1.3).setTranslation(0, .75, 5), b); mundo.createCollider(C.cuboid(1.0, .75, 2.8).setTranslation(0, .75, 9.6), b); } else mundo.createCollider(que === 3 ? C.capsule(.6, .23).setTranslation(0, .83, 0) : C.cuboid(.34, 1.1, .95).setTranslation(0, 1.1, 0), b); v = VIAJE[i] = { b, si: true, x: 1e9, z: 0 }; }
     const p = { x: px, y: py, z: pz }, r = { x: 0, y: Math.sin(g / 2), z: 0, w: Math.cos(g / 2) }; if (!v.si) { v.si = true; v.b.setEnabled(true); } if (Math.hypot(px - v.x, pz - v.z) > 3) { v.b.setTranslation(p, true); v.b.setRotation(r, true); } v.b.setNextKinematicTranslation(p); v.b.setNextKinematicRotation(r); v.x = px; v.z = pz; }
 }
+// los animales que se tienen cerca: donde estan y cuanto ocupan lo dice el dibujo en cada cuadro (mundo/animales/bultos.js). Un cuerpo por lugar de la columna, que se crea la primera vez que hace falta
+const BICHO = new Array(MAXB).fill(null), BA = new Float32Array(MAXB * PORB), vB = { x: 0, y: 0, z: 0 }, qB = { x: 0, y: 0, z: 0, w: 1 }; function bichos() {
+  const c = S.cols.bichos; for (let k = 0, o = 0; k < MAXB; k++, o += PORB) { let b = BICHO[k]; const hx = c[o + 4], hubo = BA[o + 4]; if (hx === 0) { if (hubo) { b.b.setEnabled(false); BA[o + 4] = 0; } continue; }
+    const dx = c[o] - BA[o], dz = c[o + 2] - BA[o + 2], salta = !hubo || dx * dx + dz * dz > 2.25, medida = hx !== hubo || c[o + 5] !== BA[o + 5] || c[o + 6] !== BA[o + 6]; if (!salta && !medida && dx === 0 && dz === 0 && c[o + 1] === BA[o + 1] && c[o + 3] === BA[o + 3]) continue;
+    if (!b) { const r = mundo.createRigidBody(B.kinematicPositionBased()); b = BICHO[k] = { b: r, c: mundo.createCollider(C.cuboid(hx, c[o + 5], c[o + 6]), r) }; } else if (medida) { vB.x = hx; vB.y = c[o + 5]; vB.z = c[o + 6]; b.c.setHalfExtents(vB); } if (!hubo) b.b.setEnabled(true);
+    vB.x = c[o]; vB.y = c[o + 1]; vB.z = c[o + 2]; qB.y = Math.sin(c[o + 3] / 2); qB.w = Math.cos(c[o + 3] / 2); if (salta) { b.b.setTranslation(vB, true); b.b.setRotation(qB, true); } b.b.setNextKinematicTranslation(vB); b.b.setNextKinematicRotation(qB); for (let i = 0; i < PORB; i++) BA[o + i] = c[o + i]; }
+}
 // cambia el momento del dia: los vecinos van a donde les toca, unos entran a su casa y el resto sigue desde otro punto de su camino
 function muda(lejos) {
   G.forEach((g, i) => {
@@ -200,7 +207,7 @@ function carreta() { // dobla despacio; el boyero va al lado de la yunta. Si est
 // ---------- bucle: pasos fijos de 1/60. Si se atrasa recupera hasta cuatro; con la pestaña oculta descansa ----------
 let prox = 0, pasos = 0, tM = 0, tE = 0; const costo = new Float64Array(ETAPAS_FISICA.length), corta = k => { const t = performance.now(); costo[k] += t - tE; tE = t; }; // corta(k): lo que paso desde el corte anterior fue la etapa k
 function paso() {
-  tE = performance.now(); n++; if (busca) { hallando(); if (abajoEsta()) mundo.step(); } if (abajoEsta()) { bajoTierra(); cuerpoYCamara(); corta(0); pasos++; return; } /* arriba todo queda quieto hasta que uno vuelve */ if (!busca) yo(); cuerpoYCamara(); corta(0); gente(); corta(1); carreta(); corta(2); mundo.step(); corta(3); ropa.paso(S.cols.vestidos, prox, G); corta(4); for (let i = 0; i < COSAS.length; i++) { const b = COSAS[i]; if (!b.isSleeping()) { if (b.translation().y < -25) b.setTranslation({ x: b.translation().x, y: suelo(b.translation().x, b.translation().z) + 1, z: b.translation().z }, true); escribe(b, i); } }
+  tE = performance.now(); n++; if (busca) { hallando(); if (abajoEsta()) mundo.step(); } if (abajoEsta()) { bajoTierra(); cuerpoYCamara(); corta(0); pasos++; return; } /* arriba todo queda quieto hasta que uno vuelve */ if (!busca) yo(); cuerpoYCamara(); corta(0); gente(); corta(1); carreta(); bichos(); corta(2); mundo.step(); corta(3); ropa.paso(S.cols.vestidos, prox, G); corta(4); for (let i = 0; i < COSAS.length; i++) { const b = COSAS[i]; if (!b.isSleeping()) { if (b.translation().y < -25) b.setTranslation({ x: b.translation().x, y: suelo(b.translation().x, b.translation().z) + 1, z: b.translation().z }, true); escribe(b, i); } }
   corta(5); pasos++;
 }
 function informaEnvio(c, dt) { // sab-polyfill lleva la cuenta de cada canal

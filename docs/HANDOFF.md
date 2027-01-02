@@ -46,7 +46,7 @@ Tres hilos: `principal.js` (teclado, mouse y menús) → `fisica.js` (Rapier, 60
 | Luz horneada | `blender/hornear_luz.py` → `recursos/tex/luz_*` (imagen para paredes, imagen para piso, sondas en el aire) |
 | El cielo | `nubes.js`: pinta las nubes de a cuadraditos en una imagen (el cielo visto desde abajo, con el cenit al medio) y funde cada una con la anterior. En la imagen va luz, no color: el color lo pone el domo, en `visor.js`. La forma de las nubes son las constantes de `PINTA`. El pedazo de cielo de la mañana es `ELEGIDO`. `reflejo()`, en `visor.js`, rehace el reflejo para el agua y los metales; el río lo devuelve entero con `uEspejo`. Ninguna nube puede tapar el sol (`claro()`), porque la ciudad tiene la luz horneada |
 | Parámetros del dibujo y calidades | `ajustes.js`: la tabla con el valor de cada calidad. Un control nuevo es un renglón ahí y leer `A.clave` donde haga falta; si hay que rehacer algo cuando cambia, va en `REHACE`, en `visor.js`. `panel.js` arma los controles solo |
-| Animales | `mundo/animales/`: `especies.js` (tamaño, pelajes y qué hace cada uno), `fauna.js` (cómo se dibujan), `sueltos.js` (los que andan solos), `gallinas.js` y `palomas.js` (los que andan en bandada). Para saber si uno se ve, `b.ve`: `b.caja.visible` solo sirve en los que llevan algo colgado. Los jinetes no tienen esqueleto: cada andar se graba en fase con el del caballo en `prototipos/taller/jinetes.mjs` y `animales_al_juego.mjs` lo mete en `fauna.bin`. `F.gesto(b, 'lazo')` cambia el gesto del jinete y `F.mano(b, 'der', o)` dice dónde tiene la mano |
+| Animales | `mundo/animales/`: `especies.js` (tamaño, pelajes y qué hace cada uno), `fauna.js` (cómo se dibujan), `sueltos.js` (los que andan solos), `gallinas.js` y `palomas.js` (los que andan en bandada). **Con cuáles se choca:** todo el que tenga `choca` en `especies.js`. `bultos.js` anota en cada cuadro dónde están los que uno tiene cerca, y `bichos()`, en `fisica.js`, les pone una caja. Al que ya tiene su caja por otro lado (`FIJOS`, carretas, jinetes de la plaza) se le pone `b.solido = false`. **Las gaviotas de la costa** salen de `costa.js` y `costa.bin`, que escribe `node mundo/animales/costa.mjs`: cuántas y cada cuánto está arriba de ese archivo, en `CERCA` y `LEJOS`. Para saber si uno se ve, `b.ve`: `b.caja.visible` solo sirve en los que llevan algo colgado. Los jinetes no tienen esqueleto: cada andar se graba en fase con el del caballo en `prototipos/taller/jinetes.mjs` y `animales_al_juego.mjs` lo mete en `fauna.bin`. `F.gesto(b, 'lazo')` cambia el gesto del jinete y `F.mano(b, 'der', o)` dice dónde tiene la mano |
 | Gente | `vida.js`, `vecinos.js` (también a qué hora está cada uno: `sale()`), `personas.js`, `blender/gente/` |
 | Mercado | `mercado.js`: quién vende, qué y dónde. Los puestos y el corral de la carne están en `blender/plaza.py` |
 | Qué se manda a la placa | `recorte.js`: cada conjunto repetido guarda su lista entera para la sombra y dibuja solo lo que entra en la vista |
@@ -110,7 +110,7 @@ npm run pulperia    # pulpería, unos 5 minutos
 npm run mapa        # el mapa, el mapa chico y los nombres de los lugares, medio minuto
 npm run oeste       # del mapa al campo, un segundo
 npm run carteles    # busca pared para cada cartel de la ciudad, 5 segundos
-npm run aves        # dónde se posan las palomas y qué tan alto es todo, medio minuto
+npm run aves        # dónde se posan las palomas y las gaviotas, y qué tan alto es todo, medio minuto
 npm run ver
 ```
 `npm run dev` y `npm start` hacen lo mismo que `ver`: http://localhost:8000. Es `pruebas/servidor.mjs`, que manda las cabeceras de `vercel.json`. **Con otro servidor (`python -m http.server`) el juego no arranca.** Desde otro aparato de la red tampoco: el navegador solo comparte memoria en `localhost` o por https. Para eso está la dirección de Vercel.
@@ -143,6 +143,7 @@ node pruebas/vestidos.mjs                 # la ropa con física en el juego: vei
 node pruebas/gallinas.mjs                 # las gallinas del juego: que no atraviesen nada, que se escapen y que no pidan memoria
 node pruebas/palomas.mjs                  # palomas y gaviotas del juego: lo mismo, y que de noche suban a dormir
 node pruebas/aves.mjs                     # las cuentas de las que vuelan, sin navegador: que ninguna pase por adentro de una casa y que todas bajen. SEMILLA=7 para repetir la misma corrida
+node pruebas/animales.mjs                # que no se atraviese ningún animal: va a buscarlos y corre contra uno de cada especie
 node pruebas/bandada.mjs                  # las cuentas de las gallinas, sin navegador
 node pruebas/arboles.mjs                 # lo mismo con los árboles: la silueta de lejos contra la de cerca, hoja por hoja. Cinco segundos, sin navegador
 node pruebas/siluetas.mjs                # que los cercos de tuna y de pita tengan la misma forma y la misma luz de cerca y de lejos. Cuatro segundos, sin navegador
