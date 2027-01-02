@@ -2863,3 +2863,27 @@ Facundo pidió (2/1/2027) que el personaje salte bien cuando corre con Shift, qu
 **Números.** La cuenta de cada paso lleva 12 nanosegundos y no pide memoria (medido en la nube, dos millones de pasos en Node). Los movimientos pesan 63 KB. **Falta medir en la computadora de Facundo** cuánto cambia el hilo de dibujo.
 
 **Cómo se prueba.** `node pruebas/trepar.mjs` corre once casos en [el prototipo](../prototipos/trepar.html), en medio minuto. Mira a qué alto termina, que no pegue saltos y que nada se hunda en el piso. Con un golpe fuerte, el pie entra hasta 5 cm durante tres o cuatro cuadros.
+
+## 111. Chocarse contra un árbol
+
+Facundo preguntó (2/1/2027) qué tan difícil era que, al chocarse corriendo contra un árbol, el personaje se volviera un muñeco con física por un segundo y después recobrara la compostura.
+
+![El choque contra un tronco: cae de espaldas, queda en el piso y se levanta](devlog/111-choque.jpg)
+
+**Cómo funciona.**
+1. Si corre con Shift y se da de frente contra algo fijo o pesado, el cuerpo pasa a ser once piezas con peso, unidas en las articulaciones. Arrancan en la postura en que estaba, con la velocidad que traía.
+2. Cada articulación se dobla libre hasta su tope. Más allá, un resorte la trae de vuelta: las rodillas no van para adelante. Además se ataja un poco con los brazos.
+3. Cuando queda quieto, más o menos en un segundo, se fija si cayó boca arriba o boca abajo y usa la animación que corresponde. La postura del muñeco se funde con ella.
+
+Contra la gente no pasa. En primera persona tampoco: la caída arranca con la postura que se está dibujando, y ahí el cuerpo no se dibuja.
+
+**Levantarse de espaldas** sale de la captura 140_08 de Carnegie Mellon. Boca abajo, de la 140_01, que ya se usaba.
+
+**Lo que salió mal.**
+- **El muñeco no se quedaba quieto.** Un antebrazo casi no cuesta girarlo sobre su eje, y los resortes lo hacían temblar. Con más inercia se calma en un segundo.
+- **Al levantarse, una pierna pegaba un salto de hasta 80 cm.** El mezclador de three.js no vuelve a escribir un hueso si su animación no cambió, así que la postura del muñeco se sumaba una y otra vez. Ahora se guarda lo que decía la animación.
+- **En el paso de una postura a la otra, un pie se hundía hasta 40 cm.** Ahora se lo sube y se dobla la rodilla.
+
+**Cómo se probó.** Veinticuatro corridas en el prototipo, desde distintos lugares y ángulos, contra un tronco y contra una pared. Chocó en 22; en las otras dos pasó por al lado. En ninguna una mano, un pie o la cabeza se movió más de 12 cm en un paso. `node pruebas/trepar.mjs` tiene ahora tres choques.
+
+**Falta medir en la computadora de Facundo.** Mientras no cae, las once piezas están apagadas. Mientras cae, leer las piezas de Rapier crea objetos: son unos pocos por paso, durante un segundo.

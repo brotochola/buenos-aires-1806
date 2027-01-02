@@ -84,7 +84,7 @@ def hace(L,piso=lambda z:0.,manos=None,raiz='quieta',suaviza=2,toque=None,ciclo=
     print('   dura %.2f s; la raiz va de (%.2f, %.2f) a (%.2f, %.2f); al pie le falta %.1f cm'%(T,O[0,1],O[0,0],O[-1,1],O[-1,0],max(a[2] for a in A)*100));return R,P,O
 
 # ---- los movimientos ----
-ZANCADA=Captura('127_21',va=(66,128));TREPA=Captura('81_14',mira=1700,piso=.69);ALZA=Captura('140_01',mira=360);ALZA2=Captura('140_01',mira=360);CUELGA=Captura('13_12',mira=1040);BRINCA=Captura('127_25',mira=90);CAE=Captura('82_02',mira=1280);RUEDA=Captura('127_24',va=(104,230))
+ZANCADA=Captura('127_21',va=(66,128));TREPA=Captura('81_14',mira=1700,piso=.69);ALZA=Captura('140_01',mira=360);ALZA2=Captura('140_01',mira=360);CUELGA=Captura('13_12',mira=1040);BRINCA=Captura('127_25',mira=90);CAE=Captura('82_02',mira=1280);RUEDA=Captura('127_24',va=(104,230));ESPALDA=Captura('140_08',mira=700)
 def vuelo(t,p):  # del salto se saca lo que avanza y lo que sube: eso lo pone la fisica
     u=np.clip((t-6/48)/(28/48),0,1);return corre(p,np.array([-p['cad'][0],-.26*4*u*(1-u),-p['cad'][2]]))
 def bracea(t,p):  # cayendo: los brazos hacen el molinete y las piernas buscan el piso
@@ -105,6 +105,9 @@ HACE={
  'Aterriza':lambda:hace([(0,CAE,1256,(0,0,0)),(.11,CAE,1276,(0,0,0),.24),(.24,CAE,1292,(0,0,-.02),.26),(.70,None,0,(0,0,.04))]),
  'Rueda':lambda:hace([(0,CAE,1256,(0,0,-.35)),(.10,CAE,1272,(0,0,-.35),.26),(.27,RUEDA,104,(0,0,0)),(1.02,RUEDA,205,(0,0,0)),(1.20,RUEDA,226,(0,0,0))],raiz='rueda'),
  'Levanta':lambda:hace([(0,CAE,1256,(0,0,0)),(.12,CAE,1274,(0,0,0),.32),(.36,ALZA,345,(0,0,.35)),(.70,ALZA,232,(0,0,.35)),(1.05,ALZA,238,(0,0,.35)),(1.95,ALZA,410,(0,0,.35)),(2.30,ALZA,478,(0,0,.35)),(2.75,None,0,(0,0,0))]),
+ # despues de caer como un muñeco (src/muneco.js): desde el piso, boca abajo o boca arriba
+ 'Repone':lambda:hace([(0,ALZA,232,(0,0,.35)),(.25,ALZA,238,(0,0,.35)),(1.15,ALZA,410,(0,0,.35)),(1.5,ALZA,478,(0,0,.35)),(1.95,None,0,(0,0,0))]),
+ 'Reponearriba':lambda:hace([(0,ESPALDA,84,(0,0,0)),(.25,ESPALDA,110,(0,0,0)),(.85,ESPALDA,230,(0,0,0)),(1.35,ESPALDA,330,(0,0,0)),(1.75,ESPALDA,410,(0,0,0)),(2.35,ESPALDA,540,(0,0,0)),(2.8,ESPALDA,640,(0,0,0)),(3.2,None,0,(0,0,0))]),
  'Sube':lambda:hace([(0,BRINCA,52,(0,-.7,.10)),(.27,BRINCA,92,(0,-.7,.10)),(.41,CAE,1280,(0,0,.38),.10),(.50,CAE,1292,(0,0,.38),.14),(.80,None,0,(0,0,.42))],piso=borde(.7),raiz=-.7),
  'Trepa':lambda:hace([(0,None,0,(0,-1.25,-.42)),(.13,CAE,1280,(0,-1.25,-.55),.12),(.40,TREPA,1815,(0,0,.05)),(.66,TREPA,1722,(0,0,.05)),(1.0,ALZA,402,(0,0,.34)),(1.22,ALZA,450,(0,0,.34)),(1.55,None,0,(0,0,.30))],piso=borde(1.25),manos=prendido(.34,1.10,al([(0,.5),(.35,0)])),raiz=-1.25),
  'Cuelga':lambda:hace([(0,None,0,(0,-2.2,-.40)),(.14,CAE,1280,(0,-2.2,-.50),.16),(.36,CUELGA,1040,(0,-2.04,-.33)),(.50,CUELGA,1046,(0,-2.04,-.33)),(.98,TREPA,1862,(0,-.62,.12)),(1.32,TREPA,1812,(0,0,.05)),(1.58,TREPA,1722,(0,0,.05)),(1.92,ALZA,402,(0,0,.34)),(2.14,ALZA,450,(0,0,.34)),(2.47,None,0,(0,0,.30))],piso=borde(2.2),manos=prendido(.34,2.02,al([(0,1),(.7,1),(1.15,.25),(1.3,0)])),raiz=-2.2),
@@ -115,6 +118,8 @@ if __name__=='__main__':
         print(nom);R,P,O=f();n=len(R);VER[nom]=(P,O);Ro=np.stack([R[:,0]]*1);Q=np.stack([cuat(np.swapaxes(R[:,PA[i]],1,2)@R[:,i]) for i in(IX[h] for h in HUESOS)],1)
         for k in range(1,n): Q[k]*=np.where((Q[k]*Q[k-1]).sum(-1,keepdims=True)<0,-1,1)
         pel=np.einsum('fji,fj->fi',R[:,0],P[:,PEL]-np.stack([0*O[:,0],O[:,0],O[:,1]],1)-P[:,0]);assert np.abs(pel).max()<2
+        if nom.startswith('Repone'): a,b=P[0,PEL],P[0,IX['head']];tabla.setdefault('acostado',{})[nom]=[round(float(v),3) for v in(a[0],a[1],a[2],np.arctan2(b[0]-a[0],b[2]-a[2]))]  # donde esta la cadera al empezar, y hacia donde la cabeza
         tabla['hace'][nom]=dict(n=n,o=o,**({} if not O.any() else dict(raiz=np.round(O,3).reshape(-1).tolist())),**({} if nom in('Jump_Run_Loop','Cae') else dict(ojo=np.round(P[:,IX['head'],1]-O[:,0]-RP[IX['head'],1],2).tolist())));b=np.concatenate([np.round(Q.reshape(-1)*32767),np.round(pel.reshape(-1)*16384)]).astype('<i2');datos.append(b);o+=len(b)
+    tabla['reposo']={h:[*np.round(RP[IX[h]],4).tolist(),*np.round(cuat(RR[IX[h]][None])[0],5).tolist()] for h in('pelvis','spine_01','spine_02','spine_03','neck_01','head',*[b+l for l in('_l','_r') for b in('upperarm','lowerarm','hand','thigh','calf','foot','ball')])}  # el cuerpo de frente y con los brazos abiertos, para el muñeco
     open(os.path.join(RAIZ_,'proezas.json'),'w').write(json.dumps(tabla,separators=(',',':')));open(os.path.join(RAIZ_,'proezas.bin'),'wb').write(np.concatenate(datos).tobytes());print('proezas.bin',round(o*2/1024),'KB')
     if os.environ.get('VER'): np.save(os.environ['VER'],{'NOM':c.NOM,'PA':PA,**VER},allow_pickle=True)
