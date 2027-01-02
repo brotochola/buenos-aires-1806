@@ -30,7 +30,7 @@ const sitio = () => { s.pull(); return s.cols.sitio; }; // donde esta parado, se
 const hilo = (u, n) => { const w = new Worker(new URL(u, import.meta.url), { type: 'module', name: n }); w.onerror = e => falla(`Error en el hilo de ${n}: ${e.message || 'no se pudo bajar un archivo. Recargá la página.'}`); return w; };
 const pantalla = () => ({ w: innerWidth, h: innerHeight, dpr: devicePixelRatio || 1 });
 let pinta = null, fisica = null, lista = false; const carga = pantallaDeCarga($('carga')), FALTAN = new Set(['dibujo', 'fisica']);
-function listo(hilo) { FALTAN.delete(hilo); if (FALTAN.size) return; lista = true; carga.fin(); ayuda(modo !== ORBITA && !E.p); } // recien aca empieza el juego
+function listo(hilo) { FALTAN.delete(hilo); if (FALTAN.size) return; lista = true; sonido.empieza(sync); carga.fin(); ayuda(modo !== ORBITA && !E.p); } // recien aca empieza el juego
 if (!cv.transferControlToOffscreen) falla('Este navegador no puede dibujar en otro hilo (OffscreenCanvas). Probá con una versión nueva de Chrome, Edge, Firefox o Safari.');
 else {
   pinta = hilo('./pinta.js', 'dibujo'); fisica = hilo('./fisica.js', 'física'); const directo = new MessageChannel(), memoria = nuevaMemoria(); // memoria: donde la fisica mueve la ropa y el dibujo la mira // por aca el dibujo le cuenta a la fisica como es la plaza, una sola vez
@@ -39,7 +39,7 @@ else {
   fisica.postMessage({ sync: sync.setup('fisica'), puerto: directo.port2, memoria }, [directo.port2, ...sync.transfer('fisica')]);
   const NOTA = $('nota').textContent;
   pinta.onmessage = ({ data: d }) => {
-    if (d.t === 'carga') carga.avisa(d); else if (d.t === 'lista') listo('dibujo'); else if (d.t === 'nota') $('nota').textContent = d.txt || NOTA; else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt); else if (d.t === 'luz') luzLista?.(); else if (d.t === 'gente') { charla.censo(d.lista); charla.precarga(); } else if (d.t === 'cerca') enfrente(d); else if (d.t === 'tunel') tunelListo?.('dibujo', d.mal); else if (d.t === 'ladra') sonido.ladra(d); else if (d.t === 'mirada') { yaw = d.yaw; pit = d.pit; envia(); } else if (d.t === 'llegue') { if (d.n === viaje.n) viaje.ya ? viaje.ya() : llega(viaje.v); }
+    if (d.t === 'carga') carga.avisa(d); else if (d.t === 'lista') listo('dibujo'); else if (d.t === 'nota') $('nota').textContent = d.txt || NOTA; else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt); else if (d.t === 'luz') luzLista?.(); else if (d.t === 'gente') { charla.censo(d.lista); charla.precarga(); } else if (d.t === 'cerca') enfrente(d); else if (d.t === 'tunel') tunelListo?.('dibujo', d.mal); else if (d.t === 'mirada') { yaw = d.yaw; pit = d.pit; envia(); } else if (d.t === 'llegue') { if (d.n === viaje.n) viaje.ya ? viaje.ya() : llega(viaje.v); }
     else if (d.t === 'perdida') { falla('La placa de video se reinició. Recargá la página y elegí la calidad Liviana.'); E.calidad = 'baja'; E.toques = {}; E.ab = null; guarda(); }
   };
   fisica.onmessage = ({ data: d }) => { if (d.t === 'carga') carga.avisa(d); else if (d.t === 'tunel') tunelListo?.('fisica', d.mal); else if (d.t === 'lista') listo('fisica'); else if (d.t === 'falla') falla(d.txt); };
@@ -49,7 +49,7 @@ let cerca = null; function enfrente(d) { cerca = d.id ? d : null; const b = $('h
 function habla() {
   if (!cerca || charla.charlando() || cambiando || modo !== PIE) return; if (cerca.boca) return bajo ? sube(cerca.boca) : baja(cerca.boca); const q = cerca; $('hablar').classList.remove('on'); suelta(); if (document.pointerLockElement) document.exitPointerLock();
   fisica.postMessage({ t: 'charla', id: q.id, n: q.n, x: q.x, z: q.z, cerca: q.cerca });
-  charla.empieza(q.id, x => { pinta.postMessage({ t: 'charla', d: { id: q.id, ...x } }); if (x.fin) { fisica.postMessage({ t: 'charla' }); try { if (!tactil) cv.requestPointerLock()?.catch?.(() => { }); } catch { } cv.focus({ preventScroll: true }); } });
+  charla.empieza(q.id, x => { if (x.dice === false) suena('hoja'); pinta.postMessage({ t: 'charla', d: { id: q.id, ...x } }); if (x.fin) { fisica.postMessage({ t: 'charla' }); try { if (!tactil) cv.requestPointerLock()?.catch?.(() => { }); } catch { } cv.focus({ preventScroll: true }); } });
 }
 $('hablar').onclick = habla;
 // ---------- los tuneles (mundo/tuneles). Se bajan a la computadora la primera vez que uno entra, con la pantalla en negro. Se sale por cualquier boca: lo de alrededor se prepara antes de aparecer ----------
@@ -62,6 +62,7 @@ const traeTunel = b => new Promise((ya, no) => { const faltan = new Set(['dibujo
 const prepara = p => new Promise(ya => { const fin = setTimeout(() => viaje.ya?.(), 8000); viaje.n++; viaje.v = null; viaje.ya = () => { clearTimeout(fin); viaje.ya = null; viaje.n++; ya(); }; pinta.postMessage({ t: 'voy', d: { n: viaje.n, p } }); });
 const baja = id => { const b = deBoca(id); return cruza(`Bajo ${b.n}`, () => traeTunel(b), () => { bajo = b; modo = PIE; fov = 64; yaw = b.abajo.yaw; pit = -.06; envia([b.abajo.p[0], b.abajo.piso, b.abajo.p[1]]); textosModo(); }); };
 const sube = id => { const b = id ? deBoca(id) : bajo; return cruza(b.arriba.n, () => prepara(b.arriba.p), () => { bajo = null; yaw = b.arriba.yaw; pit = 0; envia(b.arriba.p); textosModo(); }); };
+const suena = id => pinta?.postMessage({ t: 'suena', d: id }); // lo de la pagina: el mapa, una marca, una respuesta
 const manda = d => pinta?.postMessage({ t: 'E', d }); // ajustes: el dibujo los junta y los aplica una vez por cuadro
 
 // ---------- mando: lo que decide el que mira. Va entero en cada cambio; si no hay buffer libre sale apenas vuelve uno, con lo ultimo ----------
@@ -89,8 +90,8 @@ function dios(si) {
 }
 
 // ---------- brujula, mapa y destino ----------
-let teniaMouse = false; G = guia({ E, donde: () => { const p = sitio(); return modo === ORBITA ? [T[0], T[2]] : lista && p[1] ? [p[0], p[2]] : E.p ? [E.p[0], E.p[2]] : [0, 0]; }, yaw: () => yaw, aPie: () => lista && modo === PIE, cambia: (k, v) => { E[k] = v; manda({ [k]: v }); guardaLuego(); },
-  pausa: si => { if (si) { teniaMouse = document.pointerLockElement === cv; suelta(); if (teniaMouse) document.exitPointerLock(); } else { envia(); if (teniaMouse) try { cv.requestPointerLock()?.catch?.(() => { }); } catch { } cv.focus({ preventScroll: true }); } } });
+let teniaMouse = false; G = guia({ E, donde: () => { const p = sitio(); return modo === ORBITA ? [T[0], T[2]] : lista && p[1] ? [p[0], p[2]] : E.p ? [E.p[0], E.p[2]] : [0, 0]; }, yaw: () => yaw, aPie: () => lista && modo === PIE, cambia: (k, v) => { E[k] = v; manda({ [k]: v }); if (k === 'destino' && v) suena('marca'); guardaLuego(); },
+  pausa: si => { if (si) { suena('mapa_abre'); teniaMouse = document.pointerLockElement === cv; suelta(); if (teniaMouse) document.exitPointerLock(); } else { envia(); if (teniaMouse) try { cv.requestPointerLock()?.catch?.(() => { }); } catch { } cv.focus({ preventScroll: true }); } } });
 
 // ---------- guardar ----------
 let tg; function guarda() { const p = sitio(); if (lista) { E.p = modo === ORBITA ? null : bajo ? bajo.arriba.p : [p[0], p[1], p[2]]; /* el que cierra estando abajo, vuelve en la boca */ E.orb = modo === ORBITA ? { t: [...T], d: dist } : null; E.yaw = yaw; E.pit = pit; } try { localStorage.setItem('plaza1806', JSON.stringify(E)); } catch { } }

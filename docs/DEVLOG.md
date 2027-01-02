@@ -2575,3 +2575,50 @@ También se comparó con el `main` de antes, dos vueltas de cada uno:
 El 76 del Cabildo fue una vuelta mala entera, también en lo que no tiene que ver con las aves: por eso se hizo la otra medición. Dos vueltas iguales varían más que lo que cuestan las aves. El juego tarda lo mismo en cargar: 49,6 y 52,8 segundos antes, 54,1 y 47,6 ahora.
 
 La cuenta de las aves, con 236, tarda 0,07 ms por cuadro y pide unos 170 bytes. `fauna.bin` pesa 0,2 MB menos, porque ya no lleva el vuelo viejo, y el mapa de techos suma 0,1.
+
+## 105. Los sonidos
+
+Facundo pidió "una lista detalladísima de todos los sonidos", buscar de dónde sacarlos y un sistema "súper óptimo, en un audio worklet". Y puso una condición: nada de osciladores, filtros ni síntesis, sino grabaciones realistas. Primero fue una página, [/prototipos/sonidos.html](../prototipos/sonidos.html), con los primeros 45. Los escuchó y dijo: "los sonidos estan todos geniales! segui adelante y hace un pr y despues metelo en el juego".
+
+![La página: la lista a la izquierda y la plaza para caminarla](devlog/105-pagina.jpg)
+
+**La lista.** Son 129 sonidos, en [sonidos.md](referencias/sonidos.md): cuándo suena cada uno, qué lo respalda, cuántas tomas distintas lleva y de dónde salió. Hay grabación para 100 (302 tomas), con el autor y la licencia de cada una. En el juego suenan 94. Los otros seis tienen voces de gente, y Facundo todavía no las quiso: van en otro archivo, que el juego no baja.
+
+**El motor.** Un solo AudioWorklet mezcla todo en el hilo del audio.
+- El juego escribe en memoria compartida dónde está el que escucha, qué suena sin parar y qué golpe acaba de sonar. No se crea un nodo de audio por sonido, como hacían los ladridos.
+- Hay 64 voces: 28 para lo que no para y 36 para los golpes. Si sobran candidatos, suenan los que más se oyen.
+- Cada voz lee su grabación con el volumen de cada oído. Lo lejano, lo de atrás y lo tapado por una pared pierden agudos. Eso sí es un filtro, pero acomoda una grabación, no la fabrica.
+- Las grabaciones viajan comprimidas (7,8 MB), se abren una vez al cargar y quedan en memoria (80,8 MB).
+
+**En el juego.** `src/dibujo/suena.js` mira dónde está cada cosa y avisa qué suena.
+- Los pasos y los cascos salen de la misma pisada que deja la huella, y cambian con el piso: tierra, barro, pasto, piedra o agua.
+- El yunque y el serrucho suenan en las 18 herrerías y hojalaterías y en las 9 carpinterías que puso el capítulo 103, de mañana y de tarde.
+- Las campanas repican cuando cambia el momento del día, el reloj es el del Cabildo y las lavanderas golpean en la orilla.
+- El aleteo suena cuando un bando de palomas (capítulo 104) levanta vuelo, y desde donde estaba.
+- La guitarra sale del payador. Los fogones, las moscas, las carretas, los botes y la bandera, de donde están.
+- En los túneles no se oye la ciudad.
+
+**Lo que cuesta,** medido con node en la computadora de la nube, no en la de Facundo (`node --expose-gc pruebas/sonido.mjs`). Cada tanda de 128 muestras tiene 2,667 ms para hacerse:
+
+| Suenan | Promedio | De lo que hay | Peor de cada cien | Memoria pedida |
+|---|---|---|---|---|
+| Nada | 0,0011 ms | 0,0 % | 0,0020 ms | 1 byte |
+| 10 | 0,0207 ms | 0,8 % | 0,0386 ms | 1 byte |
+| 28 | 0,0518 ms | 1,9 % | 0,0725 ms | 1 byte |
+| 63, casi el máximo | 0,1137 ms | 4,3 % | 0,1468 ms | 109 bytes |
+
+Con esto no hace falta WebAssembly. Avisar qué suena le lleva al hilo de dibujo 0,10 ms por cuadro (el peor, 0,23), con el juego entero en la misma máquina. Son pocos cuadros, porque ahí no hay placa de video. **Falta medirlo en la computadora de Facundo.**
+
+**Lo que salió mal.**
+- Un paquete de sonidos "libres" traía los ambientes sintetizados: fuego, viento, lluvia, mar y grillos. Ya estaban en el banco cuando se descubrió, y se sacaron. Otro paquete entero estaba rehecho por síntesis.
+- La guitarra que esperaba en `recursos/sonido/` también es sintetizada: la había hecho un programa nuestro. Se cambió por dos grabaciones y se borró.
+- Desde la nube no se llegaba a Freesound, Wikimedia ni Xeno-canto. Hubo que armar otro entorno que los deje pasar.
+- Se bajaron 22 tomas de Freesound antes de leer que su página no deja bajar así. Se sacaron del banco. Se puede seguir con su API, que pide una clave.
+- Tres grabaciones que prometían ser el eje de una carreta y el agua contra un casco eran, en el espectrograma, zumbido de motor y tránsito. También quedaron afuera.
+- Los yunques iban a sonar donde el mapa de manzanas ponía a los herreros. Mientras tanto entraron los negocios, con herrerías que se ven: ahora salen de esa lista.
+- Cada golpe pedía memoria, por pasar números con coma entre funciones. Se bajó, pero no a cero: quedan unos 330 bytes por golpe.
+- [naturaleza.md](referencias/naturaleza.md) proponía serenos cantando la hora. En 1806 no había: empezaron en la década de 1830.
+
+**Ojo:** Claude no escucha. Eligió las tomas midiéndolas (volumen, ruido de fondo, qué tan parejas son). Facundo escuchó los primeros 45 sonidos. Los otros 55 entraron sin que los escuchara nadie, así que alguno puede estar mal.
+
+**Falta:** 29 sonidos sin grabación (el eje de la carreta, el mate, el mortero, las espuelas, entre otros), y decidir si van las voces.

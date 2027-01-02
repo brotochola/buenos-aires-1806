@@ -28,14 +28,14 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 71 | **Decir qué hacemos con los que no nombraste:** chancho rosado, oveja esquilada, oveja con cuernos, gato, y la rosa trepadora | Están solo en [las páginas de prototipos](../prototipos/index.html). Si no van, se borran |
 | 72 | **Apagar GitHub Pages** en el repo (Settings → Pages), o dejar ahí un cartel que mande a la dirección nueva | El juego ya no arranca en la dirección vieja: los hilos piden cabeceras que ahí no se pueden poner |
 | 37 | **Mirar las sombras y las orillas nuevas,** y decir si van. Si con el panel encontrás valores que te gustan más, tocá "Copiar" y pasá el texto | Ya está publicado: lo que no te guste se corrige |
-| 5 | **Escuchar [la guitarra](../recursos/sonido/guitarra.mp3)** y decir si va | Frena la 9. Vidal cuenta que se tocaban yaravíes, lentos y tristes, así que quizás haya que rehacerla |
+| 5 | **Escuchar [los sonidos](../prototipos/sonidos.html)** y decir cuáles no van. Los primeros 45 ya te gustaron; los 55 nuevos no los escuchó nadie. Y decir si van los seis con voces (el murmullo del mercado, la pulpería) | Ya están en el juego, salvo las voces: lo que no te guste se saca |
 | 7 | **Subir imágenes de época** de la Aduana Vieja, el Coliseo, el Consulado y la Casa de la Virreina | Frena la 24. Se hicieron con descripciones escritas, porque desde la nube no se abren las fotos |
 
 ## Lo próximo, en este orden
 
 | # | Tarea | Está lista cuando |
 |---|---|---|
-| 9 | **Que suene la guitarra** | Sale del payador, en loop y sin voz, y se oye más fuerte al acercarse |
+| 112 | **Los sonidos que faltan** (Facundo). En el juego hay 94 de los 129; a 29 les falta la grabación y están marcados en la [lista entera](referencias/sonidos.md) (capítulo 105 del devlog) | Están las grabaciones que faltan, suenan en su lugar, y está medido lo que cuesta en la computadora de Facundo |
 | 11 | **Entrar a los ranchos** donde vive gente. Hoy se entra solo a las taperas, que están vacías (capítulo 93 del devlog) | Se entra al menos a uno, con sus cosas adentro |
 | 13 | **Gente mejor de cerca** | La ropa tiene arrugas, costuras y mugre, y hay más caras |
 | 14 | **Gauchos de la época** | Los hay a pie y a caballo, como en la [pintura de Pueyrredón](referencias/pueyrredon-un-alto-en-la-pulperia-c1860.jpg), con ropa de 1806 |
@@ -96,7 +96,7 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **113**: los del 91 al 105 que no están acá los usan otras ramas. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **113**: los del 91 al 110 que no están acá los usan otras ramas. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).

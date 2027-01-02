@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Sonidos</title>
+<link rel="stylesheet" href="panel.css">
+<style>
+  body { background: #1c1611; display: grid; grid-template-columns: minmax(340px, 480px) 1fr; height: 100vh } button, select { font: inherit; color: inherit; background: #46382a; border: 1px solid #6b573f; border-radius: 5px; padding: 3px 9px; cursor: pointer } button[aria-pressed=true] { background: #a8672c; border-color: #dc9a55 } :focus-visible { outline: 2px solid #ffcf7a; outline-offset: 1px } button:disabled { opacity: .45; cursor: default } a { color: #ffcf7a }
+  #lista { overflow: auto; padding: 14px 16px; background: #241c14; scrollbar-color: #6b573f transparent; scrollbar-width: thin } h1 { font-size: 18px; margin: 0 0 6px } h2 { font-size: 15px; margin: 20px 0 4px; color: #ffcf7a } p { margin: 6px 0; color: #cdbfa8 } nav { margin: 0 0 8px }
+  .filtro { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 } .s { padding: 8px 0; border-top: 1px solid #3a2e22 } .s h3 { font-size: 14px; margin: 0; display: flex; gap: 8px; align-items: baseline } .s h3 small { margin-left: auto; font-weight: 400; color: #cdbfa8; white-space: nowrap } .s p { font-size: 13px; margin: 3px 0 } .tomas { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px } .tomas button.va { background: #a8672c } .falta h3 { color: #a8977f } .voz { color: #ffb27a !important } details { font-size: 12.5px; color: #cdbfa8; margin-top: 4px } details li { margin: 2px 0 } summary { cursor: pointer }
+  #escena { position: relative; min-width: 0; overflow: hidden } canvas { width: 100%; height: 100%; display: block; cursor: default } #arriba { position: absolute; left: 12px; top: 12px; right: 12px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center } #abajo { position: absolute; left: 12px; right: 12px; bottom: 10px; color: #e7dac4; font-size: 13px; text-shadow: 0 1px 3px #000 }
+  #empezar { position: fixed; inset: 0; display: grid; place-items: center; background: #1c1611e8; z-index: 2 } #empezar button { font-size: 18px; padding: 12px 26px }
+  @media (max-width: 900px) { body { grid-template-columns: 1fr; grid-template-rows: 46vh 1fr } #escena { order: -1 } }
+</style>
+<div id="lista">
+  <h1>Sonidos del juego</h1>
+  <nav><a href="./">Animales</a> <a href="gallinas.html">Gallinas</a> <a href="palomas.html">Palomas</a> <a href="plantas.html">Plantas</a> <a href="cercos.html">Cactus</a> <a href="pasto.html">Pasto</a> <a href="cuadra.html">Cuadra</a> <a href="casas/">Casas</a> <a href="quintas.html">Quintas</a> <a href="ombues.html">Ombúes</a> <a href="lugares.html">Lugares</a> <a href="bajo.html">Bajo</a> <a href="arboledas.html">Arboledas</a> <a href="tiendas.html">Negocios</a> <b>Sonidos</b></nav>
+  <p><b>Qué probar.</b> En la lista se escucha cada grabación suelta: decí cuál no va. En el dibujo se camina por un lugar: lo que tenés a la derecha tiene que sonar a la derecha, y al alejarte tiene que apagarse de a poco.</p>
+  <p id="cuenta"></p>
+  <div class="filtro" id="filtro"></div>
+  <div id="todos"></div>
+</div>
+<div id="escena"><canvas id="c" tabindex="0" aria-label="La escena vista desde arriba"></canvas><div id="arriba"></div><div id="abajo"></div></div>
+<div id="empezar"><button id="ya">Escuchar</button></div>
+<script type="module" src="ver_sonidos.js"></script>
+</html>
