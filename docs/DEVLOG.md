@@ -2951,6 +2951,8 @@ Facundo mandó una captura trepando una tapia del campo: las manos asomaban por 
 
 ![En el juego: colgado del filo de una tapia del campo, y asomándose por arriba](devlog/112-tapia-juego.jpg)
 
+**Las puntas sueltas de las tapias** (después del capítulo 114). Las tapias pasaron a terminar en media vuelta, y las cajas de la física quedaban 22 a 25 cm más cortas: esa punta se atravesaba. Ahora llegan hasta el final. Como son cajas y la punta es redonda, en la diagonal sobran unos 10 cm que no se ven.
+
 ## 113. Animales que no se atraviesan y gaviotas en toda la costa
 
 Facundo avisó que había animales que se podían atravesar, y pidió más gaviotas por toda la costa.
