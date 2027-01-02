@@ -72,7 +72,7 @@ const PIEZAS = new THREE.Group(); esc.add(PIEZAS);
     va.forEach((I, q) => { if (I.length) for (const [g, m, s] of q ? lejos : cerca) { const o = new THREE.InstancedMesh(g, m, I.length); I.forEach((i, j) => { for (let e = 0; e < 16; e++) o.instanceMatrix.array[j * 16 + e] = M[i * 16 + e]; }); o.frustumCulled = false; o.castShadow = !!s; o.receiveShadow = true; o.matrixAutoUpdate = false; PIEZAS.add(o); } }); }, { materia, acomoda: CIU.acomoda }); }
 
 // ---------- el panel ----------
-let letreros = URLP.get('letreros') === '1';
+let letreros = URLP.get('letreros') !== '0';
 function usa() { TI.letreros.visible = letreros; R.shadowMap.needsUpdate = true; $('letreros').textContent = letreros ? 'Sacar los letreros' : 'Poner letreros'; $('letreros').setAttribute('aria-pressed', letreros); for (const b of document.querySelectorAll('.opciones button')) b.setAttribute('aria-pressed', b.dataset.v === C[b.parentNode.id === 'horas' ? 'hora' : 'v']);
   const f = RUBROS[C.v]; $('ficha').innerHTML = f ? `<b>${f.n}</b>${f.ve} ${{ parte: 'Una parte es dato y otra, supuesto.', supuesto: 'Es supuesto.' }[f.q]}` : '';
   const q = new URLSearchParams(location.search); for (const k of ['v', 'hora']) q.set(k, C[k]); q.set('letreros', +letreros); history.replaceState(null, '', '?' + q); }
