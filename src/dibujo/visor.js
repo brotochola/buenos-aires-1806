@@ -339,7 +339,7 @@ function hastaPared(id, x, z) {
 const choca = (x, z) => { if (x > -82.7 && x < -74.9 && z > -28.7 && z < -19.9) return true; /* adentro de la pulpería */ const a = ((x - G.x) * 4) | 0, b = ((z - G.z) * 4) | 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (G.d[(b + j) * G.n + a + i]) return true; return false; };
 
 // ---------- lo que llega de la fisica: se guardan los dos ultimos pasos y se dibuja en el medio, asi 60 pasos se ven suaves a 40, 60 o 144 cuadros ----------
-const RETRASO = 22, col = n => new Float32Array(n), ANT = { ojo: col(4), yo: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) }, ACT = { ojo: col(4), yo: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) };
+const RETRASO = 22, col = n => new Float32Array(n), ANT = { ojo: col(4), yo: col(4), proeza: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) }, ACT = { ojo: col(4), yo: col(4), proeza: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) };
 let tAnt = 0, tAct = 0, saltoAct = -1, mez = 1, todas = false; // mez: cuanto del ultimo paso y cuanto del anterior; todas: tras un corte hay que volver a ubicar todos los objetos
 function recibe() {
   S.pull(); const ch = S.chunks('reloj')[0]; if (ch.heldNew) {
@@ -743,7 +743,7 @@ function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino en
   for (const c of CERCANOS) { const u = c.M.userData, f = c.F.userData; if (c.quieta > 0) { if (!u.mueve) { u.mueve = f.mueve = c.ocupa; cambiaQuieto(); } junto(c); c.quieta -= dt; } else if (u.mueve) { u.mueve = f.mueve = 0; junto(c); cambiaQuieto(); } } // uno de estos se movio hace menos de dos segundos, o ya no
   tP += dt; for (const { M, L, o } of PICAN) { if (M.boundingSphere.center.distanceTo(cam.position) > 90) continue; const e = new THREE.Euler(); L.forEach((l, i) => { const k = Math.sin(tP * (.5 + (i % 5) * .09) + i * 2.4), c = k > .25 ? Math.max(0, Math.sin(tP * 7 + i)) * .55 : 0; v0.set(l[0], l[1], l[2]); qt.setFromEuler(e.set(c, l[3] + Math.sin(tP * .21 + i * 3) * .7, 0, 'YXZ')); v1.setScalar(l[4]); M.setMatrixAt(i, mt4.compose(v0, qt, v1).multiply(o.matrixWorld)); }); M.instanceMatrix.needsUpdate = true; }
   if (V.propio) { // el cuerpo propio: vida.js mezcla los pasos segun la velocidad
-    const s = V.propio; s.caja.position.set(YO.p.x, YO.pie, YO.p.z); V.anda(s, dt, entre('yo', 1), ACT.yo[2], giro('yo', 0)); s.fuera = !YO.va; s.sombra = YO.t < .02 || cam.position.distanceTo(YO.p) < .85; }
+    const s = V.propio; s.caja.position.set(YO.p.x, YO.pie, YO.p.z); V.anda(s, dt, entre('yo', 1), ACT.yo[2], giro('yo', 0), ACT.proeza[0], ANT.proeza[2] === ACT.proeza[2] ? entre('proeza', 1) : ACT.proeza[1]); s.fuera = !YO.va; s.sombra = YO.t < .02 || cam.position.distanceTo(YO.p) < .85; }
   HAB?.cuadro(cam.position, dt, YO.p, E.dios || E.orbita, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), prende > .02); etapa(D.ANIMA); cuzcos(dt); V.sueltos.cuadro(dt, E.dios || E.orbita ? null : YO.p, prende > .02); V.asustan.cuadro(dt, E.dios || E.orbita ? null : YO.p, YO.pie, A.avesPiensan); V.gallinas.B.gustos.piensan = A.avesPiensan; V.gallinas.cuadro(dt, cam.position); V.palomas?.cuadro(dt, cam.position, prende > .02); { const hora = tAnt + (tAct - tAnt) * mez; V.actualiza(dt, cam.position, E.gente, hora); V.publicaRopa(S.cols.vestidos, hora); S.commit('vestidos'); } HAB?.sogas(dt, cam.position); llevar(); eligeFaroles(dt); parroquia(dt); mesa(dt); ENC?.cuadro(dt, cam.position, YO.p.x, YO.p.z, cualMomento() !== 3);
 }
 
