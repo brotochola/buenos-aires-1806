@@ -18,6 +18,7 @@ import { A } from '../src/ajustes.js';
 import { suave, clamp } from '../src/datos.js';
 import { suelo } from '../src/terreno.js';
 import { SITIO } from '../src/rutas.js';
+import { cargarVida } from '../mundo/vida/vida.js'; import { ponerEncargados } from '../mundo/tiendas/encargados.js'; import { adentro } from '../mundo/tiendas/adentro.js'; import { materiaGente, animaEnPlaca, tGente } from '../src/dibujo/materia.js';
 
 const $ = id => document.getElementById(id), URLP = new URLSearchParams(location.search), num = (k, d) => URLP.has(k) && isFinite(+URLP.get(k)) ? +URLP.get(k) : d, espera = ms => new Promise(r => setTimeout(r, ms));
 // la cuadra: la calle que corre entre z = -533 y z = -310, con el eje en x = 76,5. Un frente mira al norte y el otro al sur
@@ -71,12 +72,19 @@ const PIEZAS = new THREE.Group(); esc.add(PIEZAS);
   ponerPiezas(PZ, {}, L, (cerca, lejos, M, n) => { const va = [[], []]; for (let i = 0; i < n; i++) { M[i * 16 + 3] = M[i * 16 + 7] = M[i * 16 + 11] = 0; va[lejos && lejosDeLaCalle(M[i * 16 + 12], M[i * 16 + 14]) > 45 ? 1 : 0].push(i); }
     va.forEach((I, q) => { if (I.length) for (const [g, m, s] of q ? lejos : cerca) { const o = new THREE.InstancedMesh(g, m, I.length); I.forEach((i, j) => { for (let e = 0; e < 16; e++) o.instanceMatrix.array[j * 16 + e] = M[i * 16 + e]; }); o.frustumCulled = false; o.castShadow = !!s; o.receiveShadow = true; o.matrixAutoUpdate = false; PIEZAS.add(o); } }); }, { materia, acomoda: CIU.acomoda }); }
 
+// ---------- los que atienden: los mismos del juego ----------
+let ENC = null; { const lienzo = (w, h, f) => { const c = new OffscreenCanvas(w, h); f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }, V = await cargarVida({ materiaGente, animaEnPlaca, tGente, madera: (m, x) => materia(m.name === 'cuero' ? 'tela' : m.name, m.color, '#d39a2c', x) }), g = new THREE.Group(); ENC = await ponerEncargados({ V, grupo: g, lienzo, negocios: TI.negocios, cede: () => 0 }); esc.add(g); }
+
 // ---------- el panel ----------
 let letreros = URLP.get('letreros') !== '0';
 function usa() { TI.letreros.visible = letreros; R.shadowMap.needsUpdate = true; $('letreros').textContent = letreros ? 'Sacar los letreros' : 'Poner letreros'; $('letreros').setAttribute('aria-pressed', letreros); for (const b of document.querySelectorAll('.opciones button')) b.setAttribute('aria-pressed', b.dataset.v === C[b.parentNode.id === 'horas' ? 'hora' : 'v']);
   const f = RUBROS[C.v]; $('ficha').innerHTML = f ? `<b>${f.n}</b>${f.ve} ${{ parte: 'Una parte es dato y otra, supuesto.', supuesto: 'Es supuesto.' }[f.q]}` : '';
   const q = new URLSearchParams(location.search); for (const k of ['v', 'hora']) q.set(k, C[k]); q.set('letreros', +letreros); history.replaceState(null, '', '?' + q); }
 for (const [id, L, k, hace] of [['lugares', LUGARES, 'v', () => va()], ['horas', HORAS, 'hora', () => luz()]]) $(id).replaceChildren(...Object.entries(L).map(([v, [n]]) => { const b = document.createElement('button'); b.textContent = n; b.dataset.v = v; b.onclick = () => { C[k] = v; hace(); usa(); b.blur(); }; return b; }));
+// entrar: a un metro de la puerta, mirando al que atiende
+const estaAdentro = () => { for (const k in NEGOCIOS) { const L = CIU.piezas['tienda_' + k] ?? CIU.piezas['tienda_' + k + '_i']; if (!L) continue; const [x, , z, g] = L[0], e = CIU.piezas['tienda_' + k] ? 1 : -1, a = YO.x - x, b = YO.z - z; if (adentro(k, (a * Math.cos(g) - b * Math.sin(g)) * e, a * Math.sin(g) + b * Math.cos(g))) return true; } return false; };
+function entra() { if (C.v === 'calle' || estaAdentro()) { if (C.v === 'calle') C.v = 'telas'; else { va(); usa(); return; } } const i = CIU.piezas['tienda_' + C.v] ? 1 : -1, L = CIU.piezas['tienda_' + C.v + (i > 0 ? '' : '_i')][0], n = ENC.claves.findIndex(k => k.startsWith('t-' + C.v + '.')), [x, , z, g] = L, esq = RUBROS[C.v].esquina, lx = (esq ? 1.35 : 0) * i, lz = esq ? -1.35 : -.55; YO.x = x + lx * Math.cos(g) + lz * Math.sin(g); YO.z = z - lx * Math.sin(g) + lz * Math.cos(g); YO.yaw = Math.atan2(YO.x - ENC.lugar.X[n], YO.z - ENC.lugar.Z[n]); YO.pit = -.12; usa(); }
+$('entrar').onclick = () => { entra(); $('entrar').blur(); };
 const cambia = () => { letreros = !letreros; usa(); }; $('letreros').onclick = () => { cambia(); $('letreros').blur(); };
 
 // ---------- caminar y mirar ----------
@@ -90,8 +98,8 @@ function camina(dt) { const T = (a, b) => +(teclas.has(a) || teclas.has(b)), ad 
 // ---------- cada cuadro ----------
 const talle = () => { R.setPixelRatio(Math.min(devicePixelRatio, A.puntos)); R.setSize(innerWidth, innerHeight); IMG.mide(LZ.width, LZ.height); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); dondeSombra.x = 1e9; }; addEventListener('resize', talle); talle();
 let t = 0, vistos = 0; function afinaSiFalta() { let n = 0; for (const g of Object.values(OE.grupos)) n += g.children.length; if (n !== vistos) { vistos = n; afina(); } }
-function dibuja(dt) { t += dt; U.t.value = IMG.t.value = num('t', t); camina(dt); cam.updateMatrixWorld(); if (TI.reparte(cam.position.x, cam.position.z, false)) R.shadowMap.needsUpdate = true; mirar(cam, LZ.height); if (OE.cuadro(cam, LZ.height, dt)) R.shadowMap.needsUpdate = true; trabaja(); afinaSiFalta(); EST.corre(); CIU.reparte(cam.position); TI.reparte(cam.position.x, cam.position.z, false); sombra(); R.info.reset(); recorta(); repasa(); IMG.escena(); if (IMG.hayContacto) IMG.sombra(); IMG.final(); }
+function dibuja(dt) { t += dt; U.t.value = IMG.t.value = num('t', t); camina(dt); cam.updateMatrixWorld(); if (TI.reparte(cam.position.x, cam.position.z, false)) R.shadowMap.needsUpdate = true; mirar(cam, LZ.height); if (OE.cuadro(cam, LZ.height, dt)) R.shadowMap.needsUpdate = true; trabaja(); afinaSiFalta(); EST.corre(); CIU.reparte(cam.position); TI.reparte(cam.position.x, cam.position.z, false); ENC?.cuadro(dt, cam.position, cam.position.x, cam.position.z, true); sombra(); R.info.reset(); recorta(); repasa(); IMG.escena(); if (IMG.hayContacto) IMG.sombra(); IMG.final(); }
 const mallas = () => { const L = []; esc.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) L.push([o, m]); if (o.customDepthMaterial) L.push([o, o.customDepthMaterial]); }); return L; };
 va(true); luz(); usa(); camina(0); CIU.reparte(cam.position); await CIU.torcidas.listas(); mirar(cam, LZ.height); OE.cuadro(cam, LZ.height, 0); await fotosListas(); afinaSiFalta(); await EST.prepara(mallas()); do { dibuja(0); await espera(20); } while (EST.cuantos()); await fotosListas(); $('carga').remove(); $('panel').hidden = URLP.has('limpio');
-let antes = performance.now(), dato = antes, cuadros = 0; globalThis.PROTO = { lista: true, esc, YO, C, U, R, cam, CIU, fallas, usa, va, luz, dibuja, obras, falta: EST.cuantos, TI, LUGARES };
+let antes = performance.now(), dato = antes, cuadros = 0; globalThis.PROTO = { lista: true, esc, YO, C, U, R, cam, CIU, fallas, usa, va, luz, dibuja, obras, falta: EST.cuantos, TI, LUGARES, ENC, entra };
 R.setAnimationLoop(ahora => { const dt = clamp((ahora - antes) / 1000, 0, .1); antes = ahora; dibuja(dt); cuadros++; if (ahora - dato < 500) return; const n = x => Math.round(x).toLocaleString('es-AR'); $('datos').innerHTML = `<tr><td>Cuadros por segundo</td><td>${n(cuadros * 1000 / (ahora - dato))}</td></tr><tr><td>Triángulos de todo el cuadro</td><td>${n(R.info.render.triangles)}</td></tr>`; dato = ahora; cuadros = 0; });
