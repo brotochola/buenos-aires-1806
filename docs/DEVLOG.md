@@ -2176,3 +2176,40 @@ Facundo encontró una copia mucho mejor del plano del que salió nuestro mapa: e
 Son más casas y con más ventanas. En memoria serían unos 40 MB más de puntos, por cuenta y no por medida. **Faltan los cuadros por segundo en una computadora con placa de video** (tarea 107). Si pesa mucho, lo primero es una versión sin rejas ni tableros para las casas lejanas.
 
 A Facundo le gustaron: "están geniales las quintas nuevas". Se mira en [/prototipos/quintas.html](../prototipos/quintas.html), con un botón para ver cómo era antes. `pruebas/alas.mjs` tira 204.206 rayos contra las casas de varias alas: no hay huecos ni alas sueltas.
+
+## 99. Los negocios, desde la calle
+
+Facundo pidió las fachadas de las tiendas de la ciudad, "si tenían carteles o letreros", y que primero fueran un prototipo. Hay once, en una cuadra del centro, en [/prototipos/tiendas.html](../prototipos/tiendas.html). **No están en el juego.** (El número salta del 94 al 99 porque había cuatro pedidos de cambio abiertos, todos con un capítulo 95.)
+
+![Nueve de los once](devlog/99-nueve.jpg)
+
+**¿Tenían letreros?** No apareció el texto de ninguno de 1806. Un negocio se reconocía por lo que colgaba o dejaba a la vista. Los primeros letreros escritos que aparecen son de los artesanos ingleses de la década de 1820. Qué es dato y qué es supuesto está en [tiendas.md](referencias/tiendas.md): en cinco de los once, todo lo que se ve afuera es supuesto. La página arranca sin letreros y un botón los pone.
+
+![La misma tienda, sin letrero y con letrero](devlog/99-letreros.jpg)
+
+**Cómo está hecho.**
+- Un negocio es un solo dato, `tienda: 'telas'`, en una casa del mapa. `casas.js` le abre un hueco en la pared al lado de la puerta de la casa, sin ventana ni zócalo, y deja anotado dónde va el local. La página escribe ese dato en su copia del mapa; en `mapa.json` no hay ninguno.
+- La pulpería y la botica van en la punta de la casa, con una puerta a cada calle. La pulpería, con el poste de madera que sostiene los dos dinteles.
+- Los locales vienen horneados: `armar.mjs` hace las formas y calcula cuánto cielo ve cada punto, así el cuarto se oscurece hacia el fondo sin ninguna luz nueva. `pinta.mjs` dibuja todas las telas, cueros, lomos de libro y letreros en una sola imagen. Los barriles, cajones, botijas y bancos son los escaneados de la pulpería.
+- Los letreros son una malla aparte: si no van, no se dibujan.
+
+![La pulpería, sin letrero y con letrero](devlog/99-pulperia.jpg)
+
+**Lo que salió mal.**
+- Las puertas abrían hacia la vereda y tapaban la mercadería: el giro tenía el signo al revés.
+- En la esquina aparecía un pilar blanco delante del poste. No era del local: es el relleno que cierra la manzana donde a las casas les falta un pedazo para llegar a la punta. Ahora no va donde hay un negocio de esquina.
+- Por la puerta del costado se veía una pared blanca: al cuarto de esquina le faltaba el segundo hueco.
+- Los ajos escaneados, de cerca, eran un bollo de papel. Se hicieron de nuevo, trenzados de a tres.
+- La primera versión de la pulpería pesaba 99.000 triángulos, por las botijas escaneadas de los estantes. Las del fondo ahora son torneadas.
+
+**Lo que cuesta,** contado sin placa de video:
+
+| | |
+|---|---|
+| Triángulos de cada local | de 5.040 (librería) a 31.464 (zapatería) |
+| Dibujos de cada clase de negocio | 3 o 4 con el letrero, más las sombras, sin importar cuántos haya de esa clase |
+| Archivos | 5,8 MB las formas y 1,2 MB las imágenes |
+| Hornear todo | 17 segundos con cuatro hilos |
+| La ciudad del juego, sin negocios | Idéntica: las 1.918 casas dan la misma suma antes y después del cambio |
+
+**Falta medir los cuadros por segundo en una computadora con placa de video.** Con los 256 negocios de la lista, sin una versión para lejos, serían casi 5 millones de triángulos: antes de pasarlo al juego hay que hacerla. También falta la puerta cerrada de noche, que la gente choque contra los mostradores, y seis rubros (tarea 111).
