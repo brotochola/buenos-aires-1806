@@ -11,6 +11,7 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 1/1/2027.
 | # | Tarea | Está lista cuando |
 |---|---|---|
 | 80 | **Las habas cambian de forma al alejarse un metro** (Facundo, en una quinta del vado). Arreglado, junto con las demás plantas bajas (capítulo 61 del devlog). Ya está publicado | Facundo lo mira y dice que sí |
+| 105 | **Medir cuánto cuestan los ranchos nuevos,** con placa de video (capítulo 93 del devlog). Ya están publicados y a Facundo le gustaron | Están los números de antes y de después, en el devlog |
 | 62 | **Los árboles cambian de forma con la distancia** (Facundo, en Corrales de Miserere: "queda mal"). El de media distancia no es el de cerca simplificado: es otro, generado con menos ramas. El de lejos es una foto de un solo costado | Propuesto, espera el sí de Facundo: sacar el del medio del de cerca, con las mismas ramas y menos hojas, más grandes, cada una en su lugar; y de lejos, varias fotos alrededor del árbol |
 | 57 | **Probar los controles de "Campo"** del panel uno por uno |
 | 13 | **La gente de cerca** | Está más abajo, en la lista |
@@ -93,7 +94,7 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **105**: los del 91 al 104 que no están acá los usan otras ramas. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **106**: los del 91 al 105 que no están acá los usan otras ramas. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).

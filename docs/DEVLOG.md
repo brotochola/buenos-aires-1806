@@ -1960,7 +1960,6 @@ Todo va a 60 cuadros por segundo. El patio dio 54 en una pasada, y 60 en la ante
 
 La visita baja unos 6,5 MB más, y otros 3,2 de los muebles de la pulpería, que se comparten. Calcular la luz de los cuatro momentos lleva unos cinco minutos.
 
-
 ## 88. Una gallina que corre
 
 Facundo eligió en Sketchfab una gallina que camina, corre y aletea, para cambiar la de siempre. Por ahora está solo en [la página de prototipos](../prototipos/index.html), para que la mire.
@@ -2122,3 +2121,19 @@ Las reglas de trabajo estaban repartidas entre el handoff, el plan y la costumbr
 - **La velocidad se mide.** Nada es más rápido hasta tener los números de antes y de después.
 - **La historia se investiga,** y queda escrito de dónde sale cada decisión. Si solo hay descripciones, se le piden imágenes de referencia a Gemini, que ayudan con el aspecto pero no prueban nada.
 - **El juego no va a andar en celulares.** Pedía demasiada optimización. Por eso salió del backlog la prueba de los túneles en un teléfono. La interfaz sí se adapta a distintas pantallas.
+
+## 93. Los ranchos del campo
+
+En el campo había 585 ranchos y eran dos: uno de barro y uno encalado, estirados para llenar cada lugar. Facundo pidió un prototipo suelto con casas de campo bajadas de Sketchfab, realistas, y que mostraran también la desigualdad: gente en casas semidestruidas, con basura, leña y piedras alrededor. Le gustó, y pidió llevarlo al campo.
+
+![Un rancho de palos y barro, uno de techo alto con su leña y una tapera, en el bajo](devlog/93-ranchos.jpg)
+
+**De los escaneos quedó la piel.** Los modelos enteros no servían: pesaban demasiado, traían pegado el piso del lugar donde los escanearon y parecían puestos ahí, no que estuvieran hace décadas. De uno salió la foto de la paja, de otro la del adobe, y de un tercero un techo. Las paredes, los palos, las puertas y los techos los arma un programa con unos números: largo, cuánto está gastado, si tiene galería, si se le cayó una punta. El mismo archivo arma el prototipo y el juego.
+
+**Son doce, en cinco clases.** De cada cien, 13 están cuidados, con cal y galería; 44 son comunes; 30 son pobres, con un cuero de puerta y un palo que sostiene la pared; 6 se están cayendo y 7 son taperas, que ya no tienen techo. Cuántos hay de cada clase es un supuesto: no encontramos un censo que lo diga. Ninguno tiene vidrio. Se estiran como mucho un 12 %, así la puerta siempre tiene el tamaño de una puerta, y cada uno tiene su tono de barro y de paja.
+
+**Lo que los rodea.** La leña apilada contra el costado, los tocones de lo que se taló y, en los más pobres, una calavera de vaca, piedras y leños tirados. En las taperas se puede entrar, y ahí no vive nadie: no hay gente, ni horno, ni vela de noche.
+
+![De noche](devlog/93-noche.jpg)
+
+**Lo que cuesta.** Cada rancho tiene tres mallas: la de cerca, hasta 28 metros, tiene entre 8.000 y 24.000 triángulos; la del medio, hasta 80, unos 3.500; la de lejos, unos 1.000. Un rancho entero es un solo dibujo, con un solo material: antes eran cuatro. Las mallas no se bajan: se arman al cargar, en menos de un segundo. Se bajan 3,8 MB de fotos, el techo y la leña, y se fueron 0,4 de los ranchos viejos. Falta medir los cuadros por segundo en una computadora con placa de video.

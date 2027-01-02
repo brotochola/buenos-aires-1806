@@ -41,6 +41,7 @@ Lo que quedó afuera ya no está en las páginas.
 |---|---|---|
 | [/prototipos/](http://localhost:8000/prototipos/) | Los animales, juntos o de a uno. El caballo, además, con recado y ocho jinetes | `index.html`, `ver.js`, `manada.js`, `fichas.js` |
 | [/prototipos/plantas.html](http://localhost:8000/prototipos/plantas.html) | Las plantas que quedaron, y las macetas con cada flor | `plantas.html`, `ver_plantas.js`, `plantel.js`, `fichas_plantas.js` |
+| [/prototipos/casas/](http://localhost:8000/prototipos/casas/) | Siete casas de campo, del rancho cuidado a la tapera, con sus tres versiones por distancia, y leña, piedras, tocones y pozos | `casas/` |
 | [/prototipos/gallinas.html](http://localhost:8000/prototipos/gallinas.html) | Un patio de rancho, en primera persona, con 10 a 100 gallinas que andan en bandada y se escapan de uno y de los vecinos | `gallinas.html`, `ver_gallinas.js`, `patio.js` (qué hay en el patio) y [`mundo/animales/bandada.js`](../mundo/animales/bandada.js) (lo que hacen las gallinas: el juego usa el mismo archivo). Se prueba sin navegador con `node pruebas/bandada.mjs` |
 | [/prototipos/cuadra.html](http://localhost:8000/prototipos/cuadra.html) | Una cuadra del centro, con las paredes torcidas y los cantos redondos. Un botón muestra cómo era derecha. Usa las casas del juego, no una copia: lo que se cambie en `mundo/ciudad/` se ve acá | `cuadra.html`, `ver_cuadra.js` |
 
@@ -171,3 +172,13 @@ Está en `mundo/oeste/pasto.js`, explicado arriba de todo. [La página](http://l
 - **Termina a los 58 metros,** y en campo abierto se nota (tarea 73).
 
 **Para medir,** no sirven los cuadros por segundo ni el reloj de la placa: los dos incluyen la espera de la pantalla. `tanda()`, en `ver_pasto.js`, dibuja varios cuadros seguidos y espera a la placa. En la consola, `PROTO.mide(['nada', 'nuevo'])` lo compara con el campo sin pasto.
+
+## Las casas
+
+`prototipos/casas/` es una escena suelta, con su propio cielo y su propio piso. Los ranchos no son modelos guardados: los arma `mundo/oeste/rancho.js` con unos números (largo, ancho, cuánto está gastado, si tiene galería, si se cayó una punta), y **es el mismo archivo que usa el juego**. Los números de los siete están en `casas/disposicion.js`.
+
+De los escaneos quedaron la foto de la paja y la del adobe (`mundo/oeste/tex/rancho/`), un techo, la leña, las piedras, los tocones y una calavera de vaca. Los autores están en el README y en la página. Son todos CC BY: se pueden subir, pero hay que nombrar al autor y decir qué se cambió.
+
+`lib/` trae dos piezas de afuera, las dos MIT: `OrbitControls.js` de three.js y el lector de mallas de meshoptimizer.
+
+`node prototipos/taller/techo_alto.mjs` vuelve a armar `mundo/oeste/techo_alto.glb` a partir de los tres techos del prototipo. `node prototipos/taller/cosas_de_rancho.mjs` hace lo mismo con la leña, los tocones y lo que queda tirado (`mundo/oeste/cosas_de_rancho.glb`).
