@@ -19,7 +19,7 @@ export const GRITOS = {
   zapallos: ['¡El zapallo no es una pelota!', '¡Mis zapallos!', '¿Sabe lo que pesa traer un zapallo?'],
 };
 const ESPERA = 0, QUEJA = 1, LEVANTA = 2, GRITA = 3, AMENAZA = 4, LAMENTA = 5, SIENTA = 6, CLIP = ['Vende_Espera', 'Vende_Queja', 'Vende_Levanta', 'Vende_Grita', 'Vende_Amenaza', 'Vende_Lamenta', 'Vende_Sienta'];
-const DURA = [0, 2.5, SUBE - .08, 2.6, 2.6, 3.3, BAJA - .08], { hypot, atan2, sin, cos, max, min, exp, PI } = Math;
+const DURA = [0, 2.5, SUBE - .08, 2.6, 2.6, 3.0, BAJA], { hypot, atan2, sin, cos, max, min, exp, PI } = Math;
 export const LUGARES = 3; // cuantos gritos se leen a la vez
 
 // L: [{ x, y, z, g, que, id, q }]. grita({ i, texto, id }): aparece uno; sin texto, se va

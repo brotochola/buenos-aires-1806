@@ -57,8 +57,8 @@ export class Vestido {
   }
   suelta() { this.usa({}); }
   // hora: la de la postura que se puso, que puede ser un poco mas adelante que ahora
-  cae(dt, viento, hora) { this.estrena = false;
-    for (const { d, fis, cuales } of this.telas) { const H = fis.huesos, { M } = this.postura, I = d.inversas;
+  cae(dt, viento, hora, sin = '') { this.estrena = false; // sin: la que no se calcula
+    for (const { cual, d, fis, cuales } of this.telas) { if (cual === sin) continue; const H = fis.huesos, { M } = this.postura, I = d.inversas;
       for (let k = 0; k < cuales.length; k++) for (let c = 0, o = k * 16, s = cuales[k]; c < 16; c += 4) for (let r = 0; r < 4; r++) H[o + c + r] = M[s + r] * I[o + c] + M[s + 4 + r] * I[o + c + 1] + M[s + 8 + r] * I[o + c + 2] + M[s + 12 + r] * I[o + c + 3];
       palos(d.choca, this.lugar, fis.capsulas); fis.opciones.viento = viento; fis.paso(H, fis.capsulas, dt, hora); }
   }

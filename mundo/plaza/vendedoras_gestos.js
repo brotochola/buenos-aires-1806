@@ -21,7 +21,7 @@ const alto = (l, s, o) => { const q = lado(l); return [V(q * (.30 + .05 * sin(s 
 const mezcla = (a, b, k) => a.map((v, i) => v.clone().lerp(b[i], k));
 const pon = (E, l, p, cierra = .25, pulgar = .1) => brazo(E, l, ...p, cierra, pulgar);
 
-export const SUBE = 1.1, BAJA = 1.7; // lo que tardan en pararse y en volver a sentarse
+export const SUBE = 1.1, BAJA = 1.7, COLA = .45; // lo que tardan en pararse y en volver a sentarse. COLA: lo que se quedan asi al final, mientras entra el gesto que sigue. Sin eso la animacion volvia a empezar y se hundian un instante
 const PIE = [[.13, .17], [-.13, .03]], CAD = [0, .905, .08]; // como quedan paradas
 // de sentada a parada: primero sube sobre las rodillas, adelanta el pie izquierdo, se empuja y arrima el otro. k: de 0 a 1
 function seLevanta(E, k, brazos) {
@@ -52,7 +52,7 @@ export const GESTOS = {
     for (const l of ['_l', '_r']) { const q = lado(l); pon(E, l, mezcla(falda(E, l), [V(q * .42, 1.08 + .05 * sin(s * 9 + q), .26), V(q, -.7, -.3), V(q * .45, .75, .45), V(-q * .25, .55, .6)], a), .18); }
   }],
   // se para de golpe
-  Vende_Levanta: [SUBE, (E, t) => seLevanta(E, Math.min(1, t * 1.03), k => { const a = pulso(k, .45, 1, 2, 3), q = pulso(k, .05, .3, .55, .8);
+  Vende_Levanta: [SUBE + COLA, (E, t) => seLevanta(E, Math.min(1, t * (1 + COLA / SUBE)), k => { const a = pulso(k, .45, 1, 2, 3), q = pulso(k, .05, .3, .55, .8);
     for (const l of ['_l', '_r']) { const m = mezcla(falda(E, l, .30 * Math.min(1, k * 2)), [V(lado(l) * .17, .62, .36), V(lado(l), .1, -.4), V(-lado(l) * .1, -.6, .8), V(0, -.9, -.4)], q); pon(E, l, mezcla(m, alto(l, 0, .70), a), .25 + .4 * a); } })],
   // los dos brazos en alto, sacudiendolos, con el cuerpo que acompaña
   Vende_Grita: [2.6, (E, t) => {
@@ -71,5 +71,5 @@ export const GESTOS = {
     for (const l of ['_l', '_r']) { const q = lado(l); pon(E, l, mezcla(mezcla(suelta(l), [V(T.x + q * .125, T.y + .125, T.z + .045), V(q, -.15, .25), V(-q * .7, .62, .05), V(-q * .45, -.75, .1)], a), [V(q * .36, 1.02, .30), V(q, -.5, -.4), V(q * .35, .0, 1), V(0, 1, .15)], b), .28); }
   }],
   // y vuelve a sentarse, rezongando
-  Vende_Sienta: [BAJA, (E, t) => seLevanta(E, 1 - Math.min(1, t * 1.03), k => { for (const l of ['_l', '_r']) pon(E, l, mezcla(falda(E, l, .30 * Math.min(1, k * 2)), suelta(l), pulso(k, .35, .8, 2, 3)), .3); })],
+  Vende_Sienta: [BAJA + COLA, (E, t) => seLevanta(E, 1 - Math.min(1, t * (1 + COLA / BAJA)), k => { for (const l of ['_l', '_r']) pon(E, l, mezcla(falda(E, l, .30 * Math.min(1, k * 2)), suelta(l), pulso(k, .35, .8, 2, 3)), .3); })],
 };
