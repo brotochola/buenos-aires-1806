@@ -161,7 +161,7 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
   let nCarreta = 0; function carreta(yunta) { // sin yunta queda desuncida
     const G = new THREE.Group(), v = 1 + nCarreta++ % 3; /* tres juegos de manchas */ G.userData.mueve = 6; const viste = (o, eje) => { o.traverse(x => { if (x.isMesh) { x.material = mats['c' + x.material.name + v + (eje || '')] ??= madera(x.material, { suelto: v, eje }); x.castShadow = x.receiveShadow = true; } }); return o; }, c = viste(g.carreta.scene.clone()); c.rotation.y = -Math.PI / 2; G.add(c);
     const ruedas = [-1.02, 1.02].map(x => { const w = viste(g.rueda.scene.clone(), 1.15), e = new THREE.Group(), q = new THREE.Group(); w.position.y = -1.15; q.add(w); q.rotation.y = -Math.PI / 2; e.add(q); e.position.set(x, 1.15, 0); e.rotation.x = Math.random() * 6; G.add(e); return e; });
-    if (yunta) for (const x of [-.62, .62]) { const b = F.animal('buey', 'paso'); b.caja.position.set(x, 0, 5.0); G.add(b.caja); } return { caja: G, ruedas };
+    if (yunta) for (const x of [-.62, .62]) { const b = F.animal('buey', 'paso'); b.solido = false; /* su caja es la de la carreta */ b.caja.position.set(x, 0, 5.0); G.add(b.caja); } return { caja: G, ruedas };
   }
   // le avisa a f(persona, x, z, rumbo, lado) cada vez que alguien que camina apoya un pie, a menos de `hasta` metros. lado: 1 el izquierdo, -1 el derecho
   function pisadas(hasta, f) {
