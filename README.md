@@ -8,13 +8,13 @@ Buenos Aires en julio de 1806, en tiempos de las Invasiones Inglesas: la plaza, 
 
 | ![Una laguna en el campo, al atardecer](docs/postales/laguna.jpg)<br>Una laguna en el campo, al atardecer | ![Bajo el arco de la Recova, a la tarde](docs/postales/arco.jpg)<br>Bajo el arco de la Recova, a la tarde |
 |---|---|
-| ![Gallinas en la plaza, a la mañana](docs/postales/gallinas.jpg)<br>Gallinas en la plaza, a la mañana | ![El río y los barcos, al amanecer](docs/postales/rio.jpg)<br>El río y los barcos, al amanecer |
-| ![El payador, en la pulpería](docs/postales/payador.jpg)<br>El payador, en la pulpería | ![La galería del Cabildo, al amanecer](docs/postales/galeria.jpg)<br>La galería del Cabildo, al amanecer |
-| ![Un rancho con su huerta, al atardecer](docs/postales/huerta.jpg)<br>Un rancho con su huerta, al atardecer | ![La pulpería de la plaza, de noche](docs/postales/pulperia.jpg)<br>La pulpería de la plaza, de noche |
-| ![La bandera del Fuerte y la ciudad, al amanecer](docs/postales/bandera.jpg)<br>La bandera del Fuerte y la ciudad, al amanecer | ![Un fogón entre las carretas, en Miserere](docs/postales/fogon.jpg)<br>Un fogón entre las carretas, en Miserere |
-| ![La Recova y el mercado, a la mañana](docs/postales/mercado.jpg)<br>La Recova y el mercado, a la mañana | ![La Sala Capitular, a la luz de las velas](docs/postales/sala.jpg)<br>La Sala Capitular, a la luz de las velas |
+| ![Gallinas en la plaza, a la mañana](docs/postales/gallinas.jpg)<br>Gallinas en la plaza, a la mañana | ![La pulpería de la plaza, de noche](docs/postales/pulperia.jpg)<br>La pulpería de la plaza, de noche |
+| ![La pulpería de campo, al atardecer](docs/postales/campo.jpg)<br>La pulpería de campo, al atardecer | ![La galería del Cabildo, al amanecer](docs/postales/galeria.jpg)<br>La galería del Cabildo, al amanecer |
+| ![El río y los barcos, al amanecer](docs/postales/rio.jpg)<br>El río y los barcos, al amanecer | ![El payador, en la pulpería](docs/postales/payador.jpg)<br>El payador, en la pulpería |
+| ![La bandera del Fuerte y la ciudad, al amanecer](docs/postales/bandera.jpg)<br>La bandera del Fuerte y la ciudad, al amanecer | ![Enlazando en los corrales de Miserere](docs/postales/lazo.jpg)<br>Enlazando en los corrales de Miserere |
+| ![La Sala Capitular, a la luz de las velas](docs/postales/sala.jpg)<br>La Sala Capitular, a la luz de las velas | ![La Recova y el mercado, a la mañana](docs/postales/mercado.jpg)<br>La Recova y el mercado, a la mañana |
 
-Son fotos del juego, sin retocar. Se sacan con `pruebas/postales.mjs`, a más calidad que jugando.
+Son fotos del juego, sin retocar: a lo sumo, recortadas. Se sacan con `pruebas/postales.mjs`, a más calidad que jugando. Son las mismas que pasan mientras carga.
 
 ## Cómo se maneja
 
@@ -141,4 +141,4 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 - [three.js](https://threejs.org), MIT. [Rapier](https://rapier.rs), Apache 2.0. [sab-polyfill](https://github.com/brotochola/sab-polyfill), MIT.
 - Diálogos: [ink](https://github.com/inkle/ink) de inkle, con [inkjs](https://github.com/y-lohse/inkjs), MIT.
 - Los personajes son inventados. El contexto sale de: [esclavos y Defensores de Pobres](https://www.redalyc.org/journal/3801/380162083002/380162083002.pdf) (Rebagliati), [esclavitud a jornal](https://dialnet.unirioja.es/descarga/articulo/5104075.pdf), [aporte documental sobre las invasiones](https://static.buenosaires.gob.ar/sites/default/files/media/document/2015/02/09/548df33596147536c14d28a2b8c351437ca96cf3.pdf) (Instituto Histórico) y Wilde.
-- Tipografías: Homemade Apple (Apache 2.0), Nothing You Could Do y Alegreya (OFL).
+- Tipografías: Homemade Apple (Apache 2.0), Nothing You Could Do, Alegreya e IM Fell DW Pica, la del título (OFL).

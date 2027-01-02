@@ -5,18 +5,15 @@ export const POSTALES = [
   { id: 'laguna', pie: 'Una laguna en el campo, al atardecer' },
   { id: 'arco', pie: 'Bajo el arco de la Recova, a la tarde' },
   { id: 'gallinas', pie: 'Gallinas en la plaza, a la mañana' },
+  { id: 'pulperia', pie: 'La pulpería de la plaza, de noche' },
+  { id: 'campo', pie: 'La pulpería de campo, al atardecer' },
+  { id: 'galeria', pie: 'La galería del Cabildo, al amanecer' },
   { id: 'rio', pie: 'El río y los barcos, al amanecer' },
   { id: 'payador', pie: 'El payador, en la pulpería' },
-  { id: 'galeria', pie: 'La galería del Cabildo, al amanecer' },
-  { id: 'huerta', pie: 'Un rancho con su huerta, al atardecer' },
-  { id: 'pulperia', pie: 'La pulpería de la plaza, de noche' },
   { id: 'bandera', pie: 'La bandera del Fuerte y la ciudad, al amanecer' },
-  { id: 'fogon', pie: 'Un fogón entre las carretas, en Miserere' },
-  { id: 'mercado', pie: 'La Recova y el mercado, a la mañana' },
-  { id: 'sala', pie: 'La Sala Capitular, a la luz de las velas' },
   { id: 'lazo', pie: 'Enlazando en los corrales de Miserere' },
-  { id: 'vereda', pie: 'La vereda norte de la plaza, de noche' },
-  { id: 'campo', pie: 'La pulpería de campo, al atardecer' },
+  { id: 'sala', pie: 'La Sala Capitular, a la luz de las velas' },
+  { id: 'mercado', pie: 'La Recova y el mercado, a la mañana' },
 ]; // en este orden: se alternan ciudad y campo, dia y noche, lugar y detalle
 const DURA = 6500, CLAVE = 'postal1806';
 // capa: donde van las fotos. pie: donde se escribe que se ve. ancho: cuantos puntos tiene la pantalla de ancho. -> { sigue(d), para(), cual() }
