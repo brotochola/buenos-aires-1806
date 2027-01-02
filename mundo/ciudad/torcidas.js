@@ -5,7 +5,7 @@ import { ponLote } from '../../src/dibujo/juntar.js';
 import { memoria, MATERIALES, HUECOS, PUNTOS, INDICES } from './torcer.js';
 import { RADIOS } from './cantos.js';
 
-const SE_VE = 60, PRONTO = 95, SUELTA = 115; // hasta cuantos metros se dibuja (mas alla, lo que se tuerce es menos de un punto de la pantalla), a cuantos se la pide, y a cuantos se deja su hueco para otra. Con estos numeros nunca hay mas de nueve
+const SE_VE = 60, PRONTO = 95, SUELTA = 115; // hasta cuantos metros se dibuja (mas alla, lo que se tuerce es mas o menos un punto de la pantalla), a cuantos se la pide, y a cuantos se deja su hueco para otra. Con estos numeros nunca hay mas de nueve
 // bloques: los de ciudad.js, { i, j, d, cerca, recta, hueco }. d: a cuantos metros esta; cerca: si se la dibuja de cerca; recta: el grupo con lo que la torcida reemplaza
 // pared(nombre): un material que dobla la luz en los cantos y donde la pared se tuerce. comun(nombre): el de las casas derechas. En tejas y pisos la luz torcida no se nota, y cada material nuevo alarga la carga
 export function ponerTorcidas({ grupo, bloques, mapa, plantados, pared, comun, sombra, cambia }) { // cambia(): avisa que una se prendio, para que se rehagan las sombras de lo quieto
