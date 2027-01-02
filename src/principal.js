@@ -134,8 +134,8 @@ const nombre = () => enLugar === -2 ? `Bajo ${bajo.n}` : NOMBRES[enLugar] || '',
 // ---------- cambio de momento: fundido a negro, cambia la luz mientras no se ve, y vuelve. Lo puede llamar cualquier evento de la historia ----------
 let cambiando = null, luzLista = null;
 async function momento(id, mas = {}) {
-  const x = MOMENTOS.find(q => q.id === id); if (!x || cambiando || !lista || charla.charlando()) return; if (x.hora === E.hora && !Object.keys(mas).length) return; cambiando = id; const v = $('velo'), pausa = q => new Promise(r => setTimeout(r, q)), k = MOMENTOS.indexOf(x), dia = charla.pasaElTiempo(k); v.firstElementChild.textContent = x.t; v.lastElementChild.textContent = charla.fecha(); v.classList.toggle('dia', dia); v.classList.add('on'); await pausa(750);
-  Object.assign(E, { hora: x.hora }, mas); O.pinta(); mr.momento(x); fisica.postMessage({ t: 'momento', k }); const lista_ = new Promise(r => { luzLista = r; }); manda({ hora: x.hora, ...mas, aviso: 1 }); await Promise.race([lista_, pausa(6000)]); await pausa(650); v.classList.remove('on'); cambiando = null; guardaLuego();
+  const x = MOMENTOS.find(q => q.id === id); if (!x || cambiando || !lista || charla.charlando()) return; if (x.hora === E.hora && !Object.keys(mas).length) return; cambiando = id; const v = $('velo'), k = MOMENTOS.indexOf(x), dia = charla.pasaElTiempo(k); v.firstElementChild.textContent = x.t; v.lastElementChild.textContent = charla.fecha(); v.classList.toggle('dia', dia); v.classList.add('on'); await respiro(750);
+  Object.assign(E, { hora: x.hora }, mas); O.pinta(); mr.momento(x); fisica.postMessage({ t: 'momento', k }); const lista_ = new Promise(r => { luzLista = r; }); manda({ hora: x.hora, ...mas, aviso: 1 }); await Promise.race([lista_, respiro(6000)]); await respiro(650); v.classList.remove('on'); cambiando = null; guardaLuego();
 }
 const ahora = () => MOMENTOS.findIndex(q => q.hora === E.hora), espera = () => momento(MOMENTOS[(ahora() + 1) % 4].id);
 // ---------- medidas: cada hilo manda las suyas y aca solo se escriben, dos veces por segundo y si se estan viendo ----------

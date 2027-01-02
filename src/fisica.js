@@ -75,8 +75,8 @@ const mojado = (x, z) => enElRio(x, z) > .1 || aLaLinea(RIACHUELO, x, z) < 40 ||
 function sePuede(a, b) { // parado ahi: adentro del mapa, en seco, sin nada que lo toque y sin techo
   const [q, w] = EN(a, b); if (Math.abs(q - a) + Math.abs(w - b) > .1 || CAM?.tapa(a, b) || mojado(a, b)) return false; const h = piso(a, b); parado ??= new RAPIER.Capsule(.5, .32); return !mundo.intersectionWithShape({ x: a, y: h + 1.05, z: b }, QUIETO, parado, undefined, undefined, tubo) && tiro(a, h + 1, b, 0, 1, 0, 30) === 30;
 }
-// ¿se puede salir de ahi? Un patio tapiado no sirve: hay que poder caminar 60 metros. Se prueba de a un metro, derecho hasta chocar y despues doblando. Cada vuelta deja su numero en las celdas, asi un patio se recorre una sola vez
-const LADO = 320, LEJOS = 60, visto = new Uint16Array(LADO * LADO), pila = new Int32Array(LADO * LADO), llega = new Uint8Array(4096); let ronda = 0, cx = 0, cz = 0;
+// ¿se puede salir de ahi? Un patio tapiado no sirve, ni el fondo de una manzana: hay que poder alejarse 150 metros. El fondo de una manzana, descontando las casas, mide hasta 134 en diagonal. Se prueba de a un metro, derecho hasta chocar y despues doblando. Cada vuelta deja su numero en las celdas, asi un patio se recorre una sola vez
+const LADO = 480, LEJOS = 150, visto = new Uint16Array(LADO * LADO), pila = new Int32Array(LADO * LADO), llega = new Uint8Array(4096); let ronda = 0, cx = 0, cz = 0;
 function salida(q, w) {
   const i0 = Math.round(q - cx) + LADO / 2, j0 = Math.round(w - cz) + LADO / 2, k0 = i0 * LADO + j0; if (visto[k0]) return !!llega[visto[k0]]; if (++ronda >= llega.length) return false; llega[ronda] = 0; let n = 0; pila[n++] = k0; visto[k0] = ronda;
   while (n) { const k = pila[--n], i = k / LADO | 0, j = k % LADO; if (Math.hypot(i - i0, j - j0) >= LEJOS) { llega[ronda] = 1; return true; }
