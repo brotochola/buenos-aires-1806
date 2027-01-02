@@ -2,16 +2,16 @@
 // cantos.js dobla la luz en 4 cm y la silueta queda recta; esto cambia la forma. Lo usan manzana.js (las casas del mapa) y src/dibujo/redondas.js (las de plaza.glb). Que es dato y que es supuesto: docs/referencias/paredes.md
 // Hay una sola cuenta por esquina, y depende del lugar y no de la cara: la pared, el zocalo, la cornisa y la vereda se cortan en los mismos planos y se doblan alrededor del mismo eje, asi que nada se despega de nada.
 //
-// Una zona es una esquina: { x, z, na, nb, r, y, de, s }. (x, z): la punta. na y nb: [x, z], hacia donde miran las dos paredes. r: el radio. y: el nivel de la calle. de: desde que alto se redondea (0: desde el piso; mas: abajo hay una tapia o la casa de al lado). s: un numero cualquiera, para que no haya dos iguales
-const GAJOS = 6, TAN = Array.from({ length: GAJOS - 1 }, (_, i) => Math.tan((i + 1) / GAJOS * Math.PI / 2)), // en cuantos pedazos se dobla
+// Una zona es una esquina: { x, z, na, nb, r, y, de, s }. (x, z): la punta. na y nb: [x, z], hacia donde miran las dos paredes. r: el radio. y: el nivel de la calle. de: desde que alto se redondea (0: desde el piso; mas: abajo hay una tapia o la casa de al lado). s: un numero cualquiera, para que no haya dos iguales. gajos y liso, si vienen: en cuantos pedazos, y sin cortar a lo alto, para gastar menos triangulos
+const GAJOS = 6,                      // en cuantos pedazos se dobla
   ALTO = .8, HASTA = 12,              // cada cuantos metros de alto se corta, para que lo gastado cambie, y hasta donde
   VUELO = .34, VEREDA = 1.3,          // hasta cuantos metros afuera de la pared acompaña en redondo (la cornisa sale 27 cm), y donde deja de hacerlo. En el medio esta el cordon, que queda apenas matado
   RAMPA = .5,                         // en cuantos metros de alto pasa de filosa a redonda, cuando no arranca del piso
   GASTA = .055;                       // cuanto se come de mas el canto donde lo rozan la gente y los carros, en partes del radio
 const entre = (v, a, b) => v < a ? a : v > b ? b : v, suave = t => t * t * (3 - 2 * t);
-export function prepara({ x, z, na, nb, r, y, de = 0, s = 0 }) { // C: el eje de la curva. A y B: para volver de (u, v) a metros, aunque las dos paredes no esten a escuadra
-  const det = na[0] * nb[1] - na[1] * nb[0], A = [nb[1] / det, -nb[0] / det], B = [-na[1] / det, na[0] / det], niveles = []; if (de) niveles.push(de, de + RAMPA / 2); for (let h = de ? de + RAMPA : ALTO / 2; h < HASTA; h += ALTO) niveles.push(h);
-  return { cx: x - r * (A[0] + B[0]), cz: z - r * (A[1] + B[1]), na, nb, A, B, r, y, de, s, niveles };
+export function prepara({ x, z, na, nb, r, y, de = 0, s = 0, gajos = GAJOS, liso = 0 }) { // C: el eje de la curva. A y B: para volver de (u, v) a metros, aunque las dos paredes no esten a escuadra
+  const det = na[0] * nb[1] - na[1] * nb[0], A = [nb[1] / det, -nb[0] / det], B = [-na[1] / det, na[0] / det], niveles = []; if (de) niveles.push(de, de + RAMPA / 2); for (let h = de ? de + RAMPA : ALTO / 2; h < HASTA && !liso; h += ALTO) niveles.push(h);
+  return { cx: x - r * (A[0] + B[0]), cz: z - r * (A[1] + B[1]), na, nb, A, B, r, y, de, s, niveles, gajos, TAN: Array.from({ length: gajos - 1 }, (_, i) => Math.tan((i + 1) / gajos * Math.PI / 2)) };
 }
 const gasto = (Z, h) => { const a = Math.sin(h * 2.3 + Z.s * 7.1) * .5 + Math.sin(h * 5.1 + Z.s * 3.7) * .5; return GASTA * (a * .55 + 1.5 * Math.exp(-((h - .75) * (h - .75)) / .8)); };
 // donde queda un punto. lado: 0, su cara sigue a la pared de na; 1, a la de nb. Afuera del cuadrante no se llama. Deja x, y, z en o[d]
@@ -34,10 +34,10 @@ export function redondea(Z, Q, S, nx, ny, nz, queda, curva) {
   filo(Q, S, u); if (!BB) return false; const afueraU = AA; filo(BB, S, v); if (!BB) return false; if (afueraU) queda(afueraU); if (AA) queda(AA); let R = BB;
   // dos tangentes de la cara, para saber hacia donde mira despues de doblarla
   const l = Math.hypot(nx, nz), ax = l > .1 ? nz / l : 1, az = l > .1 ? -nx / l : 0, bx = ny * az, by = nz * ax - nx * az, bz = -ny * ax;
-  const sale = (P, g) => { const lado = g >= GAJOS / 2 ? 1 : 0, G = []; for (let a = 0; a < P.length; a += S) { const x = P[a], y = P[a + 1], z = P[a + 2]; for (let q = 0; q < 2; q++) { const i = q ? bx : ax, j = q ? by : 0, k = q ? bz : az; dobla(Z, x + i * E, y + j * E, z + k * E, lado, F, 0); dobla(Z, x - i * E, y - j * E, z - k * E, lado, F, 3); for (let e = 0; e < 3; e++) F[6 + q * 3 + e] = F[e] - F[3 + e]; }
+  const sale = (P, g) => { const lado = g >= Z.gajos / 2 ? 1 : 0, G = []; for (let a = 0; a < P.length; a += S) { const x = P[a], y = P[a + 1], z = P[a + 2]; for (let q = 0; q < 2; q++) { const i = q ? bx : ax, j = q ? by : 0, k = q ? bz : az; dobla(Z, x + i * E, y + j * E, z + k * E, lado, F, 0); dobla(Z, x - i * E, y - j * E, z - k * E, lado, F, 3); for (let e = 0; e < 3; e++) F[6 + q * 3 + e] = F[e] - F[3 + e]; }
       let gx = F[7] * F[11] - F[8] * F[10], gy = F[8] * F[9] - F[6] * F[11], gz = F[6] * F[10] - F[7] * F[9], m = Math.hypot(gx, gy, gz); if (gx * nx + gy * ny + gz * nz < 0) m = -m; if (Math.abs(m) < 1e-12) G.push(nx, ny, nz); else G.push(gx / m, gy / m, gz / m); dobla(Z, x, y, z, lado, F, 0); P[a] = F[0]; P[a + 1] = F[1]; P[a + 2] = F[2]; } curva(P, G); };
   const enAltura = (P, g) => { if (Math.abs(ny) < .9) for (const h of Z.niveles) { filo(P, S, (Q, a) => Q[a + 1] - Z.y - h); const arriba = BB; if (AA) sale(AA, g); if (!arriba) return; P = arriba; } sale(P, g); };
-  for (let g = 0; g < GAJOS - 1 && R; g++) { filo(R, S, (Q, a) => v(Q, a) - u(Q, a) * TAN[g]); const resto = BB; if (AA) enAltura(AA, g); R = resto; } if (R) enAltura(R, GAJOS - 1); return true;
+  for (let g = 0; g < Z.gajos - 1 && R; g++) { filo(R, S, (Q, a) => v(Q, a) - u(Q, a) * Z.TAN[g]); const resto = BB; if (AA) enAltura(AA, g); R = resto; } if (R) enAltura(R, Z.gajos - 1); return true;
 }
 
 // Lo mismo para todas las caras de una manzana (las de casas.js). m: { material: { p, n, c, e, i } }. Devuelve otro igual, con dos columnas mas en lo que se toco: q, 1 en los puntos de un pedazo doblado, y g, hacia donde mira ahi. n queda como era: con ella se acomoda el dibujo del revoque

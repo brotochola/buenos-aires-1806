@@ -38,6 +38,27 @@ El trapo en una caña, que se ve en las láminas de Vidal, es de las pulperías 
 
 También son supuestos los letreros enteros (el texto, la letra y la tabla pintada), el color de las puertas, que las hojas abrieran hacia adentro, cómo estaba ordenado el cuarto, y que de noche cerraran todos, también las pulperías.
 
+## Quién atendía
+
+Buscado el 2/1/2027, cuando Facundo pidió poder entrar y hablar con un encargado.
+
+| Qué | Dato | De dónde |
+|---|---|---|
+| **Los tenderos** | "Españoles los más". No cocinaban: todos comían de la fonda, que les mandaba la vianda en lata entre las 2 y las 3 de la tarde. Los sábados barrían la calle sus dependientes | [Wilde][7], capítulos I, III y IV. Cuenta lo que vio de chico, unos años después de 1806 |
+| **El que está al frente** | El pulpero, o "al menos con un socio o un dependiente al frente". Es de un estudio sobre la provincia, de 1770 a 1870 | [Virgili, *Pulperías*][9] |
+| **Pulperos y tenderos** | La pulpería la atendía gente "de bajo prestigio"; la tienda, gente de más categoría, a veces el mismo que importaba | [Carrera][10], página 5 |
+| **Los artesanos** | Según los viajeros, negros y castas dominaban todos los oficios de la ciudad. En las zapaterías, la mayoría de los aprendices y oficiales negros libres trabajaba con maestros negros. Libres y esclavos trabajaban juntos | [Johnson, *The Competition of Slave and Free Labor*][11], páginas 415 a 421 |
+| **El gremio de los zapateros** | Su proyecto dejaba afuera a los esclavos como maestros, y el Cabildo lo rechazó | [Johnson][11], página 416 |
+| **Las panaderías** | Estaban entre los que más esclavos tenían, a veces más de treinta. Mezclaban trabajo libre y esclavo | [Johnson][11], páginas 416 y 421 |
+| **La ropa del pulpero** | En mangas de camisa | [pulperia.md](pulperia.md) |
+| **El dueño de cada uno** | Nombre y apellido, del padrón de extranjeros y de otras fuentes | [comercios-por-manzana.md](comercios-por-manzana.md) |
+
+**Lo que se supuso:**
+- **Todos los que hablan son inventados**, con su nombre. Cuando el padrón da el dueño, el que atiende dice que el negocio es de esa persona: no se le hace decir nada a alguien que existió.
+- **Que cierren de noche.** Lo pidió Facundo. No apareció un bando con la hora. Abren al amanecer, a la mañana y al atardecer. La pulpería de la plaza sigue como estaba: abre de noche.
+- **Qué hace cada uno y cómo está vestido:** el tendero y el platero, de chaleco; los de oficio, en camisa; negros, el zapatero, el herrero, el barbero y la que despacha el pan.
+- **Lo que cuentan.** Son chistes y rumores del juego: las cuarenta puntas de chuza, los botones colorados, la plata guardada en lo del platero, el libro francés, el farol obligatorio de noche. Lo que tiene respaldo es lo de la vianda de la fonda, el gremio de zapateros, las panaderías con libres y esclavos y la fonda donde paró Beresford.
+
 ## Lo que falta
 
 - Un bando de Buenos Aires sobre muestras o letreros. Se buscó y no apareció; lo más probable es que esté en los Acuerdos del Cabildo.
@@ -53,3 +74,6 @@ También son supuestos los letreros enteros (el texto, la letra y la tabla pinta
 [6]: https://gutenberg.org/files/42482/42482-0.txt
 [7]: https://biblioteca.org.ar/libros/13067.pdf
 [8]: https://p3.usal.edu.ar/index.php/epocas/article/download/1148/1392/0
+[9]: https://cdsa.aacademica.org/000-006/743.pdf
+[10]: https://anuarioiha.fahce.unlp.edu.ar/article/download/IHAn12d05/pdf_8/6427
+[11]: https://www.cambridge.org/core/journals/international-review-of-social-history/article/competition-of-slave-and-free-labor-in-artisanal-production-buenos-aires-17701815/152136093662B4CE0CBC16413E0E780C

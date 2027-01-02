@@ -2791,3 +2791,89 @@ Entraron los diez: ombú, higuera, tala, ceibo, membrillo, sauce, naranjo, limon
 **Cómo se prueba.** `node pruebas/arboles.mjs` compara la silueta de cada árbol de lejos con la del de cerca, sin navegador y en cinco segundos. Hoy tapan entre el 94 y el 106 %. Si alguien toca un árbol de cerca y se olvida de rehacer los de lejos, avisa. Además se miraron en el juego en los cuatro momentos del día y en calidad liviana, media y alta. De noche, el color de cerca y el de lejos se llevan como mucho 5 puntos de 255. Al atardecer la diferencia es un poco mayor que de día: el ombú y el tala se aclaran un 14 % al pasar a la versión de lejos.
 
 **Lo que queda.** La parra, el jazmín, la madreselva y el clavel tienen el mismo problema del aire entre las hojas, pero en negro: de lejos se oscurecen (tarea 113).
+
+## 109. Se entra a los negocios
+
+Facundo vio los negocios y pidió poder entrar, que adentro haya un encargado con quien hablar, como el de la pulpería, y que de noche cierren. Ahora se entra a los 227.
+
+![Adentro de la tienda de telas](devlog/109-adentro.jpg)
+
+**Quién atiende.** Hay 26 oficios, uno por letrero: el tendero, el pulpero, la que despacha el pan, el zapatero, el herrero, el platero, el boticario, y así. Cada uno tiene su saludo, lo suyo para contar y una seña para la libreta. Cuando el padrón de 1806 dice de quién era el negocio, el que atiende lo nombra como dueño. El que atiende es siempre inventado, así no se le hace decir nada a alguien que existió. Lo que es dato y lo que es supuesto: [tiendas.md](referencias/tiendas.md#quién-atendía).
+
+![La charla](devlog/109-charla.jpg)
+
+**De noche cierran.** Con las hojas cerradas no se pasa. Si a uno lo agarra la hora adentro, aparece en la vereda. La pulpería vieja de la plaza sigue abriendo de noche, como antes.
+
+![De noche](devlog/109-noche.jpg)
+
+**Cómo está hecho.**
+- **Dieciocho cuerpos para 227 negocios.** Cada cuerpo se muda al negocio más cercano de su oficio, y se ve desde 24 m. Quién es cada uno sale del negocio y no del cuerpo: el mismo zapatero está siempre en la misma zapatería. El reparto se hace cada 2,5 m caminados y no crea nada.
+- **Las paredes.** La física tenía las casas macizas. Al cargar se recortan la puerta y el cuarto: se miran 482.452 triángulos y se tocan 3.022, en 127 ms. Las mallas de los negocios tardan 23 ms más: 44.460 triángulos de día y 16.344 de noche. Son dos mallas, y a la hora de cerrar se cambia una por otra. Números de la máquina de la nube, en el hilo de la física.
+- **Los muebles.** Algunos se corrieron para que se pueda llegar hasta el que atiende. `tiendas.bin` pasó de 7,35 a 8,76 MB, porque ahora lo del fondo se ve de cerca y lleva más detalle.
+- **La luz.** Las paredes de cal se veían azules: lo de adentro solo recibía la luz del cielo. Ahora suma, ya horneada, la que rebota en la calle y en las baldosas. Cuánta, está puesto a ojo.
+
+![La panadería, la armería, una pulpería y la tienda de telas desde la vereda](devlog/109-cuatro.jpg)
+
+**Lo que salió mal.**
+- **Manchas negras entre las telas.** Ya estaban en el juego. Donde una superficie se junta en un punto, la dirección de la cara daba cero, y la placa la pinta negra. Eran 2.388 puntos solo en la tienda de telas. Ahora no queda ninguno en los 17.
+- **Los zunchos de los barriles** se mezclaban con la madera. También estaba de antes. Salen 4 mm más.
+- **El señor sin levita tenía las mangas rotas:** su camisa solo existía donde la levita no la tapaba. Ahora lleva la camisa entera del hombre, pasada a su esqueleto. Los escribanos del Cabildo usan el mismo cuerpo, así que también cambian; falta mirarlos.
+- **El rebozo de la panadera** se abría al apoyar las manos. Lleva el que ya estaba rehecho para la calle.
+- **Cinco negocios de la plaza se podían atravesar de noche:** al recortar se había sacado la pared de al lado. De noche se cierra también el cuarto.
+
+**Lo que se probó.** `pruebas/negocios.mjs` camina con la física de verdad: se entra a los 227 de día y se llega a menos de 1,2 m del que atiende, y de noche no se entra a ninguno. Las charlas se recorrieron enteras, en los 227 negocios y en tres momentos del día: 8.289 renglones, y todas terminan.
+
+**Dónde verlo suelto:** en `prototipos/tiendas.html`, con el botón "Entrar o salir". Ahí no hablan: la charla anda en el juego.
+
+**Falta medir los cuadros por segundo con placa de video.**
+
+## 112. Las esquinas, redondas de verdad
+
+Facundo, mirando la ciudad: "las aristas de las casas en las esquinas siguen súper rectas y filosas, pensé que lo habíamos resuelto". Y al trepar una tapia del campo: "esa pared además debería no tener aristas tan filosas".
+
+Tenía razón. **Lo del capítulo 90 doblaba la luz, no la pared:** en los últimos 4 cm de cada canto el sombreador hacía de cuenta que la cara giraba, pero el contorno contra el cielo seguía siendo un ángulo recto. Las casas de la plaza, que vienen del modelo de Blender, no tenían ni eso. Ahora cambia la forma.
+
+![Antes y después](devlog/112-antes-despues.jpg)
+
+**Qué se redondeó.**
+
+| Qué | Radio | Dónde está |
+|---|---|---|
+| Las casas de la ciudad | 26 a 42 cm en la cal, 16 a 26 en el ladrillo, 20 a 32 en los ranchos | `mundo/ciudad/esquinas.js` |
+| Las tapias de la ciudad, en la esquina | 34 a 50 cm | el mismo |
+| Las 285 puntas de las casas de la plaza | 10 a 42 cm | `src/dibujo/redondas.js`, al cargar y sin Blender |
+| Las casas de campo | 24 a 38 cm | `puntasDe()`, en `mundo/oeste/casas.js` |
+| Las tapias de las quintas | El borde de arriba entero y cada punta, en media vuelta | `mundo/oeste/tapia.js` |
+
+Los centímetros son un supuesto: [paredes.md](referencias/paredes.md).
+
+![Una esquina de la plaza, de cerca](devlog/112-plaza.jpg)
+
+**Cómo funciona.** Hay una sola cuenta por esquina, que depende del lugar y no de la cara. La pared, el zócalo, la cornisa y el borde de la vereda se cortan en los mismos planos y se doblan alrededor del mismo eje, así que nada se despega de nada. A la altura en que roza la gente, el canto está un poco más comido. Si la casa de al lado es más baja, se redondea desde donde termina para arriba.
+
+**Las tapias del campo** eran cajas de tres metros puestas en fila, y se veía el corte entre una y otra. Ahora cada tramo termina en media vuelta: en una tapia seguida queda escondida adentro del siguiente, y en una esquina o donde se corta es la punta redonda. El dibujo de la tierra pasa de un tramo al otro.
+
+![Una tapia de las quintas](devlog/112-tapia.jpg)
+
+**Lo que salió mal.**
+- **La cornisa quedaba con una muesca en la punta.** En el modelo de la plaza cada lado termina por su cuenta. Ahora se alargan hasta tocarse en diagonal.
+- **El revoque se cortaba en el filo.** El dibujo de cada pared empezaba en cualquier lado. Ahora el de una sigue al de la otra. Una casa da la vuelta entera y no cierra justo: en la plaza quedan 23 puntas con el corte, todas arriba del techo del vecino.
+- **El sol se cortaba de golpe en la mitad de la curva,** como si siguiera filosa. Para saber si un punto está a la sombra, three.js lo separa un poco de la pared, hacia donde mira la cara. La cara seguía diciendo que miraba para el lado de antes, y medio arco se separaba para adentro. Costó encontrarlo, porque parecía un problema de la luz horneada.
+- **La luz horneada también saltaba:** cada pared tiene la suya. En la curva se mezclan las dos.
+- **Un pilar blanco suelto en algunas esquinas.** Ya estaba de antes: era un relleno entre la casa y la punta de la manzana. Se sacó.
+
+**Los números.** Contados sin placa de video, en la máquina de la nube:
+
+| Qué | Antes | Ahora |
+|---|---|---|
+| Triángulos de las 120 manzanas vistas de cerca | 1.555.312 | 1.924.438 |
+| Armar una manzana, en el hilo aparte | 44 ms | 69 ms |
+| Memoria de las nueve manzanas de cerca | 23,8 MB | 27,9 MB |
+| Una casa de campo, en promedio | 323 triángulos | 546 |
+| Un tramo de tapia del campo | 20 triángulos | 420 a menos de 22 m, 92 más lejos |
+
+De las manzanas, solo las nueve de alrededor están en la versión de cerca: a más de 60 m se ve la de antes, con la punta recta, y ahí la diferencia es de un punto de la pantalla. **Falta medir los milisegundos con placa de video** (tarea 116).
+
+**Lo que se probó.** `huecos.mjs` da 0. `encimadas.mjs` da lo mismo que antes. `torcidas.mjs`: lo apoyado en un frente se separa 1,54 cm como mucho, igual que antes. Los 227 negocios siguen con su hueco bien. Se rehicieron los lugares de los carteles y de los pájaros.
+
+**Lo que queda derecho:** el Cabildo, la Recova, el Fuerte y las iglesias, que levantaron maestros de obra. La física también sigue con la punta recta: son pocos centímetros.
