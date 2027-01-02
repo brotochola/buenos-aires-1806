@@ -16,6 +16,6 @@ const N = {
   fogon: [.55, 2, 35], brasero: [.3, 1, 12], llama: [.3, 1, 12], fritura: [.35, 1.2, 15],
   pulperia_gente: [.55, 4, 50], guitarra: [.7, 3, 60, 0], vaso: [.35, 1.2, 18, .08], servir: [.35, 1, 12, .05], naipes: [.3, 1, 12, .06], banco: [.45, 1.5, 22, .08], mate: [.25, .8, 7, .05],
   porton: [.7, 3, 90, .05], bisagra: [.4, 2, 40, .08], reja: [.6, 3, 70, .05], cerrojo: [.45, 1.5, 25, .04], golpea: [.7, 3, 70, .03], casco_barco: [.5, 5, 90], bote: [.5, 4, 90], soga_barco: [.4, 3, 50, .08],
-  taba_cae: [.4, 1.5, 22, .08], lazo_gira: [.4, 2, 40, .05], lazo_tira: [.5, 2, 45, .05], rebenque: [.6, 3, 80, .06], tunel: [.5], cuarto: [.25], cadena: [.5, 2, 45, .06], reloj: [.5, 3, 40], calle_gente: [.35], tos: [.45, 1.5, 25, .08], chifla: [.7, 5, 140, .05], chicos: [.4, 20, 200], pregon: [.7, 5, 130, .03], candombe: [.4, 60, 800], 'cañon': [1, 100, 3000, .03], tambor: [.8, 10, 350], fusil: [.45, 1.5, 25, .06],
+  taba_cae: [.4, 1.5, 22, .08], lazo_gira: [.4, 2, 40, .05], lazo_tira: [.5, 2, 45, .05], rebenque: [.6, 3, 80, .06], tunel: [.5], cuarto: [.25], cadena: [.5, 2, 45, .06], reloj: [.5, 3, 40], calle_gente: [.35], tos: [.45, 1.5, 25, .08], chifla: [.7, 5, 140, .05], chicos: [.4, 20, 200], pregon: [.7, 5, 130, .03], candombe: [1, 7, 330, 0], 'cañon': [1, 100, 3000, .03], tambor: [.8, 10, 350], fusil: [.45, 1.5, 25, .06],
   mapa_abre: [.5], marca: [.4], hoja: [.4] };
 export const nivel = s => { const b = s.forma === 'cama' ? CAMA : s.forma === 'vuelta' ? VUELTA : GOLPE, n = N[s.id] || []; return b.map((v, i) => n[i] ?? v); };

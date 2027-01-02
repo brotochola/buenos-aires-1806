@@ -14,6 +14,7 @@
     "aves": "node mundo/animales/ubicar.mjs && node mundo/animales/costa.mjs",
     "rincones": "node mundo/vida/rincones.mjs",
     "tiendas": "node mundo/tiendas/pinta.mjs && node mundo/tiendas/armar.mjs && node mundo/tiendas/tarjetas.mjs",
+    "cuartos": "python blender/cuartos/cuartos.py",
     "ver": "node pruebas/servidor.mjs",
     "dev": "node pruebas/servidor.mjs",
     "start": "node pruebas/servidor.mjs"

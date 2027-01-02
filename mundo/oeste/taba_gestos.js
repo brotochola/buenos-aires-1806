@@ -4,7 +4,7 @@
 import { V, X, Y, curva, pulso, cabeza, brazo } from '../pulperia/posturas.js';
 const { sin, cos } = Math, lado = l => l === '_l' ? 1 : -1;
 // de pie, con la cadera y los pies donde se pida. dobla: cuanto se inclina el tronco. gira: hacia su izquierda. pies: [x, z, cuanto lo levanta, cuanto sube el talon]
-function planta(E, cad, dobla, gira, pies) {
+export function planta(E, cad, dobla, gira, pies) {
   E.cadera(...cad); E.gira('pelvis', X, dobla * .45); E.gira('pelvis', Y, gira * .3); for (const [n, k] of [['spine_01', .22], ['spine_02', .18], ['spine_03', .15]]) { E.gira(n, X, dobla * k); E.gira(n, Y, gira * .23); }
   ['_l', '_r'].forEach((l, i) => { const [x, z, y = 0, t = 0] = pies[i], s = lado(l); E.alcanza('thigh' + l, 'calf' + l, 'foot' + l, V(x, .085 + y + t * .10, z), V(s * .14, .1, 1)); E.apunta('foot' + l, 'ball' + l, V(s * .22, -.42 - t * 1.5, 1)); });
 }

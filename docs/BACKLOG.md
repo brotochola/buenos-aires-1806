@@ -11,12 +11,16 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 1/1/2027.
 | # | Tarea | Está lista cuando |
 |---|---|---|
 | 80 | **Las habas cambian de forma al alejarse un metro** (Facundo, en una quinta del vado). Arreglado, junto con las demás plantas bajas (capítulo 61 del devlog). Ya está publicado | Facundo lo mira y dice que sí |
+| 122 | **La historia: llegar de Tucumán, alquilar un cuarto y juntar naranjas** (Facundo, 2/1/2027). Está jugable en [su página](../prototipos/historia.html) (capítulo 116 del devlog). Falta que Facundo la pruebe y después pasarla al juego, con el calendario y la memoria que arma la tarea de los vecinos que hablan | Se juega de punta a punta dentro del juego |
 | 105 | **Medir cuánto cuestan los ranchos nuevos,** con placa de video (capítulo 93 del devlog). Ya están publicados y a Facundo le gustaron | Están los números de antes y de después, en el devlog |
 | 107 | **Medir cuánto cuestan las quintas nuevas,** con placa de video. Son 1.345 casas de material contra 628, y 588 mil triángulos contra 157 mil (capítulo 94 del devlog). A Facundo le gustaron; de la fluidez no dijo nada | Están los números de antes y de después, en el devlog |
-| 120 | **Medir cuánto cuestan los vecinos de la calle,** con placa de video (capítulo 115 del devlog): los milisegundos del dibujo en San José, con 140 personas | Están los números de antes y de después, en el devlog |
+| 129 | **Medir cuánto cuestan los vecinos de la calle,** con placa de video (capítulo 120 del devlog): los milisegundos del dibujo en San José, con 140 personas | Están los números de antes y de después, en el devlog |
 | 119 | **Medir cuánto cuestan las esquinas redondas,** con placa de video (capítulo 114 del devlog): en la plaza, en una calle del centro y en una quinta | Están los números de antes y de después, en el devlog |
 | 117 | **Medir cuánto cuesta trepar, caer y chocarse** (capítulos 110 y 112 del devlog), con placa de video | Están los números de antes y de después, en el devlog |
 | 118 | **Medir cuánto cuestan las gaviotas de la costa y los cuerpos de los animales,** con placa de video (capítulo 113 del devlog). Hay 706 gaviotas donde había 28 | Están los números de antes y de después, en el devlog |
+| 120 | **Medir cuánto cuestan el puerto y la espuma** (capítulo 115 del devlog), con placa de video | Están los números de antes y de después, en el devlog |
+| 121 | **Hablar con la gente del puerto y que se oigan los remos.** Los cargadores, los que manejan las carretillas y los pasajeros todavía no conversan. El sonido de los remos está en la lista (`bote`), sin usar | Se conversa con ellos, y los botes se oyen al acercarse |
+| 123 | **Medir cuánto cuestan las charlas de los vecinos** (capítulo 119 del devlog), con placa de video | Están los números de antes y de después, en el devlog |
 | 114 | **Que el ombú cueste menos de cerca** (Facundo: "por ahora dejalo así"). Parado a 28 metros, él solo le lleva a la placa 1 milisegundo de los 9,2 del cuadro. Son 28.900 triángulos, y a esa distancia se dibuja entero. Al sauce, al naranjo y a los duraznos ya se les hizo una versión de media distancia; el ombú no la tiene (capítulo 108 del devlog) | En el mismo lugar cuesta bastante menos, medido con `node pruebas/placa.mjs`, y no se nota el cambio |
 | 113 | **La parra, el jazmín, la madreselva y el clavel se oscurecen al alejarse.** En su foto de hojas (`mundo/plantas/hojas.webp`) los huecos entre hoja y hoja son negros, y de lejos se mezclan con el verde. Es lo mismo que les pasaba a los árboles (capítulo 108 del devlog) | De lejos tienen el mismo color que de cerca |
 | 57 | **Probar los controles de "Campo"** de la depuración (T, Dibujo) uno por uno |
@@ -40,6 +44,9 @@ Nada de esto frena el resto, salvo donde se aclara.
 | # | Tarea | Está lista cuando |
 |---|---|---|
 | 112 | **Los sonidos que faltan** (Facundo): la carreta en el vado, la llama de la antorcha y el cuarto cerrado, sin grabación que sirva en la [lista entera](referencias/sonidos.md). Y el aguatero y los centinelas, que tienen sonido pero no están en el juego (capítulo 105 del devlog) | Están las tres grabaciones, y está medido lo que cuesta todo en la computadora de Facundo |
+| 125 | **Ponerles voz a las charlas de los vecinos** (Facundo: "después les ponemos audio, por ahora no"). Son 124 charlas, en `recursos/dichos/charlas.txt` | Se los oye hablar mientras se lee el texto |
+| 126 | **La bandera del Fuerte según el día.** Hoy es siempre la española, pero del 28 de junio al 12 de agosto flameó la inglesa | Cambia con la fecha, sin que se note |
+| 127 | **Que los vecinos se acuerden de lo que uno les hizo,** además de lo que hablaron: si les pateó la fruta o los llevó por delante. El lugar para guardarlo ya está en `src/pagina/memoria.js` | Al hablarles después, lo mencionan |
 | 11 | **Entrar a los ranchos** donde vive gente. Hoy se entra solo a las taperas, que están vacías (capítulo 93 del devlog) | Se entra al menos a uno, con sus cosas adentro |
 | 13 | **Gente mejor de cerca** | La ropa tiene arrugas, costuras y mugre, y hay más caras |
 | 14 | **Gauchos de la época** | Los hay a pie y a caballo, como en la [pintura de Pueyrredón](referencias/pueyrredon-un-alto-en-la-pulperia-c1860.jpg), con ropa de 1806 |
@@ -56,7 +63,7 @@ Anotado el 1/1/2027 a pedido de Facundo. **No se empieza ninguna hasta que él l
 | # | Tarea | Está lista cuando |
 |---|---|---|
 | 91 | **El empedrado, donde estaba** (Facundo). Hoy la piedra rodea la Recova y pasa por abajo del arco. Del lado del Fuerte va en una faja bajo el mercado, separada de la Recova; abajo del arco va barro con huellas. Del lado del Cabildo queda como está | Desde el lugar de Vidal, las vendedoras están sobre piedra y el borde se ve neto, como en su lámina |
-| 121 | **Más cosas de la calle de 1806** ([ficha](referencias/vecinos.md)): pedir fuego del cigarro, sacarse el sombrero al saludar y al pasar por una iglesia, los changadores en la esquina, el pulpero parado en la puerta, las calles vacías de la siesta | Se ven en la calle, cada una con su fuente |
+| 130 | **Más cosas de la calle de 1806** ([ficha](referencias/vecinos.md)): pedir fuego del cigarro, sacarse el sombrero al saludar y al pasar por una iglesia, los changadores en la esquina, el pulpero parado en la puerta, las calles vacías de la siesta | Se ven en la calle, cada una con su fuente |
 | 111 | **Los negocios que faltan.** Hay 227: 186 en la ciudad y 41 alrededor de la plaza y en la Recova ([ficha](referencias/tiendas.md)). Quedan afuera 24 de las orillas, donde el centro no tiene casas, y dos que no encontraron una ventana libre cerca. Además: medir con placa, también con los encargados adentro, y que los peatones esquiven los barriles de la vereda | Las orillas tienen sus negocios, y los cuadros por segundo no bajan en la computadora de Facundo |
 | 115 | **Comprar en los negocios.** Ya se entra y se habla con el que atiende. Falta inventar la plata, los precios y dónde se guardan las cosas. En la Recova vendían ropa barata, sobre todo a marineros | Se le compra algo al que atiende y queda guardado |
 | 92 | **Piedras redondas.** Las de hoy son cuadradas y en hileras, de fines del siglo XIX. Va junto con la 91: es el mismo piso | Son cantos redondos y desparejos, de 15 a 30 cm, tirando a gris, como en las láminas de Bacle |
@@ -66,7 +73,6 @@ Anotado el 1/1/2027 a pedido de Facundo. **No se empieza ninguna hasta que él l
 | 97 | **El farolero, el vendedor de escobas y el panadero a caballo** | Andan por el centro. El farolero, con su escalera, sale al atardecer |
 | 98 | **Miradores** sobre algunas azoteas | Desde el río la ciudad se ve baja y despareja, como en la acuarela de Pellegrini |
 | 100 | **Postes y zócalo de la Recova:** postes de madera cerca de los arcos. El zócalo negro es dudoso, porque sale de un cuadro de 1829 | Los postes están, y Facundo decidió si va el zócalo |
-| 99 | **Un candombe** de domingo, en un baldío del sur. Primero, buscar una fuente más cercana a 1806 | Está la fuente, y hay gente que toca y baila |
 
 ## Para arreglar
 
@@ -74,6 +80,7 @@ Anotado el 1/1/2027 a pedido de Facundo. **No se empieza ninguna hasta que él l
 |---|---|---|
 | 24 | **Aduana, Coliseo, Consulado y Casa de la Virreina,** sin comparar con imágenes | Se corrigieron mirando las imágenes de la tarea 7 |
 | 31 | **Las paredes de la pulpería de campo,** por dentro, tienen manchas cuadradas de revoque caído | Las manchas tienen bordes irregulares, como en la plaza |
+| 128 | **Las charlas se leen a través de una pared** si uno está del otro lado a menos de siete metros | No se ve el texto de alguien que no se ve |
 
 ## Para confirmar con fuentes
 
@@ -99,7 +106,7 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **122**: los del 91 al 110 que no están acá los usan otras ramas. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **131**: los del 91 al 110 que no están acá los usan otras ramas. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).

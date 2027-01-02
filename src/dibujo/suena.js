@@ -24,7 +24,7 @@ const CABILDO = [-31, 27, -152], REPICAN = [['campana_grande', 95, 20, -114], ['
 const DICEN = { caballo: ['resoplido', 'relincho', .12], burro: ['rebuzno', null, 0], vaca: ['vaca', null, 0], buey: ['vaca', 'cencerro', .6], toro: ['toro', null, 0], ternero: ['ternero', null, 0], oveja: ['oveja', null, 0], chancho_lanudo: ['chancho', null, 0], pavo: ['pavo', null, 0], pato: ['pato', null, 0], gaviota: ['gaviota', null, 0], paloma_barrada: ['paloma', null, 0], garza_mora: ['garza', null, 0], rata: ['rata', null, 0] };
 const CADA = { caballo: 11, burro: 55, vaca: 12, buey: 9, toro: 16, ternero: 18, oveja: 9, chancho_lanudo: 5, pavo: 10, pato: 8, gaviota: 6, paloma_barrada: 9, garza_mora: 40, rata: 14 }, OYE = 90;
 // lugares de la tabla de fuentes
-const L_BANDERA = 0, L_RIO = 1, L_ARROYO = 4, L_HOJAS = 5, L_PASTO = 8, L_RUEDAS = 9, L_GUITARRA = 15, L_BRASERO = 16, L_RELOJ = 17, L_GENTE = 18, L_LAGUNA = 19, L_EJES = 20, L_AVES = 26, L_FIJOS = 28, BAJO = -4000; // BAJO: a los tuneles se los corre para abajo, y asi lo de la ciudad no se oye
+const L_BANDERA = 0, L_RIO = 1, L_ARROYO = 4, L_HOJAS = 5, L_PASTO = 8, L_RUEDAS = 9, L_GUITARRA = 15, L_BRASERO = 16, L_RELOJ = 17, L_GENTE = 18, L_LAGUNA = 19, L_EJES = 20, L_AVES = 26, L_TAMBORES = 27, L_FIJOS = 28, BAJO = -4000; // BAJO: a los tuneles se los corre para abajo, y asi lo de la ciudad no se oye
 const al = (a, b) => a + Math.random() * (b - a);
 
 export async function ponerSonidos({ S, E, V, HAB, arboles, fogones, moscas, bandera, barcos }) {
@@ -80,6 +80,7 @@ export async function ponerSonidos({ S, E, V, HAB, arboles, fogones, moscas, ban
     if ((lento -= dt) < 0) { lento = .25; cerca(); } for (let i = 0; i < carros.length; i++) rueda(carros[i], dt);
     if (toca) { mesa(dt, toca); K.fuente(L_GENTE, n.pulperia_gente, toca.x - 1, toca.y, toca.z - 2, 1, 1, adentro ? .55 : .85); K.fuente(L_GUITARRA, n.guitarra, toca.x, toca.y, toca.z, 1, 1, adentro ? 0 : .35); K.fuente(L_BRASERO, n.brasero, toca.x + 1, toca.y, toca.z + 1, 1, 1, adentro ? 0 : .6); } else { K.calla(L_GUITARRA); K.calla(L_BRASERO); K.calla(L_GENTE); }
     if (golpesReloj && (tReloj -= dt) < 0) { golpesReloj = 0; K.golpe(n.campana_cabildo, CABILDO[0], CABILDO[1], CABILDO[2]); } if (tReza > 0 && (tReza -= dt) <= 0) { const r = (Math.random() * 3) | 0, q = REPICAN[d > 2000 ? 3 : r]; if (hora & (AMANECE | TARDE)) K.golpe(n.repique, 300, 15, -620, 1); K.golpe(n[q[0]], q[1], q[2], q[3]); }
+    { const b = HAB?.candombe; if (b && b.suena && n.candombe !== undefined) K.fuente(L_TAMBORES, n.candombe, b.tambores.x, b.tambores.y, b.tambores.z, 1, 1, adentro, b.t); else K.calla(L_TAMBORES); } // los tambores van con el reloj del juego: cada golpe suena cuando la mano cae
     ambiente(dt); trabajan(dt); hablan(dt); bandadas(); juegan(dt);
     if (yo) { const dx = yo.x - yoX, dz = yo.z - yoZ, l = Math.sqrt(dx * dx + dz * dz); yoX = yo.x; yoZ = yo.z; if (l >= 2) { pieY = alto; cae = rapido = 0; } /* salto a otro lugar */ else { aterriza(alto, yo.x, yo.z, dt); yoD += l; const v = l / Math.max(dt, .004), largo = v > 2.5 ? 1.15 : .72; if (yoD > largo) { yoD = 0; const q = pisa(yo.x, yo.z, alto); K.golpe(q, yo.x, alto, yo.z, v > 2.5 ? 1 : .75); if (v > 2.5) K.golpe(n.ropa, yo.x, alto + 1, yo.z); } } }
     S.commit('golpes');

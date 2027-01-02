@@ -71,7 +71,7 @@ La mula no va en el juego (decisión de Facundo), así que el panadero va a caba
 ## Para las tareas 17, 19 y 99
 - **Tertulia:** sillas y sofá contra la pared, cuadros colgados muy alto, una imagen religiosa, mate, una criada en la puerta. Son de 1831: sirven para la sala, no para la ropa.
 - **Alameda:** una hilera pareja de árboles bajos y bancos, en Pellegrini (1834) y Carlsen (1845). En 1806 los árboles eran más chicos ([naturaleza.md](naturaleza.md)).
-- **Candombe:** los domingos, en casas o baldíos del sur, con tambores ([Continuemos Estudiando][2]). El cuadro de Boneo es de la época de Rosas. Falta una fuente más cercana a 1806.
+- **Candombe:** ya está en el juego. Dónde, cuándo y con qué tambores: [candombe.md](candombe.md).
 
 ## Qué no copiar
 - **La Pirámide de Mayo:** es de 1811.

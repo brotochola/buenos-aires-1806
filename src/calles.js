@@ -77,9 +77,14 @@ export function ponCalles(L, G, { ve, pone, saca, pared, pisa, libre, RIN = null
   function cruza(g) {
     for (const o of GENTE) { if (o === g || !o.puesto || o.para > 0 || n < o.libre || mellizos(g, o) || Math.cos(o.g - g.g) > -.3) continue; const d = (o.x - g.x) ** 2 + (o.z - g.z) ** 2; if (d > 3.6 || d < .5) continue; const r = Math.random(); if (r < .3) g.libre = o.libre = n + 600; else { charlan(g, o); if (r < .6) { g.saluda = o.saluda = true; g.para = o.para = DURA_SALUDA; } else g.para = o.para = al(14, 45); } return; }
   }
-  function charlan(g, o) { g.con = o; o.con = g; g.libre = o.libre = n + 60 * 75; g.saluda = o.saluda = false; g.turno = 1; o.turno = 0; g.cambia = o.cambia = n + 60 * al(4, 9); }
+  function charlan(g, o) { g.con = o; o.con = g; g.libre = o.libre = n + 60 * 75; g.saluda = o.saluda = g.juntos = o.juntos = false; g.turno = 1; o.turno = 0; g.cambia = o.cambia = n + 60 * al(4, 9); }
   // de quien es la palabra. Se sortea cada cuatro a nueve segundos, o la da el que arma los dialogos: quien habla, por su numero en la lista, y cuantos segundos tarda
-  const habla = (g, seg) => { const o = g.con; if (!o) return; g.turno = 1; o.turno = 0; g.cambia = o.cambia = n + 60 * seg; }, turno = (i, seg) => { const g = GENTE.find(g => g.n === i); if (g) habla(g, seg); };
+  const habla = (g, seg) => { const o = g.con; if (!o) return; g.turno = 1; o.turno = 0; g.cambia = o.cambia = n + 60 * seg; };
+  // cada renglon de una charla escrita (src/dibujo/dichos.js) le da la palabra al que lo dice. Dos que estaban parados cada uno por su lado quedan charlando hasta que se termina (seg en 0). El que esta contra la pared no se despega
+  const turno = (i, j, seg) => { let g = null, o = null; for (const q of GENTE) { if (q.n === i) g = q; else if (q.n === j) o = q; } if (!g?.puesto || !o?.puesto) return;
+    if (!seg) { if (g.con === o && g.juntos) { g.con = o.con = null; g.juntos = o.juntos = false; } return; }
+    if (g.con !== o) { if (g.con || o.con || !(g.para > 0 && o.para > 0) || contraPared(g.hace) || contraPared(o.hace)) return; charlan(g, o); g.juntos = o.juntos = true; }
+    habla(g, seg + .6); g.para = Math.max(g.para, seg + 1.5); o.para = Math.max(o.para, seg + 1.5); };
   // lo que se ve que hace, para la columna `hace`. Lo primero es la oracion: al toque de la campana de la tarde se para todo el mundo (docs/referencias/vecinos.md)
   const haceAhora = g => n >= g.rezaDe && n < g.rezaA ? REZA : g.para > 0 ? g.con ? g.saluda ? SALUDA : g.turno ? HABLA : OYE : g.hace : g.modo;
   const oracion = (L, falta) => { for (const g of L) { if (g.jinete || g.boyero || enElPiso(g.hace)) continue; g.rezaDe = n + falta * 60 + Math.floor(Math.random() * 70); g.rezaA = g.rezaDe + DURA_REZA * 60; } };
