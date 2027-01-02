@@ -9,13 +9,16 @@ const TOPE = .25,  // en una pieza angosta (un escalon de la cornisa), a lo sumo
 // un abanico de triangulos seguidos es una cara: le pasa a hace() los numeros de sus puntos
 export function porCara(g, hace) { const L = []; for (let t = 0; t < g.i.length;) { const a = g.i[t]; L.length = 0; L.push(a, g.i[t + 1]); while (t < g.i.length && g.i[t] === a && (L.length === 2 || g.i[t + 1] === L[L.length - 1])) { L.push(g.i[t + 2]); t += 3; } hace(L); } }
 
+// hacia donde mira un pedazo de esquina doblado (esquinas.js), que ahi no es lo que dice n. Lo deja en N[o]
+function deCara(p, l, N, o) { let x = 0, y = 0, z = 0; for (let i = 0; i < l.length; i++) { const a = l[i] * 3, b = l[(i + 1) % l.length] * 3, e = l[0] * 3, ax = p[a] - p[e], ay = p[a + 1] - p[e + 1], az = p[a + 2] - p[e + 2], bx = p[b] - p[e], by = p[b + 1] - p[e + 1], bz = p[b + 2] - p[e + 2]; x += ay * bz - az * by; y += az * bx - ax * bz; z += ax * by - ay * bx; } const m = Math.hypot(x, y, z) || 1; N[o] = x / m; N[o + 1] = y / m; N[o + 2] = z / m; }
+
 // L: [[material, g], ...], con g como en casas.js ({ p, n, i }). donde(x, z): si ahi vale la pena, porque a mas de 25 metros un canto no se ve
 // Devuelve, para cada g, { corta }: parte una cara donde un canto termina a mitad de camino, y le da a cada pedazo sus cuatro cantos
 export function cantos(L, { radios = RADIOS, donde = () => true } = {}) {
   // ---------- las caras, todas juntas ----------
   let nc = 0, np = 0; for (const [, g] of L) porCara(g, l => { nc++; np += l.length; });
   const V = new Float64Array(np * 3), de = new Int32Array(nc + 1), N = new Float64Array(nc * 3), R = new Float64Array(nc), base = [], O = [0, 1, 2].map(e => L[0][1].p[e]); nc = np = 0; // O: se cuenta desde cerca, para no perder decimales
-  for (const [m, g] of L) { base.push(nc); porCara(g, l => { R[nc] = radios[m] || 0; for (let e = 0; e < 3; e++) N[nc * 3 + e] = g.n[l[0] * 3 + e]; let x = 0, z = 0; for (const k of l) { for (let e = 0; e < 3; e++) V[np * 3 + e] = g.p[k * 3 + e] - O[e]; x += g.p[k * 3] / l.length; z += g.p[k * 3 + 2] / l.length; np++; } if (R[nc] && !donde(x, z)) R[nc] = 0; de[++nc] = np; }); }
+  for (const [m, g] of L) { base.push(nc); porCara(g, l => { R[nc] = radios[m] || 0; if (g.q?.[l[0]]) deCara(g.p, l, N, nc * 3); else for (let e = 0; e < 3; e++) N[nc * 3 + e] = g.n[l[0] * 3 + e]; let x = 0, z = 0; for (const k of l) { for (let e = 0; e < 3; e++) V[np * 3 + e] = g.p[k * 3 + e] - O[e]; x += g.p[k * 3] / l.length; z += g.p[k * 3 + 2] / l.length; np++; } if (R[nc] && !donde(x, z)) R[nc] = 0; de[++nc] = np; }); }
   // en que cubo de CEL metros esta cada una, para encontrar rapido a las vecinas
   const CEL = 2, NB = 1 << 16, cubo = (i, j, k) => { const s = Math.imul(i, 73856093) ^ Math.imul(j, 19349663) ^ Math.imul(k, 83492791); return (s ^ s >>> 15) & NB - 1; }, cab = new Int32Array(NB).fill(-1), sig = [], quien = [], vista = new Int32Array(nc).fill(-1); let vuelta = 0;
   const lo = [0, 0, 0], hi = [0, 0, 0], enCubos = hace => { const c = v => Math.floor(v / CEL); for (let i = c(lo[0]); i <= c(hi[0]); i++) for (let j = c(lo[1]); j <= c(hi[1]); j++) for (let k = c(lo[2]); k <= c(hi[2]); k++) hace(cubo(i, j, k)); };
