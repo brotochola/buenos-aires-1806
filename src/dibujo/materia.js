@@ -735,6 +735,7 @@ export function materiaLejos(map, nor, celdas) {
     fundido(s, true);
   }; m.customProgramCacheKey = () => 'lj8'; return m;
 }
+// El agua quieta y barrosa de los arroyos: refleja el cielo, con ondas chicas
 export function materiaArroyo() {
   const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(.105, .075, .042), roughness: .10, transparent: true }); m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' };
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = VERT(s.vertexShader); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform sampler2D tOlaB;${COMUN}`)
