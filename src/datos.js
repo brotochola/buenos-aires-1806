@@ -18,6 +18,7 @@ export const VISTAS = [
   { id: 'catedral', n: 'Catedral', p: [36, 1.7, -82], a: [95, 11, -114], f: 62 },
   { id: 'calle', n: 'Vereda norte', p: [76.4, 1.72, -90], a: [79.6, 2.9, -52], f: 64 },
   { id: 'rio', n: 'Desde la playa', p: [-52, -6, 282], a: [6, 4, 214], f: 62 },
+  { id: 'puerto', n: 'El desembarco', p: [50, -6.1, 291], a: [32, -6.9, 311], f: 60 },
   { id: 'fuerte', n: 'Puerta del Fuerte', p: [-6, 1.7, 66], a: [12, 4, 118], f: 60 },
   { id: 'francisco', n: 'San Francisco', p: [-206, 1.7, -18], a: [-236, 9, 2], f: 66 },
   { id: 'domingo', n: 'Santo Domingo', p: [-467, 1.7, -17], a: [-491, 9, 6], f: 66 },
@@ -54,6 +55,7 @@ export const TONO = ['#3f7d4e', '#d39a2c', '#b8452a'];
 // sab-polyfill junta las columnas que van de un hilo a otro en un SharedArrayBuffer con tres lugares: uno lo llena el que escribe, otro lo mira el que lee y el del medio espera.
 // commit() y pull() cambian el propio por el del medio: nadie espera a nadie, y nunca se lee un paso a medio escribir. Nada llega solo: el que lee llama a pull().
 export const MAXG = 420, MAXC = 256, DE_CALLE = 80; // personas y objetos sueltos, como maximo. DE_CALLE: cuantas de esas personas andan por las calles, cerca del que juega (calles.js)
+export const CHOCAN = 32; // cuerpos del puerto con los que se choca, como maximo (mundo/playa/puerto.js)
 export const MAXV = 24, VE = { S: 0, MS: 1, CAB: 2, POR: 17, TURNO: 0, CUAL: 1, CLIP: 2, T: 3, ANTES: 4, T_ANTES: 5, MEZ: 6, VEL: 7, X: 8, Z: 9, GIRO: 10, VX: 11, VZ: 12, VG: 13, CAB_GIRA: 14, CAB_SUBE: 15, TALLE: 16 }; // S y MS: la hora que se esta dibujando. Despues, POR numeros por cuerpo. TURNO: cambia cuando el cuerpo pasa a otra persona; 0 si no lo usa nadie
 export const DE_GENTE = 24, MAXB = 64 + DE_GENTE, PORB = 7; // los animales con los que se choca: cuantos a la vez, como maximo, y cuantos numeros por cada uno: el medio del cuerpo (x y z), el giro, y medio ancho, medio alto y medio largo. El que tiene el medio ancho en cero no esta (mundo/animales/bultos.js)
 export const COLUMNAS = {
@@ -68,6 +70,7 @@ export const COLUMNAS = {
   carro: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },         // la carreta en viaje: x y z giro
   cosas: { len: MAXC * 7, type: 'f32', stride: 7, writer: 'fisica', readers: ['pinta'] },  // x y z + cuaternion
   vestidos: { len: VE.CAB + MAXV * VE.POR, type: 'f32', writer: 'pinta', readers: ['fisica'] }, // los que estan cerca y llevan ropa con fisica: quien, donde y en que momento de que animacion (indices en VE)
+  puerto: { len: CHOCAN * 5, type: 'f32', stride: 5, writer: 'pinta', readers: ['fisica'] }, // las carretillas, los botes y los que trabajan en la playa: x y z giro y que es (0: nada)
   bichos: { len: MAXB * PORB, type: 'f32', stride: PORB, writer: 'pinta', readers: ['fisica'] },  // los animales y la gente del campo que estan cerca, para no atravesarlos. Los ultimos DE_GENTE lugares son de la gente
   sitio: { len: 32, type: 'f32', writer: 'fisica', readers: ['main'] },                    // cuatro veces por segundo: posicion para guardar y medidas
   ...columnas('pinta', 'sonido'),                                                           // lo que suena y desde donde se escucha (src/sonido/columnas.js). Lo lee el hilo del audio

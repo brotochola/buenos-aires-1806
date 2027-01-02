@@ -11,7 +11,7 @@ import { bajaFauna, cargaFauna } from '../animales/fauna.js'; // los animales y 
 import { armaVestuario, traeRopa } from './vestuario.js'; // la ropa de los de cerca, que se mueve sola
 import { conPasos } from './pasos.js'; import { conProezas, REPOSO } from './proezas.js'; import { creaPosa } from './muneco.js'; import { creaAndar } from './andar.js'; import { creaPies } from './pies.js'; import { creaFaldon } from './faldon.js';
 import { clipsDe } from '../pulperia/posturas.js';
-import { GESTOS } from '../oeste/taba_gestos.js';
+import { GESTOS } from '../oeste/taba_gestos.js'; import * as PUERTO from '../playa/puerto_gestos.js';
 import { azar } from './vecinos.js'; // no es Math.random: cada persona tiene que salir igual en cada visita
 const C = (...c) => new THREE.Color(...c);
 // el color de fabrica del poncho, el rebozo, la pollera... se multiplica por uno de estos
@@ -48,6 +48,7 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
   const CUERPOS = [...Object.keys(GENTE), 'forastero'], n = [...CUERPOS, 'mestiza', 'vieja', 'carreta', 'rueda', 'objetos'], fauna = bajaFauna(), guardada = traeRopa(CUERPOS), g = Object.fromEntries((await Promise.all(n.map(trae))).map((x, i) => [n[i], x])), S = [], mats = {}, grupo = new THREE.Group(), tipos = {}; unicas(Object.values(g));
   for (const q of CUERPOS) g[q].animations = await conPasos(q, g[q].animations); g.forastero.animations = await conProezas(g.forastero.animations);
   for (const q of ['hombre', 'paisano', 'negro']) for (const n in GESTOS) g[q].animations.push(...await clipsDe(g[q].scene, g[q].animations, [n], { lista: GESTOS, cede })); // los que juegan a la taba (mundo/oeste/taba.js)
+  for (const q in PUERTO.QUIENES) for (const n of PUERTO.QUIENES[q]) g[q].animations.push(...await clipsDe(g[q].scene, g[q].animations, [n], { lista: PUERTO.GESTOS, cede })); // los del puerto (mundo/playa/puerto.js)
   const objetosLejos = await (await fetch(new URL('objetos_lejos.bin', import.meta.url))).arrayBuffer();
   const MOTAS = {}; { const b = await (await fetch(new URL('motas.bin', import.meta.url))).arrayBuffer(), n = new Uint32Array(b, 0, 1)[0], C = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n; for (const q in C) { const c = C[q], g = MOTAS[q] = new THREE.BufferGeometry(), pon = (k, T, d, s, nor) => g.setAttribute(k, new THREE.BufferAttribute(new T(b, o + s, c.n * d), d, nor)); pon('position', Int16Array, 3, c.P, true); pon('normal', Int8Array, 4, c.N, true); pon('skinIndex', Uint8Array, 4, c.J, false); pon('skinWeight', Uint8Array, 4, c.W, true); pon('tono_', Uint8Array, 4, c.C, true); g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, o + c.I, c.i), 1)); decimales(g); } }
   const caras = {}, PIEL = { negra: C(.96, 1.10, 1.18) }; await Promise.all(CUERPOS.map(async q => { try { const r = await fetch(new URL(`cara_${q}.webp`, import.meta.url)), t = new THREE.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' })); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; t.needsUpdate = true; caras[q] = t; } catch (e) { console.warn('cara', q, e); } }));
@@ -92,7 +93,7 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
     const s = { n: S.length, q, caja, clip: c, k: tipos[q].clips[c], get i() { return this.i_ % MANTO[q].length; }, set i(v) { this.i_ = v; }, i_: mas.i ?? Math.floor(r[1] * MANTO[q].length), j: mas.j ?? Math.floor(r[2] * ABAJO[q].length), fase: r[3] * 200, vel: .92 + r[4] * .16, ritmo: 1, d: 0, cu: null, rol: mas.rol, mz: 1, cab: [0, 0] }; S.push(s); return s;
   }
   // los del campo tampoco van en la lista: no los mueve la fisica (ver mundo/oeste/habitantes.js)
-  const EXTRA = [], extra = (q, clip) => { const s = persona(q, clip); S.pop(); s.extra = s.solido = true; EXTRA.push(s); return s; };
+  const EXTRA = [], extra = (q, clip) => { const s = persona(q, clip); S.pop(); s.extra = true; EXTRA.push(s); return s; };
   // el que maneja el jugador no va en la lista de los demas: se crea al final para no correrles la numeracion
   let propio = null; function forastero() { propio = persona('forastero', 'Idle_Loop', { rol: 'yo' }); S.pop(); propio.caja.scale.setScalar(1); propio.fuera = true; return propio; }
   // como anda, salta, cae y trepa el jugador: que animaciones se mezclan y en que momento va cada una (andar.js). La sombra usa la que mas pesa

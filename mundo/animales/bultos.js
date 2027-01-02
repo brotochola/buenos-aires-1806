@@ -1,6 +1,6 @@
 // Los animales y la gente del campo no se atraviesan: en cada cuadro el dibujo anota donde esta cada uno de los que se tienen cerca y cuanto ocupa, y la fisica le pone una caja ahi (bichos(), en src/fisica.js).
 // Los animales que no cambian nunca de lugar (los atados de la plaza, los caballos de la playa) ya van con las cosas fijas: F.bulto() les saca el `solido`. Los jinetes de la plaza, que los mueve la fisica, y los bueyes de las carretas, tampoco van aca.
-// De la gente van los de V.extra(): los parados en el campo, los que van a pie por el camino y los que guian los bueyes. Los vecinos de la ciudad los mueve la fisica, y los de la taba van con los que viajan (oeste/habitantes.js)
+// De la gente van los de V.extra() que tienen `solido`: los parados en el campo, los que van a pie por el camino y los que guian los bueyes. Los vecinos de la ciudad los mueve la fisica, los de la taba van con los que viajan (oeste/habitantes.js) y los del puerto, por su columna (playa/puerto.js)
 //   const S = ponerBultos(F, gente)
 //   S.publica(columna)      despues de V.actualiza(), que es la que sabe a que distancia esta cada uno
 import { MAXB, PORB, DE_GENTE } from '../../src/datos.js';
