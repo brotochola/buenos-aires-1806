@@ -75,8 +75,8 @@ let MU = null, camX = 0, camZ = 0; const SIN_MU = 0xffffbfff; // los rayos que n
 const duro = c => { const b = c.parent(); return b ? b.isDynamic() && b.mass() >= 20 : !DEL_CAB.some(p => p[1].handle === c.handle) && !PISO.some(p => p[0].handle === c.handle); };
 function chocado(q) {
   const v = Math.hypot(vx, vz), A = S.cols.postura; if (v < 4.4 || !m[M.TERCERA] || !A[0] || Math.hypot(q.x, q.z) > v * H * .45) return false;
-  for (let i = 0; i < pies.numComputedCollisions(); i++) { const c = pies.computedCollision(i), n = c.normal1; if (!c.collider || Math.abs(n.y) > .5 || n.x * vx + n.z * vz > -.72 * v || c.witness1.y < y + .6 || !duro(c.collider)) continue;
-    for (let k = 0; k < PIEZAS.length * 7; k++) MU.pose[k] = A[k + 4] + (k % 7 === 0 ? x - A[1] : k % 7 === 1 ? y - A[2] : k % 7 === 2 ? z - A[3] : 0); PR.choca(cara); MU.empieza(vx * .9, vy, vz * .9, n.x, n.z, v * .34); tubo.setEnabled(!(suelto = true)); return true; }
+  for (let i = 0; i < pies.numComputedCollisions(); i++) { const c = pies.computedCollision(i), n = c.normal1, h = Math.hypot(n.x, n.z); if (!c.collider || n.y > .5 || h < .5 /* para abajo si puede mirar: es una tapa o una cornisa, que da en la cabeza */ || n.x * vx + n.z * vz > -.72 * v * h || c.witness1.y < y + .6 || !duro(c.collider)) continue;
+    for (let k = 0; k < PIEZAS.length * 7; k++) MU.pose[k] = A[k + 4] + (k % 7 === 0 ? x - A[1] : k % 7 === 1 ? y - A[2] : k % 7 === 2 ? z - A[3] : 0); PR.choca(cara); MU.empieza(vx * .9, vy, vz * .9, n.x / h, n.z / h, v * .34); tubo.setEnabled(!(suelto = true)); return true; }
   return false;
 }
 function cayendo() {
