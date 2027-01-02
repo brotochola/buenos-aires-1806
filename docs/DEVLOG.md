@@ -3137,7 +3137,9 @@ Facundo pidió gente tocando tambores de candombe en el barrio donde se hacía, 
 
 **Qué hay.** Al atardecer y a la noche, en el fondo de una casa de Salta entre Chile y México: tres que tocan, dos parejas que bailan, seis que miran y un fogón para templar los cueros. Con los trece se puede hablar. A la mañana no están.
 
-![Al atardecer, en el juego](devlog/117-atardecer.jpg)
+![Al atardecer, en el juego, con calidad media](devlog/117-media.jpg)
+
+![La misma vista con calidad baja, que dibuja el suelo sin fotos](devlog/117-atardecer.jpg)
 
 ![De noche](devlog/117-noche.jpg)
 
