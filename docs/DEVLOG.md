@@ -2176,21 +2176,48 @@ Son más casas y con más ventanas. En memoria serían unos 40 MB más de puntos
 
 A Facundo le gustaron: "están geniales las quintas nuevas". Se mira en [/prototipos/quintas.html](../prototipos/quintas.html), con un botón para ver cómo era antes. `pruebas/alas.mjs` tira 204.206 rayos contra las casas de varias alas: no hay huecos ni alas sueltas.
 
-## 95. Palomas y gaviotas en bandada: el prototipo
+## 95. Qué había en cada manzana
+
+Facundo pidió cruzar censos, registros y diarios para saber qué había en cada casa de la ciudad, y un mapa propio que lo diga. Está en [`prototipos/manzanas/`](../prototipos/manzanas/), con las mismas manzanas y coordenadas del juego. Nada de esto entró en el juego.
+
+![El mapa con los padrones cargados](devlog/95-manzanas.jpg)
+
+**Primera vuelta.** Desde la nube no se podía bajar el padrón entero: 22 comercios y casas, y 12 manzanas de 111 con algo. Facundo subió los dos textos completos.
+
+**Segunda vuelta.**
+
+| | Cantidad |
+|---|---|
+| Negocios y talleres con la manzana documentada | 105 |
+| Aproximados | 51 |
+| Supuestos: existieron, el lugar lo elegimos | 100 |
+| Manzanas con al menos uno que no es supuesto | 47 de 111 |
+| Oficios de 1778, con la cuadra estimada | 152 |
+
+- **Lo mejor que apareció:** los padrones de extranjeros de 1804, 1807 y 1809 anotan la manzana, y a veces la vereda y el dueño de casa. Dos relojeros en la misma manzana, tres plateros en los cuartos de los Niños Expósitos, dos figones frente al río.
+- **Lo que no dicen:** los negocios de españoles y criollos. El mapa exagera lo extranjero.
+- **Lo que costó:** cada alcalde numeraba sus manzanas a su manera. Se ordenaron con los edificios que nombran adentro. Hay tres números que no cierran.
+- **El de 1778:** el lector mezcló las columnas y separó nombres de oficios. Se estimó la cuadra por el orden de la lista. Tres lugares conocidos cayeron en la cuadra correcta.
+- **Los supuestos:** Facundo pidió que les eligiéramos lugar a los que se sabe que existían. Van con línea de puntos y cada uno dice el criterio. 59 son pulperías sin nombre.
+- **Para las fachadas:** `negocios.json` trae rubro, dueño, posición, a qué lado mira la puerta y cómo mostraban la mercadería. Sigue sin aparecer el texto de un cartel de 1806.
+
+Las fuentes, las deducciones y las dudas están en [comercios-por-manzana.md](referencias/comercios-por-manzana.md).
+
+## 97. Palomas y gaviotas en bandada: el prototipo
 
 Facundo pidió llevar lo de las gallinas a las aves que vuelan: muchas palomas por la plaza y el puerto, gaviotas cerca del río, y un palomar en una quinta. Está en [una página aparte](../prototipos/palomas.html), con la plaza, los techos y la playa del juego. **Todavía no pasó al juego:** falta que la pruebe.
 
-![Una bandada en la plaza, cuando se levanta, en el aire y posada en la cornisa de la Recova](devlog/95-palomas.jpg)
+![Una bandada en la plaza, cuando se levanta, en el aire y posada en la cornisa de la Recova](devlog/97-palomas.jpg)
 
 **Cómo se portan.** Si uno camina, las palomas se corren. Si corre, se va toda la bandada, da unas vueltas y baja en otro lado: en el piso, en una cornisa o en un techo. Las gaviotas andan más separadas y no dejan llegar tan cerca. Cada tanto se levantan solas. De 12 bandadas que se cruzaron caminando, se fue una o ninguna; corriendo, las 12.
 
 **Cómo saben dónde posarse.** Un programa (`npm run aves`) mira la plaza desde arriba, cada medio metro, y guarda qué tan alto es todo y 283 cornisas y techos donde entra una bandada. Tarda 17 segundos, una sola vez, y el archivo pesa 114 KB. Con ese mapa esquivan los edificios sin que el juego tenga que calcular choques.
 
-![Un rato de vuelos, desde arriba. Cada color es una bandada](devlog/95-desde-arriba.png)
+![Un rato de vuelos, desde arriba. Cada color es una bandada](devlog/97-desde-arriba.png)
 
 **El palomar.** Es una torre redonda, blanqueada, de dos cuerpos y con puerta de arco bajo. Está en una quinta del oeste, lejos de la casa, y tiene su bandada. De dónde sale cada cosa, y qué es supuesto, está en [la ficha](referencias/animales.md).
 
-![El palomar, con las palomas en el borde](devlog/95-palomar.jpg)
+![El palomar, con las palomas en el borde](devlog/97-palomar.jpg)
 
 **El picoteo.** El modelo de la paloma no traía ese movimiento, y el de la gaviota tampoco. Los hicimos nosotros: inclinan el cuerpo sobre las patas, que quedan quietas, bajan el cuello y dan picotazos de a dos o tres.
 
@@ -2230,3 +2257,40 @@ En la placa no se distingue: dos vueltas iguales varían más que eso. Lo que s�
 La memoria es un solo bloque de 276 KB para 600 aves, que se pide al cargar. Con el juego andando, la cuenta pide entre 70 y 290 bytes por cuadro. Cuando un ave hace algo por primera vez, el navegador rehace esa función y por unos segundos pide hasta 1.300.
 
 **Lo aprendido:** una prueba solo encuentra lo que uno le pregunta. «Que todas bajen» daba bien, y bajaban en ascensor. Hay que mirar el movimiento cuadro por cuadro, y después convertir lo que se vio en un número.
+
+## 99. Los negocios, desde la calle
+
+Facundo pidió las fachadas de las tiendas de la ciudad, "si tenían carteles o letreros", y que primero fueran un prototipo. Hay once, en una cuadra del centro, en [/prototipos/tiendas.html](../prototipos/tiendas.html). **No están en el juego.** (El número salta al 99 para dejarles lugar a los pedidos de cambio que estaban abiertos.)
+
+![Nueve de los once](devlog/99-nueve.jpg)
+
+**¿Tenían letreros?** No apareció el texto de ninguno de 1806. Un negocio se reconocía por lo que colgaba o dejaba a la vista. Los primeros letreros escritos que aparecen son de los artesanos ingleses de la década de 1820. Qué es dato y qué es supuesto está en [tiendas.md](referencias/tiendas.md): en cinco de los once, todo lo que se ve afuera es supuesto. Facundo vio las dos versiones y eligió **con letreros**, para que cada negocio se reconozca. La página arranca así y un botón los saca.
+
+![La misma tienda, sin letrero y con letrero](devlog/99-letreros.jpg)
+
+**Cómo está hecho.**
+- Un negocio es un solo dato, `tienda: 'telas'`, en una casa del mapa. `casas.js` le abre un hueco en la pared al lado de la puerta de la casa, sin ventana ni zócalo, y deja anotado dónde va el local. La página escribe ese dato en su copia del mapa; en `mapa.json` no hay ninguno.
+- La pulpería y la botica van en la punta de la casa, con una puerta a cada calle. La pulpería, con el poste de madera que sostiene los dos dinteles.
+- Los locales vienen horneados: `armar.mjs` hace las formas y calcula cuánto cielo ve cada punto, así el cuarto se oscurece hacia el fondo sin ninguna luz nueva. `pinta.mjs` dibuja todas las telas, cueros, lomos de libro y letreros en una sola imagen. Los barriles, cajones, botijas y bancos son los escaneados de la pulpería.
+- Los letreros son una malla aparte: si no van, no se dibujan.
+
+![La pulpería, sin letrero y con letrero](devlog/99-pulperia.jpg)
+
+**Lo que salió mal.**
+- Las puertas abrían hacia la vereda y tapaban la mercadería: el giro tenía el signo al revés.
+- En la esquina aparecía un pilar blanco delante del poste. No era del local: es el relleno que cierra la manzana donde a las casas les falta un pedazo para llegar a la punta. Ahora no va donde hay un negocio de esquina.
+- Por la puerta del costado se veía una pared blanca: al cuarto de esquina le faltaba el segundo hueco.
+- Los ajos escaneados, de cerca, eran un bollo de papel. Se hicieron de nuevo, trenzados de a tres.
+- La primera versión de la pulpería pesaba 99.000 triángulos, por las botijas escaneadas de los estantes. Las del fondo ahora son torneadas.
+
+**Lo que cuesta,** contado sin placa de video:
+
+| | |
+|---|---|
+| Triángulos de cada local | de 5.040 (librería) a 31.464 (zapatería) |
+| Dibujos de cada clase de negocio | 3 o 4 con el letrero, más las sombras, sin importar cuántos haya de esa clase |
+| Archivos | 5,8 MB las formas y 1,2 MB las imágenes |
+| Hornear todo | 17 segundos con cuatro hilos |
+| La ciudad del juego, sin negocios | Idéntica: las 1.918 casas dan la misma suma antes y después del cambio |
+
+**Falta medir los cuadros por segundo en una computadora con placa de video.** Con los 256 negocios de la lista, sin una versión para lejos, serían casi 5 millones de triángulos: antes de pasarlo al juego hay que hacerla. También falta la puerta cerrada de noche, que la gente choque contra los mostradores, y seis rubros (tarea 111).
