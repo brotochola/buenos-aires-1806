@@ -2006,6 +2006,7 @@ Todo va a 60 cuadros por segundo. Una medición anterior, contra el main de un r
 - **Los triángulos.** De las cuatro manzanas de alrededor pasan de 26 a 73 mil, un 5 % de lo que se dibuja. El resto de la diferencia de la tabla es la gente, que no está siempre en el mismo lugar.
 - **La carga** pasó de 40,9 a 42,6 segundos de promedio. Medio segundo es la cuenta de correr las casas y las rejas. Lo demás no se puede separar del ruido: entre dos vueltas del mismo main hubo 4,6 segundos de diferencia.
 - **Al caminar no se traba.** Corriendo por una calle, los cuadros en que llega o se prende una manzana tardan 16,7 milisegundos, igual que los demás. El peor, 18,6.
+- **El cambio a 60 metros no se nota.** Caminando de a 2 centímetros hacia una manzana que se prende adelante, el cuadro que más cambia es igual que antes: 8,4 % de la imagen contra 8,5 %. Es la gente que pasa (`saltos.mjs manzana`).
 
 **Lo que queda sin explicar.** La prueba de sombras (`quietos.mjs`) falló una vez, en el Arco y corriendo: 1.438 puntos distintos sobre 4 millones. Se repitió la misma secuencia y no volvió a pasar: en total coincidieron 41 de 42 comparaciones, y en main 18 de 18. El juego rehace esa sombra cada cinco segundos, así que si pasa dura poco.
 
