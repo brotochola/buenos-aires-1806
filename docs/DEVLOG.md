@@ -2905,13 +2905,103 @@ Los milisegundos son de la máquina de la nube, que no tiene placa de video. Las
 
 **Dónde verlo suelto:** en `prototipos/lavanderas.html`, también en cámara lenta. [Un video de la vuelta](devlog/111-lavando.mp4).
 
-## 113. El puerto
+## 112. Chocarse contra un árbol
+
+Facundo preguntó (2/1/2027) qué tan difícil era que, al chocarse corriendo contra un árbol, el personaje se volviera un muñeco con física por un segundo y después recobrara la compostura.
+
+![El choque contra un tronco: cae de espaldas, queda en el piso y se levanta](devlog/112-choque.jpg)
+
+**Cómo funciona.**
+1. Si corre con Shift y se da de frente contra algo fijo o pesado, el cuerpo pasa a ser once piezas con peso, unidas en las articulaciones. Arrancan en la postura en que estaba, con la velocidad que traía.
+2. Cada articulación se dobla libre hasta su tope. Más allá, un resorte la trae de vuelta: las rodillas no van para adelante. Además se ataja un poco con los brazos.
+3. Cuando queda quieto, más o menos en un segundo, se fija si cayó boca arriba o boca abajo y usa la animación que corresponde. La postura del muñeco se funde con ella.
+
+Contra la gente no pasa. En primera persona tampoco: la caída arranca con la postura que se está dibujando, y ahí el cuerpo no se dibuja.
+
+**Levantarse de espaldas** sale de la captura 140_08 de Carnegie Mellon. Boca abajo, de la 140_01, que ya se usaba.
+
+**Lo que salió mal.**
+- **El muñeco no se quedaba quieto.** Un antebrazo casi no cuesta girarlo sobre su eje, y los resortes lo hacían temblar. Con más inercia se calma en un segundo.
+- **Al levantarse, una pierna pegaba un salto de hasta 80 cm.** El mezclador de three.js no vuelve a escribir un hueso si su animación no cambió, así que la postura del muñeco se sumaba una y otra vez. Ahora se guarda lo que decía la animación.
+- **En el paso de una postura a la otra, un pie se hundía hasta 40 cm.** Ahora se lo sube y se dobla la rodilla.
+
+**Cómo se probó.** Veinticuatro corridas en el prototipo, desde distintos lugares y ángulos, contra un tronco y contra una pared. Chocó en 22; en las otras dos pasó por al lado. En ninguna una mano, un pie o la cabeza se movió más de 12 cm en un paso. `node pruebas/trepar.mjs` tiene ahora tres choques y una tapia con tapa.
+
+**Falta medir en la computadora de Facundo.** Mientras no cae, las once piezas están apagadas. Mientras cae, leer las piezas de Rapier crea objetos: son unos pocos por paso, durante un segundo.
+
+### Las manos, en el filo
+
+Facundo mandó una captura trepando una tapia del campo: las manos asomaban por el medio de la tapia y los antebrazos la atravesaban.
+
+![Cinco momentos de la trepada de una tapia con tapa, de los dos lados: la cabeza y el pecho pasan por afuera y las manos se apoyan arriba](devlog/112-manos.jpg)
+
+- **La tapia se ve con una tapa que sobresale 8 cm, y para la física era una caja lisa.** El borde que encontraba quedaba 6 cm más adentro que el que se ve. Ahora son dos cajas, la pared y la tapa.
+- **El borde se busca arriba de todo.** Un rayo a 5 cm de la cima mide hasta dónde sobresale una tapa o una cornisa, y las manos van ahí.
+- **En una tapia de menos de dos metros los pies se hundían en el piso al colgarse.** Lo encontró la prueba. Ahora ahí se cuelga con las piernas encogidas.
+- **Los dedos se cierran sobre el filo.** Antes quedaban como cuando está parado. La muñeca va por afuera, contra la pared, y los dedos pasan por arriba.
+
+**La primera corrección estaba mal.** Miré solo las manos. Facundo marcó en la captura que la cabeza se metía en la piedra y que los brazos estaban rotos. Era cierto: entre colgarse y asomar, el cuerpo iba derecho de una postura a la otra, y esa línea pasaba por adentro de la pared. Los hombros también quedaban adentro, y los codos se doblaban para atrás para llegar a la mano.
+
+- **El cuerpo sube por afuera.** Al hornear, la cabeza, el cuello, el pecho, los hombros y la cadera son bolas que no pueden entrar en la pared. Donde alguna entra, el cuerpo entero se corre para atrás, con la curva alisada. Con el juego andando no se calcula nada.
+- **Va centrado entre las dos manos.** La captura trepaba 20 cm corrida a un costado.
+- **Las manos pasan de a una.** Antes se quedaban en el filo mientras el cuerpo ya estaba arriba, y el brazo no llegaba. Ahora primero una y después la otra se apoyan más adelante, con la cadera más baja.
+- **La prueba mira esto.** `pruebas/trepar.mjs` mide en cada paso a cuánto de la pared están la cabeza, el pecho y los brazos, y cuánto se estira el codo. En las cuatro paredes lo más cerca que pasa el centro de la cabeza es 11 cm; el pecho, 27, y los brazos, 2 (la muñeca, apoyada en el filo). El codo no pasa de 169 grados.
+
+**En el juego** (en la nube, sin placa de video) trepé dos tapias de la quinta de Flores. Como dibuja un cuadro por segundo, clavé la animación en tres momentos para mirarla. Ahí también apareció que **contra una tapia con tapa no se caía al chocar**: la tapa da en la cabeza, el golpe viene en diagonal para abajo y se descartaba como si fuera techo. Después choqué contra un árbol y contra una tapia: cae y se levanta en los dos.
+
+![En el juego: colgado del filo de una tapia del campo, y asomándose por arriba](devlog/112-tapia-juego.jpg)
+
+## 113. Animales que no se atraviesan y gaviotas en toda la costa
+
+Facundo avisó que había animales que se podían atravesar, y pidió más gaviotas por toda la costa.
+
+### Los animales
+
+**Qué pasaba.** Tenían cuerpo algunos: casi todos los jinetes y parte de los bueyes, los perros, los burros y los toros. El resto era solo dibujo. Se contó en seis lugares, a menos de 45 metros: de 54 animales, 32 no tenían cuerpo. Entre ellos, todas las vacas, los terneros, los chanchos, los pavos y los patos. La cuenta puede exagerar con los jinetes: sin placa de video el dibujo va unos metros atrás de la física, y alguno figura sin cuerpo aunque lo tenga.
+
+**Cómo está hecho.** El dibujo, que es el que sabe dónde está cada animal, anota en la memoria compartida el centro, el rumbo y las medidas de los que están a menos de 26 metros, hasta 64. La física le pone una caja a cada uno y la mueve con él. No se crea nada en cada cuadro. El que se echa tiene la caja más baja. Con cuáles se choca lo dice `choca`, en `especies.js`.
+
+**Los que no tienen caja:** gallinas, palomas, gaviotas y ratas, que se escapan solas. Ahora las gallinas se corren antes si uno viene corriendo. Y los sueltos frenan si uno está adelante, así no lo empujan.
+
+**Cómo se probó.** `pruebas/animales.mjs` corre derecho contra uno de cada especie. Perro, caballo, toro, vaca, ternero, buey, chancho, pavo, pato y oveja: no se entró en ninguno. Si uno aparece adentro de una vaca, puede salir caminando. **Falta la garza:** tiene caja, pero no apareció ninguna en la prueba.
+
+### Las gaviotas
+
+Había 28, todas enfrente de la plaza. Ahora son 706, en 83 bandos, a lo largo de toda la orilla. Están más juntas frente a la ciudad. Hudson cuenta que en invierno había muchas en la región; el número es un supuesto nuestro ([animales.md](referencias/animales.md)).
+
+![Una bandada levantando vuelo abajo del Fuerte](devlog/113-gaviotas.jpg)
+
+![Gaviotas en la orilla, al sur de la ciudad](devlog/113-sur.jpg)
+
+**Solo se calculan las que están cerca.** Cada bando se queda en su tramo de 90 metros. Parado en la playa, trabajan unas cien. Los cuerpos también se comparten: al alejarse de un bando, los suyos pasan al siguiente.
+
+**La altura de la costa va horneada.** Las gaviotas necesitan saber qué hay debajo para no volar por adentro de un árbol o de un rancho. `costa.mjs` lo calcula una vez y lo guarda en `costa.bin`, de 19 KB. Con `npm run aves` se rehace.
+
+**Lo que salió mal:**
+- **Pedían unos 20 KB de memoria por cuadro.** Afuera de la plaza, cada gaviota preguntaba la altura del piso a la función del terreno, que crea objetos. Por eso se horneó.
+- **Una quedaba parada donde no se puede,** por un redondeo en el borde de un cuadrado.
+- **Dos bandos de la punta sur no bajaban nunca.** Buscaban un lugar distinto del que habían dejado, y en su tramo no hay otro. Ahora vuelven al suyo. Las pruebas cortas, de 40 segundos, no lo mostraban: apareció en la de cuatro minutos.
+
+**Velocidad.** Son números de la máquina de la nube, sin placa de video. Sirven para la cuenta del procesador, no para los cuadros por segundo. **Falta medir en la computadora de Facundo.**
+
+| | ms por cuadro |
+|---|---|
+| Calcular las aves, parado en la playa | 0,04 |
+| Calcular las aves, parado en la plaza | 0,05 |
+| La física con 18 cajas de animales | 1,2 a 1,6 |
+| La física sin ellas | 1,1 a 1,8 |
+
+La física varía más entre una vuelta y otra que lo que cuestan las cajas.
+
+`pruebas/aves.mjs` marca mal la memoria: unos 1.000 a 1.400 bytes por cuadro, contra un tope de 400. En esta máquina el `main` de antes da lo mismo (1.035 a 1.374), así que no viene de este cambio. Dentro del juego, `pruebas/palomas.mjs` mide entre 300 y 900 bytes y pasa. Falta ver por qué dan distinto.
+
+## 114. El puerto
 
 Facundo pidió (2/1/2027) averiguar cómo era el movimiento del puerto y llevarlo al juego: los botes que iban y venían de los barcos, los caballos con el agua a media panza y la gente con cajas y bolsas. Lo que se encontró, con sus fuentes, está en [referencias/puerto.md](referencias/puerto.md).
 
 **Cómo era.** No había muelle que sirviera. El río es tan playo que los barcos grandes quedaban a varias leguas. De ahí se pasaba a un bote, y del bote a una carretilla de ruedas de 2,4 metros que se metía en el agua, con dos caballos y el que manejaba montado en uno. Todo eso lo dibujó y lo contó Emeric Essex Vidal, que vivió acá entre 1816 y 1818.
 
-![Al lado del Fuerte: los pasajeros pasan del bote a la carretilla](devlog/113-desembarco.jpg)
+![Al lado del Fuerte: los pasajeros pasan del bote a la carretilla](devlog/114-desembarco.jpg)
 
 **Qué se ve ahora.**
 - **Al lado del Fuerte, los pasajeros.** Dos carretillas entran al río y esperan. El bote llega a remo, levanta los remos, gira y arrima la punta a la cola. La gente cruza, la carretilla vuelve a tierra y baja por una escalerita. Cerca, una lancha varada se descarga a mano.
@@ -2919,11 +3009,11 @@ Facundo pidió (2/1/2027) averiguar cómo era el movimiento del puerto y llevarl
 - **Gente a caballo** por el agua, y tres barcos más fondeados cerca.
 - **De noche no trabaja nadie.** Es un supuesto.
 
-![Frente a la Aduana: la pila de bultos y los cargadores](devlog/113-aduana.jpg)
+![Frente a la Aduana: la pila de bultos y los cargadores](devlog/114-aduana.jpg)
 
 **La espuma.** Facundo vio las primeras fotos y pidió "un toque blanco" alrededor de lo que toca el agua. Una imagen de 64 × 64 metros acompaña a la cámara, y veinte veces por segundo cada cosa estampa ahí su forma. Lo que ya estaba se apaga de a poco, y así el que anda deja una estela sin que haya que guardar por dónde pasó. El agua lee esa imagen una vez por punto y la rompe en burbujas: cuesta casi lo mismo con diez cosas que con cien.
 
-![La espuma en la rueda y al lado de los caballos](devlog/113-espuma.jpg)
+![La espuma en la rueda y al lado de los caballos](devlog/114-espuma.jpg)
 
 **Lo que salió mal.**
 - **El palo cruzado de la punta** les atravesaba el pecho a los caballos. Según Vidal iban atados al pértigo con lonjas de cuero, así que se sacó.

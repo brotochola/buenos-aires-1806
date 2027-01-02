@@ -57,17 +57,21 @@ export const TONO = ['#3f7d4e', '#d39a2c', '#b8452a'];
 export const MAXG = 420, MAXC = 256, DE_CALLE = 80; // personas y objetos sueltos, como maximo. DE_CALLE: cuantas de esas personas andan por las calles, cerca del que juega (calles.js)
 export const CHOCAN = 32; // cuerpos del puerto con los que se choca, como maximo (mundo/playa/puerto.js)
 export const MAXV = 24, VE = { S: 0, MS: 1, CAB: 2, POR: 17, TURNO: 0, CUAL: 1, CLIP: 2, T: 3, ANTES: 4, T_ANTES: 5, MEZ: 6, VEL: 7, X: 8, Z: 9, GIRO: 10, VX: 11, VZ: 12, VG: 13, CAB_GIRA: 14, CAB_SUBE: 15, TALLE: 16 }; // S y MS: la hora que se esta dibujando. Despues, POR numeros por cuerpo. TURNO: cambia cuando el cuerpo pasa a otra persona; 0 si no lo usa nadie
+export const MAXB = 64, PORB = 7; // los animales con los que se choca: cuantos a la vez, como maximo, y cuantos numeros por cada uno: el medio del cuerpo (x y z), el giro, y medio ancho, medio alto y medio largo. El que tiene el medio ancho en cero no esta (mundo/animales/bultos.js)
 export const COLUMNAS = {
   mando: { len: 24, type: 'f32', writer: 'main', readers: ['fisica', 'pinta'] },            // teclas, mirada y modo (indices en M)
   reloj: { len: 3, type: 'f32', writer: 'fisica', readers: ['pinta'] },                    // hora del paso (segundos, milisegundos) y ultimo salto de vista atendido
   ojo: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },           // ojos del que camina
   yo: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },            // en tercera persona: hacia donde mira el cuerpo, a que velocidad va, si esta en el aire y cuanto se puede alejar la camara (0 a 1)
   proeza: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },        // caer, reponerse y trepar (proezas.js): cual es, por que segundo va y su numero, que cambia con cada una
+  muneco: { len: 80, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },       // el cuerpo cuando cae como un muñeco (muneco.js): once piezas de 7 numeros, y cuanto se corre el cuerpo de donde cuelga la camara (x, z)
+  postura: { len: 84, type: 'f32', writer: 'pinta', readers: ['fisica'] },                  // de ida: la postura con que se lo esta dibujando, para arrancar la caida. Si sirve (0 o 1), donde estaba (x, y, z) y las once piezas
   gente: { len: MAXG * 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },  // x y z giro
   carro: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },         // la carreta en viaje: x y z giro
   cosas: { len: MAXC * 7, type: 'f32', stride: 7, writer: 'fisica', readers: ['pinta'] },  // x y z + cuaternion
   vestidos: { len: VE.CAB + MAXV * VE.POR, type: 'f32', writer: 'pinta', readers: ['fisica'] }, // los que estan cerca y llevan ropa con fisica: quien, donde y en que momento de que animacion (indices en VE)
   puerto: { len: CHOCAN * 5, type: 'f32', stride: 5, writer: 'pinta', readers: ['fisica'] }, // las carretillas, los botes y los que trabajan en la playa: x y z giro y que es (0: nada)
+  bichos: { len: MAXB * PORB, type: 'f32', stride: PORB, writer: 'pinta', readers: ['fisica'] },  // los animales que estan cerca, para no atravesarlos
   sitio: { len: 32, type: 'f32', writer: 'fisica', readers: ['main'] },                    // cuatro veces por segundo: posicion para guardar y medidas
   ...columnas('pinta', 'sonido'),                                                           // lo que suena y desde donde se escucha (src/sonido/columnas.js). Lo lee el hilo del audio
   medidas: { len: 48 + 1 + 240, type: 'f32', writer: 'pinta', readers: ['main'] },         // dos veces por segundo: cuadros, tiempos, dibujos, y cuanto tardo cada uno de los ultimos cuadros (T_PERFIL)
