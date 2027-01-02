@@ -51,7 +51,7 @@ export const U = {
   tAlt: { value: vacia }, tHue: { value: vacia }, uHue: { value: new THREE.Vector4() }, tVel: { value: vacia }, // tHue, uHue: las huellas en vivo (huellas.js): el centro, hasta donde llega y uno sobre el lado
   uMano: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uPared: { value: new Uint32Array(96) }, vela: { value: 0 }, fiesta: { value: 0 }, uEspejo: { value: 1 }, tRuido, tFar: { value: null }, uFar: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
   tAirA: { value: hueco }, tAirD: { value: hueco }, airO: { value: new THREE.Vector3() }, airT: { value: new THREE.Vector3(1, 1, 1) }, airN: { value: new THREE.Vector3(2, 2, 2) }, uPul: { value: new THREE.Vector4(0, 1, 1, 1) }, uLla: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) }, // la pulperia: luz en el aire, prendida o no, maximos y parpadeo, y donde esta cada llama
-  tLuz: { value: vacia }, tLuzP: { value: vacia }, tSon: { value: vacia }, kLuz: { value: 0 }, lTop: { value: new THREE.Vector2(1, 1) }, tOlaA: { value: vacia }, tOlaB: { value: vacia }, uAni: { value: Array.from({ length: 12 }, () => new THREE.Vector4(0, 0, -99, 0)) }, uAniC: { value: new THREE.Vector4(0, 0, 0, 0) }, /* los anillos del que anda por el agua, en mundo/playa/rio.js */ // la luz horneada del momento: paredes, piso y sondas en el aire; si ya llego, y el valor maximo de cada una. lAb: la luz de cielo a campo abierto
+  tLuz: { value: vacia }, tLuzP: { value: vacia }, tSon: { value: vacia }, kLuz: { value: 0 }, lTop: { value: new THREE.Vector2(1, 1) }, tOlaA: { value: vacia }, tOlaB: { value: vacia }, tEsp: { value: vacia }, uEsp: { value: new THREE.Vector4() }, /* la espuma alrededor de lo que toca el agua (mundo/playa/espuma.js) */ uAni: { value: Array.from({ length: 12 }, () => new THREE.Vector4(0, 0, -99, 0)) }, uAniC: { value: new THREE.Vector4(0, 0, 0, 0) }, /* los anillos del que anda por el agua, en mundo/playa/rio.js */ // la luz horneada del momento: paredes, piso y sondas en el aire; si ya llego, y el valor maximo de cada una. lAb: la luz de cielo a campo abierto
 };
 // lo que sale del panel de ajustes: hasta donde se ve el relieve del suelo, y desde y hasta donde las plantas son una foto
 Object.assign(U, { uRel: { value: 20 }, uFoto: { value: new THREE.Vector2(112, 1100) } });
@@ -647,7 +647,7 @@ export function materiaRio() {
       // en lo playo la ola se frena, sigue las curvas del fondo y se empina: la fase sale del tiempo que tarda en llegar
       float ta=2.*sqrt(d+.004)/(.0196*3.13),fa=1.9*(t+ta)+1.6*sin(position.x*.045)+.9*sin(position.x*.13+1.),e=exp(1.6*(sin(fa)-1.)),am=.13*smoothstep(-.05,.18,d)*(1.-smoothstep(.35,1.1,d))+.028;vOr=vec3(e,am,fa);
       transformed.y+=(a*f+(e-.3)*am);vH=hondo+(e-.3)*am+a*min(1.,d*3.);}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;varying float vH;varying vec3 vOr;uniform sampler2D tOlaA,tOlaB;uniform vec4 uAni[12],uAniC;float esp;${COMUN}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;varying float vH;varying vec3 vOr;uniform sampler2D tOlaA,tOlaB;uniform vec4 uAni[12],uAniC,uEsp;uniform sampler2D tEsp;float esp;${COMUN}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       vec2 p=wP.xz;float dis=length(cameraPosition-wP),raf=smoothstep(.30,.70,fbm(p*.018+vec2(t*.02,t*.05))),ba=clamp(vH*1.4,0.,1.);
       vec4 oa=texture2D(tOlaA,p/36.),ob=texture2D(tOlaB,p/7.3),oc=texture2D(tOlaB,mat2(.8,.6,-.6,.8)*p/17.9+.37);vec2 pe=oa.yz*(.15+.85*ba)+(ob.yz*(.35+.95*raf)+oc.yz*.8)*(.25+.75*ba);
@@ -658,12 +658,14 @@ export function materiaRio() {
       esp=max(esp,smoothstep(.075,.012,vH)*smoothstep(.36,.62,ru)*.75);esp=max(esp,smoothstep(.13,.26,oa.x+oc.x*.5)*smoothstep(.55,.72,ru)*raf*.5*(1.-smoothstep(60.,260.,dis)));
       // el que anda por el agua: anillos que se abren, y la espuma que deja cada paso
       if(uAniC.w>0.&&distance(p,uAniC.xy)<uAniC.z)for(int i=0;i<12;i++){vec4 q=uAni[i];float a=t-q.z;if(a<0.||a>3.2)continue;vec2 d=p-q.xy;float r=length(d)+.001,x=(r-.16-.72*a)/(.085+.055*a),f=q.w*exp(-a*1.15)*smoothstep(3.2,2.,a);pe+=d/r*f*exp(-x*x*.45)*sin(x*2.2)*.62;esp=max(esp,f*smoothstep(.62,.18,r)*exp(-a*1.6)*smoothstep(.34,.62,ru)*.55);}
+      // alrededor de caballos, ruedas, botes y gente: pegada a ellos es casi pareja, y a medida que se apaga se abre en islas
+      float bl=0.;vec2 ue=(p-uEsp.xy)*uEsp.z;if(uEsp.w>0.&&ue.x>0.&&ue.y>0.&&ue.x<1.&&ue.y<1.){float e=texture2D(tEsp,ue).r;if(e>.004){vec2 o=min(ue,1.-ue);e*=smoothstep(0.,.06,min(o.x,o.y));float bu=fb3(p*6.3+vec2(t*.22,-t*.17))*.5+fb3(p*19.-vec2(t*.3,t*.1))*.5,lo=.66-e*.50;bl=smoothstep(lo,lo+.26,bu)*min(1.,e*2.)*.82;esp=max(esp,bl);}}
       // mas claro y rojizo donde el fondo esta cerca y el agua levanta barro
-      diffuseColor.rgb=mix(diffuseColor.rgb*vec3(1.35,1.2,1.05),diffuseColor.rgb*vec3(.86,.92,1.02),smoothstep(.1,1.6,vH));diffuseColor.rgb*=.92+.22*fbm(p*.03+t*.01);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60,.52,.40),esp);
+      diffuseColor.rgb=mix(diffuseColor.rgb*vec3(1.35,1.2,1.05),diffuseColor.rgb*vec3(.86,.92,1.02),smoothstep(.1,1.6,vH));diffuseColor.rgb*=.92+.22*fbm(p*.03+t*.01);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.60,.52,.40),vec3(.80,.77,.70),bl),esp);
       diffuseColor.a=max(smoothstep(0.,.012,vH)*(1.-exp(-max(vH,0.)*9.))*.93+.07*smoothstep(0.,.03,vH),esp*smoothstep(0.,.02,vH));oscuro=1.;nW=normalize(vec3(-pe.x,1.,-pe.y));`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.07+.20*smoothstep(15.,420.,dis)+.05*raf,.85,esp);')
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(nW,0.)).xyz);').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectSpecular*=uEspejo;').replace('#include <common>', '#include <common>\nuniform float uEspejo;').replace('#include <fog_fragment>', AIRE);
-  }; m.customProgramCacheKey = () => 'rio6'; return m;
+  }; m.customProgramCacheKey = () => 'rio9'; return m;
 }
 
 // ---------- plantas del campo ----------
