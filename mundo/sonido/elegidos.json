@@ -1,0 +1,292 @@
+{
+ "agua_paso": {
+  "no": [
+   "aporee_24879_28866",
+   "aporee_37712_43168"
+  ]
+ },
+ "apero": {
+  "no": [
+   "aporee_24873_28857"
+  ]
+ },
+ "arroyo": {
+  "solo": [
+   "RegistroSBB177CascadaArroyoSaucheChico",
+   "aporee_73547_85952"
+  ]
+ },
+ "bandera": {
+  "solo": [
+   "aporee_74145_86749"
+  ]
+ },
+ "bisagra": {
+  "no": [
+   "aporee_9483_11386"
+  ]
+ },
+ "bote": {
+  "solo": [
+   "aporee_16396_19003",
+   "aporee_66988_77511"
+  ]
+ },
+ "calle_gente": {
+  "solo": [
+   "aporee_14281_16623"
+  ]
+ },
+ "campana_cabildo": {
+  "solo": [
+   "aporee_13647_15917",
+   "aporee_1758_2515",
+   "aporee_7810_9557"
+  ]
+ },
+ "campana_grande": {
+  "solo": [
+   "aporee_39079_44636",
+   "aporee_65710_75895"
+  ]
+ },
+ "casco_barco": {
+  "solo": [
+   "aporee_26989_31112"
+  ]
+ },
+ "casco_piedra": {
+  "solo": [
+   "aporee_11804_13871",
+   "aporee_2607_3607",
+   "aporee_58646_67294"
+  ]
+ },
+ "casco_tierra": {
+  "solo": [
+   "aporee_36846_42223",
+   "aporee_58578_67208"
+  ]
+ },
+ "cañon": {
+  "solo": [
+   "aporee_24933_28927"
+  ]
+ },
+ "cencerro": {
+  "no": [
+   "aporee_65079_75171"
+  ]
+ },
+ "chancho": {
+  "no": [
+   "aporee_18275_21229"
+  ]
+ },
+ "escoba": {
+  "solo": [
+   "aporee_41647_47487",
+   "aporee_8854_10680"
+  ]
+ },
+ "gallina": {
+  "no": [
+   "aporee_11936_14013"
+  ]
+ },
+ "gallina_susto": {
+  "no": [
+   "aporee_13251_15486"
+  ]
+ },
+ "gallo": {
+  "no": [
+   "inaturalist_1081042",
+   "inaturalist_839109",
+   "inaturalist_844926"
+  ]
+ },
+ "guitarra": {
+  "solo": [
+   "jamendo-170782_03-1475535-Mark-Bodino-Song-of-the-Emperor-_solo-guitar_",
+   "jamendo-170782_11-1475527-Mark-Bodino-Guardame-Las-Vacas-_solo-guitar_"
+  ]
+ },
+ "hojas": {
+  "solo": [
+   "aporee_10317_12293",
+   "aporee_45168_52124"
+  ]
+ },
+ "hornero": {
+  "no": [
+   "inaturalist_1686499"
+  ]
+ },
+ "leña": {
+  "solo": [
+   "aporee_47547_54025"
+  ]
+ },
+ "mercado_gente": {
+  "solo": [
+   "aporee_10104_12054",
+   "aporee_44728_50832"
+  ]
+ },
+ "mosca": {
+  "solo": [
+   "aporee_62024_74718"
+  ]
+ },
+ "oveja": {
+  "no": [
+   "aporee_18278_21232",
+   "aporee_36529_41874"
+  ]
+ },
+ "paloma": {
+  "no": [
+   "aporee_27180_31326",
+   "inaturalist_1732666"
+  ]
+ },
+ "paso_barro": {
+  "solo": [
+   "aporee_33786_38866"
+  ]
+ },
+ "paso_piedra": {
+  "no": [
+   "aporee_13301_15536"
+  ]
+ },
+ "pasta": {
+  "solo": [
+   "aporee_37700_43156",
+   "aporee_54280_62063"
+  ]
+ },
+ "pastizal": {
+  "solo": [
+   "aporee_32600_37479"
+  ]
+ },
+ "perro": {
+  "no": [
+   "inaturalist_1234443"
+  ]
+ },
+ "perro_lejos": {
+  "no": [
+   "aporee_11249_13267",
+   "aporee_33063_37988"
+  ]
+ },
+ "pezuña": {
+  "solo": [
+   "aporee_29319_33740",
+   "aporee_60164_69102"
+  ]
+ },
+ "porton": {
+  "no": [
+   "aporee_72678_84853"
+  ]
+ },
+ "rafaga": {
+  "no": [
+   "aporee_51733_59088"
+  ]
+ },
+ "rata": {
+  "no": [
+   "aporee_38651_44167",
+   "inaturalist_536357",
+   "inaturalist_536404"
+  ]
+ },
+ "rebuzno": {
+  "no": [
+   "aporee_36532_41878"
+  ]
+ },
+ "reja": {
+  "solo": [
+   "aporee_19898_23158",
+   "aporee_19898_23161"
+  ]
+ },
+ "relincho": {
+  "no": [
+   "aporee_33610_38670"
+  ]
+ },
+ "reloj": {
+  "solo": [
+   "aporee_14963_17436",
+   "aporee_2880_3915"
+  ]
+ },
+ "repique": {
+  "solo": [
+   "aporee_33319_38321",
+   "aporee_33368_38375"
+  ]
+ },
+ "rio_orilla": {
+  "solo": [
+   "aporee_24920_28914",
+   "aporee_57020_65220",
+   "aporee_59201_68698"
+  ]
+ },
+ "rio_sudestada": {
+  "solo": [
+   "aporee_45884_52113"
+  ]
+ },
+ "rueda_piedra": {
+  "solo": [
+   "aporee_42882_48890"
+  ]
+ },
+ "soga_barco": {
+  "solo": [
+   "aporee_4301_5668",
+   "aporee_71242_83101"
+  ]
+ },
+ "telar": {
+  "solo": [
+   "aporee_19525_22677"
+  ]
+ },
+ "toro": {
+  "solo": [
+   "aporee_11531_13583",
+   "aporee_38586_44099"
+  ]
+ },
+ "vaca": {
+  "no": [
+   "aporee_30571_35170",
+   "aporee_38610_44123",
+   "aporee_7876_9626",
+   "inaturalist_1014035"
+  ]
+ },
+ "viento_campo": {
+  "solo": [
+   "aporee_36256_41588"
+  ]
+ },
+ "yunque": {
+  "solo": [
+   "aporee_11516_13567",
+   "aporee_22317_25900",
+   "aporee_26643_30744",
+   "aporee_33686_38756"
+  ]
+ }
+}
