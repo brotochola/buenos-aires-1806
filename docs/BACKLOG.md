@@ -13,8 +13,8 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 1/1/2027.
 | 80 | **Las habas cambian de forma al alejarse un metro** (Facundo, en una quinta del vado). Arreglado, junto con las demás plantas bajas (capítulo 61 del devlog). Ya está publicado | Facundo lo mira y dice que sí |
 | 105 | **Medir cuánto cuestan los ranchos nuevos,** con placa de video (capítulo 93 del devlog). Ya están publicados y a Facundo le gustaron | Están los números de antes y de después, en el devlog |
 | 107 | **Medir cuánto cuestan las quintas nuevas,** con placa de video. Son 1.345 casas de material contra 628, y 588 mil triángulos contra 157 mil (capítulo 94 del devlog). A Facundo le gustaron; de la fluidez no dijo nada | Están los números de antes y de después, en el devlog |
-| 110 | **Medir cuánto cuestan los ombúes nuevos,** con placa de video. Al pie de uno se dibujan 39 mil triángulos más (capítulo 97 del devlog) | Están los milisegundos de antes y de después en el devlog |
-| 62 | **Los árboles cambian de forma con la distancia** (Facundo, en Corrales de Miserere: "queda mal"). El de media distancia no es el de cerca simplificado: es otro, generado con menos ramas. El de lejos es una foto de un solo costado | Propuesto, espera el sí de Facundo: sacar el del medio del de cerca, con las mismas ramas y menos hojas, más grandes, cada una en su lugar; y de lejos, varias fotos alrededor del árbol |
+| 114 | **Que el ombú cueste menos de cerca** (Facundo: "por ahora dejalo así"). Parado a 28 metros, él solo le lleva a la placa 1 milisegundo de los 9,2 del cuadro. Son 28.900 triángulos, y a esa distancia se dibuja entero. Al sauce, al naranjo y a los duraznos ya se les hizo una versión de media distancia; el ombú no la tiene (capítulo 108 del devlog) | En el mismo lugar cuesta bastante menos, medido con `node pruebas/placa.mjs`, y no se nota el cambio |
+| 113 | **La parra, el jazmín, la madreselva y el clavel se oscurecen al alejarse.** En su foto de hojas (`mundo/plantas/hojas.webp`) los huecos entre hoja y hoja son negros, y de lejos se mezclan con el verde. Es lo mismo que les pasaba a los árboles (capítulo 108 del devlog) | De lejos tienen el mismo color que de cerca |
 | 57 | **Probar los controles de "Campo"** de la depuración (T, Dibujo) uno por uno |
 | 13 | **La gente de cerca** | Está más abajo, en la lista |
 
@@ -28,14 +28,14 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 71 | **Decir qué hacemos con los que no nombraste:** chancho rosado, oveja esquilada, oveja con cuernos, gato, y la rosa trepadora | Están solo en [las páginas de prototipos](../prototipos/index.html). Si no van, se borran |
 | 72 | **Apagar GitHub Pages** en el repo (Settings → Pages), o dejar ahí un cartel que mande a la dirección nueva | El juego ya no arranca en la dirección vieja: los hilos piden cabeceras que ahí no se pueden poner |
 | 37 | **Mirar las sombras y las orillas nuevas,** y decir si van. Si en la depuración encontrás valores que te gustan más, tocá "Copiar" y pasá el texto | Ya está publicado: lo que no te guste se corrige |
-| 5 | **Escuchar [los sonidos](../prototipos/sonidos.html)** y decir cuáles no van. Los primeros 45 ya te gustaron; los 55 nuevos no los escuchó nadie. Y decir si van los seis con voces (el murmullo del mercado, la pulpería) | Ya están en el juego, salvo las voces: lo que no te guste se saca |
+| 5 | **Escuchar [los sonidos](../prototipos/sonidos.html)** y decir cuáles no van. Los primeros 45 ya te gustaron; los otros 81 no los escuchó nadie | Ya están en el juego: lo que no te guste se saca |
 | 7 | **Subir imágenes de época** de la Aduana Vieja, el Coliseo, el Consulado y la Casa de la Virreina | Frena la 24. Se hicieron con descripciones escritas, porque desde la nube no se abren las fotos |
 
 ## Lo próximo, en este orden
 
 | # | Tarea | Está lista cuando |
 |---|---|---|
-| 112 | **Los sonidos que faltan** (Facundo). En el juego hay 94 de los 129; a 29 les falta la grabación y están marcados en la [lista entera](referencias/sonidos.md) (capítulo 105 del devlog) | Están las grabaciones que faltan, suenan en su lugar, y está medido lo que cuesta en la computadora de Facundo |
+| 112 | **Los sonidos que faltan** (Facundo): la carreta en el vado, la llama de la antorcha y el cuarto cerrado, sin grabación que sirva en la [lista entera](referencias/sonidos.md). Y el aguatero y los centinelas, que tienen sonido pero no están en el juego (capítulo 105 del devlog) | Están las tres grabaciones, y está medido lo que cuesta todo en la computadora de Facundo |
 | 11 | **Entrar a los ranchos** donde vive gente. Hoy se entra solo a las taperas, que están vacías (capítulo 93 del devlog) | Se entra al menos a uno, con sus cosas adentro |
 | 13 | **Gente mejor de cerca** | La ropa tiene arrugas, costuras y mugre, y hay más caras |
 | 14 | **Gauchos de la época** | Los hay a pie y a caballo, como en la [pintura de Pueyrredón](referencias/pueyrredon-un-alto-en-la-pulperia-c1860.jpg), con ropa de 1806 |
@@ -52,7 +52,7 @@ Anotado el 1/1/2027 a pedido de Facundo. **No se empieza ninguna hasta que él l
 | # | Tarea | Está lista cuando |
 |---|---|---|
 | 91 | **El empedrado, donde estaba** (Facundo). Hoy la piedra rodea la Recova y pasa por abajo del arco. Del lado del Fuerte va en una faja bajo el mercado, separada de la Recova; abajo del arco va barro con huellas. Del lado del Cabildo queda como está | Desde el lugar de Vidal, las vendedoras están sobre piedra y el borde se ve neto, como en su lámina |
-| 111 | **Los negocios que faltan.** Hay 186 en la ciudad ([ficha](referencias/tiendas.md)). Quedan afuera unos 37 de las manzanas de la plaza y la Recova, porque esas casas están en `plaza.glb` y hay que abrirles el hueco en Blender, y 24 en las orillas, donde el centro no tiene casas. Además: medir con placa, que los peatones esquiven los barriles de la vereda, y entrar en alguno (tarea 94) | Se reconoce cada negocio también alrededor de la plaza, y los cuadros por segundo no bajan en la computadora de Facundo |
+| 111 | **Los negocios que faltan.** Hay 227: 186 en la ciudad y 41 alrededor de la plaza y en la Recova ([ficha](referencias/tiendas.md)). Quedan afuera 24 de las orillas, donde el centro no tiene casas, y dos que no encontraron una ventana libre cerca. Además: medir con placa, que los peatones esquiven los barriles de la vereda, y entrar en alguno (tarea 94) | Las orillas tienen sus negocios, y los cuadros por segundo no bajan en la computadora de Facundo |
 | 92 | **Piedras redondas.** Las de hoy son cuadradas y en hileras, de fines del siglo XIX. Va junto con la 91: es el mismo piso | Son cantos redondos y desparejos, de 15 a 30 cm, tirando a gris, como en las láminas de Bacle |
 | 95 | **El aguatero:** tonel entre dos ruedas enormes, dos bueyes y una campanita. Él va sentado sobre el yugo | Carga en el río, sube a la ciudad y reparte por las calles. La campanita se oye al acercarse |
 | 94 | **Una tienda de la Recova a la que se entra.** Vendían ropa barata, sobre todo a marineros. Comprar de verdad queda para después: hay que inventar la plata y dónde se guardan las cosas | Se entra, hay mostrador, estantes con telas, ropa colgada en la puerta y un tendero que conversa |
@@ -94,7 +94,7 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **113**: los del 91 al 110 que no están acá los usan otras ramas. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **115**: los del 91 al 110 que no están acá los usan otras ramas. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).

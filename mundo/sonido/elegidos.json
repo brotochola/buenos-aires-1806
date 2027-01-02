@@ -5,6 +5,20 @@
    "aporee_37712_43168"
   ]
  },
+ "aguatero": {
+  "solo": [
+   "freesound_397344",
+   "freesound_397345",
+   "freesound_804751"
+  ]
+ },
+ "aljibe": {
+  "solo": [
+   "freesound_148938",
+   "freesound_448115",
+   "freesound_448117"
+  ]
+ },
  "apero": {
   "no": [
    "aporee_24873_28857"
@@ -14,6 +28,20 @@
   "solo": [
    "RegistroSBB177CascadaArroyoSaucheChico",
    "aporee_73547_85952"
+  ]
+ },
+ "aves_atadas": {
+  "solo": [
+   "freesound_751091",
+   "freesound_197103"
+  ]
+ },
+ "banco": {
+  "solo": [
+   "freesound_455673",
+   "freesound_145707",
+   "freesound_147005",
+   "freesound_802694"
   ]
  },
  "bandera": {
@@ -50,10 +78,39 @@
    "aporee_65710_75895"
   ]
  },
+ "canasto": {
+  "solo": [
+   "freesound_545539",
+   "freesound_561407"
+  ]
+ },
+ "carga": {
+  "solo": [
+   "freesound_482766"
+  ],
+  "hasta": {
+   "freesound_482766": 6.1
+  }
+ },
+ "casco_agua": {
+  "solo": [
+   "freesound_479684",
+   "freesound_479692",
+   "freesound_479696",
+   "freesound_479729"
+  ],
+  "hasta": {
+   "freesound_479684": 18,
+   "freesound_479696": 17
+  },
+  "desde": {
+   "freesound_479729": 2
+  }
+ },
  "casco_barco": {
-  "no": [
-   "aporee_26989_31112",
-   "aporee_7576_9323"
+  "solo": [
+   "freesound_483355",
+   "freesound_91072"
   ]
  },
  "casco_piedra": {
@@ -84,10 +141,37 @@
    "aporee_18275_21229"
   ]
  },
+ "chifla": {
+  "solo": [
+   "freesound_109354",
+   "freesound_847608"
+  ]
+ },
+ "eje": {
+  "solo": [
+   "freesound_36139",
+   "freesound_437078"
+  ],
+  "desde": {
+   "freesound_437078": 4
+  }
+ },
  "escoba": {
   "solo": [
    "aporee_41647_47487",
    "aporee_8854_10680"
+  ]
+ },
+ "espuela": {
+  "solo": [
+   "freesound_400593",
+   "freesound_737539"
+  ]
+ },
+ "fusil": {
+  "solo": [
+   "freesound_620934",
+   "freesound_620936"
   ]
  },
  "gallina": {
@@ -96,8 +180,9 @@
   ]
  },
  "gallina_susto": {
-  "no": [
-   "aporee_13251_15486"
+  "solo": [
+   "freesound_444377",
+   "freesound_349177"
   ]
  },
  "gallo": {
@@ -105,6 +190,12 @@
    "inaturalist_1081042",
    "inaturalist_839109",
    "inaturalist_844926"
+  ]
+ },
+ "golpea": {
+  "solo": [
+   "freesound_136544",
+   "freesound_570995"
   ]
  },
  "guitarra": {
@@ -124,9 +215,31 @@
    "inaturalist_1686499"
   ]
  },
+ "laguna": {
+  "solo": [
+   "freesound_318064"
+  ]
+ },
+ "lazo_tira": {
+  "solo": [
+   "freesound_351618",
+   "freesound_408022"
+  ]
+ },
  "leña": {
   "solo": [
    "aporee_47547_54025"
+  ]
+ },
+ "llama": {
+  "solo": [
+   "ninguna"
+  ]
+ },
+ "mate": {
+  "solo": [
+   "freesound_674116",
+   "freesound_541108"
   ]
  },
  "mercado_gente": {
@@ -135,9 +248,23 @@
    "aporee_44728_50832"
   ]
  },
+ "mortero": {
+  "solo": [
+   "freesound_337619",
+   "freesound_749884",
+   "freesound_863182"
+  ]
+ },
  "mosca": {
   "solo": [
    "aporee_62024_74718"
+  ]
+ },
+ "naipes": {
+  "solo": [
+   "freesound_625698",
+   "freesound_466796",
+   "freesound_591486"
   ]
  },
  "oveja": {
@@ -178,10 +305,16 @@
    "inaturalist_1234443"
   ]
  },
+ "perro_gruñe": {
+  "solo": [
+   "freesound_625500",
+   "freesound_829986"
+  ]
+ },
  "perro_lejos": {
-  "no": [
-   "aporee_11249_13267",
-   "aporee_33063_37988"
+  "solo": [
+   "freesound_723812",
+   "freesound_457062"
   ]
  },
  "pezuña": {
@@ -193,6 +326,18 @@
  "porton": {
   "no": [
    "aporee_72678_84853"
+  ]
+ },
+ "puente": {
+  "solo": [
+   "freesound_480042",
+   "freesound_480029"
+  ]
+ },
+ "pulperia_gente": {
+  "solo": [
+   "freesound_539811",
+   "freesound_455732"
   ]
  },
  "rafaga": {
@@ -252,6 +397,23 @@
    "aporee_42882_48890"
   ]
  },
+ "rueda_tierra": {
+  "desde": {
+   "aporee_29057_33452": 0.5
+  }
+ },
+ "salto": {
+  "solo": [
+   "freesound_590124",
+   "freesound_504626"
+  ]
+ },
+ "servir": {
+  "solo": [
+   "freesound_377988",
+   "freesound_613863"
+  ]
+ },
  "soga_barco": {
   "solo": [
    "aporee_4301_5668",
@@ -263,10 +425,24 @@
    "aporee_19525_22677"
   ]
  },
+ "toldo": {
+  "solo": [
+   "freesound_467037",
+   "freesound_138981"
+  ]
+ },
  "toro": {
   "solo": [
    "aporee_11531_13583",
    "aporee_38586_44099"
+  ]
+ },
+ "tos": {
+  "solo": [
+   "freesound_154766",
+   "freesound_144254",
+   "freesound_609920",
+   "freesound_125418"
   ]
  },
  "vaca": {
@@ -289,16 +465,5 @@
    "aporee_26643_30744",
    "aporee_33686_38756"
   ]
- },
- "eje": {
-  "no": [
-   "aporee_60164_69102",
-   "aporee_28206_32498"
-  ]
- },
- "rueda_tierra": {
-  "desde": {
-   "aporee_29057_33452": 0.5
-  }
  }
 }

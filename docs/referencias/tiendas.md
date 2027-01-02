@@ -42,6 +42,7 @@ También son supuestos los letreros enteros (el texto, la letra y la tabla pinta
 
 - Un bando de Buenos Aires sobre muestras o letreros. Se buscó y no apareció; lo más probable es que esté en los Acuerdos del Cabildo.
 - El sastre se ve como la tienda de ropa hecha, el relojero como el platero, el armero como el herrero y la fonda como el café: cambia solo el letrero.
+- En la Recova hay diez negocios abiertos. Que vendían ropa hecha es dato, y dos tenderos salen de la lista documentada. La confitería está ubicada por aproximación. Los otros siete (ropa, sastre, mercería) y qué cuarto era cada uno son supuestos. El resto de los cuartos queda con la puerta cerrada.
 - Imágenes de referencia de Gemini: piden el Chrome de Facundo y esto se hizo en la nube.
 
 [1]: https://www.argentina.gob.ar/sites/default/files/del_mercado_a_la_pulperia_-_carlos_moreno.pdf

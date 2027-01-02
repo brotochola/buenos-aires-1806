@@ -1,13 +1,12 @@
-// El ombu que eligio Facundo el 2/1/2027, entero y en su version simple. ?cual=a,b (cuales)&v=lejos&limpio (sin panel)&yaw=&pit=&d=&y= (altura a la que mira)
+// El ombu que eligio Facundo el 2/1/2027. Como se ve al alejarse esta en arboles.html. ?v=lejos&limpio (sin panel)&yaw=&pit=&d=&y= (altura a la que mira)
 import * as THREE from '../src/lib/three.js';
 import { GLTFLoader } from '../src/lib/three.js';
 import { nuestro } from './nuestros.js';
 import { R, esc, cam, camara, CAM, mira } from './escena.js';
 import { cartel, ponCarteles } from './carteles.js';
 const $ = id => document.getElementById(id), URLP = new URLSearchParams(location.search), metros = x => x.toFixed(1).replace('.', ',') + ' m';
-// las dos mallas: entera hasta 60 m, simple hasta 120. Mas lejos es una foto
-const MODELOS = { a: 'El ombú', b: 'El simple, de 60 a 120 m' }, VISTAS = { cerca: ['De cerca', { yaw: .25, pit: .1 }, 1], lejos: ['De lejos', { yaw: .25, pit: .03 }, 2.6] };
-const cuales = (URLP.get('cual')?.split(',') ?? ['a']).filter(k => MODELOS[k]), L = await Promise.all(cuales.map(async k => { const o = await nuestro({ arbol: 'ombu0' }, k), b = new THREE.Box3().setFromObject(o); let n = 0; o.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; n += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3; } }); return { k, o, b, n, ancho: b.max.x - b.min.x }; }));
+const MODELOS = { a: 'El ombú' }, VISTAS = { cerca: ['De cerca', { yaw: .25, pit: .1 }, 1], lejos: ['De lejos', { yaw: .25, pit: .03 }, 2.6] };
+const L = await Promise.all(Object.keys(MODELOS).map(async k => { const o = await nuestro({ arbol: 'ombu0' }, k), b = new THREE.Box3().setFromObject(o); let n = 0; o.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; n += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3; } }); return { k, o, b, n, ancho: b.max.x - b.min.x }; }));
 const AIRE = 5, total = L.reduce((a, l) => a + l.ancho, 0) + AIRE * (L.length - 1); let x = -total / 2;
 const persona = async () => { const g = await new GLTFLoader().loadAsync('../mundo/vida/paisano.glb'), fuera = []; g.scene.traverse(m => { if (!m.isMesh) return; if (/^(lejos|puntito)/.test(m.name)) return fuera.push(m); m.frustumCulled = false; m.castShadow = true; m.material.side = THREE.DoubleSide; m.material.metalness = 0; }); for (const m of fuera) m.removeFromParent(); const mx = new THREE.AnimationMixer(g.scene); mx.clipAction(g.animations.find(a => /idle/i.test(a.name)) ?? g.animations[0]).play(); mx.update(1); return g.scene; }, gente = await Promise.all(L.map(persona));
 for (const [i, l] of L.entries()) { const px = x + l.ancho / 2; l.o.position.x = px - (l.b.max.x + l.b.min.x) / 2; esc.add(l.o); x += l.ancho + AIRE; cartel(`${MODELOS[l.k]} · ${metros(l.b.max.y)} de alto`, { x: px, z: 6 }); gente[i].position.set(px + l.ancho * .2, 0, 5.5); esc.add(gente[i]); }
