@@ -9,7 +9,7 @@ import { entra, entraSombra, envia, perezoso } from '../../src/dibujo/recorte.js
 import { cede } from '../../src/dibujo/detalle.js';
 import { bajaFauna, cargaFauna } from '../animales/fauna.js'; // los animales y los que montan
 import { armaVestuario, traeRopa } from './vestuario.js'; // la ropa de los de cerca, que se mueve sola
-import { conPasos } from './pasos.js'; import { conProezas } from './proezas.js'; import { creaAndar } from './andar.js'; import { creaPies } from './pies.js'; import { creaFaldon } from './faldon.js';
+import { conPasos } from './pasos.js'; import { conProezas, REPOSO } from './proezas.js'; import { creaPosa } from './muneco.js'; import { creaAndar } from './andar.js'; import { creaPies } from './pies.js'; import { creaFaldon } from './faldon.js';
 import { clipsDe } from '../pulperia/posturas.js';
 import { GESTOS } from '../oeste/taba_gestos.js';
 import { GESTOS as CANDOMBE, DE as DE_CANDOMBE } from '../candombe/gestos.js';
@@ -99,6 +99,10 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
   let propio = null; function forastero() { propio = persona('forastero', 'Idle_Loop', { rol: 'yo' }); S.pop(); propio.caja.scale.setScalar(1); propio.fuera = true; return propio; }
   // como anda, salta, cae y trepa el jugador: que animaciones se mezclan y en que momento va cada una (andar.js). La sombra usa la que mas pesa
   const anda = (s, dt, v, brinco, g, que = 0, t = 0) => { const a = s.paso ??= creaAndar(g); a.paso(dt, v, brinco, g, que, t); s.caja.rotation.set(0, g, a.lado, 'YXZ'); s.clip = a.mayor; s.k = tipos[s.q].clips[s.clip]; s.vel = 0; s.fase = a.fase(s.clip, s.k, FPS, T); };
+  // el muñeco (src/muneco.js). s.pose: las once piezas que manda la fisica; s.flojo: cuanto mandan, de 0 a 1; s.copia: donde dejar la postura de ahora, o null
+  function cae(s) { const P = s.cu.posa ??= creaPosa(s.cu.r, REPOSO); P.pone(s.pose, s.flojo || 0); if (s.copia) P.lee(s.copia); }
+  // las sombras de la gente se dibujan con las animaciones guardadas, y el muñeco no es ninguna: mientras cae, la sombra la hace el cuerpo de verdad
+  function muestra(s) { const si = !!(s.flojo && s.cu && s.ve); if (s.cu && s.cu.hace !== si) { s.cu.hace = si; for (const k in s.cu.P) for (const o of s.cu.P[k]) o.castShadow = si; } return si; }
   // cambia de animacion mezclando la vieja con la nueva durante un tercio de segundo
   function clip(s, n) { if (s.clip === n || !tipos[s.q].clips[n]) return; if (s.cu && s.mz < 1 && s.antes !== n) s.cu.ac[s.antes].stop(); s.antes = s.clip; s.faseA = s.fase; s.mz = 0; s.clip = n; s.k = tipos[s.q].clips[n]; if (s.cu) s.cu.ac[n].reset().play(); }
   // un gesto que se hace una vez, desde el principio. momento: en que segundo va. El que lo pide lo saca antes de que termine, si no vuelve a empezar
@@ -145,9 +149,9 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
     for (const s of vista) { const p = s.caja.position; s.alFarol = false; for (const f of faroles) if (f.id !== null && (p.x - f.x) ** 2 + (p.z - f.z) ** 2 < 90) { s.alFarol = true; s.caja.updateMatrix(); anota(tipos[s.q].multitud[3], s); break; } } for (const I of doblesFinos) I.userData.alFarol = I.count;
     { const sopla = .8 * (.7 + .3 * Math.sin(T * 1.7) + .25 * Math.sin(T * 4.1 + 1)); soplo[0] = sopla * .8; soplo[2] = sopla * .6; } // el mismo viento que mueve la ropa de los demas (src/vestidos.js)
     for (const s of vista) { const t = tipos[s.q], p = s.caja.position, som = s === propio || s.d < A.sombraGente && (s.ve || daSombra(p)); s.som = som; if (s.cu) s.cu.r.visible = s.ve; if (!som && !s.ve) continue; s.caja.updateMatrix();
-      if (som && !s.alFarol) anota(t.multitud[s.d < SOMBRA_FINA ? 3 : 4], s); if (s.sombra) { if (s.cu) suelta(s); continue; } // en primera persona, de uno se ve solo la sombra
+      if (som && !s.alFarol && !(s === propio && muestra(s))) anota(t.multitud[s.d < SOMBRA_FINA ? 3 : 4], s); if (s.sombra) { if (s.cu) suelta(s); continue; } // en primera persona, de uno se ve solo la sombra
       if (!s.ve) continue;
-      if (s.cu) { const { r, mz, ac } = s.cu; r.puesto = false; r.position.copy(s.caja.position); r.quaternion.copy(s.caja.quaternion); r.scale.copy(s.caja.scale); if (s.paso) { s.paso.pone(ac, T); mz.update(0); (s.cu.pies ??= creaPies(r))(dT, s.paso.w.Idle_Loop, s.paso.enAire); (s.cu.faldon ??= creaFaldon(r))(dT, soplo); continue; }
+      if (s.cu) { const { r, mz, ac } = s.cu; r.puesto = false; r.position.copy(s.caja.position); r.quaternion.copy(s.caja.quaternion); r.scale.copy(s.caja.scale); if (s.paso) { s.paso.pone(ac, T); mz.update(0); (s.cu.pies ??= creaPies(r))(dT, s.paso.w.Idle_Loop, s.paso.enAire); cae(s); (s.cu.faldon ??= creaFaldon(r))(dT, soplo); continue; }
         const cu = T * FPS * s.vel + s.fase; if (s.mz < 1) { s.mz = Math.min(1, s.mz + dt * 3); const a = ac[s.antes], k = tipos[s.q].clips[s.antes]; a.enabled = true; a.play().setEffectiveWeight(1 - s.mz); a.time = ((cu - s.fase + s.faseA) % k.n) / FPS; if (s.mz === 1) a.stop(); }
         ac[s.clip].setEffectiveWeight(s.mz); ac[s.clip].time = (cu % s.k.n) / FPS; for (const h of s.cu.cz || []) if (h.userData.quieto) h.quaternion.copy(h.userData.quieto); mz.update(0); if (s.posa) s.posa(r); /* lo que no sale de una animacion: las manos de los que tocan */ if (s.habla || s.mira || s.cab[0] || s.cab[1]) cabeza(s, dt, ojo); if (s.cu.ropa) { r.updateMatrixWorld(true); r.puesto = true; ROPA.cuelga(s, dt, hora); } continue; }
       anota(t.multitud[s.d < A.genteSimple ? 0 : s.d < MOTA ? 1 : 2], s); }
@@ -161,7 +165,7 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
   let nCarreta = 0; function carreta(yunta) { // sin yunta queda desuncida
     const G = new THREE.Group(), v = 1 + nCarreta++ % 3; /* tres juegos de manchas */ G.userData.mueve = 6; const viste = (o, eje) => { o.traverse(x => { if (x.isMesh) { x.material = mats['c' + x.material.name + v + (eje || '')] ??= madera(x.material, { suelto: v, eje }); x.castShadow = x.receiveShadow = true; } }); return o; }, c = viste(g.carreta.scene.clone()); c.rotation.y = -Math.PI / 2; G.add(c);
     const ruedas = [-1.02, 1.02].map(x => { const w = viste(g.rueda.scene.clone(), 1.15), e = new THREE.Group(), q = new THREE.Group(); w.position.y = -1.15; q.add(w); q.rotation.y = -Math.PI / 2; e.add(q); e.position.set(x, 1.15, 0); e.rotation.x = Math.random() * 6; G.add(e); return e; });
-    if (yunta) for (const x of [-.62, .62]) { const b = F.animal('buey', 'paso'); b.caja.position.set(x, 0, 5.0); G.add(b.caja); } return { caja: G, ruedas };
+    if (yunta) for (const x of [-.62, .62]) { const b = F.animal('buey', 'paso'); b.solido = false; /* su caja es la de la carreta */ b.caja.position.set(x, 0, 5.0); G.add(b.caja); } return { caja: G, ruedas };
   }
   // le avisa a f(persona, x, z, rumbo, lado) cada vez que alguien que camina apoya un pie, a menos de `hasta` metros. lado: 1 el izquierdo, -1 el derecho
   function pisadas(hasta, f) {

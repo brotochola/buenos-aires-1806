@@ -12,7 +12,7 @@ export function creaAndar(g0) {
   const A = { w, mayor: 'Idle_Loop', lado: 0, enAire: false, paso, pone, fase };
   // v: a cuanto va. brinco llega de la fisica: 0 en el piso, de 0 a -1 mientras toma impulso, de 1 a 2 en el aire. que, tq: cual de las proezas y por que segundo va
   function paso(dt, v, brinco, giro, que, tq) {
-    const aire = brinco > .5, trepo = que > 1; // trepando o en el piso despues de un golpe manda la proeza
+    if (que === 8) que = 1; /* de muñeco, el cuerpo lo pone muneco.js */ const aire = brinco > .5, trepo = que > 1; // trepando o en el piso despues de un golpe manda la proeza
     // en que cuadro del salto se esta: en el aire lo dice la velocidad vertical, asi el pie llega al piso justo cuando toca
     if (brinco && !trepo) { if (!salta) corre = sube(v, 1.2, 4.2); salta = true; t = aire ? IMPULSO + (brinco - 1) * VUELO : -brinco * IMPULSO; cae = 0; } else if (salta) { salta = false; if (corre > .5) ciclo = .5; } // cae sobre el pie derecho
     if (trepo) cae = 9; else if (!brinco && cae < 9) { cae += dt; t = IMPULSO + VUELO + cae; } const dura = CAIDA - .24 * sube(v, .4, 3), Z = que ? 1 : 0, J = (trepo ? 0 : brinco ? 1 : 1 - sube(cae, dura * .3, dura)) * (1 - Z), m = sube(v, .1, .9), tr = sube(v, 2.3, 3.3), c = sube(v, 3.7, 4.7), M = (1 - J) * (1 - Z);
