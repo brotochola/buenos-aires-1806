@@ -51,8 +51,9 @@
   ]
  },
  "casco_barco": {
-  "solo": [
-   "aporee_26989_31112"
+  "no": [
+   "aporee_26989_31112",
+   "aporee_7576_9323"
   ]
  },
  "casco_piedra": {
@@ -288,5 +289,16 @@
    "aporee_26643_30744",
    "aporee_33686_38756"
   ]
+ },
+ "eje": {
+  "no": [
+   "aporee_60164_69102",
+   "aporee_28206_32498"
+  ]
+ },
+ "rueda_tierra": {
+  "desde": {
+   "aporee_29057_33452": 0.5
+  }
  }
 }

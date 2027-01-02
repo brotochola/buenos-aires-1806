@@ -35,14 +35,16 @@ function arma(s) {
   return H.sort((p, q) => (Math.min(1, q.largo / s.seg) * 20 - q.parejo) - (Math.min(1, p.largo / s.seg) * 20 - p.parejo)).slice(0, s.tomas).map(h => { const g = h.y; const r = medio(fuerza(g[0], 2400), .7) || 1e-3; let p = 0; for (const x of g) for (const v of x) p = Math.max(p, Math.abs(v)); const k = Math.min(.1 / r, .94 / p); return { f: h.f, sobre: h.parejo, canales: g.map(x => x.map(v => v * k)) }; });
 }
 const TMP = fs.mkdtempSync('/tmp/banco-'), pedazos = [], tomas = [], sonidos = []; let byte = 0, muestras = 0;
-for (const s of SONIDOS) {
+let corte = null; // los que dejan oir gente van al final y en otro archivo (voces.bin): el juego no los baja
+for (const s of [...SONIDOS].sort((a, b) => (a.voz || 0) - (b.voz || 0))) {
+  if (s.voz) corte ??= [tomas.length, byte];
   if (SOLO.length && !SOLO.includes(s.id)) continue; if (s.id.startsWith('eco_')) continue; const A = arma(s), vuelta_ = s.forma !== 'golpe', primera = tomas.length, creditos = [];
   for (const t of A) {
     const n = t.canales[0].length, b = BORDE * 1.5, w = new Float32Array((n + 2 * b) * t.canales.length); t.canales.forEach((x, c) => { for (let i = -b; i < n + b; i++) w[(i + b) * t.canales.length + c] = i >= 0 && i < n ? x[i] : vuelta_ ? x[((i % n) + n) % n] : 0; });
     const a = path.join(TMP, 'a.f32'), o = path.join(TMP, 'a.opus'); fs.writeFileSync(a, Buffer.from(w.buffer)); execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'f32le', '-ar', HZ, '-ac', t.canales.length, '-i', a, '-c:a', 'libopus', '-b:a', t.canales.length > 1 ? '72k' : '48k', '-map_metadata', '-1', o]); const d = fs.readFileSync(o), largo = Math.round(n * BANCO / HZ);
     tomas.push([byte, d.length, largo, t.canales.length, BORDE]); pedazos.push(d); byte += d.length; muestras += largo * t.canales.length; creditos.push({ toma: t.f.n, titulo: t.f.titulo, autor: t.f.autor, licencia: t.f.licencia, enlace: t.f.enlace, desde: +(t.de || 0).toFixed(2), seg: +(n / HZ).toFixed(2) });
   }
-  const [vol, cerca, lejos, varia] = nivel(s); sonidos.push({ id: s.id, primera, tomas: A.length, vuelta: vuelta_ ? 1 : 0, vol, cerca, lejos, varia, creditos }); console.log(`${A.length}/${s.tomas}`.padEnd(6), s.id.padEnd(16), A.map(t => `${t.f.n} ${(t.canales[0].length / HZ).toFixed(1)}s (${t.sobre.toFixed(0)} dB)`).join(', '));
+  const [vol, cerca, lejos, varia] = nivel(s); sonidos.push({ id: s.id, voz: s.voz || 0, primera, tomas: A.length, vuelta: vuelta_ ? 1 : 0, vol, cerca, lejos, varia, creditos }); console.log(`${A.length}/${s.tomas}`.padEnd(6), s.id.padEnd(16), A.map(t => `${t.f.n} ${(t.canales[0].length / HZ).toFixed(1)}s (${t.sobre.toFixed(0)} dB)`).join(', '));
 }
 console.log(tomas.length, 'tomas,', (byte / 1e6).toFixed(1), 'MB para bajar,', (muestras * 2 / 1e6).toFixed(1), 'MB en memoria,', sonidos.filter(s => s.tomas).length, 'de', sonidos.length, 'sonidos'); fs.rmSync(TMP, { recursive: true });
-if (!SOLO.length) { fs.mkdirSync(SALE, { recursive: true }); fs.writeFileSync(path.join(SALE, 'banco.bin'), Buffer.concat(pedazos)); fs.writeFileSync(path.join(SALE, 'banco.json'), JSON.stringify({ hz: BANCO, tomas, sonidos })); }
+if (!SOLO.length) { fs.mkdirSync(SALE, { recursive: true }); const [n, b] = corte || [tomas.length, byte], todo = Buffer.concat(pedazos); fs.writeFileSync(path.join(SALE, 'banco.bin'), todo.subarray(0, b)); fs.writeFileSync(path.join(SALE, 'voces.bin'), todo.subarray(b)); fs.writeFileSync(path.join(SALE, 'banco.json'), JSON.stringify({ hz: BANCO, sinVoces: n, tomas, sonidos })); }

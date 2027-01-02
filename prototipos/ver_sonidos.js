@@ -20,7 +20,7 @@ const LUGARES = {
 let B, s, E, motor, ctx, lugar, t = 0; const yo = { x: 0, z: 0, yaw: 0, pie: 0 }, tecla = {}, cuando = new Float64Array(64), ANDA = { carreta: 0, caballo: 1, gente: 2 }, ve = [];
 async function empieza() {
   const b = $('ya'); b.disabled = true; ctx = new AudioContext({ latencyHint: 'interactive' }); const sync = createSync({ transport: 'shared', columns: columnas('main', 'sonido') });
-  try { B = await abreBanco(k => { b.textContent = `Abriendo las grabaciones: ${Math.round(k * 100)} %`; }); s = sync.join('main'); E = emisor(s, B.numero); motor = await prende(ctx, sync, B); await ctx.resume(); } catch (e) { console.error(e); b.textContent = 'No se pudo prender el sonido: ' + e.message; return; }
+  try { B = await abreBanco(k => { b.textContent = `Abriendo las grabaciones: ${Math.round(k * 100)} %`; }, 1); s = sync.join('main'); E = emisor(s, B.numero); motor = await prende(ctx, sync, B); await ctx.resume(); } catch (e) { console.error(e); b.textContent = 'No se pudo prender el sonido: ' + e.message; return; }
   lista(); ve.push(...Array(32).fill(0)); pon(new URLSearchParams(location.search).get('lugar') || 'plaza'); $('empezar').remove(); $('c').focus(); requestAnimationFrame(cuadro); self.prueba = { B, E, s, motor, ctx, yo, pon, LUGARES };
 }
 $('ya').onclick = empieza;
