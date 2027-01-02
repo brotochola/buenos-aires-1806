@@ -2222,7 +2222,7 @@ Las iglesias y los huecos de afuera del centro estaban puestos por la esquina do
 
 Las fuentes, y qué es supuesto, en [lugares.md](referencias/lugares.md). Se mira en [/prototipos/lugares.html](../prototipos/lugares.html): quince lugares, cada uno con sus planos.
 
-**Lo que salió mal.** La primera vez, el centro de la plaza de Monserrat caía justo dentro de la plaza, y el mapa dejaba la manzana entera sin casas. Y en la esquina del atrio de las Capuchinas quedaba un poste blanco de 3,6 metros: era el relleno que tapa las rendijas entre dos casas.
+**Lo que salió mal.** La primera vez, el centro de la plaza de Monserrat caía justo dentro de la plaza, y el mapa dejaba la manzana entera sin casas. Y en la esquina del atrio de las Capuchinas quedaba un poste blanco de 3,6 metros: era el relleno que tapa las rendijas entre dos casas. Apareció otro igual en San Miguel al abrir el juego entero: al lado de un atrio ya no va relleno.
 
 **Lo que cuesta,** contado sin placa de video: las casas de material del campo pasan de 1.345 a 1.349, los ranchos de 701 a 714 y los triángulos de 587.590 a 606.652 (3 % más). `pruebas/huecos.mjs` (1.942 casas) y `pruebas/alas.mjs` (196 casas de varias alas) no encuentran huecos. Los cuadros por segundo siguen sin medir (tarea 107).
 
