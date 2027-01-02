@@ -2905,51 +2905,6 @@ Los milisegundos son de la máquina de la nube, que no tiene placa de video. Las
 
 **Dónde verlo suelto:** en `prototipos/lavanderas.html`, también en cámara lenta. [Un video de la vuelta](devlog/111-lavando.mp4).
 
-<<<<<<< HEAD
-## 112. Animales que no se atraviesan y gaviotas en toda la costa
-
-Facundo avisó que había animales que se podían atravesar, y pidió más gaviotas por toda la costa.
-
-### Los animales
-
-**Qué pasaba.** Tenían cuerpo algunos: casi todos los jinetes y parte de los bueyes, los perros, los burros y los toros. El resto era solo dibujo. Se contó en seis lugares, a menos de 45 metros: de 54 animales, 32 no tenían cuerpo. Entre ellos, todas las vacas, los terneros, los chanchos, los pavos y los patos. La cuenta puede exagerar con los jinetes: sin placa de video el dibujo va unos metros atrás de la física, y alguno figura sin cuerpo aunque lo tenga.
-
-**Cómo está hecho.** El dibujo, que es el que sabe dónde está cada animal, anota en la memoria compartida el centro, el rumbo y las medidas de los que están a menos de 26 metros, hasta 64. La física le pone una caja a cada uno y la mueve con él. No se crea nada en cada cuadro. El que se echa tiene la caja más baja. Con cuáles se choca lo dice `choca`, en `especies.js`.
-
-**Los que no tienen caja:** gallinas, palomas, gaviotas y ratas, que se escapan solas. Ahora las gallinas se corren antes si uno viene corriendo. Y los sueltos frenan si uno está adelante, así no lo empujan.
-
-**Cómo se probó.** `pruebas/animales.mjs` corre derecho contra uno de cada especie. Perro, caballo, toro, vaca, ternero, buey, chancho, pavo, pato y oveja: no se entró en ninguno. Si uno aparece adentro de una vaca, puede salir caminando. **Falta la garza:** tiene caja, pero no apareció ninguna en la prueba.
-
-### Las gaviotas
-
-Había 28, todas enfrente de la plaza. Ahora son 706, en 83 bandos, a lo largo de toda la orilla. Están más juntas frente a la ciudad. Hudson cuenta que en invierno había muchas en la región; el número es un supuesto nuestro ([animales.md](referencias/animales.md)).
-
-![Una bandada levantando vuelo abajo del Fuerte](devlog/112-gaviotas.jpg)
-
-![Gaviotas en la orilla, al sur de la ciudad](devlog/112-sur.jpg)
-
-**Solo se calculan las que están cerca.** Cada bando se queda en su tramo de 90 metros. Parado en la playa, trabajan unas cien. Los cuerpos también se comparten: al alejarse de un bando, los suyos pasan al siguiente.
-
-**La altura de la costa va horneada.** Las gaviotas necesitan saber qué hay debajo para no volar por adentro de un árbol o de un rancho. `costa.mjs` lo calcula una vez y lo guarda en `costa.bin`, de 19 KB. Con `npm run aves` se rehace.
-
-**Lo que salió mal:**
-- **Pedían unos 20 KB de memoria por cuadro.** Afuera de la plaza, cada gaviota preguntaba la altura del piso a la función del terreno, que crea objetos. Por eso se horneó.
-- **Una quedaba parada donde no se puede,** por un redondeo en el borde de un cuadrado.
-- **Dos bandos de la punta sur no bajaban nunca.** Buscaban un lugar distinto del que habían dejado, y en su tramo no hay otro. Ahora vuelven al suyo. Las pruebas cortas, de 40 segundos, no lo mostraban: apareció en la de cuatro minutos.
-
-**Velocidad.** Son números de la máquina de la nube, sin placa de video. Sirven para la cuenta del procesador, no para los cuadros por segundo. **Falta medir en la computadora de Facundo.**
-
-| | ms por cuadro |
-|---|---|
-| Calcular las aves, parado en la playa | 0,04 |
-| Calcular las aves, parado en la plaza | 0,05 |
-| La física con 18 cajas de animales | 1,2 a 1,6 |
-| La física sin ellas | 1,1 a 1,8 |
-
-La física varía más entre una vuelta y otra que lo que cuestan las cajas.
-
-`pruebas/aves.mjs` marca mal la memoria: unos 1.000 a 1.400 bytes por cuadro, contra un tope de 400. En esta máquina el `main` de antes da lo mismo (1.035 a 1.374), así que no viene de este cambio. Dentro del juego, `pruebas/palomas.mjs` mide entre 300 y 900 bytes y pasa. Falta ver por qué dan distinto.
-=======
 ## 112. Chocarse contra un árbol
 
 Facundo preguntó (2/1/2027) qué tan difícil era que, al chocarse corriendo contra un árbol, el personaje se volviera un muñeco con física por un segundo y después recobrara la compostura.
@@ -2995,4 +2950,47 @@ Facundo mandó una captura trepando una tapia del campo: las manos asomaban por 
 **En el juego** (en la nube, sin placa de video) trepé dos tapias de la quinta de Flores. Como dibuja un cuadro por segundo, clavé la animación en tres momentos para mirarla. Ahí también apareció que **contra una tapia con tapa no se caía al chocar**: la tapa da en la cabeza, el golpe viene en diagonal para abajo y se descartaba como si fuera techo. Después choqué contra un árbol y contra una tapia: cae y se levanta en los dos.
 
 ![En el juego: colgado del filo de una tapia del campo, y asomándose por arriba](devlog/112-tapia-juego.jpg)
->>>>>>> origin/main
+
+## 113. Animales que no se atraviesan y gaviotas en toda la costa
+
+Facundo avisó que había animales que se podían atravesar, y pidió más gaviotas por toda la costa.
+
+### Los animales
+
+**Qué pasaba.** Tenían cuerpo algunos: casi todos los jinetes y parte de los bueyes, los perros, los burros y los toros. El resto era solo dibujo. Se contó en seis lugares, a menos de 45 metros: de 54 animales, 32 no tenían cuerpo. Entre ellos, todas las vacas, los terneros, los chanchos, los pavos y los patos. La cuenta puede exagerar con los jinetes: sin placa de video el dibujo va unos metros atrás de la física, y alguno figura sin cuerpo aunque lo tenga.
+
+**Cómo está hecho.** El dibujo, que es el que sabe dónde está cada animal, anota en la memoria compartida el centro, el rumbo y las medidas de los que están a menos de 26 metros, hasta 64. La física le pone una caja a cada uno y la mueve con él. No se crea nada en cada cuadro. El que se echa tiene la caja más baja. Con cuáles se choca lo dice `choca`, en `especies.js`.
+
+**Los que no tienen caja:** gallinas, palomas, gaviotas y ratas, que se escapan solas. Ahora las gallinas se corren antes si uno viene corriendo. Y los sueltos frenan si uno está adelante, así no lo empujan.
+
+**Cómo se probó.** `pruebas/animales.mjs` corre derecho contra uno de cada especie. Perro, caballo, toro, vaca, ternero, buey, chancho, pavo, pato y oveja: no se entró en ninguno. Si uno aparece adentro de una vaca, puede salir caminando. **Falta la garza:** tiene caja, pero no apareció ninguna en la prueba.
+
+### Las gaviotas
+
+Había 28, todas enfrente de la plaza. Ahora son 706, en 83 bandos, a lo largo de toda la orilla. Están más juntas frente a la ciudad. Hudson cuenta que en invierno había muchas en la región; el número es un supuesto nuestro ([animales.md](referencias/animales.md)).
+
+![Una bandada levantando vuelo abajo del Fuerte](devlog/113-gaviotas.jpg)
+
+![Gaviotas en la orilla, al sur de la ciudad](devlog/113-sur.jpg)
+
+**Solo se calculan las que están cerca.** Cada bando se queda en su tramo de 90 metros. Parado en la playa, trabajan unas cien. Los cuerpos también se comparten: al alejarse de un bando, los suyos pasan al siguiente.
+
+**La altura de la costa va horneada.** Las gaviotas necesitan saber qué hay debajo para no volar por adentro de un árbol o de un rancho. `costa.mjs` lo calcula una vez y lo guarda en `costa.bin`, de 19 KB. Con `npm run aves` se rehace.
+
+**Lo que salió mal:**
+- **Pedían unos 20 KB de memoria por cuadro.** Afuera de la plaza, cada gaviota preguntaba la altura del piso a la función del terreno, que crea objetos. Por eso se horneó.
+- **Una quedaba parada donde no se puede,** por un redondeo en el borde de un cuadrado.
+- **Dos bandos de la punta sur no bajaban nunca.** Buscaban un lugar distinto del que habían dejado, y en su tramo no hay otro. Ahora vuelven al suyo. Las pruebas cortas, de 40 segundos, no lo mostraban: apareció en la de cuatro minutos.
+
+**Velocidad.** Son números de la máquina de la nube, sin placa de video. Sirven para la cuenta del procesador, no para los cuadros por segundo. **Falta medir en la computadora de Facundo.**
+
+| | ms por cuadro |
+|---|---|
+| Calcular las aves, parado en la playa | 0,04 |
+| Calcular las aves, parado en la plaza | 0,05 |
+| La física con 18 cajas de animales | 1,2 a 1,6 |
+| La física sin ellas | 1,1 a 1,8 |
+
+La física varía más entre una vuelta y otra que lo que cuestan las cajas.
+
+`pruebas/aves.mjs` marca mal la memoria: unos 1.000 a 1.400 bytes por cuadro, contra un tope de 400. En esta máquina el `main` de antes da lo mismo (1.035 a 1.374), así que no viene de este cambio. Dentro del juego, `pruebas/palomas.mjs` mide entre 300 y 900 bytes y pasa. Falta ver por qué dan distinto.
