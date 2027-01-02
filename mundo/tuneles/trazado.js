@@ -62,7 +62,7 @@ export const ESCALONES = [['cisterna', CABILDO.x + 4.4, CABILDO.x + 4.82, CABILD
 export const RAMPAS = [[5.34, -3.19, 6.04, -2.7, 13.6, 1.2], [5.3, -3.79, 4.38, -3.085, 25.4, 1.2]];
 
 // La puerta del calabozo, con la lumbrera arriba, como la conto Benoit. Da al oeste, a la escalera del patio chico
-export const PUERTA = { u: 7.9, v: 16.4, ancho: .86, alto: 1.62, piso: -2.75, lumbrera: { ancho: .62, y0: -.98, y1: -.6, hondo: .75 } };
+export const PUERTA = { u: 8.35, v: 16.4, ancho: .86, alto: 1.62, piso: -2.75, lumbrera: { ancho: .62, y0: -.98, y1: -.6, hondo: .75 } };
 export const PUERTAS = [{ ...PUERTA, etapa: 2, x: cab(PUERTA.u, PUERTA.v)[0], z: cab(PUERTA.u, PUERTA.v)[1], afuera: -1 }, { etapa: 4, x: -278, z: -172.2, afuera: 1, ancho: 1, alto: 1.78, piso: -2.9, lumbrera: { ancho: .7, y0: -.98, y1: -.64, hondo: .7 } }]; // afuera: para que lado de z queda el dia
 
 export const largo = r => r.p.slice(1).reduce((s, b, i) => s + Math.hypot(b[0] - r.p[i][0], b[1] - r.p[i][1]), 0);
@@ -78,9 +78,9 @@ export const HORNACINAS = RAMALES.filter(r => r.etapa === 4 && largo(r) > 30).fl
 // Escaleras de mano, de palo, hasta los escotillones: pie y punta. La punta asoma afuera. Las usan cavar.mjs, tapas.js y subsuelo.js
 export const ESCALERAS = [{ boca: 'catedral', pie: [78.46, -4.6, -106], punta: [78.3, .62, -106], ancho: .36 }, { boca: 'fuerte', pie: [42.2, -6.2, 141], punta: [41.24, .62, 141], ancho: .38 }];
 
-// Por donde se entra y se sale. arriba y abajo: donde aparece el que cruza, y para donde mira. Mientras el Cabildo no tenga interior, se baja desde su puerta del medio
+// Por donde se entra y se sale. arriba y abajo: donde aparece el que cruza, y para donde mira. Al del Cabildo se baja por el patio chico (BAJADA, en mundo/cabildo/planta.js)
 export const BOCAS = [
-  { id: 'cabildo', n: 'el Cabildo', c: 'seguro', etapa: 2, arriba: { p: [-31, 1.68, -155.3], yaw: Math.PI, n: 'Plaza Mayor' }, abajo: { p: [...cab(7.9, 15.5)], piso: -2.75, yaw: Math.PI }, cerca: 1.9 },
+  { id: 'cabildo', n: 'el Cabildo', c: 'seguro', etapa: 2, arriba: { p: [cab(8.35, 17.1)[0], -.67, cab(8.35, 17.1)[1]], yaw: 0, n: 'Patio chico del Cabildo' } /* en el tercer escalon, contando desde abajo */, abajo: { p: [...cab(8.35, 15.5)], piso: -2.75, yaw: Math.PI }, cerca: 1.9 },
   { id: 'colegio', n: 'el Colegio', c: 'probable', etapa: 4, arriba: { p: [-288, 1.68, -157.6], yaw: Math.PI, n: 'Real Colegio' }, abajo: { p: [-278, -172.95], piso: -2.9, yaw: 0 }, cerca: 1.9 },
   { id: 'catedral', n: 'la Catedral', c: 'licencia', etapa: 4, tapa: [78, -106, .6], arriba: { p: [76.5, 1.68, -107], yaw: Math.PI, n: 'Pórtico de la Catedral' }, abajo: { p: [77.5, -106], piso: -4.6, yaw: Math.PI / 2 }, cerca: 2 },
   { id: 'fuerte', n: 'el Fuerte', c: 'supuesto', etapa: 4, tapa: [41, 141, .46], arriba: { p: [39.6, 1.68, 142], yaw: Math.PI / 2, n: 'Patio del Fuerte' }, abajo: { p: [41.2, 141], piso: -6.2, yaw: Math.PI / 4 }, cerca: 2 },

@@ -3,7 +3,7 @@
 import { SITIO } from '../../src/rutas.js';
 export const ESCALA = 1 / 1024; // las posiciones van en 1/1024 m, igual en todas las piezas: en la junta, los puntos de una y otra caen exactamente en el mismo lugar
 async function abre(n) { const r = await fetch(`${SITIO}mundo/tuneles/${n}`); if (!r.ok) throw new Error(`túnel ${n}: HTTP ${r.status}`); const b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), l = new DataView(b).getUint32(0, true); return { c: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, l))), B: new Uint8Array(b, 4 + l) }; }
-function lector(B) { let o = 0; return {
+export function lector(B) { let o = 0; return {
   corto(n, a, de, cada) { let v = 0; for (let i = 0, k = de; i < n; i++, k += cada) { const z = B[o + i] | B[o + n + i] << 8; v += z >>> 1 ^ -(z & 1); a[k] = v; } o += n * 2; }, // 16 bits
   byte(n, a, de, cada) { let v = 0; for (let i = 0, k = de; i < n; i++, k += cada) { v = v + B[o + i] & 255; a[k] = v; } o += n; },
   orden(n, a, base = 0) { let alto = 0; for (let i = 0; i < n; i++) { const v = B[o + i] | B[o + n + i] << 8 | B[o + 2 * n + i] << 16; a[i] = base + alto - v; if (!v) alto++; } o += n * 3; } }; } // los triangulos: cuanto falta para el punto mas nuevo

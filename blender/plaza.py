@@ -66,6 +66,7 @@ def frame(p,q):
 ID=lambda x,y,z:(x,y,z)
 
 # ================= CABILDO (11 arcos, dos plantas, torre) =================
+# Aca van la fachada, las galerias, el techo y la torre. De la pared del fondo de la galeria (v = 4.6) para adentro lo hace mundo/cabildo/levantar.mjs, con los numeros de mundo/cabildo/planta.js
 A=Acc(); mod=5.4; c0=-31.0; y0=152.0
 F=lambda u,v,z:(c0+u,y0+v,z)
 half=5.5*mod; H1=5.6; H2=11.0; W=3.5
@@ -78,18 +79,12 @@ for lvl,(zb,imp,ht) in enumerate(((0,3.0,H1),(H1,3.0,H2))):
     for i in range(-5,7):
         u=(i-.5)*mod; A.box(CAL,F,max(u-.55,-half),min(u+.55,half),-.16,0,zb,ht-.5); A.box(CAL,F,max(u-.65,-half),min(u+.65,half),-.22,0,zb,zb+.5)
     A.box(CAL,F,-half-.1,half+.1,-.35 if lvl else -.25,.1,ht-.45,ht)
-    # muro de fondo con puertas
-    w=[(-half,zb)]
-    for i in range(-5,6): w+=[(i*mod-.7,zb),(i*mod-.7,zb+2.7),(i*mod+.7,zb+2.7),(i*mod+.7,zb)]
-    A.wallh(INT,F,[w+[(half,zb),(half,ht),(-half,ht)]],4.6,5.1); 
-    for i in range(-5,6): A.box(VERDE,F,i*mod-.7,i*mod+.7,4.8,4.9,zb,zb+2.7)
-A.box(PIE,F,-half,half,.1,4.8,H1-.35,H1,True); A.box(PIE,F,-half-.3,half+.3,-1.3,0,H1-.12,H1+.1,True)     # entrepiso y balcon
+A.box(PIE,F,-half,half,.1,4.6,H1-.35,H1,True); A.box(PIE,F,-half-.3,half+.3,-1.3,0,H1-.12,H1+.1,True)     # entrepiso y balcon
 for z in(H1+.25,H1+1.1): A.box(HIE,F,-half-.25,half+.25,-1.26,-1.2,z,z+.06)
 for j in range(int(2*half/.32)): A.box(VERDE,F,-half+j*.32,-half+j*.32+.05,-1.25,-1.2,H1+.1,H1+1.1)
 for i in range(-11,12): A.box(MAD,F,i*mod/2-.08,i*mod/2+.08,-1.25,0,H1-.32,H1-.12,True)
-A.box(INT,F,-half,half,5.1,15,0,H2)                                                          # crujia trasera
-for s in(-1,1): A.box(CAL,F,*sorted((s*half,s*(half-.6))),.9,5,0,H2)
-A.gable(TEJ,F,-half,half,-.2,15,H2,3.6)
+for s in(-1,1): A.box(CAL,F,*sorted((s*half,s*(half-.6))),.9,4.6,0,H2)
+for q in([(-1,-.6,0),(1,-.6,0),(1,7.4,3.6),(-1,7.4,3.6)],[(-1,17.1,0),(1,17.1,0),(1,7.4,3.6),(-1,7.4,3.6)],[(-1,-.6,0),(-1,17.1,0),(-1,7.4,3.6)],[(1,-.6,0),(1,17.1,0),(1,7.4,3.6)]): A.face(TEJ,[F(s*(half+.4),v,H2+z) for s,v,z in q])      # el techo: la caida de atras es mas larga, porque el cuerpo de dos pisos termina a 16,70 del frente
 # cuerpo central y torre
 A.box(CAL,F,-3.3,-2.2,-.5,0,0,H2+1.0); A.box(CAL,F,2.2,3.3,-.5,0,0,H2+1.0); A.box(CAL,F,-3.5,3.5,-.6,1.2,H2,H2+.55)
 fr=[(-3.4,H2+.5)]+[(-3.4+1.0*math.sin(i/8*math.pi/2),H2+.5+2.6*(i/8)) for i in range(1,9)]+[(-1.6,H2+3.1)]+[(1.6*math.cos(math.pi-math.pi*i/10),H2+3.1+1.0*math.sin(math.pi*i/10)) for i in range(1,10)]+[(1.6,H2+3.1)]+[(3.4-1.0*math.sin(i/8*math.pi/2),H2+.5+2.6*(i/8)) for i in range(8,0,-1)]+[(3.4,H2+.5)]
@@ -301,9 +296,9 @@ ESQ=6.4                                            # fondo de la casa de esquina
 def esquina(hace,F,u,w,ini,fin,fl,m,dep,**k):      # hace: como era. Se corre igual, sin dejar nada, para no mover los sorteos del resto de la ciudad
     a=R.getstate(); sin_dejar(hace); b=R.getstate(); R.setstate(a); u0=u+(ESQ if ini else 0); u1=u+w
     if u1-u0<3: A.box(m,F,u0,u1,0,5,0,4.5); A.box(AZO,F,u0,u1,0,5,4.5,4.55); moldura(F,u0,u1,4.5); vereda(F,u0,u1)
-    else: house(F,u0,u1,fl,m,16 if fin else dep,esq=fin,**k)
+    else: house(F,u0,u1,fl,m,min(16,dep) if fin else dep,esq=fin,**k)
     R.setstate(b)
-def row(p,q,dep=36,style='mix',lo=8,hi=17,detail=True,two=.18,post=False,ini=True,fin=True):   # ini, fin: si en esa punta hay esquina con otra cuadra
+def row(p,q,dep=36,style='mix',lo=8,hi=17,detail=True,two=.18,post=False,ini=True,fin=True,corto=None):   # ini, fin: si en esa punta hay esquina con otra cuadra. corto: [desde donde, fondo], para las casas que dan atras a un edificio grande
     F,L=frame(p,q); u=0
     while u<L-.5:
         w=R.uniform(lo,hi)
@@ -313,7 +308,8 @@ def row(p,q,dep=36,style='mix',lo=8,hi=17,detail=True,two=.18,post=False,ini=Tru
         if R.random()<.05 and style=='mix' and w<14 and detail and not(ini and u==0) and not(fin and u+w>L-.01): A.box(PAT,F,u,u+w,0,.5,0,2.7); vereda(F,u,u+w); p_=F(u+w/2,6,0); ARB.append([round(p_[0],1),round(-p_[1],1),6.5,0])
         else:
             fl=2 if (R.random()<two and style!='shop') else 1; f_=lambda: house(F,u,u+w,fl,m,dep,style=='shop',False,detail,post)
-            if PU is None and (ini and u==0 or fin and u+w>L-.01): esquina(f_,F,u,w,ini and u==0,fin and u+w>L-.01,fl,m,dep,shop=style=='shop',detail=detail,post=post)
+            angosta=corto and u+w>corto[0]
+            if PU is None and (angosta or ini and u==0 or fin and u+w>L-.01): esquina(f_,F,u,w,ini and u==0,fin and u+w>L-.01,fl,m,corto[1] if angosta else dep,shop=style=='shop',detail=detail,post=post)
             elif PU is None: f_()
             else:
                 sin_dejar(f_); print('pulperia',PU,'lote',round(w,2)); resto=w-(8.6 if PU==0 else 7.7)
@@ -338,7 +334,7 @@ def rect(xa,xb,ya,yb): return [(xa,ya),(xb,ya),(xb,yb),(xa,yb)]      # lados: 0 
 xa,xb=-75.,80.; W1,W2=20.,143.
 F,L=frame((1.5,152),(70,152)); u=0
 for w,f,m in((13,2,ROSA),(17,2,CAL),(12,1,OCRE),(14,1,CAL),(12.5,2,CAL)): house(F,u,u+w,f,m,16 if w==12.5 else 38,post=True,esq=w==12.5); u+=w
-row((-73.5,152),(-61.2,152),30,lo=6,hi=13,post=True,fin=False); row((70,152),(70,272),34); row((70,272),(-73.5,272),34); row((-73.5,272),(-73.5,152),34)
+row((-73.5,152),(-61.2,152),30,lo=6,hi=13,post=True,fin=False); row((70,152),(70,272),34); row((70,272),(-73.5,272),34); row((-73.5,272),(-73.5,152),34,corto=(66.,12.6))      # las ultimas dan por atras al Cabildo, que llega hasta x = -60.7
 block(rect(82,202,152,272),detail=(0,1,2,3)); block(rect(-204,-84,152,272),detail=(0,1,2,3))
 row((xa,W1),(xa,W2),30,'shop',9,18,post=True,ini=False)
 row((-204,W1),(xa,W1),30,fin=False); row((-204,W2),(-204,W1),34); row((xa,W2),(-204,W2),34)
@@ -390,12 +386,17 @@ for lvl in(0,1):
     zb=lvl*H1
     if not lvl: A.box(AZO,FC,-half,half,-.1,4.6,-.2,.12); A.box(PIE,FC,-half-1,half+1,-1.1,-.1,-.2,.10)
     for i in range(-5,6):
-        poner('puerta_v' if lvl==0 else 'puerta',FC,i*mod,zb+(.12 if not lvl else 0),.93,.92,v=4.6); A.box(CAL,FC,i*mod-.2,i*mod+.2,-.16,0,zb+3.0+W/2-.05,zb+3.0+W/2+.5)
-        for sg in(-1,1): A.box(CAL,FC,i*mod+sg*.9-.13,i*mod+sg*.9+.13,4.52,4.6,zb,zb+2.8)
-        A.box(CAL,FC,i*mod-1.15,i*mod+1.15,4.45,4.6,zb+2.75,zb+3.02)
+        A.box(CAL,FC,i*mod-.2,i*mod+.2,-.16,0,zb+3.0+W/2-.05,zb+3.0+W/2+.5)
     for i in range(-5,7):
         u=(i-.5)*mod; A.box(CAL,FC,max(u-.68,-half-.06),min(u+.68,half+.06),-.28,0,zb+2.86,zb+3.06); A.box(CAL,FC,max(u-.7,-half-.06),min(u+.7,half+.06),-.32,0,zb+(H1 if lvl else H1)-.95,zb+H1-.72)
     for j in range(int(2*half/.62)): poner('viga',FC,-half+.3+j*.62,zb+H1-.36,1,3.7,v=.9)
+import json
+for h in json.load(open(os.path.join(AQUI,'cabildo','planos.json')))['hojas']:      # el marco de cada puerta y ventana que da a la galeria
+    if h['eje']!='v' or h['a']!=4.6: continue
+    c,w,z,t=h['c'],h['ancho']/2,h['y'],h['y']+h['alto']; baja=h['que']=='ventana'
+    for sg in(-1,1): A.box(CAL,FC,*sorted((c+sg*(w+.02),c+sg*(w+.28))),4.52,4.6,z-(.1 if baja else 0),t+.1)
+    A.box(CAL,FC,c-w-.45,c+w+.45,4.45,4.6,t+.05,t+.32)
+    if baja: A.box(CAL,FC,c-w-.4,c+w+.4,4.42,4.6,z-.16,z,True)
 for i in range(12):                                # horas del reloj, moldura de la torre
     q=2*math.pi*i/12; A.box(HIE,FC,.78*math.sin(q)-.04,.78*math.sin(q)+.04,.69,.73,tz-2.3+.78*math.cos(q)-.08,tz-2.3+.78*math.cos(q)+.08)
 A.wallh(PIE,FC,[band(0,2.0,tz-2.3,.14,16),] ,.66,.8)
@@ -409,10 +410,7 @@ for sx_ in(-1,1):
 A.lathe(PIE,(0,0,-99),[(0.1,0),(0.1,.1)],6)
 sh=[(-.55,H2+2.5),(.55,H2+2.5),(.55,H2+1.75),(.35,H2+1.35),(0,H2+1.1),(-.35,H2+1.35),(-.55,H2+1.75)]; A.wallh(CAL,FC,[sh],-.44,-.28); A.wallh(OCRE,FC,[[(x*.8,(z-H2-1.8)*.8+H2+1.8) for x,z in sh]],-.49,-.42)
 for x in(-.4,-.2,0,.2,.4): A.box(OCRE,FC,x-.07,x+.07,-.46,-.32,H2+2.55,H2+2.95-abs(x)*.3)
-# alas del fondo: patio y carcel
-for (u0_,u1_,v0_,v1_,hh_) in((-half,-half+7,15,46,6.2),(half-7,half,15,46,6.2),(-half,half,46,53,5.6)): A.box(CAL,FC,u0_,u1_,v0_,v1_,0,hh_); A.box(AZO,FC,u0_+.3,u1_-.3,v0_+.3,v1_-.3,hh_,hh_+.05); A.box(CAL,FC,u0_,u1_,v0_,v0_+.3,hh_,hh_+.8); A.box(CAL,FC,u0_,u0_+.3,v0_,v1_,hh_,hh_+.8); A.box(CAL,FC,u1_-.3,u1_,v0_,v1_,hh_,hh_+.8)
-poner('aljibe',FC,0,0,1.2,1.1,v=30); A.box(VER,FC,-half+7,half-7,15,46,-.2,.05)
-for s in(-1,1): p=FC(s*12,26,0); ARB.append([p[0],-p[1],5,0])
+for s in(-1,1): p=FC(s*12,58,0); ARB.append([p[0],-p[1],5,0])                 # dos arboles atras de la tapia del fondo
 A.flush('cabildo')
 A=Acc(); FG=lambda v,u,z:(x0+u,yc-v,z)              # Catedral: v a lo ancho del frente, u hacia adentro
 for s in(-1,1):                                    # adarajas: el trabado de ladrillo que quedo esperando la fachada
@@ -782,8 +780,7 @@ for n_,a_ in PZ.items():
         bmesh.ops.remove_doubles(b,verts=b.verts,dist=.0004); o=obj(f'pz_{n_}__{mn}',b,m,30); o.data.calc_loop_triangles(); pt_[n_]=pt_.get(n_,0)+len(o.data.loop_triangles)
 print('TRIS',tot,rep,'mallas',nm); print('PIEZAS',{k:(len(INS[k]),pt_.get(k,0)) for k in PZ},'suma',sum(len(INS[k])*pt_.get(k,0) for k in PZ)); print('faroles',len(FAR),'arboles',len(ARB))
 json_piezas={k:v for k,v in INS.items() if v}
-import json as _j; _j.dump(json_piezas,open(os.path.join(SITIO,'piezas.json'),'w'),separators=(',',':')); _j.dump(ARB,open(os.path.join(SITIO,'arboles.json'),'w'),separators=(',',':')); _j.dump(FAR,open(os.path.join(SITIO,'faroles.json'),'w'),separators=(',',':'))
-import json
+import json as _j; _j.dump(json_piezas,open(os.path.join(SITIO,'piezas.json'),'w'),separators=(',',':')); ARB=[a for a in ARB if not(abs(a[0]+31)<30 and -197.4<a[1]<-152)]; _j.dump(ARB,open(os.path.join(SITIO,'arboles.json'),'w'),separators=(',',':')); _j.dump(FAR,open(os.path.join(SITIO,'faroles.json'),'w'),separators=(',',':'))
 json.dump({'fuerte':[[round(p.x,2),round(-p.y,2)] for p in O],'puente':[[round(Fg(L_x,v,0)[0],2),round(-Fg(L_x,v,0)[1],2)] for L_x,v in((0,-3),(0,15),((gx1-gx0).length,15),((gx1-gx0).length,-3))],'faroles':FAR,'bandera':[round(FLAG[0],2),round(-FLAG[1],2)]},open(os.path.join(AQUI,'planta.json'),'w'))
 for m in bpy.data.materials:          # el GLB lleva color plano; el desgaste lo hace el shader del visor
     b=m.node_tree and m.node_tree.nodes.get('Principled BSDF')

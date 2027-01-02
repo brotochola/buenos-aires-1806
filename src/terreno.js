@@ -14,6 +14,7 @@ export function dFuerte(x, z) { // distancia con signo al contorno del Fuerte (n
 export const RIO = -8.25, CINTURA = 1.05, enElRio = (x, z) => z > 200 ? Math.max(0, RIO - suelo(x, z)) : 0; // enElRio: metros de agua en ese lugar
 const rz = (x, z) => Math.sin(x * .031) * 4 + Math.sin(x * .011 + 2) * 7 + Math.sin(x * .09) * 1.2;
 function sueloPlaza(x, z) {
+  if (x > -26 && x < -19.6 && z > -173 && z < -167) return -3.2; // el pozo de la escalera que baja al calabozo del Cabildo (BAJADA, en mundo/cabildo/planta.js). La malla tiene un punto cada 2,40 m y por eso es mas ancho: lo tapan los pisos del Cabildo
   const b = -7.6 * suave(186, 232, z + rz(x, z) * .6) - 1.2 * suave(238, 330, z + rz(x, z) * .9 + Math.sin(x * .21) * 1.3 + Math.sin(x * .053 + 1) * 4) - .78 * suave(286, 328, z + rz(x, z) * .5), d = (x > -140 && x < 130 && z > 70 && z < 262) ? dFuerte(x, z) : 99;
   if (d < 0) return d < -4 ? 0 : (m => m - m * -d / 4)(Math.min(b, -2.9));
   return Math.min(b, -2.9 * (1 - suave(5, 9.5, d)) * (1 - suave(186, 215, z)));

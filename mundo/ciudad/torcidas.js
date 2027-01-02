@@ -7,11 +7,12 @@ import { RADIOS } from './cantos.js';
 
 const SE_VE = 60, PRONTO = 95, SUELTA = 115; // hasta cuantos metros se dibuja (mas alla, lo que se tuerce es menos de un punto de la pantalla), a cuantos se la pide, y a cuantos se deja su hueco para otra. Con estos numeros nunca hay mas de nueve
 // bloques: los de ciudad.js, { i, j, d, cerca, recta, hueco }. d: a cuantos metros esta; cerca: si se la dibuja de cerca; recta: el grupo con lo que la torcida reemplaza
-export function ponerTorcidas({ grupo, bloques, mapa, plantados, materia, base, sombra, cambia }) { // cambia(): avisa que una se prendio, para que se rehagan las sombras de lo quieto
+// pared(nombre): un material que dobla la luz en los cantos y donde la pared se tuerce. comun(nombre): el de las casas derechas. En tejas y pisos la luz torcida no se nota, y cada material nuevo alarga la carga
+export function ponerTorcidas({ grupo, bloques, mapa, plantados, pared, comun, sombra, cambia }) { // cambia(): avisa que una se prendio, para que se rehagan las sombras de lo quieto
   const M = memoria(), pone = (A, t, normal) => new THREE.BufferAttribute(A, t, normal), at = { position: pone(M.p, 3), normal: pone(M.n, 4, true), giro: pone(M.g, 4, true), color: pone(M.c, 3), ext: pone(M.e, 2), borde: pone(M.b, 4) }, indice = pone(M.i, 1), NM = MATERIALES.length; at.borde.isFloat16BufferAttribute = true;
   const H = Array.from({ length: HUECOS }, () => ({ b: null, lista: false, o: new THREE.Object3D() })), lotes = MATERIALES.map((n, k) => {
-    const g = new THREE.BufferGeometry(); for (const a in at) if (a !== 'borde' || RADIOS[n]) g.setAttribute(a, at[a]); g.setIndex(indice); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
-    const x = new THREE.Mesh(g, materia(n, new THREE.Color(...(base[n] || [1, 1, 1])), { vertexColors: true, campo: true, gira: 1, canto: RADIOS[n] ? 1 : 0 })); x.castShadow = sombra(n); x.receiveShadow = true; grupo.add(x);
+    const g = new THREE.BufferGeometry(); for (const a in at) if (RADIOS[n] || a !== 'borde' && a !== 'giro') g.setAttribute(a, at[a]); g.setIndex(indice); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
+    const x = new THREE.Mesh(g, RADIOS[n] ? pared(n) : comun(n)); x.castShadow = sombra(n); x.receiveShadow = true; grupo.add(x);
     return ponLote(x, { desde: new Uint32Array(HUECOS), cuantos: new Uint32Array(HUECOS), E: new Float32Array(HUECOS * 4), cadenas: H.map(h => [h.o, grupo]) }); });
   const hilo = new Worker(new URL('./manzana.js', import.meta.url), { type: 'module', name: 'manzanas' }); let faltan = 0, avisa = null; hilo.onerror = e => { console.error('manzanas', e.message); faltan = 0; avisa?.(); }; hilo.postMessage({ mapa, plantados, sab: M.sab });
   const prende = h => { const si = !!h.b && h.lista && h.b.cerca && h.b.d < SE_VE; h.o.visible = si; if (h.b) h.b.recta.visible = !si; };

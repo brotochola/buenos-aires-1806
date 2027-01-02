@@ -39,8 +39,7 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 14 | **Gauchos de la época** | Los hay a pie y a caballo, como en la [pintura de Pueyrredón](referencias/pueyrredon-un-alto-en-la-pulperia-c1860.jpg), con ropa de 1806 |
 | 17 | **Tertulia en una casa rica** | Se entra a una sala con velas y gente que baila minué |
 | 19 | **Muelle de piedra y Alameda** | El muelle está al norte del Fuerte, y la Alameda tiene ombúes chicos y bancos de ladrillo |
-| 77 | **Entrar al Cabildo** ([ficha con fuentes](referencias/cabildo.md)): la planta baja, cuarto por cuarto, y la Sala Capitular | Se recorre por dentro, y al túnel se baja por el calabozo y no desde la puerta |
-| 78 | **La mina de julio de 1806,** la de Sentenach, sin ingleses a la vista. Va después de la 77 | Se baja desde la casa alquilada y se ve a medio cavar |
+| 78 | **La mina de julio de 1806,** la de Sentenach, sin ingleses a la vista | Se baja desde la casa alquilada y se ve a medio cavar |
 | 81 | **La interfaz de un juego de verdad** (Facundo). Pensar juntos qué se ve jugando (el HUD), el menú principal, la pausa y los ajustes. Hoy todo eso está mezclado en un panel con cosas de desarrollo | Hay un diseño aprobado y está hecho: jugando se ve solo lo que hace falta, y cada cosa está en un menú con su lugar |
 | 82 | **Los botones para teletransportarse, en un menú de depuración** (Facundo). Hoy son una fila fija abajo de la pantalla. Van ahí también los cuadros por segundo, los tiempos y el modo Dios | El menú dice bien claro que es de depuración, cada botón tiene una ayuda al pasar el mouse, y jugando no se ve. Puede ir junto con la 81 |
 | 83 | **Jugar a la taba uno mismo:** tirar y apostar. Lo propuso Claude; hoy se mira jugar a otros | Uno se para en la raya, tira, y gana o pierde la apuesta |
@@ -69,13 +68,14 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 | 73 | **Que no se note dónde termina el pasto.** Llega a 58 metros, y más allá el piso se ve más marrón. Propongo pintar el piso de lejos con el color del pasto que le toca, que no cuesta casi nada, en vez de llevar el pasto más lejos |
 | 75 | **Que los rebozos y los ponchos no se atraviesen a sí mismos.** Al caminar la tela se cruza en los pliegues y se ven manchas oscuras chiquitas. Ahora que la cuenta es barata, hay lugar para calcular el choque de la tela contra sí misma |
 | 74 | **Borrar los animales de la versión anterior** de `mundo/vida/` (buey, caballo, burro, perro, jinete y `lejos.bin`). El juego ya no los usa |
+| 103 | **Seguir con las casas menos perfectas** (viene de un pedido de Facundo). Las paredes torcidas y los cantos redondos ya están en el juego (capítulo 90 del devlog). Quedan por probar en [la cuadra](../prototipos/cuadra.html): los cantos rotos, con el ladrillo a la vista; que las ventanas de una casa no sean todas iguales; y el piso con relieve. También torcer las casas del campo, que siguen derechas. Paralaje, sombra del relieve y mugre en los rincones **no van:** se probaron y no le gustaron |
 | 29 | **Que el mapa dibuje el recorrido** por las calles hasta la marca, como en el GTA |
 | 48 | **Mucha gente con caras distintas,** hechas en el editor: una sola malla para todos, y los rasgos de cada uno guardados en una textura. Se prueba primero en el editor, con 50 o 100 personas. Antes, Facundo elige qué caras van y hasta qué distancia sirve cada nivel de la solapa Medir |
 | 49 | **Viejos y barbas en el editor:** pieles con arrugas y barba. Los cuerpos, las pieles y los pelos de hombre ya están, pero la edad todavía cambia solo la forma de la cara |
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **91**. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **105**: los del 91 al 104 que no están acá los usan otras ramas. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).

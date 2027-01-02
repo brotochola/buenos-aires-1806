@@ -115,6 +115,7 @@ def main():
     cb = os.path.join(H.AQUI, 'ciudad.bin')                            # las casas de afuera (blender/ciudad.mjs): tapan luz y devuelven la del piso que tienen al pie
     n1 = sum(map(len, F))
     if os.path.exists(cb): v = np.fromfile(cb, np.float32).reshape(-1, 3); m = len(v) // 3; V.append(v); F.append(np.arange(m * 3).reshape(-1, 3) + b); b += len(v); kl.append(np.zeros(m, np.int8)); al.append(np.zeros((m, 3))); ve.append(np.zeros(m, bool))
+    v, c, mm, co = H.cabildo(); n2 = sum(map(len, F)); V.append(v); F.append(c + b); b += len(v); kl.append(np.full(len(c), 2, np.int8)); al.append(np.array([albedo(co[m][0], np.array(co[m][1])) for m in mm])); ve.append(np.zeros(len(c), bool))      # el Cabildo por dentro: un color por cara. Su propia imagen de luz la hace cabildo/hornear.py
     V, F, kl, al, ve = map(np.concatenate, (V, F, kl, al, ve)); O, C, UV, I = H.despliega(P); prim = np.array(ini)[O[:, 0]] + O[:, 1]; uvt = np.zeros((len(F), 3, 2), np.float32); uvt[prim] = UV; comparte(V=V, F=F, clase=kl, UV=uvt, LUCES=faroles()); print('faroles', len(G['LUCES']))
     t = time.time(); de, yy, xx, Qa, Na = pixeles(UV, C, I); ce = distance_transform_edt(de < 0, return_distances=False, return_indices=True); alA = np.zeros((C.max() + 1, 3)); alA[C] = al[prim]; alA = alA[de[yy, xx]].astype(np.float32); veA = np.zeros(C.max() + 1, bool); veA[C] = ve[prim]; veA = veA[de[yy, xx]]; print(f'{len(yy)/1e6:.1f} M pixeles de pared, {time.time()-t:.0f} s', flush=True)
     # piso: fino en la plaza, uno de cada cuatro mas lejos
@@ -123,11 +124,11 @@ def main():
     # enterrado: lo que quedo adentro de una casa cerrada, debajo de una vereda o debajo del terreno. Ahi la luz da cero, y ese negro se colaba en los cordones, en las veredas y en el pie del Fuerte. Toma la del piso libre mas cercano
     H.abre(V, F); ho = H.ESC.run((Qp + [0, .01, 0]).astype(np.float32), np.tile(np.float32([0, 1, 0]), (len(Qp), 1)), output=1); hp = ho['primID']; T = V[F[np.maximum(hp, 0)]]; arriba = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])[:, 1] > 0; ent = (hp >= 0) & ((hp < n0) | (hp >= n1) | arriba | (ho['tfar'] < .5))
     va = np.zeros((NP, NP), bool); va[pj[~ent], pi_[~ent]] = True; cp = distance_transform_edt(~va, return_distances=False, return_indices=True); print(f'piso enterrado: {ent.mean():.3f}', flush=True)
-    mi = np.flatnonzero(kl == 2); T = V[F[mi]]; Qm = T.mean(1); Nm = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); Nm /= np.maximum(np.linalg.norm(Nm, axis=1), 1e-9)[:, None]; alM = al[mi].astype(np.float32); veM = ve[mi]
+    mi = np.flatnonzero(kl == 2); T = V[F[mi]]; Qm = T.mean(1); Nm = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); Nm /= np.maximum(np.linalg.norm(Nm, axis=1), 1e-9)[:, None]; alM = al[mi].astype(np.float32); veM = ve[mi]; dos = lambda a, b: np.where((mi >= n2)[None, :, None], a, (a + b) / 2)      # lo menudo se ve de los dos lados; las paredes del Cabildo, de uno
     VENT = np.array([1., .33, .047]) * .85
     k = len(MM); os.makedirs(PASES, exist_ok=True); hay = lambda n: os.path.exists(f'{PASES}/{n}.npz'); trae = lambda n: [(lambda z: [np.nan_to_num(z[c]) for c in 'apm'])(np.load(f'{PASES}/{n}.npz'))][0]; guarda = lambda n, a, p, m: np.savez(f'{PASES}/{n}.npz', a=a, p=p, m=m)
     if hay('sol'): Da, Dp, Dm = trae('sol')
-    else: Da, Dp = corre(solea, Qa, Na, 'sol y faroles en paredes'), corre(solea, Qp, Np, 'en el piso'); Dm = (corre(solea, Qm, Nm, 'en lo menudo') + corre(solea, Qm, -Nm, 'del otro lado')) / 2; guarda('sol', Da, Dp, Dm)
+    else: Da, Dp = corre(solea, Qa, Na, 'sol y faroles en paredes'), corre(solea, Qp, Np, 'en el piso'); Dm = dos(corre(solea, Qm, Nm, 'en lo menudo'), corre(solea, Qm, -Nm, 'del otro lado')); guarda('sol', Da, Dp, Dm)
     Ba, Bp, Bm = np.zeros_like(Da), np.zeros_like(Dp), np.zeros_like(Dm)
     def arma():
         Ra = np.zeros((k, LADO, LADO, 3), np.float16); Rp = np.zeros((k, NP, NP, 3), np.float16); Rm = np.zeros((k, len(F), 3), np.float16)
@@ -135,7 +136,7 @@ def main():
         comparte(Ra=Ra, Rp=Rp, Rm=Rm)
     for vez, nr in enumerate((6, 8, RAYOS)):
         if hay(f'rebote{vez}'): Ba, Bp, Bm = trae(f'rebote{vez}'); continue
-        arma(); Ba = corre(junta, Qa, Na, f'rebote {vez+1}, paredes', nr); Bp = corre(junta, Qp, Np, f'rebote {vez+1}, piso', nr * (1 if vez < 2 else 3)); Bm = (corre(junta, Qm, Nm, 'menudo', 8) + corre(junta, Qm, -Nm, 'menudo', 8)) / 2; guarda(f'rebote{vez}', Ba, Bp, Bm)
+        arma(); Ba = corre(junta, Qa, Na, f'rebote {vez+1}, paredes', nr); Bp = corre(junta, Qp, Np, f'rebote {vez+1}, piso', nr * (1 if vez < 2 else 3)); Bm = dos(corre(junta, Qm, Nm, 'menudo', 8), corre(junta, Qm, -Nm, 'menudo', 8)); guarda(f'rebote{vez}', Ba, Bp, Bm)
     arma(); tab = {}
     # sondas: 240 x 240 lugares cada 1,25 m, a cuatro alturas
     ns, alt = 240, [.35, 1.7, 4.5, 10.]; sx = -150 + (np.arange(ns) + .5) * 1.25; sz = -170 + (np.arange(ns) + .5) * 1.25; SZ, SX = np.meshgrid(sz, sx, indexing='ij'); Qs = np.concatenate([np.stack([SX, np.maximum(f(SX, SZ), 0) + a, SZ], 2).reshape(-1, 3) for a in alt]); r = corre(esfera, Qs, Qs, 'sondas', 96, None); As = np.concatenate([a for a, _ in r], 2).reshape(4, k, 4, ns, ns, 3); mal = (np.concatenate([c for _, c in r]) > .45).reshape(4, ns, ns); print('sondas adentro de una pared', mal.mean(axis=(1, 2)))

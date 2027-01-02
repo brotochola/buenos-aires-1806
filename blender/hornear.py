@@ -16,7 +16,7 @@ LADO, RADIO, RAYOS, AREA, CENTRO = 4096, 2.2, 48, 720, (0, -10)      # RADIO: ha
 # lo menudo o curvo no se despliega: lleva un valor por vertice (el uv apunta a una rampa de grises en el borde de la imagen)
 MENUDO = re.compile(r'^(mercado__(?!ladrillo|teja)|.*__(urna|hierro|bronce|tela|fruta|cuero|paja|cal_cupula|madera))')
 RAMPA = 256
-PROCESOS = min(os.cpu_count(), 12)                                    # cada uno arma su copia de la escena: unos 400 MB
+PROCESOS = int(os.environ.get('PROCESOS') or min(os.cpu_count(), 12))                                    # cada uno arma su copia de la escena: unos 400 MB
 
 def densidad(c):                                                     # metros por pixel segun donde este: 11 cm en la plaza, 70 lejos
     d = np.maximum(np.maximum(np.abs(c[:, 0]) - 86, 0), np.maximum(np.maximum(-158 - c[:, 2], c[:, 2] - 122), 0))
@@ -30,6 +30,13 @@ def cargar():
         P.append((nom, trimesh.transform_points(np.asarray(m.vertices, float), M), np.asarray(m.faces), g, m.visual.material.name))
     return P
 
+def cabildo(paso=1.5):                                               # el Cabildo de la galeria para adentro (npm run cabildo) no va en plaza.glb ni en su imagen de luz, pero tapa. En cuadrados de hasta paso metros
+    V, F, M, b = [], [], [], 0; J = json.load(open(os.path.join(AQUI, 'cabildo/planos.json')))
+    for m, p, _n, _r in J['planos']:
+        p = np.array(p); w, h = [max(1, int(np.ceil(max(np.linalg.norm(p[i] - p[j]), np.linalg.norm(p[k] - p[l])) / paso))) for i, j, k, l in ((0, 1, 3, 2), (0, 3, 1, 2))]; t, s = np.meshgrid(np.linspace(0, 1, h + 1), np.linspace(0, 1, w + 1), indexing='ij'); s, t = s.reshape(-1, 1), t.reshape(-1, 1)
+        V.append(p[0] * (1 - s) * (1 - t) + p[1] * s * (1 - t) + p[2] * s * t + p[3] * (1 - s) * t); i = (np.arange(h)[:, None] * (w + 1) + np.arange(w)).ravel() + b; F += [np.stack([i, i + 1, i + w + 2], 1), np.stack([i, i + w + 2, i + w + 1], 1)]; M += [m] * (2 * w * h); b += (w + 1) * (h + 1)
+    return np.concatenate(V), np.concatenate(F), M, J['color']
+
 def suelo():                                                         # mismo terreno que terreno.js
     sys.path.insert(0, AQUI); G = json.load(open(os.path.join(AQUI, 'planta.json')))['fuerte']; F = np.array(G)
     sm = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
@@ -40,7 +47,7 @@ def suelo():                                                         # mismo ter
             c = ((a[1] > z) != (b[1] > z)) & (x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1] + 1e-12) + a[0]); s = np.where(c, -s, s)
         d = np.where((x > -140) & (x < 130) & (z > 70) & (z < 262), s * np.sqrt(d), 99)
         rz = np.sin(x * .031) * 4 + np.sin(x * .011 + 2) * 7 + np.sin(x * .09) * 1.2; b = -7.6 * sm(186, 232, z + rz * .6) - 1.2 * sm(238, 330, z); q = np.minimum(b, -2.9)
-        return np.where(d < 0, np.where(d < -4, 0, q - q * -d / 4), np.minimum(b, -2.9 * (1 - sm(5, 9.5, d)) * (1 - sm(186, 215, z))))
+        return np.where((x > -26) & (x < -19.6) & (z > -173) & (z < -167), -3.2, np.where(d < 0, np.where(d < -4, 0, q - q * -d / 4), np.minimum(b, -2.9 * (1 - sm(5, 9.5, d)) * (1 - sm(186, 215, z)))))
     return f
 
 def malla(f):                                                        # la misma grilla que dibuja el juego (GRILLA en terreno.js). Con otra, en las bajadas el piso calculado quedaba por debajo del dibujado, a oscuras
@@ -95,6 +102,7 @@ def main():
     P = cargar(); f = suelo(); gv, gf = malla(f); g = np.arange(-340, 341, 2.)
     V, F, b = [gv], [gf], len(gv)
     for _, v, c, *_x in P: V.append(v); F.append(c + b); b += len(v)
+    v, c, *_ = cabildo(); V.append(v); F.append(c + b); b += len(v)
     V, F = np.concatenate(V), np.concatenate(F); O, C, UV, I = despliega(P)
     with Pool(PROCESOS, abre, (V, F)) as pool:
         # que pixeles toca cada paño: se calculan los que caen cerca de alguna de sus caras

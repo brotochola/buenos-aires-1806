@@ -6,7 +6,7 @@ import { M, PIE, DIOS, ORBITA, OJOS, ALTO, detras, PUENTE, MAXG, MAXC, ETAPAS_FI
 import { suelo, piso, GRILLA, RIO } from './terreno.js';
 import { choques, limite } from '../mundo/oeste/choques.js';
 import { VECINOS, sale } from '../mundo/vida/vecinos.js';
-import { ESQUINA, CAJAS } from '../mundo/pulperia/cajas.js';
+import { ESQUINA, CAJAS } from '../mundo/pulperia/cajas.js'; import { PRESENTES, BULTO, PARADO, esta } from '../mundo/cabildo/presentes.js'; import { CABILDO } from '../mundo/tuneles/trazado.js';
 import { ponSubsuelo } from './subsuelo.js';
 import { usaMemoria } from '../mundo/vida/tela_nucleo.js';
 import { ponVestidos } from './vestidos.js';
@@ -28,12 +28,14 @@ async function arranca() {
   mundo.createCollider(C.cuboid((PUENTE.x1 - PUENTE.x0) / 2, .2, (PUENTE.z1 - PUENTE.z0) / 2).setTranslation((PUENTE.x0 + PUENTE.x1) / 2, -.08, (PUENTE.z0 + PUENTE.z1) / 2));
   cuerpo = mundo.createRigidBody(B.kinematicPositionBased()); tubo = mundo.createCollider(C.capsule(.58, .27).setTranslation(0, .85, 0), cuerpo);
   pies = mundo.createCharacterController(.02); pies.enableAutostep(.45, .12, false); pies.enableSnapToGround(.3); pies.setMaxSlopeClimbAngle(.92); pies.setMinSlopeSlideAngle(1.05); pies.setApplyImpulsesToDynamicBodies(false); // el empujon se hace a mano, ver empuja()
-  for (const k in CAJAS) PULPE[k] = CAJAS[k].map(([a0, a1, b0, b1, h0, h1]) => mundo.createCollider(C.cuboid((b1 - b0) / 2, (h1 - h0) / 2, (a1 - a0) / 2).setTranslation(ESQUINA[0] - (b0 + b1) / 2, (h0 + h1) / 2, ESQUINA[1] - (a0 + a1) / 2))); puertas();
+  for (const k in CAJAS) PULPE[k] = CAJAS[k].map(([a0, a1, b0, b1, h0, h1]) => mundo.createCollider(C.cuboid((b1 - b0) / 2, (h1 - h0) / 2, (a1 - a0) / 2).setTranslation(ESQUINA[0] - (b0 + b1) / 2, (h0 + h1) / 2, ESQUINA[1] - (a0 + a1) / 2)));
+  for (const p of PRESENTES) { const [a, l, h, d] = BULTO[p.c] || PARADO, s = Math.sin(p.g), c = Math.cos(p.g); DEL_CAB.push([p, mundo.createCollider(C.cuboid(a, h / 2, l).setTranslation(CABILDO.x + p.u + s * d, p.y + h / 2, CABILDO.z - p.v + c * d).setRotation({ x: 0, y: Math.sin(p.g / 2), z: 0, w: Math.cos(p.g / 2) }))]); } puertas();
   for (const d of antes) RECIBE[d.t](d); prox = clock(); bucle();
   await choques(RAPIER, mundo).then(f => { campo = (x, z) => { if (f(x, z)) enElFondo(x, z); }; }).catch(e => { console.error(e); postMessage({ t: 'falla', txt: 'No se pudo cargar el campo: ' + (e?.message || e) }); }); while (!firme) await new Promise(r => setTimeout(r, 50)); /* las paredes las manda el dibujo */ postMessage({ t: 'carga', k: 'firme', ya: true }); postMessage({ t: 'lista' });
 }
 // la pulperia: de dia las puertas cerradas; de noche abiertas, con los muebles. Si amanece con uno adentro, aparece en la vereda
-const PULPE = {}; function puertas() {
+const PULPE = {}, DEL_CAB = []; function puertas() { // DEL_CAB: los del Cabildo, que tampoco estan a toda hora
+  for (const [p, c] of DEL_CAB) c.setEnabled(esta(p, turno));
   if (!PULPE.dia) return; const n = turno === 3; for (const c of PULPE.dia) c.setEnabled(!n); for (const c of PULPE.noche) c.setEnabled(n);
   const a = ESQUINA[1] - z, b = ESQUINA[0] - x; if (!n && a > .2 && a < 8.3 && b > .2 && b < 7.5 && y < 4) { x = ESQUINA[0] + 1.6; z = ESQUINA[1] - 1.2; y = suelo(x, z); planta(); }
 }

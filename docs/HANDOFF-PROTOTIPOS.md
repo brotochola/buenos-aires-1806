@@ -41,6 +41,7 @@ Lo que quedó afuera ya no está en las páginas.
 |---|---|---|
 | [/prototipos/](http://localhost:8000/prototipos/) | Los animales, juntos o de a uno. El caballo, además, con recado y ocho jinetes | `index.html`, `ver.js`, `manada.js`, `fichas.js` |
 | [/prototipos/plantas.html](http://localhost:8000/prototipos/plantas.html) | Las plantas que quedaron, y las macetas con cada flor | `plantas.html`, `ver_plantas.js`, `plantel.js`, `fichas_plantas.js` |
+| [/prototipos/cuadra.html](http://localhost:8000/prototipos/cuadra.html) | Una cuadra del centro, con las paredes torcidas y los cantos redondos. Un botón muestra cómo era derecha. Usa las casas del juego, no una copia: lo que se cambie en `mundo/ciudad/` se ve acá | `cuadra.html`, `ver_cuadra.js` |
 
 `escena.js` es el campo, el sol y la cámara de las dos. `carteles.js` pone los nombres en las fotos de conjunto. `nuestros.js` trae las plantas del juego para comparar. Para eso `mundo/plantas/plantas.js` exporta cinco funciones en su último renglón. Las matas que el juego dibuja solo están copiadas en `plantas/hoy_campo.webp` y `hoy_plaza.webp`. Los controles también se ponen en la dirección, y sirve para sacar fotos iguales: `?que=caballo&clip=trote&monta=mujer&nuestro=0&t=3.5&yaw=1.2&pit=.15&d=6`. `t` congela el tiempo.
 
