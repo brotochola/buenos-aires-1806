@@ -8,7 +8,7 @@ export const LADO = 128, CASA = 0, RANCHO = 1, BARRACA = 2, OESTE = { x0: -3400,
 // arboles y cercos: nombre del modelo, radio del tronco (o del cerco) para no atravesarlo
 export const PLANTAS = ['ombu0', 'higuera0', 'sauce0', 'naranjo0', 'tala0', 'ceibo0', 'durazno0', 'durazno1', 'durazno2', 'membrillo0', 'tuna0', 'pita0'], TRONCO = [2.6, .18, .26, .13, .2, .26, .10, .10, .10];
 // hasta cuantos metros se ve cada tamaño: [la de al lado, la de cerca]. Despues va la simple, y pasados los 120 una foto. 0: no tiene version de al lado. Lo lee oeste.js, y la pagina prototipos/cercos.html
-export const HASTA = { ombu0: [0, 60], higuera0: [0, 34], sauce0: [20, 55], naranjo0: [9, 24], tala0: [0, 34], ceibo0: [0, 34], durazno0: [9, 24], durazno1: [9, 24], durazno2: [9, 24], membrillo0: [0, 34], tuna0: [13, 40], pita0: [7, 24] };
+export const HASTA = { ombu0: [0, 60], higuera0: [0, 34], sauce0: [20, 40], naranjo0: [9, 20], tala0: [0, 34], ceibo0: [0, 34], durazno0: [9, 20], durazno1: [9, 20], durazno2: [9, 20], membrillo0: [0, 34], tuna0: [13, 40], pita0: [7, 24] };
 const TUNA = 10, PITA = 11; export const MEMBRILLO = 9, TAPIA = 12, PIQUE = 13; // de MEMBRILLO en adelante son cercos
 const SUELTOS = ['ombu', 'higuera', 'sauce', 'naranjo', 'tala', 'ceibo'], tramo = 3;
 let D = null, setos = null, enPedazo = null, listo = null; const hechos = new Map(), id = (i, j) => (i + 512) * 1024 + j + 512;
