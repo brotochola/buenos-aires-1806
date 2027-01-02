@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>San Ignacio por dentro</title>
+<link rel="stylesheet" href="panel.css">
+<style>
+  body { background: #1d1915 } #carga { position: fixed; inset: 0; display: grid; place-items: center; font-size: 18px; color: #e8dcc4 }
+  #panel h2 { font-size: 14px; margin: 14px 0 4px }
+  .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 5px }
+  #ficha { margin: 10px 0 0 }
+</style>
+<div id="carga">Abriendo la iglesia…</div>
+<div id="panel" hidden>
+  <h1>San Ignacio por dentro</h1>
+  <nav><a href="./">Animales</a> <a href="gallinas.html">Gallinas</a> <a href="palomas.html">Palomas</a> <a href="plantas.html">Plantas</a> <a href="cercos.html">Cactus</a> <a href="pasto.html">Pasto</a> <a href="cuadra.html">Cuadra</a> <a href="casas/">Casas</a> <a href="quintas.html">Quintas</a> <a href="ombues.html">Ombúes</a> <a href="lugares.html">Lugares</a> <a href="bajo.html">Bajo</a> <a href="arboledas.html">Arboledas</a> <a href="tiendas.html">Negocios</a> <b>Iglesia</b> <a href="sonidos.html">Sonidos</a></nav>
+  <h2>Ver desde</h2>
+  <div class="opciones" id="lugares"></div>
+  <p id="ficha"></p>
+  <h2>Hora</h2>
+  <div class="opciones" id="horas"></div>
+  <table id="datos"></table>
+  <p id="ayuda">Arrastrá para mirar. <b>W A S D</b> para caminar, <b>Shift</b> para ir rápido, <b>H</b> para esconder este panel.</p>
+</div>
+<script type="module" src="ver_iglesia.js"></script>
+</html>

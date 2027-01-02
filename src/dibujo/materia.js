@@ -287,7 +287,7 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
       .replace('#include <color_fragment>', `#include <color_fragment>
       ${junta ? 'tono=vDato.rgb;afuera=step(.4999,vDato.a);ruina=(vDato.a-.5*afuera)/.49;' : ''}vec3 cara=normalize(${suelto ? 'cL' : 'cN'})*(gl_FrontFacing?1.:-1.);vec3 ta=abs(cara.y)>.985?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),cara)),bi=cross(cara,ta);${suelto ? 'vec3 dP=lP+corre;vec2 q=vec2(dot(dP,ta),dot(dP,bi));' : 'vec3 dP=wP;vec2 q=vec2(dot(wP-vAn,ta),dot(wP-vAn,bi))+fract(vAn.xz*.137)*40.;'}
       #ifdef TOPES
-      if(vDib.z>.5){ta=vDib.z>1.5?vec3(-1.,0.,0.):vec3(0.,0.,-1.);bi=cross(cara,ta);q=vDib.xy;} // una boveda: el dibujo sigue la curva
+      if(vDib.z>.5){if(vDib.z<2.5)ta=vDib.z>1.5?vec3(-1.,0.,0.):vec3(0.,0.,-1.);bi=cross(cara,ta);q=vDib.xy;} // una boveda: el dibujo sigue la curva. Con 3 (mundo/iglesia), a lo ancho va como en cualquier pared
       #endif
       ${torre ? '{vec2 d=wP.xz-torre.xy;float a=atan(d.x,d.y)-torre.w;a-=6.2831853*floor(a/6.2831853+.5);if(a<0.)ta=-ta;q=vec2(abs(a)*torre.z,wP.y-clamp(normalize(vGi).y*4.,-1.,1.)*(length(d)-torre.z));}' : ''}
       vec3 nt=vec3(0.,0.,1.);float h=.5;rug=roughness;oscuro=1.;const float flota=${extra?.flota ? '1.' : '0.'};float pie=${pie};const vec3 deCara=vec3(1.,${eje ? '0.' : '1.'},1.);
