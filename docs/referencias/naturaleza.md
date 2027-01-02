@@ -35,7 +35,7 @@ Los textos largos se leyeron por tramos y con extractor automático: verificar e
 ## 2. Suelo
 
 **Plaza Mayor.**
-- Las fuentes chocan: un artículo moderno dice que se empedró entre lo primero ([CORE][9]), pero el "Inglés" de 1820-25 la describe sin empedrar y casi intransitable con lluvia ([Cinco años][16]). Hay una vereda ancha ante los comercios del lado sur (Vidal, p. 27). Propuesta: **centro de tierra apisonada, empedrado solo en bordes y bocacalles**. **PROBABLE**.
+- Las fuentes chocan: un artículo moderno dice que se empedró entre lo primero ([CORE][9]), pero el "Inglés" de 1820-25 la describe sin empedrar y casi intransitable con lluvia ([Cinco años][16]). Hay una vereda ancha ante los comercios del lado sur (Vidal, p. 27). Propuesta: **centro de tierra apisonada, empedrado solo en bordes y bocacalles**. **PROBABLE**. Corregido después con los cuadros: había una faja empedrada bajo el mercado, del lado del Fuerte ([plaza-y-comercio.md](plaza-y-comercio.md)).
 - La placita entre la Recova y el foso del Fuerte: pelada, sin empedrar y sucia. **PROBABLE**. [Wilde][5]
 - Había mercado, con obligación de retirar los desperdicios el mismo día (bando de la década de 1770, [Gutenberg][17]): paja, verdura, bosta (**SUPUESTO**).
 

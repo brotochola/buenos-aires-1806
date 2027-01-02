@@ -10,8 +10,7 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 1/1/2027.
 
 | # | Tarea | Está lista cuando |
 |---|---|---|
-| 80 | **Las habas cambian de forma al alejarse un metro** (Facundo, en una quinta del vado). Arreglado, junto con las demás plantas bajas (capítulo 61 del devlog). Está en la rama `optimizar` | Facundo dice que sí y se publica |
-| 79 | **Los túneles, en un teléfono de verdad.** Están en el juego (capítulo 60 del devlog) y se probaron solo en computadora | Se baja, se camina y se sube en el teléfono de Facundo sin trabarse |
+| 80 | **Las habas cambian de forma al alejarse un metro** (Facundo, en una quinta del vado). Arreglado, junto con las demás plantas bajas (capítulo 61 del devlog). Ya está publicado | Facundo lo mira y dice que sí |
 | 62 | **Los árboles cambian de forma con la distancia** (Facundo, en Corrales de Miserere: "queda mal"). El de media distancia no es el de cerca simplificado: es otro, generado con menos ramas. El de lejos es una foto de un solo costado | Propuesto, espera el sí de Facundo: sacar el del medio del de cerca, con las mismas ramas y menos hojas, más grandes, cada una en su lugar; y de lejos, varias fotos alrededor del árbol |
 | 57 | **Probar los controles de "Campo"** del panel uno por uno |
 | 13 | **La gente de cerca** | Está más abajo, en la lista |
@@ -37,13 +36,31 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 11 | **Entrar a los ranchos** | Se entra al menos a uno, con sus cosas adentro |
 | 13 | **Gente mejor de cerca** | La ropa tiene arrugas, costuras y mugre, y hay más caras |
 | 14 | **Gauchos de la época** | Los hay a pie y a caballo, como en la [pintura de Pueyrredón](referencias/pueyrredon-un-alto-en-la-pulperia-c1860.jpg), con ropa de 1806 |
-| 17 | **Tertulia en una casa rica** | Se entra a una sala con velas y gente que baila minué |
-| 19 | **Muelle de piedra y Alameda** | El muelle está al norte del Fuerte, y la Alameda tiene ombúes chicos y bancos de ladrillo |
+| 17 | **Tertulia en una casa rica** ([cómo era la sala](referencias/plaza-y-comercio.md)) | Se entra a una sala con velas y gente que baila minué |
+| 19 | **Muelle de piedra y Alameda** ([la Alameda en los cuadros](referencias/plaza-y-comercio.md)) | El muelle está al norte del Fuerte, y la Alameda tiene ombúes chicos y bancos de ladrillo |
 | 78 | **La mina de julio de 1806,** la de Sentenach, sin ingleses a la vista | Se baja desde la casa alquilada y se ve a medio cavar |
 | 81 | **La interfaz de un juego de verdad** (Facundo). Pensar juntos qué se ve jugando (el HUD), el menú principal, la pausa y los ajustes. Hoy todo eso está mezclado en un panel con cosas de desarrollo | Hay un diseño aprobado y está hecho: jugando se ve solo lo que hace falta, y cada cosa está en un menú con su lugar |
 | 82 | **Los botones para teletransportarse, en un menú de depuración** (Facundo). Hoy son una fila fija abajo de la pantalla. Van ahí también los cuadros por segundo, los tiempos y el modo Dios | El menú dice bien claro que es de depuración, cada botón tiene una ayuda al pasar el mouse, y jugando no se ve. Puede ir junto con la 81 |
 | 104 | **Muchas palomas y gaviotas, en bandada** (Facundo), con lo que ya se armó para las gallinas. Las palomas, por la plaza, el puerto (la playa donde desembarcan, abajo del Fuerte) y la ciudad: mansas, se corren si uno camina, y si corre vuela toda la bandada y baja en otro lado, también en techos y cornisas. Las gaviotas, más ariscas y separadas, en la orilla y los mataderos. Y un palomar en una quinta: redondo, blanqueado, con su bandada dando vueltas ([qué se sabe](referencias/animales.md)). Cada cuánto deciden va con la misma perilla que las gallinas. Falta, en este orden: el picoteo de la paloma, el palomar, y un prototipo con plaza, techos y orilla | Facundo aprobó el prototipo y están en el juego. Se empieza probando con 150 a 200 palomas y 20 a 30 gaviotas. Medido: el juego no va más lento |
 | 83 | **Jugar a la taba uno mismo:** tirar y apostar. Lo propuso Claude; hoy se mira jugar a otros | Uno se para en la raya, tira, y gana o pierde la apuesta |
+| 44 | **La sombra del sol en varios mapas,** de cerca a lejos. Hoy es uno solo de 4096 puntos que cubre 190 m, y con lo quieto guardado cuesta 1,5 ms de placa en el mercado | Medido contra el mapa único: queda si baja la placa, o si cuesta lo mismo y la sombra de cerca se ve más nítida |
+
+## La ciudad, según los cuadros y los libros
+
+Anotado el 1/1/2027 a pedido de Facundo. **No se empieza ninguna hasta que él lo diga.** El orden es el que propone Claude. De dónde sale cada cosa, con la lámina del empedrado, está en [plaza-y-comercio.md](referencias/plaza-y-comercio.md).
+
+| # | Tarea | Está lista cuando |
+|---|---|---|
+| 91 | **El empedrado, donde estaba** (Facundo). Hoy la piedra rodea la Recova y pasa por abajo del arco. Del lado del Fuerte va en una faja bajo el mercado, separada de la Recova; abajo del arco va barro con huellas. Del lado del Cabildo queda como está | Desde el lugar de Vidal, las vendedoras están sobre piedra y el borde se ve neto, como en su lámina |
+| 92 | **Piedras redondas.** Las de hoy son cuadradas y en hileras, de fines del siglo XIX. Va junto con la 91: es el mismo piso | Son cantos redondos y desparejos, de 15 a 30 cm, tirando a gris, como en las láminas de Bacle |
+| 95 | **El aguatero:** tonel entre dos ruedas enormes, dos bueyes y una campanita. Él va sentado sobre el yugo | Carga en el río, sube a la ciudad y reparte por las calles. La campanita se oye al acercarse |
+| 94 | **Una tienda de la Recova a la que se entra.** Vendían ropa barata, sobre todo a marineros. Comprar de verdad queda para después: hay que inventar la plata y dónde se guardan las cosas | Se entra, hay mostrador, estantes con telas, ropa colgada en la puerta y un tendero que conversa |
+| 93 | **Calles empedradas.** Vidal cuenta que las dos calles a los costados del Cabildo tenían unos 800 metros de empedrado, y en el juego todas son de tierra. Antes, medir cuánto le cuesta a la placa | Las dos calles tienen piedra, gastada y a tramos, y el juego sigue a 60 cuadros por segundo |
+| 96 | **Lavanderas en camino al río,** con la batea y el atado en la cabeza, la pipa y la pava. Hoy están solo en la orilla | Se las cruza por las calles que bajan al río |
+| 97 | **El farolero, el vendedor de escobas y el panadero a caballo** | Andan por el centro. El farolero, con su escalera, sale al atardecer |
+| 98 | **Miradores** sobre algunas azoteas | Desde el río la ciudad se ve baja y despareja, como en la acuarela de Pellegrini |
+| 100 | **Postes y zócalo de la Recova:** postes de madera cerca de los arcos. El zócalo negro es dudoso, porque sale de un cuadro de 1829 | Los postes están, y Facundo decidió si va el zócalo |
+| 99 | **Un candombe** de domingo, en un baldío del sur. Primero, buscar una fuente más cercana a 1806 | Está la fuente, y hay gente que toca y baila |
 
 ## Para arreglar
 
@@ -69,13 +86,14 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 | 73 | **Que no se note dónde termina el pasto.** Llega a 58 metros, y más allá el piso se ve más marrón. Propongo pintar el piso de lejos con el color del pasto que le toca, que no cuesta casi nada, en vez de llevar el pasto más lejos |
 | 75 | **Que los rebozos y los ponchos no se atraviesen a sí mismos.** Al caminar la tela se cruza en los pliegues y se ven manchas oscuras chiquitas. Ahora que la cuenta es barata, hay lugar para calcular el choque de la tela contra sí misma |
 | 74 | **Borrar los animales de la versión anterior** de `mundo/vida/` (buey, caballo, burro, perro, jinete y `lejos.bin`). El juego ya no los usa |
+| 103 | **Seguir con las casas menos perfectas** (viene de un pedido de Facundo). Las paredes torcidas y los cantos redondos ya están en el juego (capítulo 90 del devlog). Quedan por probar en [la cuadra](../prototipos/cuadra.html): los cantos rotos, con el ladrillo a la vista; que las ventanas de una casa no sean todas iguales; y el piso con relieve. También torcer las casas del campo, que siguen derechas. Paralaje, sombra del relieve y mugre en los rincones **no van:** se probaron y no le gustaron |
 | 29 | **Que el mapa dibuje el recorrido** por las calles hasta la marca, como en el GTA |
 | 48 | **Mucha gente con caras distintas,** hechas en el editor: una sola malla para todos, y los rasgos de cada uno guardados en una textura. Se prueba primero en el editor, con 50 o 100 personas. Antes, Facundo elige qué caras van y hasta qué distancia sirve cada nivel de la solapa Medir |
 | 49 | **Viejos y barbas en el editor:** pieles con arrugas y barba. Los cuerpos, las pieles y los pelos de hombre ya están, pero la edad todavía cambia solo la forma de la cara |
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **105**. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **105**: los del 91 al 104 que no están acá los usan otras ramas. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).

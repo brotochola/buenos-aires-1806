@@ -60,12 +60,12 @@ function marco(x, y, z, nx, nz, tuerce = 0) { const c = Math.cos(tuerce), s = Ma
 
 const [W, H] = TAM.calle, [LW, LH] = TAM.lugar, [CUW, CUH] = TAM.cuelga;
 const material = im => materiaGente(new THREE.MeshStandardMaterial({ name: 'papel', map: im.t, normalMap: im.u, roughness: .9 }));
-export async function ponerCarteles({ esc, suelo }) {
+export async function ponerCarteles({ esc, suelo, corre }) { // corre(x, y, z): a donde va a parar ese lugar de una pared, que esta torcida (mundo/ciudad/torcer.js)
   const J = await (await fetch(SITIO + 'mundo/carteles/ciudad.json')).json(), L = [], donde = {}; for (const [eje, N] of [['x', ESTE_OESTE], ['z', NORTE_SUR]]) for (const k in N) donde[eje + k] = L.push({ w: W, h: H, t: calle(N[k]) }) - 1;
   const lug = LUGARES.map(l => L.push({ w: l.cuelga ? CUW : LW, h: l.cuelga ? CUH : LH, t: l.t }) - 1), im = await imagen(L, 576, 212, 4), palos = [], M = new Molde(im), HI = new Molde(im);
   const pega = (F, w, h, i) => { M.tabla((a, b, v) => F(a, b, v - .008), w, h, .034, i); for (const s of [-1, 1]) { M.liston(F, -w / 2 - .026, w / 2 + .026, s * h / 2 - .026, s * h / 2 + .026, -.008, .05); M.liston(F, s * w / 2 - .026, s * w / 2 + .026, -h / 2 + .026, h / 2 - .026, -.008, .048); } };
-  for (const [x, y, z, nx, nz, eje, k] of J.calles) pega(marco(x, y, z, nx, nz, (az() - .5) * .022), W, H, donde[eje + k]);
-  for (const [x, y, z, nx, nz, i] of J.lugares) { const l = LUGARES[i];
+  for (const [x, y, z, nx, nz, eje, k] of J.calles) pega(marco(...corre(x, y, z), nx, nz, (az() - .5) * .022), W, H, donde[eje + k]);
+  for (const [x0, y0, z0, nx, nz, i] of J.lugares) { const l = LUGARES[i], [x, y, z] = l.poste ? [x0, y0, z0] : corre(x0, y0, z0);
     if (!l.cuelga) { if (l.poste) { palos.push([x, suelo(x, z), z, .1, 2.2]); M.palo(x, suelo(x, z) - .5, z, y + LH / 2 + .62 - suelo(x, z), .085); pega(marco(x + nx * .085, y, z + nz * .085, nx, nz, (az() - .5) * .03), LW, LH, lug[i]); } else pega(marco(x, y, z, nx, nz, (az() - .5) * .016), LW, LH, lug[i]); continue; }
     // la muestra cuelga de un brazo de hierro que sale de la pared, y se lee de los dos lados
     const sale = .16 + CUW / 2, F = marco(x + nx * sale + nz * .017, y - .1, z + nz * sale - nx * .017, nz, -nx), B = marco(x, y + .28, z, nx, nz), P = (a, b, c, d, e, f) => HI.liston((u, h, v) => B(u, h, v), a, b, c, d, e, f);

@@ -34,8 +34,11 @@ function lote(L, material) {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); for (const [k, A, t, no] of otros) g.setAttribute(k, new THREE.BufferAttribute(A, t, no)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();
   // subida la geometria, la copia que queda del lado del procesador no la lee nadie
   for (const k in g.attributes) g.attributes[k].onUpload(function () { this.array = new this.array.constructor(0); }); g.index.onUpload(function () { this.array = new this.array.constructor(0); });
-  const { o } = L[0], x = new THREE.Mesh(g, material), q = { x, desde, cuantos, E, cadenas: L.map(l => l.cadena), n, orden: new Uint32Array(n).map((_, i) => i), d2: new Float32Array(n), ultimo: new THREE.Vector3(1e9, 0, 0), ve: lista(n), som: lista(n) };
-  x.userData = { ...o.userData }; x.castShadow = o.castShadow; x.receiveShadow = o.receiveShadow; x.renderOrder = o.renderOrder; x.frustumCulled = false; x.matrixAutoUpdate = false; x.name = o.name; x.lote = q;
+  const { o } = L[0], x = new THREE.Mesh(g, material); x.userData = { ...o.userData }; x.castShadow = o.castShadow; x.receiveShadow = o.receiveShadow; x.renderOrder = o.renderOrder; x.name = o.name; return ponLote(x, { desde, cuantos, E, cadenas: L.map(l => l.cadena) });
+}
+// x: la malla con la geometria de todos. desde, cuantos: los indices de cada pedazo; E: su esfera; cadenas: lo que tiene que estar prendido para que se vea
+export function ponLote(x, { desde, cuantos, E, cadenas }) {
+  const g = x.geometry, n = desde.length, q = { x, desde, cuantos, E, cadenas, n, orden: new Uint32Array(n).map((_, i) => i), d2: new Float32Array(n), ultimo: new THREE.Vector3(1e9, 0, 0), ve: lista(n), som: lista(n) }; x.frustumCulled = false; x.matrixAutoUpdate = false; x.lote = q;
   const dibuja = L => { VA = L; g.drawRange.count = L.total; }, suelta = () => { VA = null; }; // three.js cuenta los triangulos por drawRange
   x.onBeforeRender = (R, esc, cam) => { if (cam === q.cam) return dibuja(q.ve); const T = q.som; T.k = T.total = 0; for (let i = 0; i < n; i++) if (prendido(q.cadenas[i])) suma(q, T, i); dibuja(T); };
   x.onBeforeShadow = (R, o, cam, sol) => { planos(PV.multiplyMatrices(sol.projectionMatrix, sol.matrixWorldInverse), SOL); const T = q.som; T.k = T.total = 0; for (let i = 0; i < n; i++) if (prendido(q.cadenas[i]) && toca(SOL, E, i * 4)) suma(q, T, i); dibuja(T); };
@@ -43,7 +46,7 @@ function lote(L, material) {
 }
 
 export function juntar(raiz, enLugar = raiz) {
-  raiz.updateMatrixWorld(true); const G = new Map(); const ve = (o, C) => { if (o.userData.mueve) return; const c = [o, ...C]; if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !Array.isArray(o.material) && !o.children.length) {
+  raiz.updateMatrixWorld(true); const G = new Map(); const ve = (o, C) => { if (o.userData.mueve || o.lote) return; const c = [o, ...C]; if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !Array.isArray(o.material) && !o.children.length) {
       const k = [o.material.uuid, o.castShadow, o.receiveShadow, o.renderOrder, ...Object.entries(o.geometry.attributes).map(([k, a]) => k + a.itemSize + (k === 'position' || k === 'normal' ? '' : a.array.constructor.name)).sort()].join(); (G.get(k) || G.set(k, []).get(k)).push({ o, cadena: c }); }
     for (const h of o.children) ve(h, c); }; for (const h of [...raiz.children]) ve(h, []);
   const S = []; for (const L of G.values()) { if (L.length < 2) continue; const x = lote(L, L[0].o.material); for (const { o } of L) { o.removeFromParent(); o.geometry.dispose(); o.geometry = null; } enLugar.add(x); x.updateMatrixWorld(true); S.push(x); }

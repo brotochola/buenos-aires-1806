@@ -1642,6 +1642,7 @@ El piso es plano. Lo que parece relieve es un truco: para cada punto se sigue la
 
 Ahora los pasos dependen de cuán de costado se mira, de 7 a 20, y entre los dos últimos se calcula el punto justo. Cuesta lo mismo que antes, un cuarto de milisegundo, porque la altura se lee de una foto más chica. Y al caminar titila entre 11 y 19 % menos.
 
+
 ## 72. Gente en las calles
 
 La plaza estaba llena y el resto del centro, vacío. Parado en siete esquinas distintas, de mañana, se veía una sola persona en total. Y era una ciudad de unos cuarenta mil habitantes.
@@ -1661,6 +1662,7 @@ La calle más importante casi queda afuera. La de las Torres, hoy Rivadavia, es 
 
 Una calle con gente le cuesta a la placa hasta 1,5 milisegundos más que vacía, y sigue siendo más liviana que la plaza. En la plaza no cambia nada.
 
+
 ## 73. El saco, en vivo
 
 El saco del que juega ya se movía, pero de memoria. Cada animación traía grabado su vaivén, calculado una sola vez. Al mezclar dos, la tela hacía el promedio de las dos. Saltando se inflaba como una campana, con el ruedo metido para adentro, y en el salto quieto se iba para adelante sola.
@@ -1679,6 +1681,7 @@ Salió en siete intentos, y cada uno enseñó algo sobre cómo cae un paño grue
 De paso se arregló algo que no se había visto: corriendo, la pierna atravesaba el saco hasta 6 cm. Ahora, nada. Cuesta 0,13 milisegundos por cuadro, y es para una sola persona.
 
 **Falta:** la sombra del jugador en el piso todavía usa el vaivén grabado.
+
 
 ## 74. Las calles en sombra dejaron de ser negras
 
@@ -1897,6 +1900,7 @@ Medido en la GTX 1650, en Alta, con la ventana a la vista, dos vueltas intercala
 
 El 22,2 no cuenta: algo más usó la placa en ese momento. La física pasó de 1,9 y 2,0 ms por paso a 2,3 y 2,1.
 
+
 ## 87. El Cabildo por dentro
 
 Hasta ahora el Cabildo era una fachada con un bloque macizo atrás. Facundo pidió poder entrar, cuarto por cuarto. Ahora se entra caminando, sin pantalla de carga: desde el zaguán se ve la plaza, desde el patio se ve la torre, y desde el balcón de la Sala Capitular se ve todo.
@@ -1956,6 +1960,7 @@ Todo va a 60 cuadros por segundo. El patio dio 54 en una pasada, y 60 en la ante
 
 La visita baja unos 6,5 MB más, y otros 3,2 de los muebles de la pulpería, que se comparten. Calcular la luz de los cuatro momentos lleva unos cinco minutos.
 
+
 ## 88. Una gallina que corre
 
 Facundo eligió en Sketchfab una gallina que camina, corre y aletea, para cambiar la de siempre. Por ahora está solo en [la página de prototipos](../prototipos/index.html), para que la mire.
@@ -2005,6 +2010,57 @@ Con 200 triángulos la cola quedaba como un alambre. Lo resolvimos diciéndole a
 **Cuánto cuesta la cuenta.** Con 100 gallinas, menos de 0,1 ms por cuadro, y casi no pide memoria: unos 100 bytes por cuadro, que son números sueltos.
 
 **Lo aprendido:** en un movimiento de grupo, los números dicen si algo está roto, pero no si parece de verdad. Hay que dibujarlo desde arriba y mirarlo.
+
+## 90. Casas menos derechas
+
+Facundo notó que las casas, el piso y las paredes estaban demasiado perfectos. La textura ya estaba gastada, con revoque caído y humedad. Lo que delataba era la forma: cada pared era un rectángulo exacto. Se probó en [una cuadra aparte](../prototipos/cuadra.html), de a una técnica por vez y con fotos, y él fue diciendo cuál sí y cuál no. Dos pasaron al juego.
+
+![A la izquierda, antes. A la derecha, ahora. Abajo, una tapia](devlog/90-antes-y-despues.jpg)
+
+**1. Paredes y techos torcidos** ([torcer.js](../mundo/ciudad/torcer.js)). Una sola cuenta dice cuántos centímetros se corre cada lugar de la ciudad. La usan la pared, la cornisa, la reja, el cartel y la casa de al lado, así que nada se despega de nada. Las tapias, que son de tierra, se tuercen más. Las iglesias y los edificios del rey quedan derechos. Cuánto se torcían de verdad no lo mide ninguna fuente: los centímetros son un supuesto ([ficha](referencias/paredes.md)).
+
+**2. Cantos redondos** ([cantos.js](../mundo/ciudad/cantos.js)). No cambian la forma. A cada punto se le anota a qué distancia están los cantos de su cara, y cerca de uno la placa dobla la luz. La silueta sigue filosa, pero en un canto de 4 centímetros eso es 1 centímetro.
+
+**Lo que no pasó.** Para sumar detalle sin triángulos se probaron el revoque caído hundido de verdad (paralaje), la sombra que hace ese relieve con el sol y la mugre en los rincones. A Facundo no le gustó ninguna de las tres, y se sacaron.
+
+### Cómo entró en el juego
+
+Una pared necesita puntos en el medio para poder doblarse, y partir toda la ciudad eran 2,7 millones de puntos: más que el resto del juego. Guardarlos hechos en un archivo tampoco servía, por lo mismo.
+
+- **Lejos,** las casas son las de siempre, con cada punto corrido unos centímetros al cargar. No cuestan nada por cuadro. A más de 60 metros, lo que se pierde por no doblarlas mide más o menos un punto de la pantalla.
+- **Cerca,** la manzana se cambia por una partida, que se dobla de verdad y tiene los cantos redondos. Hay como mucho cuatro a la vista.
+- **Las arma otro hilo** ([manzana.js](../mundo/ciudad/manzana.js)), unos 50 milisegundos cada una. Empieza cuando uno está a 95 metros, así que llega antes de que haga falta. Escribe en una memoria que comparte con el hilo de dibujo, de 24 megas, que se reserva una vez y tiene lugar para nueve manzanas.
+- **Se dibujan todas juntas,** un solo dibujo por material.
+
+### Lo que salió mal
+
+- **Cortar todo parejo era demasiado.** En el prototipo, cada medio metro, un triángulo se convertía en 59. Facundo pidió optimizar. Se contó en qué se iban, y nueve de cada diez eran de patios y medianeras que desde la calle no se ven. Ahora se cortan los frentes, y solo donde la pared se aparta más de 8 milímetros de una recta.
+- **Las rejas salieron aplastadas.** El archivo trae los puntos en números enteros, y al moverlos ahí mismo se cortaban.
+- **Los pedazos en que se dibuja la ciudad no eran manzanas.** El borde de cada pedazo pasaba por el medio de una manzana, así que dos casas pegadas podían quedar una en cada lado: una doblada y la otra no. Ahora el borde va por el medio de la calle, y ninguna casa toca a otra de otro pedazo.
+- **La sombra se dibujaba entera en cada cuadro.** Las manzanas nuevas estaban marcadas como algo que se mueve. Ahora solo se rehace cuando aparece una.
+- **Las tejas y las veredas tenían su propio programa en la placa** para torcerles la luz, y no se notaba. Usan el de siempre, y la carga se acorta.
+
+### Lo que cuesta
+
+Con ventana, en 1920 × 950, calidad Alta. Milisegundos por cuadro, promedio de dos vueltas de cada versión, intercaladas: main, nueva, nueva, main.
+
+| | Placa, antes | Placa, ahora | Hilo de dibujo, antes | Hilo de dibujo, ahora | Triángulos, antes | Triángulos, ahora |
+|---|---|---|---|---|---|---|
+| En una calle | 11,6 | 12,5 | 7,7 | 8,9 | 949 mil | 1.022 mil |
+| Pegado a una pared | 11,4 | 11,5 | 7,2 | 7,8 | 973 mil | 1.030 mil |
+| En una esquina | 10,7 | 10,9 | 7,3 | 7,4 | 976 mil | 1.033 mil |
+| La plaza | 11,8 | 11,7 | 9,3 | 9,2 | 1.412 mil | 1.417 mil |
+
+Todo va a 60 cuadros por segundo. Una medición anterior, contra el main de un rato antes, había dado en la calle 0,5 más de placa y 0,4 más de hilo: la diferencia real está entre medio milisegundo y uno. Sale de los puntos nuevos y de la cuenta de los cantos. En la plaza no cambia nada, porque ahí no hay manzanas torcidas cerca.
+
+- **Los triángulos.** De las cuatro manzanas de alrededor pasan de 26 a 73 mil, un 5 % de lo que se dibuja. El resto de la diferencia de la tabla es la gente, que no está siempre en el mismo lugar.
+- **La carga** pasó de 40,9 a 42,6 segundos de promedio. Medio segundo es la cuenta de correr las casas y las rejas. Lo demás no se puede separar del ruido: entre dos vueltas del mismo main hubo 4,6 segundos de diferencia.
+- **Al caminar no se traba.** Corriendo por una calle, los cuadros en que llega o se prende una manzana tardan 16,7 milisegundos, igual que los demás. El peor, 18,6.
+- **El cambio a 60 metros no se nota.** Caminando de a 2 centímetros hacia una manzana que se prende adelante, el cuadro que más cambia es igual que antes: 8,4 % de la imagen contra 8,5 %. Es la gente que pasa (`saltos.mjs manzana`).
+
+**Lo que queda sin explicar.** La prueba de sombras (`quietos.mjs`) falló una vez, en el Arco y corriendo: 1.438 puntos distintos sobre 4 millones. Se repitió la misma secuencia y no volvió a pasar: en total coincidieron 41 de 42 comparaciones, y en main 18 de 18. El juego rehace esa sombra cada cinco segundos, así que si pasa dura poco.
+
+**Lo que no se hizo.** La física choca con las paredes derechas: son pocos centímetros. Las casas del campo también siguen derechas.
 
 ## 91. Las gallinas, en el juego
 
@@ -2056,3 +2112,13 @@ En la mayoría de las casas hay de 4 a 10, y en 74 del campo, de 16 a 34. Cuánt
 | El fondo de una casa del centro | 101,8 y 107,1 | 108,1 y 109,7 |
 
 En el hilo de dibujo, mover animales y gente tarda 0,15 ms más donde hay 159 gallinas (de 0,81 a 0,96), y en los demás lugares, lo mismo o menos. La cuenta de la bandada, con 76 gallinas, es de 0,02 ms.
+=======
+
+## 92. Las reglas, en un solo lugar
+
+Las reglas de trabajo estaban repartidas entre el handoff, el plan y la costumbre. Facundo las dictó todas juntas y ahora están en [CLAUDE.md](../CLAUDE.md), que se lee solo al empezar cada sesión.
+
+- **El código** no le da trabajo al recolector de basura, usa typed arrays, comparte memoria entre hilos en vez de copiar, y trae precalculado todo lo que se pueda.
+- **La velocidad se mide.** Nada es más rápido hasta tener los números de antes y de después.
+- **La historia se investiga,** y queda escrito de dónde sale cada decisión. Si solo hay descripciones, se le piden imágenes de referencia a Gemini, que ayudan con el aspecto pero no prueban nada.
+- **El juego no va a andar en celulares.** Pedía demasiada optimización. Por eso salió del backlog la prueba de los túneles en un teléfono. La interfaz sí se adapta a distintas pantallas.
