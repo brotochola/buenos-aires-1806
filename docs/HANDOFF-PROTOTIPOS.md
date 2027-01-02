@@ -44,7 +44,7 @@ Lo que quedó afuera ya no está en las páginas.
 | [/prototipos/casas/](http://localhost:8000/prototipos/casas/) | Siete casas de campo, del rancho cuidado a la tapera, con sus tres versiones por distancia, y leña, piedras, tocones y pozos | `casas/` |
 | [/prototipos/gallinas.html](http://localhost:8000/prototipos/gallinas.html) | Un patio de rancho, en primera persona, con 10 a 100 gallinas que andan en bandada y se escapan de uno y de los vecinos | `gallinas.html`, `ver_gallinas.js`, `patio.js` (qué hay en el patio) y [`mundo/animales/bandada.js`](../mundo/animales/bandada.js) (lo que hacen las gallinas: el juego usa el mismo archivo). Se prueba sin navegador con `node pruebas/bandada.mjs` |
 | [/prototipos/cuadra.html](http://localhost:8000/prototipos/cuadra.html) | Una cuadra del centro, con las paredes torcidas y los cantos redondos. Un botón muestra cómo era derecha. Usa las casas del juego, no una copia: lo que se cambie en `mundo/ciudad/` se ve acá | `cuadra.html`, `ver_cuadra.js` |
-| [/prototipos/manzanas/](http://localhost:8000/prototipos/manzanas/) | Mapa de qué había en cada manzana hacia 1806, con fuentes | Se edita `manzanas/datos.js` o `plantilla.html`, y `node prototipos/manzanas/armar.mjs` rehace `index.html` |
+| [/prototipos/manzanas/](http://localhost:8000/prototipos/manzanas/) | Mapa de qué había en cada manzana hacia 1806, con fuentes | Se edita `datos.js`, `padrones.js`, `supuestos.js`, `fachadas.js` o `plantilla.html`, y `node prototipos/manzanas/armar.mjs` rehace `index.html` y `negocios.json` |
 
 Lo que después va a usar el juego conviene escribirlo desde el principio en `mundo/`, y que la página lo tome de ahí, como hacen el pasto y las gallinas: así lo que se prueba es lo mismo que entra.
 

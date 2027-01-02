@@ -2142,13 +2142,27 @@ En el campo había 585 ranchos y eran dos: uno de barro y uno encalado, estirado
 
 ## 94. Qué había en cada manzana
 
-Facundo pidió cruzar censos, registros y diarios para saber qué había en cada casa de la ciudad, y un mapa propio que lo diga. Esta es la primera versión, en [`prototipos/manzanas/`](../prototipos/manzanas/), con las mismas manzanas y coordenadas del juego.
+Facundo pidió cruzar censos, registros y diarios para saber qué había en cada casa de la ciudad, y un mapa propio que lo diga. Está en [`prototipos/manzanas/`](../prototipos/manzanas/), con las mismas manzanas y coordenadas del juego. Nada de esto entró en el juego.
 
-![La primera versión del mapa](devlog/94-manzanas.jpg)
+![El mapa con los padrones cargados](devlog/94-manzanas.jpg)
 
-- **Qué tiene:** 22 comercios y casas, 22 edificios y 31 vecinos de 1778 con su oficio. De las 111 manzanas edificadas, 12 tienen un comercio o una casa con nombre. Otros 20 comercios tienen dueño y fecha, pero no lugar.
-- **Lo mejor que apareció:** el padrón de 1778, que recorre la ciudad vereda por vereda con nombre y oficio. Es lo que puede llenar las manzanas que faltan.
-- **Carteles:** no apareció el texto de ningún cartel de comercio de 1806. Los primeros son de la década de 1820.
-- **Lo que salió mal:** desde la nube no se puede bajar el padrón entero, y el escaneo está borroso: los nombres y los oficios se mezclan de columna. Lo leído es una muestra, sin cotejar con la página impresa.
+**Primera vuelta.** Desde la nube no se podía bajar el padrón entero: 22 comercios y casas, y 12 manzanas de 111 con algo. Facundo subió los dos textos completos.
 
-Cada lugar dice si está documentado, si falta afinarlo o si es supuesto. Las fuentes y las dudas están en [comercios-por-manzana.md](referencias/comercios-por-manzana.md). Nada de esto entró en el juego.
+**Segunda vuelta.**
+
+| | Cantidad |
+|---|---|
+| Negocios y talleres con la manzana documentada | 105 |
+| Aproximados | 51 |
+| Supuestos: existieron, el lugar lo elegimos | 100 |
+| Manzanas con al menos uno que no es supuesto | 47 de 111 |
+| Oficios de 1778, con la cuadra estimada | 152 |
+
+- **Lo mejor que apareció:** los padrones de extranjeros de 1804, 1807 y 1809 anotan la manzana, y a veces la vereda y el dueño de casa. Dos relojeros en la misma manzana, tres plateros en los cuartos de los Niños Expósitos, dos figones frente al río.
+- **Lo que no dicen:** los negocios de españoles y criollos. El mapa exagera lo extranjero.
+- **Lo que costó:** cada alcalde numeraba sus manzanas a su manera. Se ordenaron con los edificios que nombran adentro. Hay tres números que no cierran.
+- **El de 1778:** el lector mezcló las columnas y separó nombres de oficios. Se estimó la cuadra por el orden de la lista. Tres lugares conocidos cayeron en la cuadra correcta.
+- **Los supuestos:** Facundo pidió que les eligiéramos lugar a los que se sabe que existían. Van con línea de puntos y cada uno dice el criterio. 59 son pulperías sin nombre.
+- **Para las fachadas:** `negocios.json` trae rubro, dueño, posición, a qué lado mira la puerta y cómo mostraban la mercadería. Sigue sin aparecer el texto de un cartel de 1806.
+
+Las fuentes, las deducciones y las dudas están en [comercios-por-manzana.md](referencias/comercios-por-manzana.md).
