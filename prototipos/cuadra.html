@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Una cuadra menos derecha</title>
+<link rel="stylesheet" href="panel.css">
+<style>
+  #carga { position: fixed; inset: 0; display: grid; place-items: center; font-size: 18px; color: #3a2f22 }
+  #panel h2 { font-size: 14px; margin: 14px 0 4px }
+  .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 5px } #compara { width: 100%; margin-top: 14px }
+</style>
+<div id="carga">Armando la cuadra…</div>
+<div id="panel" hidden>
+  <h1>Una cuadra menos derecha</h1>
+  <nav><a href="./">Animales</a> <a href="plantas.html">Plantas</a> <a href="pasto.html">Pasto</a> <b>Cuadra</b> <a href="casas/">Casas</a></nav>
+  <button id="compara" title="También con la barra espaciadora">Ver cómo era, derecha</button>
+  <h2>Dónde pararse</h2>
+  <div class="opciones" id="lugares"></div>
+  <h2>Hora</h2>
+  <div class="opciones" id="horas"></div>
+  <table id="datos"></table>
+  <p id="ayuda">Las paredes y los techos torcidos y los cantos gastados ya están en el juego. Arrastrá para mirar. <b>W A S D</b> para caminar, <b>Shift</b> para ir rápido, <b>espacio</b> para ver cómo era antes, <b>H</b> para esconder este panel. Acá se atraviesan las paredes, y no hay gente ni plantas en las casas.</p>
+</div>
+<script type="module" src="ver_cuadra.js"></script>
+</html>

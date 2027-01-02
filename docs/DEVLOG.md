@@ -1975,3 +1975,54 @@ En el campo había 585 ranchos y eran dos: uno de barro y uno encalado, estirado
 ![De noche](devlog/88-noche.jpg)
 
 **Lo que cuesta.** Cada rancho tiene tres mallas: la de cerca, hasta 28 metros, tiene entre 8.000 y 24.000 triángulos; la del medio, hasta 80, unos 3.500; la de lejos, unos 1.000. Un rancho entero es un solo dibujo, con un solo material: antes eran cuatro. Las mallas no se bajan: se arman al cargar, en medio segundo. Se bajan 3,8 MB de fotos, el techo y la leña, y se fueron 0,4 de los ranchos viejos. Falta medir los cuadros por segundo en una computadora con placa de video.
+
+## 90. Casas menos derechas
+
+Facundo notó que las casas, el piso y las paredes estaban demasiado perfectos. La textura ya estaba gastada, con revoque caído y humedad. Lo que delataba era la forma: cada pared era un rectángulo exacto. Se probó en [una cuadra aparte](../prototipos/cuadra.html), de a una técnica por vez y con fotos, y él fue diciendo cuál sí y cuál no. Dos pasaron al juego.
+
+![A la izquierda, antes. A la derecha, ahora. Abajo, una tapia](devlog/90-antes-y-despues.jpg)
+
+**1. Paredes y techos torcidos** ([torcer.js](../mundo/ciudad/torcer.js)). Una sola cuenta dice cuántos centímetros se corre cada lugar de la ciudad. La usan la pared, la cornisa, la reja, el cartel y la casa de al lado, así que nada se despega de nada. Las tapias, que son de tierra, se tuercen más. Las iglesias y los edificios del rey quedan derechos. Cuánto se torcían de verdad no lo mide ninguna fuente: los centímetros son un supuesto ([ficha](referencias/paredes.md)).
+
+**2. Cantos redondos** ([cantos.js](../mundo/ciudad/cantos.js)). No cambian la forma. A cada punto se le anota a qué distancia están los cantos de su cara, y cerca de uno la placa dobla la luz. La silueta sigue filosa, pero en un canto de 4 centímetros eso es 1 centímetro.
+
+**Lo que no pasó.** Para sumar detalle sin triángulos se probaron el revoque caído hundido de verdad (paralaje), la sombra que hace ese relieve con el sol y la mugre en los rincones. A Facundo no le gustó ninguna de las tres, y se sacaron.
+
+### Cómo entró en el juego
+
+Una pared necesita puntos en el medio para poder doblarse, y partir toda la ciudad eran 2,7 millones de puntos: más que el resto del juego. Guardarlos hechos en un archivo tampoco servía, por lo mismo.
+
+- **Lejos,** las casas son las de siempre, con cada punto corrido unos centímetros al cargar. No cuestan nada por cuadro. A más de 60 metros, lo que se pierde por no doblarlas mide más o menos un punto de la pantalla.
+- **Cerca,** la manzana se cambia por una partida, que se dobla de verdad y tiene los cantos redondos. Hay como mucho cuatro a la vista.
+- **Las arma otro hilo** ([manzana.js](../mundo/ciudad/manzana.js)), unos 50 milisegundos cada una. Empieza cuando uno está a 95 metros, así que llega antes de que haga falta. Escribe en una memoria que comparte con el hilo de dibujo, de 24 megas, que se reserva una vez y tiene lugar para nueve manzanas.
+- **Se dibujan todas juntas,** un solo dibujo por material.
+
+### Lo que salió mal
+
+- **Cortar todo parejo era demasiado.** En el prototipo, cada medio metro, un triángulo se convertía en 59. Facundo pidió optimizar. Se contó en qué se iban, y nueve de cada diez eran de patios y medianeras que desde la calle no se ven. Ahora se cortan los frentes, y solo donde la pared se aparta más de 8 milímetros de una recta.
+- **Las rejas salieron aplastadas.** El archivo trae los puntos en números enteros, y al moverlos ahí mismo se cortaban.
+- **Los pedazos en que se dibuja la ciudad no eran manzanas.** El borde de cada pedazo pasaba por el medio de una manzana, así que dos casas pegadas podían quedar una en cada lado: una doblada y la otra no. Ahora el borde va por el medio de la calle, y ninguna casa toca a otra de otro pedazo.
+- **La sombra se dibujaba entera en cada cuadro.** Las manzanas nuevas estaban marcadas como algo que se mueve. Ahora solo se rehace cuando aparece una.
+- **Las tejas y las veredas tenían su propio programa en la placa** para torcerles la luz, y no se notaba. Usan el de siempre, y la carga se acorta.
+
+### Lo que cuesta
+
+Con ventana, en 1920 × 950, calidad Alta. Milisegundos por cuadro, promedio de dos vueltas de cada versión, intercaladas: main, nueva, nueva, main.
+
+| | Placa, antes | Placa, ahora | Hilo de dibujo, antes | Hilo de dibujo, ahora | Triángulos, antes | Triángulos, ahora |
+|---|---|---|---|---|---|---|
+| En una calle | 11,6 | 12,5 | 7,7 | 8,9 | 949 mil | 1.022 mil |
+| Pegado a una pared | 11,4 | 11,5 | 7,2 | 7,8 | 973 mil | 1.030 mil |
+| En una esquina | 10,7 | 10,9 | 7,3 | 7,4 | 976 mil | 1.033 mil |
+| La plaza | 11,8 | 11,7 | 9,3 | 9,2 | 1.412 mil | 1.417 mil |
+
+Todo va a 60 cuadros por segundo. Una medición anterior, contra el main de un rato antes, había dado en la calle 0,5 más de placa y 0,4 más de hilo: la diferencia real está entre medio milisegundo y uno. Sale de los puntos nuevos y de la cuenta de los cantos. En la plaza no cambia nada, porque ahí no hay manzanas torcidas cerca.
+
+- **Los triángulos.** De las cuatro manzanas de alrededor pasan de 26 a 73 mil, un 5 % de lo que se dibuja. El resto de la diferencia de la tabla es la gente, que no está siempre en el mismo lugar.
+- **La carga** pasó de 40,9 a 42,6 segundos de promedio. Medio segundo es la cuenta de correr las casas y las rejas. Lo demás no se puede separar del ruido: entre dos vueltas del mismo main hubo 4,6 segundos de diferencia.
+- **Al caminar no se traba.** Corriendo por una calle, los cuadros en que llega o se prende una manzana tardan 16,7 milisegundos, igual que los demás. El peor, 18,6.
+- **El cambio a 60 metros no se nota.** Caminando de a 2 centímetros hacia una manzana que se prende adelante, el cuadro que más cambia es igual que antes: 8,4 % de la imagen contra 8,5 %. Es la gente que pasa (`saltos.mjs manzana`).
+
+**Lo que queda sin explicar.** La prueba de sombras (`quietos.mjs`) falló una vez, en el Arco y corriendo: 1.438 puntos distintos sobre 4 millones. Se repitió la misma secuencia y no volvió a pasar: en total coincidieron 41 de 42 comparaciones, y en main 18 de 18. El juego rehace esa sombra cada cinco segundos, así que si pasa dura poco.
+
+**Lo que no se hizo.** La física choca con las paredes derechas: son pocos centímetros. Las casas del campo también siguen derechas.

@@ -11,7 +11,7 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 1/1/2027.
 | # | Tarea | Está lista cuando |
 |---|---|---|
 | 80 | **Las habas cambian de forma al alejarse un metro** (Facundo, en una quinta del vado). Arreglado, junto con las demás plantas bajas (capítulo 61 del devlog). Está en la rama `optimizar` | Facundo dice que sí y se publica |
-| 91 | **Los ranchos nuevos del campo** (pedido de Facundo). Están en la rama `claude/project-thread-6hcfgj` (capítulo 88 del devlog). Falta medir cuánto cuestan con placa de video | Facundo los mira, dice que sí y se publica |
+| 105 | **Los ranchos nuevos del campo** (pedido de Facundo). Están en la rama `claude/project-thread-6hcfgj` (capítulo 88 del devlog). Falta medir cuánto cuestan con placa de video | Facundo los mira, dice que sí y se publica |
 | 79 | **Los túneles, en un teléfono de verdad.** Están en el juego (capítulo 60 del devlog) y se probaron solo en computadora | Se baja, se camina y se sube en el teléfono de Facundo sin trabarse |
 | 62 | **Los árboles cambian de forma con la distancia** (Facundo, en Corrales de Miserere: "queda mal"). El de media distancia no es el de cerca simplificado: es otro, generado con menos ramas. El de lejos es una foto de un solo costado | Propuesto, espera el sí de Facundo: sacar el del medio del de cerca, con las mismas ramas y menos hojas, más grandes, cada una en su lugar; y de lejos, varias fotos alrededor del árbol |
 | 57 | **Probar los controles de "Campo"** del panel uno por uno |
@@ -69,13 +69,14 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 | 73 | **Que no se note dónde termina el pasto.** Llega a 58 metros, y más allá el piso se ve más marrón. Propongo pintar el piso de lejos con el color del pasto que le toca, que no cuesta casi nada, en vez de llevar el pasto más lejos |
 | 75 | **Que los rebozos y los ponchos no se atraviesen a sí mismos.** Al caminar la tela se cruza en los pliegues y se ven manchas oscuras chiquitas. Ahora que la cuenta es barata, hay lugar para calcular el choque de la tela contra sí misma |
 | 74 | **Borrar los animales de la versión anterior** de `mundo/vida/` (buey, caballo, burro, perro, jinete y `lejos.bin`). El juego ya no los usa |
+| 103 | **Seguir con las casas menos perfectas** (viene de un pedido de Facundo). Las paredes torcidas y los cantos redondos ya están en el juego (capítulo 90 del devlog). Quedan por probar en [la cuadra](../prototipos/cuadra.html): los cantos rotos, con el ladrillo a la vista; que las ventanas de una casa no sean todas iguales; y el piso con relieve. También torcer las casas del campo, que siguen derechas. Paralaje, sombra del relieve y mugre en los rincones **no van:** se probaron y no le gustaron |
 | 29 | **Que el mapa dibuje el recorrido** por las calles hasta la marca, como en el GTA |
 | 48 | **Mucha gente con caras distintas,** hechas en el editor: una sola malla para todos, y los rasgos de cada uno guardados en una textura. Se prueba primero en el editor, con 50 o 100 personas. Antes, Facundo elige qué caras van y hasta qué distancia sirve cada nivel de la solapa Medir |
 | 49 | **Viejos y barbas en el editor:** pieles con arrugas y barba. Los cuerpos, las pieles y los pelos de hombre ya están, pero la edad todavía cambia solo la forma de la cara |
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **92**. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **106**: los del 91 al 105 que no están acá los usan otras ramas. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).

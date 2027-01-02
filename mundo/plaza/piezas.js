@@ -4,6 +4,7 @@
 // Hay un tercer escalon, para mas de MEDIO metros: solo los frentes, con el color en cada punto y en una sola malla. Ahi una ventana mide cinco puntos de la pantalla.
 import * as THREE from '../../src/lib/three.js';
 import { materia } from '../../src/dibujo/materia.js';
+import { bordesDePieza } from '../ciudad/cantos.js';
 
 const RADIO = { reja: 60, reja_luz: 60, puerta: 60, puerta_v: 60, puerta_a: 60, balcon: 70, portal_f: 80, balaustre: 60, pinaculo: 70, aljibe: 90, viga: 45, mechinal: 90, gargola: 60, bala: 60, poste: 120 }; // hasta donde va entera
 const SIEMPRE = new Set(['portal', 'chimenea']), SIN_LEJOS = new Set(['viga', 'mechinal', 'gargola', 'bala', 'poste']), EXENTAS = new Set(['aljibe', 'balaustre', 'pinaculo']), SIN_SOMBRA = new Set(['mechinal', 'viga']);
@@ -41,13 +42,20 @@ export function deLejos(partes, exenta, frentes) { // partes: [[geometria, mater
   return R;
 }
 
-// PZ: pieza -> [[geometria, material], ...]; deLaPlaza, deLasCasas: pieza -> [[x, y, z, giro, ancho, alto], ...]
-export function ponerPiezas(PZ, deLaPlaza, deLasCasas, lod) {
+// los marcos, dinteles, antepechos y umbrales, de cerca, llevan el canto redondo, mas chico que el de la pared. En metros
+const CANTO = { cal: .018, losa: .015 };
+function redondas(PZ, materia) {
+  const ya = new Map(), mats = {}; return ([g, m, nombre]) => { if (!CANTO[nombre]) return [g, m]; if (!ya.has(g)) { const r = bordesDePieza(g.attributes.position.array, g.attributes.normal.array, g.index.array, CANTO[nombre]), q = new THREE.BufferGeometry(); for (const [k, v, t] of [['position', r.p, 3], ['normal', r.n, 3], ['borde', r.borde, 4]]) q.setAttribute(k, new THREE.BufferAttribute(new Float32Array(v), t)); ya.set(g, [q, mats[nombre + m.color.getHexString()] ??= materia(nombre, m.color, '#b8452a', { canto: 1 })]); } return ya.get(g); };
+}
+
+// PZ: pieza -> [[geometria, material, nombre del material], ...]; deLaPlaza, deLasCasas: pieza -> [[x, y, z, giro, ancho, alto], ...]. acomoda(M, lugar, caja): corre una pieza con la pared torcida donde esta (ciudad.js)
+export function ponerPiezas(PZ, deLaPlaza, deLasCasas, lod, { materia, acomoda }) {
+  const redonda = redondas(PZ, materia), caja = new THREE.Box3();
   const m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
   for (const k in PZ) {
-    const A = deLaPlaza[k] || [], B = deLasCasas[k] || [], L = [...A, ...B]; if (!L.length) continue; const M = new Float32Array(L.length * 16);
-    L.forEach((l, i) => { p.set(l[0], l[1], l[2]); q.setFromAxisAngle(Y, l[3]); k === 'viga' ? s.set(l[4], l[4], l[5]) : s.set(l[4], l[5], 1); m.compose(p, q, s).toArray(M, i * 16); if (i >= A.length) M[i * 16 + 7] = EN_CASAS; });
+    const A = deLaPlaza[k] || [], B = deLasCasas[k] || [], L = [...A, ...B]; if (!L.length) continue; const M = new Float32Array(L.length * 16); caja.makeEmpty(); for (const [g] of PZ[k]) { g.computeBoundingBox(); caja.union(g.boundingBox); } const { min, max } = caja, C = [min.x, min.y, max.x, max.y];
+    L.forEach((l, i) => { p.set(l[0], l[1], l[2]); q.setFromAxisAngle(Y, l[3]); k === 'viga' ? s.set(l[4], l[4], l[5]) : s.set(l[4], l[5], 1); m.compose(p, q, s).toArray(M, i * 16); if (i >= A.length) { acomoda(M, i * 16, C); M[i * 16 + 7] = EN_CASAS; } });
     const una = SIEMPRE.has(k) || SIN_LEJOS.has(k), lejos = f => una ? null : deLejos(PZ[k], EXENTAS.has(k), f).map(x => [...x, k === 'balcon' && !f]);
-    lod(PZ[k].map(([g, m]) => [g, m, !SIN_SOMBRA.has(k)]), lejos(false), M, L.length, SIEMPRE.has(k) ? 0 : RADIO[k] || 90, lejos(true), MEDIO);
+    lod(PZ[k].map(redonda).map(([g, m]) => [g, m, !SIN_SOMBRA.has(k)]), lejos(false), M, L.length, SIEMPRE.has(k) ? 0 : RADIO[k] || 90, lejos(true), MEDIO);
   }
 }
