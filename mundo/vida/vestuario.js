@@ -19,7 +19,7 @@ import { redPollera, redManto, tinteFisico } from './tela.js';
 import { compila, creaColgado, apunta } from './tela_nucleo.js';
 import { graba } from './ropaviva.js';
 
-export const CLIPS = ['Walk_Loop', 'Walk_Formal_Loop', 'Idle_Loop', 'Idle_Talking_Loop', 'Taba_Tira', 'Taba_Mira', 'Taba_Rodilla', 'Taba_Festeja', 'Taba_Lamenta', 'Taba_Junta']; // las que usan los que llevan tela. Con cualquier otra, la ropa va con los huesos
+export const CLIPS = ['Walk_Loop', 'Walk_Formal_Loop', 'Idle_Loop', 'Idle_Talking_Loop', 'Taba_Tira', 'Taba_Mira', 'Taba_Rodilla', 'Taba_Festeja', 'Taba_Lamenta', 'Taba_Junta', 'Baila_Ella', 'Baila_El', 'Candombe_Mece', 'Candombe_Jarra']; // las que usan los que llevan tela. Con cualquier otra, la ropa va con los huesos
 const LEJOS = 1.12; // hasta cuanto mas alla del limite se termina de apagar
 export const traeRopa = quienes => Promise.all(quienes.map(async q => [q, await trae(new URL(`ropa/${q}.bin`, import.meta.url))])).then(Object.fromEntries);
 
