@@ -2240,3 +2240,49 @@ Facundo pidió las fachadas de las tiendas de la ciudad, "si tenían carteles o 
 | La ciudad del juego, sin negocios | Idéntica: las 1.918 casas dan la misma suma antes y después del cambio |
 
 **Falta medir los cuadros por segundo en una computadora con placa de video.** Con los 256 negocios de la lista, sin una versión para lejos, serían casi 5 millones de triángulos: antes de pasarlo al juego hay que hacerla. También falta la puerta cerrada de noche, que la gente choque contra los mostradores, y seis rubros (tarea 111).
+
+## 100. La interfaz, con el papel de la época
+
+Facundo pidió (2/1/2027) un menú de configuración lindo y con la onda del juego, uno de depuración también lindo, pensar qué se ve jugando, y que para teletransportarse se use el mapa en vez de botones. Todo estaba junto en un panel a la izquierda, y abajo había una fila de botones.
+
+![Cómo es hoy](devlog/100-antes.jpg)
+
+Está en una página aparte, [/prototipos/interfaz.html](../prototipos/interfaz.html), con fotos del juego atrás. **Todavía no está en el juego:** falta que Facundo diga si le gusta.
+
+**La idea: papeles que existían en Buenos Aires en 1806.** Había una sola imprenta, la de los Niños Expósitos, y se sabe qué adornos tenía. Las fuentes y los supuestos están en [interfaz.md](referencias/interfaz.md).
+
+| Qué | Cómo es |
+|---|---|
+| Pausa (Esc) | La portada de un libro de 1792, con sus tres guardas |
+| Configuración | Un cuaderno impreso. **Lo impreso es fijo y lo escrito a pluma es lo que se elige,** como en una invitación del Cabildo que se llenaba a mano |
+| El cursor | La manecilla, la mano que señala: un tipo que esa imprenta tenía |
+| La hora | Un sol o una luna tallados en madera. Aparece unos segundos cuando cambia la hora o se llega a un lugar, y se va |
+| Depuración (T) | La columna de un plano de ingeniero, con su escala, pero de milisegundos. De carmín, el trabajo; de verde, la espera |
+
+![La pausa](devlog/100-pausa.jpg)
+
+![La configuración](devlog/100-configuracion.jpg)
+
+![Jugando](devlog/100-jugando.jpg)
+
+![La depuración](devlog/100-depuracion.jpg)
+
+**Teletransportarse, desde el mapa.** Se toca un lugar y se elige "Aparecer acá", o Enter. "Ir caminando" deja la marca, como hasta ahora. Se apaga en la depuración, en Cámara; viene prendido.
+
+![El mapa](devlog/100-mapa.jpg)
+
+**Cómo está hecho.**
+- Las opciones están en una tabla, en `opciones.js`. El cuaderno se arma solo: una opción nueva es un renglón.
+- Todo se mide con una sola unidad, que sale del tamaño de la ventana y del tamaño de letra elegido.
+- El papel y los adornos se hacen de antemano con dos programas. Son 173 KB en total.
+- El mapa es el del juego, no una copia. `guia.js` suma opciones que el juego de hoy no usa.
+
+**Lo que salió mal.**
+- Los números de la letra de época suben y bajan del renglón, y un 60 se leía "6o". En la depuración los datos van con una letra de hoy.
+- El círculo a pluma dejaba una rayita en la respuesta no elegida, pero solo en pantallas grandes. El trazo se medía en píxeles de la pantalla y no del dibujo.
+- En las reglas, el clic caía un paso más allá: el navegador le deja 8 píxeles de margen a cada punta, y el dibujo no los tenía.
+- "Hablar con el paisano" no se leía encima de un poncho claro. Ahora lleva una sombra atrás.
+
+**Cómo se probó.** Con teclas y mouse de verdad, en Chrome: 39 comprobaciones, entre ellas moverse por el cuaderno con las flechas, cambiar valores, elegir Santo Domingo en el mapa y aparecer ahí. En seis tamaños de pantalla, de 1280×720 a 3440×1440, el cuaderno y la pausa entran enteros.
+
+**Lo que falta si se aprueba.** Pasarlo al juego y medir antes y después. Hay opciones que el juego todavía no tiene: volumen, sensibilidad del mouse, invertir arriba y abajo, ángulo de visión, tamaño de la letra, prender y apagar la brújula, recordar las teclas y pantalla completa.

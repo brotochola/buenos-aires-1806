@@ -8,7 +8,7 @@ export function pausa(O) {
 
   // ---------- la portada ----------
   const pie = crea('span'), nav = crea('nav', {}, ...[...O.menu.slice(0, -1), ['Configuración', () => ve('cuaderno')], ...O.menu.slice(-1)].map(([t, f]) => crea('button', { type: 'button', onclick: f }, crea('span', {}, ad('manecilla'), t))));
-  const portada = crea('section', { clase: 'hoja portada' }, orla('rombo'), orla('broche'), orla('cruceta'), crea('div', { clase: 'caja' }, crea('h1', { textContent: 'BUENOS AIRES' }), crea('p', { clase: 'en', textContent: 'en el invierno de' }), crea('p', { clase: 'anio', textContent: '1806.' }), crea('div', { clase: 'filete' }), nav, crea('div', { clase: 'filete abajo' }), crea('p', { clase: 'pie' }, crea('em', { textContent: 'EN LA PLAZA MAYOR' }), pie)));
+  const portada = crea('section', { clase: 'hoja portada' }, orla('rombo'), orla('broche'), orla('cruceta'), crea('div', { clase: 'caja' }, crea('h1', { textContent: 'LA RECONQUISTA' }), crea('p', { clase: 'en', textContent: 'Buenos Aires' }), crea('p', { clase: 'anio', textContent: '1806.' }), crea('div', { clase: 'filete' }), nav, crea('div', { clase: 'filete abajo' }), crea('p', { clase: 'pie' }, crea('em', { textContent: 'EN LA PLAZA MAYOR' }), pie)));
 
   // ---------- el cuaderno: a la izquierda el indice y la explicacion, a la derecha las opciones ----------
   const indice = crea('div', { clase: 'indice', role: 'tablist' }, ...SECCIONES.map((s, i) => crea('button', { type: 'button', role: 'tab', onclick: () => abreSeccion(i) }, ad('manecilla'), s.n, crea('span', { clase: 'puntos' }), `${i + 1}`)));
