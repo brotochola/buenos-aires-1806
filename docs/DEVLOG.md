@@ -2176,3 +2176,58 @@ Facundo encontró una copia mucho mejor del plano del que salió nuestro mapa: e
 Son más casas y con más ventanas. En memoria serían unos 40 MB más de puntos, por cuenta y no por medida. **Faltan los cuadros por segundo en una computadora con placa de video** (tarea 107). Si pesa mucho, lo primero es una versión sin rejas ni tableros para las casas lejanas.
 
 A Facundo le gustaron: "están geniales las quintas nuevas". Se mira en [/prototipos/quintas.html](../prototipos/quintas.html), con un botón para ver cómo era antes. `pruebas/alas.mjs` tira 204.206 rayos contra las casas de varias alas: no hay huecos ni alas sueltas.
+
+## 100. Los cactus, iguales de cerca y de lejos
+
+Facundo: "los cactus, cuando me alejo cambian de forma. está bien que se reemplacen por modelos de menos triángulos, pero tienen que lucir igual". Tenía razón, y no era un detalle: a los 19 metros el cerco de tuna se cambiaba por **otra planta**.
+
+![El mismo cerco de tuna, antes y ahora, a 16, 25 y 50 metros](devlog/100-tuna.jpg)
+
+**Qué pasaba.** Eran tres cosas distintas:
+
+- **La tuna.** La versión simple se había sorteado aparte: 61 pencas contra 231, y 27 cm más baja. Tapaba el 63 % de lo que tapa la entera, y su luz era un tercio más baja.
+- **La pita.** Para aligerarla se le sacaban hojas: 117 de cerca, 84 a media distancia y 48 de lejos. Además, las de lejos quedaban casi blancas.
+- **La foto,** que reemplaza a los dos pasando los 120 metros. Estaba iluminada como si fuera la copa redonda de un árbol, así que cada tramo de tres metros tenía una mitad clara y otra oscura. Tampoco respetaba que unos tramos son más altos que otros, y a la tuna le cambiaba el color de tramo en tramo.
+
+**Qué se hizo.** La regla nueva es que de lejos está la planta entera, con cada parte más simple:
+
+- **La tuna** tiene siempre las mismas 231 pencas, en el mismo lugar. Cambia cuántos triángulos lleva cada una: 42 de cerca, 12 a media distancia y 4 de lejos. Las hace `mundo/oeste/taller/tunas.js`.
+- **La pita** conserva todas las hojas, como ya se hacía con las plantas bajas. La hoja de lejos tiene una sola cara, la de abajo, que es la que se ve.
+- **La foto** de un cerco ya no lleva la luz redonda, y tiene el alto y el tono de su tramo.
+- **A cuántos metros cambia cada planta** está ahora en una sola tabla, `HASTA`, en `campo.js`. Antes estaba repartido en `oeste.js`.
+
+![Lo mismo con la pita, a 11, 20 y 35 metros](devlog/100-pita.jpg)
+
+**Los números,** cada versión comparada con la planta entera, vista de costado (`pruebas/siluetas.mjs`):
+
+| Cerco | Versión | Triángulos | Tapa | Luz |
+|---|---|---|---|---|
+| Tuna | Entera | 9.702 | 100 % | 100 % |
+| | Lejos, antes (desde 19 m) | 732 | 63 % | 67 % |
+| | Medio, ahora (desde 13 m) | 2.772 | 100 % | 96 % |
+| | Lejos, ahora (desde 40 m) | 924 | 100 % | 92 % |
+| Pita | Medio, antes | 2.835 | 96 % | 95 % |
+| | Lejos, antes | 273 | 78 % | 241 % |
+| | Medio, ahora (desde 7 m) | 3.507 | 98 % | 106 % |
+| | Lejos, ahora (desde 24 m) | 755 | 97 % | 98 % |
+
+**Lo que cuesta en la placa** (ventana a la vista, 1920 × 922, calidad alta, los dos peores lugares del campo, tres vueltas de cada versión, intercaladas):
+
+| | Antes | Ahora |
+|---|---|---|
+| Donde hay más tuna: cercos y árboles | 2,42 a 2,84 ms | 2,47 a 2,59 ms |
+| Ahí mismo, la escena entera | 7,68 a 8,34 ms | 7,69 a 7,85 ms |
+| Ahí mismo, triángulos de cercos y árboles | 503.155 | 547.723 |
+| Donde hay más pita: cercos y árboles | 3,23 a 3,49 ms | 3,52 a 3,65 ms |
+| Ahí mismo, la escena entera | 9,28 a 9,59 ms | 9,24 a 9,86 ms |
+| Ahí mismo, triángulos de cercos y árboles | 407.760 | 491.698 |
+| Lo que baja el juego | 105,49 MB | 104,95 MB |
+
+Con la tuna no se nota diferencia. Con la pita, en el peor lugar, es un cuarto de milisegundo más, y se repitió en todas las vueltas. Hubo una cuarta vuelta de "antes", la primera de todas, que se descartó: dio más lento todo, también las sombras, que no cambiaron (4,56 ms contra 2,25 a 3,34 en las otras).
+
+**Lo que salió mal.**
+- La primera pita de lejos quedó blanquecina. Había dejado la cara de arriba de las hojas, y mi programa para comparar no lo vio, porque daba vuelta la luz en una planta que en el juego no la da vuelta. Se corrigió el programa y se dejó la cara de abajo.
+- La primera explicación de por qué el cerco se veía marrón desde lejos, que era el color de cada tramo, estaba incompleta. Lo que más pesaba era la luz redonda.
+- El taller completo (`taller.js`) se cambió para usar la tuna nueva, pero no se volvió a correr entero: necesita EZ-Tree. `tunas.mjs` rehace solo la tuna, y las otras 59 mallas de `modelos.bin` quedaron iguales byte por byte.
+
+**Los árboles tienen el mismo problema** (tarea 62) y no se tocaron. Se mira en [/prototipos/cercos.html](../prototipos/cercos.html): un cerco completo al lado del que pone el juego a esa distancia, y un botón para ver cómo era antes.
