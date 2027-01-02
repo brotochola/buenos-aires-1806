@@ -2622,3 +2622,64 @@ Con esto no hace falta WebAssembly. Avisar qué suena le lleva al hilo de dibujo
 **Ojo:** Claude no escucha. Eligió las tomas midiéndolas (volumen, ruido de fondo, qué tan parejas son). Facundo escuchó los primeros 45 sonidos. Los otros 55 entraron sin que los escuchara nadie, así que alguno puede estar mal.
 
 **Falta:** 29 sonidos sin grabación (el eje de la carreta, el mate, el mortero, las espuelas, entre otros), y decidir si van las voces.
+
+## 106. La interfaz, con el papel de la época
+
+Facundo pidió (2/1/2027) un menú de configuración lindo y con la onda del juego, uno de depuración también lindo, pensar qué se ve jugando, y que para teletransportarse se use el mapa en vez de botones. Todo estaba junto en un panel a la izquierda, y abajo había una fila de botones. Primero fue [una página aparte](../prototipos/interfaz.html). La vio y dijo «pasalo dale». **Ya está en el juego**, y el panel de antes no existe más.
+
+![Cómo era](devlog/106-antes.jpg)
+
+**La idea: papeles que existían en Buenos Aires en 1806.** Había una sola imprenta, la de los Niños Expósitos, y se sabe qué adornos tenía. Las fuentes y los supuestos están en [interfaz.md](referencias/interfaz.md).
+
+| Qué | Cómo es |
+|---|---|
+| Pausa (Esc) | La portada de un libro de 1792, con sus tres guardas |
+| Configuración | Un cuaderno impreso. **Lo impreso es fijo y lo escrito a pluma es lo que se elige,** como en una invitación del Cabildo que se llenaba a mano |
+| El cursor | La manecilla, la mano que señala: un tipo que esa imprenta tenía |
+| La hora | Un sol o una luna tallados en madera. Aparece unos segundos cuando cambia la hora o se llega a un lugar, y se va |
+| Depuración (T) | La columna de un plano de ingeniero, con su escala, pero de milisegundos. De carmín, el trabajo; de verde, la espera |
+| Libreta (L) | El mismo papel. No estaba en el pedido, pero quedaba distinta de todo lo demás |
+
+Las imágenes que siguen son del juego andando.
+
+![Jugando](devlog/106-jugando.jpg)
+
+![La pausa](devlog/106-pausa.jpg)
+
+![La configuración](devlog/106-configuracion.jpg)
+
+![La depuración](devlog/106-depuracion.jpg)
+
+**Teletransportarse, desde el mapa.** Se toca un lugar y se elige "Aparecer acá", o Enter. "Ir caminando" deja la marca, como hasta ahora. Se apaga en la depuración, en Cámara; viene prendido.
+
+![El mapa](devlog/106-mapa.jpg)
+
+**Qué hubo que hacer para pasarlo al juego.**
+- **El mapa chico es el mapa grande.** Antes eran dos dibujos distintos, y el chico se pintaba con el juego andando. Ahora `npm run mapa` corta el grande en 168 hojas de 512 m, que pesan 5,6 MB. El juego baja solo las que se ven.
+- **Los nombres de los lugares salen del mapa.** Así abajo a la izquierda dice «Plaza del Fuerte» o «Café de Marco». Son 79 lugares y 9 caminos.
+- **Aparecer en un lugar tocado.** En el medio de un edificio no se puede, entonces la física busca un lugar afuera: seco, sin techo, sin nada que lo toque, del lado que tiene más aire, y de donde se pueda salir caminando. Se llega mirando a lo que se tocó.
+- **La pausa frena el juego.** La física y el dibujo no trabajan mientras está abierta. Si se cambia una opción de la imagen, se dibuja un solo cuadro para verla.
+- **Las opciones que faltaban:** volumen, sensibilidad del mouse, invertir arriba y abajo, ángulo de visión, tamaño de la letra, brújula y mapa chico, recordar las teclas y pantalla completa.
+- **La depuración tiene todo lo que tenía el panel:** los tiempos de cada hilo, las perillas del dibujo con la comparación A y B, la hora, el clima, las fuentes de cada edificio y las cámaras. Suma el perfil de los últimos cuadros.
+
+**Cómo está hecho.**
+- Las opciones están en una tabla, en `opciones.js`. El cuaderno se arma solo: una opción nueva es un renglón.
+- Todo se mide con una sola unidad, que sale del tamaño de la ventana y del tamaño de letra elegido.
+- El papel y los adornos se hacen de antemano con dos programas. Son 173 KB en total.
+- El prototipo y el juego usan los mismos archivos de `src/pagina/`. No hay copias.
+
+**Lo que salió mal.**
+- **Chrome se come el Esc** que suelta el mouse: la página nunca se entera de esa tecla. Por eso la pausa se abre cuando se pierde el mouse, no cuando se aprieta Esc. De paso, también se abre al pasar a otro programa.
+- **En el Consulado se aparecía adentro de un patio tapiado,** sin salida. El patio tenía más aire que la calle, y por eso ganaba. Ahora se exige que desde ahí uno se pueda alejar 150 metros caminando. Con 60 no alcanzaba: una manzana grande los tiene por adentro.
+- Tocar el contraste apagaba la calidad automática, porque cualquier perilla tocada a mano la apagaba. Ahora las que son de gusto no cuentan.
+- Los números de la letra de época suben y bajan del renglón, y un 60 se leía "6o". En la depuración los datos van con una letra de hoy.
+- El círculo a pluma dejaba una rayita en la respuesta no elegida, pero solo en pantallas grandes. El trazo se medía en píxeles de la pantalla y no del dibujo.
+- En las reglas, el clic caía un paso más allá: el navegador le deja 8 píxeles de margen a cada punta, y el dibujo no los tenía.
+- "Hablar con el paisano" no se leía encima de un poncho claro. Ahora lleva una sombra atrás.
+
+**Cómo se probó.** En el juego, con teclas y mouse de verdad (`pruebas/interfaz.mjs`, en tres partes):
+- **Los menús:** 27 comprobaciones. Que el clic capture el mouse, que al perderlo se abra la pausa, que en la pausa nadie camine, que cada opción llegue a donde tiene que llegar, que la depuración muestre números de verdad, y que de noche y en la libreta se vea bien.
+- **El mapa:** aparecer en once lugares con nombre, en un punto cualquiera, en el medio de cinco manzanas y desde adentro de un túnel. En todos se sale caminando.
+- **Los tamaños:** de 1280×720 a 3440×1440, seis en total, en la página del prototipo. En el juego falta correrlo: `node pruebas/interfaz.mjs tamanos`.
+
+**Lo que no se hizo.** No se midió la velocidad antes y después. Lo esperable es que dé igual o un poco mejor, porque el mapa chico ya no se pinta con el juego andando. Es lo esperable, no un número.

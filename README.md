@@ -18,7 +18,11 @@ Son fotos del juego, sin retocar: a lo sumo, recortadas. Se sacan con `pruebas/p
 
 ## Cómo se maneja
 
-**V** (o la rueda del mouse) cambia entre tercera y primera persona. Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio salta, E habla, L abre la libreta. De 1 a 4 cambia el momento del día y R deja pasar el tiempo. G es el modo Dios: vuelo libre, Espacio sube y C baja. T muestra cuánto tarda cada proceso y M el minimapa.
+Clic para mirar con el mouse. WASD camina, Shift corre, Espacio salta y E habla. **V** (o la rueda del mouse) cambia entre tercera y primera persona. L abre la libreta y R deja pasar el tiempo.
+
+**Esc** abre la pausa, y ahí está la configuración. **M** abre el mapa: se toca un lugar y se aparece ahí.
+
+Para los que hacen el juego, **T** abre la depuración: cuánto tarda cada proceso, todos los parámetros del dibujo y de dónde sale cada edificio. De 1 a 4 se cambia el momento del día. G es el modo Dios: vuelo libre, Espacio sube y C baja.
 
 ## Qué hay en cada carpeta
 
@@ -37,11 +41,11 @@ En la raíz están la página (`index.html`) y seis carpetas. No hay build: lo q
 
 | Dónde | Qué |
 |---|---|
-| `principal.js` | El hilo de la página: teclado, mouse y panel. Arranca los otros dos |
+| `principal.js` | El hilo de la página: teclado, mouse y menús. Arranca los otros dos |
 | `pinta.js` | El hilo de dibujo: three.js sobre un OffscreenCanvas. Lo que hace está en `dibujo/` |
 | `fisica.js`, `calles.js` | El hilo de física: Rapier (WASM). Y la gente que anda por las calles cerca de uno |
 | `datos.js`, `terreno.js`, `ajustes.js`, `rutas.js` | Lo que comparten: medidas, vistas, columnas, la forma del piso, los parámetros del dibujo y de dónde se baja todo |
-| `pagina/` | El panel, el mapa, las conversaciones y el sonido |
+| `pagina/` | Lo que se ve jugando, la pausa, la configuración, la depuración, el mapa, las conversaciones y el sonido |
 | `dibujo/visor.js`, `materia.js` | La escena, y los materiales con su luz |
 | `dibujo/imagen.js`, `lente.js`, `aire.js`, `huellas.js`, `faroles.js`, `marca.js` | La sombra de los rincones, el sol en el polvo del aire y el color final, el brillo de las luces y el fondo desenfocado de las charlas, el polvo al pasar y el humo de los fogones, las huellas que quedan en la tierra, las sombras a la luz de los faroles, y la marca del destino |
 | `dibujo/estreno.js`, `juntar.js`, `recorte.js`, `detalle.js` | Que ande rápido: no dibujar lo que la placa todavía no preparó, juntar dibujos, mandar solo lo que se ve y fundir un modelo con otro |
@@ -87,6 +91,7 @@ pip install bpy numpy scipy trimesh embreex pillow   # Blender como módulo de P
 npm install
 npm run modelo         # arma la plaza, calcula la luz de los cuatro momentos (unos 15 min) y achica
 npm run pulperia       # baja los muebles, arma la pulpería y calcula la luz de las velas (unos 5 min)
+npm run mapa           # dibuja el mapa, y saca de ahí el mapa chico y los nombres que se ven jugando (medio minuto)
 npm run oeste          # pasa el mapa (mundo/mapa/mapa.json) al campo del juego
 npm run cabildo        # levanta el Cabildo por dentro, lo amuebla y calcula su luz (la luz sola, unos 5 min)
 npm run tuneles        # cava los túneles y dibuja los dos planos (un minuto y medio)

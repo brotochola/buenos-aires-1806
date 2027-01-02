@@ -33,7 +33,7 @@ const J = await abre({ ventana: process.env.VENTANA !== '0', tope: 280, guardado
 try {
   await J.pg(`__plaza.ajusta(${JSON.stringify(aj)})`); await espera(1500);
   for (const v of vistas.split(',')) {
-    if (v.includes('/')) { const [x, z, a, b] = v.split('/').map(Number), y = await J.dib(`__plaza.piso(${x}, ${z}) || 0`); await J.pg(`__plaza.vuela([${x}, ${y + 1.65}, ${z}], ${Math.atan2(x - a, z - b)}, -.03)`); } else await J.pg(`document.querySelector('button[data-v="${v}"]').click()`); await espera(3500);
+    if (v.includes('/')) { const [x, z, a, b] = v.split('/').map(Number), y = await J.dib(`__plaza.piso(${x}, ${z}) || 0`); await J.pg(`__plaza.vuela([${x}, ${y + 1.65}, ${z}], ${Math.atan2(x - a, z - b)}, -.03)`); } else await J.pg(`__plaza.ir('${v}')`); await espera(3500);
     const Q = await J.dib('__radio.quien()'), G = ['todo', 'solo mandar las ordenes', 'un solo punto', 'la mitad de los puntos', 'sin suavizar bordes', 'solo lo que se ve', ...Q.map(q => '-' + q[0])], T = Object.fromEntries(G.map(k => [k, []])), P = { sombras: [], 'sombras enteras': [], oclusion: [], final: [] };
     for (let i = 0; i < VUELTAS; i++) { for (const k of i & 1 ? [...G].reverse() : G) { T[k].push(await J.dib(`__radio.mide(${JSON.stringify(k)}, 8)`)); if (k !== 'todo') T.todo.push(await J.dib("__radio.mide('todo', 5)")); } for (const k in P) P[k].push(await J.dib(`__radio[${JSON.stringify(k)}](24)`)); }
     const m = k => med(T[k].map(x => x[0])), base = m('todo'), [w, h, s] = await J.dib('__radio.talle()');

@@ -12,7 +12,7 @@ export async function abreBanco(avisa = () => { }, voces = 0, donde = SITIO + 'r
   const una = async i => { const [de, bytes, largo, canales, borde] = j.tomas[i], a = await abre.decodeAudioData(de < b0.byteLength ? b0.slice(de, de + bytes) : b1.slice(de - b0.byteLength, de - b0.byteLength + bytes)), o = tomas[i * T.POR]; for (let c = 0; c < canales; c++) { const x = a.getChannelData(c), n = Math.min(largo, x.length - borde); for (let k = 0, d = o + c * largo; k < n; k++) { const v = x[k + borde] * 32767; banco[d + k] = v > 32767 ? 32767 : v < -32767 ? -32767 : v; } } avisa(++hechas / j.tomas.length); };
   let q = 0; await Promise.all(Array.from({ length: 6 }, async () => { while (q < j.tomas.length) await una(q++); })); return { banco, tomas, sonidos, hz: j.hz, numero, fichas: j.sonidos, bytes: total * 2 };
 }
-export async function prende(ctx, sync, B) {
-  await ctx.audioWorklet.addModule(new URL('./motor.js', import.meta.url)); const cuenta = new SharedArrayBuffer(8), nodo = new AudioWorkletNode(ctx, 'sonido', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { sync: sync.setup('sonido'), banco: { banco: B.banco, tomas: B.tomas, sonidos: B.sonidos, hz: B.hz }, cuenta } }); nodo.onprocessorerror = e => console.error('sonido', e); nodo.connect(ctx.destination);
+export async function prende(ctx, sync, B, sale = ctx.destination) {
+  await ctx.audioWorklet.addModule(new URL('./motor.js', import.meta.url)); const cuenta = new SharedArrayBuffer(8), nodo = new AudioWorkletNode(ctx, 'sonido', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { sync: sync.setup('sonido'), banco: { banco: B.banco, tomas: B.tomas, sonidos: B.sonidos, hz: B.hz }, cuenta } }); nodo.onprocessorerror = e => console.error('sonido', e); nodo.connect(sale);
   return { nodo, ve: new Int32Array(cuenta) }; // ve[0]: cuantas voces suenan
 }

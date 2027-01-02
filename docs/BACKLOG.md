@@ -15,7 +15,7 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 1/1/2027.
 | 107 | **Medir cuánto cuestan las quintas nuevas,** con placa de video. Son 1.345 casas de material contra 628, y 588 mil triángulos contra 157 mil (capítulo 94 del devlog). A Facundo le gustaron; de la fluidez no dijo nada | Están los números de antes y de después, en el devlog |
 | 110 | **Medir cuánto cuestan los ombúes nuevos,** con placa de video. Al pie de uno se dibujan 39 mil triángulos más (capítulo 97 del devlog) | Están los milisegundos de antes y de después en el devlog |
 | 62 | **Los árboles cambian de forma con la distancia** (Facundo, en Corrales de Miserere: "queda mal"). El de media distancia no es el de cerca simplificado: es otro, generado con menos ramas. El de lejos es una foto de un solo costado | Propuesto, espera el sí de Facundo: sacar el del medio del de cerca, con las mismas ramas y menos hojas, más grandes, cada una en su lugar; y de lejos, varias fotos alrededor del árbol |
-| 57 | **Probar los controles de "Campo"** del panel uno por uno |
+| 57 | **Probar los controles de "Campo"** de la depuración (T, Dibujo) uno por uno |
 | 13 | **La gente de cerca** | Está más abajo, en la lista |
 
 ## Le toca a Facundo
@@ -27,7 +27,7 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 70 | **Mirar en el juego los animales, las plantas y el pasto,** y decir qué no va. Hay cosas que decidí yo: qué flores van en las macetas además del clavel y la rosa (caléndula y salvia), y que las quintas tengan solo cebolla y habas, porque sacamos el repollo y la lechuga | Ya está publicado: lo que no te guste se corrige |
 | 71 | **Decir qué hacemos con los que no nombraste:** chancho rosado, oveja esquilada, oveja con cuernos, gato, y la rosa trepadora | Están solo en [las páginas de prototipos](../prototipos/index.html). Si no van, se borran |
 | 72 | **Apagar GitHub Pages** en el repo (Settings → Pages), o dejar ahí un cartel que mande a la dirección nueva | El juego ya no arranca en la dirección vieja: los hilos piden cabeceras que ahí no se pueden poner |
-| 37 | **Mirar las sombras y las orillas nuevas,** y decir si van. Si con el panel encontrás valores que te gustan más, tocá "Copiar" y pasá el texto | Ya está publicado: lo que no te guste se corrige |
+| 37 | **Mirar las sombras y las orillas nuevas,** y decir si van. Si en la depuración encontrás valores que te gustan más, tocá "Copiar" y pasá el texto | Ya está publicado: lo que no te guste se corrige |
 | 5 | **Escuchar [los sonidos](../prototipos/sonidos.html)** y decir cuáles no van. Los primeros 45 ya te gustaron; los 55 nuevos no los escuchó nadie. Y decir si van los seis con voces (el murmullo del mercado, la pulpería) | Ya están en el juego, salvo las voces: lo que no te guste se saca |
 | 7 | **Subir imágenes de época** de la Aduana Vieja, el Coliseo, el Consulado y la Casa de la Virreina | Frena la 24. Se hicieron con descripciones escritas, porque desde la nube no se abren las fotos |
 
@@ -42,8 +42,6 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 17 | **Tertulia en una casa rica** ([cómo era la sala](referencias/plaza-y-comercio.md)) | Se entra a una sala con velas y gente que baila minué |
 | 19 | **Muelle de piedra y Alameda** ([la Alameda en los cuadros](referencias/plaza-y-comercio.md)) | El muelle está al norte del Fuerte, y la Alameda tiene ombúes chicos y bancos de ladrillo |
 | 78 | **La mina de julio de 1806,** la de Sentenach, sin ingleses a la vista | Se baja desde la casa alquilada y se ve a medio cavar |
-| 81 | **La interfaz de un juego de verdad** (Facundo). Pensar juntos qué se ve jugando (el HUD), el menú principal, la pausa y los ajustes. Hoy todo eso está mezclado en un panel con cosas de desarrollo | Hay un diseño aprobado y está hecho: jugando se ve solo lo que hace falta, y cada cosa está en un menú con su lugar |
-| 82 | **Los botones para teletransportarse, en un menú de depuración** (Facundo). Hoy son una fila fija abajo de la pantalla. Van ahí también los cuadros por segundo, los tiempos y el modo Dios | El menú dice bien claro que es de depuración, cada botón tiene una ayuda al pasar el mouse, y jugando no se ve. Puede ir junto con la 81 |
 | 83 | **Jugar a la taba uno mismo:** tirar y apostar. Lo propuso Claude; hoy se mira jugar a otros | Uno se para en la raya, tira, y gana o pierde la apuesta |
 | 44 | **La sombra del sol en varios mapas,** de cerca a lejos. Hoy es uno solo de 4096 puntos que cubre 190 m, y con lo quieto guardado cuesta 1,5 ms de placa en el mercado | Medido contra el mapa único: queda si baja la placa, o si cuesta lo mismo y la sombra de cerca se ve más nítida |
 

@@ -16,7 +16,9 @@ Buenos Aires en 1806, del río a San José de Flores, en las mismas coordenadas 
 | `generar.mjs` | Inventa quintas, chacras, casas, pozos y árboles, siempre igual (semilla 1806). |
 | `dibujar.mjs` | Colores, tramas y visor. |
 | `DIFERENCIAS.md` | En qué difieren hoy el mapa y el juego. |
-| `mapa.json`, `mapa.svg`, `ver.html` | Resultado. No se editan: `node mundo/mapa/generar.mjs` los vuelve a hacer. |
+| `nombres.mjs` | Saca de `mapa.json` los nombres que aparecen en la pantalla al llegar a un lugar, y cuánto ocupa cada edificio: quedan en `nombres.js`. |
+| `hojas.mjs`, `hojas.js` | Corta `mapa.svg`, sin los nombres, en 168 cuadrados de 512 metros: es el mapa chico que se ve jugando. Quedan en `recursos/mapa/`. |
+| `mapa.json`, `mapa.svg`, `ver.html`, `nombres.js` | Resultado. No se editan: **`npm run mapa`** los vuelve a hacer, junto con las hojas del mapa chico. |
 
 `mapa.json` es lo que puede leer el juego: cada casa es `p` [x, z], `m` [largo en x, largo en z] y `g` giro. Una casa en L, en U o con patio son varias, una por ala: `de` es el centro de la primera, y `junta`, la punta que se pega. `calcada`: sale del plano; cada parcela tiene polígono, cultivo y cerco.
 
