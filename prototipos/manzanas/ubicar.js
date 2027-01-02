@@ -4,7 +4,8 @@ import { DE_1778 } from './de1778.js';
 import { CON_NOMBRE, PULPERIAS } from './supuestos.js';
 const VEREDA = { n: 'norte', s: 'sur', e: 'este', o: 'oeste', ne: 'nordeste', no: 'noroeste', se: 'sudeste', so: 'sudoeste' };
 const mayus = s => s[0].toUpperCase() + s.slice(1), r = Math.round;
-export function extranjeros() {
+export function extranjeros(plazaMonserrat) {
+  const oz = Math.min(...plazaMonserrat.map(a => a[1]));
   const filas = EXTRANJEROS.trim().split('\n').map(l => l.split('|'));
   for (const f of filas) if (f.length !== 7) throw Error('renglón mal armado: ' + f.join('|'));
   const porLado = new Map(), sueltos = new Map();
@@ -17,7 +18,7 @@ export function extranjeros() {
     const g = porLado.get(m + f.lado), k = (g.indexOf(f) + 1) / (g.length + 1);
     if (m === 'P.recova') p = [r(-60 + 120 * k), -6];
     else {
-      const [fi, co] = m.split('.'), [x0, x1] = FILA[fi], [z0, z1] = COL[co], t = 14, L = f.lado;
+      const [fi, co] = m.split('.'), [x0, x1] = FILA[fi], [z0, z1] = co === 'm' ? [oz - 52, oz] : COL[co], t = 14, L = f.lado;
       const x = x0 + t + (x1 - x0 - 2 * t) * k, z = z0 + t + (z1 - z0 - 2 * t) * k, e = 4, j = (g.indexOf(f)) * 11;
       p = L === 'n' ? [x1 - e, z] : L === 's' ? [x0 + e, z] : L === 'e' ? [x, z1 - e] : L === 'o' ? [x, z0 + e] : [L[0] === 'n' ? x1 - e : x0 + e, L[1] === 'e' ? z1 - e - j : z0 + e + j];
       p = p.map(r);

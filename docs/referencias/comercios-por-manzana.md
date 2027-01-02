@@ -35,7 +35,7 @@ Cada alcalde numeraba las suyas. Se ordenaron con los edificios que el mismo pad
 - **Cuartel 4**, sur de la plaza: 1 la vereda ancha, 5 Santo Domingo, 7 San Francisco. En la 12 vivía el administrador de la Aduana.
 - **Cuartel 7**: tres manzanas por fila, de Bolívar al oeste. Cierra con la calle de la Imprenta, la del Correo y San Juan.
 - **Cuartel 8**: cada manzana figura con varias calles. De la 76 a la 79 y de la 133 a la 136 cierran todas. La 103, la 137 y la 138 no cierran con el orden.
-- **Cuartel 14**: da calle y vereda. Se siguió la vuelta a cada manzana.
+- **Cuartel 14**: da calle y vereda. Se siguió la vuelta a cada manzana. Nombra casas con frente a la plaza de Monserrat que miran al este: se ponen en la vereda de enfrente, al oeste. El punto sale de la plaza que tenga `mundo/mapa/mapa.json`; si la plaza cambia, correr `armar.mjs`.
 
 **Nombres de 1808 que usa el de 1809**, deducidos de los cruces: Victoria = Bolívar y San Martín. Villota = Yrigoyen. Alzaga = Alsina. Villanueva = Moreno. Pirán = Belgrano. Reconquista = Rivadavia. Lezica = Mitre. Sáenz Valiente = Perón. Mansilla = Sarmiento. Unquera = Florida. Lasala = Maipú. Correa = Piedras y Esmeralda. Parejas = Tacuarí. Ribas = B. de Irigoyen.
 

@@ -1,7 +1,8 @@
 // Gente con oficio de los padrones de 1778 y de extranjeros de 1804, 1807 y 1809. Se edita a mano; después: node prototipos/manzanas/armar.mjs
 // Filas de manzanas, de norte a sur, y columnas, de este a oeste: [borde, borde] en metros del juego
 export const FILA = { N4: [475, 595], N3: [344, 464], N2: [213, 333], N1: [82, 202], P: [-73, 71], S1: [-204, -84], S2: [-334, -215], S3: [-464, -345], S4: [-595, -475] };
-export const COL = { r: [117, 150], a: [-9, 110], b: [-142, -20], c: [-272, -153], d: [-402, -283], e: [-533, -413], f: [-664, -544], g: [-794, -675], h: [-924, -805], m: [-1180, -1066] };
+export const COL = { r: [117, 150], a: [-9, 110], b: [-142, -20], c: [-272, -153], d: [-402, -283], e: [-533, -413], f: [-664, -544], g: [-794, -675], h: [-924, -805] };
+// La columna m es la vereda de enfrente, al oeste, de la plaza de Monserrat: su lugar sale del mapa del juego (ubicar.js)
 
 // Cada renglón: manzana | lado (n s e o, esquina ne no se so, o nada) | nombre | oficio | año | certeza (d = dato, c = cerca, s = supuesto) | detalle
 // La manzana es fila.columna. Cómo se dedujo cada número de manzana: docs/referencias/comercios-por-manzana.md
