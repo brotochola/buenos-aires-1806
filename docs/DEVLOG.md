@@ -1960,7 +1960,6 @@ Todo va a 60 cuadros por segundo. El patio dio 54 en una pasada, y 60 en la ante
 
 La visita baja unos 6,5 MB más, y otros 3,2 de los muebles de la pulpería, que se comparten. Calcular la luz de los cuatro momentos lleva unos cinco minutos.
 
-
 ## 88. Una gallina que corre
 
 Facundo eligió en Sketchfab una gallina que camina, corre y aletea, para cambiar la de siempre. Por ahora está solo en [la página de prototipos](../prototipos/index.html), para que la mire.
@@ -2122,21 +2121,76 @@ Las reglas de trabajo estaban repartidas entre el handoff, el plan y la costumbr
 - **La historia se investiga,** y queda escrito de dónde sale cada decisión. Si solo hay descripciones, se le piden imágenes de referencia a Gemini, que ayudan con el aspecto pero no prueban nada.
 - **El juego no va a andar en celulares.** Pedía demasiada optimización. Por eso salió del backlog la prueba de los túneles en un teléfono. La interfaz sí se adapta a distintas pantallas.
 
-## 93. Palomas y gaviotas en bandada: el prototipo
+## 93. Los ranchos del campo
+
+En el campo había 585 ranchos y eran dos: uno de barro y uno encalado, estirados para llenar cada lugar. Facundo pidió un prototipo suelto con casas de campo bajadas de Sketchfab, realistas, y que mostraran también la desigualdad: gente en casas semidestruidas, con basura, leña y piedras alrededor. Le gustó, y pidió llevarlo al campo.
+
+![Un rancho de palos y barro, uno de techo alto con su leña y una tapera, en el bajo](devlog/93-ranchos.jpg)
+
+**De los escaneos quedó la piel.** Los modelos enteros no servían: pesaban demasiado, traían pegado el piso del lugar donde los escanearon y parecían puestos ahí, no que estuvieran hace décadas. De uno salió la foto de la paja, de otro la del adobe, y de un tercero un techo. Las paredes, los palos, las puertas y los techos los arma un programa con unos números: largo, cuánto está gastado, si tiene galería, si se le cayó una punta. El mismo archivo arma el prototipo y el juego.
+
+**Son doce, en cinco clases.** De cada cien, 13 están cuidados, con cal y galería; 44 son comunes; 30 son pobres, con un cuero de puerta y un palo que sostiene la pared; 6 se están cayendo y 7 son taperas, que ya no tienen techo. Cuántos hay de cada clase es un supuesto: no encontramos un censo que lo diga. Ninguno tiene vidrio. Se estiran como mucho un 12 %, así la puerta siempre tiene el tamaño de una puerta, y cada uno tiene su tono de barro y de paja.
+
+**Lo que los rodea.** La leña apilada contra el costado, los tocones de lo que se taló y, en los más pobres, una calavera de vaca, piedras y leños tirados. En las taperas se puede entrar, y ahí no vive nadie: no hay gente, ni horno, ni vela de noche.
+
+![De noche](devlog/93-noche.jpg)
+
+**Lo que cuesta.** Cada rancho tiene tres mallas: la de cerca, hasta 28 metros, tiene entre 8.000 y 24.000 triángulos; la del medio, hasta 80, unos 3.500; la de lejos, unos 1.000. Un rancho entero es un solo dibujo, con un solo material: antes eran cuatro. Las mallas no se bajan: se arman al cargar, en menos de un segundo. Se bajan 3,8 MB de fotos, el techo y la leña, y se fueron 0,4 de los ranchos viejos. Falta medir los cuadros por segundo en una computadora con placa de video.
+
+**Lo que salió mal.** La galería sale dos metros para adelante, y en siete casas el cerco de tunas o la tapia le pasaba por adentro: el campo contaba la casa sin la galería. Ahora la cuenta. Se encontró revisando las 585 casas con un script, no mirando fotos. Con el mismo método se probaron las puertas: se entra en las 34 taperas, y los otros 551 ranchos cierran el paso. Las gallinas (capítulo 91) tampoco van a las taperas, y donde hay galería andan delante de ella.
+
+## 94. Las quintas, casa por casa
+
+Facundo encontró una copia mucho mejor del plano del que salió nuestro mapa: en color, de 2400 puntos de ancho en vez de 1024. En la copia vieja una casa era un punto borroso. Se sabía dónde estaba, más o menos, y la medida se sorteaba. En la nueva se ve la forma de cada una, y muchas son en L, sobre la esquina.
+
+![El plano, el mapa de antes y el de ahora, en las quintas del sudoeste. En rojo, las casas calcadas](devlog/94-plano.jpg)
+
+**Un programa las busca en el plano.** `mundo/mapa/calcar_casas.py` borra los surcos y los cercos, que son líneas finas, y deja las manchas gruesas. A cada mancha le prueba tres formas, una caja, una L y una U, y se queda con la que mejor la tapa. Encontró 1.561. De esas entran al juego 1.208, contra 570 de antes: las demás caían en el bañado del sur, en la orilla, en la barranca, en una plaza, encima de un camino o en partes que se hicieron a mano. Hay 194 en L, en U o con patio.
+
+![El mismo lugar, antes y después](devlog/94-antes-y-despues.jpg)
+
+**Una casa de varias alas es una sola casa.** Las alas comparten el color, el alto y el techo. Donde se juntan no hay pared, y en los techos de tejas la cumbrera de una entra en la otra, como en una limahoya de verdad. El corredor mira al patio, hay ventanas a los dos lados y el patio es de tierra pisada, sin sembrar. La que el plano dibuja sobre la vereda va justo en la línea de la calle.
+
+![Una casa en U, y el patio de una en L](devlog/94-casas.jpg)
+
+**Qué es dato y qué no** está en [quintas.md](referencias/quintas.md). El lugar y la forma salen del plano. Las medidas son un supuesto, porque el trazo agranda el dibujo, y también cuáles eran ranchos. Donde el plano no dibuja casas, el juego ya no inventa una.
+
+**Lo que salió mal.**
+- En el informe dije que sobraban entre 40 y 60 tramos de calle entre quintas, porque este plano no los dibuja. Cuando Facundo subió el de Giannini, de 1805, resultó que casi todos estaban ahí, y también en el de Cerviño. No se sacó ninguna. Que falte algo en un solo plano no prueba nada.
+- El giro de las casas inclinadas estaba al revés: el mapa gira para un lado y three.js para el otro. En las calcadas quedó bien; en las inventadas del campo sigue como estaba, para no moverlas.
+- Las primeras casas en U tenían la huerta sembrada en el medio del patio, y la pared que da al patio era un paredón de 60 metros con una sola puerta.
+- Cambiar una casa movía el azar de todo lo demás, y se resembraba el campo entero. Ahora cada manzana tiene su propio azar, y lo de afuera de la ciudad arranca siempre del mismo. Los cultivos de las manzanas de quintas sí cambiaron, esta única vez.
+
+**Lo que cuesta,** contado sin placa de video:
+
+| | Antes | Ahora |
+|---|---|---|
+| Casas de material en el campo | 628 | 1.345 (cada ala cuenta como una) |
+| Ranchos | 550 | 701 |
+| Triángulos de todas las casas de material | 157.302 | 587.590 |
+| Armarlas al cargar (Node, dos veces cada una) | 97 y 94 ms | 337 y 343 ms |
+| Triángulos de la vista de la foto de arriba | 373.340 | 503.724 |
+| Dibujos de esa vista | 150 | 156 |
+
+Son más casas y con más ventanas. En memoria serían unos 40 MB más de puntos, por cuenta y no por medida. **Faltan los cuadros por segundo en una computadora con placa de video** (tarea 107). Si pesa mucho, lo primero es una versión sin rejas ni tableros para las casas lejanas.
+
+A Facundo le gustaron: "están geniales las quintas nuevas". Se mira en [/prototipos/quintas.html](../prototipos/quintas.html), con un botón para ver cómo era antes. `pruebas/alas.mjs` tira 204.206 rayos contra las casas de varias alas: no hay huecos ni alas sueltas.
+
+## 95. Palomas y gaviotas en bandada: el prototipo
 
 Facundo pidió llevar lo de las gallinas a las aves que vuelan: muchas palomas por la plaza y el puerto, gaviotas cerca del río, y un palomar en una quinta. Está en [una página aparte](../prototipos/palomas.html), con la plaza, los techos y la playa del juego. **Todavía no pasó al juego:** falta que la pruebe.
 
-![Una bandada en la plaza, cuando se levanta, en el aire y posada en la cornisa de la Recova](devlog/93-palomas.jpg)
+![Una bandada en la plaza, cuando se levanta, en el aire y posada en la cornisa de la Recova](devlog/95-palomas.jpg)
 
 **Cómo se portan.** Si uno camina, las palomas se corren. Si corre, se va toda la bandada, da unas vueltas y baja en otro lado: en el piso, en una cornisa o en un techo. Las gaviotas andan más separadas y no dejan llegar tan cerca. Cada tanto se levantan solas. De 12 bandadas que se cruzaron caminando, se fue una o ninguna; corriendo, las 12.
 
 **Cómo saben dónde posarse.** Un programa (`npm run aves`) mira la plaza desde arriba, cada medio metro, y guarda qué tan alto es todo y 283 cornisas y techos donde entra una bandada. Tarda 17 segundos, una sola vez, y el archivo pesa 114 KB. Con ese mapa esquivan los edificios sin que el juego tenga que calcular choques.
 
-![Un rato de vuelos, desde arriba. Cada color es una bandada](devlog/93-desde-arriba.png)
+![Un rato de vuelos, desde arriba. Cada color es una bandada](devlog/95-desde-arriba.png)
 
 **El palomar.** Es una torre redonda, blanqueada, de dos cuerpos y con puerta de arco bajo. Está en una quinta del oeste, lejos de la casa, y tiene su bandada. De dónde sale cada cosa, y qué es supuesto, está en [la ficha](referencias/animales.md).
 
-![El palomar, con las palomas en el borde](devlog/93-palomar.jpg)
+![El palomar, con las palomas en el borde](devlog/95-palomar.jpg)
 
 **El picoteo.** El modelo de la paloma no traía ese movimiento, y el de la gaviota tampoco. Los hicimos nosotros: inclinan el cuerpo sobre las patas, que quedan quietas, bajan el cuello y dan picotazos de a dos o tres.
 
@@ -2154,6 +2208,7 @@ Las patas y la cola se achican aparte. Mezcladas con el resto, desaparecían.
 
 - **Bajaban como en un ascensor.** Las pruebas daban todo bien, y lo vimos recién al mirar una bajada cuadro por cuadro. La cuenta que busca paredes adelante nunca las dejaba perder altura, así que llegaban altas y caían derecho. Ahora bajan en diagonal, y si están muy arriba dan una vuelta planeando. La prueba lo mide: antes, el 90 % de la bajada era casi vertical; ahora, el 0,3 %.
 - **Atravesaban la baranda.** Las que venían del lado del techo cruzaban la reja y los jarrones para llegar a la cornisa. Ahora salen por arriba y entran de frente, desde la calle.
+- **Una no bajaba nunca.** Quería llegar a una cornisa del Fuerte y daba la vuelta por encima del techo de al lado, que es más alto. Apareció en una de cada tres pruebas. Ahora la vuelta la dan del lado de la calle, y si en 12 segundos no pudieron, bajan derecho. Con siete pruebas distintas, cuatro de ellas de diez minutos, bajan todas.
 - **Puntitos blancos en los bordes.** Al lado de una pluma negra, la placa calculaba un color por debajo de cero, y eso terminaba en blanco. Los de la cabeza venían de otro lado: a los animales les estábamos poniendo la luz rojiza que pasa por la piel de la gente. En seis fotos había 168 puntitos, y ahora no hay ninguno. El arreglo vale para todos los animales del juego.
 - **Palomas verdes.** El verde brillante es del cuello, pero el modelo lo llevaba hasta la panza. Además sorteábamos el rojo, el verde y el azul de cada una por separado, y algunas salían verdosas enteras. Ahora se sortea qué tan clara es.
 - **La página dibujaba 4 millones de triángulos,** porque mostraba enteras todas las rejas y puertas de la ciudad. Usa las mismas reglas que el juego, y son 1,2 millones.
@@ -2172,6 +2227,6 @@ Medido en la página, con ventana, la GTX 1650 y 1920 × 950. Milisegundos por c
 
 En la placa no se distingue: dos vueltas iguales varían más que eso. Lo que sí se ve es la cuenta, 0,1 ms con 228 aves y 0,15 con 560. La fila «sin aves» no da cero porque incluye a los vecinos que pasan. En el juego habrá que medirlo de nuevo.
 
-La memoria es un solo bloque de 276 KB para 600 aves, que se pide al cargar. Con el juego andando, la cuenta pide entre 70 y 260 bytes por cuadro. Cuando un ave hace algo por primera vez, el navegador rehace esa función y por unos segundos pide hasta 1.300.
+La memoria es un solo bloque de 276 KB para 600 aves, que se pide al cargar. Con el juego andando, la cuenta pide entre 70 y 290 bytes por cuadro. Cuando un ave hace algo por primera vez, el navegador rehace esa función y por unos segundos pide hasta 1.300.
 
 **Lo aprendido:** una prueba solo encuentra lo que uno le pregunta. «Que todas bajen» daba bien, y bajaban en ascensor. Hay que mirar el movimiento cuadro por cuadro, y después convertir lo que se vio en un número.

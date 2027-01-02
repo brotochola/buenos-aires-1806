@@ -27,7 +27,8 @@ const Z = ['quinta', 'huerta', 'chacra'], C = ['durazneros', 'frutales', 'trigo'
 const D = {
   zonas: Z, cultivos: C, cercos: K, especies: A,
   parcelas: m.parcelas.map(p => [Z.indexOf(p.zona), C.indexOf(p.cultivo), K.indexOf(p.cerco), ...pts(p.p)]),
-  casas: m.casas.filter(c => !hecho(c.p)).map(c => [c.t === 'casa' ? 0 : c.t === 'rancho' ? 1 : 2, ...c.p.map(r1), ...c.m.map(r1), Math.round(c.g || 0), c.fr ? F.indexOf(c.fr) : -1]),
+  // las del plano llevan tres datos mas: si es un ala de una casa mas grande, el centro de la primera; por que punta se pega, y 4 si la casa esta sobre la calle
+  casas: m.casas.filter(c => !hecho(c.de || c.p)).map(c => [c.t === 'casa' ? 0 : c.t === 'rancho' ? 1 : 2, ...c.p.map(r1), ...c.m.map(r1), Math.round(c.g || 0), c.fr ? F.indexOf(c.fr) : -1, ...(c.calcada ? [...(c.de || c.p).map(r1), c.calle ? 4 : c.junta || 0] : [])]),
   pozos: m.pozos.filter(c => !hecho(c.p)).map(c => [c.t === 'pozo' ? 0 : 1, ...c.p.map(r1)]),
   corrales: m.corrales.map(c => [...c.p.map(Math.round), Math.round(c.r)]), arboles: m.arboles.map(a => [A.indexOf(a.t), ...a.p.map(Math.round)]),
   abiertos: m.abiertos.map(a => ({ id: a.id, n: a.n, t: a.t, p: pts(a.p) })), lugares: m.lugares.filter(l => !hecho(l.p)).map(l => ({ id: l.id, n: l.n, t: l.t, p: l.p.map(r1), m: l.m, g: l.g || 0 })),
