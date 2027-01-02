@@ -3275,3 +3275,34 @@ Las letras se dibujan una sola vez, cuando empieza cada renglón. Es lo único q
 **Cómo se prueba.** `node --expose-gc pruebas/dichos.mjs` recorre los 70 días sin navegador: que en cada momento haya al menos 26 charlas posibles y que nadie sepa algo antes de que pase. `node pruebas/charlas.mjs` lo prueba adentro del juego. El tamaño de la letra se miró en pantallas de 1024 × 600, 1280 × 720, 1600 × 900 y 2560 × 1440.
 
 **Lo que falta.** Las voces, los gestos del que habla, que se acuerden de lo que uno les hizo, y la bandera inglesa en el Fuerte desde el 28 de junio. Está en el [backlog](BACKLOG.md), del 123 al 128.
+
+## 120. Los papeles de la calle, día por día
+
+Facundo pidió "carteles de verdad de lo que había en las calles día a día". Los periódicos quedaron para después (tarea 129): falta saber dónde los vendían y qué hacía la gente con ellos una vez leídos.
+
+![Las condiciones concedidas y la orden de las armas en un pilar del Cabildo, y otros tres lugares](devlog/120-calles.jpg)
+
+**Son trece, y cada uno está en sus días.** Del 18 al 24 de junio hay un bando viejo de Sobre Monte, la proclama de la guerra y el arancel de las pulperías. El 25 aparece el bando para alistarse. Desde el 28 son de Beresford. El 12 de agosto se arrancan y quedan pedazos pegados. Después salen un pasquín contra Sobre Monte y el pedido de donaciones del Cabildo.
+
+**Qué se sabe y qué no.** Está papel por papel en [papeles.md](referencias/papeles.md), y el juego lo muestra al leerlos.
+
+- **Las paredes:** en diciembre de 1805 un escribano anotó dónde dejaba las copias: las puertas del Fuerte y del Cabildo, una esquina de la Merced y la Plaza Chica. "Y demás parajes acostumbrados": cuáles eran no lo dice, así que las otras esquinas son un supuesto.
+- **Los textos:** están completos y salen de copias publicadas. Dos papeles son la foto del original.
+- **Lo que no se usó:** la cronología del repo traía cinco textos que no son los verdaderos o no tienen fuente. Uno, las reglas de comercio, estaba un mes antes de lo que fue. Quedó corregido ahí mismo.
+
+![La hoja para leer un papel, con el texto, qué es dato y qué es supuesto](devlog/120-leer.jpg)
+
+**Se leen con la E.** Se abre la hoja grande, con el texto en letra clara al lado. Las hojas grandes pesan 2 MB entre todas y cada una se baja recién al abrirla. Al cargar el juego se suman 0,7 MB.
+
+### Cómo está hecho
+
+- **Una sola malla y una sola imagen.** Las formas se arman al cargar. Cuando cambia el día se reescribe la lista de cuáles se dibujan. Por cuadro no se calcula nada; diez veces por segundo se mira si hay uno adelante, sin crear objetos.
+- **La pared se mide antes.** Las paredes del juego están torcidas y un papel no tiene grueso que lo disimule: al principio el del Fuerte y los de las pulperías quedaban metidos adentro. Ahora `apoyar.mjs` abre el prototipo, mira la pared debajo de cada papel y guarda nueve alturas en milímetros. Van de 5 cm para adentro a 5 cm para afuera.
+
+### Qué salió mal
+
+- **La primera medición estaba mal en la mitad de los papeles.** La cámara que medía no avisaba qué casas tenía delante y el juego no se las dibujaba. Se notó porque decía que no había pared.
+- **En la plaza ya había papeles, inventados y siempre iguales:** un bando con renglones de mentira, una proclama y una copla. Se sacaron. Quedaron las pintadas con carbón, y las que se burlan de Sobre Monte aparecen recién cuando huyó.
+- **Dos papeles se pisaban** en una esquina que también es pulpería. Lo encontró `pruebas/papeles.mjs`.
+
+**Falta medir en la computadora de Facundo** cuánto cuestan. Acá no hay placa de video.
