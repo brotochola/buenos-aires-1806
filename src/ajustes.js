@@ -68,9 +68,11 @@ export const GRUPOS = [
 ];
 export const AJUSTES = GRUPOS.flatMap(g => g[1]);
 
+// lo que es gusto del que juega y no cambia lo que se esta midiendo: con esto tocado, Automatica sigue siendo automatica
+const GUSTO = new Set(['tope', 'contraste', 'desenfoque']);
 // los valores que resultan de una calidad y de lo que se toco a mano
 export function calcula(calidad, toques = {}, tactil = false) {
-  const auto = !NIVELES.includes(calidad), i = auto ? (tactil ? 1 : 2) : NIVELES.indexOf(calidad), o = {}, toco = Object.keys(toques).length > 0;
+  const auto = !NIVELES.includes(calidad), i = auto ? (tactil ? 1 : 2) : NIVELES.indexOf(calidad), o = {}, toco = Object.keys(toques).some(k => !GUSTO.has(k));
   for (const q of AJUSTES) { let v = q.valores[i] ?? q.valores[0]; if (tactil && q.tactil !== undefined) v = Math.min(v, q.tactil); if (q.k === 'solo') v = auto && !toco ? 1 : 0; /* si no, falsea lo que se esta midiendo */ o[q.k] = toques[q.k] ?? v; }
   return o;
 }

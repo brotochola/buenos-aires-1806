@@ -1,4 +1,4 @@
-// EL MAPA, A MANO. Esto es lo que se edita; después: node mundo/mapa/generar.mjs  (hace mapa.json, mapa.svg y ver.html)
+// EL MAPA, A MANO. Esto es lo que se edita; después: npm run mapa  (hace mapa.json, mapa.svg, ver.html, y el mapa chico y los nombres que se ven jugando)
 //
 // Coordenadas del juego: metros, x = norte, z = este (río), origen en el centro de la Recova. Todo punto es [x, z].
 // hoy(lat, lon) convierte un punto de Google Maps: sirve para ubicar cosas por la ciudad actual (error de unos 50 m).

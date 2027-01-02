@@ -8,7 +8,7 @@ import { canchas } from './taba.js';
 import { materia, materiaSuelo, materiaPlanta, materiaLejos, materiaArroyo, materiaCosa, materiaRancho, cargaTextura, U } from '../../src/dibujo/materia.js';
 import { suelo, GRILLA } from '../../src/terreno.js';
 import { hayOrilla, orilla, alFilo, bordes, aguaLaguna, via, banado, cauce, hondura, AGUA, llano, sueloCampo, lomas, H2, ruido, aLaVia, ARROYOS, LAGOS, RIACHUELO, CAMINOS, CALLES, HUELLAS, alaCosta } from './relieve.js';
-import { COSTA, LLANOS } from './trazos.js';
+import { LLANOS } from './trazos.js';
 import { PALOMAR, palomar } from './palomar.js';
 import { cargaCampo, agrega, datos, pedazo, LADO, PLANTAS, HASTA, MEMBRILLO, TAPIA, RANCHO, hechoEnPlaza, OESTE } from './campo.js';
 import { OMBUES } from './ombues.js';
@@ -191,22 +191,10 @@ export async function ponerOeste({ esc, falla, fondos = null, enPlaza = (x, z, y
     pasto.cuadro(cam, alto, dt); terrones.cuadro(c, salto); if (sembrados.cuadro(c, salto)) cambio = true; if (matas.cuadro(c, salto)) cambio = true; if (salto) noVa(); return cambio;
   }
   // para llegar a p con lo de alrededor ya puesto. Se arma en trabaja() (detalle.js), y visor.js salta cuando preparado() dice que si
-  function viaja(p) { noVa(); if (ulP.distanceTo(p) <= 300) return; va.copy(p); deAntemano('piso', pisoDe(va, CERCA)); deAntemano('campo', llena(va)); terrones.viaja(p); sembrados.viaja(p); matas.viaja(p); deAntemano('mapa', hojasDe(va)); }
+  function viaja(p) { noVa(); if (ulP.distanceTo(p) <= 300) return; va.copy(p); deAntemano('piso', pisoDe(va, CERCA)); deAntemano('campo', llena(va)); terrones.viaja(p); sembrados.viaja(p); matas.viaja(p); }
   // cambio alguna de las distancias: se vuelve a repartir todo, sin tirar lo que ya esta armado
   function rehace() { noVa(); U.uFoto.value.set(A.plantaSimple, A.plantaFoto); ulC.set(1e8, 0, 0); falta = true; pasto.arma(); sembrados.rehace(); matas.rehace(); } rehace();
-  // ---------- para el minimapa: hojas de 512 m dibujadas a un punto por metro, con el norte arriba ----------
-  const hojas = new Map(); function hoja(i, j) {
-    const k = i + ',' + j; let c = hojas.get(k); if (c) return c; const L = 512, x0 = i * L, z0 = j * L; c = new OffscreenCanvas(L, L); const x = c.getContext('2d'); x.fillStyle = '#9da06a'; x.fillRect(0, 0, L, L); x.setTransform(0, -1, 1, 0, -z0, x0 + L); x.lineJoin = x.lineCap = 'round';
-    const toca = (p, m) => { let a = 1e9, b = -1e9, d = 1e9, e = -1e9; for (let n = 0; n < p.length; n += 2) { a = Math.min(a, p[n]); b = Math.max(b, p[n]); d = Math.min(d, p[n + 1]); e = Math.max(e, p[n + 1]); } return b > x0 - m && a < x0 + L + m && e > z0 - m && d < z0 + L + m; }, forma = p => { x.beginPath(); for (let n = 0; n < p.length; n += 2) x.lineTo(p[n], p[n + 1]); x.closePath(); }, raya = (p, a, col) => { if (!toca(p, a)) return; x.strokeStyle = col; x.lineWidth = a; x.beginPath(); for (let n = 0; n < p.length; n += 2) x.lineTo(p[n], p[n + 1]); x.stroke(); };
-    const COL = { trigo: '#8d8a48', rastrojo: '#b3a468', huerta: '#7f9455', durazneros: '#93975f', frutales: '#869356', alfalfa: '#7f9a4e', pasto: '#a0a46c' }; for (const p of D.parcelas) { const P = p.slice(3); if (!toca(P, 4)) continue; forma(P); x.fillStyle = COL[D.cultivos[p[1]]]; x.fill(); if (p[2]) { x.strokeStyle = '#5f6b3c'; x.lineWidth = 2; x.stroke(); } }
-    x.fillStyle = '#8b7a5c'; x.beginPath(); for (let n = 0; n < COSTA.length; n += 2) x.lineTo(COSTA[n], COSTA[n + 1]); x.lineTo(COSTA.at(-2), 9000); x.lineTo(COSTA[0], 9000); x.fill();
-    for (const p of D.manzanas) if (toca(p, 2)) { forma(p); x.fillStyle = '#a98f68'; x.fill(); } for (const p of HUELLAS) raya(p, 4.5, '#b39468'); for (const p of CALLES) raya(p, 9.5, '#b98e60'); for (const a of ARROYOS) { raya(a.p, a.a * 1.5, '#83754f'); raya(a.p, a.a * .7, '#66717a'); } for (const q of CAMINOS) raya(q.p, q.a, '#bd8552'); raya(RIACHUELO, 72, '#66717a'); for (const [a, b, r, s] of LAGOS) { x.fillStyle = '#66717a'; x.beginPath(); x.ellipse(a, b, r, s, 0, 0, 7); x.fill(); }
-    for (let a = i * 4 - 1; a < i * 4 + 5; a++) for (let b = j * 4 - 1; b < j * 4 + 5; b++) { const q = pedazo(a, b); for (let n = 0; n < q.plantas.length; n += 6) { const m = q.plantas[n + 3]; if (m >= MEMBRILLO) continue; x.fillStyle = m < 1 ? '#4c5c2c' : '#66703f'; x.beginPath(); x.arc(q.plantas[n], q.plantas[n + 2], m < 1 ? 11 : 1.6, 0, 7); x.fill(); } for (const h of q.casas) { x.save(); x.transform(Math.cos(h.g), -Math.sin(h.g), Math.sin(h.g), Math.cos(h.g), h.x, h.z); x.fillStyle = h.t === RANCHO ? '#8a6a3c' : '#f2e6cc'; x.strokeStyle = '#6d5238'; x.lineWidth = 1; x.fillRect(-h.l / 2, -h.f / 2, h.l, h.f); x.strokeRect(-h.l / 2, -h.f / 2, h.l, h.f); x.restore(); } for (const [n, u, v] of q.cosas) if (n === 'pique') { x.fillStyle = '#5b4327'; x.fillRect(u - 1, v - 1, 2, 2); } }
-    if (hojas.size > 14) hojas.delete(hojas.keys().next().value); hojas.set(k, c); return c; }
-  function* hojasDe(c) { for (const a of [-170, 170]) for (const b of [-170, 170]) { hoja(Math.floor((c.x + a) / 512), Math.floor((c.z + b) / 512)); yield; } } // las que va a mostrar el minimapa al llegar a c: 340 m de lado (visor.js)
-  // dibuja el pedazo de mapa que se ve: x es el lienzo, (px, pz) el centro, m los metros de lado, W los puntos
-  function mapa(x, px, pz, m, W) { const e = W / m, L = 512; for (let i = Math.floor((px - m / 2) / L); i <= Math.floor((px + m / 2) / L); i++) for (let j = Math.floor((pz - m / 2) / L); j <= Math.floor((pz + m / 2) / L); j++) x.drawImage(hoja(i, j), W / 2 + (j * L - pz) * e, W / 2 - (i * L + L - px) * e, L * e + .5, L * e + .5); }
-  return { G, prepara, mapa, get puesta() { return puesta; }, adentro: p => puesta && p.y < suelo(puesta.x, puesta.z) + 3.7 ? adentroDe(puesta, p.x, p.z) : 0, grupos, cuadro: cuadroOeste, rehace, viaja, amuebla, pasto, plano, CU, paso, BOLSAS, MOD, cuenta: () => ({ pasto: pasto.cuenta(), matas: matas.cuenta(), cuadros: cuadros.size, fotos: fotos.length, casitas: barrios.length, bolsas: Object.fromEntries(Object.entries(BOLSAS).map(([k, L]) => [k, L[0]?.count])) }) };
+  return { G, prepara, get puesta() { return puesta; }, adentro: p => puesta && p.y < suelo(puesta.x, puesta.z) + 3.7 ? adentroDe(puesta, p.x, p.z) : 0, grupos, cuadro: cuadroOeste, rehace, viaja, amuebla, pasto, plano, CU, paso, BOLSAS, MOD, cuenta: () => ({ pasto: pasto.cuenta(), matas: matas.cuenta(), cuadros: cuadros.size, fotos: fotos.length, casitas: barrios.length, bolsas: Object.fromEntries(Object.entries(BOLSAS).map(([k, L]) => [k, L[0]?.count])) }) };
 }
 
 // ---------- terrones caidos al pie de un corte, en los arroyos. Ver docs/referencias/zanjones.md ----------
