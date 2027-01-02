@@ -34,6 +34,8 @@ Son pinturas: sirven para el aspecto, no para medir.
 | Una pared se corre unos 4 cm y la línea del techo sube y baja unos 6. En las tapias hay topes de 17 y 23 | **Supuesto.** Facundo lo eligió mirando [el prototipo](../../prototipos/cuadra.html), entre varias fuerzas |
 | Al pie la pared se corre menos que arriba | **Supuesto:** los cimientos se trazaban sobre la línea de la calle |
 | Los cantos del revoque son redondos, de unos 4 cm en la pared, 2,5 en el ladrillo y hasta 9 en la tapia | El aspecto sigue a Kronfuss. **Los centímetros son un supuesto** |
+| Las esquinas de las casas son redondas: de 26 a 42 cm de radio en la pared, de 16 a 26 en el ladrillo, de 20 a 32 en los ranchos y de 34 a 50 en las tapias. En el campo, de 24 a 38 | El aspecto sigue a Kronfuss y a Pueyrredón: el canto redondeado y comido. **Los centímetros son un supuesto,** y están exagerados para que se note caminando: Facundo lo pidió dos veces |
+| Las tapias de las quintas tienen el borde de arriba y las puntas redondas | **Supuesto.** Es tierra apisonada, y lo primero que se lleva la lluvia es el filo |
 | Las casas siguen alineadas a la calle | **Dato:** la ordenanza de la línea municipal |
 
 ## Sin confirmar

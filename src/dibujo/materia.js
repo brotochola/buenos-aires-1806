@@ -4,6 +4,7 @@ import { SITIO } from '../rutas.js';
 import * as THREE from '../lib/three.js';
 import { fundido, TRAMA } from './detalle.js';
 import { REDONDO } from '../../mundo/ciudad/cantos.js';
+import { PASO_DIBUJO, MEDIO_DIBUJO } from '../../mundo/ciudad/casas.js';
 
 // m = metros que cubre una repeticion; p = color promedio lineal de la foto
 const T = {
@@ -97,6 +98,9 @@ varying vec3 wP;uniform float barro,cierto,t,vela,fiesta;uniform vec3 sol,solC,l
 uniform float kLuz;uniform vec2 lTop;
 #ifdef HORNO
 varying vec2 vHorno;uniform sampler2D tLuz;
+#ifdef OTRA
+varying vec3 vOtra;
+#endif
 #ifdef TOPES
 flat varying float vTope;varying vec3 vDib;
 #endif
@@ -157,7 +161,7 @@ const AIRE = `{vec3 vv=wP-cameraPosition;float L=length(vv),a=max(cameraPosition
  if(uPul.x>0.&&all(greaterThan(wP,airO))&&all(lessThan(wP,airO+airT)))f*=mix(.1,1.,smoothstep(25.,70.,L));
  #endif
  float s=pow(max(dot(vv/L,sol),0.),7.);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor+solC*s*.22*step(0.,sol.y),f);}`;
-const VERT = s => s.replace('#include <common>', '#include <common>\nvarying vec3 wP;flat varying vec3 cN;\n#ifdef HORNO\nvarying vec2 vHorno;\n#ifdef TOPES\nattribute vec4 tope;attribute vec3 dib;uniform vec4 cual;flat varying float vTope;varying vec3 vDib;\n#endif\n#elif !defined(HORNO_PISO)\nvarying vec4 vSonA;varying vec3 vSonD;uniform sampler2D tSon;uniform vec2 lTop;\n#endif\n#ifdef LUZ_V\nattribute vec4 luzv;varying vec3 vLuzV;\n#endif\n#ifdef CAMPO\nattribute vec2 ext;varying vec2 vExt;\n#endif')
+const VERT = s => s.replace('#include <common>', '#include <common>\nvarying vec3 wP;flat varying vec3 cN;\n#ifdef HORNO\nvarying vec2 vHorno;\n#ifdef OTRA\nattribute vec4 otra;varying vec3 vOtra;\n#endif\n#ifdef TOPES\nattribute vec4 tope;attribute vec3 dib;uniform vec4 cual;flat varying float vTope;varying vec3 vDib;\n#endif\n#elif !defined(HORNO_PISO)\nvarying vec4 vSonA;varying vec3 vSonD;uniform sampler2D tSon;uniform vec2 lTop;\n#endif\n#ifdef LUZ_V\nattribute vec4 luzv;varying vec3 vLuzV;\n#endif\n#ifdef CAMPO\nattribute vec2 ext;varying vec2 vExt;\n#endif')
   .replace('#include <fog_vertex>', `#include <fog_vertex>\n{vec4 w=vec4(transformed,1.);vec3 n=objectNormal;
   #ifdef USE_INSTANCING
   w=iM*w;n=mat3(iM)*n;
@@ -171,6 +175,9 @@ const VERT = s => s.replace('#include <common>', '#include <common>\nvarying vec
   #endif
   #ifdef HORNO
   vHorno=uv;
+  #ifdef OTRA
+  vOtra=otra.xyz;
+  #endif
   #ifdef TOPES
   {float q=dot(tope,cual);q*=q;vTope=q*q;vDib=dib;}
   #endif
@@ -189,6 +196,9 @@ const LUZ = `#include <lights_fragment_end>
  else B=lAb*.1;
  #elif defined(HORNO)
  if(kLuz>.5){B=texture2D(tLuz,vHorno).rgb;
+ #ifdef OTRA
+ if(vOtra.z>.001)B=mix(B,textureLod(tLuz,vOtra.xy,0.).rgb,vOtra.z); // en la punta redonda de una casa de la plaza, la luz de las dos paredes: redondas.js
+ #endif
  // en lo mas oscuro, y sobre todo de noche bajo los arcos, la luz guardada vale menos de 30 sobre 255, y ahi la compresion de la imagen cambia el color de a saltos: los pilares quedaban con franjas amarillas, azules y rojas. Donde hay tan poca, el color es el del cielo; de dia, el tibio que rebota en la tierra
  vec3 po=vela>0.?lAb/max(dot(lAb,vec3(.3,.59,.11)),1e-5):vec3(1.20,1.,.76);B=mix(dot(B,vec3(.3,.59,.11))*sqrt(po),B,smoothstep(.05,.17,max(B.r,max(B.g,B.b))));B=llama(B*B*lTop.x);fijas=false;}
  else B=lAb*(.25+.75*cielo(wP,nW))*(.85+.2*nW.y);
@@ -243,22 +253,23 @@ const ASPERO = { hierro: .5, bronce: .4, urna: .42, vidrio: .06, ventana_luz: .5
 // Los edificios de la plaza eran 74 materiales que solo cambiaban en el color, en cuanto revoque se les cayo y en el tono de "que es dato". Eso va escrito en cada punto (extra.junta), asi los que son de la misma clase
 // comparten material y juntar.js los dibuja de una vez. claseDe: que dos nombres dan el mismo material.   dato: [tono, ruina y si esta afuera]
 export const claseDe = n => (CLASE[n]?.[0] === 'cal' ? 'cal' : (CLASE[n] || ['liso']).join()) + (ASPERO[n] ?? .92) + (/bronce|hierro/.test(n) ? n : '') + (/tela|cabo|cuero|paja/.test(n) ? 's' : '') + (/^(ventana_luz|hoja|tosca)$/.test(n) ? n : '');
+export const CORRE_MAX = 1024; // metros: hasta cuanto se corre el dibujo de una pared de la plaza, que viaja en giro.w (redondas.js)
 export function conDatos(g, color, tono, ruina, n) {
   const q = new THREE.BufferGeometry(), nv = g.attributes.position.count, C = new Uint16Array(nv * 4), D = new Uint8Array(nv * 4), t = new THREE.Color(tono), c = [color.r, color.g, color.b, 1].map(v => Math.round(Math.min(1, v) * 65535)), d = [t.r, t.g, t.b, ruina * .49 + (CLASE[n]?.[1] === 1 ? 0 : .5)].map(v => Math.round(v * 255));
   for (let i = 0; i < nv; i++) { C.set(c, i * 4); D.set(d, i * 4); } for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setAttribute('color', new THREE.BufferAttribute(C, 4, true)); q.setAttribute('dato', new THREE.BufferAttribute(D, 4, true)); q.setIndex(g.index); return q;
 }
 // suelto: para lo que se mueve. La foto, la mugre y el relieve se miden desde el objeto y giran con el. Sin esto se miden desde el mundo, que sirve para una pared pero no para una carreta: andaba, y la madera quedaba
 //   quieta en el lugar, como vista a traves de un agujero. El numero corre el dibujo, asi dos carretas no tienen las mismas manchas.   eje: es una rueda, con el eje a esa altura: el barro va en toda la llanta.   alto: no toca el piso, va sin barro
-// gira: la pared esta torcida (mundo/ciudad/torcer.js). El dibujo del revoque se acomoda con la cara original, y la luz, con la torcida, que viene en el atributo giro.   canto: los bordes van redondos (mundo/ciudad/cantos.js), y trae a que distancia quedan, en el atributo borde
+// seguida: son pedazos repetidos de una misma pared, y el dibujo pasa de uno al otro sin cortarse.   gira: la pared esta torcida (mundo/ciudad/torcer.js). El dibujo del revoque se acomoda con la cara original, y la luz, con la torcida, que viene en el atributo giro.   canto: los bordes van redondos (mundo/ciudad/cantos.js), y trae a que distancia quedan, en el atributo borde
 // torre: [x, z, radio, angulo]. Una pared redonda (mundo/oeste/palomar.js): el dibujo la va rodeando. Desde ese angulo sale para los dos lados, asi del otro lado se encuentra con el mismo dibujo y no queda un corte. En las molduras acompaña la curva. Va con gira
 export function materia(nombre, base, tono, extra, horno) { // horno: el modelo trae el uv de las sombritas horneadas
   const [cl, a, mezcla = 0, fuerza = 1] = CLASE[nombre] || ['liso'];
   const m = new THREE.MeshStandardMaterial({ color: base, roughness: ASPERO[nombre] ?? .92, metalness: nombre === 'bronce' ? .75 : nombre === 'hierro' ? .35 : 0, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide });
-  if (extra) { const { flota, campo, ruina, junta, suelto, eje, alto, gira, canto, torre, ...x } = extra; Object.assign(m, x); if (campo) m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; } if (horno) m.defines = { ...m.defines, HORNO: '', ...(horno.cual ? { TOPES: '' } : {}) };
+  if (extra) { const { flota, campo, ruina, junta, suelto, eje, alto, gira, canto, torre, seguida, ...x } = extra; Object.assign(m, x); if (campo) m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; } if (horno) m.defines = { ...m.defines, HORNO: '', ...(extra?.gira && extra.junta ? { OTRA: '' } : {}), ...(horno.cual ? { TOPES: '' } : {}) };
   if (nombre === 'ventana_luz') m.emissive.set('#ff9a3d');
   if (nombre === 'hoja' || nombre === 'junco') sinContacto(m);
   const hoja = nombre === 'hoja', P = k => `vec3(${T[k].p.join(',')})`, M = k => T[k].m.toFixed(2), en = (...l) => l.includes(a) ? 1 : 0;
-  const gira = !!extra?.gira, canto = !!extra?.canto, torre = extra?.torre, suelto = !!extra?.suelto, eje = extra?.eje?.toFixed(3), P_ = suelto ? 'lP' : 'wP', pie = extra?.campo ? 'vExt.x' : eje ? `${eje}-length(lP.xy-vec2(0.,${eje}))` : extra?.flota || extra?.alto ? '9.' : `${P_}.y<-.6?9.:${P_}.y`; m.userData.fija = !suelto; // fija: pruebas/quietos.mjs avisa si la lleva algo que se mueve
+  const gira = !!extra?.gira, deLaPlaza = gira && !!extra?.junta, corrido = deLaPlaza || !!extra?.campo && !extra?.suelto && cl !== 'liso', canto = !!extra?.canto, torre = extra?.torre, suelto = !!extra?.suelto, eje = extra?.eje?.toFixed(3), P_ = suelto ? 'lP' : 'wP', pie = extra?.campo ? 'vExt.x' : eje ? `${eje}-length(lP.xy-vec2(0.,${eje}))` : extra?.flota || extra?.alto ? '9.' : `${P_}.y<-.6?9.:${P_}.y`; m.userData.fija = !suelto; // fija: pruebas/quietos.mjs avisa si la lleva algo que se mueve
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, { tono: { value: new THREE.Color(tono) } }, suelto ? { corre: { value: new THREE.Vector3(7.3, 0, 3.1).multiplyScalar(extra.suelto) } } : null, torre ? { torre: { value: new THREE.Vector4(...torre) } } : null, horno?.tLuz ? horno : null);
     if (cl === 'cal') Object.assign(s.uniforms, { afuera: { value: a === 1 ? 0 : 1 }, ruina: { value: extra?.ruina ?? 1 }, a1: tex('revoque', '_c'), b1: tex('revoque', '_n'), a2: tex('cal', '_c'), b2: tex('cal', '_n'), a3: tex('roto', '_c'), b3: tex('roto', '_n') });
@@ -267,25 +278,32 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
     s.vertexShader = VERT(s.vertexShader).replace('#include <common>', '#include <common>\nflat varying vec3 vAn;').replace('#include <fog_vertex>', `#include <fog_vertex>
     vAn=vec3(0.);
     #ifdef USE_INSTANCING
-    vAn=instanceMatrix[3].xyz;{vec3 n=objectNormal,k=step(vec3(.965),abs(n));if(k.x+k.y+k.z>0.)n=sign(n)*k;cN=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*n);}
-    #endif`); fundido(s);
+    vAn=${extra?.seguida ? 'vec3(0.)' : 'instanceMatrix[3].xyz'};{vec3 n=objectNormal,k=step(vec3(.965),abs(n));if(k.x+k.y+k.z>0.)n=sign(n)*k;cN=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*n);}
+    #endif`); fundido(s); if (corrido) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nflat varying float vCorre;').replace('#include <fog_vertex>', `#include <fog_vertex>\n${deLaPlaza ? `vCorre=giro.w*${CORRE_MAX}.;` : ''}`).replace('vExt=ext;', `vExt=ext;vCorre=0.;if(ext.y>=2.){float k=floor(ext.y*.5);vExt.y-=k*2.;vCorre=(k-${MEDIO_DIBUJO}.)*${PASO_DIBUJO};}`); // el revoque de una casa da la vuelta a la esquina sin cortarse: sigueElDibujo(), en mundo/ciudad/casas.js
     if (suelto) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 lP;flat varying vec3 cL;flat varying mat3 giro;').replace('#include <fog_vertex>', `#include <fog_vertex>
     {mat3 g=mat3(modelMatrix);
     #ifdef USE_INSTANCING
     g=g*mat3(instanceMatrix);
     #endif
     vec3 e=vec3(length(g[0]),length(g[1]),length(g[2]));lP=transformed*e;cL=normalize(objectNormal/e);giro=mat3(g[0]/e.x,g[1]/e.y,g[2]/e.z);}`); // en metros, aunque el objeto este agrandado
-    if (gira || canto) s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vGi;${gira ? 'attribute vec3 giro;' : ''}${canto ? 'attribute vec4 borde;varying vec4 vBo;flat varying vec3 vCo;' : ''}`).replace('#include <fog_vertex>', `#include <fog_vertex>
-    vGi=${gira ? 'giro' : 'objectNormal'};${canto ? 'vBo=borde;vCo=vec3(1.,0.,0.);' : ''}
+    if (gira || canto) s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vGi;${gira ? `attribute vec${deLaPlaza ? 4 : 3} giro;` : ''}${canto ? 'attribute vec4 borde;varying vec4 vBo;flat varying vec3 vCo;' : ''}`).replace('#include <fog_vertex>', `#include <fog_vertex>
+    vGi=${gira ? 'giro.xyz' : 'objectNormal'};${canto ? 'vBo=borde;vCo=vec3(1.,0.,0.);' : ''}
     #ifdef USE_INSTANCING
     vGi=mat3(instanceMatrix)*vGi;${canto ? 'vCo=normalize(instanceMatrix[0].xyz);' : ''}
     #endif`);
+    // three separa de la pared el punto donde se fija si hay sombra, hacia donde mira normal. En una punta redonda, medio arco lo separaba para el lado de la sombra: el sol se cortaba de golpe en el filo, como si fuera recta
+    if (gira) s.vertexShader = s.vertexShader.replace('#include <shadowmap_vertex>', `{vec3 g=giro.xyz;
+    #ifdef USE_INSTANCING
+    g=mat3(instanceMatrix)*g;
+    #endif
+    transformedNormal=normalMatrix*g;}
+    #include <shadowmap_vertex>`);
     const junta = !!extra?.junta; if (junta) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 dato;flat varying vec4 vDato;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvDato=dato;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      flat varying vec3 cN,vAn;${suelto ? 'varying vec3 lP;flat varying vec3 cL;flat varying mat3 giro;uniform vec3 corre;' : ''}${junta ? 'flat varying vec4 vDato;vec3 tono;float afuera,ruina;' : 'uniform vec3 tono;'}${COMUN}${gira || canto ? 'varying vec3 vGi;' : ''}${canto ? REDONDO : ''}${torre ? 'uniform vec4 torre;' : ''}
+      flat varying vec3 cN,vAn;${corrido ? 'flat varying float vCorre;' : ''}${suelto ? 'varying vec3 lP;flat varying vec3 cL;flat varying mat3 giro;uniform vec3 corre;' : ''}${junta ? 'flat varying vec4 vDato;vec3 tono;float afuera,ruina;' : 'uniform vec3 tono;'}${COMUN}${gira || canto ? 'varying vec3 vGi;' : ''}${canto ? REDONDO : ''}${torre ? 'uniform vec4 torre;' : ''}
       ${cl === 'cal' ? (junta ? '' : 'uniform float afuera,ruina;') + 'uniform sampler2D a1,b1,a2,b2,a3,b3;' : cl === 'foto' ? 'uniform sampler2D a1,b1;uniform vec3 fP;uniform vec4 fK,fT;' : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      ${junta ? 'tono=vDato.rgb;afuera=step(.4999,vDato.a);ruina=(vDato.a-.5*afuera)/.49;' : ''}vec3 cara=normalize(${suelto ? 'cL' : 'cN'})*(gl_FrontFacing?1.:-1.);vec3 ta=abs(cara.y)>.985?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),cara)),bi=cross(cara,ta);${suelto ? 'vec3 dP=lP+corre;vec2 q=vec2(dot(dP,ta),dot(dP,bi));' : 'vec3 dP=wP;vec2 q=vec2(dot(wP-vAn,ta),dot(wP-vAn,bi))+fract(vAn.xz*.137)*40.;'}
+      ${junta ? 'tono=vDato.rgb;afuera=step(.4999,vDato.a);ruina=(vDato.a-.5*afuera)/.49;' : ''}vec3 cara=normalize(${suelto ? 'cL' : 'cN'})*(gl_FrontFacing?1.:-1.);vec3 ta=abs(cara.y)>.985?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),cara)),bi=cross(cara,ta);${suelto ? 'vec3 dP=lP+corre;vec2 q=vec2(dot(dP,ta),dot(dP,bi));' : 'vec3 dP=wP;vec2 q=vec2(dot(wP-vAn,ta),dot(wP-vAn,bi))+fract(vAn.xz*.137)*40.;' + (corrido ? 'q.x+=vCorre;' : '')}
       #ifdef TOPES
       if(vDib.z>.5){ta=vDib.z>1.5?vec3(-1.,0.,0.):vec3(0.,0.,-1.);bi=cross(cara,ta);q=vDib.xy;} // una boveda: el dibujo sigue la curva
       #endif
@@ -327,7 +345,7 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=vela*.5*parpa(h21(floor(wP.xz)));')
       .replace('#include <lights_fragment_end>', LUZ).replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => 'e21' + (suelto ? 'S' : '') + (!suelto && /^(tapia|ladrillo|quincha)$/.test(nombre) ? 'z' : '') + pie + cl + (hoja ? 'h' : '') + (horno ? 'o' : '') + (/tela|cabo|cuero|paja/.test(nombre) ? 's' : '') + (a === 'tabla' ? 't' : '') + (extra?.flota ? 'f' : '') + (nombre === 'tosca' ? 'k' : '') + (extra?.campo ? 'C' : '') + (extra?.junta ? 'J' : '') + (gira ? 'G' : '') + (canto ? 'B' : '') + (torre ? 'R' : ''); return m;
+  m.customProgramCacheKey = () => 'e23' + (suelto ? 'S' : '') + (!suelto && /^(tapia|ladrillo|quincha)$/.test(nombre) ? 'z' : '') + pie + cl + (hoja ? 'h' : '') + (horno ? 'o' : '') + (/tela|cabo|cuero|paja/.test(nombre) ? 's' : '') + (a === 'tabla' ? 't' : '') + (extra?.flota ? 'f' : '') + (nombre === 'tosca' ? 'k' : '') + (extra?.campo ? 'C' : '') + (extra?.junta ? 'J' : '') + (gira ? 'G' : '') + (canto ? 'B' : '') + (torre ? 'R' : '') + (extra?.seguida ? 'Q' : ''); return m;
 }
 
 // ---------- gente ----------
