@@ -2011,3 +2011,12 @@ Todo va a 60 cuadros por segundo. Una medición anterior, contra el main de un r
 **Lo que queda sin explicar.** La prueba de sombras (`quietos.mjs`) falló una vez, en el Arco y corriendo: 1.438 puntos distintos sobre 4 millones. Se repitió la misma secuencia y no volvió a pasar: en total coincidieron 41 de 42 comparaciones, y en main 18 de 18. El juego rehace esa sombra cada cinco segundos, así que si pasa dura poco.
 
 **Lo que no se hizo.** La física choca con las paredes derechas: son pocos centímetros. Las casas del campo también siguen derechas.
+
+## 92. Las reglas, en un solo lugar
+
+Las reglas de trabajo estaban repartidas entre el handoff, el plan y la costumbre. Facundo las dictó todas juntas y ahora están en [CLAUDE.md](../CLAUDE.md), que se lee solo al empezar cada sesión.
+
+- **El código** no le da trabajo al recolector de basura, usa typed arrays, comparte memoria entre hilos en vez de copiar, y trae precalculado todo lo que se pueda.
+- **La velocidad se mide.** Nada es más rápido hasta tener los números de antes y de después.
+- **La historia se investiga,** y queda escrito de dónde sale cada decisión. Si solo hay descripciones, se le piden imágenes de referencia a Gemini, que ayudan con el aspecto pero no prueban nada.
+- **El juego no va a andar en celulares.** Pedía demasiada optimización. Por eso salió del backlog la prueba de los túneles en un teléfono. La interfaz sí se adapta a distintas pantallas.

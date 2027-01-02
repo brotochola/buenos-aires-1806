@@ -1,6 +1,6 @@
 # Handoff
 
-Para retomar en un chat nuevo. Leé esto primero, después [BACKLOG.md](BACKLOG.md) (lo que falta) y [PLAN.md](PLAN.md) (reglas y decisiones). El [DEVLOG.md](DEVLOG.md) es largo: abrí solo el capítulo que haga falta.
+Para retomar en un chat nuevo. Leé esto primero, después [CLAUDE.md](../CLAUDE.md) (las reglas de trabajo), [BACKLOG.md](BACKLOG.md) (lo que falta) y [PLAN.md](PLAN.md) (lo decidido sobre el juego). El [DEVLOG.md](DEVLOG.md) es largo: abrí solo el capítulo que haga falta.
 
 - **Repo:** https://github.com/brotochola/buenos-aires-1806
 - **Online:** https://buenos-aires-1806.vercel.app/ (Vercel, se publica solo con cada push a `main`). Las cabeceras que piden los hilos están en `vercel.json`. La dirección vieja de GitHub Pages ya no arranca: ahí no se pueden poner
