@@ -10,7 +10,7 @@
     "tuneles": "node mundo/tuneles/cavar.mjs && node mundo/tuneles/plano.mjs",
     "carteles": "node mundo/carteles/ubicar.mjs",
     "aves": "node mundo/animales/ubicar.mjs",
-    "tiendas": "node mundo/tiendas/pinta.mjs && node mundo/tiendas/armar.mjs",
+    "tiendas": "node mundo/tiendas/pinta.mjs && node mundo/tiendas/armar.mjs && node mundo/tiendas/tarjetas.mjs",
     "ver": "node pruebas/servidor.mjs",
     "dev": "node pruebas/servidor.mjs",
     "start": "node pruebas/servidor.mjs"

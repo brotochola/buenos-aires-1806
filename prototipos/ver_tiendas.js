@@ -1,4 +1,4 @@
-// Once negocios de la ciudad en una cuadra del juego, para verlos antes de repartirlos. Las casas, el piso, la luz y la imagen final son los del juego; los negocios, los de mundo/tiendas/.
+// Los negocios de la ciudad, uno de cada uno, en dos cuadras del juego, para verlos antes de repartirlos. Las casas, el piso, la luz y la imagen final son los del juego; los negocios, los de mundo/tiendas/.
 // Lo que pone un negocio en una casa es un solo dato, tienda, en la casa del mapa: aca se escribe en la copia que usa la pagina (NEGOCIOS). El mapa del juego no cambia.
 // En la direccion queda lo que se elige: ?v=telas&hora=manana&letreros=1. Ademas: &x=76&z=-420&yaw=0&pit=0&ojo=1.62 para pararse en otro lado, y &limpio para sacar el panel
 import * as THREE from '../src/lib/three.js';
@@ -20,10 +20,10 @@ import { suelo } from '../src/terreno.js';
 import { SITIO } from '../src/rutas.js';
 
 const $ = id => document.getElementById(id), URLP = new URLSearchParams(location.search), num = (k, d) => URLP.has(k) && isFinite(+URLP.get(k)) ? +URLP.get(k) : d, espera = ms => new Promise(r => setTimeout(r, ms));
-// la cuadra: la calle que corre entre z = -533 y z = -413, con el eje en x = 76,5. Un frente mira al norte y el otro al sur
-const CALLE = { x: 76.5, z0: -533, z1: -413 }, lejosDeLaCalle = (x, z, r = 0) => Math.hypot(Math.max(0, Math.abs(x - CALLE.x) - r), Math.max(0, CALLE.z0 - z - r, z - r - CALLE.z1));
+// la cuadra: la calle que corre entre z = -533 y z = -310, con el eje en x = 76,5. Un frente mira al norte y el otro al sur
+const CALLE = { x: 76.5, z0: -533, z1: -310 }, lejosDeLaCalle = (x, z, r = 0) => Math.hypot(Math.max(0, Math.abs(x - CALLE.x) - r), Math.max(0, CALLE.z0 - z - r, z - r - CALLE.z1));
 // en que casa va cada uno: el medio de la casa, en mapa.json
-const NEGOCIOS = { pulperia: [60.4, -426], libreria: [61.4, -448.8], sombrereria: [56, -460], telas: [51.8, -472], barberia: [56.3, -483], almacen: [56.3, -495.7], botica: [86.9, -423.8], zapateria: [95.3, -451.2], ropa: [101.1, -467.4], plateria: [93.7, -481.8], talabarteria: [95.5, -495.7] };
+const NEGOCIOS = { pulperia: [60.4, -426], libreria: [61.4, -448.8], sombrereria: [56, -460], telas: [51.8, -472], barberia: [56.3, -483], almacen: [56.3, -495.7], botica: [86.9, -423.8], zapateria: [95.3, -451.2], ropa: [101.1, -467.4], plateria: [93.7, -481.8], talabarteria: [95.5, -495.7], cafe: [58.2, -339.6], pulperia_c: [52.7, -354.7], herreria: [59.2, -323], carpinteria: [97, -365.4], hojalateria: [101.2, -353], panaderia: [95, -342.2] };
 const LUGARES = { calle: ['La cuadra', 79.5, -451, .55, .03] }; // los demas salen de donde quedo cada negocio
 const HORAS = { manana: ['Mañana', 8.8, 1.75, 1.42], atardecer: ['Atardecer', 16.9, 1.9, 1.75] }; // hora, CIELO (visor.js) y cuanto se aclara la imagen
 const C = { v: NEGOCIOS[URLP.get('v')] ? URLP.get('v') : 'calle', hora: HORAS[URLP.get('hora')] ? URLP.get('hora') : 'manana' };
@@ -57,7 +57,7 @@ const fallas = [], OE = await ponerOeste({ esc, falla: t => { fallas.push(t); co
 const afina = () => esc.traverse(o => { if (o.isMesh && o.material?.userData?.hacer) o.material = o.material.userData.fino ??= o.material.userData.hacer(); });
 
 // ---------- las casas ----------
-const TONO_ = '#b8452a', mapa = await (await fetch(SITIO + 'mundo/mapa/mapa.json')).json(); for (const k in NEGOCIOS) { const [x, z] = NEGOCIOS[k], c = mapa.casas.find(c => Math.hypot(c.p[0] - x, c.p[1] - z) < 1); if (c) c.tienda = k; else fallas.push('sin casa: ' + k); }
+const TONO_ = '#b8452a', mapa = await (await fetch(SITIO + 'mundo/mapa/mapa.json')).json(); for (const k in NEGOCIOS) { const [x, z] = NEGOCIOS[k], c = mapa.casas.find(c => Math.hypot(c.p[0] - x, c.p[1] - z) < 1); if (c) { c.tienda = k; c.letrero = k; } else fallas.push('sin casa: ' + k); }
 const CIU = await ponerCiudad({ esc, materia, tono: TONO_, plantados: [], mapa, cambia: () => { R.shadowMap.needsUpdate = true; } }), TI = await ponerTiendas({ esc, lugares: CIU.piezas, acomoda: CIU.acomoda });
 for (const k in NEGOCIOS) { const e = RUBROS[k].esquina, i = CIU.piezas['tienda_' + k + '_i'] ? '_i' : '', L = CIU.piezas['tienda_' + k + i]; if (!L) { fallas.push('no entro: ' + k); continue; } const [x, , z, g] = L[0], d = e ? 6.2 : 5.6, a = e ? g + (i ? .72 : -.72) : g + .34; LUGARES[k] = [RUBROS[k].n, x + Math.sin(a) * d, z + Math.cos(a) * d, a, .09]; }
 
@@ -90,7 +90,7 @@ function camina(dt) { const T = (a, b) => +(teclas.has(a) || teclas.has(b)), ad 
 // ---------- cada cuadro ----------
 const talle = () => { R.setPixelRatio(Math.min(devicePixelRatio, A.puntos)); R.setSize(innerWidth, innerHeight); IMG.mide(LZ.width, LZ.height); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); dondeSombra.x = 1e9; }; addEventListener('resize', talle); talle();
 let t = 0, vistos = 0; function afinaSiFalta() { let n = 0; for (const g of Object.values(OE.grupos)) n += g.children.length; if (n !== vistos) { vistos = n; afina(); } }
-function dibuja(dt) { t += dt; U.t.value = IMG.t.value = num('t', t); camina(dt); cam.updateMatrixWorld(); mirar(cam, LZ.height); if (OE.cuadro(cam, LZ.height, dt)) R.shadowMap.needsUpdate = true; trabaja(); afinaSiFalta(); EST.corre(); CIU.reparte(cam.position); sombra(); R.info.reset(); recorta(); repasa(); IMG.escena(); if (IMG.hayContacto) IMG.sombra(); IMG.final(); }
+function dibuja(dt) { t += dt; U.t.value = IMG.t.value = num('t', t); camina(dt); cam.updateMatrixWorld(); if (TI.reparte(cam.position.x, cam.position.z, false)) R.shadowMap.needsUpdate = true; mirar(cam, LZ.height); if (OE.cuadro(cam, LZ.height, dt)) R.shadowMap.needsUpdate = true; trabaja(); afinaSiFalta(); EST.corre(); CIU.reparte(cam.position); TI.reparte(cam.position.x, cam.position.z, false); sombra(); R.info.reset(); recorta(); repasa(); IMG.escena(); if (IMG.hayContacto) IMG.sombra(); IMG.final(); }
 const mallas = () => { const L = []; esc.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) L.push([o, m]); if (o.customDepthMaterial) L.push([o, o.customDepthMaterial]); }); return L; };
 va(true); luz(); usa(); camina(0); CIU.reparte(cam.position); await CIU.torcidas.listas(); mirar(cam, LZ.height); OE.cuadro(cam, LZ.height, 0); await fotosListas(); afinaSiFalta(); await EST.prepara(mallas()); do { dibuja(0); await espera(20); } while (EST.cuantos()); await fotosListas(); $('carga').remove(); $('panel').hidden = URLP.has('limpio');
 let antes = performance.now(), dato = antes, cuadros = 0; globalThis.PROTO = { lista: true, esc, YO, C, U, R, cam, CIU, fallas, usa, va, luz, dibuja, obras, falta: EST.cuantos, TI, LUGARES };

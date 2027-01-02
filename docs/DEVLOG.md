@@ -2285,7 +2285,7 @@ Entre la barranca y el río, al norte, había un camino junto al agua y nada má
 
 ## 99. Los negocios, desde la calle
 
-Facundo pidió las fachadas de las tiendas de la ciudad, "si tenían carteles o letreros", y que primero fueran un prototipo. Hay once, en una cuadra del centro, en [/prototipos/tiendas.html](../prototipos/tiendas.html). **No están en el juego.** (El número salta al 99 para dejarles lugar a los pedidos de cambio que estaban abiertos.)
+Facundo pidió las fachadas de las tiendas de la ciudad, "si tenían carteles o letreros", y que primero fueran un prototipo. Hay once, en una cuadra del centro, en [/prototipos/tiendas.html](../prototipos/tiendas.html). (Ya están en el juego: [capítulo 103](#103-los-negocios-en-la-ciudad). El número salta al 99 para dejarles lugar a los pedidos de cambio que estaban abiertos.)
 
 ![Nueve de los once](devlog/99-nueve.jpg)
 
@@ -2424,21 +2424,66 @@ Para llegar a trece se probaron más de cien encuadres en chico. La mejor fue su
 
 **No se midió** si la carga tarda más que antes: Facundo pidió meterlo sin medir.
 
-## 103. Palomas y gaviotas en bandada
+## 103. Los negocios, en la ciudad
+
+Facundo vio las fachadas del capítulo 99 ("espectacular! me encanta!") y eligió que llevaran letrero. Ahora hay **186 negocios en la ciudad del juego**, de la lista de 256 del capítulo 95.
+
+![Una tienda de telas, en el juego](devlog/103-telas.jpg)
+
+**Dónde está cada uno.** `repartir.mjs` toma la lista y le busca a cada negocio la casa libre más cercana. Eligen primero los documentados y al final los supuestos, y las pulperías prefieren la esquina. La mitad quedó a menos de 4,5 m de su punto y nueve de cada diez, a menos de 15,5. El resultado es `lugares.json`, una línea por negocio: lugar, rubro, letrero y número en la lista. Si cambia el mapa o la lista se corre de nuevo, y después `npm run carteles`.
+
+**Los que no están:**
+- 37 en las manzanas de la plaza y la Recova. Esas casas no salen de `casas.js`: están en `plaza.glb`, y hay que abrirles el hueco en Blender.
+- 24 en las orillas, donde el centro no tiene casas.
+- 9 que no tenían un local propio a la calle o no se sabe cómo era: el médico, el arquitecto, el que vendía verdura.
+
+**Seis rubros nuevos:** café, herrería, carpintería, hojalatería, panadería y una pulpería de una sola puerta para la mitad de la cuadra. Qué es dato y qué es supuesto en cada uno está en [tiendas.md](referencias/tiendas.md).
+
+![Un café](devlog/103-cafe.jpg)
+
+**De noche cierran:** la puerta queda cerrada y no hay nada colgado. Queda el letrero.
+
+![Una tienda de telas cerrada, de noche](devlog/103-noche.jpg)
+
+**De lejos son una foto.** Hasta 32 m se ve el local entero. De ahí a 430 m, una tarjeta: la foto de frente de ese negocio, en dos triángulos. Todas las tarjetas son un solo dibujo, y los letreros, otro. Las fotos se hornean con `tarjetas.mjs`.
+
+![Una tienda a 36 metros: ya es la tarjeta](devlog/103-cuadra.jpg)
+
+**Lo que salió mal.**
+- Las tarjetas tenían la puerta beige. A la tarjeta le da el sol de lleno y al cuarto no, así que el interior se hornea a oscuras. Aun negro, de costado se veía gris, porque el plano reflejaba el cielo: se le sacó el reflejo.
+- Las imágenes no cargaban en el juego y sí en el prototipo. El juego dibuja en un worker, donde no hay `document`, y el cargador de three.js lo necesita.
+- Las puertas cerradas, de noche, eran un agujero negro. Se hornearon más claras.
+- En una casa angosta la mercadería se metía en la del vecino. Ahora el local se corre hacia adentro.
+- Al juntar lo último de `main`, la lista de negocios había movido varios. Se volvió a repartir y quedaron 186, uno menos.
+
+**Lo que cuesta,** contado sin placa de video:
+
+| | |
+|---|---|
+| Triángulos de los locales, parado en la puerta de uno | la mitad de las veces 31.318; lo más, 112.364 |
+| Lo mismo, si no hubiera tarjetas | 3.312.022 |
+| Casas con el hueco mal hecho (`pruebas/tiendas.mjs`) | 0 de 186 |
+| Archivos | 7,3 MB las formas y 1,5 MB las imágenes |
+
+**Falta medir los cuadros por segundo en una computadora con placa de video.** Lo demás que falta está en la tarea 111.
+
+Facundo dijo que sí. Entró al juego el 2/1/2027.
+
+## 104. Palomas y gaviotas en bandada
 
 Facundo pidió llevar lo de las gallinas a las aves que vuelan: muchas palomas por la plaza y el puerto, gaviotas cerca del río, y un palomar en una quinta. Está en [una página aparte](../prototipos/palomas.html), con la plaza, los techos y la playa del juego. La probó, dijo «está excelente, metelo al juego», y reemplazan a las palomas y gaviotas que había. Primero va el prototipo; cómo pasaron al juego, al final.
 
-![Una bandada en la plaza, cuando se levanta, en el aire y posada en la cornisa de la Recova](devlog/103-palomas.jpg)
+![Una bandada en la plaza, cuando se levanta, en el aire y posada en la cornisa de la Recova](devlog/104-palomas.jpg)
 
 **Cómo se portan.** Si uno camina, las palomas se corren. Si corre, se va toda la bandada, da unas vueltas y baja en otro lado: en el piso, en una cornisa o en un techo. Las gaviotas andan más separadas y no dejan llegar tan cerca. Cada tanto se levantan solas. De 12 bandadas que se cruzaron caminando, se fue una o ninguna; corriendo, las 12.
 
 **Cómo saben dónde posarse.** Un programa (`npm run aves`) mira la plaza desde arriba, cada medio metro, y guarda qué tan alto es todo y 283 cornisas y techos donde entra una bandada. Tarda 17 segundos, una sola vez, y el archivo pesa 114 KB. Con ese mapa esquivan los edificios sin que el juego tenga que calcular choques.
 
-![Un rato de vuelos, desde arriba. Cada color es una bandada](devlog/103-desde-arriba.png)
+![Un rato de vuelos, desde arriba. Cada color es una bandada](devlog/104-desde-arriba.png)
 
 **El palomar.** Es una torre redonda, blanqueada, de dos cuerpos y con puerta de arco bajo. Está en una quinta del oeste, lejos de la casa, y tiene su bandada. De dónde sale cada cosa, y qué es supuesto, está en [la ficha](referencias/animales.md).
 
-![El palomar, con las palomas en el borde](devlog/103-palomar.jpg)
+![El palomar, con las palomas en el borde](devlog/104-palomar.jpg)
 
 **El picoteo.** El modelo de la paloma no traía ese movimiento, y el de la gaviota tampoco. Los hicimos nosotros: inclinan el cuerpo sobre las patas, que quedan quietas, bajan el cuello y dan picotazos de a dos o tres.
 
@@ -2481,7 +2526,7 @@ La memoria es un solo bloque de 276 KB para 600 aves, que se pide al cargar. Con
 
 ### En el juego
 
-![Una bandada en el mercado, entre los puestos](devlog/103-mercado.jpg)
+![Una bandada en el mercado, entre los puestos](devlog/104-mercado.jpg)
 
 | Dónde | Cuántas |
 |---|---|
@@ -2491,7 +2536,7 @@ La memoria es un solo bloque de 276 KB para 600 aves, que se pide al cargar. Con
 | El palomar de la quinta | 36 palomas |
 | El matadero | 8 gaviotas |
 
-![La cornisa de la Recova](devlog/103-cornisa.jpg)
+![La cornisa de la Recova](devlog/104-cornisa.jpg)
 
 **Lo que se agregó al pasarlas:**
 - **Esquivan lo que en la página no estaba:** puestos, barriles, carretas y canastos. El juego los marca en el mapa de las aves al cargar.
