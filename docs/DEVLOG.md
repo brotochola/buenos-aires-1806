@@ -2864,11 +2864,52 @@ Facundo pidió (2/1/2027) que el personaje salte bien cuando corre con Shift, qu
 
 **Cómo se prueba.** `node pruebas/trepar.mjs` corre once casos en [el prototipo](../prototipos/trepar.html), en medio minuto. Mira a qué alto termina, que no pegue saltos y que nada se hunda en el piso. Con un golpe fuerte, el pie entra hasta 5 cm durante tres o cuatro cuadros.
 
-## 111. Chocarse contra un árbol
+## 111. Las lavanderas lavan
+
+Facundo: "las mujeres q estan cerca del rio, q les pasa? estan feas, no animadas.. no entiendo".
+
+Eran las lavanderas, pero usaban la misma estatua que las vendedoras del mercado: una mujer arrodillada que ofrece algo con la mano, sin huesos. Además estaban a unos 12 metros del agua.
+
+![Antes: dos estatuas lejos del agua](devlog/111-antes.jpg)
+
+Ahora tienen cuerpo. Friegan la ropa en una piedra, le pegan con una paleta, la levantan, la retuercen y vuelven a empezar. La vuelta dura 27 segundos y cada una va a su tiempo. Si uno les habla dejan todo, se sientan en los talones y miran a la cara. Quiénes eran y cómo lavaban, con las fuentes y lo que es supuesto: [referencias/lavanderas.md](referencias/lavanderas.md).
+
+![Una vuelta: friega, pega, levanta, retuerce y vuelve a la piedra](devlog/111-vuelta.jpg)
+
+**La tela.** La idea fue de Facundo: "hacer animacion de tela para cuando lavan ropa, pero una vez q la generamos bakeamos esa tela animada fisicamente". `taller/fregar.mjs` calcula una prenda de 1.024 puntos que choca con la piedra, las manos, la paleta y con ella misma. Guarda 12 cuadros por segundo, y el final empalma con el principio. Tarda 71 segundos, una sola vez. El juego lee el cuadro que toca y nada más. De la misma manera están hechas la ropa de la canasta (`ropa.mjs`) y la pollera de rodillas (`polleras.mjs`).
+
+**La orilla.** Facundo: "ahi donde estan esas chicas no hay agua, deberian estar mas cerca de la orilla". Un script buscó tosca pareja apenas arriba del río y con agua un metro más adelante. Quedaron de rodillas entre 8 y 14 cm arriba del nivel, con la piedra adentro. No pisan el desembarco ni la Aduana, que arma otro hilo.
+
+![En el juego, con calidad baja](devlog/111-juego.jpg)
+
+**Lo que salió mal.**
+- **La espalda.** El modelo de la mujer tiene borrado todo lo que tapa el rebozo. Al sacárselo para lavar quedaban agujeros, y de lejos peores. Ahora llevan un corpiño que se ajusta solo sobre el cuerpo (`cuerpos.mjs`), y las versiones de lejos salen de ese cuerpo ya cerrado.
+- **La ropa parecía crema.** Los primeros bollos eran bolas deformadas con ruido. Por eso se pasó a calcular telas.
+- **La tela flotaba a 6 cm de la mano derecha.** La calculé con los gestos puros, pero el juego los guarda a 12 posturas por segundo y arriba de la animación de estar parado. Ahora el taller usa el mismo clip que el juego, y al retorcer se aparta 1,6 cm como mucho.
+- **La paleta quedaba en el aire en algunos golpes**, hasta a 32 cm: caían entre dos posturas guardadas. Se corrieron para que caigan justo en una. Lo encontró la prueba.
+- **La página de prueba no terminaba de cargar.** Dibujaba un cuadro antes de preparar los materiales, y eso pone a `estreno.js` a trabajar de a dos por cuadro dibujado. Como no se dibujaba más, esperaba para siempre.
+
+**El sonido.** El golpe sonaba por su cuenta, con un reloj. Ahora suena cuando la paleta toca la ropa.
+
+**Números.**
+
+| Qué | Cuánto |
+|---|---|
+| Mover a las seis, con una de cerca | 0,17 ms por cuadro; el peor, 0,96 |
+| Triángulos del cuerpo de cada una: hasta 15 m, hasta 42 y más lejos | entre 45.000 y 70.000; entre 7.700 y 9.300; unos 2.000 |
+| Archivos nuevos | 3,0 MB, de los que 2,3 son la tela |
+
+Los milisegundos son de la máquina de la nube, que no tiene placa de video. Las estatuas no costaban nada de mover. **Falta medir los cuadros por segundo con placa.**
+
+**Lo que se probó.** `pruebas/lavanderas.mjs`, en el juego: que estén al borde del agua y sean sólidas, que pegue siete veces por vuelta y la paleta llegue a la ropa, que la tela siga a las manos, que contesten y después sigan, y que de noche no estén.
+
+**Dónde verlo suelto:** en `prototipos/lavanderas.html`, también en cámara lenta. [Un video de la vuelta](devlog/111-lavando.mp4).
+
+## 112. Chocarse contra un árbol
 
 Facundo preguntó (2/1/2027) qué tan difícil era que, al chocarse corriendo contra un árbol, el personaje se volviera un muñeco con física por un segundo y después recobrara la compostura.
 
-![El choque contra un tronco: cae de espaldas, queda en el piso y se levanta](devlog/111-choque.jpg)
+![El choque contra un tronco: cae de espaldas, queda en el piso y se levanta](devlog/112-choque.jpg)
 
 **Cómo funciona.**
 1. Si corre con Shift y se da de frente contra algo fijo o pesado, el cuerpo pasa a ser once piezas con peso, unidas en las articulaciones. Arrancan en la postura en que estaba, con la velocidad que traía.
@@ -2892,7 +2933,7 @@ Contra la gente no pasa. En primera persona tampoco: la caída arranca con la po
 
 Facundo mandó una captura trepando una tapia del campo: las manos asomaban por el medio de la tapia y los antebrazos la atravesaban.
 
-![Cinco momentos de la trepada de una tapia con tapa, de los dos lados: la cabeza y el pecho pasan por afuera y las manos se apoyan arriba](devlog/111-manos.jpg)
+![Cinco momentos de la trepada de una tapia con tapa, de los dos lados: la cabeza y el pecho pasan por afuera y las manos se apoyan arriba](devlog/112-manos.jpg)
 
 - **La tapia se ve con una tapa que sobresale 8 cm, y para la física era una caja lisa.** El borde que encontraba quedaba 6 cm más adentro que el que se ve. Ahora son dos cajas, la pared y la tapa.
 - **El borde se busca arriba de todo.** Un rayo a 5 cm de la cima mide hasta dónde sobresale una tapa o una cornisa, y las manos van ahí.
