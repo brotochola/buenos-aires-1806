@@ -2297,3 +2297,5 @@ Con la tuna no se nota diferencia. Con la pita, en el peor lugar, es un cuarto d
 **Los árboles tienen el mismo problema** (tarea 62) y no se tocaron. Se mira en [/prototipos/cercos.html](../prototipos/cercos.html): dos cercos, como era antes y como es ahora, y la cámara se aleja sola y vuelve.
 
 La primera versión de esa página no se entendía. Tenía tres cercos, una casilla que decía "catalejo" y ninguna pista de qué mirar. Facundo: "no me doy cuenta qué mirar". Una página de prueba tiene que decir arriba de todo qué hay que mirar y qué tendría que pasar.
+
+A Facundo le gustó: "está perfecto, metelo". Entró al juego el 2/1/2027.
