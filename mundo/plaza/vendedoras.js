@@ -48,5 +48,5 @@ export function ponVendedoras({ V, L, grita = () => { } }) {
     for (let i = 0; i < LUGARES; i++) { const l = LETRA[i]; if (!l.de) continue; l.t -= dt; if (l.t <= 0 || l.de.s.fuera) { l.de = null; grita({ i }); continue; } const s = l.de.s; V.donde(s, 'head', tt); const c = cos(l.de.gira), n = sin(l.de.gira), k = s.caja.scale.x; l.p.set(l.de.v.x + (tt.x * c + tt.z * n) * k, l.de.v.y + tt.y * k + .34, l.de.v.z + (tt.z * c - tt.x * n) * k); hay = true; }
     return hay;
   }
-  return { T, LETRA, cuadro, presentes(esta) { for (const w of T) { w.s.fuera = !esta(w.v.id); w.dano = -1; w.furia = 0; if (w.e !== ESPERA) { w.e = ESPERA; w.t = 0; w.gira = w.v.g; w.s.caja.rotation.y = w.v.g; V.clip(w.s, 'Vende_Espera'); } } for (let i = 0; i < LUGARES; i++) if (LETRA[i].de) { LETRA[i].de = null; grita({ i }); } } };
+  return { T, LETRA, cuadro, presentes(esta) { for (const w of T) { w.s.fuera = !esta(w.v.id); w.dano = -1; w.furia = w.s.enojo = 0; if (w.e !== ESPERA) { w.e = ESPERA; w.t = 0; w.gira = w.v.g; w.s.caja.rotation.y = w.v.g; V.clip(w.s, 'Vende_Espera'); } } for (let i = 0; i < LUGARES; i++) if (LETRA[i].de) { LETRA[i].de = null; grita({ i }); } } };
 }

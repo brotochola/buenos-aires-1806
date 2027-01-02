@@ -335,17 +335,16 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
 // iAnim = primer cuadro, cantidad de cuadros, fase y cuadros por segundo de cada persona. En las sombras, con los cuadros por segundo en negativo va sin la ropa que se mueve sola: esa sombra la hace su propia red (vestuario.js)
 export const tGente = { value: 0 };
 // La posa se calcula una vez por punto y sirve para el lugar y para la normal. huesos: cuantos mueven cada punto (a lo lejos alcanza con dos). saca: que se guarda adentro del cuerpo si va sin la ropa: 1, lo de arriba (_manto > 0); 2, tambien la pollera
-// mascara: donde dice que es rebozo. Los que van sin rebozo (sinManto, en vida.js) llevan el tinte en negativo, y ahi tambien se guarda
-export function animaEnPlaca(m, tH, extra, huesos = 4, saca = 0, mascara = '_manto') {
+export function animaEnPlaca(m, tH, extra, huesos = 4, saca = 0) {
   const antes = m.onBeforeCompile, clave = m.customProgramCacheKey(); m.onBeforeCompile = s => {
     antes?.(s); s.uniforms.tH = { value: tH }; s.uniforms.tG = tGente;
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-attribute vec4 iAnim,skinIndex,skinWeight;${saca ? 'attribute float _manto;attribute vec3 iManto;' : ''}${extra ? 'attribute vec3 iManto,iAbajo;varying vec3 vManto,vAbajo;' : ''}uniform highp sampler2D tH;uniform float tG;
+attribute vec4 iAnim,skinIndex,skinWeight;${saca ? 'attribute float _manto;' : ''}${extra ? 'attribute vec3 iManto,iAbajo;varying vec3 vManto,vAbajo;' : ''}uniform highp sampler2D tH;uniform float tG;
 mat4 huesoEn(int b,int f){vec4 x=texelFetch(tH,ivec2(b*3,f),0),y=texelFetch(tH,ivec2(b*3+1,f),0),z=texelFetch(tH,ivec2(b*3+2,f),0);return mat4(x.x,y.x,z.x,0.,x.y,y.y,z.y,0.,x.z,y.z,z.z,0.,x.w,y.w,z.w,1.);}
 mat4 pose_;bool pose_ya=false;mat4 posa(){if(pose_ya)return pose_;pose_ya=true;float c=mod(tG*abs(iAnim.w)+iAnim.z,iAnim.y),k=fract(c);int a=int(iAnim.x)+int(c),b=int(iAnim.x)+int(mod(floor(c)+1.,iAnim.y));mat4 m=mat4(0.);
  for(int i=0;i<${huesos};i++){float w=skinWeight[i];if(w>0.){int h=int(skinIndex[i]);m+=(huesoEn(h,a)*(1.-k)+huesoEn(h,b)*k)*w;}}pose_=m;return m;}`)
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal=normalize(mat3(posa())*objectNormal);')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed=(posa()*vec4(transformed,1.)).xyz;${saca ? `if(iAnim.w<0.&&${saca > 1 ? 'abs(_manto)' : '_manto'}>.5)transformed=vec3(0.,.9,0.);` : ''}${extra || saca ? `if(iManto.x<0.&&${mascara}>.5)transformed=vec3(0.,.9,0.);` : ''}${extra ? 'vManto=iManto;vAbajo=iAbajo;' : ''}`);
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed=(posa()*vec4(transformed,1.)).xyz;${saca ? `if(iAnim.w<0.&&${saca > 1 ? 'abs(_manto)' : '_manto'}>.5)transformed=vec3(0.,.9,0.);` : ''}${extra ? 'vManto=iManto;vAbajo=iAbajo;' : ''}`);
     if (extra) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vManto,vAbajo;').replace('mix(vec3(1.),tM,vM)', 'mix(mix(vec3(1.),vManto,max(vM,0.)),vAbajo,max(-vM,0.))');
   }; m.customProgramCacheKey = () => clave + 'N' + (extra ? 1 : 0) + huesos + (saca || ''); return m;
 }
