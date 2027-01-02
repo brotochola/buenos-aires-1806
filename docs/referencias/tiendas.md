@@ -33,14 +33,15 @@ El trapo en una caña, que se ve en las láminas de Vidal, es de las pulperías 
 | Pulpería | La esquina, el poste, los dinteles y la mercadería | Dónde cuelga cada cosa |
 | Almacén por mayor | Los barriles y los tercios de yerba cosidos en cuero | Que los dejaran en la vereda |
 | Botica | Los botes de loza en fila | Que no colgaran nada afuera |
-| Zapatería, sombrerería, platería, talabartería, librería | Que existían | Todo lo que se ve afuera |
+| Zapatería, sombrerería, platería, talabartería, librería, café, herrería, carpintería, hojalatería, panadería | Que existían | Todo lo que se ve afuera |
+| Pulpería de una sola puerta | La mercadería | Que las hubiera a media cuadra: las fuentes dicen "siempre en esquina". Van donde no quedaba una esquina libre cerca |
 
-También son supuestos los once letreros enteros (el texto, la letra y la tabla pintada), el color de las puertas, que las hojas abrieran hacia adentro y cómo estaba ordenado el cuarto.
+También son supuestos los letreros enteros (el texto, la letra y la tabla pintada), el color de las puertas, que las hojas abrieran hacia adentro cómo estaba ordenado el cuarto, y que de noche cerraran todos, también las pulperías.
 
 ## Lo que falta
 
 - Un bando de Buenos Aires sobre muestras o letreros. Se buscó y no apareció; lo más probable es que esté en los Acuerdos del Cabildo.
-- Herrería, sastrería, café, fonda, panadería y relojería: están en la lista de negocios, pero no tienen fachada hecha.
+- El sastre se ve como la tienda de ropa hecha, el relojero como el platero, el armero como el herrero y la fonda como el café: cambia solo el letrero.
 - Imágenes de referencia de Gemini: piden el Chrome de Facundo y esto se hizo en la nube.
 
 [1]: https://www.argentina.gob.ar/sites/default/files/del_mercado_a_la_pulperia_-_carlos_moreno.pdf
