@@ -79,7 +79,7 @@ await ponerCabildo({ pedido: pideCabildo(), escena: esc, tono: '#c9a06a', halo: 
 
 // ---------- el panel ----------
 // un lugar de cada clase: uno se para a 1,1 m del papel
-const VISTAS = {}, frente = (n, d = 1.15) => [PA.X[n] + PA.MX[n] * d, PA.Z[n] + PA.MZ[n] * d, Math.atan2(PA.MX[n], PA.MZ[n]), -.02], NOMBRES = { cabildo: 'Cabildo', fuerte: 'Fuerte', merced: 'La Merced', 'plaza-chica': 'Recova', aduana: 'Aduana', escalada: 'Altos de Escalada', esquina: 'Una esquina', pulperia: 'Una pulpería' };
+const VISTAS = {}, frente = (n, d = 1.15) => { let x = PA.X[n] + PA.MX[n] * d; const z = PA.Z[n] + PA.MZ[n] * d; if (PA.filas[n][1] === 'fuerte') x = clamp(x, 7.5, 10.4); /* en el Fuerte se pisa el puente: al costado esta el foso */ return [x, z, Math.atan2(x - PA.X[n], z - PA.Z[n]), -.02]; }, NOMBRES = { cabildo: 'Cabildo', fuerte: 'Fuerte', merced: 'La Merced', 'plaza-chica': 'Recova', aduana: 'Aduana', escalada: 'Altos de Escalada', esquina: 'Una esquina', pulperia: 'Una pulpería' };
 for (const k in NOMBRES) VISTAS[k] = [NOMBRES[k], 0, 0, 0, 0]; if (!VISTAS[C.v]) C.v = 'cabildo';
 function acomodaVistas() { for (const k in NOMBRES) { let n = -1; for (let i = 0; i < PA.N; i++) if (PA.filas[i][1] === k && PA.visto[i] && (n < 0 || PA.filas[i][8] > PA.filas[n][8] && PA.filas[i][8] <= dia)) n = i; VISTAS[k].n = n; if (n < 0) n = PA.filas.findIndex(f => f[1] === k); VISTAS[k].splice(1, 4, ...frente(n)); } }
 function ponDia(d) { dia = clamp(d, 0, ULTIMO); PA.ponDia(dia); acomodaVistas(); usa(); }
