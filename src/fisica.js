@@ -2,7 +2,7 @@
 // Aca viven el que camina, la gente que va y viene, la carreta y los objetos sueltos. El dibujo solo recibe posiciones.
 import RAPIER from './lib/rapier.js';
 import { joinSync, clock } from './lib/sab-polyfill/index.js';
-import { M, PIE, DIOS, ORBITA, OJOS, ALTO, detras, PUENTE, MAXG, MAXC, MAXB, PORB, ETAPAS_FISICA, T_FISICA, T_ENVIO, clamp, suave } from './datos.js';
+import { M, PIE, DIOS, ORBITA, OJOS, ALTO, detras, PUENTE, MAXG, MAXC, MAXB, PORB, CHOCAN, ETAPAS_FISICA, T_FISICA, T_ENVIO, clamp, suave } from './datos.js';
 import { suelo, piso, GRILLA, RIO, enElRio } from './terreno.js';
 import { choques, limite } from '../mundo/oeste/choques.js'; import { ARROYOS, RIACHUELO, enLaguna } from '../mundo/oeste/relieve.js';
 import { VECINOS, sale } from '../mundo/vida/vecinos.js';
@@ -191,6 +191,15 @@ const VIAJE = []; function viajan(L) {
     if (!v) { const b = mundo.createRigidBody(B.kinematicPositionBased().setTranslation(px, py, pz)); if (que === 1) { mundo.createCollider(C.cuboid(1.2, 1.5, 2.1).setTranslation(0, 1.5, 0), b); mundo.createCollider(C.cuboid(1.0, .75, 1.3).setTranslation(0, .75, 5), b); mundo.createCollider(C.cuboid(1.0, .75, 2.8).setTranslation(0, .75, 9.6), b); } else mundo.createCollider(que === 3 ? C.capsule(.6, .23).setTranslation(0, .83, 0) : C.cuboid(.34, 1.1, .95).setTranslation(0, 1.1, 0), b); v = VIAJE[i] = { b, si: true, x: 1e9, z: 0 }; }
     const p = { x: px, y: py, z: pz }, r = { x: 0, y: Math.sin(g / 2), z: 0, w: Math.cos(g / 2) }; if (!v.si) { v.si = true; v.b.setEnabled(true); } if (Math.hypot(px - v.x, pz - v.z) > 3) { v.b.setTranslation(p, true); v.b.setRotation(r, true); } v.b.setNextKinematicTranslation(p); v.b.setNextKinematicRotation(r); v.x = px; v.z = pz; }
 }
+// el puerto (mundo/playa/puerto.js) tambien lo mueve el dibujo, y llega por su columna. Cada lugar de la lista es siempre la misma cosa mientras el puerto anda; si cambia, se hace otro cuerpo
+const MUELLE = [], dP = { x: 0, y: 0, z: 0 }, dR = { x: 0, y: 0, z: 0, w: 1 }; let muelle = false; const FORMAS = [null, [[1.2, 1.3, 1.6, 0, 1.3, 0], [1.05, .8, 1.3, 0, .8, 3.3]], [[.34, 1.1, .95, 0, 1.1, 0]], null, [[.95, .6, 3.3, 0, .3, 0]]];
+function puerto() {
+  const C5 = S.cols.puerto; if (!C5[4] && !muelle) return; muelle = false;
+  for (let i = 0; i < CHOCAN; i++) { const o = i * 5, que = C5[o + 4]; let v = MUELLE[i]; if (v && v.que !== que) { if (v.si) { v.si = false; v.b.setEnabled(false); } if (que) { mundo.removeRigidBody(v.b); v = MUELLE[i] = null; } } if (!que) continue; muelle = true;
+    dP.x = C5[o]; dP.y = C5[o + 1]; dP.z = C5[o + 2]; dR.y = Math.sin(C5[o + 3] / 2); dR.w = Math.cos(C5[o + 3] / 2);
+    if (!v) { const b = mundo.createRigidBody(B.kinematicPositionBased().setTranslation(dP.x, dP.y, dP.z)); if (que === 3) mundo.createCollider(C.capsule(.6, .23).setTranslation(0, .83, 0), b); else for (const f of FORMAS[que]) mundo.createCollider(C.cuboid(f[0], f[1], f[2]).setTranslation(f[3], f[4], f[5]), b); v = MUELLE[i] = { b, que, si: true, x: 1e9, z: 0 }; }
+    if (!v.si) { v.si = true; v.b.setEnabled(true); } if (Math.abs(dP.x - v.x) + Math.abs(dP.z - v.z) > 3) { v.b.setTranslation(dP, true); v.b.setRotation(dR, true); } v.b.setNextKinematicTranslation(dP); v.b.setNextKinematicRotation(dR); v.x = dP.x; v.z = dP.z; }
+}
 // los animales que se tienen cerca: donde estan y cuanto ocupan lo dice el dibujo en cada cuadro (mundo/animales/bultos.js). Un cuerpo por lugar de la columna, que se crea la primera vez que hace falta
 const BICHO = new Array(MAXB).fill(null), BA = new Float32Array(MAXB * PORB), vB = { x: 0, y: 0, z: 0 }, qB = { x: 0, y: 0, z: 0, w: 1 }; function bichos() {
   const c = S.cols.bichos; for (let k = 0, o = 0; k < MAXB; k++, o += PORB) { let b = BICHO[k]; const hx = c[o + 4], hubo = BA[o + 4]; if (hx === 0) { if (hubo) { b.b.setEnabled(false); BA[o + 4] = 0; } continue; }
@@ -238,7 +247,7 @@ function carreta() { // dobla despacio; el boyero va al lado de la yunta. Si est
 // ---------- bucle: pasos fijos de 1/60. Si se atrasa recupera hasta cuatro; con la pestaña oculta descansa ----------
 let prox = 0, pasos = 0, tM = 0, tE = 0; const costo = new Float64Array(ETAPAS_FISICA.length), corta = k => { const t = performance.now(); costo[k] += t - tE; tE = t; }; // corta(k): lo que paso desde el corte anterior fue la etapa k
 function paso() {
-  tE = performance.now(); n++; if (busca) { hallando(); if (abajoEsta()) mundo.step(); } if (abajoEsta()) { bajoTierra(); cuerpoYCamara(); corta(0); pasos++; return; } /* arriba todo queda quieto hasta que uno vuelve */ if (!busca) { patea(); yo(); } cuerpoYCamara(); corta(0); gente(); corta(1); carreta(); bichos(); corta(2); mundo.step(); corta(3); ropa.paso(S.cols.vestidos, prox, G); corta(4); for (let i = 0; i < COSAS.length; i++) { const b = COSAS[i]; if (!b.isSleeping()) { if (b.translation().y < -25) b.setTranslation({ x: b.translation().x, y: suelo(b.translation().x, b.translation().z) + 1, z: b.translation().z }, true); escribe(b, i); } }
+  tE = performance.now(); n++; if (busca) { hallando(); if (abajoEsta()) mundo.step(); } if (abajoEsta()) { bajoTierra(); cuerpoYCamara(); corta(0); pasos++; return; } /* arriba todo queda quieto hasta que uno vuelve */ if (!busca) { patea(); yo(); } cuerpoYCamara(); corta(0); gente(); corta(1); carreta(); bichos(); puerto(); corta(2); mundo.step(); corta(3); ropa.paso(S.cols.vestidos, prox, G); corta(4); for (let i = 0; i < COSAS.length; i++) { const b = COSAS[i]; if (!b.isSleeping()) { if (b.translation().y < -25) b.setTranslation({ x: b.translation().x, y: suelo(b.translation().x, b.translation().z) + 1, z: b.translation().z }, true); escribe(b, i); } }
   MER?.lee(); TIR?.lee(); corta(5); pasos++;
 }
 function informaEnvio(c, dt) { // sab-polyfill lleva la cuenta de cada canal

@@ -76,6 +76,8 @@ Tres hilos: `principal.js` (teclado, mouse y menús) → `fisica.js` (Rapier, 60
 | Cabildo por dentro | `mundo/cabildo/`. Los cuartos, los huecos y las alturas están en `planta.js`; `npm run cabildo` rehace paredes, muebles y luz. Dónde está cada mueble lo dice `blender/cabildo/cosas.py`, y cada persona, `presentes.js`. `cabildo.js` lo baja cuando uno se acerca y dibuja solo los cuartos que se ven desde donde uno está (`ve`). Se mide con `u` (hacia el norte, desde el medio) y `v` (hacia adentro): `cab(u, v)`, de `mundo/tuneles/trazado.js`, lo pasa a metros del juego. **Si cambia el frente en `plaza.py`, va `npm run modelo` entero.** Prueba: `pruebas/cabildo.mjs`, que camina (`camina`) o saca fotos (`fotos`) |
 | Gente de la pulpería | `parroquianos.js` (quién es, dónde y qué tiene en la mano), `posturas.js` (cómo se sientan y qué hacen), `mundo/pulperia/ropa.*` |
 | Río y playa | `rio.js`, `playa.js`, `blender/barcos.py`, `blender/playa.py` |
+| El puerto | `mundo/playa/puerto.js`: las carretillas, los botes, los cargadores y los bultos, con los lugares en `LUGARES`. Los mueve el hilo de dibujo de a estados (`TIERRA`, `AL_AGUA`, `ESPERA`...), y la física los recibe por la columna `puerto`. Los gestos están en `puerto_gestos.js`, el camino pisado y el portón de la Aduana en `pisado.js`, y de dónde sale todo en [referencias/puerto.md](referencias/puerto.md). Se ve suelto en [el prototipo](../prototipos/puerto.html) |
+| La espuma alrededor de lo que toca el agua | `mundo/playa/espuma.js`: una imagen de 64 × 64 metros que acompaña a la cámara. Lo que toca el agua y no es gente ni animal se agrega con una función en `TOCAN` (`visor.js`). El agua la lee en `materiaRio()` (`materia.js`) |
 | Meterse al río | El fondo sale de `suelo()`, como todo. `RIO` y `CINTURA` están en `terreno.js`, el borde lo pone `limite()` en `choques.js`, y los anillos, `enElAgua()` en `rio.js` |
 | La bandera del Fuerte | `bandera.js`: el dibujo del paño y una tela de `tela_nucleo.js`, con sus ráfagas |
 | Campo, del centro a Flores | `mundo/oeste/` (ver abajo) |
@@ -141,6 +143,7 @@ node pruebas/ojo.mjs                      # que las calles en sombra se aclaren 
 node pruebas/huellas.mjs                  # cada marca cae abajo del pie que la hace, la carreta deja sus dos surcos, se borran de a poco y el piso no pasa de 16 imágenes. Con SALE=carpeta, fotos de los cuatro momentos
 node pruebas/pasos.mjs                    # cuánto patina el pie de cada uno al caminar. Con SALE=carpeta, fotos de costado y de atrás
 node pruebas/trepar.mjs                   # el salto a la carrera, las caídas y la trepada, en la página del prototipo: a qué alto termina, que no pegue saltos y que nada se hunda. Medio minuto
+node pruebas/puerto.mjs                   # el puerto, en la página del prototipo: 25 minutos simulados sin que nadie se trabe, y cuánta memoria pide. Menos de un minuto
 node pruebas/pies.mjs                     # cuánto se corre cada pisada del jugador al arrancar, frenar, girar y correr
 node pruebas/faldon.mjs                   # el saco del jugador: si las piernas lo atraviesan, si se dobla de más, si se queda quieto y cuánto cuesta
 node pruebas/calles.mjs                   # que en cada calle del centro se vea gente, que nadie aparezca ni desaparezca a la vista al caminar y correr, y que se pueda hablar con ellos
