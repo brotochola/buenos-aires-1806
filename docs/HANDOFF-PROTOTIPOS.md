@@ -23,7 +23,7 @@ Lo que quedó afuera ya no está en las páginas.
 | Totora, junco, carrizo, cardo de Castilla, cardo negro | La nueva: "me encantan" |
 | Rosa criolla y clavel | Van en **macetas que se puedan reusar** por la ciudad y las casas |
 | Diente de león | Al costado de los arroyos y los zanjones |
-| Ombú | El de hoy, más grande |
+| Ombú | El 31/12, el de hoy más grande. El 2/1/2027 vio tres y eligió el viejo y grande, uno solo para todo el juego |
 | Parra | La más liviana: la de hoy, con 1.836 triángulos contra 34.316 |
 | Madreselva, higuera, membrillo, tala, ceibo, tuna, lengua de vaca | Quedan como están |
 | Llantén, malva, lechuga | Afuera |
@@ -45,6 +45,7 @@ Lo que quedó afuera ya no está en las páginas.
 | [/prototipos/gallinas.html](http://localhost:8000/prototipos/gallinas.html) | Un patio de rancho, en primera persona, con 10 a 100 gallinas que andan en bandada y se escapan de uno y de los vecinos | `gallinas.html`, `ver_gallinas.js`, `patio.js` (qué hay en el patio) y [`mundo/animales/bandada.js`](../mundo/animales/bandada.js) (lo que hacen las gallinas: el juego usa el mismo archivo). Se prueba sin navegador con `node pruebas/bandada.mjs` |
 | [/prototipos/cuadra.html](http://localhost:8000/prototipos/cuadra.html) | Una cuadra del centro, con las paredes torcidas y los cantos redondos. Un botón muestra cómo era derecha. Usa las casas del juego, no una copia: lo que se cambie en `mundo/ciudad/` se ve acá | `cuadra.html`, `ver_cuadra.js` |
 | [/prototipos/quintas.html](http://localhost:8000/prototipos/quintas.html) | Las quintas con las casas calcadas de nuevo del plano, y un botón para ver cómo eran antes. Usa el campo del juego | `quintas.html`, `ver_quintas.js`, `antes/quintas.json` (las de antes; cuando Facundo las apruebe se puede borrar) |
+| [/prototipos/ombues.html](http://localhost:8000/prototipos/ombues.html) | El ombú, de cerca y de lejos, con una persona al pie. Con `?cual=a,b`, también su versión simple | `ombues.html`, `ver_ombues.js`. El modelo es el del juego |
 
 Lo que después va a usar el juego conviene escribirlo desde el principio en `mundo/`, y que la página lo tome de ahí, como hacen el pasto y las gallinas: así lo que se prueba es lo mismo que entra.
 
