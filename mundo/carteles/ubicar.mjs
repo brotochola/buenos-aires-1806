@@ -1,8 +1,8 @@
 // Busca en las paredes donde va cada cartel de la ciudad y lo guarda en mundo/carteles/ciudad.json.   npm run carteles   (cada vez que cambia el mapa o plaza.glb)
 // Tira rayos contra los mismos triangulos que se ven: plaza.glb y las casas que arma mundo/ciudad/casas.js. Un cartel va donde la pared es lisa en todo su ancho.
-import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { armar } from '../ciudad/casas.js'; import { suelo } from '../../src/terreno.js'; import { cruceDe } from '../oeste/relieve.js';
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { armar } from '../ciudad/casas.js'; import { suelo } from '../../src/terreno.js'; import { conTiendas } from '../tiendas/lugares.js'; import { cruceDe } from '../oeste/relieve.js';
 import { ESTE_OESTE, NORTE_SUR, LUGARES, TAM } from './nombres.js';
-const R = fileURLToPath(new URL('../..', import.meta.url)), lee = f => JSON.parse(fs.readFileSync(path.join(R, f))), mapa = lee('mundo/mapa/mapa.json');
+const R = fileURLToPath(new URL('../..', import.meta.url)), lee = f => JSON.parse(fs.readFileSync(path.join(R, f))), mapa = conTiendas(lee('mundo/mapa/mapa.json'), lee('mundo/tiendas/lugares.json'));
 
 // ---------- los triangulos, en casilleros de 4 m ----------
 const T = [], C = new Map(), LADO = 4, clave = (i, j) => i * 100003 + j;
@@ -14,6 +14,7 @@ const { bloques, PZ } = armar(mapa, suelo, (x, z) => cruceDe(x, z, 2)); for (con
 // las piezas repetidas (rejas, portales, balcones) y los faroles tapan pared: [x, y desde, y hasta, z, radio]
 const PIEZA = { reja: [0, 2.1, .85], reja_luz: [0, 2.1, .85], balcon: [-.3, 2.8, 1.25], portal: [0, 3.5, 1.3], portal_f: [0, 4.3, 1.4], puerta: [0, 2.9, .8], puerta_v: [0, 2.9, .8], puerta_a: [0, 2.9, .8] }, TAPA = [];
 for (const L of [lee('mundo/plaza/piezas.json'), PZ]) for (const k in PIEZA) for (const [x, y, z, , sx = 1, sy = 1] of L[k] || []) TAPA.push([x, y + PIEZA[k][0] * sy, y + PIEZA[k][1] * sy, z, PIEZA[k][2] * sx]);
+for (const k in PZ) if (k.startsWith('tienda_')) for (const [x, y, z] of PZ[k]) TAPA.push([x, y, y + 4.2, z, /pulperia(_i)?$|botica/.test(k) ? 2.5 : 1.9]); // los negocios, con lo que cuelga y su letrero
 for (const [x, y, z] of lee('mundo/plaza/faroles.json')) TAPA.push([x, y - .5, y + .8, z, .5]);
 const G = new Map(); TAPA.forEach(t => { const k = clave(Math.floor(t[0] / 8), Math.floor(t[3] / 8)); G.has(k) ? G.get(k).push(t) : G.set(k, [t]); });
 const tapado = (x, z, y0, y1, w) => { const i = Math.floor(x / 8), j = Math.floor(z / 8); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const t of G.get(clave(i + a, j + b)) || []) if (y1 > t[1] && y0 < t[2] && Math.hypot(t[0] - x, t[3] - z) < t[4] + w / 2) return true; return false; };

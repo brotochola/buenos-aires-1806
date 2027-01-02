@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>La Reconquista: la pantalla de carga, prototipo</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@0;1&display=swap"><link rel="stylesheet" href="../src/pagina/carga.css">
+<style>body{margin:0;background:#1b110a;height:100vh;overflow:hidden}#proto{position:fixed;z-index:20;right:14px;top:14px;display:flex;gap:8px;align-items:center;padding:7px 10px;font:13px/1 system-ui,sans-serif;color:#f3ead9;background:#241c14d9}#proto button{font:inherit;color:inherit;background:#46382a;border:1px solid #6b573f;padding:5px 9px;cursor:pointer}#proto button:is(:hover,:focus-visible){background:#6b573f}.limpio #proto{display:none}</style></head>
+<body>
+<div id="carga"><p id="ct" role="alert"></p></div>
+<div id="proto">Prototipo: la carga es simulada, 30 segundos <button id="menos" aria-label="Foto anterior">‹</button><button id="mas" aria-label="Foto siguiente">›</button><button id="otra">Empezar de nuevo</button></div>
+<script type="module" src="ver_carga.js"></script>
+</body></html>
