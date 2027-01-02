@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Los papeles de la calle</title>
+<link rel="stylesheet" href="panel.css">
+<style>
+  #carga { position: fixed; inset: 0; display: grid; place-items: center; font-size: 18px; color: #3a2f22 }
+  #panel h2 { font-size: 14px; margin: 14px 0 4px }
+  .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 5px } #dia { width: 100% !important; margin: 4px 0 8px } #pasa { margin: 0; color: #cdbfa8; min-height: 1.45em }
+  #hay { display: grid; gap: 4px } #panel #hay button { text-align: left } #panel #hay .nuevo { background: #a8672c; border-color: #dc9a55 } #panel button:disabled { opacity: .4; cursor: default }
+  #leer { position: fixed; left: 50%; bottom: 12vh; transform: translateX(-50%); padding: 8px 18px; font: 18px Alegreya, Georgia, serif; color: #f3ead9; background: #241c14e6; border: 1px solid #6b573f; border-radius: 6px; cursor: pointer }
+</style>
+<div id="carga">Pegando los papeles…</div>
+<div id="panel" hidden>
+  <h1>Los papeles de la calle</h1>
+  <nav><a href="./">Animales</a> <a href="gallinas.html">Gallinas</a> <a href="palomas.html">Palomas</a> <a href="plantas.html">Plantas</a> <a href="arboles.html">Árboles</a> <a href="cercos.html">Cactus</a> <a href="pasto.html">Pasto</a> <a href="cuadra.html">Cuadra</a> <a href="casas/">Casas</a> <a href="quintas.html">Quintas</a> <a href="ombues.html">Ombúes</a> <a href="lugares.html">Lugares</a> <a href="bajo.html">Bajo</a> <a href="arboledas.html">Arboledas</a> <a href="tiendas.html">Negocios</a> <b>Papeles</b> <a href="sonidos.html">Sonidos</a> <a href="lavanderas.html">Lavanderas</a></nav>
+  <h2 id="fecha"></h2>
+  <p id="pasa"></p>
+  <input id="dia" type="range" min="0" step="1" aria-label="Día">
+  <div class="opciones"><button id="antes">Cambio anterior</button><button id="despues">Cambio siguiente</button></div>
+  <h2>Qué hay pegado</h2>
+  <div id="hay"></div>
+  <h2>Dónde</h2>
+  <div class="opciones" id="lugares"></div>
+  <h2>Hora</h2>
+  <div class="opciones" id="horas"></div>
+  <table id="datos"></table>
+  <p id="ayuda">Arrastrá para mirar. <b>W A S D</b> para caminar, <b>Shift</b> para ir rápido, <b>E</b> para leer el que tenés enfrente, <b>coma</b> y <b>punto</b> para pasar de día, <b>H</b> para esconder este panel. En naranja, lo que se pegó ese día. Acá se atraviesan las paredes.</p>
+</div>
+<button id="leer" hidden></button>
+<script type="module" src="ver_papeles.js"></script>
+</html>

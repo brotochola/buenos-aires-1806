@@ -10,6 +10,7 @@
     "oeste": "node mundo/oeste/preparar.mjs && node mundo/oeste/taller/ubicar_ombues.mjs",
     "tuneles": "node mundo/tuneles/cavar.mjs && node mundo/tuneles/plano.mjs",
     "carteles": "node mundo/carteles/ubicar.mjs",
+    "papeles": "node mundo/papeles/pintar.mjs && node mundo/papeles/ubicar.mjs && node mundo/papeles/apoyar.mjs",
     "sonidos": "node mundo/sonido/armar.mjs crudos && node mundo/sonido/papel.mjs",
     "aves": "node mundo/animales/ubicar.mjs",
     "tiendas": "node mundo/tiendas/pinta.mjs && node mundo/tiendas/armar.mjs && node mundo/tiendas/tarjetas.mjs",

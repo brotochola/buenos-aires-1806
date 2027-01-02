@@ -63,6 +63,7 @@ Anotado el 1/1/2027 a pedido de Facundo. **No se empieza ninguna hasta que él l
 | 98 | **Miradores** sobre algunas azoteas | Desde el río la ciudad se ve baja y despareja, como en la acuarela de Pellegrini |
 | 100 | **Postes y zócalo de la Recova:** postes de madera cerca de los arcos. El zócalo negro es dudoso, porque sale de un cuadro de 1829 | Los postes están, y Facundo decidió si va el zócalo |
 | 99 | **Un candombe** de domingo, en un baldío del sur. Primero, buscar una fuente más cercana a 1806 | Está la fuente, y hay gente que toca y baila |
+| 118 | **Los periódicos.** Hay que averiguar dónde los vendían y qué hacía la gente después de leerlos: si los guardaban, los prestaban, los leían en voz alta o los usaban para envolver. Recién después se decide si van en la ciudad. El único de esos meses es el *Semanario de Agricultura*. Lo que ya se sabe está en la [cronología de impresos](../investigacion%20comercial%20y%20social%20de%201806/cronologia_impresos_papeles_buenos_aires_1806.md) | Las dos preguntas tienen respuesta con fuentes, y Facundo decidió si van |
 
 ## Para arreglar
 
@@ -95,7 +96,7 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **118**: los del 91 al 110 que no están acá los usan otras ramas. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **119**: los del 91 al 110 que no están acá los usan otras ramas. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).

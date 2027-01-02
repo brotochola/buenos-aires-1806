@@ -5,6 +5,8 @@
 
 > **Criterio general:** este documento distingue entre publicaciones públicas comprobadas, documentos oficiales de circulación restringida y reconstrucciones visuales hipotéticas. Que un documento tenga fecha no significa que se haya pegado en una pared o repartido entre vecinos.
 
+> **Corrección del 2 de enero de 2027:** los textos que acá figuran para el 28 de junio, el 30 de junio, el 4 de julio, el 10 de julio y el 14 de agosto no coinciden con las fuentes de época, o no se les encontró original. El reglamento de comercio es del 4 de agosto. Y falta el bando del 24 de junio. Los textos verificados están en [docs/referencias/papeles.md](../docs/referencias/papeles.md).
+
 ## Cómo leer esta cronología
 
 - **PÚBLICO / IMPRESO:** periódico, proclama o bando destinado a circular entre habitantes. La forma concreta de difusión (fijado en pared, pregonado, entregado en mano) se marca solo cuando hay respaldo.
