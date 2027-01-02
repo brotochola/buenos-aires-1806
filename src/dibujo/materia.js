@@ -96,10 +96,14 @@ varying vec3 wP;uniform float barro,cierto,t,vela,fiesta;uniform vec3 sol,solC,l
 uniform float kLuz;uniform vec2 lTop;
 #ifdef HORNO
 varying vec2 vHorno;uniform sampler2D tLuz;
+#ifdef TOPES
+flat varying float vTope;varying vec3 vDib;
+#endif
 #elif defined(HORNO_PISO)
 uniform sampler2D tLuzP;
 #else
 varying vec4 vSonA;varying vec3 vSonD;uniform highp sampler3D tAirA,tAirD;uniform vec3 airO,airT,airN;uniform vec4 uPul;
+#define CON_AIRE
 #endif
 #ifdef LUZ_V
 varying vec3 vLuzV;
@@ -145,8 +149,14 @@ vec3 desn(vec3 b,float k){vec2 q=(b.xy*2.-1.)*k;return vec3(q,sqrt(max(1.-dot(q,
 
 // aire: bruma mas densa abajo, teñida del lado del sol
 const AIRE = `{vec3 vv=wP-cameraPosition;float L=length(vv),a=max(cameraPosition.y+9.,0.)/26.,b=max(wP.y+9.,0.)/26.,k=abs(b-a)<.002?exp(-a):(exp(-a)-exp(-b))/(b-a);
- float f=1.-exp(-pow(fogDensity*L*(.35+.95*k),1.35));float s=pow(max(dot(vv/L,sol),0.),7.);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor+solC*s*.22*step(0.,sol.y),f);}`;
-const VERT = s => s.replace('#include <common>', '#include <common>\nvarying vec3 wP;flat varying vec3 cN;\n#ifdef HORNO\nvarying vec2 vHorno;\n#elif !defined(HORNO_PISO)\nvarying vec4 vSonA;varying vec3 vSonD;uniform sampler2D tSon;uniform vec2 lTop;\n#endif\n#ifdef LUZ_V\nattribute vec4 luzv;varying vec3 vLuzV;\n#endif\n#ifdef CAMPO\nattribute vec2 ext;varying vec2 vExt;\n#endif')
+ float f=1.-exp(-pow(fogDensity*L*(.35+.95*k),1.35));
+ #ifdef TOPES
+ f*=mix(.1,1.,smoothstep(25.,70.,L)); // adentro no hay bruma: con el ojo abierto en lo oscuro, se veia todo azul
+ #elif defined(CON_AIRE)
+ if(uPul.x>0.&&all(greaterThan(wP,airO))&&all(lessThan(wP,airO+airT)))f*=mix(.1,1.,smoothstep(25.,70.,L));
+ #endif
+ float s=pow(max(dot(vv/L,sol),0.),7.);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor+solC*s*.22*step(0.,sol.y),f);}`;
+const VERT = s => s.replace('#include <common>', '#include <common>\nvarying vec3 wP;flat varying vec3 cN;\n#ifdef HORNO\nvarying vec2 vHorno;\n#ifdef TOPES\nattribute vec4 tope;attribute vec3 dib;uniform vec4 cual;flat varying float vTope;varying vec3 vDib;\n#endif\n#elif !defined(HORNO_PISO)\nvarying vec4 vSonA;varying vec3 vSonD;uniform sampler2D tSon;uniform vec2 lTop;\n#endif\n#ifdef LUZ_V\nattribute vec4 luzv;varying vec3 vLuzV;\n#endif\n#ifdef CAMPO\nattribute vec2 ext;varying vec2 vExt;\n#endif')
   .replace('#include <fog_vertex>', `#include <fog_vertex>\n{vec4 w=vec4(transformed,1.);vec3 n=objectNormal;
   #ifdef USE_INSTANCING
   w=iM*w;n=mat3(iM)*n;
@@ -160,6 +170,9 @@ const VERT = s => s.replace('#include <common>', '#include <common>\nvarying vec
   #endif
   #ifdef HORNO
   vHorno=uv;
+  #ifdef TOPES
+  {float q=dot(tope,cual);q*=q;vTope=q*q;vDib=dib;}
+  #endif
   #elif !defined(HORNO_PISO)
   // sondas: luz horneada en 240 x 240 lugares del aire cada 1,25 m y a 4 alturas. Cada una guarda cuanta luz llega (A) y de que lado viene mas (D)
   {vec3 sP=wP+cN*.75;vec2 q=(sP.xz-vec2(-150.,-170.))/300.;vec2 b=smoothstep(vec2(0.),vec2(.03),q)*smoothstep(vec2(0.),vec2(.03),1.-q);q=clamp(q,.0021,.9979)*.25;float y=sP.y,a=y<.35?0.:y<1.7?(y-.35)/1.35:y<4.5?1.+(y-1.7)/2.8:min(2.+(y-4.5)/5.5,3.),i=min(floor(a),2.),r=floor(a+.5);
@@ -170,7 +183,10 @@ const VERT = s => s.replace('#include <common>', '#include <common>\nvarying vec
 // Mientras baja, o lejos de la plaza, se estima con el mapa de alturas
 const LUZ = `#include <lights_fragment_end>
  {vec3 B;bool fijas=true;
- #ifdef HORNO
+ #if defined(TOPES)
+ if(kLuz>.5){B=(exp2(texture2D(tLuz,vHorno).rgb*8.96867)-1.)*(lTop.x*vTope/500.);fijas=false;} // el Cabildo por dentro: cada cara esta guardada contra su propio maximo (blender/cabildo/hornear.py)
+ else B=lAb*.1;
+ #elif defined(HORNO)
  if(kLuz>.5){B=texture2D(tLuz,vHorno).rgb;
  // en lo mas oscuro, y sobre todo de noche bajo los arcos, la luz guardada vale menos de 30 sobre 255, y ahi la compresion de la imagen cambia el color de a saltos: los pilares quedaban con franjas amarillas, azules y rojas. Donde hay tan poca, el color es el del cielo; de dia, el tibio que rebota en la tierra
  vec3 po=vela>0.?lAb/max(dot(lAb,vec3(.3,.59,.11)),1e-5):vec3(1.20,1.,.76);B=mix(dot(B,vec3(.3,.59,.11))*sqrt(po),B,smoothstep(.05,.17,max(B.r,max(B.g,B.b))));B=llama(B*B*lTop.x);fijas=false;}
@@ -198,7 +214,8 @@ const LUZ = `#include <lights_fragment_end>
  #else
  B=kLuz>.5&&vSonA.w>.999?vec3(0.):lAb*(.25+.75*cielo(wP,nW))*(.8+.3*nW.y);if(kLuz>.5)B=mix(B,vSonA.rgb*max(1.+dot(nW,vSonD),.12),vSonA.w);
  // adentro de la pulperia la luz del aire es otra, mucho mas fina
- if(uPul.x>0.){vec3 q=(wP-airO)/airT;if(q.x>0.&&q.y>-.1&&q.z>0.&&q.x<1.&&q.y<1.&&q.z<1.){vec2 bo=((1.-q.xz)*airT.xz-.60)/.35;float k=smoothstep(0.,1.,min(bo.x,bo.y));q=(clamp(q,0.,1.)*(airN-1.)+.5)/airN;vec3 a=textureLod(tAirA,q,0.).rgb,d=textureLod(tAirD,q,0.).rgb*4.-2.;B=mix(B,a*a*uPul.y*uPul.w*max(1.+dot(nW,d),.10),k);if(k>.5)fijas=false;}}
+ if(uPul.x>0.){vec3 q=(wP+nW*(airT.x/(airN.x-1.)*.4)-airO)/airT; // un poco hacia afuera: si no, se colaba la luz del otro lado de la pared
+ if(q.x>0.&&q.y>-.1&&q.z>0.&&q.x<1.&&q.y<1.&&q.z<1.){vec2 bo=((1.-q.xz)*airT.xz-.60)/.35;float k=smoothstep(0.,1.,min(bo.x,bo.y));q=(clamp(q,0.,1.)*(airN-1.)+.5)/airN;vec3 a=textureLod(tAirA,q,0.).rgb,d=textureLod(tAirD,q,0.).rgb*4.-2.;float l=length(d),r=min(l*.5,.96),e=1.+2.*r,f=(1.-r)/(1.+r);B=mix(B,a*a*uPul.y*uPul.w*(f+(1.-f)*(e+1.)*pow(max(.5+.5*dot(nW,d)/max(l,1e-4),0.),e)),k);if(k>.5)fijas=false;}} // cuanto le toca a una cara segun para donde mira: con la cuenta derecha (1+n.d), lo que da la espalda a una ventana quedaba negro
  #ifdef LUZ_V
  B=vLuzV*vLuzV*uPul.z*uPul.w;fijas=false;
  #endif
@@ -234,7 +251,7 @@ export function conDatos(g, color, tono, ruina, n) {
 export function materia(nombre, base, tono, extra, horno) { // horno: el modelo trae el uv de las sombritas horneadas
   const [cl, a, mezcla = 0, fuerza = 1] = CLASE[nombre] || ['liso'];
   const m = new THREE.MeshStandardMaterial({ color: base, roughness: ASPERO[nombre] ?? .92, metalness: nombre === 'bronce' ? .75 : nombre === 'hierro' ? .35 : 0, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide });
-  if (extra) { const { flota, campo, ruina, junta, suelto, eje, alto, ...x } = extra; Object.assign(m, x); if (campo) m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; } if (horno) m.defines = { ...m.defines, HORNO: '' };
+  if (extra) { const { flota, campo, ruina, junta, suelto, eje, alto, ...x } = extra; Object.assign(m, x); if (campo) m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; } if (horno) m.defines = { ...m.defines, HORNO: '', ...(horno.cual ? { TOPES: '' } : {}) };
   if (nombre === 'ventana_luz') m.emissive.set('#ff9a3d');
   if (nombre === 'hoja' || nombre === 'junco') sinContacto(m);
   const hoja = nombre === 'hoja', P = k => `vec3(${T[k].p.join(',')})`, M = k => T[k].m.toFixed(2), en = (...l) => l.includes(a) ? 1 : 0;
@@ -261,6 +278,10 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
       ${cl === 'cal' ? (junta ? '' : 'uniform float afuera,ruina;') + 'uniform sampler2D a1,b1,a2,b2,a3,b3;' : cl === 'foto' ? 'uniform sampler2D a1,b1;uniform vec3 fP;uniform vec4 fK,fT;' : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       ${junta ? 'tono=vDato.rgb;afuera=step(.4999,vDato.a);ruina=(vDato.a-.5*afuera)/.49;' : ''}vec3 cara=normalize(${suelto ? 'cL' : 'cN'})*(gl_FrontFacing?1.:-1.);vec3 ta=abs(cara.y)>.985?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),cara)),bi=cross(cara,ta);${suelto ? 'vec3 dP=lP+corre;vec2 q=vec2(dot(dP,ta),dot(dP,bi));' : 'vec3 dP=wP;vec2 q=vec2(dot(wP-vAn,ta),dot(wP-vAn,bi))+fract(vAn.xz*.137)*40.;'}
+      #ifdef TOPES
+      if(vDib.z>.5){ta=vDib.z>1.5?vec3(-1.,0.,0.):vec3(0.,0.,-1.);bi=cross(cara,ta);q=vDib.xy;} // una boveda: el dibujo sigue la curva
+      #endif
+
       vec3 nt=vec3(0.,0.,1.);float h=.5;rug=roughness;oscuro=1.;const float flota=${extra?.flota ? '1.' : '0.'};float pie=${pie};const vec3 deCara=vec3(1.,${eje ? '0.' : '1.'},1.);
       ${cl === 'cal' ? `
       vec3 pint=diffuseColor.rgb;vec2 u1=q/${M('revoque')},u2=q/${M('cal')}+.37,u3=q/${M('roto')}+.11;
@@ -365,7 +386,7 @@ export function materiaCosa(orig, { propia = false, vert = false, metros = 1, mu
       .replace('#include <color_fragment>', `#include <color_fragment>\noscuro=1.;${propia ? 'diffuseColor.rgb*=vTin;' : ''}${mugre ? `diffuseColor.rgb=mugre(diffuseColor.rgb,wP,normalize(cN),${mugre.toFixed(2)},9.);` : ''}diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnW=normalize(inverseTransformDirection(normal,viewMatrix));')
       .replace('#include <lights_fragment_end>', LUZ + `
- if(uPul.x>0.&&all(greaterThan(wP,airO))&&all(lessThan(wP,airO+airT))){reflectedLight.indirectSpecular*=.12;vec3 V=normalize(cameraPosition-wP);float al=max(material.roughness*material.roughness,.012),n=2./(al*al)-2.;vec3 e=vec3(0.);for(int i=0;i<9;i++){vec3 d=uLla[i].xyz-wP;float r2=dot(d,d);d/=sqrt(r2);float nl=dot(nW,d);if(nl<=0.)continue;vec3 H=normalize(d+V);e+=min((n+8.)*.125*pow(max(dot(nW,H),0.),n),60.)*min(nl*4.,1.)*(.04+.96*pow(1.-max(dot(V,H),0.),5.))/(r2*.55+.35)*uLla[i].w;}
+ if(uPul.x>0.&&all(greaterThan(wP,airO))&&all(lessThan(wP,airO+airT))){reflectedLight.indirectSpecular*=.12;vec3 V=normalize(cameraPosition-wP);float al=max(material.roughness*material.roughness,.012),n=2./(al*al)-2.;vec3 e=vec3(0.);for(int i=0;i<9;i++){if(uLla[i].w<=0.)break;vec3 d=uLla[i].xyz-wP;float r2=dot(d,d);d/=sqrt(r2);float nl=dot(nW,d);if(nl<=0.)continue;vec3 H=normalize(d+V);e+=min((n+8.)*.125*pow(max(dot(nW,H),0.),n),60.)*min(nl*4.,1.)*(.04+.96*pow(1.-max(dot(V,H),0.),5.))/(r2*.55+.35)*uLla[i].w;}
   reflectedLight.directSpecular+=e*vec3(1.,.46,.135)*.61*uPul.w*mix(vec3(1.),diffuseColor.rgb*25.,metalnessFactor);}`).replace('#include <fog_fragment>', AIRE);
     if (propia) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 tinte;varying vec3 vTin;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvTin=tinte.rgb;').replace('#include <uv_vertex>', `#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv*=${(1 / metros).toFixed(4)};\n#endif\n#ifdef USE_NORMALMAP\nvNormalMapUv*=${(1 / metros).toFixed(4)};\n#endif`);
   }; m.customProgramCacheKey = () => 'c2' + (vert ? 'v' : '') + (propia ? 'p' + metros : '') + 'm' + mugre; return m;

@@ -8,7 +8,7 @@ async function lee(q) {
 }
 globalThis.self ??= globalThis; globalThis.ProgressEvent ??= class { };
 for (const x of L) {
-  const [q, c] = x.split(':'), g = await lee(q), r = g.scene, H = []; r.traverse(o => { if (o.isBone) H.push(o); }); r.updateMatrixWorld(true); const rep = H.map(h => h.matrixWorld.clone().invert()), clip = clipsDe(r, g.animations, [c])[0], mz = new THREE.AnimationMixer(r);
+  const [q, c] = x.split(':'), g = await lee(q), r = g.scene, H = []; r.traverse(o => { if (o.isBone) H.push(o); }); r.updateMatrixWorld(true); const rep = H.map(h => h.matrixWorld.clone().invert()), clip = (await clipsDe(r, g.animations, [c]))[0], mz = new THREE.AnimationMixer(r);
   const toma = (k, t) => { mz.stopAllAction(); mz.clipAction(k).reset().play(); mz.setTime(t); return H.map(h => [h.position.clone(), h.quaternion.clone()]); }, A = toma(g.animations.find(a => a.name === 'Idle_Loop'), .4), B = toma(clip, 0); mz.stopAllAction();
   R[x] = Array.from({ length: N + 1 }, (_, i) => { const t = i / N, k = t * t * (3 - 2 * t); H.forEach((h, e) => { h.position.lerpVectors(A[e][0], B[e][0], k); h.quaternion.slerpQuaternions(A[e][1], B[e][1], k); }); r.updateMatrixWorld(true); return Object.fromEntries(H.map((h, e) => [h.name, h.matrixWorld.clone().multiply(rep[e]).toArray().map(v => +v.toFixed(5))])); });
 }

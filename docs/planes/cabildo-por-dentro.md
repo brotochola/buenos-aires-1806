@@ -2,6 +2,15 @@
 
 Plan de la tarea 77 del [backlog](../BACKLOG.md). Qué se sabe del edificio y con qué certeza está en [la ficha del Cabildo](../referencias/cabildo.md); los números de cada cuarto, en [`mundo/cabildo/planta.js`](../../mundo/cabildo/planta.js).
 
+**Hecho el 1 de enero de 2027.** Cómo salió y cuánto cuesta, en el capítulo 87 del [devlog](../DEVLOG.md). Lo que terminó distinto de lo que dice este plan:
+
+- **El calabozo de abajo no es un cuarto más del Cabildo:** sigue siendo parte de los túneles. Se baja por la escalera del patio chico y en la puerta se aprieta la E.
+- **La gente son veintiuna personas,** no catorce.
+- **Dos calabozos están cerrados con candado,** con un preso atrás de la reja. A todos los demás cuartos se entra.
+- **Hay velas prendidas de día** en la capilla, la escalera y los cuartos del alcaide, que casi no tienen ventanas.
+
+Lo que sigue es el plan como se escribió.
+
 **Está cuando:** se recorre la planta baja y la Sala Capitular sin pantallas de carga, y al túnel se baja por el calabozo y no desde la puerta de la plaza.
 
 ## Cómo se entra

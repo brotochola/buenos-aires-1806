@@ -48,7 +48,7 @@ En la raíz están la página (`index.html`) y seis carpetas. No hay build: lo q
 | `carteles/` | Los nombres de calles y negocios, y en qué pared va cada uno |
 | `mapa/` | El mapa de 1806 en código, del río a Flores |
 | `tuneles/` | Los túneles: bajo el Cabildo, la Manzana de las Luces y la plaza. `trazado.js` tiene la red en números, y `cavar.mjs` saca de ahí las mallas con su luz, en piezas |
-| `cabildo/` | La planta baja del Cabildo, cuarto por cuarto. Todavía no se usa en el juego |
+| `cabildo/` | El Cabildo por dentro. `planta.js` tiene los cuartos en números, `levantar.mjs` saca de ahí las paredes, y `presentes.js` dice quién está en cada lugar |
 | `cielo/` | Estrellas reales y Vía Láctea, y el código que las arma |
 
 ### `recursos/`, `blender/` y `docs/`
@@ -74,6 +74,7 @@ npm install
 npm run modelo         # arma la plaza, calcula la luz de los cuatro momentos (unos 15 min) y achica
 npm run pulperia       # baja los muebles, arma la pulpería y calcula la luz de las velas (unos 5 min)
 npm run oeste          # pasa el mapa (mundo/mapa/mapa.json) al campo del juego
+npm run cabildo        # levanta el Cabildo por dentro, lo amuebla y calcula su luz (la luz sola, unos 5 min)
 npm run tuneles        # cava los túneles y dibuja los dos planos (un minuto y medio)
 npm run ver            # http://localhost:8000 (otro servidor no sirve: hacen falta las cabeceras de vercel.json)
 ```
@@ -85,6 +86,7 @@ npm run ver            # http://localhost:8000 (otro servidor no sirve: hacen fa
 | Recova | Largo, fondo (plano de 1867) y frente (Vidal) | Alturas |
 | Fuerte | Planta (plano de c. 1800) | Alturas, garitas, frentes interiores |
 | Cabildo | Once arcos y torre (Vidal) | Medidas |
+| Cabildo por dentro | La planta baja (1879) y los cinco calabozos (1784) | Alturas, puertas, escaleras, muebles, dónde queda la Sala Capitular y toda la gente ([ficha](docs/referencias/cabildo.md)) |
 | Túneles del Cabildo | Recorrido y anchos (planta de 1936 y excavación de 1991) | Altos, hondura de la cisterna y dónde estaba el calabozo |
 | Túneles bajo la plaza | Que hay galerías en la Manzana de las Luces | Todo lo demás: el que une el Cabildo con San Ignacio, la Catedral y el Fuerte es una licencia |
 | Catedral | Sin fachada, en ladrillo, con cúpula (Vidal) | Medidas |
@@ -105,6 +107,7 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 - Bandos de 1770 y 1777: [Gutenberg 53421](https://www.gutenberg.org/files/53421/53421-h/53421-h.htm).
 - Candilejas del Cabildo: [CORE 159293815](https://core.ac.uk/download/159293815.pdf). Calles y veredas: José Antonio Wilde, [Buenos Aires desde setenta años atrás](https://biblioteca.org.ar/libros/13067.pdf).
 - Muebles y cacharros de la pulpería: [Poly Haven](https://polyhaven.com/models) y [mint.gg](https://mint.gg/free-3d-models), CC0.
+- Muebles del Cabildo (sillones, armarios, arcones, candelabros, el marco, la rueca) y el damasco: [Poly Haven](https://polyhaven.com), CC0. Los cuadros son de dominio público, los dos en el Prado: *Carlos IV de rojo*, de Goya (1789), y *Cristo crucificado*, de Velázquez (1632).
 - Animales: [animaJS](https://github.com/maxliebscher/animaJS) 0.7.1, de Max Liebscher, MIT. El caballo y la vaca parten de modelos hechos con [Tripo Studio](https://www.tripo3d.ai/). Cambiamos colores, tamaños y posturas. De dónde sale cada movimiento está en su [THIRD_PARTY.md](https://github.com/maxliebscher/animaJS/blob/v0.7.1/THIRD_PARTY.md).
 - Naranjo, limonero, duraznero, sauce, pita, totora, junco, carrizo, cardos, rosa, caléndula, salvia, alfalfa, cebolla, habas y diente de león: [WeedsJS](https://github.com/maxliebscher/WeedsJS) 0.24.1, de Max Liebscher, MIT. Los avisos de las dos licencias están en [LICENCIAS.md](docs/LICENCIAS.md).
 - Objetos y animales de la versión anterior: [mint.gg](https://mint.gg/free-3d-models), CC0.
