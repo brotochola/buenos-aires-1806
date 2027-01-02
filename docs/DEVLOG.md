@@ -2175,4 +2175,4 @@ Facundo encontró una copia mucho mejor del plano del que salió nuestro mapa: e
 
 Son más casas y con más ventanas. En memoria serían unos 40 MB más de puntos, por cuenta y no por medida. **Faltan los cuadros por segundo en una computadora con placa de video** (tarea 107). Si pesa mucho, lo primero es una versión sin rejas ni tableros para las casas lejanas.
 
-Se mira en [/prototipos/quintas.html](../prototipos/quintas.html), con un botón para ver cómo era antes. `pruebas/alas.mjs` tira 204.206 rayos contra las casas de varias alas: no hay huecos ni alas sueltas.
+A Facundo le gustaron: "están geniales las quintas nuevas". Se mira en [/prototipos/quintas.html](../prototipos/quintas.html), con un botón para ver cómo era antes. `pruebas/alas.mjs` tira 204.206 rayos contra las casas de varias alas: no hay huecos ni alas sueltas.
