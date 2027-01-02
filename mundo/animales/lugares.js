@@ -1,0 +1,12 @@
+// Lee lugares.bin: que tan alto es todo en la plaza, la costa y las manzanas de alrededor, donde se puede caminar, y en que cornisas entra un bando de palomas. Lo arma ubicar.mjs.
+// Cada medio metro hay un byte: la altura de lo mas alto, de a E metros y redondeada para arriba, y en el ultimo bit, si ahi se camina a cielo abierto. Alrededor del palomar hay otra grilla igual, de 128 metros. Afuera de las dos manda el piso
+import { suelo } from '../../src/terreno.js';
+export const CAJA = { x0: -330, x1: 330, z0: -290, z1: 331 }, PASO = .5, ALTO = -10, E = .45; // ALTO: desde donde se cuenta la altura
+export async function lugares(bytes) { // bytes: el archivo, como viene
+  const b = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), [W, H, ns, np, px, pz, W2, H2] = new Int32Array(b, 0, 8), P = new Float32Array(b, 32, np * 3), Q = new Int16Array(b, 32 + np * 12, np), cuantos = new Int16Array(b, 32 + np * 14, ns), G = new Uint8Array(b, 32 + np * 14 + ns * 2, W * H), G2 = new Uint8Array(b, 32 + np * 14 + ns * 2 + W * H, W2 * H2), { x0, z0 } = CAJA, sitios = []; let k = 0;
+  for (let s = 0; s < ns; s++) { const n = cuantos[s], puestos = new Float32Array(n * 4); let x = 0, y = 0, z = 0; for (let i = 0; i < n; i++, k++) { const o = i * 4; x += puestos[o] = P[k * 3]; y += puestos[o + 1] = P[k * 3 + 1]; z += puestos[o + 2] = P[k * 3 + 2]; puestos[o + 3] = Q[k] / 5000; } x /= n; y /= n; z /= n; let r = 0; for (let i = 0; i < n; i++) r = Math.max(r, Math.hypot(puestos[i * 4] - x, puestos[i * 4 + 2] - z)); sitios.push({ x, y, z, r, de: 1, puestos }); }
+  const di = (px - x0) / PASO, dj = (pz - z0) / PASO; // donde empieza la otra grilla, contando cuadraditos desde la primera
+  const nivel = (i, j) => { if (i >= 0 && j >= 0 && i < W && j < H) return G[j * W + i] >> 1; const a = i - di, c = j - dj; return a >= 0 && c >= 0 && a < W2 && c < H2 ? G2[c * W2 + a] >> 1 : Math.ceil((suelo(x0 + i * PASO, z0 + j * PASO) - ALTO) / E); };
+  const abierto = (i, j) => { if (i >= 0 && j >= 0 && i < W && j < H) return (G[j * W + i] & 1) === 1; const a = i - di, c = j - dj; return a >= 0 && c >= 0 && a < W2 && c < H2 && (G2[c * W2 + a] & 1) === 1; };
+  return { sitios, mapa: { x0, z0, por: 1 / PASO, alto: ALTO, cada: E, nivel, libre: abierto }, techo: (x, z) => ALTO + E * nivel(Math.floor((x - x0) / PASO), Math.floor((z - z0) / PASO)), libre: (x, z) => abierto(Math.floor((x - x0) / PASO), Math.floor((z - z0) / PASO)) };
+}
