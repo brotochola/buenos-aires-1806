@@ -2967,6 +2967,12 @@ Facundo avisó que había animales que se podían atravesar, y pidió más gavio
 
 **Cómo se probó.** `pruebas/animales.mjs` corre derecho contra uno de cada especie. Perro, caballo, toro, vaca, ternero, buey, chancho, pavo, pato y oveja: no se entró en ninguno. Si uno aparece adentro de una vaca, puede salir caminando. **Falta la garza:** tiene caja, pero no apareció ninguna en la prueba.
 
+### La gente del campo
+
+Al revisar los animales apareció lo mismo con la gente. Los vecinos de la ciudad tienen cuerpo, porque los mueve la física. En el campo solo lo tenían los que juegan a la taba. Se atravesaba a los 12 que están parados, a los 4 que van a pie por el camino y a los 3 que guían los bueyes.
+
+Ahora van en la misma memoria que los animales, con sus propios 24 lugares, así muchos animales juntos no los dejan afuera. La caja es de 44 cm de ancho y 1,66 m de alto.
+
 ### Las gaviotas
 
 Había 28, todas enfrente de la plaza. Ahora son 706, en 83 bandos, a lo largo de toda la orilla. Están más juntas frente a la ciudad. Hudson cuenta que en invierno había muchas en la región; el número es un supuesto nuestro ([animales.md](referencias/animales.md)).
@@ -3083,19 +3089,61 @@ Facundo pidió (2/1/2027) averiguar cómo era el movimiento del puerto y llevarl
 
 **Lo que falta.** Medirlo con placa de video, conversar con la gente del puerto y que se oigan los remos. Tampoco está el camino hondo de la Aduana, con el jinete que frenaba los carros con el lazo: hay que tocar el terreno.
 
-## 116. Candombe en el barrio del Tambor
+## 116. La llegada: un cuarto y veinte naranjas
+
+Facundo pidió (2/1/2027) la historia del juego. Uno llega de Tucumán en carreta por el Camino Real, sin conocer a nadie. Le agradece al carretero, habla con la gente del camino, alquila un cuarto con la última plata y al día siguiente junta naranjas.
+
+Por ahora está en [su página](../prototipos/historia.html), para probarla antes de pasarla al juego. De punta a punta lleva unos diez minutos.
+
+![Arriba, la sala de doña Petrona Arce y el rancho de Rosa Cabral, de tarde. Abajo, el taller de Jaime Puig y el cuarto que alquila Petrona, a la mañana](devlog/116-casas.jpg)
+
+**Cómo funciona.**
+1. **La carreta** hace el último tramo, 39 segundos. Uno va sentado atrás de los bueyes. Con Espacio se saltea.
+2. **La gente.** Son ocho, con el mismo sistema de charla del juego. El libreto es `recursos/dialogos/llegada.ink`.
+3. **Las tres casas.** Se golpea y contestan de adentro. Una es de una viuda, otra de una parda libre que hace empanadas y la tercera de un tonelero catalán. Todas piden un peso por semana, ocho reales, que es lo que uno trae. Los dueños cuentan dónde comer y qué negocios hay.
+4. **Las naranjas.** Las que se alcanzan se encienden. Con E, el personaje se acomoda, estira el brazo y la agarra. Con veinte, don Cipriano paga tres reales y regala diez.
+5. **Lo que se lleva** se abre con la I. Las naranjas se pueden comer.
+
+![La mano llega a la naranja](devlog/116-naranja.jpg)
+
+![El inventario](devlog/116-bolsa.jpg)
+
+**Las casas se hacen con un script,** `npm run cuartos`, y vienen con la luz calculada para la mañana, la tarde y la noche. Tarda un minuto. Son 83 mil, 72 mil y 110 mil triángulos, y las tres pesan 13,1 MB. Los cantos de las paredes, las aberturas y las cornisas son redondos en la forma: el radio va de 3 cm en las cornisas a 7,5 en el adobe.
+
+![Las tres casas por afuera, y el viaje](devlog/116-afuera.jpg)
+
+**Qué es dato y qué no** está en [referencias/historia.md](referencias/historia.md). Alquilar cuartos de la propia casa era común, y muchas viudas vivían de eso. El precio y la paga son supuestos: no aparecieron los de 1806.
+
+**La fecha.** La había puesto en julio, con los ingleses adentro. Facundo aclaró que se llega una semana antes que ellos, así que el día 0 es el miércoles 18 de junio. Es el mismo calendario que usan los hilos de los vecinos y de los periódicos.
+
+**Lo que salió mal.**
+- **El pasto crecía adentro de las casas.** Ahora `reserva`, en `campo.js`, deja un lugar sin plantas.
+- **Los cuartos eran una cueva a la mañana.** La luz estaba bien calculada, pero el ojo se acostumbra a un cuarto con una ventanita y la pantalla no. Ahora la luz del día se sube adentro, sin tocar la de afuera.
+- **Manchas en las paredes.** Con 384 rayos por punto, unos le pegaban a la ventana y otros no. Con 1.200 quedaron lisas.
+- **Una raya de luz en un rincón** de lo de Petrona. Faltaba un pedazo de pared en la punta, y los costados de las puertas miraban para adentro del muro.
+- **Una charla que no terminaba nunca:** el libreto no se enteraba de que uno ya había alquilado. Ahora lo anota él mismo.
+
+**Los árboles blancos, también en el juego.** Mirando para el lado del sol, las copas a más de unos metros salían blancas, como florecidas. La foto de las hojas guarda el promedio de para dónde miran, y visto de costado ese promedio brillaba como un espejo. Se corrigió en `materia.js`.
+
+![Antes y después, desde el mismo lugar](devlog/116-naranjos.jpg)
+
+**Cómo se probó.** `node pruebas/historia.mjs` juega la historia entera, una vez con cada casa: las tres llegan al final con tres reales y diez naranjas. Los textos entran en 1024 × 768, 1280 × 720, 1920 × 1080, 2560 × 1440 y 2560 × 1080.
+
+**Falta medir en la computadora de Facundo.** Todo se hizo en la nube, sin placa de video: no se sabe a cuántos cuadros va, ni cuánto cuesta el cambio en los árboles.
+
+## 117. Candombe en el barrio del Tambor
 
 Facundo pidió gente tocando tambores de candombe en el barrio donde se hacía, con una grabación de tambores sin voces y tambores de la época. Lo investigado, con sus fuentes y lo que es supuesto, está en [candombe.md](referencias/candombe.md).
 
 **Qué hay.** Al atardecer y a la noche, en el fondo de una casa de Salta entre Chile y México: tres que tocan, dos parejas que bailan, seis que miran y un fogón para templar los cueros. Con los trece se puede hablar. A la mañana no están.
 
-![Al atardecer, en el juego](devlog/116-atardecer.jpg)
+![Al atardecer, en el juego](devlog/117-atardecer.jpg)
 
-![De noche](devlog/116-noche.jpg)
+![De noche](devlog/117-noche.jpg)
 
-![Los dos tambores parados, en el prototipo](devlog/116-manos.jpg)
+![Los dos tambores parados, en el prototipo](devlog/117-manos.jpg)
 
-[El video, con el sonido](devlog/116-candombe.mp4).
+[El video, con el sonido](devlog/117-candombe.mp4).
 
 **Cómo está hecho.**
 - **La música manda.** La grabación venía con la lista de golpes de cada tambor, anotada por los investigadores que la hicieron. `taller/toque.py` recorta 16 compases, los hace repetirse sin corte y guarda el segundo, la fuerza y la mano de cada golpe. En el juego las manos bajan para caer justo ahí, y los que bailan pisan en el pulso.
@@ -3106,7 +3154,7 @@ Facundo pidió gente tocando tambores de candombe en el barrio donde se hacía, 
 **Lo que salió mal.**
 - **Busqué tambores ya hechos.** Los libres que encontré tenían pintura, sogas o formas de ahora. Por eso son propios.
 - **Las manos parecían garras.** La animación de base trae los dedos cerrados. Se abrieron a mano.
-- **Algunos golpes estaban anotados dos veces,** a menos de 90 milésimas, y la mano temblaba. Se juntaron.
+- **Algunos golpes estaban anotados dos veces,** a menos de 90 milésimas: con una sola mano no se puede. Se juntaron.
 - **La prueba decía que con nadie se podía hablar.** Miraba la lista de la ciudad, y los del campo tienen otra.
 - **Abajo decía "Hablar con undefined".** La página saca del nombre interno de cada uno si es hombre o mujer, y no conocía los nombres nuevos. Lo mostró una foto. Ahora lo mira la prueba.
 
@@ -3115,7 +3163,7 @@ Facundo pidió gente tocando tambores de candombe en el barrio donde se hacía, 
 | Qué | Cuánto |
 |---|---|
 | Decidir qué hace cada uno de los trece | 0,01 a 0,02 ms por cuadro |
-| Mover a toda la gente cerca del patio, antes y después | 0,20 ms por cuadro sin el candombe y 0,28 con él |
+| Mover a toda la gente cerca del patio, antes y después | 0,20 ms por cuadro sin el candombe y 0,28 con él. En otra corrida, con la máquina ocupada, 0,30 y 0,57 |
 | Mezclar 28 sonidos a la vez, con el reloj puesto | 0,05 ms cada 2,7 |
 | Diferencia entre el sonido y las manos | 5 ms; 17 si el juego va 0,5 % más rápido |
 | Triángulos de los tres tambores y el banco | unos 11.700 de cerca y 350 desde 16 m |

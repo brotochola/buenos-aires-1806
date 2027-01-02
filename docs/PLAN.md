@@ -12,6 +12,13 @@ Lo que ya se decidió sobre el juego y no hay que volver a discutir. **Lo que fa
 - **Los sonidos son grabaciones reales:** nada de osciladores, filtros ni síntesis para fabricarlos (Facundo, 2/1/2027). Los mezcla un motor propio en un AudioWorklet.
 - **Antes de modelar algo de cero, buscar si ya existe un modelo libre y adaptarlo.** Catálogos en `blender/pulperia/baja.py`.
 
+## La historia (Facundo, 2/1/2027)
+- **Se llega en carreta desde Tucumán, por el Camino Real, una semana antes que los ingleses.** Quien juega no conoce a nadie. El día 0 es el miércoles 18 de junio de 1806: el desembarco fue el miércoles 25.
+- **Se alquila un cuarto en una de tres casas.** Cuestan lo mismo. Se paga la semana por adelantado, con la última plata: queda en cero.
+- **Al día siguiente se trabaja:** se juntan veinte naranjas, el dueño paga poco y regala diez.
+- **Las naranjas al alcance se encienden,** el personaje estira el brazo y las agarra, y van solas al inventario.
+- Por ahora, todo en texto.
+
 ## Licencias que Facundo aprobó
 - **El camino está acortado:** 1 km del fin de la ciudad a Miserere y 1,5 km de ahí a Flores. "Se me hace muy largo".
 - **Flores tiene plaza y capilla,** aunque en julio de 1806 no estaban.

@@ -63,10 +63,11 @@ export function prepara(j) {
   // un cerco no pasa por adentro de una casa
   const cerca = new Map(); for (const c of casas) { const r = Math.max(c.l, c.f) / 2 + 2; for (let a = Math.floor((c.x - r) / 32); a <= Math.floor((c.x + r) / 32); a++) for (let b = Math.floor((c.z - r) / 32); b <= Math.floor((c.z + r) / 32); b++) { const k = a * 4096 + b; if (!cerca.has(k)) cerca.set(k, []); cerca.get(k).push(c); } }
   // con la galeria, que sale del lado del frente (en las que dan a la calle, atras)
-  enCasa = (x, z, r) => { const L = cerca.get(Math.floor(x / 32) * 4096 + Math.floor(z / 32)); if (L) for (const c of L) { const s = Math.sin(c.g), k = Math.cos(c.g), dx = x - c.x, dz = z - c.z; let d; if (Math.abs(dx * k - dz * s) < c.l / 2 + r && (d = dx * s + dz * k) > -c.f / 2 - (c.atras || 0) - r && d < c.f / 2 + (c.sale || 0) + r) return c; } return null; };
+  enCasa = (x, z, r) => { for (const c of RESERVADOS) if (x > c.x0 - r && x < c.x1 + r && z > c.z0 - r && z < c.z1 + r) return c; const L = cerca.get(Math.floor(x / 32) * 4096 + Math.floor(z / 32)); if (L) for (const c of L) { const s = Math.sin(c.g), k = Math.cos(c.g), dx = x - c.x, dz = z - c.z; let d; if (Math.abs(dx * k - dz * s) < c.l / 2 + r && (d = dx * s + dz * k) > -c.f / 2 - (c.atras || 0) - r && d < c.f / 2 + (c.sale || 0) + r) return c; } return null; };
   setos = new Float32Array(S); for (let i = 0; i < S.length; i += 5) if (!enCasa(S[i], S[i + 1], .8)) punto(S[i], S[i + 1], 'setos', i); return D;
 }
 export let enCasa = () => null;
+const RESERVADOS = []; export const reserva = c => { RESERVADOS.push(c); }; // el lugar de una casa que no sale del mapa (mundo/historia/cuartos.js): ahi no crece pasto ni se planta nada. Se avisa antes de armar el campo
 export const enOmbu = (x, z, r) => { for (let i = 0; i < OMBUES.length; i += 4) { const a = OMBUES[i] - x, b = OMBUES[i + 1] - z; if (a * a + b * b < r * r) return true; } return false; }; // si cae a menos de r metros del pie de un ombu
 const enElClaro = (x, z) => (x - PALOMAR.x) ** 2 + (z - PALOMAR.z) ** 2 < PALOMAR.claro ** 2 || enYarda(x, z); // al lado del palomar no hay frutales, ni donde se baila el candombe
 // lo del interior de las manzanas del centro (mundo/ciudad/fondos.js). Lo manda la ciudad, antes de que alguien pida un pedazo
