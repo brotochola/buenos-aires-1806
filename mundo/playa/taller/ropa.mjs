@@ -1,0 +1,33 @@
+// La ropa que lavan: telas de verdad hechas un bollo. Cada una empieza extendida en el aire, se la junta con las manos hacia el medio y se la suelta; la tela choca con el piso y con ella misma, y quedan los pliegues.
+// En el juego no se calcula nada: se guarda donde quedo cada punto y cuanta luz del cielo le llega.
+//   node mundo/playa/taller/ropa.mjs      escribe mundo/playa/ropa.bin (unos segundos, sin navegador). VE=carpeta guarda ademas los puntos
+import fs from 'node:fs'; import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'; import { junta } from '../../vida/partes.js';
+const { max, min, hypot, floor, sin, cos, round, PI } = Math, HILO = .0125, GORDO = .0115;
+// n: puntos por lado. a, b: hasta donde la juntan (metros). pozo: el hueco de la canasta. s: el azar
+const TELAS = { bollo: { n: 46, a: .125, b: .085, s: 3 }, otro: { n: 46, a: .12, b: .09, s: 41 }, canasta: { n: 60, a: .15, b: .14, s: 11, pozo: [.175, .09] }, monton: { n: 60, a: .17, b: .13, s: 29 } };
+function cae(nombre) {
+  const { n, a, b, s, pozo } = TELAS[nombre], t0 = Date.now(), N = n * n, Q = new Float64Array(N * 3), A = new Float64Array(N * 3); let z = s * 7919; const azar = () => (z = (z * 16807) % 2147483647) / 2147483647, on = Array.from({ length: 7 }, () => [azar() * 26 - 13, azar() * 26 - 13, azar() * 6.3, .006 + azar() * .012]);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = (j * n + i) * 3, x = (i - (n - 1) / 2) * HILO, y = (j - (n - 1) / 2) * HILO; let h = .16; for (const [p, q, f, e] of on) h += e * sin(x * p + y * q + f); Q[k] = x; Q[k + 1] = h; Q[k + 2] = y; } A.set(Q);
+  const HA = [], HB = [], HL = [], HK = [], hilo = (i, j, x, y, k) => { if (x < 0 || y < 0 || x >= n || y >= n) return; HA.push(j * n + i); HB.push(y * n + x); HL.push(hypot(x - i, y - j) * HILO); HK.push(k); }; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { hilo(i, j, i + 1, j, 1); hilo(i, j, i, j + 1, 1); hilo(i, j, i + 1, j + 1, .5); hilo(i, j, i - 1, j + 1, .5); hilo(i, j, i + 2, j, .10); hilo(i, j, i, j + 2, .10); }
+  const M = 4096, cab = new Int32Array(M), sig = new Int32Array(N), C = .0125, hash = (x, y, w) => ((x * 73856093) ^ (y * 19349663) ^ (w * 83492791)) & (M - 1);
+  const choca = () => { cab.fill(-1); for (let i = 0; i < N; i++) { const h = hash(floor(Q[i * 3] / C), floor(Q[i * 3 + 1] / C), floor(Q[i * 3 + 2] / C)); sig[i] = cab[h]; cab[h] = i; }
+    for (let i = 0; i < N; i++) { const k = i * 3, X = floor(Q[k] / C), Y = floor(Q[k + 1] / C), Z = floor(Q[k + 2] / C); for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) for (let dz = -1; dz < 2; dz++) for (let j = cab[hash(X + dx, Y + dy, Z + dz)]; j >= 0; j = sig[j]) { if (j <= i) continue; const di = Math.abs(i % n - j % n), dj = Math.abs((i / n | 0) - (j / n | 0)); if (di < 2 && dj < 2) continue; const l = j * 3, x = Q[l] - Q[k], y = Q[l + 1] - Q[k + 1], w = Q[l + 2] - Q[k + 2], d = hypot(x, y, w); if (d >= GORDO || d < 1e-9) continue; const e = (GORDO - d) / d * .5; Q[k] -= x * e; Q[k + 1] -= y * e; Q[k + 2] -= w * e; Q[l] += x * e; Q[l + 1] += y * e; Q[l + 2] += w * e; } } };
+  const DT = 1 / 90, JUNTA = 170, PASOS = 420; for (let t = 0; t < PASOS; t++) {
+    const fr = t < JUNTA ? .97 : .93; for (let i = 0; i < N * 3; i++) { const v = (Q[i] - A[i]) * fr; A[i] = Q[i]; Q[i] += max(-.006, min(.006, v)) - (i % 3 === 1 ? (t < JUNTA ? 2.5 : 9.8) * DT * DT : 0); }
+    { const k = t < JUNTA ? 1 : t < 330 ? .5 : 0, u = min(1, t / JUNTA), R = n * HILO * .72; /* al final se la deja sola, y se abre un poco */ for (let i = 0; i < N; i++) { const q = i * 3, ra = a + (R - a) * (1 - u), rb = b + (R - b) * (1 - u), d = hypot(Q[q] / ra, Q[q + 2] / rb); if (d > 1) { const e = (1 - 1 / d) * .35 * k; Q[q] -= Q[q] * e; Q[q + 2] -= Q[q + 2] * e; } } }
+    for (let vez = 0; vez < 12; vez++) {
+      for (let h = 0; h < HA.length; h++) { const i = HA[h] * 3, j = HB[h] * 3, x = Q[j] - Q[i], y = Q[j + 1] - Q[i + 1], w = Q[j + 2] - Q[i + 2], d = hypot(x, y, w) || 1e-9, e = (d - HL[h]) / d * HK[h] * .5; Q[i] += x * e; Q[i + 1] += y * e; Q[i + 2] += w * e; Q[j] -= x * e; Q[j + 1] -= y * e; Q[j + 2] -= w * e; }
+      if (vez % 3 === 2) choca();
+      for (let i = 0; i < N; i++) { const k = i * 3; if (pozo) { const d = hypot(Q[k], Q[k + 2]); if (Q[k + 1] < pozo[1] && d > pozo[0]) { const e = pozo[0] / d; Q[k] *= e; Q[k + 2] *= e; } } if (Q[k + 1] < .004) { Q[k + 1] = .004; A[k] += (Q[k] - A[k]) * .95; A[k + 2] += (Q[k + 2] - A[k + 2]) * .95; } }
+    } }
+  // se alisa apenas, para que no se note la cuadricula
+  for (let vez = 0; vez < 4; vez++) { const o = Q.slice(), k = vez % 2 ? -.34 : .33; for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) { const q = (j * n + i) * 3; for (let e = 0; e < 3; e++) Q[q + e] += k * ((o[q + e - 3] + o[q + e + 3] + o[q + e - n * 3] + o[q + e + n * 3]) / 4 - o[q + e]); } }
+  // cuanto cielo ve cada punto: 40 rumbos, y tapa cualquier otro punto de la tela que quede a menos de medio hilo del rayo
+  const luz = new Uint8Array(N), D = Array.from({ length: 40 }, (_, i) => { const y = (i + .5) / 40, r = Math.sqrt(1 - y * y), g = i * 2.39996; return [cos(g) * r, y, sin(g) * r]; }); for (let i = 0; i < N; i++) { let ve = 0, tot = 0; for (const [x, y, w] of D) { tot += y; let tapa = false; for (let j = 0; j < N && !tapa; j++) { const X = Q[j * 3] - Q[i * 3], Y = Q[j * 3 + 1] - Q[i * 3 + 1], Z = Q[j * 3 + 2] - Q[i * 3 + 2], l = X * x + Y * y + Z * w; if (l < .016) continue; tapa = X * X + Y * Y + Z * Z - l * l < .00006; } if (!tapa) ve += y; } luz[i] = round(ve / tot * 255); }
+  { const o = luz.slice(); for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) { const q = j * n + i; luz[q] = (o[q] * 2 + o[q - 1] + o[q + 1] + o[q - n] + o[q + n]) / 6; } }
+  let alto = 0, largo = 0; for (let i = 0; i < N; i++) { alto = max(alto, Q[i * 3 + 1]); largo = max(largo, hypot(Q[i * 3], Q[i * 3 + 2])); } console.log(nombre.padEnd(8), N, 'puntos, alto', alto.toFixed(3), 'radio', largo.toFixed(3), ((Date.now() - t0) / 1000).toFixed(1), 's');
+  return { [nombre + '_p']: Int16Array.from(Q, x => round(x * 30000)), [nombre + '_l']: luz };
+}
+if (!isMainThread) parentPort.postMessage(cae(workerData)); else {
+  const L = Object.assign({}, ...await Promise.all(Object.keys(TELAS).map(q => new Promise((si, no) => { const w = new Worker(new URL(import.meta.url), { workerData: q }); w.once('message', si); w.once('error', no); }))));
+  const s = junta(L, { lados: Object.fromEntries(Object.entries(TELAS).map(([k, t]) => [k, t.n])) }), SALE = new URL('../ropa.bin', import.meta.url); fs.writeFileSync(SALE, s); console.log('mundo/playa/ropa.bin', round(s.length / 1024), 'KB'); }
