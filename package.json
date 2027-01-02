@@ -13,6 +13,7 @@
     "sonidos": "node mundo/sonido/armar.mjs crudos && node mundo/sonido/papel.mjs",
     "aves": "node mundo/animales/ubicar.mjs",
     "tiendas": "node mundo/tiendas/pinta.mjs && node mundo/tiendas/armar.mjs && node mundo/tiendas/tarjetas.mjs",
+    "iglesia": "python blender/iglesia/levantar.py && python blender/iglesia/cosas.py && python blender/iglesia/piso.py && python blender/iglesia/hornear.py 128",
     "ver": "node pruebas/servidor.mjs",
     "dev": "node pruebas/servidor.mjs",
     "start": "node pruebas/servidor.mjs"
