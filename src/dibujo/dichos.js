@@ -5,7 +5,7 @@
 //   D.momento(dia * 4 + k); D.mira(listas, esta, x, z, t) cinco veces por segundo; D.cuadro(dt, alto) despues de dibujar todo
 import * as THREE from '../lib/three.js';
 import { persona } from '../../mundo/vida/personas.js'; import { grupos, numero, voz, C } from '../../mundo/vida/dichos.js';
-export const OYE = 7, DEJA = 9, JUNTOS = 2.5, RUEDOS = 2; // a cuantos metros se empieza a oir y a cuantos se corta; a cuantos pueden estar los dos que conversan; cuantas charlas a la vez
+export const OYE = 7, DEJA = 9, JUNTOS = 3.1, RUEDOS = 2; // a cuantos metros se empieza a oir y a cuantos se corta; a cuantos pueden estar los dos que conversan; cuantas charlas a la vez
 const W = 768, H = 176, TOPE = 1400, CERCA = 40, LETRA = '700 %px Alegreya, Georgia, serif';
 export function creaDichos({ R, cam, B, avisa = () => {}, habla = () => {} }) {
   const esc = new THREE.Scene(), plana = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), geo = new THREE.PlaneGeometry(1, 1), v = new THREE.Vector3();
