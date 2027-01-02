@@ -2177,15 +2177,42 @@ Son más casas y con más ventanas. En memoria serían unos 40 MB más de puntos
 
 A Facundo le gustaron: "están geniales las quintas nuevas". Se mira en [/prototipos/quintas.html](../prototipos/quintas.html), con un botón para ver cómo era antes. `pruebas/alas.mjs` tira 204.206 rayos contra las casas de varias alas: no hay huecos ni alas sueltas.
 
-## 95. Iglesias y plazas, en su manzana
+## 95. Qué había en cada manzana
+
+Facundo pidió cruzar censos, registros y diarios para saber qué había en cada casa de la ciudad, y un mapa propio que lo diga. Está en [`prototipos/manzanas/`](../prototipos/manzanas/), con las mismas manzanas y coordenadas del juego. Nada de esto entró en el juego.
+
+![El mapa con los padrones cargados](devlog/95-manzanas.jpg)
+
+**Primera vuelta.** Desde la nube no se podía bajar el padrón entero: 22 comercios y casas, y 12 manzanas de 111 con algo. Facundo subió los dos textos completos.
+
+**Segunda vuelta.**
+
+| | Cantidad |
+|---|---|
+| Negocios y talleres con la manzana documentada | 105 |
+| Aproximados | 51 |
+| Supuestos: existieron, el lugar lo elegimos | 100 |
+| Manzanas con al menos uno que no es supuesto | 47 de 111 |
+| Oficios de 1778, con la cuadra estimada | 152 |
+
+- **Lo mejor que apareció:** los padrones de extranjeros de 1804, 1807 y 1809 anotan la manzana, y a veces la vereda y el dueño de casa. Dos relojeros en la misma manzana, tres plateros en los cuartos de los Niños Expósitos, dos figones frente al río.
+- **Lo que no dicen:** los negocios de españoles y criollos. El mapa exagera lo extranjero.
+- **Lo que costó:** cada alcalde numeraba sus manzanas a su manera. Se ordenaron con los edificios que nombran adentro. Hay tres números que no cierran.
+- **El de 1778:** el lector mezcló las columnas y separó nombres de oficios. Se estimó la cuadra por el orden de la lista. Tres lugares conocidos cayeron en la cuadra correcta.
+- **Los supuestos:** Facundo pidió que les eligiéramos lugar a los que se sabe que existían. Van con línea de puntos y cada uno dice el criterio. 59 son pulperías sin nombre.
+- **Para las fachadas:** `negocios.json` trae rubro, dueño, posición, a qué lado mira la puerta y cómo mostraban la mercadería. Sigue sin aparecer el texto de un cartel de 1806.
+
+Las fuentes, las deducciones y las dudas están en [comercios-por-manzana.md](referencias/comercios-por-manzana.md).
+
+## 96. Iglesias y plazas, en su manzana
 
 Las iglesias y los huecos de afuera del centro estaban puestos por la esquina donde hoy están o estuvieron, de memoria. Al ponerlos encima de los planos de época, muchos caían enfrente, o a una cuadra. Se movieron trece y se sumaron tres que faltaban: el hospital de los Betlemitas, la plaza de la Concepción y la Plaza Nueva.
 
-![San Telmo y la plaza de Monserrat, en tres planos y en el mapa. En rojo, las iglesias y los conventos](devlog/95-plano.jpg)
+![San Telmo y la plaza de Monserrat, en tres planos y en el mapa. En rojo, las iglesias y los conventos](devlog/96-plano.jpg)
 
 **El plano bueno llegó a mitad de camino.** El trabajo se hizo con un dibujo del plano de Giannini publicado en un diario, que alcanzaba para saber la manzana y nada más. Facundo encontró después la copia manuscrita, a color, de 1805: 5.161 puntos de ancho y 52 lugares numerados. Confirmó todos los cambios de manzana, y agregó el contorno de los mataderos del sur con sus tres casillas.
 
-![San Telmo, Monserrat, San Miguel, Santa Catalina, la Casa de Ejercicios y la Plaza Nueva](devlog/95-lugares.jpg)
+![San Telmo, Monserrat, San Miguel, Santa Catalina, la Casa de Ejercicios y la Plaza Nueva](devlog/96-lugares.jpg)
 
 **Qué cambió, además del lugar:**
 - **Cada iglesia mira a su calle.** Las del campo miraban siempre al este o al sur. Ahora el mapa lo dice (`hacia`).
@@ -2198,3 +2225,40 @@ Las fuentes, y qué es supuesto, en [lugares.md](referencias/lugares.md). Se mir
 **Lo que salió mal.** La primera vez, el centro de la plaza de Monserrat caía justo dentro de la plaza, y el mapa dejaba la manzana entera sin casas. Y en la esquina del atrio de las Capuchinas quedaba un poste blanco de 3,6 metros: era el relleno que tapa las rendijas entre dos casas.
 
 **Lo que cuesta,** contado sin placa de video: las casas de material del campo pasan de 1.345 a 1.349, los ranchos de 701 a 714 y los triángulos de 587.590 a 606.652 (3 % más). `pruebas/huecos.mjs` (1.942 casas) y `pruebas/alas.mjs` (196 casas de varias alas) no encuentran huecos. Los cuadros por segundo siguen sin medir (tarea 107).
+
+## 99. Los negocios, desde la calle
+
+Facundo pidió las fachadas de las tiendas de la ciudad, "si tenían carteles o letreros", y que primero fueran un prototipo. Hay once, en una cuadra del centro, en [/prototipos/tiendas.html](../prototipos/tiendas.html). **No están en el juego.** (El número salta al 99 para dejarles lugar a los pedidos de cambio que estaban abiertos.)
+
+![Nueve de los once](devlog/99-nueve.jpg)
+
+**¿Tenían letreros?** No apareció el texto de ninguno de 1806. Un negocio se reconocía por lo que colgaba o dejaba a la vista. Los primeros letreros escritos que aparecen son de los artesanos ingleses de la década de 1820. Qué es dato y qué es supuesto está en [tiendas.md](referencias/tiendas.md): en cinco de los once, todo lo que se ve afuera es supuesto. La página arranca sin letreros y un botón los pone.
+
+![La misma tienda, sin letrero y con letrero](devlog/99-letreros.jpg)
+
+**Cómo está hecho.**
+- Un negocio es un solo dato, `tienda: 'telas'`, en una casa del mapa. `casas.js` le abre un hueco en la pared al lado de la puerta de la casa, sin ventana ni zócalo, y deja anotado dónde va el local. La página escribe ese dato en su copia del mapa; en `mapa.json` no hay ninguno.
+- La pulpería y la botica van en la punta de la casa, con una puerta a cada calle. La pulpería, con el poste de madera que sostiene los dos dinteles.
+- Los locales vienen horneados: `armar.mjs` hace las formas y calcula cuánto cielo ve cada punto, así el cuarto se oscurece hacia el fondo sin ninguna luz nueva. `pinta.mjs` dibuja todas las telas, cueros, lomos de libro y letreros en una sola imagen. Los barriles, cajones, botijas y bancos son los escaneados de la pulpería.
+- Los letreros son una malla aparte: si no van, no se dibujan.
+
+![La pulpería, sin letrero y con letrero](devlog/99-pulperia.jpg)
+
+**Lo que salió mal.**
+- Las puertas abrían hacia la vereda y tapaban la mercadería: el giro tenía el signo al revés.
+- En la esquina aparecía un pilar blanco delante del poste. No era del local: es el relleno que cierra la manzana donde a las casas les falta un pedazo para llegar a la punta. Ahora no va donde hay un negocio de esquina.
+- Por la puerta del costado se veía una pared blanca: al cuarto de esquina le faltaba el segundo hueco.
+- Los ajos escaneados, de cerca, eran un bollo de papel. Se hicieron de nuevo, trenzados de a tres.
+- La primera versión de la pulpería pesaba 99.000 triángulos, por las botijas escaneadas de los estantes. Las del fondo ahora son torneadas.
+
+**Lo que cuesta,** contado sin placa de video:
+
+| | |
+|---|---|
+| Triángulos de cada local | de 5.040 (librería) a 31.464 (zapatería) |
+| Dibujos de cada clase de negocio | 3 o 4 con el letrero, más las sombras, sin importar cuántos haya de esa clase |
+| Archivos | 5,8 MB las formas y 1,2 MB las imágenes |
+| Hornear todo | 17 segundos con cuatro hilos |
+| La ciudad del juego, sin negocios | Idéntica: las 1.918 casas dan la misma suma antes y después del cambio |
+
+**Falta medir los cuadros por segundo en una computadora con placa de video.** Con los 256 negocios de la lista, sin una versión para lejos, serían casi 5 millones de triángulos: antes de pasarlo al juego hay que hacerla. También falta la puerta cerrada de noche, que la gente choque contra los mostradores, y seis rubros (tarea 111).
