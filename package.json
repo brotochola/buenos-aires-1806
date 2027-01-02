@@ -9,7 +9,8 @@
     "oeste": "node mundo/oeste/preparar.mjs && node mundo/oeste/taller/ubicar_ombues.mjs",
     "tuneles": "node mundo/tuneles/cavar.mjs && node mundo/tuneles/plano.mjs",
     "carteles": "node mundo/carteles/ubicar.mjs",
-    "tiendas": "node mundo/tiendas/pinta.mjs && node mundo/tiendas/armar.mjs",
+    "aves": "node mundo/animales/ubicar.mjs",
+    "tiendas": "node mundo/tiendas/pinta.mjs && node mundo/tiendas/armar.mjs && node mundo/tiendas/tarjetas.mjs",
     "ver": "node pruebas/servidor.mjs",
     "dev": "node pruebas/servidor.mjs",
     "start": "node pruebas/servidor.mjs"

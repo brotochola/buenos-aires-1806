@@ -57,7 +57,7 @@ const afina = () => esc.traverse(o => { if (o.isMesh && o.material?.userData?.ha
 // ---------- las casas ----------
 const TONO_ = '#b8452a', BASE = { teja: [.42, .17, .09], azotea: [.45, .30, .22] }, mats = {}, mapa = await (await fetch(SITIO + 'mundo/mapa/mapa.json')).json();
 // las del juego, tal cual
-const CIU = await ponerCiudad({ esc, materia, tono: TONO_, plantados: [], cambia: () => { R.shadowMap.needsUpdate = true; } }), DERECHA = new THREE.Group(); esc.add(DERECHA);
+const CIU = await ponerCiudad({ esc, materia, tono: TONO_, plantados: [], mapa, cambia: () => { R.shadowMap.needsUpdate = true; } }), DERECHA = new THREE.Group(); esc.add(DERECHA);
 // y las de antes, derechas: las mismas casas sin correr
 const junta = (L, k, T) => { let n = 0; for (const g of L) n += g[k].length; const o = new T(n); n = 0; for (const g of L) { o.set(g[k], n); n += g[k].length; } return o; };
 function malla(n, L) { const g = new THREE.BufferGeometry(), I = junta(L, 'i', Uint32Array); let a = 0, b = 0; for (const q of L) { for (let k = 0; k < q.i.length; k++) I[b + k] += a; a += q.p.length / 3; b += q.i.length; } for (const [k, de, t] of [['position', 'p', 3], ['normal', 'n', 3], ['color', 'c', 3], ['ext', 'e', 2]]) g.setAttribute(k, new THREE.BufferAttribute(junta(L, de, Float32Array), t)); g.setIndex(new THREE.BufferAttribute(I, 1));

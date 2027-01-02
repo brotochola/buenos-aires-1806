@@ -11,10 +11,11 @@ for (const [id, k] of [['que', 'que'], ['cuantos', 'n'], ['malla', 'malla'], ['m
 const FIJO = URLP.has('t') ? +URLP.get('t') : null, MIRA = URLP.get('mira')?.split(',').map(Number); // mira: para ver algo de cerca, ?mira=x,y,z en metros
 
 // ---------- lo que se baja, una sola vez ----------
+const deVuelo = (a, c) => a.clips.vuela && /^(aletea|planea)$/.test(c); // las dos partes del vuelo sueltas son para la bandada (palomas.html): acá va el vuelo entero
 const TROPA = [['pasta', 9], ['hoza', 9], ['picotea', 9], ['quieto', 3], ['alerta', 2], ['descansa', 2], ['paso', 5], ['trote', 2], ['galopito', 1], ['galope', 1], ['corre', 1], ['aletea', .5], ['revuelca', .5], ['rumia', 3], ['sentado', 3], ['duerme', 2], ['ladra', 1], ['jadea', 1], ['se_rasca', 1], ['se_lame', 2], ['olfatea', 3], ['come', 4], ['tierra', 1], ['rueda', 3]]; // que hace cada uno por su cuenta, y cuan seguido
 const NADIE_ENCIMA = ['descansa', 'revuelca', 'levanta'], GENTE = [...$('monta').options].map(o => o.value).filter(q => q && q !== 'varios'), CON_ORIGINAL = ['caballo', 'toro'];
 const animales = {}, trae = q => animales[q] ??= traeAnimal(FICHA[q].usa ?? q, CON_ORIGINAL.includes(q)), gente = {}, traeGente = q => gente[q] ??= traeJinete(q, recado); let recado = null;
-const elige = (clips, ensillado) => { const L = TROPA.filter(([c]) => clips[c] && !(ensillado && NADIE_ENCIMA.includes(c))); let t = Math.random() * L.reduce((a, [, p]) => a + p, 0); for (const [c, p] of L) if ((t -= p) <= 0) return c; return L[0][0]; };
+const elige = (clips, ensillado) => { const L = TROPA.filter(([c]) => clips[c] && !deVuelo({ clips }, c) && !(ensillado && NADIE_ENCIMA.includes(c))); let t = Math.random() * L.reduce((a, [, p]) => a + p, 0); for (const [c, p] of L) if ((t -= p) <= 0) return c; return L[0][0]; };
 
 // ---------- lo que se ve ----------
 let manadas = [], jefe = null, turno = 0, caja = 60, primera = true; const suelo = { x: 0, z: 0 }, enFamilia = () => $('que').value === 'todos';
@@ -27,7 +28,7 @@ async function armaUno(yo) {
   if (quien) $('recado').checked = true; limpia(); const manada = new Manada(a, n, recado), grande = Math.max(a.largo, .5); manadas = [manada]; esc.add(manada.grupo); caja = Math.max(grande * 9, Math.sqrt(n) * grande * 1.45);
   const clip = a.clips[URLP.get('clip')] ? URLP.get('clip') : 'quieto'; jefe = manada.suma({ clip, talle: f.talle, fase: +(URLP.get('fase') ?? 0), pelo: f.pelos[+(URLP.get('pelo') ?? 0)], recado: conRecado, jinete: quienes[0] });
   for (let i = 1; i < n; i++) { const c = elige(a.clips, conRecado), b = manada.suma({ recado: conRecado, jinete: quienes[i % quienes.length], x: azar(-caja, caja), z: azar(-caja, caja), rumbo: azar(-PI, PI), clip: c, talle: f.talle * azar(.93, 1.06), pelo: f.pelos[Math.floor(Math.random() * f.pelos.length)] }); b.dura = azar(2, 14); }
-  $('acciones').replaceChildren(...Object.keys(a.clips).filter(c => !a.clips[c].puente && !(conRecado && NADIE_ENCIMA.includes(c))).map(c => { const b = document.createElement('button'); b.textContent = NOMBRE_CLIP[c]; b.dataset.clip = c; b.onclick = () => hace(c); return b; }));
+  $('acciones').replaceChildren(...Object.keys(a.clips).filter(c => !a.clips[c].puente && !deVuelo(a, c) && !(conRecado && NADIE_ENCIMA.includes(c))).map(c => { const b = document.createElement('button'); b.textContent = NOMBRE_CLIP[c]; b.dataset.clip = c; b.onclick = () => hace(c); return b; }));
   const alto = a.alto * f.talle; CAM.min = Math.min(1.6, Math.max(.35, a.largo * .7)); const vista = { yaw: 1.25, pit: .16, d: Math.max(1.1, 7.5 * Math.min(1, Math.max(alto, a.largo * .45) / 1.4)) }; if (primera) camara(vista); else Object.assign(CAM, vista); primera = false; vuela = +(clip === 'vuela'); alza(0);
 }
 function hace(c) { manadas[0].hace(jefe, c); }

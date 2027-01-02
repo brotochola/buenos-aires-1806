@@ -4,13 +4,13 @@
 //   F.monta(b, 'mujer', 2)                lo ensilla y le pone alguien arriba; el numero cambia el color de la ropa. F.monta(b, 'nadie'): ensillado y solo
 //   F.hace(b, 'ladra')                    cambia de movimiento sin cortes
 //   F.cuelga(b, [cerca, lejos], mat)      algo que va prendido al lomo.  F.ata(b, [x, y, z]): devuelve una funcion que dice donde esta ahora ese punto del cuerpo
-//   b.guiada = true; F.lleva(b, 'corre', 1.4)   lo lleva otro, que dice que hace y a cuantos metros por segundo va: las gallinas (gallinas.js)
+//   b.guiada = true; F.lleva(b, 'corre', 1.4)   lo lleva otro, que dice que hace y a cuantos metros por segundo va: las gallinas (gallinas.js) y las palomas (palomas.js).  b.aire: a cuantos metros del piso vuela, para que su sombra se dibuje aunque a ella no se la vea
 //   b.fuera = true                        no existe por ahora: ni se dibuja ni se mueve.  b.fija = true: se queda en la postura que tiene
 //   F.empieza(b, 'descansa', .37)         arranca de cero con otra cosa, sin mezclar: para los que se mudan de lugar. El numero elige pelaje y tamaño, siempre los mismos
 //   F.gesto(b, 'lazo')                    el jinete hace otra cosa con el brazo al mismo compas del caballo, si ese andar la tiene grabada ('galopito_lazo'). F.gesto(b): vuelve a lo de siempre
 //   F.mano(b, 'der', o)                   deja en o donde esta ahora el puño del jinete: 'der' o 'izq'
 //   F.bulto(b)                            lo que ocupa, para la fisica
-// Las palomas, los patos y las ratas que caminan solos estan en sueltos.js, y las gallinas en gallinas.js
+// Los pavos, los patos y las ratas que caminan solos estan en sueltos.js
 // Los modelos salen de animaJS, de Max Liebscher (MIT). Los empaqueta prototipos/taller/animales_al_juego.mjs en fauna.bin.
 import * as THREE from '../../src/lib/three.js';
 import { GLTFLoader } from '../../src/lib/three.js';
@@ -20,7 +20,7 @@ import { cede } from '../../src/dibujo/detalle.js';
 import { ESPECIES, VIDAS } from './especies.js';
 import { enPlaca, sombraDe, conHuesos, huesoDe, prestada, texturaDe, fotosDePelaje, PELAJE, deAve, HASTA } from './posa.js';
 import { armaJinete, TALLE } from './jinetes.js';
-const NIVELES = ['cerca', 'medio', 'lejos'], CRUCE = .55, CON_CARA = 9, L = new GLTFLoader(), deMedio = THREE.DataUtils.fromHalfFloat; // CRUCE: segundos que tarda en pasar de un movimiento a otro. CON_CARA: hasta cuantos metros el jinete va con su modelo entero, de 50.000 triangulos
+const NIVELES = ['cerca', 'medio', 'lejos'], EN_SOMBRA = { cerca: 'cercaS', medio: 'medioS', lejos: 'lejosS' }, CRUCE = .55, CON_CARA = 9, L = new GLTFLoader(), deMedio = THREE.DataUtils.fromHalfFloat; // CRUCE: segundos que tarda en pasar de un movimiento a otro. CON_CARA: hasta cuantos metros el jinete va con su modelo entero, de 50.000 triangulos
 
 // las posturas y las telas vienen comprimidas: ver aprieta(), en animales_al_juego.mjs
 async function suelta(trozo, filas) { const P = new Uint8Array(await new Response(new Blob([trozo]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()), n = P.length / 2, W = n / filas, D = new Uint16Array(n); for (let c = 0, k = 0; c < W; c++) for (let i = 0, a = 0; i < filas; i++, k++) { const z = P[k] | P[n + k] << 8; a = a + (z >>> 1 ^ -(z & 1)) & 65535; D[i * W + c] = a; } return D; }
@@ -40,7 +40,7 @@ export async function cargaFauna({ datos: b, materiaGente, ropaDe, tintesDe, gen
   const comun = (m, tH, pelo, pelaje, lado) => { m = materiaGente(m, { cosa: true }); m.side = lado; if (m.map) m.map.anisotropy = 8; return { mat: enPlaca(m, tH, pelo, 0, pelaje), oscura: sombraDe(m, tH, pelo) }; };
   const especies = {}; for (const q in J.animales) { const d = J.animales[q], P = await suelta(trozo(q + '.pos'), d.filas), tH = texturaDe(P, d.huesos, d.filas), s = await escena(q + '.glb'), mallas = {}; let mat; const pelaje = PELAJE[q] ?? (d.ave ? deAve(d) : null);
     s.traverse(m => { if (!m.isMesh) return; m.material.name = 'fauna'; mat ??= comun(m.material, tH, true, pelaje && { ...pelaje, ave: !!d.ave }, d.ave ? THREE.DoubleSide : THREE.FrontSide); mallas[m.name] = [{ geo: conHuesos(m.geometry), ...mat }]; });
-    const escala = Math.min(1, Math.max(.24, d.largo / 2.4)); especies[q] = { q, ...d, andar: d.clips.paso ? 'paso' : 'galope', corre: ['galopito', 'galope'].find(c => d.clips[c]), P, tH, mallas, hasta: d.hasta ?? HASTA.map(x => x * escala), tandas: {}, radio: Math.max(.5, d.largo * .8) }; await cede(); } // un animal chico cambia de malla mas cerca: a 16 metros una gallina son veinte puntos de la pantalla
+    for (const c in d.clips) d.clips[c].pata ??= 0; const escala = Math.min(1, Math.max(.24, d.largo / 2.4)); especies[q] = { q, ...d, andar: d.clips.paso ? 'paso' : 'galope', corre: ['galopito', 'galope'].find(c => d.clips[c]), P, tH, mallas, hasta: d.hasta ?? HASTA.map(x => x * escala), tandas: {}, radio: Math.max(.5, d.largo * .8) }; await cede(); } // un animal chico cambia de malla mas cerca: a 16 metros una gallina son veinte puntos de la pantalla
   // el recado va atado a los huesos del caballo, asi que se mueve con sus mismas posturas
   const caballo = especies.caballo, recado = { mallas: {}, tandas: {}, radio: 2.4 }; let cuero, telaRecado; { const s = await escena('recado.glb'); s.traverse(m => { if (!m.isMesh) return; telaRecado = m.material; cuero ??= comun(m.material, caballo.tH, false, null, THREE.DoubleSide); recado.mallas[m.name] = [{ geo: conHuesos(m.geometry), ...cuero }]; }); }
   const apero = await escena('apero.glb'), cuerpos = {}, montados = {};
@@ -48,14 +48,14 @@ export async function cargaFauna({ datos: b, materiaGente, ropaDe, tintesDe, gen
   const filasTela = d => Object.values(d.clips).reduce((s, c) => s + Math.ceil(c.n / (c.quieto ? d.telas.cada : 1)), 1); for (const q in J.jinetes) await trae(q);
   // la misma persona con otra ropa es otro dibujo, pero usa los mismos puntos y las mismas posturas
   function vestido(quien, color) { const k = quien + color; if (montados[k]) return montados[k]; const c = cuerpos[quien], hechos = new Map(), viste = p => { const id = (p.de?.uuid ?? 'recado') + p.hondo; if (!hechos.has(id)) { const lejos = /^(lejos|puntito)$/.test(p.nombre), m = p.de ? ropaDe(quien, p.nombre, p.de, color, lejos) : materiaGente(telaRecado, { cosa: true }); if (m.map) m.map.anisotropy = 8; hechos.set(id, { oscura: sombraDe(m, c.tH, false, p.hondo), mat: enPlaca(m, c.tH, false, p.hondo, null, lejos ? tintesDe(quien, color) : null) }); } return hechos.get(id); }; return montados[k] = { quien, clips: c.clips, P: c.tH.image.data, huesos: c.tH.image.width / 3, gente: c.gente, tandas: {}, radio: 2.4, mallas: Object.fromEntries(NIVELES.map(n => [n, c.partes[n].map(p => ({ geo: p.geo, ...viste(p) }))])) }; }
-  const TANDAS = []; function tanda(que, nivel, sombra) { const k = nivel + (sombra ? 'S' : ''); let t = que.tandas[k]; if (!t) { const m = que.mallas[nivel]; if (!m?.length) return null; /* el caballo ensillado sin nadie, de lejos, no lleva riendas */ TANDAS.push(t = que.tandas[k] = new Tanda(m, grupo, que.radio, sombra)); } return t; }
+  const TANDAS = []; function tanda(que, nivel, sombra) { const k = sombra ? EN_SOMBRA[nivel] : nivel; let t = que.tandas[k]; if (!t) { const m = que.mallas[nivel]; if (!m?.length) return null; /* el caballo ensillado sin nadie, de lejos, no lleva riendas */ TANDAS.push(t = que.tandas[k] = new Tanda(m, grupo, que.radio, sombra)); } return t; }
   const prepara = que => { for (const n of NIVELES) tanda(que, n, false); for (const n of ['medio', 'lejos']) tanda(que, n, true); }; for (const q in especies) prepara(especies[q]); prepara(recado); // todas desde el principio, aunque esten vacias: asi sus programas se arman con la pantalla de carga puesta
 
   // ---------- la vida de cada uno ----------
-  const TODOS = [], p0 = new THREE.Vector3(), rueda = V => { let s = 0; for (const [, , , w] of V) s += w; let r = Math.random() * s; for (const v of V) if ((r -= v[3]) <= 0) return v; return V[0]; };
+  const TODOS = [], p0 = new THREE.Vector3(), p1 = new THREE.Vector3(), rueda = V => { let s = 0; for (const [, , , w] of V) s += w; let r = Math.random() * s; for (const v of V) if ((r -= v[3]) <= 0) return v; return V[0]; };
   function animal(t, clip = 'quieto', e = 1) {
     const E = ESPECIES[t], s = especies[E.usa || t], C = s.clips, talle = E.talle * e * (.94 + Math.random() * .1), caja = new THREE.Group(); caja.scale.setScalar(talle); caja.visible = false;
-    const b = { t, s, caja, talle, ritmo: 1 / Math.sqrt(talle / E.talle), pelo: E.pelos[Math.floor(Math.random() * E.pelos.length)], vida: VIDAS[clip] ?? null, anda: clip === 'paso', clip, A: C[clip], a: Math.random() * C[clip].n, B: C[clip], b: 0, k: 1, puente: false, quiere: null, falta: 0, vel: 0, guiada: false, cruce: .2, ult: new THREE.Vector3(NaN, 0, 0), fuera: false, fija: false, jinete: null, gA: '', gB: '', cosas: [], d: 1e9, ve: false, som: false, pisa: s.largo * talle > .6 ? .16 + s.largo * talle * .11 : 0 }; b.b = b.a; b.falta = 2 + Math.random() * 14; TODOS.push(b); return b; }
+    const b = { t, s, caja, talle, ritmo: 1 / Math.sqrt(talle / E.talle), pelo: E.pelos[Math.floor(Math.random() * E.pelos.length)], vida: VIDAS[clip] ?? null, anda: clip === 'paso', clip, A: C[clip], a: Math.random() * C[clip].n, B: C[clip], b: 0, k: 1, puente: false, quiere: null, falta: 0, vel: 0, guiada: false, aire: 0, cruce: .2, ult: new THREE.Vector3(NaN, 0, 0), fuera: false, fija: false, jinete: null, gA: '', gB: '', cosas: [], d: 1e9, ve: false, som: false, pisa: s.largo * talle > .6 ? .16 + s.largo * talle * .11 : 0 }; b.b = b.a; b.falta = 2 + Math.random() * 14; TODOS.push(b); return b; }
   function empieza(b, clip, h) { const E = ESPECIES[b.t], C = b.s.clips; if (h !== undefined) { b.pelo = E.pelos[Math.floor(h * 97 % 1 * E.pelos.length)]; b.talle = E.talle * (.93 + h * 31 % 1 * .12); b.caja.scale.setScalar(b.talle); } b.vida = VIDAS[clip] ?? null; b.anda = false; b.clip = clip; b.A = b.B = C[clip]; b.a = b.b = Math.random() * b.B.n; b.k = 1; b.puente = false; b.quiere = null; b.falta = 2 + Math.random() * 14; return b; }
   function anda(b, si, clip) { b.anda = si; if (si) { b.vida = null; b.ult.copy(b.caja.position); return; } b.vida = VIDAS[clip] ?? null; b.falta = 3 + Math.random() * 6; hace(b, clip); } // el que camina de a ratos: ver sueltos.js
   // Las patas apoyan en la misma parte del paso cualquiera sea el andar (pata: en que parte del movimiento apoya la primera). Un cambio no empieza hasta que termina el anterior: si no, pega un salto
@@ -94,20 +94,22 @@ export async function cargaFauna({ datos: b, materiaGente, ropaDe, tintesDe, gen
     for (const q of P) if (a <= z ? q.f > a && q.f <= z : q.f > a || q.f <= z) f(b, M[0] * q.x + M[8] * q.z + M[12], M[2] * q.x + M[10] * q.z + M[14], Math.atan2(M[8], M[10])); } }
 
   // ---------- en cada cuadro ----------
-  const colgadoDeAlgoApagado = o => { for (o = o.parent; o; o = o.parent) if (!o.visible) return true; return false; }; let faroles = [];
+  const colgadoDeAlgoApagado = o => { for (o = o.parent; o; o = o.parent) if (!o.visible) return true; return false; }; let faroles = []; const van = []; // los que se dibujan en este cuadro. La lista no se achica nunca: cuantos sirven lo dice nv
+  function junto(p) { for (let i = 0; i < faroles.length; i++) { const f = faroles[i], x = p.x - f.x, z = p.z - f.z; if (f.id !== null && x * x + z * z < 100) return true; } return false; }
   function actualiza(dt, ojo) {
-    for (const t of TANDAS) t.n = t.alFarol = 0; const van = [];
+    for (const t of TANDAS) t.n = t.alFarol = 0; let nv = 0;
     for (const b of TODOS) { if (b.fuera || !b.caja.parent || colgadoDeAlgoApagado(b.caja)) { b.caja.visible = b.ve = b.som = false; b.d = 1e9; continue; }
       b.caja.updateWorldMatrix(true, false); p0.setFromMatrixPosition(b.caja.matrixWorld); const d = b.d = p0.distanceTo(ojo), alto = b.s.alto * b.talle + (b.jinete ? .9 : 0), r = b.s.radio * b.talle + (b.jinete ? .4 : 0); if (d > A.genteNada * Math.min(1, .3 + b.s.largo * .5)) { /* una gallina a mas de 130 metros no llega a dos puntos de la pantalla */ b.caja.visible = b.ve = b.som = false; if (b.anda) b.ult.copy(p0); continue; }
-      avanza(b, dt); b.ve = entra(p0.x, p0.y + alto * .5, p0.z, Math.max(r, alto * .6)); b.som = d < A.sombraAnimales * Math.min(1, .35 + b.s.largo * .3) && (b.ve || daSombra(p0, alto)); b.caja.visible = b.cosas.length > 0 && (b.ve || b.som); if (!b.ve && !b.som) continue;
-      b.alFarol = b.som && faroles.some(f => f.id !== null && (p0.x - f.x) ** 2 + (p0.z - f.z) ** 2 < 100); van.push(b);
+      avanza(b, dt); b.ve = entra(p0.x, p0.y + alto * .5, p0.z, Math.max(r, alto * .6)); b.som = d < A.sombraAnimales * Math.min(1, .35 + b.s.largo * .3) && (b.ve || daSombra(b.aire ? p1.set(p0.x, p0.y - b.aire, p0.z) : p0, alto + b.aire)); b.caja.visible = b.cosas.length > 0 && (b.ve || b.som); if (!b.ve && !b.som) continue;
+      b.alFarol = b.som && junto(p0); van[nv++] = b;
       for (const c of b.cosas) { c.m.geometry = d > 16 ? c.lejos : c.cerca; hueso(b, lomo, c.m.matrix).multiply(c.desde); c.m.matrixWorldNeedsUpdate = true; } }
     // los que estan al lado de un farol que hace sombra van primeros en la lista de sombras: esa sombra se dibuja aparte, con esos solos (sombraFaroles, en visor.js)
-    for (const cerca of [true, false]) { for (const b of van) if (b.alFarol === cerca) pinta(b); if (cerca) for (const t of TANDAS) t.alFarol = t.n; } for (const t of TANDAS) { t.sube(); for (const I of t.I) I.userData.alFarol = t.alFarol; }
+    for (let i = 0; i < nv; i++) if (van[i].alFarol) pinta(van[i]); for (const t of TANDAS) t.alFarol = t.n; for (let i = 0; i < nv; i++) if (!van[i].alFarol) pinta(van[i]); for (const t of TANDAS) { t.sube(); for (const I of t.I) I.userData.alFarol = t.alFarol; }
   }
-  function pinta(b) { const M = b.caja.matrixWorld.elements, { s, d, jinete: j } = b, i = d < s.hasta[0] ? 0 : d < s.hasta[1] ? 1 : 2, pon = (que, nivel, sombra, e) => { const t = tanda(que, nivel, sombra); if (!t) return; if (que === j) { const a = suyo(j, s, b.A, b.gA), z = suyo(j, s, b.B, b.gB); t.pon(M, e, a, b.a / b.A.n * a.n, z, b.b / b.B.n * z.n, null, false, b.k); } else t.pon(M, 1, b.A, b.a, b.B, b.b, b.pelo, !!j, b.k); };
-    if (b.ve) { pon(s, NIVELES[i], false); if (j) { pon(recado, NIVELES[i], false); pon(j, i === 0 && d > CON_CARA && j.quien !== 'nadie' ? 'medio' : NIVELES[i], false, 1 / TALLE); } }
-    if (b.som) { const n = d < 14 ? 'medio' : 'lejos'; pon(s, n, true); if (j) { pon(recado, n, true); pon(j, n, true, 1 / TALLE); } } }
+  function pone(b, que, nivel, sombra, e) { const t = tanda(que, nivel, sombra); if (!t) return; const M = b.caja.matrixWorld.elements, j = b.jinete; if (que === j) { const a = suyo(j, b.s, b.A, b.gA), z = suyo(j, b.s, b.B, b.gB); t.pon(M, e, a, b.a / b.A.n * a.n, z, b.b / b.B.n * z.n, null, false, b.k); } else t.pon(M, 1, b.A, b.a, b.B, b.b, b.pelo, !!j, b.k); }
+  function pinta(b) { const { s, d, jinete: j } = b, i = d < s.hasta[0] ? 0 : d < s.hasta[1] ? 1 : 2;
+    if (b.ve) { pone(b, s, NIVELES[i], false, 1); if (j) { pone(b, recado, NIVELES[i], false, 1); pone(b, j, i === 0 && d > CON_CARA && j.quien !== 'nadie' ? 'medio' : NIVELES[i], false, 1 / TALLE); } }
+    if (b.som) { const n = d < 14 ? 'medio' : 'lejos'; pone(b, s, n, true, 1); if (j) { pone(b, recado, n, true, 1); pone(b, j, n, true, 1 / TALLE); } } }
   // en que listas de sombra esta un animal, para la luz de los faroles (alrededor, en visor.js)
   const enSombra = b => { const n = b.d < 14 ? 'medio' : 'lejos'; return (b.jinete ? [b.s, recado, b.jinete] : [b.s]).flatMap(q => tanda(q, n, true)?.I ?? []); };
   return { animal, monta, hace, lleva, gesto, mano, empieza, anda, bulto, cuelga, ata, actualiza, pisadas, enSombra, TODOS, grupo, conFaroles(l) { faroles = l; }, sombras: () => TANDAS.filter(t => t.I[0].castShadow).flatMap(t => t.I),
