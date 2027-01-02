@@ -67,6 +67,7 @@ export const COLUMNAS = {
   muneco: { len: 80, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },       // el cuerpo cuando cae como un muñeco (muneco.js): once piezas de 7 numeros, y cuanto se corre el cuerpo de donde cuelga la camara (x, z)
   postura: { len: 84, type: 'f32', writer: 'pinta', readers: ['fisica'] },                  // de ida: la postura con que se lo esta dibujando, para arrancar la caida. Si sirve (0 o 1), donde estaba (x, y, z) y las once piezas
   gente: { len: MAXG * 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },  // x y z giro
+  hace: { len: MAXG * 4, type: 'i16', stride: 4, writer: 'fisica', readers: ['pinta'] },   // que hace cada uno, cuantas veces empezo algo, con quien charla y si es el que habla (haceres.js)
   carro: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },         // la carreta en viaje: x y z giro
   cosas: { len: MAXC * 7, type: 'f32', stride: 7, writer: 'fisica', readers: ['pinta'] },  // x y z + cuaternion
   fruta: { len: 15721, type: 'f32', writer: 'fisica', readers: ['pinta'] },                // la mercaderia que alguien desparramo: LARGO, en mundo/plaza/patadas.js

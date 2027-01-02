@@ -16,7 +16,7 @@ import { creaTela } from './tela_nucleo.js';
 export function graba(raiz, mz, clips, huesos, porSegundo = 60) {
   const nodos = [], suma = o => { if (o === raiz || nodos.includes(o)) return; suma(o.parent); nodos.push(o); }; for (const h of huesos) suma(raiz.getObjectByName(h)); // con todos los que lo sostienen, de la raiz para afuera
   const n = nodos.length, escala = Float32Array.from(nodos.flatMap(o => o.scale.toArray())), E = { nombres: nodos.map(o => o.name), padre: Int32Array.from(nodos, o => nodos.indexOf(o.parent)), escala, clips: [] };
-  for (const c of clips) { if (!c) { E.clips.push(null); continue; } const f = Math.max(1, Math.round(c.duration * porSegundo)), D = new Float32Array((f + 1) * n * 7); mz.stopAllAction(); mz.clipAction(c).play();
+  for (const c of clips) { if (!c) { E.clips.push(null); continue; } const f = Math.max(1, Math.round(c.duration * porSegundo / (c.cada || 1))), D = new Float32Array((f + 1) * n * 7); mz.stopAllAction(); mz.clipAction(c).play();
     for (let i = 0; i <= f; i++) { mz.setTime(Math.min(i / f, .99999) * c.duration); nodos.forEach((o, j) => { o.quaternion.toArray(D, (i * n + j) * 7); o.position.toArray(D, (i * n + j) * 7 + 4); }); } E.clips.push({ dura: c.duration, f, D }); }
   mz.stopAllAction(); return E;
 }
