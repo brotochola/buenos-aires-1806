@@ -340,7 +340,7 @@ function hastaPared(id, x, z) {
 const choca = (x, z) => { if (x > -82.7 && x < -74.9 && z > -28.7 && z < -19.9) return true; /* adentro de la pulpería */ const a = ((x - G.x) * 4) | 0, b = ((z - G.z) * 4) | 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (G.d[(b + j) * G.n + a + i]) return true; return false; };
 
 // ---------- lo que llega de la fisica: se guardan los dos ultimos pasos y se dibuja en el medio, asi 60 pasos se ven suaves a 40, 60 o 144 cuadros ----------
-const RETRASO = 22, col = n => new Float32Array(n), ANT = { ojo: col(4), yo: col(4), proeza: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) }, ACT = { ojo: col(4), yo: col(4), proeza: col(4), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) };
+const RETRASO = 22, col = n => new Float32Array(n), ANT = { ojo: col(4), yo: col(4), proeza: col(4), muneco: col(80), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) }, ACT = { ojo: col(4), yo: col(4), proeza: col(4), muneco: col(80), gente: col(MAXG * 4), carro: col(4), cosas: col(MAXC * 7) };
 let tAnt = 0, tAct = 0, saltoAct = -1, mez = 1, todas = false; // mez: cuanto del ultimo paso y cuanto del anterior; todas: tras un corte hay que volver a ubicar todos los objetos
 function recibe() {
   S.pull(); const ch = S.chunks('reloj')[0]; if (ch.heldNew) {
@@ -733,6 +733,13 @@ function mesa(dt) { // los naipes y la guitarra de la pulperia de campo que se t
 const genteDelCabildo = async (grupo, seVe) => { const g = await ponerGente({ V, grupo, lienzo, seVe }), L = g.hablan(); HABLAN.push(...L); dice('gente', { lista: L.map(({ id, n, q, rol }) => ({ id, n, q, rol })) }); return g; };
 function parroquia(dt) { CAB?.anima(dt, cam.position); if (PARR && PUL.G[2].visible) PARR.actualiza(dt, cam.position); }
 const qa = new THREE.Quaternion();
+// el que juega, cuando se choca y cae como un muñeco: la fisica manda las piezas y aca se mezclan con la animacion. Mientras corre, se le manda la postura de cada cuadro
+const POSE = new Float32Array(77), COPIA = new Float32Array(77);
+function flojo(s) {
+  const q = ACT.proeza[0], A = ANT.muneco, B = ACT.muneco, igual = ANT.proeza[2] === ACT.proeza[2]; s.pose = POSE; s.flojo = q === 8 ? 1 : q === 9 || q === 10 ? 1 - suave(0, .95, ACT.proeza[1]) : 0;
+  if (q === 8) for (let i = 0; i < 77; i += 7) { const d = igual && A[i + 3] * B[i + 3] + A[i + 4] * B[i + 4] + A[i + 5] * B[i + 5] + A[i + 6] * B[i + 6] < 0 ? -1 : 1, k = igual ? mez : 1; let n = 0; for (let j = 0; j < 7; j++) { const a = A[i + j] * (j > 2 ? d : 1), v = a + (B[i + j] - a) * k; POSE[i + j] = v; if (j > 2) n += v * v; } n = 1 / Math.sqrt(n || 1); for (let j = 3; j < 7; j++) POSE[i + j] *= n; } else if (q > 8 && s.flojo) for (let i = 0; i < 77; i++) POSE[i] = B[i];
+  const c = S.cols.postura, va = !s.sombra && s.cu && q < 2 && ACT.yo[1] > 3; c[0] = va && s.copia ? 1 : 0; if (c[0]) { const p = s.cu.r.position; c[1] = p.x; c[2] = p.y; c[3] = p.z; c.set(COPIA, 4); } /* sale junto con la ropa, mas abajo */ s.copia = va ? COPIA : null; // la del cuadro anterior
+}
 function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino entre los dos ultimos pasos
   if (!V) return; etapa(D.UBICA); if (ACT.gente[1] || ACT.gente[0]) {
     V.S.forEach((s, i) => { const o = s.caja, k = i * 4; if (s.calle && Math.abs(ACT.gente[k] - ANT.gente[k]) + Math.abs(ACT.gente[k + 2] - ANT.gente[k + 2]) > 3) { o.position.set(ACT.gente[k], ACT.gente[k + 1], ACT.gente[k + 2]); o.rotation.y = ACT.gente[k + 3]; return; } /* cambio de calle */ o.position.set(entre('gente', k), entre('gente', k + 1), entre('gente', k + 2)); o.rotation.y = giro('gente', k + 3); });
@@ -744,7 +751,7 @@ function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino en
   for (const c of CERCANOS) { const u = c.M.userData, f = c.F.userData; if (c.quieta > 0) { if (!u.mueve) { u.mueve = f.mueve = c.ocupa; cambiaQuieto(); } junto(c); c.quieta -= dt; } else if (u.mueve) { u.mueve = f.mueve = 0; junto(c); cambiaQuieto(); } } // uno de estos se movio hace menos de dos segundos, o ya no
   tP += dt; for (const { M, L, o } of PICAN) { if (M.boundingSphere.center.distanceTo(cam.position) > 90) continue; const e = new THREE.Euler(); L.forEach((l, i) => { const k = Math.sin(tP * (.5 + (i % 5) * .09) + i * 2.4), c = k > .25 ? Math.max(0, Math.sin(tP * 7 + i)) * .55 : 0; v0.set(l[0], l[1], l[2]); qt.setFromEuler(e.set(c, l[3] + Math.sin(tP * .21 + i * 3) * .7, 0, 'YXZ')); v1.setScalar(l[4]); M.setMatrixAt(i, mt4.compose(v0, qt, v1).multiply(o.matrixWorld)); }); M.instanceMatrix.needsUpdate = true; }
   if (V.propio) { // el cuerpo propio: vida.js mezcla los pasos segun la velocidad
-    const s = V.propio; s.caja.position.set(YO.p.x, YO.pie, YO.p.z); V.anda(s, dt, entre('yo', 1), ACT.yo[2], giro('yo', 0), ACT.proeza[0], ANT.proeza[2] === ACT.proeza[2] ? entre('proeza', 1) : ACT.proeza[1]); s.fuera = !YO.va; s.sombra = YO.t < .02 || cam.position.distanceTo(YO.p) < .85; }
+    const s = V.propio; s.caja.position.set(YO.p.x + entre('muneco', 77), YO.pie, YO.p.z + entre('muneco', 78)); flojo(s); V.anda(s, dt, entre('yo', 1), ACT.yo[2], giro('yo', 0), ACT.proeza[0], ANT.proeza[2] === ACT.proeza[2] ? entre('proeza', 1) : ACT.proeza[1]); s.fuera = !YO.va; s.sombra = YO.t < .02 || !s.flojo && cam.position.distanceTo(YO.p) < .85; }
   HAB?.cuadro(cam.position, dt, YO.p, E.dios || E.orbita, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), prende > .02); etapa(D.ANIMA); cuzcos(dt); V.sueltos.cuadro(dt, E.dios || E.orbita ? null : YO.p, prende > .02); V.asustan.cuadro(dt, E.dios || E.orbita ? null : YO.p, YO.pie, A.avesPiensan); V.gallinas.B.gustos.piensan = A.avesPiensan; V.gallinas.cuadro(dt, cam.position); V.palomas?.cuadro(dt, cam.position, prende > .02); LAV?.cuadro(dt, cam.position); { const hora = tAnt + (tAct - tAnt) * mez; V.actualiza(dt, cam.position, E.gente, hora); V.publicaRopa(S.cols.vestidos, hora); S.commit('vestidos'); } HAB?.sogas(dt, cam.position); llevar(); eligeFaroles(dt); parroquia(dt); mesa(dt); ENC?.cuadro(dt, cam.position, YO.p.x, YO.p.z, cualMomento() !== 3);
 }
 
