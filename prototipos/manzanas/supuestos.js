@@ -1,0 +1,47 @@
+// Negocios que existieron pero cuyo lugar no consta. Facundo pidió (2/1/2027) que les eligiéramos uno verosímil. Todos llevan c: 'supuesto' y el criterio.
+// [nombre, rubro, [x, z], año, criterio, detalle, fuente]
+const correo = 'Tiendas y mercerías de los padrones de 1804 a 1809 se juntan en la calle del Correo (Perú y Florida) y alrededor de la plaza', colegio = 'Cerca del Colegio, donde ya había una botica que vendía libros y la Imprenta', puerto = 'Los depósitos estaban cerca del río y de la Aduana', taller = 'Al azar dentro del cuartel donde lo anota el padrón';
+export const CON_NOMBRE = [
+  ['Librería de Tomás Valencia', 'Librería', [-215, -262], '1806', colegio, 'En la trastienda se juntaban los que preparaban la Reconquista.', 'libros'],
+  ['Librería de Antonio Ortiz', 'Librería', [-340, -205], '1804', colegio, '', 'libros'],
+  ['Librería de Juan de Jáuregui', 'Librería', [-215, -292], '1807', colegio, '', 'libros'],
+  ['Librería de Juan de la Elguera', 'Librería', [-199, -240], '1807', colegio, '', 'libros'],
+  ['Librería de Hipólito González', 'Librería', [-340, -235], '1807', colegio, '', 'libros'],
+  ['Pulpería de Antonio Conde', 'Pulpería', [600, -408], '1805', 'En la esquina de su casa, dice la fuente. No dice cuál: se eligió una del norte, donde faltan pulperías', '', 'anatomia'],
+  ['Pulpería de Juan Pequeño', 'Pulpería', [480, 104], 'Hacia 1800', 'Vendía calzado inglés: se la puso en la bajada del río, adonde llegaban los marineros', 'Vendía también calzado inglés.', 'anatomia'],
+  ['Casas de Martín de Álzaga', 'Casas de alquiler', [-79, -112], '1806', 'Sobre la Plaza Mayor, dice la fuente. Se eligió la vereda del sur', 'De acá salía el túnel hacia el Fuerte.', 'tunel'],
+  ['Manuel Bustamante', 'Sombrerería', [88, -290], '1801', correo, 'Sombreros y casimires.', 'avisos'],
+  ['Labarrería', 'Almacén', [-540, 124], '1801', puerto, 'Cañas de Castilla por mayor.', 'avisos'],
+  ['Barraca de Juan Díaz', 'Barraca', [-640, 118], '1801', puerto, 'Cal de piedra.', 'avisos'],
+  ['Manuel Ruiz', 'Barraca', [-690, 118], '1801', puerto, 'Cueros de nutria y de potro.', 'avisos'],
+  ['Tienda de Echenagusia', 'Tienda', [-90, -470], '1801', 'José Antonio de Echenagusia era alcalde del cuartel 7 en 1807, y hubo casas suyas en esta manzana', '', 'avisos'],
+  ['Cornet y Prat', 'Tienda', [150, -268], '1802', correo, 'Papel, medias de algodón, pañuelos, bayetas y colchas.', 'avisos'],
+  ['Real de Azúa', 'Almacén', [240, -137], '1802', 'Gabriel Real de Azúa era alcalde del cuartel 3 en 1804: se lo puso en ese cuartel', 'Felpudos, loza ordinaria, aceite y queso de Flandes.', 'avisos'],
+  ['Jaime Llavallol y Cía.', 'Tienda', [180, -288], '1802', correo, 'Paños de Barcelona y angaripolas.', 'avisos'],
+  ['Joseph de Riera', 'Tienda', [485, -20], '1802', 'Un Jph Riera era alcalde del cuartel 2 en 1807: se lo puso en ese cuartel', 'Lienzos y lanas inglesas.', 'avisos'],
+  ['Tienda de Francisco Bosch', 'Tienda', [260, -268], '1802', correo, '', 'avisos'],
+  ['Roque Noya', 'Maderas', [-420, 124], '1802', puerto, 'Alfajías de cedro.', 'avisos'],
+  ['Juan de Alagón', 'Almacén', [90, -250], '1801 o 1802', correo, 'Almacén de yerba.', 'avisos'],
+  ['Maestro botero', 'Zapatería', [-90, -300], '1802', correo, 'El aviso no da el nombre.', 'avisos'],
+  ['Quincallería de Juan García', 'Quincallería', [-130, -289], '1809', 'Casi enfrente del Correo, dice la fuente. Dónde estaba el Correo sobre esa calle es suposición', '', 'arconAvisos'],
+  ['Alexandro Guillermo', 'Herrería', [-700, 20], '1809', taller, 'Taller abierto al público, en el Alto.', 'p12'],
+  ['Jorge David', 'Zapatería', [-760, -12], '1809', taller, 'Con tienda.', 'p12'],
+  ['Café de José González Viana', 'Café', [-744, 30], '1809', taller, 'Casa propia y café.', 'p12'],
+  ['Pulpería de Constantino José y José de Silva', 'Pulpería', [-850, -12], '1809', taller, 'El padrón dice manzana 55, pero no sabemos cuál era.', 'p12'],
+  ['Pulpería de Ramón Pardiño', 'Pulpería', [-866, 60], '1809', taller, '', 'p12'],
+  ['José Antonio Pimentel', 'Barbería', [-800, -20], '1809', taller, '', 'p12'],
+  ['Luis Ferreyra', 'Sastrería', [-650, -20], '1809', taller, '', 'p12'],
+  ['Manuel Peichoto', 'Platería', [-690, -12], '1809', taller, '', 'p12'],
+  ['Pedro Pavía', 'Fábrica de chapas', [-700, -300], '1807 y 1809', taller, 'Siciliano.', 'p12'],
+  ['Miguel Viancarlo', 'Fábrica de chapas', [-800, -270], '1807 y 1809', taller, 'Genovés.', 'p12'],
+  ['Jorge Radichi', 'Fábrica de chapas', [-650, -415], '1807 y 1809', taller, 'Veneciano.', 'p12'],
+  ['Juan Mustor', 'Velería', [-830, -400], '1807 y 1809', taller, 'Fábrica de sebo y velas. Italiano.', 'p12'],
+  ['Francisco Pintos', 'Platería', [610, -300], '1804 y 1807', taller, 'Maestro portugués. Platería en cuartos de Francisco Díaz Vélez.', 'p12'],
+  ['José Petricholi', 'Hojalatería', [640, -270], '1804 y 1809', taller, 'Genovés. Hojalatero y farolero. Casa «de la Muda» de José López.', 'p12'],
+  ['José Sarabia', 'Sombrerería', [610, -200], '1807', taller, 'Maestro portugués, con un oficial.', 'p12'],
+  ['Juan Gaudouin', 'Zapatería', [605, -160], '1804', taller, 'Francés. Zapatería con 75 pares de botas, en cuartos de Felipe Tejada.', 'p12'],
+  ['Pulpería de Antonio Silva', 'Pulpería', [725, -285], '1809', taller, '', 'p12'],
+];
+// Pulperos que cuenta el padrón de 1806-1807 (Carrera), sin nombre ni lugar: un punto en una esquina de su cuartel.
+// [cuartel, cantidad, [x0, x1, z0, z1]]: las manzanas que se dedujo que tenía
+export const PULPERIAS = [[1, 4, [990, 1390, -147, 115]], [2, 24, [470, 990, -147, 115]], [6, 23, [-1130, -600, -540, -147]], [13, 8, [-79, 470, -930, -540]]];

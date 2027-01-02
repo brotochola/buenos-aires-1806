@@ -1,0 +1,153 @@
+# renglón del texto | oficio | nombre, si se pudo leer (? = dudoso)
+269|alguacil mayor|Miguel Mansilla
+463|comerciante|Simeón Martínez
+464|mercader|Josef Vila
+499|mercader|Manuel del Campo
+510|pulpero|Josef Díaz?
+512|peluquero|Juan de Sendese?
+529|comerciante|Juan de Lezica
+586|comerciante|
+616|comerciante|
+751|pulpero|
+757|herrero|
+805|platero|
+1126|comerciante|Luis de Gardiazával
+1172|mercader|Marcelino Calleja?
+1188|mercader|
+1201|comerciante|
+1373|comerciante|
+1539|zapatero|Diego Manuera
+1559|comerciante|
+1562|pintor|
+1703|comerciante|
+1704|sastre|Montenegro?
+1718|mercader|
+1726|mercader|
+1729|platero|
+1933|médico|
+1986|sastre|Josef Herrera?
+2176|mercader|
+2219|pulpero|Gregorio Rodríguez
+2230|platero|
+2245|barbero|
+2411|comerciante|
+2427|sastre|
+2430|carretero|
+2486|comerciante|Josef Echeverría
+2543|carpintero|Felipe Mendizábal
+2604|pulpero|Manuel de Porras?
+2605|pulpero|Juan Carnero?
+2608|comerciante|
+2609|mercader|
+2870|librero|
+3069|comerciante|
+3083|platero|
+3398|carpintero|
+3525|platero|
+3528|mercader|
+3531|pulpero|
+3827|médico|
+3911|mercader|
+3914|mercader|
+3917|mercader|
+4092|cerrajero|
+4095|sillero|
+4099|pulpero|
+4107|comerciante|
+4171|zapatero|
+4174|pulpero|
+4177|librero|
+4318|mercader|
+4330|pulpero|
+4333|pulpero|
+4336|carpintero|
+4339|mercader|
+4386|carretero|
+4660|barbero|
+4669|pulpero|
+4838|mercader|
+4840|mercader|Francisco Bosque?
+4846|confitero|
+4854|peluquero|Josef Gutiérrez
+4879|comerciante|
+5172|mercader|
+5182|pulpero|
+5188|zapatero|
+5370|pulpero|
+5660|mercader|
+5688|médico|Francisco Argerich
+5885|mercader|
+5972|comerciante|Domingo Trillo
+5979|zapatero|
+6086|mercader|Josef Sánchez Cavallero
+6087|pulpero|Melchor Fernández
+6088|carpintero|Josef González de Vacia?
+6129|pulpero|Manuel Maqueda
+6162|mercader|
+6378|albañil|
+6723|pulpero|Ignacio Mansilla
+6726|sastre|Francisco Pérez
+6730|sastre|Fermín Antonio Gallego?
+6968|platero|
+6971|zapatero|
+7301|pulpero|
+7569|pulpero|Francisco González
+7572|sastre|Antonio Enseñante?
+7702|pulpero|Ignacio Alfaro?
+7719|pulpero|
+7896|pulpero|
+7899|carpintero|
+7902|carpintero|
+7906|sastre|
+8061|zapatero|
+8070|carpintero|
+8080|zapatero|
+8213|pulpero|
+8782|zapatero|
+8785|pulpero|
+9073|pulpero|
+9376|pulpero|Gregorio Benito Sopeña
+9553|pulpero|
+9612|zapatero|
+9896|sastre|Juan Bautista?
+10598|carpintero|
+10663|carretero|
+11435|platero|
+11537|carretillero|Juan Josef Penayo?
+12585|carpintero|Juan Pereira?
+13243|zapatero|
+13246|barbero|
+13249|zapatero|
+13641|carpintero|Lucas Castañeda
+14579|escribiente|
+14584|comerciante|
+16357|comerciante|Ventura Lore?
+16515|médico|Juan Dupont
+16516|platero|Alonso Benites
+16519|comerciante|Gaspar de Santa Coloma
+17179|platero|
+17295|zapatero|Manuel Rendón?
+17827|carpintero|
+18094|platero|
+18100|zapatero|
+18104|platero|
+18107|platero|
+18314|sastre|
+18417|protomédico|Miguel Gorman
+18419|comerciante|Joaquín Pintos
+19130|escribano|Pedro Núñez
+19176|comerciante|Mathías Camacho?
+19956|mercader|
+20280|sastre|Francisco Tellos
+21583|sastre|
+21988|hornero|Thadeo Ibarnez
+22000|albañil|Phelipe Santiago Therán?
+22015|carpintero|Pedro Josef López
+22040|albañil|
+22058|albañil|
+22849|comerciante|Estevan Avellaneda
+24030|sastre|Pedro Pardo
+24632|pulpero|
+24638|confitero|
+24641|barbero|
+24644|carpintero|
