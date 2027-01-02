@@ -139,6 +139,7 @@ node pruebas/cielo.mjs                    # las nubes: que haya en cada hora, qu
 node pruebas/ojo.mjs                      # que las calles en sombra se aclaren y la plaza al sol no, sin saltos de luz al girar. Con SALE=carpeta, una foto de cada lugar
 node pruebas/huellas.mjs                  # cada marca cae abajo del pie que la hace, la carreta deja sus dos surcos, se borran de a poco y el piso no pasa de 16 imágenes. Con SALE=carpeta, fotos de los cuatro momentos
 node pruebas/pasos.mjs                    # cuánto patina el pie de cada uno al caminar. Con SALE=carpeta, fotos de costado y de atrás
+node pruebas/historia.mjs viuda           # juega la historia entera en su página, alquilando en esa casa (o parda, o tonelero): un minuto cada una. Con una carpeta atrás, diez fotos
 node pruebas/trepar.mjs                   # el salto a la carrera, las caídas y la trepada, en la página del prototipo: a qué alto termina, que no pegue saltos y que nada se hunda. Medio minuto
 node pruebas/puerto.mjs                   # el puerto, en la página del prototipo: 25 minutos simulados sin que nadie se trabe, y cuánta memoria pide. Menos de un minuto
 node pruebas/pies.mjs                     # cuánto se corre cada pisada del jugador al arrancar, frenar, girar y correr
@@ -151,7 +152,7 @@ node pruebas/vestidos.mjs                 # la ropa con física en el juego: vei
 node pruebas/gallinas.mjs                 # las gallinas del juego: que no atraviesen nada, que se escapen y que no pidan memoria
 node pruebas/palomas.mjs                  # palomas y gaviotas del juego: lo mismo, y que de noche suban a dormir
 node pruebas/aves.mjs                     # las cuentas de las que vuelan, sin navegador: que ninguna pase por adentro de una casa y que todas bajen. SEMILLA=7 para repetir la misma corrida
-node pruebas/animales.mjs                # que no se atraviese ningún animal: va a buscarlos y corre contra uno de cada especie
+node pruebas/animales.mjs                # que no se atraviese ningún animal, ni la gente del campo: va a buscarlos y corre contra uno de cada especie
 node pruebas/bandada.mjs                  # las cuentas de las gallinas, sin navegador
 node pruebas/arboles.mjs                 # lo mismo con los árboles: la silueta de lejos contra la de cerca, hoja por hoja. Cinco segundos, sin navegador
 node pruebas/siluetas.mjs                # que los cercos de tuna y de pita tengan la misma forma y la misma luz de cerca y de lejos. Cuatro segundos, sin navegador
@@ -205,6 +206,7 @@ python ropa_junta.py ../../mundo/pulperia/ropa /tmp/r*.npz
 - **Flores:** `JUEGO.flores`, al final de `mundo/mapa/mapa.js`; la capilla está en `mundo/oeste/casas.js`.
 - **El largo del camino:** la cuenta la hace `mundo/mapa/acortar.mjs`; en `mapa.js` van las medidas de verdad.
 - **Los que van por el camino** están en `VIAJAN`, en `mundo/oeste/habitantes.js`. Lo que dicen va en `PARADA`, en `personas.js` (`viaja`, `tropero`, `jinete`). Los naipes y la guitarra de la pulpería de campo son `LARGOS`, en `parroquianos.js`.
+- **La historia** (116) vive por ahora en su página. En `mundo/historia/`: `guion.js` (por qué parte va, la plata, lo que lleva), `habla.js` (el ink), `naranjas.js` (saca las frutas de la malla del naranjo para poder agarrarlas), `brazo.js` (el gesto) y `cuartos.js` (las tres casas). `reserva`, en `mundo/oeste/campo.js`, deja un lugar sin plantas: el juego todavía no la usa.
 - **Las lavanderas** (111) están en `mundo/playa/lavanderas.js`, y sus gestos en `lavanderas_gestos.js`. La pollera, el corpiño y las telas vienen calculados: los hacen los scripts de `mundo/playa/taller/`, sin navegador. **Si se cambia un gesto hay que volver a correr `fregar.mjs`** (un minuto), porque la tela sigue a las manos punto por punto. Dónde están se cambia en `LAVAN`, en `playa.js`: la piedra tiene que caer en el agua. Se prueban con `pruebas/lavanderas.mjs`.
 - **El sonido** son tres partes. `src/dibujo/suena.js`, en el hilo de dibujo, decide qué suena y dónde. `src/sonido/` es el motor: `emite.js` es lo que se llama (`golpe`, `fuente`, `cama`, `oido`), `columnas.js` la memoria compartida, `mezcla.js` la cuenta y `motor.js` el AudioWorklet. `src/pagina/sonido.js` lo prende y lo apaga. Las tablas que se tocan están arriba de `suena.js`: `AMBIENTE` (pájaros, perros lejos, puertas), `TALLER` (herreros, carpinteros), `DICEN` y `CADA` (los animales).
 - **Sumar o cambiar un sonido:** un renglón en `mundo/sonido/lista.js`, las grabaciones crudas en `crudos/<id>/` con su `.json` de autor y licencia, y `npm run sonidos`. Las crudas de hoy están en la carpeta del proyecto, no en el repo. Si una toma no sirve se saca en `mundo/sonido/elegidos.json`, y el volumen está en `niveles.js`. Se prueba con `node --expose-gc pruebas/sonido.mjs` y se escucha en [la página](../prototipos/sonidos.html). Los que llevan `voz: 1` van a `voces.bin`, que el juego no baja.

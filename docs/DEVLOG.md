@@ -2967,6 +2967,12 @@ Facundo avisó que había animales que se podían atravesar, y pidió más gavio
 
 **Cómo se probó.** `pruebas/animales.mjs` corre derecho contra uno de cada especie. Perro, caballo, toro, vaca, ternero, buey, chancho, pavo, pato y oveja: no se entró en ninguno. Si uno aparece adentro de una vaca, puede salir caminando. **Falta la garza:** tiene caja, pero no apareció ninguna en la prueba.
 
+### La gente del campo
+
+Al revisar los animales apareció lo mismo con la gente. Los vecinos de la ciudad tienen cuerpo, porque los mueve la física. En el campo solo lo tenían los que juegan a la taba. Se atravesaba a los 12 que están parados, a los 4 que van a pie por el camino y a los 3 que guían los bueyes.
+
+Ahora van en la misma memoria que los animales, con sus propios 24 lugares, así muchos animales juntos no los dejan afuera. La caja es de 44 cm de ancho y 1,66 m de alto.
+
 ### Las gaviotas
 
 Había 28, todas enfrente de la plaza. Ahora son 706, en 83 bandos, a lo largo de toda la orilla. Están más juntas frente a la ciudad. Hudson cuenta que en invierno había muchas en la región; el número es un supuesto nuestro ([animales.md](referencias/animales.md)).
@@ -3083,11 +3089,53 @@ Facundo pidió (2/1/2027) averiguar cómo era el movimiento del puerto y llevarl
 
 **Lo que falta.** Medirlo con placa de video, conversar con la gente del puerto y que se oigan los remos. Tampoco está el camino hondo de la Aduana, con el jinete que frenaba los carros con el lazo: hay que tocar el terreno.
 
-## 116. Los vecinos hablan de lo que pasa ese día
+## 116. La llegada: un cuarto y veinte naranjas
+
+Facundo pidió (2/1/2027) la historia del juego. Uno llega de Tucumán en carreta por el Camino Real, sin conocer a nadie. Le agradece al carretero, habla con la gente del camino, alquila un cuarto con la última plata y al día siguiente junta naranjas.
+
+Por ahora está en [su página](../prototipos/historia.html), para probarla antes de pasarla al juego. De punta a punta lleva unos diez minutos.
+
+![Arriba, la sala de doña Petrona Arce y el rancho de Rosa Cabral, de tarde. Abajo, el taller de Jaime Puig y el cuarto que alquila Petrona, a la mañana](devlog/116-casas.jpg)
+
+**Cómo funciona.**
+1. **La carreta** hace el último tramo, 39 segundos. Uno va sentado atrás de los bueyes. Con Espacio se saltea.
+2. **La gente.** Son ocho, con el mismo sistema de charla del juego. El libreto es `recursos/dialogos/llegada.ink`.
+3. **Las tres casas.** Se golpea y contestan de adentro. Una es de una viuda, otra de una parda libre que hace empanadas y la tercera de un tonelero catalán. Todas piden un peso por semana, ocho reales, que es lo que uno trae. Los dueños cuentan dónde comer y qué negocios hay.
+4. **Las naranjas.** Las que se alcanzan se encienden. Con E, el personaje se acomoda, estira el brazo y la agarra. Con veinte, don Cipriano paga tres reales y regala diez.
+5. **Lo que se lleva** se abre con la I. Las naranjas se pueden comer.
+
+![La mano llega a la naranja](devlog/116-naranja.jpg)
+
+![El inventario](devlog/116-bolsa.jpg)
+
+**Las casas se hacen con un script,** `npm run cuartos`, y vienen con la luz calculada para la mañana, la tarde y la noche. Tarda un minuto. Son 83 mil, 72 mil y 110 mil triángulos, y las tres pesan 13,1 MB. Los cantos de las paredes, las aberturas y las cornisas son redondos en la forma: el radio va de 3 cm en las cornisas a 7,5 en el adobe.
+
+![Las tres casas por afuera, y el viaje](devlog/116-afuera.jpg)
+
+**Qué es dato y qué no** está en [referencias/historia.md](referencias/historia.md). Alquilar cuartos de la propia casa era común, y muchas viudas vivían de eso. El precio y la paga son supuestos: no aparecieron los de 1806.
+
+**La fecha.** La había puesto en julio, con los ingleses adentro. Facundo aclaró que se llega una semana antes que ellos, así que el día 0 es el miércoles 18 de junio. Es el mismo calendario que usan los hilos de los vecinos y de los periódicos.
+
+**Lo que salió mal.**
+- **El pasto crecía adentro de las casas.** Ahora `reserva`, en `campo.js`, deja un lugar sin plantas.
+- **Los cuartos eran una cueva a la mañana.** La luz estaba bien calculada, pero el ojo se acostumbra a un cuarto con una ventanita y la pantalla no. Ahora la luz del día se sube adentro, sin tocar la de afuera.
+- **Manchas en las paredes.** Con 384 rayos por punto, unos le pegaban a la ventana y otros no. Con 1.200 quedaron lisas.
+- **Una raya de luz en un rincón** de lo de Petrona. Faltaba un pedazo de pared en la punta, y los costados de las puertas miraban para adentro del muro.
+- **Una charla que no terminaba nunca:** el libreto no se enteraba de que uno ya había alquilado. Ahora lo anota él mismo.
+
+**Los árboles blancos, también en el juego.** Mirando para el lado del sol, las copas a más de unos metros salían blancas, como florecidas. La foto de las hojas guarda el promedio de para dónde miran, y visto de costado ese promedio brillaba como un espejo. Se corrigió en `materia.js`.
+
+![Antes y después, desde el mismo lugar](devlog/116-naranjos.jpg)
+
+**Cómo se probó.** `node pruebas/historia.mjs` juega la historia entera, una vez con cada casa: las tres llegan al final con tres reales y diez naranjas. Los textos entran en 1024 × 768, 1280 × 720, 1920 × 1080, 2560 × 1440 y 2560 × 1080.
+
+**Falta medir en la computadora de Facundo.** Todo se hizo en la nube, sin placa de video: no se sabe a cuántos cuadros va, ni cuánto cuesta el cambio en los árboles.
+
+## 117. Los vecinos hablan de lo que pasa ese día
 
 Facundo pidió (2/1/2027) que los vecinos conversen entre ellos y que el texto se lea encima al acercarse; que hablen de lo que pasaba de verdad ese día; que las preguntas que uno les hace y las respuestas vayan con eso; que no todos sepan todo; y que se acuerden de lo que hablaron con uno y de lo que pasó en sus vidas. Todo sin darle trabajo al recolector de basura y sin pesar.
 
-![Dos vecinos conversan en la plaza](devlog/116-plaza.jpg)
+![Dos vecinos conversan en la plaza](devlog/117-plaza.jpg)
 
 **El juego ahora empieza el 18 de junio de 1806,** una semana antes del desembarco. Antes empezaba con los ingleses adentro, así que hubo que revisar todo lo que ya decían las personas del juego. Lo que nombra a los ingleses ahora mira la fecha. Las partidas guardadas empiezan de nuevo desde ese día; la vieja queda guardada aparte.
 
@@ -3104,7 +3152,7 @@ Facundo pidió (2/1/2027) que los vecinos conversen entre ellos y que el texto s
 
 **El prototipo** es [charlas.html](../prototipos/charlas.html): doce vecinos y una barra para cambiar el día.
 
-![El prototipo, con el panel de quién sabe qué](devlog/116-prototipo.jpg)
+![El prototipo, con el panel de quién sabe qué](devlog/117-prototipo.jpg)
 
 **Números,** en la máquina de la nube, sin placa de video:
 
@@ -3129,4 +3177,4 @@ Las letras se dibujan una sola vez, cuando empieza cada renglón. Es lo único q
 
 **Cómo se prueba.** `node --expose-gc pruebas/dichos.mjs` recorre los 70 días sin navegador: que en cada momento haya al menos 26 charlas posibles y que nadie sepa algo antes de que pase. `node pruebas/charlas.mjs` lo prueba adentro del juego. El tamaño de la letra se miró en pantallas de 1024 × 600, 1280 × 720, 1600 × 900 y 2560 × 1440.
 
-**Lo que falta.** Las voces, los gestos del que habla, que se acuerden de lo que uno les hizo, y la bandera inglesa en el Fuerte desde el 28 de junio. Está en el [backlog](BACKLOG.md), del 122 al 127.
+**Lo que falta.** Las voces, los gestos del que habla, que se acuerden de lo que uno les hizo, y la bandera inglesa en el Fuerte desde el 28 de junio. Está en el [backlog](BACKLOG.md), del 123 al 128.
