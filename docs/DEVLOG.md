@@ -2111,7 +2111,6 @@ En la mayoría de las casas hay de 4 a 10, y en 74 del campo, de 16 a 34. Cuánt
 | El fondo de una casa del centro | 101,8 y 107,1 | 108,1 y 109,7 |
 
 En el hilo de dibujo, mover animales y gente tarda 0,15 ms más donde hay 159 gallinas (de 0,81 a 0,96), y en los demás lugares, lo mismo o menos. La cuenta de la bandada, con 76 gallinas, es de 0,02 ms.
-=======
 
 ## 92. Las reglas, en un solo lugar
 
@@ -2380,10 +2379,25 @@ La primera versión de esa página no se entendía. Tenía tres cercos, una casi
 
 A Facundo le gustó: "está perfecto, metelo". Entró al juego el 2/1/2027.
 
-<<<<<<< HEAD
+## 101. Calles de árboles
+
+Los planos de 1805 y de 1814 dibujan hileras de árboles en la calle Larga de Barracas, en una calle que va de ahí al Riachuelo y en tres quintas grandes. En el juego no había ninguna. Ahora están las cinco: 467 árboles.
+
+![Cada una en el plano y en el mapa del juego. En rojo, lo nuevo](devlog/101-plano.jpg)
+
+![La calle Larga, la quinta de la doble hilera, la de las cuatro calles y la del Riachuelo](devlog/101-arboledas.jpg)
+
+**Cómo está hecho.** Cada una es una línea en `ARBOLEDAS`, en `mundo/mapa/mapa.js`, con la especie y cada cuántos metros va un árbol. No hay modelos nuevos: son el naranjo y el sauce que ya estaban. Los árboles no van donde hay una casa, un camino o agua. Las fuentes y lo supuesto, sobre todo qué árboles eran, en [arboledas.md](referencias/arboledas.md). Se mira en [/prototipos/arboledas.html](../prototipos/arboledas.html).
+
+**Lo que salió mal:**
+- **Con las hileras solas no parecía una calle.** Era un pastizal con árboles a los lados. Se agregó la huella por el medio, y se partieron los sembrados que la cruzaban.
+- **En la calle Larga los sauces caían sobre el cerco de tuna.** Se acercaron un metro y medio al camino.
+
+**Lo que cuesta,** contado sin placa de video y comparado con el capítulo 98: las plantas pasan de 206.455 a 207.816 y los triángulos de las casas, de 611.764 a 612.410. Las pruebas de paredes no encuentran huecos. En el juego entero se camina por tres de ellas sin errores. Falta medir los cuadros por segundo con placa de video.
+
 ## 102. El nombre, y las fotos mientras carga
 
-Facundo: "el juego quiero q se llame La Reconquista: Buenos Aires 1806. y que durante el loading pasen varias imagenes que tengamos prerenderizadas con super buena calidad: del cabildo de noche. del campo al atardecer, gallinas, etc". Las mismas fotos van en el README. (El 101 queda para la interfaz nueva, que está en otra rama.)
+Facundo: "el juego quiero q se llame La Reconquista: Buenos Aires 1806. y que durante el loading pasen varias imagenes que tengamos prerenderizadas con super buena calidad: del cabildo de noche. del campo al atardecer, gallinas, etc". Las mismas fotos van en el README.
 
 **El nombre** cambió en la pestaña, en la pantalla de carga, arriba a la izquierda al jugar, en el README y en los documentos. La dirección de la página y la del repo siguen igual.
 
@@ -2409,20 +2423,3 @@ Para llegar a trece se probaron más de cien encuadres en chico. La mejor fue su
 **Lo que pesa.** Cada foto va en dos tamaños: 2560 de ancho para pantallas grandes (de 110 a 465 KB) y 1920 para el resto (de 75 a 271 KB). Se baja solo la que se está por ver. Las del README son otras, de 1600.
 
 **No se midió** si la carga tarda más que antes: Facundo pidió meterlo sin medir.
-=======
-## 101. Calles de árboles
-
-Los planos de 1805 y de 1814 dibujan hileras de árboles en la calle Larga de Barracas, en una calle que va de ahí al Riachuelo y en tres quintas grandes. En el juego no había ninguna. Ahora están las cinco: 467 árboles.
-
-![Cada una en el plano y en el mapa del juego. En rojo, lo nuevo](devlog/101-plano.jpg)
-
-![La calle Larga, la quinta de la doble hilera, la de las cuatro calles y la del Riachuelo](devlog/101-arboledas.jpg)
-
-**Cómo está hecho.** Cada una es una línea en `ARBOLEDAS`, en `mundo/mapa/mapa.js`, con la especie y cada cuántos metros va un árbol. No hay modelos nuevos: son el naranjo y el sauce que ya estaban. Los árboles no van donde hay una casa, un camino o agua. Las fuentes y lo supuesto, sobre todo qué árboles eran, en [arboledas.md](referencias/arboledas.md). Se mira en [/prototipos/arboledas.html](../prototipos/arboledas.html).
-
-**Lo que salió mal:**
-- **Con las hileras solas no parecía una calle.** Era un pastizal con árboles a los lados. Se agregó la huella por el medio, y se partieron los sembrados que la cruzaban.
-- **En la calle Larga los sauces caían sobre el cerco de tuna.** Se acercaron un metro y medio al camino.
-
-**Lo que cuesta,** contado sin placa de video y comparado con el capítulo 98: las plantas pasan de 206.455 a 207.816 y los triángulos de las casas, de 611.764 a 612.410. Las pruebas de paredes no encuentran huecos. En el juego entero se camina por tres de ellas sin errores. Falta medir los cuadros por segundo con placa de video.
->>>>>>> origin/main
