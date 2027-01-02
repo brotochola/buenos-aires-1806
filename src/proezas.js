@@ -2,7 +2,7 @@
 // Aca estan las decisiones y por donde va el cuerpo; lo usan la fisica del juego (fisica.js) y el prototipo (prototipos/trepar.html). Las posturas son de mundo/vida/proezas.bin, y por donde va la raiz en cada una, de proezas.json: lo hace blender/gente/paso/proezas.py.
 // El borde se busca una sola vez, al apretar la barra. En cada paso no se crea nada.
 export const QUE = { NADA: 0, CAE: 1, ATERRIZA: 2, RUEDA: 3, LEVANTA: 4, SUBE: 5, TREPA: 6, CUELGA: 7 }, NOMBRES = ['', 'Cae', 'Aterriza', 'Rueda', 'Levanta', 'Sube', 'Trepa', 'Cuelga'];
-// golpe: a cuantos metros por segundo se llega al piso. Un salto comun cae a 3,7. Con 11 de gravedad, 5 es un metro largo; 7,2 son 2,3 metros; 11,5 son 6
+// golpe: a cuantos metros por segundo se llega al piso. Un salto comun cae a 3,7. Con 11 de gravedad, 5 es un metro largo; 7,4 son 2,5 metros; 11,5 son 6
 export const GOLPE = { BLANDO: 5, RUEDA: 6, FEO: 7.4, PEOR: 11.5 };
 // de cada trepada: para que alto se hizo la captura (hecha), hasta que alto sirve (hasta), en que segundo llegan las manos o los pies al borde (toca), desde cuando se la puede cortar caminando (suelta) y a que velocidad va (ritmo)
 export const TREPA = [

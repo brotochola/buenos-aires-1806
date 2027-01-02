@@ -2791,3 +2791,42 @@ Entraron los diez: ombú, higuera, tala, ceibo, membrillo, sauce, naranjo, limon
 **Cómo se prueba.** `node pruebas/arboles.mjs` compara la silueta de cada árbol de lejos con la del de cerca, sin navegador y en cinco segundos. Hoy tapan entre el 94 y el 106 %. Si alguien toca un árbol de cerca y se olvida de rehacer los de lejos, avisa. Además se miraron en el juego en los cuatro momentos del día y en calidad liviana, media y alta. De noche, el color de cerca y el de lejos se llevan como mucho 5 puntos de 255. Al atardecer la diferencia es un poco mayor que de día: el ombú y el tala se aclaran un 14 % al pasar a la versión de lejos.
 
 **Lo que queda.** La parra, el jazmín, la madreselva y el clavel tienen el mismo problema del aire entre las hojas, pero en negro: de lejos se oscurecen (tarea 113).
+
+## 109. Saltar corriendo, caer y trepar
+
+Facundo pidió (2/1/2027) que el personaje salte bien cuando corre con Shift, que una caída de un lugar alto tenga su animación y la de reponerse, y que con la barra espaciadora se pueda trepar a cosas.
+
+![De arriba abajo: saltar corriendo, treparse a una tapia de 2,10 m, caer de 2,90 m y levantarse, y caer corriendo y rodar](devlog/109-trepar.jpg)
+
+**Los movimientos son de personas reales,** de la misma base que los pasos (Carnegie Mellon). `blender/gente/paso/proezas.py` corta pedazos de siete capturas, los une y los pasa al cuerpo del forastero. Lo que no viene de la captura es la unión entre dos pedazos y el ajuste de manos y pies, para que apoyen en el borde y en el piso.
+
+| Movimiento | Captura |
+|---|---|
+| Salto a la carrera | 127_21 |
+| Caer | 82_02, con los brazos movidos por cuenta |
+| Rodar | 127_24 |
+| Levantarse del piso | 140_01 |
+| Trepar | 81_14 (bajar de una cornisa, pasada al revés), 127_25 y 13_12 |
+
+**Qué hace la barra.** Si adelante hay un borde de entre 42 cm y 2,60 m, se trepa; si no, salta. Hasta 1 m sube de un envión, hasta 1,65 m apoya las manos, y más arriba se cuelga y se levanta con los brazos. Si salta corriendo contra algo que no alcanza a pasar, se agarra del borde. No se sube a la gente, a los animales, a los postes ni a las cosas livianas.
+
+**Qué pasa al caer.** Depende de la velocidad con que llega al piso.
+
+| Desde | Qué hace |
+|---|---|
+| Hasta 1,1 m | Sigue caminando |
+| De 1,1 a 2,5 m | Amortigua con las piernas |
+| Más de 2,5 m, parado | Cae de bruces y se levanta |
+| De 1,6 a 6 m, corriendo | Rueda y sigue |
+
+**El salto a la carrera** sube 60 cm y avanza 3,6 m. En el aire se conserva el envión, y la barra vale aunque se apriete un instante antes de tocar el piso o apenas después de dejar un borde.
+
+**Lo que salió mal.**
+- **Al subirse a un barril, lo volteaba.** El cuerpo lo empujaba mientras subía. Ahora, mientras trepa, no choca con nada.
+- **Corriendo hacia una tapia saltaba antes de tiempo y se la daba de frente.** Por eso ahora se agarra en el aire.
+- **La tapia de 90 cm no se trepaba desde un paso de distancia.** Lo encontró la prueba: miraba 75 cm adelante, y ahora 95.
+- **El juego entero dejó de saltar** por un comentario puesto en el medio de una línea, que se comió el resto.
+
+**Números.** La cuenta de cada paso lleva 12 nanosegundos y no pide memoria (medido en la nube, dos millones de pasos en Node). Los movimientos pesan 63 KB. **Falta medir en la computadora de Facundo** cuánto cambia el hilo de dibujo.
+
+**Cómo se prueba.** `node pruebas/trepar.mjs` corre once casos en [el prototipo](../prototipos/trepar.html), en medio minuto. Mira a qué alto termina, que no pegue saltos y que nada se hunda en el piso. Con un golpe fuerte, el pie entra hasta 5 cm durante tres o cuatro cuadros.
