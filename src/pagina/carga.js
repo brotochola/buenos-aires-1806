@@ -1,7 +1,7 @@
 // La pantalla de carga. Tapa todo hasta que el juego esta listo, y cuenta que se esta haciendo.
 // Los otros dos hilos avisan { k: que parte, n, de: cuanto va de cuanto, ya: si termino }: el dibujo desde src/dibujo/carga.js, y la fisica.
 const mb = n => (n / 1e6).toFixed(n < 1e7 ? 1 : 0).replace('.', ','), cuantos = (n, de) => `${n} de ${de}`;
-const PARTES = [ // que parte, que se lee, cuanto ocupa en la barra, y como se escribe lo que va
+export const PARTES = [ // que parte, que se lee, cuanto ocupa en la barra, y como se escribe lo que va
   ['baja', 'Bajando los archivos', 3, (n, de) => `${mb(n)} de ${mb(de)} MB`],
   ['plaza', 'Levantando la plaza y las casas', 4],
   ['firme', 'Haciendo firmes el piso y las paredes', .5],

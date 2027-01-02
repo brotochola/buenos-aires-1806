@@ -1,0 +1,11 @@
+/* La pantalla de carga: fotos del juego a pantalla completa que van pasando, el nombre, lo que se esta haciendo y una linea que se llena. Todo se mide en --u, que sale del tamaño de la ventana.
+   Lo que se mueve solo usa transform y opacity: lo hace la placa, sin el hilo de la pagina, que mientras carga esta ocupado */
+#carga{--u:max(.66px,min(100vw/1920,100vh/1080));position:fixed;inset:0;z-index:9;overflow:hidden;background:#1b110a;color:#fff4dc;font:400 calc(24*var(--u))/1.2 "IM Fell DW Pica","IM Fell English",Georgia,serif;transition:opacity .9s}#carga.chau{opacity:0;pointer-events:none}
+#carga .postal{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease-in-out;will-change:transform,opacity;animation:paseo 14s linear both paused}#carga .postal.va{opacity:1}#carga .postal.anda{animation-play-state:running}
+@keyframes paseo{from{transform:scale(1.02)}to{transform:scale(1.1) translate(var(--dx,1%),var(--dy,-.6%))}}
+#carga::after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(#120a0500,#120a0566 45%,#120a05d9);pointer-events:none}
+#carga .abajo{position:absolute;z-index:1;left:calc(84*var(--u));right:calc(84*var(--u));bottom:calc(60*var(--u))}#carga h1{margin:0 0 calc(40*var(--u));line-height:0}#carga h1 img{width:calc(760*var(--u));height:auto;filter:drop-shadow(0 calc(2*var(--u)) calc(14*var(--u)) #120a05b3)}
+#carga .renglon{display:flex;justify-content:space-between;align-items:baseline;gap:calc(40*var(--u));margin:0 0 calc(13*var(--u));text-shadow:0 0 calc(10*var(--u)) #120a05}#carga .hace{white-space:nowrap}#carga .hace span{opacity:.72;margin-left:calc(14*var(--u))}#carga .pie{font-style:italic;text-align:right;transition:opacity .5s}#carga .pie.cambia{opacity:0}
+#carga .linea{height:calc(5*var(--u));border-bottom:max(1px,calc(1.5*var(--u))) solid #fff4dc73;position:relative}#carga .linea i{position:absolute;inset:0;background:#fff4dc;transform-origin:0 0;transform:scaleX(0);transition:transform .25s linear}
+#carga #ct:empty{display:none}#carga #ct{position:absolute;z-index:2;left:50%;top:40%;translate:-50% -50%;margin:0;padding:calc(20*var(--u)) calc(28*var(--u));background:#ede2c8;color:#241911;border:calc(4*var(--u)) double #241911;max-width:80%}
+@media(prefers-reduced-motion:reduce){#carga .postal{animation:none}}

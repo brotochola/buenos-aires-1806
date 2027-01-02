@@ -1,4 +1,4 @@
-# Devlog: Buenos Aires 1806
+# Devlog de La Reconquista: Buenos Aires 1806
 
 Bitácora del proyecto, pensada también como guion para un video. Cada etapa dice qué se hizo, por qué, qué salió mal y qué se aprendió. Las imágenes están en `devlog/`.
 
