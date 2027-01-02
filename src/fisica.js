@@ -7,6 +7,8 @@ import { suelo, piso, GRILLA, RIO, enElRio } from './terreno.js';
 import { choques, limite } from '../mundo/oeste/choques.js'; import { ARROYOS, RIACHUELO, enLaguna } from '../mundo/oeste/relieve.js';
 import { VECINOS, sale } from '../mundo/vida/vecinos.js';
 import { ESQUINA, CAJAS } from '../mundo/pulperia/cajas.js'; import { PRESENTES, BULTO, PARADO, esta } from '../mundo/cabildo/presentes.js'; import { CABILDO } from '../mundo/tuneles/trazado.js';
+import { VENDEN, arma as armaPuestos } from '../mundo/plaza/puestos.js'; import { ponMercaderia, G_YO } from '../mundo/plaza/patadas.js'; import { MASA, ponPeso, empuja } from '../mundo/plaza/pesados.js'; // lo que se patea y lo que se empuja
+import { ponTirados, delCampo } from '../mundo/oeste/tirados.js'; import { basuras } from '../mundo/oeste/campo.js'; import { paradas } from '../mundo/oeste/paradas.js';
 import { ponNegocios } from '../mundo/tiendas/choques.js';
 import { ponSubsuelo } from './subsuelo.js';
 import { usaMemoria } from '../mundo/vida/tela_nucleo.js';
@@ -28,13 +30,13 @@ async function arranca() {
   { const { x0, x1, z0, z1, p } = GRILLA, nx = Math.round((x1 - x0) / p), nz = Math.round((z1 - z0) / p), h = new Float32Array((nx + 1) * (nz + 1)); for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) h[i * (nz + 1) + j] = suelo(x0 + i * p, z0 + j * p);
     mundo.createCollider(C.heightfield(nz, nx, h, { x: x1 - x0, y: 1, z: z1 - z0 }).setTranslation((x0 + x1) / 2, 0, (z0 + z1) / 2).setFriction(.9)); }
   mundo.createCollider(C.cuboid((PUENTE.x1 - PUENTE.x0) / 2, .2, (PUENTE.z1 - PUENTE.z0) / 2).setTranslation((PUENTE.x0 + PUENTE.x1) / 2, -.08, (PUENTE.z0 + PUENTE.z1) / 2));
-  cuerpo = mundo.createRigidBody(B.kinematicPositionBased()); tubo = mundo.createCollider(C.capsule(.58, .27).setTranslation(0, .85, 0), cuerpo);
+  cuerpo = mundo.createRigidBody(B.kinematicPositionBased()); tubo = mundo.createCollider(C.capsule(.58, .27).setTranslation(0, .85, 0).setCollisionGroups(G_YO), cuerpo);
   const tabla = await fetch(new URL('../mundo/vida/proezas.json', import.meta.url)).then(r => r.json()); MU = creaMuneco(RAPIER, mundo, tabla.reposo); PR = creaProezas(tabla, { mide, cara: CARA, libre: (a, b, c, d, e, f, l) => mundo.castRay(rayoA(a, b, c, d, e, f), l, true, undefined, undefined, tubo) === null, cabe });
-  pies = mundo.createCharacterController(.02); pies.enableAutostep(.45, .12, false); pies.enableSnapToGround(.3); pies.setMaxSlopeClimbAngle(.92); pies.setMinSlopeSlideAngle(1.05); pies.setApplyImpulsesToDynamicBodies(false); // el empujon se hace a mano, ver empuja()
+  pies = mundo.createCharacterController(.02); pies.enableAutostep(.45, .12, false); pies.enableSnapToGround(.3); pies.setMaxSlopeClimbAngle(.92); pies.setMinSlopeSlideAngle(1.05); pies.setApplyImpulsesToDynamicBodies(false); // el empujon se hace a mano, empuja(), en mundo/plaza/pesados.js
   for (const k in CAJAS) PULPE[k] = CAJAS[k].map(([a0, a1, b0, b1, h0, h1]) => mundo.createCollider(C.cuboid((b1 - b0) / 2, (h1 - h0) / 2, (a1 - a0) / 2).setTranslation(ESQUINA[0] - (b0 + b1) / 2, (h0 + h1) / 2, ESQUINA[1] - (a0 + a1) / 2)));
   for (const p of PRESENTES) { const [a, l, h, d] = BULTO[p.c] || PARADO, s = Math.sin(p.g), c = Math.cos(p.g); DEL_CAB.push([p, mundo.createCollider(C.cuboid(a, h / 2, l).setTranslation(CABILDO.x + p.u + s * d, p.y + h / 2, CABILDO.z - p.v + c * d).setRotation({ x: 0, y: Math.sin(p.g / 2), z: 0, w: Math.cos(p.g / 2) }))]); } puertas();
   for (const d of antes) RECIBE[d.t](d); prox = clock(); bucle();
-  await choques(RAPIER, mundo).then(f => { campo = (x, z) => { if (f(x, z)) enElFondo(x, z); }; }).catch(e => { console.error(e); postMessage({ t: 'falla', txt: 'No se pudo cargar el campo: ' + (e?.message || e) }); }); while (!firme) await new Promise(r => setTimeout(r, 50)); /* las paredes las manda el dibujo */ postMessage({ t: 'carga', k: 'firme', ya: true }); postMessage({ t: 'lista' });
+  await choques(RAPIER, mundo).then(f => { TIR = ponTirados(RAPIER, mundo, delCampo(basuras(), paradas()), S.cols.tirados); campo = (x, z) => { if (f(x, z)) { enElFondo(x, z); TIR.cerca(x, z); } }; }).catch(e => { console.error(e); postMessage({ t: 'falla', txt: 'No se pudo cargar el campo: ' + (e?.message || e) }); }); while (!firme) await new Promise(r => setTimeout(r, 50)); /* las paredes las manda el dibujo */ postMessage({ t: 'carga', k: 'firme', ya: true }); postMessage({ t: 'lista' });
 }
 // la pulperia: de dia las puertas cerradas; de noche abiertas, con los muebles. Si amanece con uno adentro, aparece en la vereda
 const PULPE = {}, DEL_CAB = []; function puertas() { // DEL_CAB: los del Cabildo, que tampoco estan a toda hora
@@ -52,13 +54,6 @@ let firme = false, campo = null; const LI = [0, 0], EN = (a, b) => { if (campo) 
 // ---------- el que camina: capsula de 1,70 m con el controlador de personajes de Rapier ----------
 let x = 0, y = 0, z = 0, vx = 0, vz = 0, vy = 0, ey = 0, tele = 0, modo = PIE, salto = 0, enPiso = true, andado = 0, va = 0, impulso = 0, vuela = 0, brinco = 0; const IMPULSO = .125; // impulso: segundos desde que se apreto saltar; vuela: segundos en el aire; brinco: que parte del salto se dibuja, ver anda() en vida.js // va: a cuanto se mueve de verdad, para el paso; contra una pared es cero
 function abajo(px, py, pz, max = 600) { rayo.origin.x = px; rayo.origin.y = py; rayo.origin.z = pz; rayo.dir.x = rayo.dir.z = 0; rayo.dir.y = -1; const t = mundo.castRay(rayo, max, true, RAPIER.QueryFilterFlags.ONLY_FIXED, undefined, tubo); return t ? py - t.timeOfImpact : piso(px, pz); }
-// El controlador solo frena contra las cosas. Aca se las empuja: hasta 600 N, a la altura de la mano, y nunca mas rapido de lo que uno camina
-function empuja() {
-  for (let i = 0, c = pies.numComputedCollisions(); i < c; i++) {
-    const q = pies.computedCollision(i), b = q?.collider?.parent(); if (!b?.isDynamic()) continue; const nx = -q.normal1.x, nz = -q.normal1.z, l = Math.hypot(nx, nz), v = Math.hypot(vx, vz); if (l < .3 || v < .2) continue; const dx = nx / l, dz = nz / l, a = Math.max(0, vx * dx + vz * dz), u = b.linvel(), J = Math.min(b.mass() * Math.max(0, a - u.x * dx - u.z * dz), 600 * H); if (J <= 0) continue;
-    const p = b.translation(), w = q.witness1; b.applyImpulseAtPoint({ x: dx * J, y: 0, z: dz * J }, { x: w.x, y: Math.min(y + .75, w.y + .1, p.y + .6), z: w.z }, true);
-  }
-}
 // ---------- treparse y caer (proezas.js). Se sube a lo que esta fijo y a las cosas pesadas; a la gente, a los animales y a las carretas, no ----------
 let PR = null, apurado = 9, lejosDelPiso = 9, despega_ = SALTO, salte = false, suelto = false; const CARA = { x: 0, y: 0, z: 0 }, rayoA = (a, b, c, d, e, f) => { rayo.origin.x = a; rayo.origin.y = b; rayo.origin.z = c; rayo.dir.x = d; rayo.dir.y = e; rayo.dir.z = f; return rayo; }; // apurado: segundos desde que se apreto la barra. lejosDelPiso: desde que se dejo de pisar. despega_: con que velocidad despego. salte: esta en el aire porque salto, y no porque se cayo. suelto: mientras trepa no choca, asi no voltea el barril al que se sube
 const sirve = c => { if (c.collisionGroups() >>> 31 === 0) return false; /* los animales y las tunas vienen marcados con ese bit, que no cambia con que chocan */ const b = c.parent(); if (b) return b.isDynamic() && b.mass() >= 20; return !DEL_CAB.some(p => p[1].handle === c.handle) && !PISO.some(p => p[0].handle === c.handle) && !(c.shapeType() === RAPIER.ShapeType.Cylinder && c.radius() < .35); }; // un poste o un tronco no tienen donde pararse
@@ -114,6 +109,7 @@ function salida(q, w) {
       const a = cx + u - LADO / 2, b = cz + v - LADO / 2, y = piso(a, b) + 1.05; if (tiro(a, y, b, i - u, 0, j - v, 1) < 1) continue; /* una pared fina entre las dos */ visto[c] = ronda; if (!mundo.intersectionWithShape({ x: a, y, z: b }, QUIETO, parado, RAPIER.QueryFilterFlags.ONLY_FIXED, undefined, tubo)) pila[n++] = c; } }
   return false;
 }
+const DES = { x: 0, y: 0, z: 0 };
 function planta() { cuerpo.setTranslation({ x, y, z }, true); cuerpo.setNextKinematicTranslation({ x, y, z }); vx = vz = vy = va = 0; ey = y; enPiso = true; PR.termina(); MU.termina(); camX = camZ = 0; apurado = 9; }
 function yo() {
   const mo = m[M.MODO]; if (m[M.TELE] !== tele) { tele = m[M.TELE]; x = m[M.PX]; y = m[M.PY] - OJOS; z = m[M.PZ]; if (mo === PIE) { campo?.(x, z); if (modo !== PIE && y > suelo(x, z) + 3) y = abajo(x, y + 1, z); } modo = mo; salto = m[M.SALTO]; planta(); }
@@ -127,7 +123,7 @@ function yo() {
   if (!enPiso && salte && (f || l) && agua < .6 && vuela > 1.1 && Math.round(vuela * 60) % 3 === 0 && barra(f, l, s, c, Math.hypot(vx, vz))) return trepando(); // el que salto contra algo y sigue yendo para adelante se agarra del borde
   if (enPiso) vy = -.6; if (impulso) { impulso += H * (1 + Math.min(1, va / CORRE) * 3); if (impulso >= IMPULSO) { vy = despega_ = SALTO + (SALTO_CORRE - SALTO) * suave(3, 5.4, va); impulso = 0; vuela = 1; lejosDelPiso = 9; enPiso = false; salte = true; } } vy -= PESO * H; // primero flexiona; corriendo, casi nada
   if (enPiso && vy < 0 && Math.hypot(vx, vz) < .004) { vx = vz = va = vuela = lejosDelPiso = 0; } else {
-    if (vy > 0) pies.disableSnapToGround(); else pies.enableSnapToGround(.3); pies.computeColliderMovement(tubo, { x: vx * H, y: vy * H, z: vz * H }); empuja(); const q = pies.computedMovement(); va += (Math.min(Math.hypot(q.x, q.z) / H, Math.hypot(vx, vz)) - va) * .3; const antes = enPiso, cae = vy; enPiso = pies.computedGrounded() && vy <= 0; if (enPiso && !antes && agua < .5) PR.golpea(-cae, va > 3.2 && !!(f || l), cara); if (enPiso) salte = false; lejosDelPiso = enPiso ? 0 : lejosDelPiso + H; if ((f || l) && agua < .3 && chocado(q)) return;
+    if (vy > 0) pies.disableSnapToGround(); else pies.enableSnapToGround(.3); DES.x = vx * H; DES.y = vy * H; DES.z = vz * H; pies.computeColliderMovement(tubo, DES, undefined, G_YO); empuja(pies, vx, vz, y, H); const q = pies.computedMovement(); va += (Math.min(Math.hypot(q.x, q.z) / H, Math.hypot(vx, vz)) - va) * .3; const antes = enPiso, cae = vy; enPiso = pies.computedGrounded() && vy <= 0; if (enPiso && !antes && agua < .5) PR.golpea(-cae, va > 3.2 && !!(f || l), cara); if (enPiso) salte = false; lejosDelPiso = enPiso ? 0 : lejosDelPiso + H; if ((f || l) && agua < .3 && chocado(q)) return;
     [x, z] = EN(x + q.x, z + q.z); y += q.y; if (vy > 0 && q.y < vy * H * .3) vy = 0; if (enPiso) andado += Math.hypot(q.x, q.z); if (y < suelo(x, z) - 3) { y = suelo(x, z); vy = 0; } }
   PR.paso(H, enPiso, vy, vuela, (f || l) && !charla); vuela = enPiso ? 0 : vuela + H; brinco = vuela > .14 ? 1 + clamp((despega_ - vy) / 2 / despega_, 0, 1) : impulso ? -Math.min(1, impulso / IMPULSO) : 0; // bajar un escalon no es saltar
   cuerpo.setNextKinematicTranslation({ x, y, z }); ey += (y - ey) * (enPiso ? 1 - Math.exp(-H * 16) : 1); // los escalones se suben de golpe y la vista los suaviza
@@ -150,8 +146,9 @@ let FONDO = null, deFondo = []; function enElFondo(x, z, R = 45) {
 const fijo = ([bx, by, bz, g, hx, hy, hz, ox, oy, oz, , liso]) => mundo.createCollider(C.cuboid(hx, hy, hz).setTranslation(bx + ox * Math.cos(g) + oz * Math.sin(g), by + oy, bz - ox * Math.sin(g) + oz * Math.cos(g)).setRotation({ x: 0, y: Math.sin(g / 2), z: 0, w: Math.cos(g / 2) }).setCollisionGroups(liso ? 0x7fffffff : 0xffffffff)), tronco = ([x, y, z, r, h]) => mundo.createCollider(C.cylinder(h / 2, r).setTranslation(x, y + h / 2, z));
 
 // ---------- gente, animales, carretas y cosas: la lista la arma el dibujo cuando los crea ----------
+// MER: la mercaderia del suelo de la plaza (patadas.js). TIR: los troncos, los leños, las piedras y los barriles del campo (tirados.js). Cada uno escribe derecho en su columna
+let MER = null, TIR = null; function patea() { const anda = modo === PIE && firme, k = Math.min(MER ? MER.paso(x, y, z, vx, vz, anda) : 1, TIR ? TIR.paso(x, y, z, vx, vz, anda) : 1); if (anda && k < 1) { vx *= k; vz *= k; } } // lo que uno se lleva por delante lo frena
 let G = [], QUIEN = new Map(), CARRO = null, COSAS = [], tope = 0, n = 0;
-const MASA = { barril: 38, barrica: 30, cajon: 14, balde: 2.5, canasta: 2, tinaja: 6, olla: 5, banco: 5, tronco: 26, craneo: 3, soga: 4, trigo: 30 };
 function vida(d) {
   G = d.gente.map(g => { const b = mundo.createRigidBody((g.pts || g.boyero || g.rol === 'vecino' ? B.kinematicPositionBased() : B.fixed()).setTranslation(g.x, g.y, g.z)), c = mundo.createCollider(g.jinete ? C.cuboid(.34, 1.1, .95).setTranslation(0, 1.1, 0) : C.capsule(.6, .23).setTranslation(0, .83, 0), b); return { ...g, b, c, si: true, esq: 0, lado: 1, ritmo: 1, apuro: 1, i: g.i || 0 }; }); for (const g of G) if (deCalle(g)) { g.puesto = false; g.x = g.z = GUARDADO; } QUIEN = new Map(G.map(g => [g.c.handle, g]));
   for (const q of d.fijos) { const c = fijo(q); if (q[10]) PISO.push([c, q[10]]); } for (const q of d.troncos) tronco(q); FONDO = d.fondos; enElFondo(x, z);
@@ -159,7 +156,8 @@ function vida(d) {
   COSAS = d.cosas.slice(0, MAXC).map(o => { // cada una con la forma mas simple que le calza. Nacen dormidas: no cuestan nada hasta que alguien las toca
     const b = mundo.createRigidBody(B.dynamic().setTranslation(o.p[0], o.p[1], o.p[2]).setRotation({ x: o.q[0], y: o.q[1], z: o.q[2], w: o.q[3] }).setSleeping(true).setLinearDamping(.25).setAngularDamping(2.2)), [hx, hy, hz] = o.h;
     const c = /cajon|banco|craneo|trigo/.test(o.tipo) ? C.cuboid(hx, hy, hz) : o.tipo === 'tronco' ? C.cylinder(hx, (hy + hz) / 2).setRotation({ x: 0, y: 0, z: Math.SQRT1_2, w: Math.SQRT1_2 }) : C.cylinder(hy, (hx + hz) / 2);
-    mundo.createCollider(c.setTranslation(o.c[0], o.c[1], o.c[2]).setMass((MASA[o.tipo] || 8) * o.e ** 3).setFriction(.75).setRestitution(.12), b); return b; });
+    mundo.createCollider(c.setTranslation(o.c[0], o.c[1], o.c[2]).setMass((MASA[o.tipo] || 8) * o.e ** 3).setFriction(.75).setRestitution(.12), b); return ponPeso(b, o.tipo, hy * 2); });
+  MER = ponMercaderia(RAPIER, mundo, armaPuestos(VENDEN), { piso, F: S.cols.fruta });
   COSAS.forEach((b, i) => escribe(b, i)); tope = 0; FIJOS = d; muda(false); calles(); caminos();
 }
 // por donde camina la gente (caminos.js): se arma una sola vez, cuando ya llegaron las paredes, las cosas fijas y las calles
@@ -215,7 +213,7 @@ function muda(lejos) {
     g.casa = g.rol ? !sale(g.id, g.rol, turno, g.farol) : false; if (deCalle(g)) return; const v = VECINOS.find(q => q.id === g.id), r = v?.rutina[turno];
     if (r) { g.pts = r.pts || null; [g.x, g.z, g.g] = r.pts ? [...r.pts[0], 0] : r; g.i = 0; g.siempre = true; g.g0 = g.g; } else if (lejos && g.pts && !g.boyero) { const k = Math.random(), i = Math.floor(Math.random() * g.pts.length), a = g.pts[i], b = g.pts[(i + 1) % g.pts.length]; g.x = a[0] + (b[0] - a[0]) * k; g.z = a[1] + (b[1] - a[1]) * k; g.i = (i + 1) % g.pts.length; g.g = Math.atan2(b[0] - a[0], b[1] - a[1]); }
     ubica(g); despega(g);
-  }); CALLE?.corta(); for (const [c, id] of PISO) c.setEnabled(sale(id, 'piso', turno)); tope = -1;
+  }); CALLE?.corta(); MER.presentes(id => sale(id, 'piso', turno)); for (const [c, id] of PISO) c.setEnabled(sale(id, 'piso', turno)); tope = -1;
 }
 const escribe = (b, i) => { const c = S.cols.cosas, p = b.translation(), q = b.rotation(), k = i * 7; c[k] = p.x; c[k + 1] = p.y; c[k + 2] = p.z; c[k + 3] = q.x; c[k + 4] = q.y; c[k + 5] = q.z; c[k + 6] = q.w; };
 const gira = (g, meta, v) => { const d = Math.atan2(Math.sin(meta - g), Math.cos(meta - g)); return [g + clamp(d, -v, v), Math.abs(d)]; };
@@ -249,8 +247,8 @@ function carreta() { // dobla despacio; el boyero va al lado de la yunta. Si est
 // ---------- bucle: pasos fijos de 1/60. Si se atrasa recupera hasta cuatro; con la pestaña oculta descansa ----------
 let prox = 0, pasos = 0, tM = 0, tE = 0; const costo = new Float64Array(ETAPAS_FISICA.length), corta = k => { const t = performance.now(); costo[k] += t - tE; tE = t; }; // corta(k): lo que paso desde el corte anterior fue la etapa k
 function paso() {
-  tE = performance.now(); n++; if (busca) { hallando(); if (abajoEsta()) mundo.step(); } if (abajoEsta()) { bajoTierra(); cuerpoYCamara(); corta(0); pasos++; return; } /* arriba todo queda quieto hasta que uno vuelve */ if (!busca) yo(); cuerpoYCamara(); corta(0); gente(); corta(1); carreta(); bichos(); puerto(); corta(2); mundo.step(); corta(3); ropa.paso(S.cols.vestidos, prox, G); corta(4); for (let i = 0; i < COSAS.length; i++) { const b = COSAS[i]; if (!b.isSleeping()) { if (b.translation().y < -25) b.setTranslation({ x: b.translation().x, y: suelo(b.translation().x, b.translation().z) + 1, z: b.translation().z }, true); escribe(b, i); } }
-  corta(5); pasos++;
+  tE = performance.now(); n++; if (busca) { hallando(); if (abajoEsta()) mundo.step(); } if (abajoEsta()) { bajoTierra(); cuerpoYCamara(); corta(0); pasos++; return; } /* arriba todo queda quieto hasta que uno vuelve */ if (!busca) { patea(); yo(); } cuerpoYCamara(); corta(0); gente(); corta(1); carreta(); bichos(); puerto(); corta(2); mundo.step(); corta(3); ropa.paso(S.cols.vestidos, prox, G); corta(4); for (let i = 0; i < COSAS.length; i++) { const b = COSAS[i]; if (!b.isSleeping()) { if (b.translation().y < -25) b.setTranslation({ x: b.translation().x, y: suelo(b.translation().x, b.translation().z) + 1, z: b.translation().z }, true); escribe(b, i); } }
+  MER?.lee(); TIR?.lee(); corta(5); pasos++;
 }
 function informaEnvio(c, dt) { // sab-polyfill lleva la cuenta de cada canal
   for (const r of S.report()) if (r.to === 'pinta') { if (r.pack) c[T_ENVIO] = r.pack.avg; c[T_ENVIO + 4] = r.sent / dt * 1000; c[T_ENVIO + 5] = r.bytesPerMsg; } else if (r.from === 'main') c[T_ENVIO + 3] = r.latency ? r.latency.avg : 0;
@@ -264,4 +262,4 @@ function bucle() {
     if (t - tM > 250) { const c = S.cols.sitio; c[0] = x; c[1] = y + OJOS; c[2] = z; c[4] = 0; costo.forEach((v, i) => { v = pasos ? v / pasos : 0; c[T_FISICA + i] = v; c[4] += v; }); costo.fill(0); informaEnvio(c, t - tM); c[5] = pasos / (t - tM) * 1000; c[6] = mundo.bodies.len(); c[7] = COSAS.reduce((a, b) => a + !b.isSleeping(), 0); pasos = 0; tM = t; S.commit('sitio'); } }
   setTimeout(bucle, m[M.VISTO] === 0 ? 200 : Math.max(0, prox - clock()));
 }
-self.__fisica = { get sub() { return sub; }, get yo() { return { x, y, z, vx, vy, vz, enPiso, modo, tele, cara, que: PR.que, t: PR.t, alto: PR.alto }; }, get mundo() { return mundo; }, get G() { return G; }, get COSAS() { return COSAS; }, get ropa() { return ropa; }, get CARRO() { return CARRO; }, get CALLE() { return CALLE; }, get PR() { return PR; }, ve, salida };
+self.__fisica = { get sub() { return sub; }, get yo() { return { x, y, z, vx, vy, vz, enPiso, modo, tele, cara, que: PR.que, t: PR.t, alto: PR.alto }; }, get mundo() { return mundo; }, get G() { return G; }, get COSAS() { return COSAS; }, get MER() { return MER; }, get TIR() { return TIR; }, get ropa() { return ropa; }, get CARRO() { return CARRO; }, get CALLE() { return CALLE; }, get PR() { return PR; }, ve, salida };
