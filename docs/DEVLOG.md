@@ -2857,6 +2857,7 @@ Facundo pidió (2/1/2027) que el personaje salte bien cuando corre con Shift, qu
 - **Corriendo hacia una tapia saltaba antes de tiempo y se la daba de frente.** Por eso ahora se agarra en el aire.
 - **La tapia de 90 cm no se trepaba desde un paso de distancia.** Lo encontró la prueba: miraba 75 cm adelante, y ahora 95.
 - **En la Recova se trepó a un burro.** Los animales quietos chocan igual que una tapia. Ahora llevan una marca, y las tunas también.
+- **Recién aparecido en un lugar, el primer salto no salía.** Parado y quieto no se anotaba que estaba en el piso.
 - **El juego entero dejó de saltar** por un comentario puesto en el medio de una línea, que se comió el resto.
 
 **Números.** La cuenta de cada paso lleva 12 nanosegundos y no pide memoria (medido en la nube, dos millones de pasos en Node). Los movimientos pesan 63 KB. **Falta medir en la computadora de Facundo** cuánto cambia el hilo de dibujo.
