@@ -2228,9 +2228,65 @@ Las fuentes, y qué es supuesto, en [lugares.md](referencias/lugares.md). Se mir
 
 **Lo que cuesta,** contado sin placa de video: las casas de material del campo pasan de 1.345 a 1.349, los ranchos de 701 a 714 y los triángulos de 587.590 a 606.652 (3 % más). `pruebas/huecos.mjs` (1.942 casas) y `pruebas/alas.mjs` (196 casas de varias alas) no encuentran huecos. Los cuadros por segundo siguen sin medir (tarea 107).
 
+## 97. El ombú
+
+Facundo preguntó si no había árboles altos, de 50 metros, como los que ve hoy en el campo. No había: esas cortinas de eucaliptos se plantaron después. Lo que se veía de lejos en 1806 era el ombú, y "el faro de las pampas" le decían. Hudson recuerda una fila que se veía a diez millas. Las fuentes están en [ombues.md](referencias/ombues.md).
+
+El juego ya tenía ombúes, pero no se notaban: eran dos modelos parecidos a un árbol cualquiera, de 11 a 16 metros, y en algunos lugares había uno cada 20 metros.
+
+**Uno solo, y lo eligió él.** Vio los dos que había y uno nuevo, al lado de una persona, y se quedó con el nuevo.
+
+![Los dos de antes, el nuevo, y el pie del nuevo](devlog/97-tres.jpg)
+
+**Cómo está hecho.** `mundo/oeste/taller/ombues.mjs` lo arma en menos de diez segundos, sin navegador:
+1. Se reparten 1.700 puntos en la forma de la copa y las ramas crecen hacia ellos, cada punto tirando de la rama que tiene más cerca. El grosor de cada rama sale de las que lleva.
+2. La base, las raíces y los troncos se funden en una sola superficie, sin juntas entre uno y otro.
+3. Las hojas son las mismas ramitas que usaban los otros ombúes.
+
+**Uno cada varios cientos de metros,** como pidió. Son 151, a más de 380 metros uno del otro. Los elige un programa, que los prefiere al borde de un camino, cerca de una casa o en una loma, y que revisa que la copa no se meta en un techo ni en otro árbol. Corre solo con `npm run oeste`. La Alameda conserva su hilera de ombúes chicos, porque está contada.
+
+![El mismo lugar, al lado de los corrales de Miserere, antes y ahora](devlog/97-antes-y-ahora.jpg)
+
+**Lo que salió mal.**
+- El primer árbol salió sin tronco ni raíces: una cuenta daba un número roto en la punta de cada raíz y borraba todo lo grueso.
+- Con la luz del juego las hojas quedaban casi amarillas, y a los 120 metros, donde el árbol pasa a ser una foto, se volvía verde de golpe. Se corrigieron los dos colores mirándolos en el mismo lugar.
+- Entre que se hizo y que se publicó, las iglesias cambiaron de manzana y un ombú quedó encima de un tocón. Se volvieron a elegir los lugares: cambiaron diez, y quedaron 151. Cada vez que cambie el mapa hay que correr `node mundo/oeste/taller/ubicar_ombues.mjs --revisa`.
+- La primera vez el programa no prefería los caminos: la distancia al camino deja de contar a los 30 metros, y todo lo lejano le parecía "al borde".
+
+**Lo que cuesta,** contado sin placa de video:
+
+| | Antes | Ahora |
+|---|---|---|
+| Triángulos de un ombú, de cerca | 11.528 | 28.900 |
+| A media distancia | 1.734 | 5.676 |
+| Una vista con el ombú a 38 m (Miserere) | 548.191 | 586.911 |
+| Una vista con uno a 120 m | 722.927 | 722.945 |
+| `modelos.bin` | 2,40 MB | 2,62 MB |
+
+**Faltan los milisegundos en una computadora con placa de video** (tarea 110).
+
+![Un rancho al atardecer](devlog/97-rancho.jpg)
+
+## 98. El bajo, del Retiro a la Recoleta
+
+Entre la barranca y el río, al norte, había un camino junto al agua y nada más. Los planos muestran otra cosa: una fila de quintas al pie de la barranca, un camino que las bordea y calles que bajan hasta él. Facundo aprobó la propuesta ("sí, hacé todas").
+
+![La misma zona en los planos de c. 1800, 1805 y 1814, y en el mapa del juego. En rojo, lo nuevo](devlog/98-plano.jpg)
+
+**Qué se puso:** el camino al pie, siete bajadas, siete quintas con su cerco, dos montes en la barranca y tres casas del plano que se habían quedado afuera: una en el pajonal y dos en el filo. Las fuentes y lo supuesto, en [bajo.md](referencias/bajo.md). Se mira en [/prototipos/bajo.html](../prototipos/bajo.html).
+
+![El camino del pie, una quinta, el pajonal y la barranca con los Recoletos](devlog/98-bajo.jpg)
+
+**Lo que salió mal:**
+- **El camino no se veía.** Primero iba por el medio de la franja vacía del plano de c. 1800, a 45 metros de las quintas, y se perdía en el campo. El plano de 1805 lo dibuja pegado a los cercos. Ahí quedó, y los cercos lo marcan.
+- **Crecían totoras adentro de las quintas.** El juego las ponía en toda la tierra baja. Ahora, en lo sembrado, no. También cambia en las quintas de Barracas.
+- **Las dos casas del filo caían en la pendiente,** porque el borde del juego pasa más al oeste que el del plano. Se corrieron 24 y 44 metros tierra adentro.
+
+**Lo que cuesta,** contado sin placa de video: los triángulos de las casas del campo pasan de 606.652 a 611.764 (0,8 % más) y las plantas, de 205.293 a 206.455. `pruebas/huecos.mjs` y `pruebas/alas.mjs` (197 casas de varias alas) no encuentran huecos. En el juego entero se camina por el camino, una bajada y el filo sin errores. Falta medir los cuadros por segundo con placa de video.
+
 ## 99. Los negocios, desde la calle
 
-Facundo pidió las fachadas de las tiendas de la ciudad, "si tenían carteles o letreros", y que primero fueran un prototipo. Hay once, en una cuadra del centro, en [/prototipos/tiendas.html](../prototipos/tiendas.html). (Ya están en el juego: [capítulo 101](#101-los-negocios-en-la-ciudad). El número salta al 99 para dejarles lugar a los pedidos de cambio que estaban abiertos.)
+Facundo pidió las fachadas de las tiendas de la ciudad, "si tenían carteles o letreros", y que primero fueran un prototipo. Hay once, en una cuadra del centro, en [/prototipos/tiendas.html](../prototipos/tiendas.html). (Ya están en el juego: [capítulo 102](#102-los-negocios-en-la-ciudad). El número salta al 99 para dejarles lugar a los pedidos de cambio que estaban abiertos.)
 
 ![Nueve de los once](devlog/99-nueve.jpg)
 
@@ -2324,11 +2380,11 @@ La primera versión de esa página no se entendía. Tenía tres cercos, una casi
 
 A Facundo le gustó: "está perfecto, metelo". Entró al juego el 2/1/2027.
 
-## 101. Los negocios, en la ciudad
+## 102. Los negocios, en la ciudad
 
 Facundo vio las fachadas del capítulo 99 ("espectacular! me encanta!") y eligió que llevaran letrero. Ahora hay **186 negocios en la ciudad del juego**, de la lista de 256 del capítulo 95.
 
-![Una tienda de telas, en el juego](devlog/101-telas.jpg)
+![Una tienda de telas, en el juego](devlog/102-telas.jpg)
 
 **Dónde está cada uno.** `repartir.mjs` toma la lista y le busca a cada negocio la casa libre más cercana. Eligen primero los documentados y al final los supuestos, y las pulperías prefieren la esquina. La mitad quedó a menos de 4,5 m de su punto y nueve de cada diez, a menos de 15,5. El resultado es `lugares.json`, una línea por negocio: lugar, rubro, letrero y número en la lista. Si cambia el mapa o la lista se corre de nuevo, y después `npm run carteles`.
 
@@ -2339,15 +2395,15 @@ Facundo vio las fachadas del capítulo 99 ("espectacular! me encanta!") y eligi�
 
 **Seis rubros nuevos:** café, herrería, carpintería, hojalatería, panadería y una pulpería de una sola puerta para la mitad de la cuadra. Qué es dato y qué es supuesto en cada uno está en [tiendas.md](referencias/tiendas.md).
 
-![Un café](devlog/101-cafe.jpg)
+![Un café](devlog/102-cafe.jpg)
 
 **De noche cierran:** la puerta queda cerrada y no hay nada colgado. Queda el letrero.
 
-![Una tienda de telas cerrada, de noche](devlog/101-noche.jpg)
+![Una tienda de telas cerrada, de noche](devlog/102-noche.jpg)
 
 **De lejos son una foto.** Hasta 32 m se ve el local entero. De ahí a 430 m, una tarjeta: la foto de frente de ese negocio, en dos triángulos. Todas las tarjetas son un solo dibujo, y los letreros, otro. Las fotos se hornean con `tarjetas.mjs`.
 
-![Una tienda a 36 metros: ya es la tarjeta](devlog/101-cuadra.jpg)
+![Una tienda a 36 metros: ya es la tarjeta](devlog/102-cuadra.jpg)
 
 **Lo que salió mal.**
 - Las tarjetas tenían la puerta beige. A la tarjeta le da el sol de lleno y al cuarto no, así que el interior se hornea a oscuras. Aun negro, de costado se veía gris, porque el plano reflejaba el cielo: se le sacó el reflejo.
@@ -2366,3 +2422,5 @@ Facundo vio las fachadas del capítulo 99 ("espectacular! me encanta!") y eligi�
 | Archivos | 7,3 MB las formas y 1,5 MB las imágenes |
 
 **Falta medir los cuadros por segundo en una computadora con placa de video.** Lo demás que falta está en la tarea 111.
+
+Facundo dijo que sí. Entró al juego el 2/1/2027.

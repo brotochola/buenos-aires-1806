@@ -89,7 +89,8 @@ export async function ponerPlantas({ esc, INS, CIU, frutales, cardos, pitas, omb
   // las macetas: un dibujo por recipiente y otro por flor, asi cualquiera va con cualquiera
   const { potes, flores } = llenaMacetas(PL); for (const m in potes) tipo(potes[m], [[{ palo: geoMaceta(m) }, 75, true]]); for (const v of [0, 1]) tipo((flores.clavel || []).filter((_, i) => i % 2 === v), [[clavel(v, 1), LEJOS.clavel[0], true], [clavel(v, 0), LEJOS.clavel[1], false]]);
   for (const v of [0, 1]) tipo((flores.rosa || []).filter((_, i) => i % 2 === v), talla('rosa' + v, [5, 15, 65]), 1); for (const q of ['calendula', 'salvia']) tipo(flores[q], talla(q + '0', [4, 12, 55]), 1);
-  for (const [v, alto] of [[0, 10.76], [1, 11.67]]) tipo(ombues.filter((_, i) => i % 2 === v).map(([x, y, z, h], i) => [x, y - .05, z, i * 2.1 + v, h / alto, h / alto]), ['a', 'b'].map((q, i) => [{ otra: saca(`ombu${v}.${q}.hoja`), corteza: saca(`ombu${v}.${q}.rama`) }, i ? 700 : 130, true]));
+  // los ombues: los chicos de la Alameda van enteros hasta mas cerca, y la sombra la da siempre el modelo simple
+  for (const chico of [true, false]) tipo(ombues.filter(o => o[3] < 10 === chico).map(([x, y, z, h], i) => [x, y - .05, z, i * 2.4, h / J.meta.ombu0.h, h / J.meta.ombu0.h]), ['a', 'b'].map((q, i) => [{ otra: saca(`ombu0.${q}.hoja`), corteza: saca(`ombu0.${q}.rama`) }, i ? 700 : chico ? 22 : 60, true]), 1);
   for (const v of [0, 1]) tipo(pitas.filter((_, i) => i % 2 === v).map(([x, y, z, e], i) => [x, y - .05, z, i * 2.4, e, e]), talla('pita' + v, [7, 24, 95]), 1);
   // en la barranca y el foso, cardos: de cada cuatro, tres son cardo negro y uno de Castilla
   for (const [q, si] of [['abrojo0', i => i % 4 < 2], ['abrojo1', i => i % 4 === 2], ['cardo0', i => i % 4 === 3]]) tipo(cardos.filter((_, i) => si(i)).map(([x, y, z, e], i) => [x, y - .03, z, i * 2.4, e * .72, e * .72]), talla(q, [4, 12, 60]), 1);

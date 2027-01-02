@@ -13,6 +13,7 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 1/1/2027.
 | 80 | **Las habas cambian de forma al alejarse un metro** (Facundo, en una quinta del vado). Arreglado, junto con las demás plantas bajas (capítulo 61 del devlog). Ya está publicado | Facundo lo mira y dice que sí |
 | 105 | **Medir cuánto cuestan los ranchos nuevos,** con placa de video (capítulo 93 del devlog). Ya están publicados y a Facundo le gustaron | Están los números de antes y de después, en el devlog |
 | 107 | **Medir cuánto cuestan las quintas nuevas,** con placa de video. Son 1.345 casas de material contra 628, y 588 mil triángulos contra 157 mil (capítulo 94 del devlog). A Facundo le gustaron; de la fluidez no dijo nada | Están los números de antes y de después, en el devlog |
+| 110 | **Medir cuánto cuestan los ombúes nuevos,** con placa de video. Al pie de uno se dibujan 39 mil triángulos más (capítulo 97 del devlog) | Están los milisegundos de antes y de después en el devlog |
 | 62 | **Los árboles cambian de forma con la distancia** (Facundo, en Corrales de Miserere: "queda mal"). El de media distancia no es el de cerca simplificado: es otro, generado con menos ramas. El de lejos es una foto de un solo costado | Propuesto, espera el sí de Facundo: sacar el del medio del de cerca, con las mismas ramas y menos hojas, más grandes, cada una en su lugar; y de lejos, varias fotos alrededor del árbol |
 | 57 | **Probar los controles de "Campo"** del panel uno por uno |
 | 13 | **La gente de cerca** | Está más abajo, en la lista |
@@ -69,7 +70,7 @@ Anotado el 1/1/2027 a pedido de Facundo. **No se empieza ninguna hasta que él l
 
 | # | Qué se ve mal | Está listo cuando |
 |---|---|---|
-| 109 | **El bajo del norte,** del Retiro a la Recoleta, y las calles de árboles de las quintas grandes, como en los planos ([informe](https://claude.ai/artifact/1TpEvY9EBshaXxmFZeSY5H)). Facundo dijo que sí el 2/1/2027: un PR para cada cosa | Están las quintas al pie de la barranca, el camino y el bañado |
+| 109 | **Las calles de árboles de las quintas grandes,** como en los planos ([informe](https://claude.ai/artifact/1TpEvY9EBshaXxmFZeSY5H)). Facundo dijo que sí el 2/1/2027 | Están las quintas, sin las hileras |
 | 24 | **Aduana, Coliseo, Consulado y Casa de la Virreina,** sin comparar con imágenes | Se corrigieron mirando las imágenes de la tarea 7 |
 | 31 | **Las paredes de la pulpería de campo,** por dentro, tienen manchas cuadradas de revoque caído | Las manchas tienen bordes irregulares, como en la plaza |
 
@@ -97,7 +98,7 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **110**: los del 91 al 105 que no están acá los usan otras ramas. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **111**: los del 91 al 105 que no están acá los usan otras ramas. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).

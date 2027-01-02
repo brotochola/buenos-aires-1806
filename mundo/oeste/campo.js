@@ -2,13 +2,14 @@
 // Lo leen el hilo que dibuja y el de la fisica, por separado, y a los dos les da lo mismo. Se reparte en pedazos de 128 m que se arman cuando hacen falta.
 import { suelo } from '../../src/terreno.js';
 import { RANCHOS, cualVa } from './ranchos.js';
+import { OMBUES } from './ombues.js';
 import { enLaguna, H2, ruido, aLaVia, cruceDe, adentro, PUENTES, PASOS, ARROYOS, llano, hondura, AGUA } from './relieve.js';
 export const LADO = 128, CASA = 0, RANCHO = 1, BARRACA = 2, OESTE = { x0: -3400, x1: 3300, z0: -4950, z1: 275 };
 // arboles y cercos: nombre del modelo, radio del tronco (o del cerco) para no atravesarlo
-export const PLANTAS = ['ombu0', 'ombu1', 'higuera0', 'sauce0', 'naranjo0', 'tala0', 'ceibo0', 'durazno0', 'durazno1', 'durazno2', 'membrillo0', 'tuna0', 'pita0'], TRONCO = [.95, 1.0, .18, .26, .13, .2, .26, .10, .10, .10];
+export const PLANTAS = ['ombu0', 'higuera0', 'sauce0', 'naranjo0', 'tala0', 'ceibo0', 'durazno0', 'durazno1', 'durazno2', 'membrillo0', 'tuna0', 'pita0'], TRONCO = [2.6, .18, .26, .13, .2, .26, .10, .10, .10];
 // hasta cuantos metros se ve cada tamaño: [la de al lado, la de cerca]. Despues va la simple, y pasados los 120 una foto. 0: no tiene version de al lado. Lo lee oeste.js, y la pagina prototipos/cercos.html
-export const HASTA = { ombu0: [0, 95], ombu1: [0, 95], higuera0: [0, 34], sauce0: [20, 55], naranjo0: [9, 24], tala0: [0, 34], ceibo0: [0, 34], durazno0: [9, 24], durazno1: [9, 24], durazno2: [9, 24], membrillo0: [0, 34], tuna0: [13, 40], pita0: [7, 24] };
-const TUNA = 11, PITA = 12; export const MEMBRILLO = 10, TAPIA = 13, PIQUE = 14; // de MEMBRILLO en adelante son cercos
+export const HASTA = { ombu0: [0, 60], higuera0: [0, 34], sauce0: [20, 55], naranjo0: [9, 24], tala0: [0, 34], ceibo0: [0, 34], durazno0: [9, 24], durazno1: [9, 24], durazno2: [9, 24], membrillo0: [0, 34], tuna0: [13, 40], pita0: [7, 24] };
+const TUNA = 10, PITA = 11; export const MEMBRILLO = 9, TAPIA = 12, PIQUE = 13; // de MEMBRILLO en adelante son cercos
 const SUELTOS = ['ombu', 'higuera', 'sauce', 'naranjo', 'tala', 'ceibo'], tramo = 3;
 let D = null, setos = null, enPedazo = null, listo = null; const hechos = new Map(), id = (i, j) => (i + 512) * 1024 + j + 512;
 export const cargaCampo = () => listo ??= fetch(new URL('datos.json', import.meta.url)).then(r => { if (!r.ok) throw new Error('datos.json: HTTP ' + r.status); return r.json(); }).then(prepara);
@@ -44,7 +45,9 @@ export function prepara(j) {
   for (const [t, x, z] of D.pozos) if (!hechoEnPlaza(x, z) && !delCasco(x, z) && aLaVia(x, z) > 1 && !cruceDe(x, z, 2)) punto(x, z, 'cosas', [t ? 'aljibe' : 'pozo', x, z, H2(x * 10, z) * 6.28, 1]);
   for (const [x, z, r] of D.corrales) { const n = Math.round(2 * Math.PI * r / 2), boca = Math.floor(H2(x, z, 8) * n); for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, v = (i - boca + n) % n; if (v < 2 || hechoEnPlaza(px, pz)) continue; punto(px, pz, 'cosas', ['pique', px, pz, -a + Math.PI / 2, 1]); } const a = (boca + .5) / n * 2 * Math.PI + .9 / r; punto(x, z, 'cosas', ['tranquera', x + Math.cos(a + 1.9 / r) * (r + 1.7), z + Math.sin(a + 1.9 / r) * (r + 1.7), -a + .15, 1]); }
   for (const [x, z, g, l] of PUENTES) for (let i = 0; i < l + 2; i++) { const a = g * Math.PI / 180, d = i - (l + 1) / 2; punto(x, z, 'cosas', ['puente', x + (g ? 0 : d), z + (g ? d : 0), g ? 0 : Math.PI / 2, 1, 1]); }
-  for (const [t, x, z] of D.arboles) if (!hechoEnPlaza(x, z) && aLaVia(x, z) > .8) { const n = SUELTOS[t], e = H2(x, z, 3), k = PLANTAS.indexOf(n === 'ombu' ? 'ombu' + (e < .5 ? 0 : 1) : n + 0); punto(x, z, 'arboles', [x, z, k, ({ ombu: 1, sauce: .74 }[n] || .85) + H2(x, z, 4) * .42, H2(x, z, 5) * 6.28]); }
+  // los ombues no salen del mapa: son pocos, uno cada varios cientos de metros, y estan elegidos uno por uno en ombues.js. Donde el mapa dibuja uno va otro arbol: un sauce en las hileras del camino del Bajo, una higuera al lado de las casas
+  for (const [t, x, z] of D.arboles) if (!hechoEnPlaza(x, z) && aLaVia(x, z) > .8) { const n = SUELTOS[t] !== 'ombu' ? SUELTOS[t] : z > 100 ? 'sauce' : 'higuera'; punto(x, z, 'arboles', [x, z, PLANTAS.indexOf(n + 0), (n === 'sauce' ? .74 : .85) + H2(x, z, 4) * .42, H2(x, z, 5) * 6.28]); }
+  for (let i = 0; i < OMBUES.length; i += 4) punto(OMBUES[i], OMBUES[i + 1], 'arboles', [OMBUES[i], OMBUES[i + 1], 0, OMBUES[i + 2], OMBUES[i + 3]]);
   // los gallineros: [x, z, radio de la tierra que escarban, cuantas]. En el rancho andan adelante de la puerta; en la quinta y en la pulperia, atras. Las mueve mundo/animales/gallinas.js, y la tierra pelada la pinta oeste.js
   D.gallineros = []; for (const c of casas) { const h = k => H2(c.x, c.z, 40 + k), n = gallinas(c, h); if (!n) continue; const s = Math.sin(c.g), k = Math.cos(c.g), ran = c.t === RANCHO, d = ran ? c.f * .5 + c.sale + 4.5 : -c.f * .5 - 4.5, l = c.que === 'pulperia' ? 2 : (h(15) - .5) * (ran ? 7 : c.l * .6), x = c.x + s * d + k * l, z = c.z + k * d - s * l; if (delCasco(c.x, c.z) || hechoEnPlaza(x, z) || aLaVia(x, z) < 1 || cruceDe(x, z, 2) || enLaguna(x, z)) continue; const q = [x, z, 3 + .5 * Math.sqrt(n), n]; D.gallineros.push(q); punto(x, z, 'gallineros', q); }
   // cercos: tramos de tres metros alrededor de cada parcela. Donde dos vecinos comparten el borde va uno solo
@@ -62,6 +65,7 @@ export function prepara(j) {
   setos = new Float32Array(S); for (let i = 0; i < S.length; i += 5) if (!enCasa(S[i], S[i + 1], .8)) punto(S[i], S[i + 1], 'setos', i); return D;
 }
 export let enCasa = () => null;
+export const enOmbu = (x, z, r) => { for (let i = 0; i < OMBUES.length; i += 4) { const a = OMBUES[i] - x, b = OMBUES[i + 1] - z; if (a * a + b * b < r * r) return true; } return false; }; // si cae a menos de r metros del pie de un ombu
 // lo del interior de las manzanas del centro (mundo/ciudad/fondos.js). Lo manda la ciudad, antes de que alguien pida un pedazo
 export function agrega({ cosas, arboles, tunas, gallineros }) {
   for (const c of cosas) punto(c[1], c[2], 'cosas', c); for (const [x, z, n, e, g] of arboles) punto(x, z, 'arboles', [x, z, PLANTAS.indexOf(/\d$/.test(n) ? n : n + 0), e, g]); for (const [x, z, r] of gallineros) punto(x, z, 'gallineros', [x, z, r, 3 + Math.floor(H2(x, z, 54) * 5)]); hechos.clear(); // de 3 a 7 gallinas en cada fondo que tiene
@@ -84,7 +88,7 @@ function monte(p, x0, z0, pl) {
   const paso = { durazneros: 5.0, frutales: 6.2, huerta: 13, pasto: 0 }[p.cul]; if (!paso) return; const P = p.P, ax = P[0], az = P[1], l = Math.hypot(P[2] - ax, P[3] - az) || 1, ux = (P[2] - ax) / l, uz = (P[3] - az) / l; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
   for (const [x, z] of [[x0, z0], [x0 + LADO, z0], [x0, z0 + LADO], [x0 + LADO, z0 + LADO]]) { const a = (x - ax) * ux + (z - az) * uz, b = -(x - ax) * uz + (z - az) * ux; a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b); }
   for (let a = Math.floor(a0 / paso); a <= a1 / paso; a++) for (let b = Math.floor(b0 / paso); b <= b1 / paso; b++) { const h = H2(a, b, p.n), f = H2(a, b, p.n + 5000), x = ax + ux * a * paso - uz * b * paso + (h - .5) * .7, z = az + uz * a * paso + ux * b * paso + (f - .5) * .7; if (x < x0 || x >= x0 + LADO || z < z0 || z >= z0 + LADO || f < .09 || !adentro(P, x, z) || borde(P, x, z) < 3.2) continue;
-    if (p.cul === 'huerta' && f < .72 || aLaVia(x, z) < 1.5 || cruceDe(x, z, 2) || enLaguna(x, z) || enCasa(x, z, 2.5) || hechoEnPlaza(x, z)) continue; const m = p.cul === 'durazneros' ? (h < .45 ? 7 : h < .78 ? 8 : 9) : h < .36 ? 4 : h < .52 ? 2 : h < .74 ? 7 : h < .90 ? 8 : 9; pl.push(x, suelo(x, z), z, m, .72 + H2(a, b, p.n + 9) * .45, f * 97); }
+    if (p.cul === 'huerta' && f < .72 || aLaVia(x, z) < 1.5 || cruceDe(x, z, 2) || enLaguna(x, z) || enCasa(x, z, 2.5) || hechoEnPlaza(x, z)) continue; const m = p.cul === 'durazneros' ? (h < .45 ? 6 : h < .78 ? 7 : 8) : h < .36 ? 3 : h < .52 ? 1 : h < .74 ? 6 : h < .90 ? 7 : 8; pl.push(x, suelo(x, z), z, m, .72 + H2(a, b, p.n + 9) * .45, f * 97); }
 }
 const borde = (P, x, z) => { let d = 1e9; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) { const ex = P[i] - P[j], ez = P[i + 1] - P[j + 1], l = Math.hypot(ex, ez) || 1; d = Math.min(d, Math.abs((x - P[j]) * ez - (z - P[j + 1]) * ex) / l); } return d; };
 export const parcelaEn = (x, z) => { const e = enPedazo?.get(id(Math.floor(x / LADO), Math.floor(z / LADO))); if (e) for (const p of e.parcelas) if (adentro(p.P, x, z)) return p; return null; };
