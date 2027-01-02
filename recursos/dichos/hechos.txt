@@ -1,0 +1,414 @@
+# LO QUE PASO, Y QUIEN LO SABE. Se hornea con:  node mundo/vida/dichos_hornear.mjs     Las fuentes de cada hecho: docs/referencias/dia-a-dia.md
+#
+# @nombre  desde  hasta  foco=...  llega=80  tuerce=20  [abre]  pesa=1
+#   desde y hasta: dia y momento (a amanecer, m mañana, t tarde, n noche). Hasta cuando se pregunta por eso.
+#   foco: donde se supo primero (puerto, campo, cabildo, rico, pueblo, negro, venta, todos). De ahi tarda en correr: cuanto mas lejos, mas tarde.
+#   llega: a cuantos de cada cien les llega. tuerce: a cuantos les llega cambiado, los primeros tres dias.
+#   abre: se puede preguntar sin haberlo oido. Lo demas hay que oirlo antes, de un vecino o pasando cerca de dos que conversan.
+# ? la pregunta    ?? la pregunta si ya se hablo de eso    # la nota de la libreta    > como lo cuenta el jugador al que no lo sabe
+# = lo que contesta el que lo sabe    ~ el que lo sabe mal    - el que no lo sabe. Con =negro o =rico+mujer contesta solo esa gente. | separa renglones
+
+@velas 14jun.a 25jun.a foco=puerto llega=75 tuerce=35 abre pesa=2
+? ¿Es cierto que se vieron velas en el río?
+?? ¿Supo algo más de las velas?
+# Las lanchas de Montevideo traen noticia de velas en el río. Nadie sabe de quién son.
+> Dicen en el puerto que se vieron velas.
+=puerto Las lanchas de Montevideo lo cuentan todos los días. Barcos grandes, lejos, que van y vienen.|En el Fuerte ya lo saben. Dijeron gracias.
+= Eso dicen los de las lanchas. Barcos grandes, del lado de Montevideo.|Nadie sabe de quién son. Cuando uno no sabe de quién son, son ingleses.
+=rico Se habla de eso, sí. El señor Virrey piensa que son contrabandistas.|Ojalá. Con un contrabandista uno se entiende.
+~ Cien velas, me dijeron. Después cincuenta. Para el domingo van a ser dos canoas.
+~ Son portugueses. Me lo dijo uno que los odia, así que tome lo que quiera.
+- ¿Velas? Las de sebo, acá a la vuelta.
+- Yo del río no sé nada. Miro para el otro lado, que es donde está la comida.
+
+@mozambique 16jun.a 24jun.n foco=puerto llega=60 tuerce=15 pesa=1
+? ¿Qué se sabe del barco de Mozambique?
+?? ¿Y los del barco de Mozambique?
+# Llegó de Mozambique un barco con setenta y cinco personas para vender.
+> Llegó un barco de Mozambique con gente para vender.
+=negro Setenta y cinco. Los bajaron de noche, para que no se vea cómo llegan.|Mi madre también bajó así. Nunca le pregunté más que eso.
+=rico Salió en el Semanario, entre el trigo y los cueros.|En el mismo renglón. Es lo que me quedó dando vueltas.
+= Setenta y cinco, entre hombres y mujeres. Los llevaron del lado del Retiro.|Cuando pasan, la plaza se queda callada. Después sigue.
+~ Dicen que fueron trescientos. Uno quiere creer que le exageran.
+- No oí. Y preferiría no haber oído.
+
+@cuartel 17jun.a 25jun.a foco=cabildo llega=65 tuerce=20 pesa=1
+? ¿Por qué hay milicianos juntándose en las Catalinas?
+?? ¿Y los milicianos de las Catalinas?
+# A los milicianos los juntan todas las tardes en el cuartel de las Catalinas.
+> Están juntando a los milicianos en las Catalinas.
+= Los llaman todos los días, media hora antes de que se ponga el sol.|Para cuando terminan de pasar lista ya no se ve a quién llamaron.
+=cabildo Hay orden del inspector: lista todas las tardes, y que les paguen.|La orden de la lista se cumplió enseguida. La otra está en camino.
+~ Es por una procesión. Con fusiles, sí. Será una procesión seria.
+- Yo vi pasar a uno con una lanza. Iba pidiendo permiso.
+
+@alfombra 21jun.m 25jun.a foco=cabildo llega=45 tuerce=30 pesa=0
+? ¿Qué es eso de la alfombra del Cabildo?
+?? ¿Ya pusieron la alfombra?
+# El Cabildo compró una alfombra de doscientos cincuenta pesos.
+> El Cabildo se compró una alfombra de doscientos cincuenta pesos.
+=cabildo Doscientos cincuenta pesos, a una señora viuda. Es una buena alfombra.|Ahora entran todos mirando para abajo. Antes también, pero por otra cosa.
+= Doscientos cincuenta pesos. Por ese precio yo me dejo pisar.
+~ Dicen que es de oro. Si fuera de oro no la dejarían en el piso. Creo.
+- No sé nada. Pero cuando el Cabildo gasta, primero pago yo y después me entero.
+
+@montevideo 20jun.m 25jun.a foco=rico llega=50 tuerce=30 pesa=2
+? ¿Qué se dice en Montevideo?
+?? ¿Llegó algo más de Montevideo?
+# En Montevideo vieron la escuadra a diez leguas y están armando gente.
+> En Montevideo ya los vieron y están armando gente.
+=rico El gobernador de allá los vio a diez leguas y armó gente.|El nuestro dice que van a Montevideo. Montevideo dice que vienen acá. Alguien se va a llevar una sorpresa.
+= Que los vieron desde la torre, a diez leguas. Y que están juntando hombres.
+~ Que ya desembarcaron allá. Y que los echaron. Y que no eran.
+- De Montevideo no viene nada bueno. Yo vine de ahí.
+
+@sanjuan 23jun.a 25jun.a foco=todos llega=100 tuerce=0 abre pesa=1
+? ¿Qué hacen con tanta leña en la calle?
+?? ¿Ya saltó la fogata?
+# El 24 es San Juan: se prenden fogatas en las calles y se saltan.
+= Es San Juan. Se prende el fuego en la calle y se salta. El que cae adentro tiene mala suerte. Se nota enseguida.
+=mujer Las muchachas miran en el fuego con quién se van a casar.|Yo miré a los quince. El fuego tampoco estaba seguro.
+=campo En el campo se ve una fogata en cada rancho. Parece que las estrellas bajaron a pedir leña.
+
+@comedia 24jun.n 27jun.a foco=rico llega=60 tuerce=25 pesa=2
+? ¿Qué pasó anoche en la Casa de Comedias?
+?? ¿Y lo del Virrey en el teatro?
+# El Virrey estaba en el teatro cuando le llevaron un papel de la Ensenada. Se levantó y se fue.
+> Al Virrey le llevaron un papel en pleno teatro, y se fue.
+=rico Yo lo vi. Le alcanzaron un papel, lo leyó, le cambió la cara y salió.|Los actores siguieron. Son los únicos que esa noche terminaron lo que empezaron.
+= Le llevaron un papel de la Ensenada en medio de la función. Se levantó y se fue.|La obra se llama El sí de las niñas. No llegó a oír el sí.
+~ Que silbaron tanto que el Virrey se ofendió. Algo así.
+- A la comedia no voy. Para oír mentir a gente bien vestida está la misa de diez.
+
+@generala 25jun.a 26jun.n foco=todos llega=100 tuerce=0 abre pesa=3
+? ¿Qué fueron esos cañonazos?
+?? ¿Siguen tocando generala?
+# El 25 al amanecer: tres cañonazos del Fuerte y tambores. Hay una escuadra enfrente.
+=mujer La generala. Tres cañonazos y los tambores. Se me cayó la olla.|Los hombres corrieron para el Fuerte. La olla la levanté yo.
+=puerto Yo estaba abajo, en la orilla. Aclaró, y donde siempre hay río había barcos. Diez.|Nunca vi amanecer de ese modo.
+= Generala. Hay diez barcos enfrente y todo el mundo corre para el Fuerte.|Todo el mundo menos los que están volviendo.
+=negro Tres cañonazos. El amo me mandó a ver qué pasaba. Él se quedó cuidando la puerta. Por adentro.
+
+@armas 25jun.m 28jun.a foco=pueblo llega=80 tuerce=15 pesa=2
+? ¿Les dieron armas a los que se presentaron?
+?? ¿Aparecieron las balas?
+# En el Fuerte repartieron armas de apuro: las balas no entran en los fusiles.
+> Dicen que repartieron balas que no entran en los fusiles.
+= Me dieron un fusil y seis balas. Las balas son de otro fusil.|Pregunté de cuál. Están averiguando.
+=mujer A mi vecino le dieron una espada. Vende sombreros.|Volvió a la casa y cortó pan con mucho respeto.
+=rico Abrieron la sala de armas a último momento. Al que pedía fusil le daban pistola, y al que pedía pistola, las gracias.
+=negro Fui a pedir, como todos. Me miraron un rato. Al final me dieron una caja para cargar.
+~ A todos les dieron fusil nuevo. Lo cuenta uno que se volvió sin nada.
+- No sé. Yo fui con un palo. El palo anda siempre.
+
+@balcon 25jun.t 28jun.a foco=pueblo llega=60 tuerce=30 pesa=1
+? ¿Qué dijo el Virrey desde el balcón?
+?? ¿Habló de nuevo el Virrey?
+# El Virrey salió al balcón del Fuerte y agradeció: "Es mucha gloria ésta".
+> El Virrey salió al balcón y dijo que era mucha gloria.
+= Que era mucha gloria. Para Su Majestad y para él.|De las balas no dijo nada. La gloria se ve que entra en cualquier fusil.
+~ Que los iba a echar en un día. O que se iba él en un día. Había viento.
+- Estaba lejos. Movía los brazos. Muy bien los movía.
+
+@desembarco 25jun.t 27jun.t foco=puerto llega=90 tuerce=25 pesa=3
+? ¿Dónde bajaron los ingleses?
+?? ¿Por dónde vienen los ingleses?
+# Los ingleses bajaron en Quilmes el 25 a la tarde. Casacas coloradas.
+> Bajaron en Quilmes, con casacas coloradas.
+=puerto En Quilmes. Bajaron en lanchas, toda la tarde, sin que nadie los molestara.|Hasta el bañado los recibió mejor que nosotros: los dejó pasar.
+=campo En la playa de Quilmes. Casacas coloradas, calzón azul. De lejos parecía ropa tendida.
+= En Quilmes, a tres leguas. Veintiuna lanchas contó un negro que se quedó a mirar.|Fue el único que contó. Los demás corrían.
+~ En los Olivos. Me voy para el sur, entonces.|¿Cómo que Quilmes?
+~ No bajaron. Es una treta. Yo de tretas entiendo: tengo cuatro cuñados.
+- Nadie dice nada claro. Unos corren para un lado y otros para el otro. Yo me quedé en el medio.
+
+@quilmes 26jun.m 29jun.a foco=campo llega=85 tuerce=30 pesa=3
+? ¿Cómo fue lo de Quilmes?
+?? ¿Volvieron los de Quilmes?
+# El 26 pelearon en Quilmes. Duró poco y los nuestros se desbandaron.
+> En Quilmes se pelearon, y los nuestros se desbandaron.
+=campo Estuve. Nosotros arriba de la barranca y ellos abajo, en el barro. Parecía fácil.|Subieron tocando la gaita. Ahí se nos fueron los caballos, con nosotros encima.
+= Duró lo que un rosario corto. Ellos subieron la barranca y los nuestros volvieron.|Algunos llegaron antes que la noticia.
+=rico No los culpe. Los formaron a la mañana y les explicaron la guerra a la tarde.
+~ Ganamos. Me lo dijo uno que venía corriendo muy contento. Corriendo para acá, sí.
+- Volvieron embarrados y nadie quiso contar. Con eso me alcanzó.
+
+@puente 26jun.t 29jun.a foco=campo llega=75 tuerce=20 pesa=1
+? ¿Por qué hay humo en el Riachuelo?
+?? ¿Y el puente del Riachuelo?
+# Quemaron el puente de Gálvez, en el Riachuelo, para frenar a los ingleses.
+> Quemaron el puente de Gálvez para que no pasen.
+= Quemaron el puente de Gálvez, para que no pasen.|Las lanchas quedaron del otro lado. Del lado de ellos, digo.
+=puerto El puente lo quemaron bien. Las lanchas se las olvidaron en la orilla de enfrente.|Uno cruzó nadando a traerles una. Inglés, el nadador.
+~ Lo quemaron ellos, de malos.
+- Yo creí que alguien estaba haciendo un asado. Muy grande.
+
+@alameda 26jun.n 28jun.a foco=pueblo llega=70 tuerce=40 pesa=0
+? ¿Qué fue el alboroto de anoche, en la Alameda?
+# El 26 a la noche todos corrieron a la Alameda. No había nadie.
+> Anoche corrieron todos a la Alameda, y no había nadie.
+= Alguien gritó que desembarcaban en la Alameda. Corrimos todos.|No había nadie. Era el río.
+~ Los echamos. Eran como mil. No, yo no los vi. Nadie los vio: así de rápido se fueron.
+- Oí gritos, me até los zapatos, y cuando salí ya volvían.
+
+@huida 27jun.m 8jul.n foco=campo llega=85 tuerce=25 pesa=3
+? ¿Dónde está el Virrey?
+?? ¿Se sabe algo del Virrey?
+# El Virrey se fue a Monte de Castro y de ahí a Córdoba.
+> El Virrey se fue para Córdoba.
+=campo Pasó por el camino, con la familia y los coches. Iba mirando para adelante.|Saludé. Uno no pierde la educación.
+=cabildo Dejó dicho que se hiciera lo que buenamente se pueda.|Lo tenemos por escrito. Estamos viendo qué es buenamente.
+= En Córdoba, o llegando. Dice que fue a buscar tropas.|Fue a buscarlas él, en persona, con toda la familia. Hay que reconocer el esfuerzo.
+~ Escondido en un convento. Vestido de monja. Yo no lo vi, pero vi una monja muy alta.
+- En el Fuerte no. Fui a cobrarle una deuda y ya no estaba ni la silla.
+
+@caudales 26jun.a 10jul.a foco=campo llega=50 tuerce=30 pesa=2
+? ¿Qué llevaban los carros que salieron de noche?
+?? ¿Y los carros de la plata?
+# La plata del Rey salió de noche, en carretas, para Luján.
+> La plata del Rey salió de noche, para Luján.
+=campo Plata. Las carretas vacías saltan y las llenas suspiran. Éstas suspiraban.|Iban para Luján, por el barro. Mire la huella: cabe un perro.
+= La plata del Rey, dicen. Para Luján. El tesoro se fue antes que el Virrey. Se ve que lo escucharon más.
+~ Eran cañones. Escondidos. Por eso no los usamos.
+- Oí ruedas, a la madrugada. Cuando pasan ruedas a la madrugada, yo duermo.
+
+@entrada 27jun.t 5jul.n foco=todos llega=100 tuerce=0 abre pesa=3
+? ¿Usted los vio entrar?
+?? Cuénteme otra vez cómo entraron.
+# Entraron el 27 a la tarde, bajo la lluvia, con gaitas. No llegaban a mil seiscientos.
+= Llovía. Venían en filas muy separadas, para parecer más.|Los conté desde la esquina. Me sobraron dedos. Bueno, me sobraron hombres nuestros.
+=mujer Los vi desde la ventana. Empapados, cantando, y uno con pollera.|Me reí. Después me acordé de qué estaba mirando.
+=negro Los vi. Algunos se quedaron en la puerta esperando que dijeran algo para nosotros.|Dijeron muchas cosas. Para nosotros, no.
+=rico Desde el balcón. Muy correctos, muy mojados.|Y el Fuerte con las puertas abiertas, como si los hubiéramos invitado.
+=campo Yo estaba arando. Cuando levanté la cabeza ya era inglés. Seguí arando.
+
+@fonda 28jun.m 6jul.n foco=pueblo llega=55 tuerce=20 pesa=0
+? ¿Qué pasó en la fonda de los Tres Reyes?
+# En la fonda, la muchacha que servía les dijo cobardes a los oficiales nuestros, delante de los ingleses.
+> En la fonda, la moza retó a los oficiales nuestros delante de los ingleses.
+=mujer La moza que servía les dijo a los nuestros, en la cara, que las mujeres los habrían echado a pedradas.|Los ingleses pidieron que se lo tradujeran. Después pidieron más huevos.
+= Estaban los dos lados en la misma mesa, comiendo tocino con huevos. Y la moza los retó a los nuestros.|No le contestó nadie. Tenían la boca llena.
+~ Que una moza le tiró un plato al general. No sé si es cierto, pero lo cuento siempre.
+- No sé. A esa fonda no voy: el guiso y yo ya no nos hablamos.
+
+@bandera 28jun.m 8jul.n foco=todos llega=100 tuerce=0 abre pesa=2
+? ¿Cambiaron la bandera del Fuerte?
+# El 28 subieron la bandera inglesa en el Fuerte.
+= Sí. Y los barcos la saludaron a cañonazos. Cuando callaron, no se oía ni un perro.
+=campo De acá no se ve. Me dijeron. El trigo sigue del mismo color.
+=rico La cambiaron el sábado. Hay quien mira para otro lado al pasar. Yo miro para abajo, que hay charcos.
+=negro La cambiaron. El que me manda a buscar agua es el mismo.
+
+@proclama 28jun.t 10jul.n foco=rico llega=75 tuerce=20 pesa=1
+? ¿Qué prometieron los ingleses?
+# Prometieron respetar la religión, las casas y los jueces. Piden que se jure obediencia.
+> Prometieron respetar la religión y las propiedades.
+=rico Respetar la religión, la propiedad y los tribunales. Y bajar los derechos.|Es un buen papel. Todos los papeles son buenos el primer día.
+=negro Respetar la propiedad. Lo leyó un cura en voz alta.|La propiedad somos nosotros. Nadie aplaudió de este lado.
+= Que no van a tocar la iglesia, ni las casas, ni a nadie.|Cuando a uno le aclaran tanto, se empieza a tocar los bolsillos.
+~ Que van a repartir tierras. A quién, no dijo. Me peiné por las dudas.
+- Pegaron un papel. Está en dos idiomas y yo no leo ninguno.
+
+@libertad 28jun.n 14jul.n foco=negro llega=85 tuerce=35 pesa=2
+? ¿Es cierto que los ingleses traen la libertad?
+?? ¿Y lo de la libertad, en qué quedó?
+# Se dijo que los ingleses liberaban a los esclavos. El general mandó avisar que no: todo sigue igual.
+> El general mandó avisar que los esclavos siguen con sus amos.
+=negro Se dijo. Una noche entera se dijo. Hubo quien ató un atadito de ropa.|Después salió el papel. Cada uno con su amo. El atadito lo desaté yo. Era de mi hermano.
+=rico El general aclaró que no. Lo pidieron los dueños, y lo pidieron rápido.
+= No. Lo aclararon con un papel. Se ve que alguien se asustó mucho, y no fueron ellos.
+~ Dicen que sí. El mes que viene. Cuando uno quiere creer, siempre es el mes que viene.
+- De eso se habla bajito. Y cuando me acerco, se habla de otra cosa.
+
+@lanchas 30jun.m 7jul.n foco=puerto llega=60 tuerce=0 pesa=0
+? ¿Devolvieron los barcos?
+# Los ingleses devolvieron las lanchas y los barcos chicos a sus dueños.
+> Los ingleses devolvieron las lanchas.
+=puerto Las lanchas y los barquitos, sí. El patrón fue a reclamar con miedo y volvió con barco.|Ahora tiene más miedo.
+= Los chicos, sí. Los grandes no se devuelven: se agradecen.
+- No tengo barco. Es una manera de no perderlo.
+
+@cuentan 2jul.m 31jul.n foco=pueblo llega=70 tuerce=25 pesa=1
+? ¿Cuántos ingleses son?
+?? ¿Los volvió a contar?
+# Son mil seiscientos, no más. Todos los cuentan en voz baja.
+> Son mil seiscientos. Nada más.
+= Mil seiscientos. Los conté en la plaza, los conté en misa y los conté comiendo. Siempre los mismos.|Cuarenta mil somos nosotros. Alguien sacó mal la cuenta.
+=venta Por lo que comen, mil seiscientos. Por lo que toman, el doble.
+=rico El general hace dar raciones para muchos más de los que tiene. Es un hombre fino hasta para mentir.
+=mujer Mil seiscientos. Mi hermana los contó por las camisas que le dieron a lavar.
+~ Cinco mil. El resto está escondido. Así dicen los que corrieron.
+- Muchos no parecen. Pero pregunte en voz baja, que pocos tampoco son.
+
+@aduana 4jul.m 20jul.n foco=rico llega=60 tuerce=25 pesa=1
+? ¿Qué cambió en la Aduana?
+# Bajaron los derechos de la Aduana: doce y medio por ciento.
+> Bajaron los derechos de Aduana.
+=rico Doce y medio. Antes se pagaba más y se contrabandeaba mejor.|Medio comercio está de luto y la otra mitad, haciendo lugar en el depósito.
+=tienda Me baja el paño a la mitad. A mí, que tengo la pieza entera comprada de antes.
+= Se paga menos por entrar cosas. Como cosas no tengo, me ahorré todo.
+~ Que ahora todo es gratis. Fui a ver. No es gratis.
+- De la Aduana no sé. Siempre entré las cosas por la otra puerta.
+
+@jura 7jul.m 18jul.n foco=cabildo llega=65 tuerce=20 pesa=1
+? ¿Hubo que jurarles obediencia?
+# Hicieron jurar a los empleados y después a los comerciantes. Dos ministros dijeron que no.
+> Dos ministros se negaron a jurar.
+=cabildo Juramos. Dos de la Real Hacienda dijeron que no.|Los demás los miramos con admiración y con la pluma en la mano.
+=rico Hay un libro para firmar. Fui, firmé y salí. Hay quien dice que firmó de costado, para que valga menos.
+= A los de oficina, sí. A mí no me pidieron nada. Es la primera vez que me alegra no ser nadie.
+~ El que no jura va al cepo. Mentira, pero así fuimos más rápido.
+- A mí nadie me llamó. Yo juro todos los días, pero por otras cosas.
+
+@fusiles 7jul.m 18jul.n foco=pueblo llega=95 tuerce=10 abre pesa=2
+? ¿Hay que entregar las armas?
+?? ¿Entregó las armas?
+# Hay que entregar las armas. Al que lo encuentren con una, doscientos pesos de multa.
+> Hay que entregar las armas. Si no, doscientos pesos de multa.
+= Hasta el último cuchillo de caza. Doscientos pesos de multa.|Entregué un fusil viejo. El nuevo no sé dónde está. Qué cabeza.
+=campo Vinieron a pedir. Les di una escopeta que tira para atrás. Que se cuiden.
+=rico Entregué dos pistolas y una espada de mi abuelo. La de mi abuelo me dolió. No cortaba, pero contaba.
+=mujer En casa no hay armas. Eso dije. No preguntaron qué hay en la tina.
+~ También las tijeras, me dijeron. A una prima le sacaron las tijeras. Bueno, se las pidieron prestadas.
+- ¿Armas? No sé de qué me habla. Y eso es exactamente lo que pienso contestarles a ellos.
+
+@lujan 9jul.m 24jul.n foco=campo llega=70 tuerce=25 pesa=2
+? ¿Encontraron la plata del Virrey?
+?? ¿Y la plata de Luján?
+# Los ingleses encontraron en Luján la plata del Rey, parte tirada en los pozos.
+> Encontraron la plata en Luján, hasta adentro de los pozos.
+=campo En Luján. Una parte la habían tirado a los pozos.|Ahora en todo el pago hay gente que de golpe quiere limpiar el aljibe.
+=rico Fueron con treinta soldados y volvieron con más de seiscientos mil pesos.|Algo de esa plata era nuestra. Lo de siempre: del Rey cuando se cobra, nuestra cuando se pierde.
+= Toda. Bueno, casi toda. Las carretas entraron por las Torres, haciendo temblar los vidrios.
+~ No la encontraron. Está enterrada al lado de un ombú. Hay muchos ombúes. Estoy viendo.
+- No sé. Si yo supiera dónde hay plata, no estaría acá conversando.
+
+@embarcan 12jul.m 31jul.n foco=puerto llega=55 tuerce=20 pesa=1
+? ¿Qué hicieron con la plata?
+# La plata la embarcaron para Londres: más de un millón de pesos.
+> Se llevaron la plata a Londres, en un barco.
+=puerto La embarcaron. Cajón por cajón, con el agua a la rodilla. Un millón y pico.|El barco se hundió un palmo. De contento, parecía.
+=negro La cargué yo. Toneladas, dijo uno que sabe de pesos. Me dieron un real.|Es lo más cerca que voy a estar de un millón.
+= Va para Londres. Dicen que la van a pasear en carros para que la vea la gente.|Nosotros la tuvimos años y nunca nos la mostraron.
+~ La escondieron en el Fuerte, en un pozo, abajo de otro pozo.
+- Yo no vi un real. Con éste o con el otro, en eso no noto el cambio.
+
+@liniers 14jul.m 3ago.n foco=pueblo llega=60 tuerce=35 pesa=2
+? ¿Qué se sabe de ese francés, Liniers?
+?? ¿Y Liniers?
+# Liniers se fue a Montevideo a pedir gente para echar a los ingleses.
+> Liniers está en Montevideo, juntando gente.
+= Vino a ver a la familia, miró bien todo y se fue a Montevideo. A pedir gente.|Miraba las esquinas como quien mide un mueble.
+=rico Un marino al servicio del Rey. Francés, sí. En este momento no estamos para ponernos finos.
+=mujer Rezó en Santo Domingo y prometió las banderas a la Virgen. Las que va a sacar. Muy seguro, el hombre.
+~ Se escapó con una inglesa. ¿Que no hay inglesas? Hay. Vinieron en los barcos. Algunas.
+- ¿Un francés? No sé. Del último francés que conocí me quedó un dolor de muelas.
+
+@consulado 17jul.m 30jul.n foco=rico llega=45 tuerce=0 pesa=0
+? ¿Quién no quiso jurar, en el Consulado?
+# El secretario del Consulado se fue a la otra banda para no jurar.
+> El secretario del Consulado cruzó el río para no jurar.
+=rico El secretario. Belgrano, el abogado. Antes que firmar, cruzó el río.|Conozco gente que por no firmar se cruzó de vereda. De río, al único.
+= Uno que escribe. Se fue a la otra banda con los papeles y los sellos.|Es la única retirada en la que alguien se acordó de llevar algo útil.
+- En el Consulado no conozco a nadie. Y nadie me conoce a mí, así que estamos a mano.
+
+@desertores 19jul.m 4ago.n foco=pueblo llega=85 tuerce=20 abre pesa=1
+? ¿Qué dice el bando de los desertores?
+?? ¿Agarraron a los que se escaparon?
+# Pena de muerte al que ayude a desertar a un soldado. Cien pesos al que lo denuncie.
+> Le dan cien pesos al que denuncie a un desertor.
+= Que al que ayude a escapar a un soldado lo cuelgan, y al que avise le dan cien pesos.|Cien pesos. De golpe todos miramos mejor a los rubios.
+=campo Por acá pasó uno, de poncho. El poncho estaba al revés. No dije nada.|¿Cien pesos, dijo?
+=mujer Uno golpeó en casa de mi comadre y pidió pan. Ella le dio pan y ropa del marido. Le quedaba corta.|No me pregunte qué comadre.
+=pulperia Acá se sientan, se ponen un sombrero y piden caña con las manos. El disfraz dura hasta que pagan.
+~ Ya se escaparon todos. No, esos que ve ahí no. Los otros.
+- No leí ningún bando. Leo los de la otra cuadra, que están más bajos.
+
+@polvora 16jul.m 28jul.n foco=campo llega=50 tuerce=20 pesa=0
+? ¿Qué explotó para el lado de Flores?
+# Voló un polvorín, del lado de Flores. Murieron dos.
+> Voló la pólvora que había del lado de Flores.
+=campo La pólvora. La tiraban al agua para que no la usara nadie, y una parte no quiso.|Murieron dos. Acá se cayeron los platos y los santos.
+= Un polvorín. Lo estaban vaciando. Dos muertos.|De lejos sonó como un portazo. Uno muy enojado.
+~ Un rayo. Sin nubes. Dios a veces trabaja así.
+- Creí que era mi cuñado moviendo los muebles.
+
+@tunel 20jul.m 11ago.n foco=pueblo llega=35 tuerce=30 pesa=1
+? ¿Qué es eso de un túnel?
+?? ¿Cómo va lo del túnel?
+# Cavan de noche, desde el colegio hacia el cuartel de la Ranchería, para volarlo.
+> Están cavando un túnel para volar el cuartel.
+=rico Baje la voz. Cavan desde el colegio hasta abajo del cuartel de la Ranchería, con barriles de pólvora.|Yo sólo presté las palas. Y no me las van a devolver.
+= De noche sacan tierra en los faldones. Van hasta abajo del cuartel.|Un tamborcito de ellos dijo que oía ruidos en el piso. Le dijeron que eran ratas.
+~ Es para el contrabando, como todos los túneles. Este lo hacen entrando en vez de saliendo.
+- ¿Túnel? No. ¿Por qué me mira las botas?
+
+@quintas 22jul.m 1ago.a foco=campo llega=50 tuerce=25 pesa=2
+? ¿Qué pasa de noche en las quintas?
+?? ¿Y los de las quintas?
+# Se junta gente y caballos en la quinta de Perdriel, al norte.
+> Se está juntando gente en Perdriel.
+=campo Llegan de a uno, a caballo, y no se saludan. En el campo eso no pasa nunca.|Es en lo de Perdriel. Mate, lanzas y mucho silencio.
+= Gente con caballos. En Perdriel. Yo no sé nada, y se lo digo para que sepa que no sé.
+~ Un baile. Sin música y sin mujeres. Será un baile triste.
+- De noche se oyen caballos. De día nadie tiene caballo.
+
+@perdriel 1ago.m 7ago.n foco=campo llega=80 tuerce=30 pesa=3
+? ¿Cómo les fue en Perdriel?
+?? ¿Qué fue de los de Perdriel?
+# El 1 de agosto los ingleses atacaron Perdriel y desbandaron a los que se juntaban.
+> Los ingleses cayeron sobre Perdriel y los desbandaron.
+=campo Mal. Cayeron a la mañana, quinientos y con cañones. Los nuestros tenían caballos y ganas.|Uno atropelló solo y les tomó un cañón. Lo tuvo un rato.
+= Los corrieron. Pero de a caballo, así que fue rápido y casi no hubo heridos.|El general volvió contento. Muy contento, para lo poco que trajo.
+=mujer Mal. Anoche en tres casas de esta cuadra no apagaron la luz. Esperaban.
+~ Ganamos y nos volvimos. ¿Para qué nos íbamos a quedar, si ya habíamos ganado?
+- Hoy nadie habla y todos están muy amables con los ingleses. Algo salió mal.
+
+@conchas 4ago.t 10ago.a foco=campo llega=65 tuerce=30 pesa=3
+? ¿Es cierto que Liniers cruzó el río?
+?? ¿Por dónde viene Liniers?
+# Liniers cruzó el río con más de mil hombres y bajó en las Conchas, tapado por la sudestada.
+> Liniers ya cruzó. Está en las Conchas.
+=campo En las Conchas. Con esta sudestada nadie vio nada, y ellos menos que nadie.|Van por el barro, con los cañones a pulso. Los bueyes se plantaron; los vecinos, no.
+=puerto El mismo viento que a ellos los trajo, a los ingleses les hundió las cañoneras.|El río nunca había elegido. Ahora eligió.
+= Bajó en las Conchas con mil hombres y pico. Cada vecino que pasa se le suma.
+~ Viene por el sur. O por el norte. Viene, eso seguro.
+- Llueve hace cuatro días. Si alguien cruzó el río, cruzó por abajo.
+
+@miserere 9ago.t 11ago.t foco=campo llega=85 tuerce=15 pesa=3
+? ¿Dónde están los de Liniers?
+?? ¿Ya entraron los de Liniers?
+# El 10 de agosto Liniers llegó a Miserere, pidió la rendición y después tomó el Retiro.
+> Liniers está en Miserere, y le mandó pedir la rendición al general.
+=campo En los corrales de Miserere. Embarrados hasta las cejas. Les dimos carne y se la comieron parados.
+= En Miserere. Le mandaron decir al general que tenía quince minutos.|Contestó que no. Con muy buena letra.
+=mujer En Miserere, y van para el Retiro. Estoy hirviendo agua. No, no es para el mate.
+~ Ya están adentro. El vecino de enfrente es de Liniers. Siempre fue el vecino de enfrente, pero ahora es de Liniers.
+- No sé. Pero en la calle hoy sobran hombres y faltan escobas.
+
+@calles 11ago.m 12ago.m foco=todos llega=100 tuerce=0 abre pesa=3
+? ¿Por dónde se puede pasar?
+# El 11 de agosto se pelea en las calles. Tiran desde las azoteas.
+= Por ningún lado. Tiran de las azoteas. Si oye un silbido, ya pasó.
+=mujer Quédese contra la pared. De esa azotea tiramos tejas; de la otra, agua hirviendo.|Usted salude para arriba y diga que es amigo.
+=negro Anoche ladraron todos los perros, toda la noche. Llevé cartuchos hasta el Retiro. Hoy nadie me pidió el papel del amo.
+=rico No salga. Yo salí y perdí el sombrero. Estaba puesto.
+
+@rendicion 12ago.t 30sep.n foco=todos llega=100 tuerce=0 abre pesa=3
+? ¿Se rindieron los ingleses?
+?? Cuénteme otra vez cómo se rindieron.
+# El 12 de agosto los ingleses se rindieron en el Fuerte.
+= Se rindieron. Subieron una bandera blanca y la gente pidió la española. Hubo que buscarla.|La trajeron entre diez. Todos dicen que eran de esos diez.
+=mujer Se rindieron. Yo estaba en la azotea con una olla. La olla quedó así, mire.
+=negro Se rindieron. Hoy en la plaza nos abrazó gente que ayer no nos miraba.|Hay que acordarse del día, porque mañana es mañana.
+=rico Se rindieron, y salieron con sus armas entre dos filas. El general, muy derecho.|Nuestra gente estaba tan rota que nadie sabía quién se le rendía a quién.
+=campo Se rindieron. Me lo contaron siete, y los siete lo agarraron al general.
+
+@justina 12ago.n 30sep.n foco=puerto llega=65 tuerce=15 pesa=1
+? ¿Es cierto que unos jinetes tomaron un barco?
+# Con el río bajo, unos jinetes se metieron al agua y tomaron un barco inglés varado, la Justina.
+> Unos jinetes tomaron un barco, con el río bajo.
+=puerto La Justina. Bajó el río, quedó sentada en el barro, y le cayó encima la caballería.|Pesco a caballo desde chico. Nunca pensé en pescar eso.
+= Un barco, sí. A caballo. Se fue el río y quedó varado.|El capitán tenía veintiséis cañones y ninguno previsto para un caballo.
+~ Fue un bote. Después un barco. Cuando se lo cuente a sus hijos van a ser cinco barcos.
+- ¿A caballo? ¿Un barco? Usted me lo dice en serio y yo ya no sé a quién creerle.

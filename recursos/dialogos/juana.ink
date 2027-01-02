@@ -1,5 +1,6 @@
 // JUANA. Vende tortas en la plaza. Es esclava "a jornal": le entrega una suma fija al amo y lo que sobra es de ella.
 // Quiere comprar su libertad. Es un personaje inventado, pero el reclamo existía: el amo pedía de más y el Defensor de Pobres hacía tasar.
+EXTERNAL dia()
 EXTERNAL veces()
 EXTERNAL momento()
 EXTERNAL sabe(dato)
@@ -58,7 +59,10 @@ Usted no es de acá. Mira la Recova como si se le fuera a caer encima.
 * {sabe("recado")} [¿Le tiene confianza a Ramón, el de las carretas?]
     Ramón habla poco y cumple. En esta plaza eso vale más que un marqués.
     -> charla
-* [¿Qué dice la gente de los ingleses?]
+* {dia() < -1} [¿Qué dice la gente de los ingleses?]
+    Que vienen, que no vienen, que son cien. Mientras corren me compran. El miedo da hambre.
+    -> charla
+* {dia() >= -1} [¿Qué dice la gente de los ingleses?]
     El primer día hubo quien bailó. Nos dijeron que venían a soltarnos.
     Al otro día el general mandó avisar que no, que cada cual siguiera con su amo.
     Ahí entendí: cambian la bandera, no el dueño. #nota:Dice que los ingleses no liberaron a los esclavos.

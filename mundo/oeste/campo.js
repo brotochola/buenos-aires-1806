@@ -1,5 +1,6 @@
 // Que hay en cada lugar del campo: cercos, arboles, casas, ranchos, pozos, corrales. Sale del mapa (mundo/oeste/datos.json) y de un azar fijo por lugar.
 // Lo leen el hilo que dibuja y el de la fisica, por separado, y a los dos les da lo mismo. Se reparte en pedazos de 128 m que se arman cuando hacen falta.
+import { enYarda } from '../candombe/lugar.js';
 import { suelo } from '../../src/terreno.js';
 import { PALOMAR } from './palomar.js';
 import { RANCHOS, cualVa } from './ranchos.js';
@@ -24,7 +25,8 @@ const FUERA = new Set(['fuerte', 'santo-domingo', 'merced', 'san-ignacio', 'san-
 
 // Cuantas gallinas hay en cada casa; h da un numero de 0 a 1, siempre el mismo para la misma casa. Menos de la mitad de los ranchos tiene, y alguna de las quintas; en unas pocas hay muchas. Que habia esta contado (Gillespie, Vidal); cuantas, es un supuesto: docs/referencias/animales.md
 const gallinas = (c, h) => c.ala ? 0 : c.que === 'pulperia' ? 7 : /capilla|iglesia/.test(c.que) || c.clase === 'tapera' ? 0 : c.t === RANCHO ? h(7) > .45 ? 0 : h(13) < .2 ? 16 + Math.floor(h(14) * 13) : 4 + Math.floor(h(14) * 5) : h(7) > .15 ? 0 : h(13) < .3 ? 20 + Math.floor(h(14) * 15) : 5 + Math.floor(h(14) * 6);
-export function prepara(j) {
+const BASURAS = []; export const basuras = () => BASURAS; // los montones de leños, piedras y huesos de al lado de los ranchos: [x, z, giro]. Van aparte porque se pueden mover (tirados.js)
+export function prepara(j) { BASURAS.length = 0;
   D = j; enPedazo = new Map(); const casas = []; D.lugares = D.lugares.filter(l => !FUERA.has(l.id));
   // casas y ranchos: [tipo, x, z, largo, fondo, giro, semilla, techo]. El largo es el del frente
   const mete = (t, x, z, mx, mz, g, fr, s, mas) => { let largo, fondo, giro = g * Math.PI / 180; if (t === CASA && fr >= 0) { largo = fr < 2 ? mz : mx; fondo = fr < 2 ? mx : mz; giro += [Math.PI / 2, -Math.PI / 2, 0, Math.PI][fr]; } else { if (mx >= mz) { largo = mx; fondo = mz; } else { largo = mz; fondo = mx; giro += Math.PI / 2; } const c = Math.cos(giro), q = Math.sin(giro), r = fondo / 2 + 9; if (aLaVia(x - q * r, z - c * r) < aLaVia(x + q * r, z + c * r)) giro += Math.PI; }
@@ -40,7 +42,7 @@ export function prepara(j) {
   casas.forEach((c, i) => { if (c.t !== RANCHO) return; const h = k => H2(i, k, 5), a = c.g, cerca = (d, l) => [c.x + Math.sin(a) * d + Math.cos(a) * l, c.z + Math.cos(a) * d - Math.sin(a) * l], prueba = (n, p, d, l, r, e = 1) => { if (h(n.length * 7 + d) > p) return; const [x, z] = cerca(d, l); if (libre(x, z, r)) punto(x, z, 'cosas', [n, x, z, a + (h(l + 40) - .5) * .8, e]); };
     // la leña contra el costado, los tocones de lo que se taló y, en los mas pobres, lo que quedo tirado
     const mal = { pobre: .7, caido: .9, tapera: .6 }[c.clase] || .12, F = c.f / 2 + c.sale; for (let k = 0; k < 4; k++) if (h(60 + k) < .38) { const [x, z] = cerca((h(64 + k) < .6 ? -1 : 1) * (c.f / 2 + 5 + h(68 + k) * 9), (h(72 + k) - .5) * (c.l + 16)); if (libre(x, z, 1.2)) punto(x, z, 'cosas', ['tocon', x, z, h(76 + k) * 6.28, .75 + h(80 + k) * .6]); }
-    if (h(84) < mal) { const [x, z] = cerca(F + 2 + h(85) * 1.5, (h(86) < .5 ? -1 : 1) * c.l * .36); punto(x, z, 'cosas', ['basura', x, z, h(87) * 6.28, 1]); } if (c.clase === 'tapera') return;
+    if (h(84) < mal) { const [x, z] = cerca(F + 2 + h(85) * 1.5, (h(86) < .5 ? -1 : 1) * c.l * .36); if (!enLaguna(x, z)) BASURAS.push([x, z, h(87) * 6.28]); } if (c.clase === 'tapera') return;
     if (h(88) < .55) { const [x, z] = cerca((h(89) - .6) * c.f * .5, (h(90) < .5 ? -1 : 1) * (c.l / 2 + 1.35)); if (libre(x, z, -1)) punto(x, z, 'cosas', ['lena', x, z, a + Math.PI / 2 + (h(91) - .5) * .2, .8 + h(92) * .2]); }
     if (c.clase !== 'caido') prueba('horno', .5, 3.5, 7.5, 1.5); prueba('ramada', .42, 6.5, -5.5, 3); if (c.z < -2550) prueba('parva', .45, -9, 6 + h(3) * 5, 2, .8 + h(4) * .35); });
   for (const [t, x, z] of D.pozos) if (!hechoEnPlaza(x, z) && !delCasco(x, z) && aLaVia(x, z) > 1 && !cruceDe(x, z, 2)) punto(x, z, 'cosas', [t ? 'aljibe' : 'pozo', x, z, H2(x * 10, z) * 6.28, 1]);
@@ -68,7 +70,7 @@ export function prepara(j) {
 export let enCasa = () => null;
 const RESERVADOS = []; export const reserva = c => { RESERVADOS.push(c); }; // el lugar de una casa que no sale del mapa (mundo/historia/cuartos.js): ahi no crece pasto ni se planta nada. Se avisa antes de armar el campo
 export const enOmbu = (x, z, r) => { for (let i = 0; i < OMBUES.length; i += 4) { const a = OMBUES[i] - x, b = OMBUES[i + 1] - z; if (a * a + b * b < r * r) return true; } return false; }; // si cae a menos de r metros del pie de un ombu
-const enElClaro = (x, z) => (x - PALOMAR.x) ** 2 + (z - PALOMAR.z) ** 2 < PALOMAR.claro ** 2; // al lado del palomar no hay frutales
+const enElClaro = (x, z) => (x - PALOMAR.x) ** 2 + (z - PALOMAR.z) ** 2 < PALOMAR.claro ** 2 || enYarda(x, z); // al lado del palomar no hay frutales, ni donde se baila el candombe
 // lo del interior de las manzanas del centro (mundo/ciudad/fondos.js). Lo manda la ciudad, antes de que alguien pida un pedazo
 export function agrega({ cosas, arboles, tunas, gallineros }) {
   for (const c of cosas) punto(c[1], c[2], 'cosas', c); for (const [x, z, n, e, g] of arboles) punto(x, z, 'arboles', [x, z, PLANTAS.indexOf(/\d$/.test(n) ? n : n + 0), e, g]); for (const [x, z, r] of gallineros) punto(x, z, 'gallineros', [x, z, r, 3 + Math.floor(H2(x, z, 54) * 5)]); hechos.clear(); // de 3 a 7 gallinas en cada fondo que tiene

@@ -1,6 +1,7 @@
 // LA GENTE DE LA PULPERÍA, de noche. Uno por nudo: pulpero, payador, naipes1, naipes2, naipes3, acodado y escucha.
 // Lo que preguntan todos (nombre, chismes, ingleses, irse) está en "comunes". Los datos salen de referencias/pulperia.md.
 // Hay un hilo que los une: al mazo le falta el siete de oros. Datos: falta_carta -> tiene_carta -> carta_devuelta.
+EXTERNAL ocupada()
 EXTERNAL veces()
 EXTERNAL momento()
 EXTERNAL conoce(quien)
@@ -99,9 +100,9 @@ VAR busca_anselmo = ""
     Un yaraví. Bajó del Perú con las mulas. Son todos el mismo: ella se va, él se queda, y la guitarra le da la razón a ella. #nota:Toca yaravíes, que son tristes y vienen del Perú.
     -> payador
 * [¿No canta?]
-    Si canto, tengo que ponerle letra. Y con las patrullas afuera, la letra sale cara.
+    Si canto, tengo que ponerle letra. {ocupada(): Y con las patrullas afuera, la letra sale cara.|Y la letra, a esta hora, siempre es sobre alguien que está sentado acá.}
     -> payador
-* [¿Sabe la copla de Sobremonte?]
+* {ocupada()} [¿Sabe la copla de Sobremonte?]
     Bajito, y no la oyó de mí. "Al primer cañonazo de los valientes, disparó Sobremonte con sus parientes."
     ** [¿La escribió usted?]
         ¿Yo? No sé escribir. Es la mejor coartada de Buenos Aires. #nota:Sabe la copla de Sobremonte. Dice que no la escribió.
@@ -196,7 +197,7 @@ Entonces lo de anoche no vale. Ni lo de anteanoche. ¡Señores, se cuenta todo d
     No sé de qué me habla. Pero gracias.
     -> naipes3
 * [¿Lo dejan entrar sin problema?]
-    El pulpero mira la moneda, no la mano. Los de la patrulla miran la mano. Por eso me siento de espaldas a la puerta.
+    El pulpero mira la moneda, no la mano. Los de la {ocupada(): patrulla|ronda} miran la mano. Por eso me siento de espaldas a la puerta.
     -> naipes3
 
 === acodado ===
@@ -245,5 +246,5 @@ Entonces lo de anoche no vale. Ni lo de anteanoche. ¡Señores, se cuenta todo d
     De un naipe, sí. Pascual sabe. Pero hay que preguntarle, porque solo no va a hablar. Y hace bien.
     -> escucha
 * [¿Qué dijeron de mí?]
-    Que es inglés, que es contrabandista y que no sabe caminar. Ganó lo tercero.
+    Que es {ocupada(): inglés|portugués}, que es contrabandista y que no sabe caminar. Ganó lo tercero.
     -> escucha

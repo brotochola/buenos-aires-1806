@@ -3130,3 +3130,148 @@ Por ahora está en [su página](../prototipos/historia.html), para probarla ante
 **Cómo se probó.** `node pruebas/historia.mjs` juega la historia entera, una vez con cada casa: las tres llegan al final con tres reales y diez naranjas. Los textos entran en 1024 × 768, 1280 × 720, 1920 × 1080, 2560 × 1440 y 2560 × 1080.
 
 **Falta medir en la computadora de Facundo.** Todo se hizo en la nube, sin placa de video: no se sabe a cuántos cuadros va, ni cuánto cuesta el cambio en los árboles.
+
+## 117. El mercado se patea, y las vendedoras se enojan
+
+Facundo pidió (2/1/2027) que al pasar corriendo por encima de lo que se vende en el suelo, cada zapallo y cada fruta salga volando, con física recién desde que uno los toca. Que los que venden se enojen, levanten los brazos y griten, sin audio por ahora. Y que los troncos y las piedras tirados se sientan pesados.
+
+![El mercado después de una corrida](devlog/117-desparramo.jpg)
+
+**Cómo anda.** En el mercado hay 2.072 piezas. Mientras nadie las toca son un dibujo y no cuestan nada en la física. Cuando uno pisa una pila, cada pieza pasa a ser un cuerpo de verdad, y deja de serlo cuando se queda quieta. Lo que vuela desarma la pila de al lado, los huevos se rompen y lo pateado lo frena un poco a uno. Si uno se aleja 75 metros, todo vuelve a su lugar.
+
+**Las que venden.** Un roce las hace quejarse sentadas. Si les pasan por encima se paran de golpe, levantan los brazos, gritan, amenazan, se agarran la cabeza y al rato se sientan. Las de al lado dan vuelta la cabeza. El grito va escrito arriba de cada una, tres a la vez como mucho.
+
+![A la izquierda tranquilas, a la derecha enojadas](devlog/117-enojadas.jpg)
+
+**La cara de enojo** ya estaba hecha para el editor de personajes, que la calcula en cada cuadro sobre una cabeza de 20.000 puntos. `mundo/vida/enojo_hornear.py` la pasa una sola vez a la cabeza del juego: 82 KB para las dos mujeres. Jugando la aplica la placa.
+
+**Sin rebozo.** El rebozo se cruzaba con el cuerpo al levantar los brazos. Primero lo hice chocar contra el torso, y quedó bastante bien. Facundo propuso algo mejor: que las que venden no lo lleven. Es un supuesto, porque en julio hace frío: está en [referencias/mercaderia.md](referencias/mercaderia.md).
+
+**Qué más tiene física ahora.**
+
+| Cosa | Qué hace |
+|---|---|
+| Troncos, barriles, barricas, cajones y bolsas de trigo | Pesan de 22 a 56 kilos. Se corren apenas y frenan al que los empuja |
+| Leños, piedras y huesos de al lado de los ranchos | Se pueden patear, y van cerca: una piedra, de 50 a 80 cm |
+| Baldes, canastas, ollas y cráneos | Salen rodando |
+| Las petacas de cuero del mercado | Se corren |
+
+Quedan fijos la leña apilada, los tocones, los fogones, los puestos y las carretas: están clavados, apilados o pesan demasiado para moverlos con el cuerpo. En el campo son 2.750 cosas, y solo tienen cuerpo las que uno tiene al lado: 34 a la vez como mucho.
+
+**Lo que salió mal.**
+- **Dos mil cuerpos dormidos también cuestan:** 0,7 ms por paso. Por eso nacen al tocarlos.
+- **Las perdices no se dormían nunca.** La forma redondeada que tenían temblaba para siempre. Con una cápsula se quedan quietas.
+- **`Math.hypot` pide memoria** cada vez que se la llama. La reemplacé por una cuenta propia.
+- **Al pararse, la pollera se hundía en la tierra y dejaba las rodillas al aire.** Estaba cosida a la cadera. Ahora tiene treinta huesos propios (`falda.js`).
+- **A la mujer le faltaba la piel de los antebrazos,** que antes tapaba el rebozo. Su cuerpo y el de la negra tienen los mismos puntos, así que copié los triángulos que faltaban.
+- **La primera cara de enojo daba miedo:** las cejas se metían en los ojos. Quedó a la mitad.
+- **En el prototipo las cejas salían blancas.** El pelo fino dejaba ver el fondo claro de la página. En el juego no pasaba.
+
+- **De lejos, a las que venden les faltaba medio torso.** Los modelos de lejos no traían lo que tapaba el rebozo. Ahora tienen los suyos, sacados de las mallas de cerca (`blender/gente/sin_rebozo.mjs`, 279 KB). Lo encontré mirando una foto del prototipo, no con una prueba.
+
+**Números.** El juego completo, en la nube, sin placa de video, con la misma corrida por el mercado antes y después. Cada valor es la mediana de 18 muestras en seis segundos.
+
+| Hilo de la física, ms por paso | Antes | Después |
+|---|---|---|
+| Mirando el mercado quieto | 3,70 | 3,38 |
+| Corriendo por encima de la mercadería | 3,97 | 4,05 |
+
+La diferencia está adentro de lo que varía una corrida a otra: no se nota. En Node, sin el resto del juego, patear cuesta 0,10 ms por paso, Rapier 0,50 y leer 0,07, con 141 cuerpos a la vez como mucho. Una vez caliente pide 16 bytes por paso, menos de 1 KB por segundo.
+
+**Falta medir en la computadora de Facundo** el hilo de dibujo y la placa: acá no hay placa de video.
+
+**Cómo se prueba.** `node pruebas/mercaderia.mjs`, sin navegador y en unos segundos. Para verlo sin cargar el juego, [el prototipo](../prototipos/mercado.html).
+
+## 118. Candombe en el barrio del Tambor
+
+Facundo pidió gente tocando tambores de candombe en el barrio donde se hacía, con una grabación de tambores sin voces y tambores de la época. Lo investigado, con sus fuentes y lo que es supuesto, está en [candombe.md](referencias/candombe.md).
+
+**Qué hay.** Al atardecer y a la noche, en el fondo de una casa de Salta entre Chile y México: tres que tocan, dos parejas que bailan, seis que miran y un fogón para templar los cueros. Con los trece se puede hablar. A la mañana no están.
+
+![Al atardecer, en el juego, con calidad media](devlog/118-media.jpg)
+
+![La misma vista con calidad baja, que dibuja el suelo sin fotos](devlog/118-atardecer.jpg)
+
+![De noche](devlog/118-noche.jpg)
+
+![Los dos tambores parados, en el prototipo](devlog/118-manos.jpg)
+
+[El video, con el sonido](devlog/118-candombe.mp4).
+
+**Cómo está hecho.**
+- **La música manda.** La grabación venía con la lista de golpes de cada tambor, anotada por los investigadores que la hicieron. `taller/toque.py` recorta 16 compases, los hace repetirse sin corte y guarda el segundo, la fuerza y la mano de cada golpe. En el juego las manos bajan para caer justo ahí, y los que bailan pisan en el pulso.
+- **El sonido va con el reloj del juego.** El motor de sonido ahora puede seguir un reloj: si la grabación se adelanta o se atrasa, corrige hasta un 1 % la velocidad, que no se nota. Si la diferencia pasa de 0,15 segundos, corta y entra de nuevo.
+- **Los tambores** los hace un script (`taller/tambores.py`): tronco ahuecado a mano, torcido, con las marcas de la azuela, y el cuero clavado al borde. Las fotos de madera y cuero son de Poly Haven.
+- **Los brazos** no se calculan jugando. Cada uno tiene una tabla de posturas, de apoyado a levantado, y en cada cuadro se elige entre dos.
+
+**Lo que salió mal.**
+- **Busqué tambores ya hechos.** Los libres que encontré tenían pintura, sogas o formas de ahora. Por eso son propios.
+- **Las manos parecían garras.** La animación de base trae los dedos cerrados. Se abrieron a mano.
+- **Algunos golpes estaban anotados dos veces,** a menos de 90 milésimas: con una sola mano no se puede. Se juntaron.
+- **La prueba decía que con nadie se podía hablar.** Miraba la lista de la ciudad, y los del campo tienen otra.
+- **Abajo decía "Hablar con undefined".** La página saca del nombre interno de cada uno si es hombre o mujer, y no conocía los nombres nuevos. Lo mostró una foto. Ahora lo mira la prueba.
+
+**Números**, en la máquina de la nube, que no tiene placa de video:
+
+| Qué | Cuánto |
+|---|---|
+| Decidir qué hace cada uno de los trece | 0,01 a 0,02 ms por cuadro |
+| Mover a toda la gente cerca del patio, antes y después | 0,20 ms por cuadro sin el candombe y 0,28 con él. En otra corrida, con la máquina ocupada, 0,30 y 0,57 |
+| Mezclar 28 sonidos a la vez, con el reloj puesto | 0,05 ms cada 2,7 |
+| Diferencia entre el sonido y las manos | 5 ms; 17 si el juego va 0,5 % más rápido |
+| Triángulos de los tres tambores y el banco | unos 11.700 de cerca y 350 desde 16 m |
+| Archivos nuevos | 2,2 MB. El banco de sonidos pasó de 9,27 a 9,51 MB |
+
+**Falta medir los cuadros por segundo con placa,** y que Facundo escuche la grabación.
+
+**Lo que se probó.** `pruebas/candombe.mjs`, en el juego: cuándo están, que la mano esté en el cuero en cada golpe, que sean sólidos, que contesten y que en el patio no haya árboles. `pruebas/sonido.mjs`: que el sonido entre donde va el reloj, que lo siga y que vuelva si el juego salta.
+
+**Dónde verlo suelto:** en `prototipos/candombe.html`, también en cámara lenta y con sonido.
+
+## 119. Los vecinos hablan de lo que pasa ese día
+
+Facundo pidió (2/1/2027) que los vecinos conversen entre ellos y que el texto se lea encima al acercarse; que hablen de lo que pasaba de verdad ese día; que las preguntas que uno les hace y las respuestas vayan con eso; que no todos sepan todo; y que se acuerden de lo que hablaron con uno y de lo que pasó en sus vidas. Todo sin darle trabajo al recolector de basura y sin pesar.
+
+![Dos vecinos conversan en la plaza](devlog/119-plaza.jpg)
+
+**El juego ahora empieza el 18 de junio de 1806,** una semana antes del desembarco. Antes empezaba con los ingleses adentro, así que hubo que revisar todo lo que ya decían las personas del juego. Lo que nombra a los ingleses ahora mira la fecha. Las partidas guardadas empiezan de nuevo desde ese día; la vieja queda guardada aparte.
+
+**Qué hay escrito.**
+- **40 hechos,** del rumor de velas a la rendición, con el día y el momento en que pasó cada uno. Qué es dato y qué es supuesto, con las fuentes, está en [dia-a-dia.md](referencias/dia-a-dia.md).
+- **124 conversaciones** de dos o tres renglones. Cada una dice entre qué días vale, quiénes la pueden tener y qué tienen que saber.
+- **16 vidas** que avanzan con los días: el hijo en la milicia, la vaca que aparece en el corral inglés. Son inventadas.
+
+**Quién sabe qué.** Cada hecho sale de un lugar: el río, el Cabildo, el campo. El que está ahí se entera primero, y a los demás les llega horas o días después, o nunca. Algunos lo saben mal ("son cien velas") y otros lo contestan con lo que creen. No se guarda nada de eso: sale de una cuenta con el número de la persona y el del hecho, que siempre da lo mismo.
+
+**Qué puede preguntar uno.** Hasta tres preguntas por persona, de lo que se habla ese día y de lo que uno alcanzó a oír en la calle. Si uno sabe algo que el otro no, se lo puede contar, y queda enterado.
+
+**La memoria.** Cada vecino guarda 24 bytes: cuántas veces hablaron, qué le preguntaron, qué dijo sin estar seguro, hasta dónde contó su vida y qué día fue la última vez. Si contó mal una noticia y después se enteró, se corrige.
+
+**El prototipo** es [charlas.html](../prototipos/charlas.html): doce vecinos y una barra para cambiar el día.
+
+![El prototipo, con el panel de quién sabe qué](devlog/119-prototipo.jpg)
+
+**Números,** en la máquina de la nube, sin placa de video:
+
+| Qué | Cuánto |
+|---|---|
+| Todos los textos, horneados | 55,4 KB |
+| Elegir de qué habla un par | entre 1,1 y 1,9 µs, y 0,4 bytes de memoria por vez |
+| Buscar quién conversa cerca, entre 458 personas, cinco veces por segundo | entre 11 y 16 µs |
+| Dibujar el texto, por cuadro | entre 0,016 y 0,027 ms |
+| Lo guardado de 640 vecinos, como máximo | 15 KB |
+
+Las letras se dibujan una sola vez, cuando empieza cada renglón. Es lo único que crea algo, cada dos o tres segundos. Falta medirlo con placa de video.
+
+**Lo que salió mal.**
+- **El calendario iba un día corrido.** El 18 de junio de 1806 fue miércoles.
+- **Elegir una charla pedía memoria.** Los números de más de 30 bits no entran en un entero chico de V8 y cada uno se guardaba como un objeto. Ahora se recortan.
+- **Las charlas se repetían.** Había una sola marca de "ya la dijeron", y cuando estaban todas marcadas volvían las mismas. Ahora se cuenta cuántas veces salió cada una, y la cuenta baja a la mitad cada día.
+- **Un comentario con `//` se comió el final de una línea** y las conversaciones con uno no se cerraban más.
+- **En las fotos de la prueba se veía el texto sobre un fondo liso.** No era el juego: la prueba dibujaba por afuera del cuadro, cuando el navegador ya había vaciado el lienzo.
+- **Al principio casi nadie conversaba en la plaza:** la gente se para a más de dos metros y medio. Ahora vale hasta 3,1.
+- **Hablaban los de atrás.** Entran dos charlas a la vez, y a veces se las llevaban dos pares que no se veían. Ahora solo empiezan los que uno tiene enfrente, y gana el que uno mira.
+
+**Cómo se prueba.** `node --expose-gc pruebas/dichos.mjs` recorre los 70 días sin navegador: que en cada momento haya al menos 26 charlas posibles y que nadie sepa algo antes de que pase. `node pruebas/charlas.mjs` lo prueba adentro del juego. El tamaño de la letra se miró en pantallas de 1024 × 600, 1280 × 720, 1600 × 900 y 2560 × 1440.
+
+**Lo que falta.** Las voces, los gestos del que habla, que se acuerden de lo que uno les hizo, y la bandera inglesa en el Fuerte desde el 28 de junio. Está en el [backlog](BACKLOG.md), del 123 al 128.

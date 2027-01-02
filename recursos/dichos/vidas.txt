@@ -1,0 +1,200 @@
+# LO QUE LE PASA A CADA UNO. A cada vecino sin libreto propio le toca una de estas historias, siempre la misma, y avanza con los dias aunque uno no lo vea.
+# Se hornea con:  node mundo/vida/dichos_hornear.mjs
+#
+# * nombre  de=quien      igual que en charlas.txt
+# ? lo primero que se le pregunta      ?? lo que se le pregunta si ya se sabe algo      # la nota de la libreta
+# 18jun Lo que cuenta desde ese dia. | separa renglones. El que ya oyo un paso y vuelve, oye el que sigue
+
+* hijo_milicia de=pueblo
+? ¿Tiene familia?
+?? ¿Cómo está su hijo?
+# Tiene un hijo en la milicia.
+18jun Un hijo. Está en la milicia. Lo anotaron porque sabía escribir "presente".
+22jun Mi hijo. Va todas las tardes al cuartel. Le prometieron una casaca y le dieron un botón.
+25jun ¡Se llevaron a mi hijo para Quilmes! Con el botón.
+27jun No volvió. Volvieron todos menos él.|Hoy no me haga chistes.
+29jun Volvió. Descalzo y con fiebre, pero volvió. Perdió los zapatos en el bañado de Quilmes.|Lo abracé y lo reté. En ese orden y después al revés.
+8jul Mi hijo está mejor. Entregó el fusil. Me dijo que entregó el fusil. Le miré la cara y no pregunté.
+23jul Mi hijo sale de noche. Dice que a pescar. Nunca trae un pescado.
+2ago Mi hijo estuvo en Perdriel. Le rozaron una oreja. Oye mejor que antes, dice. Mentiroso.
+10ago Anoche se despidió. Me pidió la bendición y la manta.
+12ago Entró a la plaza con los de Liniers. Mi hijo. Lo vi pasar por esta calle y no me vio él a mí, de tanto humo.|Volvió a cenar.
+
+* vaca de=campo
+? ¿Y a usted cómo le va?
+?? ¿Apareció la vaca?
+# Se le perdió una vaca, la Rubia.
+18jun Mal. Se me fue una vaca. La Rubia. Nunca se había ido tan lejos.
+24jun La Rubia sigue sin aparecer. Le dejé la tranquera abierta, por si es orgullosa.
+27jun Con los tiros se me fueron las otras dos. La Rubia las habrá convencido.
+4jul Volvieron las otras dos. Solas. De la Rubia, ni palabra. Se hacen las distraídas.
+14jul Vi a la Rubia. En los corrales de los ingleses. Me miró y siguió comiendo.
+20jul Fui a reclamarla. Me pidieron un papel. ¿Quién le hace un papel a una vaca?
+5ago Con la tormenta se cayó el corral de los ingleses. Anoche alguien mugió en la puerta.|No le dije nada. Le di de comer y mañana hablamos.
+12ago La Rubia está preñada. De un toro inglés, parece. Vamos a tener que criarlo.
+
+* gotera de=!campo
+? ¿Y a usted cómo le va?
+?? ¿Arregló la gotera?
+# Tiene una gotera arriba de la cama.
+18jun Tengo una gotera. Justo arriba de la cama. Corrí la cama y la gotera me siguió.
+23jun Ya son dos goteras. Se turnan.
+27jun Con la lluvia de estos días entró más agua que ingleses.
+6jul El techista está escondido, por lo de las armas. Le llevo comida y él me explica cómo se arregla un techo. Desde abajo de la cama.
+21jul Subí yo. Arreglé la gotera vieja. Hice otra, con el pie.
+5ago Cuatro días de sudestada. Ya no es una gotera: es un cuarto sin techo que gotea para arriba.
+12ago De mi azotea tiraron como treinta tejas. Le dieron a un sargento. Ahora me llueve, pero me saludan.
+
+* boda de=mujer
+? ¿Y usted en qué anda?
+?? ¿Cómo va el casamiento?
+# Está por casar a la hija.
+18jun Caso a mi hija, para Santa Rosa. El novio es bueno. Callado. Todavía no sabemos si es mudo.
+24jun Esta noche la nena salta la fogata. Ya tiene novio, pero dice que es para confirmar.
+26jun El novio se fue a Quilmes. Habló: dijo "ya vengo".
+28jun El novio volvió. La boda sigue. El cura pregunta con qué bandera en la puerta.
+10jul Compré tela inglesa para el vestido. No me mire así. Era la mitad.
+24jul El novio anda en algo. Llega con barro hasta las rodillas. Le pregunté y volvió a ser mudo.
+5ago La boda se atrasa. El novio se fue "a ver a un tío en las Conchas". No tiene tío.
+12ago El novio volvió con una venda y un sable. Mi hija dice que así sí. Se casan el 30.
+
+* libertad_propia de=negro
+? ¿Y usted para qué junta?
+?? ¿Cuánto le falta ya?
+# Junta plata para comprar su libertad.
+18jun Para comprarme. Llevo noventa pesos. Están en un lugar que no es éste.
+25jun Con el susto, el amo me pidió prestado lo mío. Le dije que no tenía. Me creyó. Me dio pena que me creyera tan rápido.
+29jun Anoche casi lo gasto en festejar. Después salió el papel. Siguen los noventa.
+9jul Noventa y seis. Los ingleses pagan el mandado entero, sin discutir. Todavía no me acostumbro.
+24jul Ciento cuatro. Moví la plata de lugar. Ahora lo que no encuentro es el lugar.
+30jul Lo encontré. Ciento cuatro. Me senté al lado un rato, sin hacer nada.
+12ago Ciento diez, y dicen que al que peleó lo van a tener en cuenta. Ya me tuvieron en cuenta otras veces.|Sigo juntando.
+
+* inquilino de=mujer+!negro
+? ¿Vive sola?
+?? ¿Y el inquilino?
+# Alquila un cuarto.
+18jun Alquilo un cuarto, al fondo. Está vacío. El último se fue porque hablaba en sueños. Yo, hablaba.
+26jun Nadie alquila con la guerra. Vino uno a esconderse, pero quería pagar después.
+30jun Me mandaron un teniente inglés. Golpeó para entrar. A su propio cuarto.
+11jul El teniente come todo con cuchillo. Hasta la sopa lo piensa.
+25jul Le enseñé a decir "gracias, doña". Me dice "gracias, daño". No lo corregí.
+2ago El teniente no durmió. Limpió las botas tres veces. Le hice un caldo. Una no es de piedra.
+10ago El teniente se fue al Fuerte, con todo. Dejó la cama hecha. Nadie me había hecho nunca la cama.
+12ago Lo vi salir con los presos. Me saludó: "gracias, daño".|El cuarto se alquila.
+
+* muela de=hombre
+? ¿Qué le pasa en la cara?
+?? ¿Y la muela?
+# Le duele una muela y no quiere ir al barbero.
+18jun Una muela. Ésta. No, no me la saco: nos conocemos desde chicos.
+23jun Me puse un clavo de olor. Ahora me duele con perfume.
+25jun Con los cañonazos no me dolió en todo el día. Estoy por pedir que sigan.
+3jul Un cirujano inglés me la miró y se rió. Le pedí que se riera para otro lado.
+15jul Se pasó al otro lado. Es la misma muela o tiene una hermana.
+29jul Hoy fui al barbero. Hasta la puerta. Es un avance.
+5ago Me la saqué yo. Con un hilo, una puerta y la sudestada. Abrió el viento.
+12ago Grité "¡Viva el Rey!" toda la tarde, con la boca bien abierta. Sin la muela se grita mejor.
+
+* deuda de=!negro+!mujer
+? ¿Y a usted cómo le va?
+?? ¿Cobró la deuda?
+# Le deben cuarenta pesos desde la Pascua.
+18jun Me deben cuarenta pesos desde la Pascua. El tipo me saluda todos los días. Muy amable. Sale caro.
+24jun Fui a cobrar. Me abrió la mujer y me dijo que estaba en misa. Era martes y de noche.
+27jun El que me debe se fue a pelear. Recé por él como por un hijo de cuarenta pesos.
+5jul Volvió. Dice que ahora la deuda es con el gobierno anterior.
+18jul Me ofreció pagar con un fusil. Le dije que bajara la voz. Y el precio.
+31jul Me pagó veinte y me pidió un caballo. Para el norte. No le pregunté.
+12ago Lo vi en la plaza, colgado de un cañón, gritando. Me vio y se agachó.|Está vivo. Los otros veinte también.
+
+* naranjo de=mujer+!campo
+? ¿Qué tiene en ese patio, que huele así?
+?? ¿Cómo está el naranjo?
+# Cuida un naranjo viejo, que era de su madre.
+18jun Un naranjo. Lo plantó mi madre. Da unas naranjas agrias como ella.
+26jun Los soldados pasaron y no quedó una naranja. Los nuestros, digo. Los otros todavía no llegaron.
+2jul Un inglés me pidió una naranja. Quedaba una. Se la di para verle la cara. Le gustó, el infeliz.
+20jul Heló. Lo tapé con la manta de mi cama. Dormimos mal los dos.
+6ago La sudestada le quebró una rama. Le puse una venda. No se ría.
+12ago Le entró una bala. Está ahí, en el tronco, a la altura de una persona.|Mi madre siempre se metía en el medio.
+
+* tertulia de=rico
+? ¿Mucha vida social?
+?? ¿Sigue habiendo tertulias?
+# Recibe los jueves. No sabe si invitar a los ingleses.
+18jun Recibo los jueves. Se baila, se toma chocolate y se critica a los del miércoles.
+25jun Hoy debía venir el violinista. Lo vi pasar con un fusil. Lo agarraba como al violín.
+30jun No sé si recibir. Si vienen ellos, qué dirán; y si no vienen, también.
+10jul Vinieron tres oficiales. Bailan bien. En casa dicen que es una vergüenza. Lo dijeron sin aliento, entre dos contradanzas.
+25jul Ahora vienen menos vecinos. Los que vienen se van temprano y con frío en los pies, de tanto sótano.
+3ago El jueves no vino nadie. Las velas estaban muy lindas.
+12ago El jueves recibo de nuevo. Todos me preguntan si alguna vez vino un inglés. Ninguno se acuerda. Yo tampoco.
+
+* ingles_palabras de=venta
+? ¿Cómo anda la venta?
+?? ¿Ya habla inglés?
+# Vende en la plaza. Aprende inglés para cobrar mejor.
+18jun Floja. La gente mira, toca y suspira. Si cobrara el suspiro tendría casa.
+25jun Hoy vendí todo en una hora. Cuando hay miedo la gente compra cebolla. No sé por qué cebolla.
+29jun Un inglés me pidió algo. Le vendí otra cosa. Se fue contento.
+8jul Ya sé decir "how much". Ellos dicen "cuánto". Nos cruzamos en el medio y no nos entendemos.
+21jul Aprendí los números. En inglés todo sale el doble.
+3ago Un soldado me enseñó a decir "home". Lo dijo mirando el río. Le cobré lo justo.
+12ago ¿Inglés? ¿Yo? Ni una palabra. Nunca.
+
+* reloj de=!campo+!negro
+? ¿Le pasa algo?
+?? ¿Encontró el reloj?
+# Perdió el reloj de su padre el día que entraron los ingleses.
+18jun Nada. Tengo el reloj de mi padre y atrasa. Como él.
+26jun Con las corridas de estos días me llevé un golpe y el reloj se paró. Me lo puse igual.
+27jun Perdí el reloj. En la calle, entre la gente, mientras entraban. Era de mi padre.
+7jul Pregunté por el reloj en todas las pulperías. Me ofrecieron cinco. Ninguno era el mío y todos eran de alguien.
+22jul Un muchacho me lo trajo. Lo tenía un tambor inglés, de doce años. Lo mandó de vuelta porque atrasaba.
+12ago Hoy, a la hora en que se rindieron, el reloj empezó a andar solo.|No se lo cuento a nadie, porque yo tampoco me creería.
+
+* hermano_montevideo de=!negro
+? ¿Tiene familia por acá?
+?? ¿Tuvo carta de su hermano?
+# Tiene un hermano en Montevideo.
+18jun Un hermano, en Montevideo. Me escribe seguido. Dice siempre lo mismo: que allá el agua es mejor.
+22jun Carta de mi hermano. Que ven velas desde la azotea. Y que el agua es mejor.
+28jun Ya no llegan cartas. Los barcos están todos del mismo lado.
+15jul Me llegó una carta cosida adentro de un queso. "Aguanten", dice. Y del agua, nada. Me preocupé.
+29jul Otro queso. Que mi hermano se anotó con Liniers. Mi hermano, que se marea en la tina.
+5ago Cruzó. Con esa tormenta. Me avisó un chasque que no se reía.
+12ago Lo encontré en la plaza, todo barro. Nos dimos un abrazo largo.|Lo primero que dijo fue que el agua de allá es mejor.
+
+* gato de=*
+? ¿Y a usted cómo le va?
+?? ¿Y el gato?
+# Tiene un gato que se llama Canónigo.
+18jun Bien. Adopté un gato. Él dice que fue al revés. Se llama Canónigo, porque come y duerme.
+25jun Con los cañonazos, Canónigo se metió adentro del horno. Apagado, gracias a Dios.
+30jun Canónigo no aparece. Dejé la ventana abierta y entró frío y nada más.
+12jul Lo encontré. Vive en el cuartel de los ingleses. Está gordo. Le dicen Admiral.
+27jul Viene los domingos, a visitar. Se sienta, mira y se va. Como un pariente con plata.
+12ago Se rindieron los ingleses y Canónigo volvió a casa. Caminando despacio, como si nunca se hubiera ido.|Un traidor hermoso.
+
+* oficio_hijo de=hombre+!rico
+? ¿Y a usted cómo le va?
+?? ¿Cómo va el aprendiz?
+# Tiene un aprendiz que pregunta todo.
+18jun Tomé un aprendiz. Nueve años. Pregunta por qué. De todo. Ayer le dije "porque sí" y preguntó por qué sí.
+26jun El chico preguntó por qué corría la gente. Le dije que era una carrera. Preguntó quién ganaba.
+30jun Le expliqué lo de la bandera. Me preguntó si ahora los perros ladran en inglés. Estuvimos un rato oyendo.
+17jul El chico aprendió a silbar la marcha de ellos. Le pedí que la silbe de atrás para adelante. Suena mejor.
+1ago Me preguntó por qué no fui a Perdriel. Le contesté "porque sí". No preguntó más. Fue peor.
+12ago Hoy lo llevé de la mano a la plaza. No preguntó nada. Me apretó la mano.
+
+* dulce de=mujer
+? ¿Qué lleva ahí tapado?
+?? ¿Y el dulce de la novena?
+# Hace dulce para una novena que no termina.
+18jun Dulce, para la novena. Son nueve días y nueve frascos. Yo me como uno por día, para rezar con fuerza.
+27jun La novena era para que no vinieran. Estoy revisando si conté bien los días.
+3jul Empecé otra, para que se vayan. Con dulce de zapallo. El de batata no dio resultado.
+18jul Un oficial me compró un frasco. Con esa plata prendí una vela para que se vaya. Fue un círculo.
+1ago Novena número cuatro. Las monjas me piden la receta. Del dulce.
+12ago ¡Se rindieron! Fue el de membrillo. Anótelo.

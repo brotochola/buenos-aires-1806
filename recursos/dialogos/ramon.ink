@@ -1,4 +1,5 @@
 // RAMÓN. Carretero. Habla poco. Junta hombres y caballos para los que quieren echar a los ingleses.
+EXTERNAL ocupada()
 EXTERNAL veces()
 EXTERNAL momento()
 EXTERNAL sabe(dato)
@@ -37,9 +38,9 @@ VAR callado = 2
     -> charla
 * [¿Qué lleva en la carreta?]
     {callado > 0: Cueros.|Cueros. Arriba.}
-    {callado <= 0: Abajo no le conviene saber.}
+    {callado <= 0 && ocupada(): Abajo no le conviene saber.}
     -> charla
-* {callado <= 0 && not sabe("recado")} [¿Qué hay abajo de los cueros?]
+* {callado <= 0 && ocupada() && not sabe("recado")} [¿Qué hay abajo de los cueros?]
     -> recado
 * {sabe("recado") && not sabe("recado_dado")} [Todavía no hablé con don Anselmo.]
     De mañana, bajo la Recova. De tarde, por la plaza chica. Chaleco a rayas.
@@ -49,8 +50,11 @@ VAR callado = 2
     Me fía desde el invierno pasado. No se lo diga a don Anselmo.
     -> charla
 * {sabe("recado_dado")} [¿Y ahora qué va a pasar?]
-    Ahora, nada. Nada es lo que se ve.
-    {dia() >= 32: Aunque lo del primero de agosto salió mal. Nos corrieron. Pero no éramos todos.|En unos días mire para el norte.}
+    {
+    - dia() >= 43: Ya pasó. ¿No oyó el ruido?
+    - dia() >= 32: Nada. Lo del primero de agosto salió mal. Nos corrieron. Pero no éramos todos.
+    - else: Ahora, nada. Nada es lo que se ve. En unos días mire para el norte.
+    }
     -> charla
 + [¿Qué le toca hacer hoy?]
     {momento():
@@ -66,7 +70,7 @@ VAR callado = 2
 
 === recado ===
 …
-Usted llegó en barco. No es de los de acá, ni de los de allá.
+Usted llegó hace poco. No es de los de acá, ni de los de allá.
 * [No soy de nadie.]
     Mejor.
 * [Depende de quién pregunte.]
