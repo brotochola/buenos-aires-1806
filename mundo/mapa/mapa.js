@@ -100,6 +100,25 @@ export const QUINTAS_BAJO = [
 export const CORRIDAS = [[2042.6, -943.1, -44], [2334.1, -1488.5, -24]];
 // los montes sueltos de la barranca que dibuja el plano de 1814: [x, z, cuántos, radio]
 export const MONTES = [[2200, -1185, 9, 34], [2085, -1030, 9, 30]];
+// ---------- calles de árboles ----------
+// Hileras que dibujan los planos de 1805 y de 1814. En medidas del juego: las quintas de atrás de la ciudad quedan a la misma distancia de ella que en el plano, aunque el camino esté acortado.
+// t: la especie, que es supuesta. paso: metros entre árboles. camino: a los dos lados de un camino, entre esas dos x, a tantos metros del eje
+export const ARBOLEDAS = [
+  { id: 'larga', n: 'Calle Larga de Barracas', c: 'seguro', t: 'sauce', paso: 18, camino: 'larga-barracas', x: [-4360, -2790], a: 12.2 },
+  { id: 'riachuelo', n: 'Calle de árboles al Riachuelo', c: 'probable', t: 'sauce', paso: 20, p: [[[-4655, -430], [-4655, 130]], [[-4690, -430], [-4690, 130]], [[-4745, -430], [-4745, 130]]] },
+  { id: 'cruz', n: 'Quinta de las cuatro calles', c: 'probable', t: 'naranjo', paso: 10, p: [[[1210, -2206], [1210, -2026]], [[1180, -2206], [1180, -2026]], [[1390, -2126], [1224, -2126]], [[1390, -2096], [1224, -2096]], [[1166, -2126], [1014, -2126]], [[1166, -2096], [1014, -2096]]] },
+  { id: 'sur', n: 'Quinta del sudoeste', c: 'probable', t: 'naranjo', paso: 11, p: [[[-814, -1962], [-814, -1724]], [[-834, -1962], [-834, -1812]], [[-874, -1862], [-1036, -1862]]] },
+  { id: 'centro', n: 'Quinta de la doble hilera', c: 'probable', t: 'naranjo', paso: 11, p: [[[-246, -1968], [-246, -1634]], [[-264, -1968], [-264, -1634]]] }];
+// lo que va con ellas: [polígono, cultivo, cerco], y las casas donde terminan, [x, z, ancho, fondo, frente]
+export const QUINTAS_ARBOLEDAS = [
+  [[[1224, -2214], [1400, -2214], [1400, -2140], [1224, -2140]], 'frutales', 'membrillo'], [[[1224, -2082], [1400, -2082], [1400, -2012], [1224, -2012]], 'huerta', 'membrillo'],
+  [[[1006, -2214], [1166, -2214], [1166, -2140], [1006, -2140]], 'alfalfa', 'tuna'], [[[1006, -2082], [1166, -2082], [1166, -2012], [1006, -2012]], 'durazneros', 'tuna'],
+  [[[472, -1842], [586, -1842], [586, -1724], [472, -1724]], 'frutales', 'tuna']];
+// la calle que queda entre las hileras, sin sembrar: [x0, x1, z0, z1]
+export const CALLES_ARBOLEDAS = [[-839, -809, -1985, -1715], [-1042, -866, -1867, -1857], [-269, -241, -1985, -1626]];
+// y la huella por el medio
+export const HUELLAS_ARBOLEDAS = [[[1195, -2214], [1195, -2114], [1195, -2014]], [[1402, -2111], [1204, -2111], [1006, -2111]], [[-824, -1976], [-824, -1860], [-824, -1745]], [[-255, -1976], [-255, -1804], [-255, -1632]], [[-4672, -470], [-4672, -157], [-4672, 156]]];
+export const CASAS_ARBOLEDAS = [[1195, -2008, 26, 8, 'O'], [-4700, 168, 20, 8, 'O']];
 // zona de las diagonales: ahí no hay damero
 export const DIAGONALES = [plano(867, 143), plano(872, 112), plano(883, 66), plano(941, 140), plano(990, 182), plano(965, 225), plano(935, 275), plano(891, 264), plano(891, 186), plano(867, 186)];
 export const QUINTAS_DIAGONALES = [

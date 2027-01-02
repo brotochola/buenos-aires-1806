@@ -30,7 +30,7 @@ const muestras = p => { const c = centro(p), r = [c]; p.forEach((a, i) => { cons
 const libre = (p, { firme = true, camino = 2, agua = 8, calle = 0 } = {}) => !ARR.some(r => r.p.some(([x, z]) => dentro(x, z, p))) && !LUG.some(l => l.patio && (dentro(...l.p, p) || muestras(p).some(([x, z]) => Math.abs(x - l.p[0]) < l.m[0] / 2 + 1 && Math.abs(z - l.p[1]) < l.m[1] / 2 + 1))) && muestras(p).every(([x, z]) => (!firme || dentro(x, z, FIRME)) && !enAbierto(x, z) && CAM.every(c => dLinea(x, z, c.p) > (calle || c.ancho / 2 + camino)) && (calle || SENDAS.every(l => dLinea(x, z, l) > 5 + camino)) && ARR.every(a => dLinea(x, z, a.p) > a.ancho / 2 + agua) && dLinea(x, z, RIACH) > 90);
 
 // ---------- lo que se junta ----------
-const parcelas = [], casas = [], pozos = [], arboles = [], huellas = [], cuadras = [], corrales = [];
+const hileras = {}, parcelas = [], casas = [], pozos = [], arboles = [], huellas = [], cuadras = [], corrales = [];
 const casa = (x, z, w, d, t, g = 0, f = 0) => { casas.push({ p: [Math.round(x * 10) / 10, Math.round(z * 10) / 10], m: [Math.round(w * 10) / 10, Math.round(d * 10) / 10], g: Math.round(g), t, ...(f ? { calcada: 1 } : {}) }); };
 const pozo = (x, z, t) => pozos.push({ p: [Math.round(x), Math.round(z)], t }), arbol = (x, z, t) => arboles.push({ p: [Math.round(x), Math.round(z)], t });
 const CULT_CERCA = [['huerta', 5], ['frutales', 3], ['durazneros', 2], ['alfalfa', 1.5], ['pasto', 1.5]], CULT_QUINTA = [['huerta', 2.5], ['frutales', 2], ['durazneros', 3.5], ['alfalfa', 2], ['trigo', 1.5], ['pasto', 2]], CULT_CHACRA = [['trigo', 5], ['rastrojo', 1.5], ['durazneros', 1.6], ['alfalfa', .8], ['pasto', 5]];
@@ -158,6 +158,18 @@ for (const [x, z, r] of [[-1945, -735, 26], [-1950, -860, 22], [-2090, -8420, 20
 // el bajo, del Retiro a los Recoletos: las quintas al pie de la barranca y los dos montes que dibuja el plano de 1814
 for (const [p, cultivo, cerco] of M.QUINTAS_BAJO) parcelas.push({ p, zona: 'quinta', cultivo, cerco });
 for (const [x, z, n, r] of M.MONTES) for (let i = 0; i < n; i++) { const a = i * 2.4, d = r * Math.sqrt((i + .5) / n), p = [x + Math.cos(a) * d, z + Math.sin(a) * d]; if (!casas.some(c => Math.hypot(c.p[0] - p[0], c.p[1] - p[1]) < Math.max(...c.m) / 2 + 5) && SENDAS.every(l => dLinea(...p, l) > 6)) arbol(...p, ['sauce', 'tala', 'sauce', 'higuera'][i % 4]); }
+// calles de árboles: lo que estaba sembrado en esas quintas se cambia por lo del plano, y después van las hileras. Donde hay una casa, una calle o agua, no va árbol
+for (const [p, cultivo, cerco] of M.QUINTAS_ARBOLEDAS) { for (let i = parcelas.length - 1; i >= 0; i--) if (muestras(parcelas[i].p).some(m => dentro(...m, p)) || muestras(p).some(m => dentro(...m, parcelas[i].p))) parcelas.splice(i, 1); }
+for (const [p, cultivo, cerco] of M.QUINTAS_ARBOLEDAS) parcelas.push({ p, zona: 'quinta', cultivo, cerco });
+for (const [x0, x1, z0, z1] of M.CALLES_ARBOLEDAS) for (let i = parcelas.length - 1; i >= 0; i--) { const q = parcelas[i], [a0, a1, b0, b1] = cajaDe(q.p); if (a1 <= x0 || a0 >= x1 || b1 <= z0 || b0 >= z1) continue; // se parte en lo que queda a cada lado
+  parcelas.splice(i, 1, ...[[a0, x0, b0, b1], [x1, a1, b0, b1], [Math.max(a0, x0), Math.min(a1, x1), b0, z0], [Math.max(a0, x0), Math.min(a1, x1), z1, b1]].filter(([a, b, c, d]) => b - a > 12 && d - c > 12).map(r => ({ ...q, p: rect(...r) }))); }
+for (const [x, z, w, d, fr] of M.CASAS_ARBOLEDAS) { casa(x, z, w, d, 'casa', 0, 1); casas.at(-1).fr = fr; }
+for (const A of M.ARBOLEDAS) {
+  const L = A.camino ? [1, -1].map(l => { const c = CAM.find(c => c.id === A.camino).p, r = []; for (let i = 1; i < c.length; i++) { const [a, b] = [c[i - 1], c[i]], l2 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; r.push([a[0] - (b[1] - a[1]) / l2 * A.a * l, a[1] + (b[0] - a[0]) / l2 * A.a * l]); } return r; }) : A.p;
+  for (const l of L) { let acc = 0; for (let i = 1; i < l.length; i++) { const [a, b] = [l[i - 1], l[i]], n = Math.hypot(b[0] - a[0], b[1] - a[1]); for (; acc <= n; acc += A.paso) { const x = a[0] + (b[0] - a[0]) * acc / n, z = a[1] + (b[1] - a[1]) * acc / n;
+    if (A.x && (x < A.x[0] || x > A.x[1])) continue; if (casas.some(c => Math.abs(c.p[0] - x) < Math.max(...c.m) / 2 + 4 && Math.abs(c.p[1] - z) < Math.max(...c.m) / 2 + 4) || CAM.some(c => dLinea(x, z, c.p) < c.ancho / 2 + 3) || ARR.some(r => dLinea(x, z, r.p) < r.ancho / 2 + 5) || dLinea(x, z, RIACH) < 60) continue; arbol(x, z, A.t); hileras[A.id] = (hileras[A.id] || 0) + 1; } acc -= n; } }
+}
+huellas.push(...M.HUELLAS_ARBOLEDAS); console.log('hileras', hileras);
 // árboles: Alameda y camino del Bajo, ombúes y sauces
 { const l = CAM.find(c => c.id === 'bajo-norte').p; let acc = 0; for (let i = 1; i < l.length; i++) { const [a, b] = [l[i - 1], l[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; for (; acc < L; acc += 22) for (const s of [-13, 13]) { const x = a[0] + (b[0] - a[0]) * acc / L + n[0] * s, z = a[1] + (b[1] - a[1]) * acc / L + n[1] * s; if (x < 2700 && dLinea(x, z, COSTA) > 25) arbol(x, z, x < 800 ? 'ombu' : 'sauce'); } acc -= L; } }
 for (const a of ARR.filter(a => a.ancho > 7 || a.id === 'manso')) for (const [x, z] of a.p) for (let k = 0; k < 2; k++) if (az() < .5) arbol(x + az(-30, 30), z + az(-30, 30), elige([['sauce', 3], ['ceibo', 1], ['tala', 1]]));
