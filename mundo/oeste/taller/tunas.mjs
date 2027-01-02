@@ -1,0 +1,6 @@
+// Rehace solo la tuna en mundo/oeste/modelos.bin y .json, sin correr el taller entero ni necesitar EZ-Tree. Un segundo:   node mundo/oeste/taller/tunas.mjs
+import fs from 'fs'; import { fileURLToPath } from 'url'; import { tuna, PENCAS } from './tunas.js'; import { empaca, binario, aTexto } from './empaca.js';
+const DE = fileURLToPath(new URL('../modelos', import.meta.url)), J = JSON.parse(fs.readFileSync(DE + '.json')), viejo = fs.readFileSync(DE + '.bin'), B = binario(), trozo = (o, l) => new Uint8Array(viejo.subarray(o, o + l));
+const quedan = J.mallas.filter(r => !r.n.startsWith('tuna0.')); for (const r of quedan) { for (const [k, l] of [['p', 8], ['no', 4], ['u', 4], ['c', 4]]) if (r[k] >= 0) r[k] = B.mete(trozo(r[k], r.nv * l)); r.i = B.mete(trozo(r.i, r.ni * 2)); }
+for (const [t, k] of [['z', 'cerca'], ['a', 'medio'], ['b', 'lejos']]) { const g = tuna(PENCAS[k]); quedan.push(empaca(`tuna0.${t}.carne`, g, B.mete)); console.log(k, g.index.count / 3, 'triangulos,', g.attributes.position.count, 'puntos'); }
+J.mallas = quedan; const todo = B.junto(); fs.writeFileSync(DE + '.bin', todo); fs.writeFileSync(DE + '.json', aTexto(J)); console.log('modelos.bin', viejo.length, '->', todo.length);

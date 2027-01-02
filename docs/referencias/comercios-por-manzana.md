@@ -42,6 +42,8 @@ Cada alcalde numeraba las suyas. Se ordenaron con los edificios que el mismo pad
 ### Cómo se estimó la cuadra en 1778
 El padrón recorre cada vereda en orden, de este a oeste o de norte a sur. [`ubicar1778.py`](../../prototipos/manzanas/ubicar1778.py) cuenta cuántos nombres hay antes de cada uno y lo pasa a metros, con más gente por cuadra cerca de la plaza. **Control con tres lugares conocidos:** el palacio del arzobispo cayó al lado de la Catedral; la casa de Azcuénaga, en la cuadra de Reconquista al norte de la plaza; el convento de la Merced, a menos de 20 m del lugar que tiene en el mapa. Son solo tres: puede errarle por una cuadra.
 
+**Iglesias, conventos y atrios:** ningún negocio puede caer encima. `ubicar.js` los corre por la misma vereda hasta el primer lugar libre. Si cambia `mundo/mapa/mapa.json`, correr `armar.mjs`.
+
 ## Los supuestos
 - **Pulperías sin nombre (59):** Carrera cuenta 4 pulperos en el cuartel 1, 24 en el 2, 23 en el 6 y 8 en el 13. Se puso un punto por pulpero en una esquina de su cuartel. Un pulpero no es siempre un local. Hasta dónde llegaba cada cuartel también es deducción. Los 15 del cuartel 17 no se pusieron: no sabemos dónde estaba.
 - **Tiendas de los avisos:** alrededor de la calle del Correo y la plaza, donde se juntan las del padrón.
