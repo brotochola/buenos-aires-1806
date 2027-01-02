@@ -670,13 +670,13 @@ export function materiaPlanta(map, { viento = .02, hoja = true, corte = .42, rug
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${hoja ? 'normal*=faceDirection;' : ''}${malla ? 'if(vColor.a<.17){float ce=1.-smoothstep(5.,14.,length(vViewPosition));if(ce>0.){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),R1=cross(sy,normal),R2=cross(normal,sx);float de=dot(sx,R1);vec3 gr=sign(de)*(dFdx(corteza)*R1+dFdy(corteza)*R2)*.016*ce;gr*=min(1.,.8*abs(de)/max(length(gr),1e-12));normal=normalize(max(abs(de),1e-12)*normal-gr);}}' /* el relieve de la corteza, solo cerca */ : ''}nW=normalize(inverseTransformDirection(normal,viewMatrix));`)
       .replace('#include <lights_fragment_end>', LUZ.replace('vec3 nC=inverseTransformDirection(normalize(nonPerturbedNormal),viewMatrix);if(dot(nC,nW)<0.)nC=-nC;', 'vec3 nC=nW;') + (hoja ? 'reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.1,1.15,.55)*solC*' + (malla ? 'step(.5,vColor.a)*.17*max(-dot(nW,sol),0.)*vExt.y*vExt.y;' /* la que tiene el sol del otro lado deja pasar un poco */ : '.045*pow(max(dot(normalize(wP-cameraPosition),sol),0.),3.)*vExt.y;') : '') + (viento > .1 ? 'reflectedLight.directSpecular*=.10;reflectedLight.indirectSpecular*=.5;' : '')).replace('#include <fog_fragment>', AIRE);
     fundido(s, false, parte === 'color'); if (parte) s.vertexShader = 'invariant gl_Position;\n' + s.vertexShader; // la posicion tiene que salir identica en las dos partes
-    if (parte === 'fondo') s.fragmentShader = SOLO_FONDO;
+    if (parte === 'fondo') s.fragmentShader = soloFondo('vec2 d=fwidth(vMapUv)*vec2(1536.,1024.);float cu=1.+.55*max(0.,log2(max(max(d.x,d.y),1.)));');
   }; m.customProgramCacheKey = () => 'pl12' + (hoja ? 'h' : '') + (malla ? 'm' : '') + viento + parte; return m;
 }
 // lo unico que hace falta para saber que puntos tapa una hoja: la trama del cambio de modelo, y el recorte con el mismo cuerpo que se le devuelve de lejos en el color
-const SOLO_FONDO = `uniform sampler2D map;uniform float alphaTest;varying vec2 vMapUv;flat varying vec2 vLod;
+const soloFondo = (cuerpo, medio) => `uniform sampler2D map;uniform float alphaTest;varying vec2 vMapUv;flat varying vec2 vLod;
 void main(){${TRAMA}
- vec2 d=fwidth(vMapUv)*vec2(1536.,1024.);float a=texture2D(map,vMapUv).a*(1.+.55*max(0.,log2(max(max(d.x,d.y),1.))));
+ ${cuerpo}float a=texture2D(map,vMapUv).a*cu;${medio ? 'a+=.5*fwidth(a);' : ''}
  #ifdef ALPHA_TO_COVERAGE
  a=smoothstep(alphaTest,alphaTest+fwidth(a),a);if(a==0.)discard;
  #else
@@ -685,19 +685,56 @@ void main(){${TRAMA}
  gl_FragColor=vec4(0.,0.,0.,a);}`;
 // cada arbol tiene su tono: unos mas verdes, otros mas amarillos. Sale del lugar donde esta, asi es el mismo de lejos y de cerca
 const TONO = 'vec3 tonoDe(vec2 o){vec2 q=fract(o*vec2(.1931,.2717));float a=fract((q.x+.37)*(q.y+.71)*43.7),b=fract((q.x+.11)*(q.y+.53)*91.3);return mix(vec3(.80,.94,.88),vec3(1.32,1.06,.62),a*a)*(.82+.36*b);}';
-// Las de muy lejos son una foto parada que gira hacia la camara. Aparecen recien pasado uFoto.x metros, donde dejan de dibujarse las de verdad
-export function materiaLejos(map) {
+// ---------- los arboles de lejos: mundo/plantas/taller/copas.mjs ----------
+// Cada punto de esas fotos junta muchas hojas. nor guarda el promedio de para donde miran, y si miran para distintos lados el promedio queda corto: de eso sale JUNTAS. Con todas iguales (1) la luz del sol es la de siempre; con las hojas para cualquier lado (0), a cada una le toca en promedio un cuarto
+const JUNTAS = `float juntas=1.;
+void soleadas(const in IncidentLight l,const in vec3 p,const in vec3 n,const in vec3 v,const in vec3 c,const in PhysicalMaterial m,inout ReflectedLight r){RE_Direct_Physical(l,p,n,v,c,m,r);r.directDiffuse+=(1.-juntas)*(.25-saturate(dot(n,l.direction)))*l.color*BRDF_Lambert(m.diffuseColor);}
+#undef RE_Direct
+#define RE_Direct soleadas`, LUZ_HOJA = LUZ.replace('vec3 nC=inverseTransformDirection(normalize(nonPerturbedNormal),viewMatrix);if(dot(nC,nW)<0.)nC=-nC;', 'vec3 nC=nW;');
+// la hoja que tiene el sol del otro lado deja pasar un poco. Hay dos familias de arboles, y cada una lo hace de cerca a su manera (materiaPlanta). tono: cuanto lleva del tono propio de cada planta, que es lo que las distingue
+const CONTRALUZ = tono => `reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.1,1.15,.55)*solC*(${tono}>.7?.045*pow(max(dot(normalize(wP-cameraPosition),sol),0.),3.)*vExt.y:${tono}>.1?.17*mix(.25,max(-dot(nW,sol),0.),juntas)*vExt.y*vExt.y:0.);`;
+// al achicarse la foto, las hojas se promedian con el aire y el arbol se afina: se le devuelve el cuerpo. Los numeros salen de medir las fotos en cada tamano
+const cuerpo = (map, k) => `vec2 d=fwidth(vMapUv)*vec2(${map.image.width}.,${map.image.height}.);float l=max(0.,log2(max(max(d.x,d.y),1.))),cu=1.+${k}*l*l;`;
+// map: las fotos de los gajos. nor: para donde miran las hojas, parado el arbol sin girar. En el tronco map es blanco, y el color y para donde mira salen de la malla
+export function materiaCopa(map, nor, { enDos = false, parte = '' } = {}) {
+  const recorta = parte !== 'color', m = new THREE.MeshStandardMaterial({ map, roughness: .72, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, vertexColors: true, alphaTest: recorta ? .42 : 0 }); m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; m.envMapIntensity = .5; if (recorta) m.alphaToCoverage = true;
+  if (parte === 'fondo') m.colorWrite = false; else sinContacto(m); if (parte === 'color') { m.depthFunc = THREE.EqualDepth; m.depthWrite = false; } if (enDos) m.userData.partes = ['fondo', 'color'].map(parte => materiaCopa(map, nor, { parte }));
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#b8452a') }, tNor: { value: nor } });
+    s.vertexShader = VERT(s.vertexShader).replace('#include <common>', '#include <common>\nuniform float t;uniform vec3 sol;attribute vec2 tinte;varying vec3 vTo;varying float vTinte;flat varying vec2 vGiro;' + TONO).replace('#include <fog_vertex>', '#include <fog_vertex>\nvTinte=tinte.x;vTo=vec3(1.);vGiro=vec2(1.,0.);\n#ifdef USE_INSTANCING\nvTo=tonoDe(instanceMatrix[3].xz);vGiro=normalize(instanceMatrix[0].xz);\n#endif')
+      // las tarjetas estan adentro de la copa, y lo que muestran son las hojas de afuera: la sombra se busca un poco mas cerca del sol. Si no, el arbol entero quedaba a la sombra de si mismo
+      .replace('#include <shadowmap_vertex>', `#ifdef USE_INSTANCING\nif(tinte.x>0.)worldPosition.xyz+=sol*tinte.y*8.*length(instanceMatrix[1].xyz);\n#endif\n#include <shadowmap_vertex>`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+    #ifdef USE_INSTANCING
+    {vec2 o=vec2(instanceMatrix[3].x,instanceMatrix[3].z);float f=dot(o,vec2(.13,.17)),k=ext.x*ext.x*.0035;float r=.55+.45*sin(t*.37+o.x*.013+o.y*.009);transformed.x+=k*r*(.6+sin(t*1.5+f+position.y*.6));transformed.z+=k*r*.6*sin(t*1.9+f*1.7+position.x);} // el mismo viento que en materiaPlanta
+    #endif`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono;uniform sampler2D tNor;varying vec3 vTo;varying float vTinte;flat varying vec2 vGiro;${COMUN}`).replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>\n' + JUNTAS)
+      .replace('#include <color_fragment>', `#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=mix(vec3(1.),vTo,vTinte)*(.86+.3*vn(wP.xz*.7));${recorta ? `{${cuerpo(map, .036)}diffuseColor.a*=cu;diffuseColor.a+=.5*fwidth(diffuseColor.a);}` : ''}diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);`)
+      .replace('#include <normal_fragment_maps>', '{vec3 n=texture2D(tNor,vMapUv).xyz*2.-1.;if(vTinte>.1){juntas=min(1.,length(n));n/=max(juntas,.01);nW=vec3(vGiro.x*n.x-vGiro.y*n.z,n.y,vGiro.y*n.x+vGiro.x*n.z);normal=normalize((viewMatrix*vec4(nW,0.)).xyz);}else{normal*=faceDirection;nW=normalize(inverseTransformDirection(normal,viewMatrix));}}')
+      .replace('#include <lights_fragment_end>', LUZ_HOJA + CONTRALUZ('vTinte')).replace('#include <fog_fragment>', AIRE);
+    fundido(s, false, parte === 'color'); if (parte) s.vertexShader = 'invariant gl_Position;\n' + s.vertexShader; if (parte === 'fondo') s.fragmentShader = soloFondo(cuerpo(map, .036), true);
+  }; m.customProgramCacheKey = () => 'co1' + parte; return m;
+}
+// Los de muy lejos son una foto parada que gira hacia la camara: de cada arbol hay ocho, dando la vuelta, y se ve la del lado que toca. Aparecen recien pasado uFoto.x metros, donde dejan de dibujarse los de verdad.
+// Un cerco lleva una foto sola, que no gira. celdas: en que lugar de la imagen esta cada foto, de a ocho por planta (mundo/plantas/lejos.js)
+export function materiaLejos(map, nor, celdas) {
   const m = new THREE.MeshStandardMaterial({ map, roughness: .95, side: THREE.DoubleSide, alphaTest: .4 }); m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; m.alphaToCoverage = true; m.envMapIntensity = .4;
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#b8452a') } }); s.vertexShader = VERT(s.vertexShader).replace('#include <common>', '#include <common>\nattribute vec4 lugar,forma,celda;uniform vec2 uFoto;varying vec3 vTo;' + TONO).replace('#include <fog_vertex>', '#include <fog_vertex>\n{float c=floor(forma.w*.5);vTo=mix(vec3(1.),tonoDe(lugar.xz),c<1.5?1.:c<2.5?0.:.4);}')
-      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv=celda.xy+uv*celda.zw;')
-      // forma: ancho, alto, giro, y cuanto se adelanta en aparecer. Si es un cerco (no gira), mas 2, 4 o 6: cuanto lleva del tono de cada planta (CERCO, en oeste.js)
-      .replace('#include <begin_vertex>', `vec3 transformed;{vec2 d=cameraPosition.xz-lugar.xz;bool cerco=forma.w>1.5;float l=length((cameraPosition-lugar.xyz)*vec3(1.,.5,1.)),f=mod(forma.w,2.);vLod=vec2(1.-clamp((l/(min(lugar.w,uFoto.x)*f)-.94)/.12,0.,1.),1.-clamp((l/(uFoto.y*f)-.94)/.12,0.,1.));vec2 e=cerco?vec2(cos(forma.z),-sin(forma.z)):normalize(vec2(d.y,-d.x));transformed=vec3(lugar.x+e.x*position.x*forma.x,lugar.y+position.y*forma.y,lugar.z+e.y*position.x*forma.x);if(vLod.x>=1.||vLod.y<=0.)transformed=vec3(0.,-9e3,0.);}`)
-      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal;{vec2 d=normalize(cameraPosition.xz-lugar.xz),e=vec2(d.y,-d.x)*position.x*(forma.w>1.5?0.:.8);objectNormal=normalize(vec3(d.x*.5+e.x,.75,d.y*.5+e.y));}' /* la copa de un arbol es redonda: un costado mas claro que el otro. Un cerco no: cada tramo quedaba mitad claro y mitad oscuro */);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono;varying vec3 vTo;${COMUN}`).replace('#include <color_fragment>', '#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=vTo*(.80+.42*vn(wP.xz*.21))*1.2;diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);')
-      .replace('#include <normal_fragment_maps>', 'nW=normalize(inverseTransformDirection(vNormal,viewMatrix));normal=normalize(vNormal);').replace('#include <lights_fragment_end>', LUZ.replace('vec3 nC=inverseTransformDirection(normalize(nonPerturbedNormal),viewMatrix);if(dot(nC,nW)<0.)nC=-nC;', 'vec3 nC=nW;')).replace('#include <fog_fragment>', AIRE);
+    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#b8452a') }, tNor: { value: nor }, uCelda: { value: celdas } });
+    // lugar: x, y, z y desde que distancia (negativa: la de la ciudad, que no depende de los ajustes). forma: medio ancho, alto, giro, y cuanto se adelanta en aparecer, mas dos veces la clase: 0 arbol, 1 frutal o sauce, 2 membrillo, 3 tuna, 4 pita. cual: que planta es, y cuanto cielo ve lo de abajo y lo de arriba
+    s.vertexShader = VERT(s.vertexShader).replace('vExt=ext;', 'vExt=vec2(ext.x,mix(cual.y,cual.z,position.y));').replace('#include <common>', `#include <common>\nattribute vec4 lugar,forma;attribute vec3 cual;uniform vec2 uFoto;uniform vec4 uCelda[${celdas.length / 4}];varying vec3 vTo;varying vec2 vOtra;flat varying vec4 vDe;` + TONO)
+      .replace('#include <fog_vertex>', '#include <fog_vertex>\n{float c=floor(forma.w*.5),t=c==3.?0.:c==1.||c==4.?.4:1.;vTo=mix(vec3(1.),tonoDe(lugar.xz),t);vDe.zw=vec2(c,t);}')
+      .replace('#include <uv_vertex>', `#include <uv_vertex>
+      {vec2 d=cameraPosition.xz-lugar.xz;float q=forma.w>3.5?0.:fract((atan(d.x,d.y)-forma.z)/6.2831853+1.)*8.,k=floor(q+.5),r=q-k;int i=int(cual.x)*8;vec4 a=uCelda[i+int(mod(k,8.))],b=uCelda[i+int(mod(k+sign(r)+8.,8.))];vMapUv=a.xy+uv*a.zw;vOtra=b.xy+uv*b.zw-vMapUv;vDe=vec4(.5*smoothstep(.34,.5,abs(r)),forma.z,0.,0.);}`) // entre una foto y la que sigue, los puntos se reparten: no cambia de golpe
+      .replace('#include <begin_vertex>', `vec3 transformed;{vec2 d=cameraPosition.xz-lugar.xz;bool cerco=forma.w>3.5;float l=length((cameraPosition-lugar.xyz)*vec3(1.,.5,1.)),f=mod(forma.w,2.);vec2 tr=lugar.w<0.?vec2(-lugar.w,1e5):vec2(min(lugar.w,uFoto.x),uFoto.y);vLod=vec2(1.-clamp((l/(tr.x*f)-.94)/.12,0.,1.),1.-clamp((l/(tr.y*f)-.94)/.12,0.,1.));vec2 e=cerco?vec2(cos(forma.z),-sin(forma.z)):normalize(vec2(d.y,-d.x));transformed=vec3(lugar.x+e.x*position.x*forma.x,lugar.y+position.y*forma.y,lugar.z+e.y*position.x*forma.x);if(vLod.x>=1.||vLod.y<=0.)transformed=vec3(0.,-9e3,0.);}`)
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal;{vec2 d=normalize(cameraPosition.xz-lugar.xz);objectNormal=normalize(vec3(d.x*.5,.75,d.y*.5));}' /* asi miran los cercos. Los arboles lo sacan de nor */);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono;uniform sampler2D tNor;varying vec3 vTo;varying vec2 vOtra;flat varying vec4 vDe;vec2 uF;${COMUN}`).replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>\n' + JUNTAS)
+      .replace('#include <map_fragment>', 'vec2 gx=dFdx(vMapUv),gy=dFdy(vMapUv);uF=fract(52.9829189*fract(dot(gl_FragCoord.yx+31.,vec2(.06711056,.00583715))))<vDe.x?vMapUv+vOtra:vMapUv;diffuseColor*=textureGrad(map,uF,gx,gy);')
+      .replace('#include <color_fragment>', `#include <color_fragment>\noscuro=1.;diffuseColor.rgb*=vTo*(vDe.z>2.5?(.80+.42*vn(wP.xz*.21))*1.2:.86+.3*vn(wP.xz*.7));if(vDe.z<2.5){${cuerpo(map, .025)}diffuseColor.a*=cu;}diffuseColor.rgb=mix(diffuseColor.rgb,tono,cierto*.72);`)
+      .replace('#include <normal_fragment_maps>', '{vec3 n=textureGrad(tNor,uF,gx,gy).xyz*2.-1.;if(vDe.z<1.5){juntas=min(1.,length(n));n/=max(juntas,.01);float c=cos(vDe.y),q=sin(vDe.y);nW=vec3(c*n.x+q*n.z,n.y,c*n.z-q*n.x);normal=normalize((viewMatrix*vec4(nW,0.)).xyz);}else{nW=normalize(inverseTransformDirection(vNormal,viewMatrix));normal=normalize(vNormal);}}')
+      .replace('#include <lights_fragment_end>', LUZ_HOJA + 'if(vDe.z<2.5){' + CONTRALUZ('vDe.w') + '}').replace('#include <fog_fragment>', AIRE);
     fundido(s, true);
-  }; m.customProgramCacheKey = () => 'lj7'; return m;
+  }; m.customProgramCacheKey = () => 'lj8' + celdas.length; return m;
 }
 // El agua quieta y barrosa de los arroyos: refleja el cielo, con ondas chicas
 export function materiaArroyo() {

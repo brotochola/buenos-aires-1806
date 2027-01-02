@@ -5,7 +5,7 @@ import * as THREE from '../../src/lib/three.js';
 import { GLTFLoader } from '../../src/lib/three.js';
 import { ponerInterior, adentroDe } from './pulperia.js';
 import { canchas } from './taba.js';
-import { materia, materiaSuelo, materiaPlanta, materiaLejos, materiaArroyo, materiaCosa, materiaRancho, cargaTextura, U } from '../../src/dibujo/materia.js';
+import { materia, materiaSuelo, materiaPlanta, materiaArroyo, materiaCosa, materiaRancho, cargaTextura, U } from '../../src/dibujo/materia.js';
 import { suelo, GRILLA } from '../../src/terreno.js';
 import { hayOrilla, orilla, alFilo, bordes, aguaLaguna, via, banado, cauce, hondura, AGUA, llano, sueloCampo, lomas, H2, ruido, aLaVia, ARROYOS, LAGOS, RIACHUELO, CAMINOS, CALLES, HUELLAS, alaCosta } from './relieve.js';
 import { LLANOS } from './trazos.js';
@@ -18,7 +18,7 @@ import { suave } from '../../src/datos.js'; import { A } from '../../src/ajustes
 import { ponerPasto } from './pasto.js';
 import { ponerSembrados } from './sembrados.js';
 import { ponerMatas } from './matas.js';
-import { cargaMallas, malla, matPlanta } from '../plantas/mallas.js';
+import { malla, matPlanta, ARBOL, TALLAS } from '../plantas/mallas.js'; import { cargaLejos, matCopa, Fotos } from '../plantas/lejos.js';
 import { RANCHOS } from './ranchos.js'; import { armaRancho, deGlb } from './armar_ranchos.js';
 import { porVista, envia, SOLO_SOMBRA } from '../../src/dibujo/recorte.js'; // dibuja solo lo que entra en la vista
 import { juntar } from '../../src/dibujo/juntar.js'; // muchas mallas quietas en un solo dibujo
@@ -26,15 +26,15 @@ import { tramo, sale, F0, F1, encarga, yaMismo, enObra, deAntemano, tomada, viaj
 const NE = PLANTAS.length, M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), V3 = new THREE.Vector3(), E3 = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
 const FRUTAL = 72, frutal = m => m >= 6 && m < MEMBRILLO || m === 3, pasa = m => frutal(m) ? Math.min(FRUTAL, A.plantaSimple) : A.plantaSimple; // los frutales son miles: pasan antes a la foto
 const conFina = (s, f) => { s.userData.hacer = f; return s; };
-// los que tienen hojas de verdad (mundo/plantas/mallas.js). Son tres mallas: muy de cerca (z), cerca (a) y lejos (b)
+// los que tienen hojas de verdad (mundo/plantas/mallas.js). Son tres mallas: muy de cerca (z), cerca (a) y lejos (b). De lejos, todos los arboles son el mismo de cerca con la foto de sus hojas (mundo/plantas/lejos.js); la pita de los cercos tiene su propia malla
 const NUEVOS = { naranjo0: 'naranjo0', durazno0: 'durazno0', durazno1: 'durazno1', durazno2: 'durazno0', sauce0: 'sauce0', pita0: 'cerco0' };
 const AL_LADO = Float32Array.from(PLANTAS, n => HASTA[n][0]), ENTERA = Float32Array.from(PLANTAS, n => HASTA[n][1]);
 
 // enPlaza: que pasto crece en la ciudad, que la arma visor.js (ver pasto.js)
 export async function ponerOeste({ esc, falla, fondos = null, enPlaza = (x, z, y, o) => { o.fill(0); } }) { // fondos: lo del interior de las manzanas del centro (mundo/ciudad/fondos.js)
   const G = new THREE.Group(); G.visible = false; esc.add(G); const grupos = { piso: new THREE.Group(), agua: new THREE.Group(), lejos: new THREE.Group(), casas: new THREE.Group(), cosas: new THREE.Group(), pasto: new THREE.Group(), matas: new THREE.Group() }; for (const g of Object.values(grupos)) G.add(g);
-  const [, J, bin, tHojas, tLejos, tCor] = await Promise.all([cargaCampo(), fetch(SITIO + 'mundo/oeste/modelos.json').then(r => r.json()), fetch(SITIO + 'mundo/oeste/modelos.bin').then(r => r.arrayBuffer()), ...['hojas.webp', 'lejos.webp', 'corteza.jpg'].map(n => cargaTextura(SITIO + 'mundo/oeste/tex/' + n)), cargaMallas()]); if (fondos) agrega(fondos);
-  for (const t of [tHojas, tLejos, tCor]) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; } tCor.wrapS = tCor.wrapT = THREE.RepeatWrapping; for (const t of [tHojas, tLejos]) { t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; }
+  const [, J, bin, tHojas, tCor] = await Promise.all([cargaCampo(), fetch(SITIO + 'mundo/oeste/modelos.json').then(r => r.json()), fetch(SITIO + 'mundo/oeste/modelos.bin').then(r => r.arrayBuffer()), ...['hojas.webp', 'corteza.jpg'].map(n => cargaTextura(SITIO + 'mundo/oeste/tex/' + n)), cargaLejos()]); if (fondos) agrega(fondos);
+  for (const t of [tHojas, tCor]) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; } tCor.wrapS = tCor.wrapT = THREE.RepeatWrapping; tHojas.minFilter = THREE.LinearMipmapLinearFilter; tHojas.generateMipmaps = true;
 
   // ---------- de que esta hecho cada lugar: un plano de 4 m por punto, dibujado una sola vez ----------
   const D = datos(), CU = { x0: -5000, x1: 4400, z0: -5400, z1: 700 }, paso = 4, w = (CU.z1 - CU.z0) / paso, h = (CU.x1 - CU.x0) / paso, plano = new OffscreenCanvas(w, h), x = plano.getContext('2d', { willReadFrequently: true });
@@ -119,10 +119,10 @@ export async function ponerOeste({ esc, falla, fondos = null, enPlaza = (x, z, y
   const fino = (n, c, s) => conFina(simple(s || c), () => materia(n, c, '#b8452a', campo)), BL = C(1, 1, 1), MAT = {
     cal: fino('cal', BL), teja: fino('teja', C(.42, .13, .05)), azotea: fino('azotea', C(.30, .17, .11)), madera: fino('madera', BL), ladrillo: fino('ladrillo', C(.42, .19, .12)), paja: fino('quincha', C(.235, .175, .095)) };
   const MOD = { tapia: fino('tapia', C(.33, .235, .145)), cal: fino('cal', C(.76, .72, .63)), paja: fino('quincha', C(.235, .175, .095)), madera: fino('madera', C(.135, .100, .070)), sombra: fino('tela', C(.012, .010, .008)), teja: MAT.teja, ladrillo: MAT.ladrillo, trapo: fino('tela', C(.42, .05, .035)),
-    rama: conFina(simple('#fff', { map: tCor }), () => materiaPlanta(tCor, { hoja: false, viento: 0 })), hoja: conFina(simple('#fff', { map: tHojas, alphaTest: .42 }), () => materiaPlanta(tHojas, { viento: .0035, enDos: true })), carne: conFina(simple('#fff'), () => materiaPlanta(null, { hoja: false, viento: 0 })), planta: matPlanta() };
+    rama: conFina(simple('#fff', { map: tCor }), () => materiaPlanta(tCor, { hoja: false, viento: 0 })), copa: matCopa(), hoja: conFina(simple('#fff', { map: tHojas, alphaTest: .42 }), () => materiaPlanta(tHojas, { viento: .0035, enDos: true })), carne: conFina(simple('#fff'), () => materiaPlanta(null, { hoja: false, viento: 0 })), planta: matPlanta() };
   const GEO = {}; for (const r of J.mallas) { const g = new THREE.BufferGeometry(), n = r.nv, p = new Uint16Array(bin, r.p, n * 4), c = new Uint8Array(bin, r.c, n * 4), P = new Float32Array(n * 3), E = new Float32Array(n * 2), K = new Float32Array(n * 3); for (let i = 0; i < n; i++) { for (let e = 0; e < 3; e++) { P[i * 3 + e] = r.min[e] + p[i * 4 + e] / 65535 * r.esc[e]; K[i * 3 + e] = (c[i * 4 + e] / 255) ** 2 * r.cm; } E[i * 2] = p[i * 4 + 3] / 65535 * 16; E[i * 2 + 1] = c[i * 4 + 3] / 255; }
     g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(bin, r.no, n * 4), 4, true)); g.setAttribute('ext', new THREE.BufferAttribute(E, 2)); g.setAttribute('color', new THREE.BufferAttribute(K, 3)); if (r.u >= 0) { const u = new Uint16Array(bin, r.u, n * 2), T = new Float32Array(n * 2); for (let i = 0; i < n * 2; i++) T[i] = r.uv[(i % 2) * 2] + u[i] / 65535 * r.uv[(i % 2) * 2 + 1]; g.setAttribute('uv', new THREE.BufferAttribute(T, 2)); } g.setIndex(new THREE.BufferAttribute(new Uint16Array(bin, r.i, r.ni), 1)); const [a, b, m] = r.n.split('.'); ((GEO[a] ??= {})[b] ??= []).push([g, m]); }
-  for (const [n, q] of Object.entries(NUEVOS)) GEO[n] = Object.fromEntries([['z', 'cerca'], ['a', 'medio'], ['b', 'lejos']].map(([v, t]) => [v, [[malla(q, t), 'planta']]]));
+  for (const [n, q] of Object.entries(NUEVOS)) GEO[n] = Object.fromEntries((n === 'pita0' ? TALLAS : ARBOL).map((t, i) => ['zab'[i], [[malla(q, t), t === 'copa' ? 'copa' : 'planta']]])); for (const n of ['ombu0', 'higuera0', 'tala0', 'ceibo0', 'membrillo0']) GEO[n].b = [[malla(n, 'copa'), 'copa']];
   // los ranchos (ranchos.js): doce distintos, cada uno con tres mallas: de cerca (z), a media distancia (a) y de lejos (b)
   { const foto = (n, color) => cargaTextura(SITIO + 'mundo/oeste/tex/rancho/' + n + '.webp').then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (color) t.colorSpace = THREE.SRGBColorSpace; return t; });
     const [adC, adN, paC, paN, cal, tabla, cuero, glb, suelto] = await Promise.all([foto('adobe_c', 1), foto('adobe_n'), foto('paja_c', 1), foto('paja_n'), foto('cal_c', 1), foto('tabla_c', 1), foto('cuero_c', 1), ...['techo_alto', 'cosas_de_rancho'].map(n => new GLTFLoader().loadAsync(SITIO + 'mundo/oeste/' + n + '.glb'))]);
@@ -164,13 +164,11 @@ export async function ponerOeste({ esc, falla, fondos = null, enPlaza = (x, z, y
 
   // ---------- lo que esta lejos: una foto por planta, y las casas de material ----------
   // Todo esto se arma una sola vez, al cargar: son 217.000 plantas y 628 casas, y ocupan 25 MB. Antes se hacia y se tiraba de a pedazos mientras uno caminaba, y desde la plaza eran 200 dibujos
-  const matLejos = [conFina(new THREE.MeshBasicMaterial({ visible: false }), () => materiaLejos(tLejos))], LEJOS = 256, fotos = [], barrios = [], base = new THREE.PlaneGeometry(2, 1); base.translate(0, .5, 0); { const e = []; for (let i = 0; i < 4; i++) e.push(base.attributes.position.getY(i) * 2, .55 + base.attributes.position.getY(i) * .45); base.setAttribute('ext', new THREE.Float32BufferAttribute(e, 2)); }
-  const CERCO = { membrillo0: 2, tuna0: 4, pita0: 6 }; // la foto de un cerco no gira hacia la camara. Cuanto lleva del tono propio de cada planta, igual que de cerca: todo, nada, o a medias (materiaLejos)
+  const LEJOS = 256, fotos = [], barrios = [];
   function fotoDe(x0, z0) { // un dibujo cada 256 m. Con 512 eran la mitad de dibujos, pero se mandaban muchas plantas que no se veian: medio milisegundo mas de placa
     const LP = []; let n = 0; for (let i = x0 / LADO; i < (x0 + LEJOS) / LADO; i++) for (let j = z0 / LADO; j < (z0 + LEJOS) / LADO; j++) { const P = pedazo(i, j).plantas; LP.push(P); n += P.length / 6; }
-    let q = 0, y0 = 1e9, y1 = -1e9; const A = new Float32Array(n * 4), F = new Float32Array(n * 4), K = new Float32Array(n * 4); for (const P of LP) for (let k = 0; k < P.length; k += 6) { const m = P[k + 3]; if (m >= NE) continue; const t = J.meta[PLANTAS[m]], e = P[k + 4], s = m >= MEMBRILLO; y0 = Math.min(y0, P[k + 1]); y1 = Math.max(y1, P[k + 1]); A.set([P[k], P[k + 1] - .05, P[k + 2], frutal(m) ? FRUTAL : 1e4], q * 4); F.set([t.w * (s ? 1 : e), t.H * (s ? altoDe(P, k) : e), P[k + 5], sale(P[k], P[k + 2]) + (s ? CERCO[PLANTAS[m]] : 0)], q * 4); K.set(t.cel, q * 4); q++; }
-    if (!q) return; const g = new THREE.InstancedBufferGeometry(); g.index = base.index; for (const a of ['position', 'normal', 'uv', 'ext']) g.setAttribute(a, base.attributes[a]); g.setAttribute('lugar', new THREE.InstancedBufferAttribute(A.slice(0, q * 4), 4)); g.setAttribute('forma', new THREE.InstancedBufferAttribute(F.slice(0, q * 4), 4)); g.setAttribute('celda', new THREE.InstancedBufferAttribute(K.slice(0, q * 4), 4)); g.instanceCount = q; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(x0 + LEJOS / 2, (y0 + y1) / 2 + 3, z0 + LEJOS / 2), Math.hypot(LEJOS * .75, (y1 - y0) / 2) + 6);
-    const o = new THREE.Mesh(g, matLejos[0]); o.userData = { ...matLejos[0].userData }; o.receiveShadow = false; o.visible = false; o.matrixAutoUpdate = false; grupos.lejos.add(o); fotos.push({ o, x: x0 + LEJOS / 2, z: z0 + LEJOS / 2 });
+    const T = new Fotos(n); for (const P of LP) for (let k = 0; k < P.length; k += 6) { const m = P[k + 3]; if (m >= NE) continue; const s = m >= MEMBRILLO, cual = PLANTAS[m] === 'durazno2' ? 'durazno0' : PLANTAS[m]; T.pon(cual, P[k], P[k + 1] - (s ? .05 : 0), P[k + 2], P[k + 5], s ? 1 : P[k + 4], s ? altoDe(P, k) : P[k + 4], frutal(m) ? FRUTAL : 1e4, sale(P[k], P[k + 2])); }
+    if (!T.n) return; const o = T.malla(x0 + LEJOS / 2, z0 + LEJOS / 2, LEJOS * .75); o.visible = false; grupos.lejos.add(o); fotos.push({ o, x: x0 + LEJOS / 2, z: z0 + LEJOS / 2 });
   }
   // las casas, un dibujo por material: juntar.js descarta de a 256 m
   const pisoDeCasa = q => Math.min(suelo(q.x, q.z), suelo(q.x + q.l * .4, q.z), suelo(q.x - q.l * .4, q.z), suelo(q.x, q.z + q.l * .4), suelo(q.x, q.z - q.l * .4)) + .05; // las alas de una casa van todas a la misma altura

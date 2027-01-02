@@ -2582,20 +2582,25 @@ Facundo pidió "una lista detalladísima de todos los sonidos", buscar de dónde
 
 ![La página: la lista a la izquierda y la plaza para caminarla](devlog/105-pagina.jpg)
 
-**La lista.** Son 129 sonidos, en [sonidos.md](referencias/sonidos.md): cuándo suena cada uno, qué lo respalda, cuántas tomas distintas lleva y de dónde salió. Hay grabación para 100 (302 tomas), con el autor y la licencia de cada una. En el juego suenan 94. Los otros seis tienen voces de gente, y Facundo todavía no las quiso: van en otro archivo, que el juego no baja.
+**La lista.** Son 129 sonidos, en [sonidos.md](referencias/sonidos.md): cuándo suena cada uno, qué lo respalda, cuántas tomas distintas lleva y de dónde salió. Hay grabación para 126 (375 tomas), con el autor y la licencia de cada una: 100 de la primera tanda y 26 de una segunda, bajada de Freesound por su API. El juego baja 120. Los otros seis tienen voces de gente y van en otro archivo.
+
+**Las voces.** Facundo eligió "solo los murmullos": el del mercado y el de la pulpería. Suenan tapados, casi sin agudos, para que no se entienda una palabra. Los chicos, el pregón, el candombe, la gente en la calle, la tos y el silbido quedan afuera.
 
 **El motor.** Un solo AudioWorklet mezcla todo en el hilo del audio.
 - El juego escribe en memoria compartida dónde está el que escucha, qué suena sin parar y qué golpe acaba de sonar. No se crea un nodo de audio por sonido, como hacían los ladridos.
 - Hay 64 voces: 28 para lo que no para y 36 para los golpes. Si sobran candidatos, suenan los que más se oyen.
 - Cada voz lee su grabación con el volumen de cada oído. Lo lejano, lo de atrás y lo tapado por una pared pierden agudos. Eso sí es un filtro, pero acomoda una grabación, no la fabrica.
-- Las grabaciones viajan comprimidas (7,8 MB), se abren una vez al cargar y quedan en memoria (80,8 MB).
+- Las grabaciones viajan comprimidas (9,3 MB), se abren una vez al cargar y quedan en memoria (96,5 MB).
 
 **En el juego.** `src/dibujo/suena.js` mira dónde está cada cosa y avisa qué suena.
 - Los pasos y los cascos salen de la misma pisada que deja la huella, y cambian con el piso: tierra, barro, pasto, piedra o agua.
-- El yunque y el serrucho suenan en las 18 herrerías y hojalaterías y en las 9 carpinterías que puso el capítulo 103, de mañana y de tarde.
+- El yunque y el serrucho suenan en las 22 herrerías y hojalaterías y en las 11 carpinterías de los capítulos 103 y 107, de mañana y de tarde.
 - Las campanas repican cuando cambia el momento del día, el reloj es el del Cabildo y las lavanderas golpean en la orilla.
 - El aleteo suena cuando un bando de palomas (capítulo 104) levanta vuelo, y desde donde estaba.
 - La guitarra sale del payador. Los fogones, las moscas, las carretas, los botes y la bandera, de donde están.
+- La carreta chirría: es un carro de bueyes brasileño. Arriba de un puente de tablas suena a madera, y cada tanto se le sacude la carga.
+- En la mesa de la pulpería se oyen naipes, vasos, el vino que se sirve, un banco que se corre y el mate. Los paisanos llevan espuelas.
+- De noche ladran perros lejos. Caer de un salto suena según la altura.
 - En los túneles no se oye la ciudad.
 
 **Lo que cuesta,** medido con node en la computadora de la nube, no en la de Facundo (`node --expose-gc pruebas/sonido.mjs`). Cada tanda de 128 muestras tiene 2,667 ms para hacerse:
@@ -2615,13 +2620,14 @@ Con esto no hace falta WebAssembly. Avisar qué suena le lleva al hilo de dibujo
 - Desde la nube no se llegaba a Freesound, Wikimedia ni Xeno-canto. Hubo que armar otro entorno que los deje pasar.
 - Se bajaron 22 tomas de Freesound antes de leer que su página no deja bajar así. Se sacaron del banco. Se puede seguir con su API, que pide una clave.
 - Tres grabaciones que prometían ser el eje de una carreta y el agua contra un casco eran, en el espectrograma, zumbido de motor y tránsito. También quedaron afuera.
+- Las cintas viejas de una colección de Freesound terminan con un pitido, y el programa lo elegía como el mejor golpe: era el más limpio. Ahora `elegidos.json` puede decir hasta dónde se busca.
 - Los yunques iban a sonar donde el mapa de manzanas ponía a los herreros. Mientras tanto entraron los negocios, con herrerías que se ven: ahora salen de esa lista.
 - Cada golpe pedía memoria, por pasar números con coma entre funciones. Se bajó, pero no a cero: quedan unos 330 bytes por golpe.
 - [naturaleza.md](referencias/naturaleza.md) proponía serenos cantando la hora. En 1806 no había: empezaron en la década de 1830.
 
-**Ojo:** Claude no escucha. Eligió las tomas midiéndolas (volumen, ruido de fondo, qué tan parejas son). Facundo escuchó los primeros 45 sonidos. Los otros 55 entraron sin que los escuchara nadie, así que alguno puede estar mal.
+**Ojo:** Claude no escucha. Eligió las tomas por lo que dicen ser y midiéndolas (volumen, ruido de fondo, qué tan parejas son). Facundo escuchó los primeros 45 sonidos. Los demás entraron sin que los escuchara nadie, así que alguno puede estar mal.
 
-**Falta:** 29 sonidos sin grabación (el eje de la carreta, el mate, el mortero, las espuelas, entre otros), y decidir si van las voces.
+**Falta:** la carreta en el vado, la llama de la antorcha y el cuarto cerrado. Lo que se encontró era un charco pisado por un auto, zumbido, o una heladera. La campanita del aguatero tiene grabación, pero en el juego todavía no hay aguatero. Lo mismo el fusil: no hay centinelas.
 
 ## 106. La interfaz, con el papel de la época
 
@@ -2705,6 +2711,86 @@ Faltaban los de las manzanas de la plaza (capítulo 103): esas casas no se arman
 **El aviso falso al cargar.** A Facundo, en la versión de prueba, le apareció "No se pudo bajar un archivo del visor", con los 114 MB ya bajados. El aviso salía si fallaba cualquier script de la página, también uno que no es del juego. Lo más probable es que fuera el de la barra de comentarios que Vercel agrega solo en las versiones de prueba: un bloqueador de anuncios lo frena. Bloqueando ese script a mano sale el mismo cartel. Ahora solo cuentan los scripts del propio juego.
 
 **Falta medir los cuadros por segundo en una computadora con placa de video.**
+
+## 108. Los árboles, iguales de cerca y de lejos
+
+Después de los cactus (capítulo 100), Facundo pidió lo mismo para los árboles: que se cambien por uno más simple está bien, pero que se vean igual. Ya lo había visto en Corrales de Miserere: "queda mal".
+
+Entraron los diez: ombú, higuera, tala, ceibo, membrillo, sauce, naranjo, limonero y los duraznos. **Se ven dos veces, como eran y como son, en [una página](../prototipos/arboles.html)** donde la cámara se aleja sola.
+
+![El sauce a 30 y 65 metros, el ceibo a 30 y 50, y el ombú a 110 y 200. En cada par, a la izquierda el de antes](devlog/108-arboles.jpg)
+
+**Qué pasaba.**
+- **El de media distancia era otro árbol,** generado aparte con menos ramas. Al cambiar, se movían las ramas y cambiaba la forma de la copa.
+- **El de lejos era una foto de un solo costado.** Si uno daba la vuelta, el árbol giraba con uno.
+- **Se ponían más oscuros o más claros.** El ceibo pasaba de golpe al 64 % de su luz; el membrillo, al 67 %.
+- **Y se ponían amarillentos de a poco.** En la foto de las hojas, el aire entre hoja y hoja estaba guardado en gris. De lejos la placa usa la foto achicada, y ahí el gris se mezcla con el verde.
+
+**Qué se hizo.** La forma del árbol de cerca no se tocó. Los otros ahora salen de él, con un programa (`mundo/plantas/taller/copas.mjs`, medio minuto, sin navegador):
+1. **A media distancia** (frutales y sauce), están todas las hojas, cada una en su lugar, con un triángulo en vez de dos.
+2. **De lejos,** quedan las mismas ramas gruesas con menos triángulos. La copa se parte en gajos, de 46 a 130 según el árbol, y cada gajo son dos tarjetas cruzadas con la foto de **sus propias hojas**. La luz se calcula con la dirección de cada hoja, que va en otra imagen, y por eso el sol le pega del mismo lado.
+3. **De muy lejos,** una foto, pero sacada desde ocho costados. Al dar la vuelta se pasa de una a otra de a puntitos, sin salto.
+4. **El aire entre las hojas** lleva el color de las hojas (`mundo/oeste/taller/aire.mjs`). Por eso el ombú, la higuera, el tala, el ceibo y el membrillo quedaron **más verdes y menos amarillentos**. También el modelo de cerca: a 30 metros ya se nota.
+
+**Cuánto cambia cada árbol al pasar de uno a otro,** medido en el juego, en el mismo lugar y con la misma luz. 100 es que no cambia nada. El primer número es cuánto tapa y el segundo, cuánta luz tiene:
+
+| Árbol | De cerca a lejos, antes | Ahora | De lejos a foto, antes | Ahora |
+|---|---|---|---|---|
+| Ombú | | 96 / 105 | | 100 / 103 |
+| Higuera | 92 / 83 | 91 / 100 | 106 / 97 | 101 / 99 |
+| Tala | 78 / 100 | 93 / 105 | 114 / 109 | 95 / 105 |
+| Ceibo | 79 / 64 | 90 / 102 | 133 / 112 | 100 / 104 |
+| Membrillo | 87 / 67 | 95 / 95 | 100 / 99 | 100 / 100 |
+| Sauce | 100 / 101 | 95 / 103 | 104 / 114 | 97 / 105 |
+| Naranjo | 101 / 96 | 98 / 100 | 94 / 109 | 92 / 103 |
+| Durazno | 99 / 99 | 99 / 100 | 95 / 96 | sin medir bien |
+
+- Del ombú no hay "antes": cuando se midió la versión anterior, en ese lugar no había ninguno.
+- El último número del durazno dio 129 / 101, pero en ese lugar hay otros árboles adelante y la cuenta se mezcla. Mirado en la página, no salta.
+- El sauce y el naranjo ya tapaban lo mismo antes. Lo que mejoró en ellos es la forma y la luz de lejos.
+
+**Los triángulos de cada uno:**
+
+| Árbol | De cerca | Medio, antes | Medio, ahora | Lejos, antes | Lejos, ahora |
+|---|---|---|---|---|---|
+| Ombú | 28.900 | | | 5.676 | 2.012 |
+| Higuera | 6.172 | | | 1.188 | 459 |
+| Tala | 6.164 | | | 1.404 | 494 |
+| Ceibo | 6.596 | | | 1.188 | 530 |
+| Membrillo | 4.680 | | | 540 | 417 |
+| Sauce | 24.842 | 7.929 | 13.404 | 1.996 | 1.849 |
+| Naranjo | 16.070 | 4.883 | 6.969 | 1.372 | 859 |
+| Durazno | 13.536 | 4.389 | 6.412 | 1.073 | 970 |
+
+**La velocidad no cambió.** Milisegundos de la placa, con la ventana a la vista, 1920 × 922, calidad alta. Cada número es una carga distinta del juego, intercaladas:
+
+| Lugar | Antes | Ahora | Triángulos, antes | Ahora |
+|---|---|---|---|---|
+| Frutales de una quinta | 7,6 · 6,8 | 7,2 · 6,8 · 6,4 | 952.917 | 954.686 |
+| Sauces | 12,0 · 12,0 | 12,7 · 12,4 · 10,7 | 863.514 | 893.971 |
+| Al pie del ombú | 10,4 · 9,4 | 10,2 · 9,5 · 10,2 | 1.182.151 | 1.176.071 |
+| El campo, desde 40 m de alto | 11,3 · 12,4 | 13,3 · 11,4 · 12,4 | 515.844 | 525.684 |
+| La ciudad, desde 32 m de alto | 14,3 · 14,4 | 17,0 · 14,1 · 13,9 | 1.810.386 | 1.740.411 |
+| Patios | 13,3 · 13,9 | 14,6 · 13,0 · 12,5 | 1.617.543 | 1.655.412 |
+
+- El primer número de "ahora" es casi siempre el más alto: en esa carga yo estaba usando la computadora para otra cosa. Igual está anotado.
+- El hilo de dibujo tampoco cambió: entre 4 y 8 ms en el campo y los patios, y entre 10 y 11 en la ciudad, en las dos versiones.
+- Hubo una carga más de "antes" que no cuenta, porque la ventana se abrió con otro tamaño.
+
+**Lo que cuesta el ombú de cerca** (era la tarea 110). Parado a 28 metros, prendiéndolo y apagándolo tres veces en el mismo lugar: 9,2 ms de placa con él y 8,2 sin él. **Un milisegundo, él solo.** Facundo dijo que por ahora quede así; bajarlo es la tarea 114.
+
+**Lo que baja el juego:** 2,6 MB más, de 13,2 a 15,8 MB entre los archivos que cambiaron. Son las fotos de los gajos.
+
+**Lo que salió mal.**
+- **El tronco del ceibo se aclaraba de lejos.** Le había puesto el color promedio de la corteza, pero esa foto tiene un costado gris y el otro anaranjado. Ahora cada lado lleva el suyo.
+- **El durazno perdía las ramas de abajo.** Simplificaba todo el tronco junto y el programa se comía las ramas enteras. Ahora va rama por rama.
+- **El membrillo parecía hecho de manchones,** con pocos gajos. Se le pusieron más, y la foto más grande.
+- **En la página, la foto del ombú salía mal.** Dos materiales con distinta cantidad de fotos compartían el mismo programa de la placa.
+- **El programa viejo de los ombúes no andaba en Windows,** por cómo armaba la ruta de los archivos.
+
+**Cómo se prueba.** `node pruebas/arboles.mjs` compara la silueta de cada árbol de lejos con la del de cerca, sin navegador y en cinco segundos. Hoy tapan entre el 94 y el 106 %. Si alguien toca un árbol de cerca y se olvida de rehacer los de lejos, avisa. Además se miraron en el juego en los cuatro momentos del día y en calidad liviana, media y alta. De noche, el color de cerca y el de lejos se llevan como mucho 5 puntos de 255. Al atardecer la diferencia es un poco mayor que de día: el ombú y el tala se aclaran un 14 % al pasar a la versión de lejos.
+
+**Lo que queda.** La parra, el jazmín, la madreselva y el clavel tienen el mismo problema del aire entre las hojas, pero en negro: de lejos se oscurecen (tarea 113).
 
 ## 109. Se entra a los negocios
 
