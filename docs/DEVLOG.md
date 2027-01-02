@@ -2791,3 +2791,33 @@ Entraron los diez: ombú, higuera, tala, ceibo, membrillo, sauce, naranjo, limon
 **Cómo se prueba.** `node pruebas/arboles.mjs` compara la silueta de cada árbol de lejos con la del de cerca, sin navegador y en cinco segundos. Hoy tapan entre el 94 y el 106 %. Si alguien toca un árbol de cerca y se olvida de rehacer los de lejos, avisa. Además se miraron en el juego en los cuatro momentos del día y en calidad liviana, media y alta. De noche, el color de cerca y el de lejos se llevan como mucho 5 puntos de 255. Al atardecer la diferencia es un poco mayor que de día: el ombú y el tala se aclaran un 14 % al pasar a la versión de lejos.
 
 **Lo que queda.** La parra, el jazmín, la madreselva y el clavel tienen el mismo problema del aire entre las hojas, pero en negro: de lejos se oscurecen (tarea 113).
+
+## 109. San Ignacio por dentro: el primer prototipo
+
+Facundo quiere que se pueda entrar a las iglesias. Se empezó por una sola, San Ignacio, en una página aparte: [prototipos/iglesia.html](../prototipos/iglesia.html). No se tocó el juego. Qué es dato y qué es supuesto, con las fuentes: [san-ignacio.md](referencias/san-ignacio.md).
+
+![La nave de mañana](devlog/109-nave.jpg)
+
+**Por qué no un escaneo.** La idea era usar una iglesia escaneada en 3D. Se miraron las libres de América y de España, y ninguna entera sirve: millones de triángulos, las partes finitas mordidas y la luz del día del escaneo pintada en las paredes. Además, no es la nuestra. Lo que sí sirve son piezas sueltas: santos, columnas, tallas.
+
+**El edificio se talla.** `levantar.py` parte de un bloque macizo y le saca el aire de la nave, las capillas, las bóvedas y la cúpula, con las medidas de los planos de la UTN. Después suma pilastras, cornisas y escalones. Los cortes son exactos (librería manifold3d), así que no quedan rendijas.
+
+**Los santos.** Son de estancias jesuíticas de Córdoba y de museos. Cada escaneo, de 50 a 600 mil triángulos, se rehace con 2 a 8 mil, y lo finito pasa a una foto del relieve. Así no se ven mordisqueados.
+
+![El altar mayor de noche](devlog/109-altar-noche.jpg)
+
+**Las tallas.** Una colección libre de frisos se miró de frente y se guardó en una sola imagen. Los doce retablos son formas simples que toman de ahí las volutas, las ovas y las hojas.
+
+**La luz.** Está horneada para las cuatro horas, como la del Cabildo, pero sobre triángulos, porque acá casi todo es curvo. Las paredes la guardan en una imagen, y los retablos y los muebles, en cada punta. El oro refleja la luz que hay en el aire a su alrededor, a tres distancias.
+
+**Lo que salió mal:**
+
+- Las capillas quedaban negras. Se emparejó un poco la luz guardada, porque el ojo ve la sombra más clara que una pantalla.
+- Los pasos entre capillas estaban tapiados: les faltaba medio metro de pared por abrir. No se notaba en las fotos. Apareció al dibujar el plano de por dónde se camina.
+- El horneado se trababa con los muebles: había puntas sin dirección, y los rayos salían sin rumbo.
+- El oro de abajo de los altares parecía encendido, casi blanco, y los escalones de la alfombra salían celestes. Los brillos leen la luz guardada en el aire, un punto por metro, y dos de cada tres puntos caían afuera del edificio o debajo del piso, donde se ve el cielo. Ahora esos puntos no cuentan y toman la luz del vecino de adentro.
+- Los cuadros y los santos salieron revueltos: las imágenes se leían dadas vuelta.
+
+**Cuánto es.** El edificio tiene 52 mil triángulos, y lo de adentro, 418 mil. Son 18 MB para bajar, con la luz de las cuatro horas. Hornear todo tarda menos de tres minutos.
+
+**No se midió la velocidad,** por pedido de Facundo. Antes de pasarlo al juego hay que medirla.
