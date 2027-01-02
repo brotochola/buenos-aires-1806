@@ -1642,7 +1642,6 @@ El piso es plano. Lo que parece relieve es un truco: para cada punto se sigue la
 
 Ahora los pasos dependen de cuán de costado se mira, de 7 a 20, y entre los dos últimos se calcula el punto justo. Cuesta lo mismo que antes, un cuarto de milisegundo, porque la altura se lee de una foto más chica. Y al caminar titila entre 11 y 19 % menos.
 
-
 ## 72. Gente en las calles
 
 La plaza estaba llena y el resto del centro, vacío. Parado en siete esquinas distintas, de mañana, se veía una sola persona en total. Y era una ciudad de unos cuarenta mil habitantes.
@@ -1662,7 +1661,6 @@ La calle más importante casi queda afuera. La de las Torres, hoy Rivadavia, es 
 
 Una calle con gente le cuesta a la placa hasta 1,5 milisegundos más que vacía, y sigue siendo más liviana que la plaza. En la plaza no cambia nada.
 
-
 ## 73. El saco, en vivo
 
 El saco del que juega ya se movía, pero de memoria. Cada animación traía grabado su vaivén, calculado una sola vez. Al mezclar dos, la tela hacía el promedio de las dos. Saltando se inflaba como una campana, con el ruedo metido para adentro, y en el salto quieto se iba para adelante sola.
@@ -1681,7 +1679,6 @@ Salió en siete intentos, y cada uno enseñó algo sobre cómo cae un paño grue
 De paso se arregló algo que no se había visto: corriendo, la pierna atravesaba el saco hasta 6 cm. Ahora, nada. Cuesta 0,13 milisegundos por cuadro, y es para una sola persona.
 
 **Falta:** la sombra del jugador en el piso todavía usa el vaivén grabado.
-
 
 ## 74. Las calles en sombra dejaron de ser negras
 
@@ -1899,7 +1896,6 @@ Medido en la GTX 1650, en Alta, con la ventana a la vista, dos vueltas intercala
 | Desde el aire | 15,5 y 15,6 | 16,1 y 16,0 | 60 |
 
 El 22,2 no cuenta: algo más usó la placa en ese momento. La física pasó de 1,9 y 2,0 ms por paso a 2,3 y 2,1.
-
 
 ## 87. El Cabildo por dentro
 
@@ -2792,11 +2788,46 @@ Entraron los diez: ombú, higuera, tala, ceibo, membrillo, sauce, naranjo, limon
 
 **Lo que queda.** La parra, el jazmín, la madreselva y el clavel tienen el mismo problema del aire entre las hojas, pero en negro: de lejos se oscurecen (tarea 113).
 
-## 109. Saltar corriendo, caer y trepar
+## 109. Se entra a los negocios
+
+Facundo vio los negocios y pidió poder entrar, que adentro haya un encargado con quien hablar, como el de la pulpería, y que de noche cierren. Ahora se entra a los 227.
+
+![Adentro de la tienda de telas](devlog/109-adentro.jpg)
+
+**Quién atiende.** Hay 26 oficios, uno por letrero: el tendero, el pulpero, la que despacha el pan, el zapatero, el herrero, el platero, el boticario, y así. Cada uno tiene su saludo, lo suyo para contar y una seña para la libreta. Cuando el padrón de 1806 dice de quién era el negocio, el que atiende lo nombra como dueño. El que atiende es siempre inventado, así no se le hace decir nada a alguien que existió. Lo que es dato y lo que es supuesto: [tiendas.md](referencias/tiendas.md#quién-atendía).
+
+![La charla](devlog/109-charla.jpg)
+
+**De noche cierran.** Con las hojas cerradas no se pasa. Si a uno lo agarra la hora adentro, aparece en la vereda. La pulpería vieja de la plaza sigue abriendo de noche, como antes.
+
+![De noche](devlog/109-noche.jpg)
+
+**Cómo está hecho.**
+- **Dieciocho cuerpos para 227 negocios.** Cada cuerpo se muda al negocio más cercano de su oficio, y se ve desde 24 m. Quién es cada uno sale del negocio y no del cuerpo: el mismo zapatero está siempre en la misma zapatería. El reparto se hace cada 2,5 m caminados y no crea nada.
+- **Las paredes.** La física tenía las casas macizas. Al cargar se recortan la puerta y el cuarto: se miran 482.452 triángulos y se tocan 3.022, en 127 ms. Las mallas de los negocios tardan 23 ms más: 44.460 triángulos de día y 16.344 de noche. Son dos mallas, y a la hora de cerrar se cambia una por otra. Números de la máquina de la nube, en el hilo de la física.
+- **Los muebles.** Algunos se corrieron para que se pueda llegar hasta el que atiende. `tiendas.bin` pasó de 7,35 a 8,76 MB, porque ahora lo del fondo se ve de cerca y lleva más detalle.
+- **La luz.** Las paredes de cal se veían azules: lo de adentro solo recibía la luz del cielo. Ahora suma, ya horneada, la que rebota en la calle y en las baldosas. Cuánta, está puesto a ojo.
+
+![La panadería, la armería, una pulpería y la tienda de telas desde la vereda](devlog/109-cuatro.jpg)
+
+**Lo que salió mal.**
+- **Manchas negras entre las telas.** Ya estaban en el juego. Donde una superficie se junta en un punto, la dirección de la cara daba cero, y la placa la pinta negra. Eran 2.388 puntos solo en la tienda de telas. Ahora no queda ninguno en los 17.
+- **Los zunchos de los barriles** se mezclaban con la madera. También estaba de antes. Salen 4 mm más.
+- **El señor sin levita tenía las mangas rotas:** su camisa solo existía donde la levita no la tapaba. Ahora lleva la camisa entera del hombre, pasada a su esqueleto. Los escribanos del Cabildo usan el mismo cuerpo, así que también cambian; falta mirarlos.
+- **El rebozo de la panadera** se abría al apoyar las manos. Lleva el que ya estaba rehecho para la calle.
+- **Cinco negocios de la plaza se podían atravesar de noche:** al recortar se había sacado la pared de al lado. De noche se cierra también el cuarto.
+
+**Lo que se probó.** `pruebas/negocios.mjs` camina con la física de verdad: se entra a los 227 de día y se llega a menos de 1,2 m del que atiende, y de noche no se entra a ninguno. Las charlas se recorrieron enteras, en los 227 negocios y en tres momentos del día: 8.289 renglones, y todas terminan.
+
+**Dónde verlo suelto:** en `prototipos/tiendas.html`, con el botón "Entrar o salir". Ahí no hablan: la charla anda en el juego.
+
+**Falta medir los cuadros por segundo con placa de video.**
+
+## 110. Saltar corriendo, caer y trepar
 
 Facundo pidió (2/1/2027) que el personaje salte bien cuando corre con Shift, que una caída de un lugar alto tenga su animación y la de reponerse, y que con la barra espaciadora se pueda trepar a cosas.
 
-![De arriba abajo: saltar corriendo, treparse a una tapia de 2,10 m, caer de 2,90 m y levantarse, y caer corriendo y rodar](devlog/109-trepar.jpg)
+![De arriba abajo: saltar corriendo, treparse a una tapia de 2,10 m, caer de 2,90 m y levantarse, y caer corriendo y rodar](devlog/110-trepar.jpg)
 
 **Los movimientos son de personas reales,** de la misma base que los pasos (Carnegie Mellon). `blender/gente/paso/proezas.py` corta pedazos de siete capturas, los une y los pasa al cuerpo del forastero. Lo que no viene de la captura es la unión entre dos pedazos y el ajuste de manos y pies, para que apoyen en el borde y en el piso.
 
@@ -2808,7 +2839,7 @@ Facundo pidió (2/1/2027) que el personaje salte bien cuando corre con Shift, qu
 | Levantarse del piso | 140_01 |
 | Trepar | 81_14 (bajar de una cornisa, pasada al revés), 127_25 y 13_12 |
 
-**Qué hace la barra.** Si adelante hay un borde de entre 42 cm y 2,60 m, se trepa; si no, salta. Hasta 1 m sube de un envión, hasta 1,65 m apoya las manos, y más arriba se cuelga y se levanta con los brazos. Si salta corriendo contra algo que no alcanza a pasar, se agarra del borde. No se sube a la gente, a los animales, a los postes ni a las cosas livianas.
+**Qué hace la barra.** Si adelante hay un borde de entre 42 cm y 2,60 m, se trepa; si no, salta. Hasta 1 m sube de un envión, hasta 1,65 m apoya las manos, y más arriba se cuelga y se levanta con los brazos. Si salta corriendo contra algo que no alcanza a pasar, se agarra del borde. Parado, prueba primero hacia donde mira el cuerpo y después hacia donde mira la cámara. No se sube a la gente, a los animales, a las tunas, a los postes ni a las cosas livianas.
 
 **Qué pasa al caer.** Depende de la velocidad con que llega al piso.
 
@@ -2825,6 +2856,7 @@ Facundo pidió (2/1/2027) que el personaje salte bien cuando corre con Shift, qu
 - **Al subirse a un barril, lo volteaba.** El cuerpo lo empujaba mientras subía. Ahora, mientras trepa, no choca con nada.
 - **Corriendo hacia una tapia saltaba antes de tiempo y se la daba de frente.** Por eso ahora se agarra en el aire.
 - **La tapia de 90 cm no se trepaba desde un paso de distancia.** Lo encontró la prueba: miraba 75 cm adelante, y ahora 95.
+- **En la Recova se trepó a un burro.** Los animales quietos chocan igual que una tapia. Ahora llevan una marca, y las tunas también.
 - **El juego entero dejó de saltar** por un comentario puesto en el medio de una línea, que se comió el resto.
 
 **Números.** La cuenta de cada paso lleva 12 nanosegundos y no pide memoria (medido en la nube, dos millones de pasos en Node). Los movimientos pesan 63 KB. **Falta medir en la computadora de Facundo** cuánto cambia el hilo de dibujo.

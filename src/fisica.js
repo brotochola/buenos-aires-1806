@@ -7,6 +7,7 @@ import { suelo, piso, GRILLA, RIO, enElRio } from './terreno.js';
 import { choques, limite } from '../mundo/oeste/choques.js'; import { ARROYOS, RIACHUELO, enLaguna } from '../mundo/oeste/relieve.js';
 import { VECINOS, sale } from '../mundo/vida/vecinos.js';
 import { ESQUINA, CAJAS } from '../mundo/pulperia/cajas.js'; import { PRESENTES, BULTO, PARADO, esta } from '../mundo/cabildo/presentes.js'; import { CABILDO } from '../mundo/tuneles/trazado.js';
+import { ponNegocios } from '../mundo/tiendas/choques.js';
 import { ponSubsuelo } from './subsuelo.js';
 import { usaMemoria } from '../mundo/vida/tela_nucleo.js';
 import { ponVestidos } from './vestidos.js';
@@ -40,9 +41,12 @@ const PULPE = {}, DEL_CAB = []; function puertas() { // DEL_CAB: los del Cabildo
   for (const [p, c] of DEL_CAB) c.setEnabled(esta(p, turno));
   if (!PULPE.dia) return; const n = turno === 3; for (const c of PULPE.dia) c.setEnabled(!n); for (const c of PULPE.noche) c.setEnabled(n);
   const a = ESQUINA[1] - z, b = ESQUINA[0] - x; if (!n && a > .2 && a < 8.3 && b > .2 && b < 7.5 && y < 4) { x = ESQUINA[0] + 1.6; z = ESQUINA[1] - 1.2; y = suelo(x, z); planta(); }
+  if (NEG) { NEG.cDia.setEnabled(!n); NEG.cNoche.setEnabled(n); const i = n ? NEG.cual(x, y, z) : -1; if (i >= 0) { [x, , z] = NEG.sale(i); y = suelo(x, z); planta(); } } // los negocios, al reves: abren de dia
 }
 // las paredes son los mismos triangulos que se ven
-function paredes({ pos, ix }) { mundo.createCollider(C.trimesh(pos, ix).setFriction(.8)); firme = true; MUROS = [pos, ix]; caminos(); }
+// tiendas: los negocios a los que se entra. Se les abre la pared, y la gente que camina sigue con las paredes enteras (tapa: las puertas de los de la plaza, que en pos ya vienen abiertas)
+let NEG = null; const malla = ({ pos, ix }) => mundo.createCollider(C.trimesh(pos, ix).setFriction(.8)); function paredes({ pos, ix, tiendas, tapa }) { if (tiendas) { NEG = ponNegocios(tiendas); NEG.cDia = malla(NEG.dia); NEG.cNoche = malla(NEG.noche); malla(NEG.abre(pos, ix)); NEG.dia = NEG.noche = null; puertas(); } else malla({ pos, ix }); firme = true; MUROS = [pos, ix]; TAPA = tapa; caminos(); }
+let TAPA = null;
 let firme = false, campo = null; const LI = [0, 0], EN = (a, b) => { if (campo) return limite(LI, a, b); LI[0] = clamp(a, -329, 329); LI[1] = clamp(b, -280, 275); return LI; }; // hasta que llega el campo se anda solo por la plaza
 
 // ---------- el que camina: capsula de 1,70 m con el controlador de personajes de Rapier ----------
@@ -57,7 +61,7 @@ function empuja() {
 }
 // ---------- treparse y caer (proezas.js). Se sube a lo que esta fijo y a las cosas pesadas; a la gente, a los animales y a las carretas, no ----------
 let PR = null, apurado = 9, lejosDelPiso = 9, despega_ = SALTO, salte = false, suelto = false; const CARA = { x: 0, y: 0, z: 0 }, rayoA = (a, b, c, d, e, f) => { rayo.origin.x = a; rayo.origin.y = b; rayo.origin.z = c; rayo.dir.x = d; rayo.dir.y = e; rayo.dir.z = f; return rayo; }; // apurado: segundos desde que se apreto la barra. lejosDelPiso: desde que se dejo de pisar. despega_: con que velocidad despego. salte: esta en el aire porque salto, y no porque se cayo. suelto: mientras trepa no choca, asi no voltea el barril al que se sube
-const sirve = c => { const b = c.parent(); if (b) return b.isDynamic() && b.mass() >= 20; return !DEL_CAB.some(p => p[1].handle === c.handle) && !PISO.some(p => p[0].handle === c.handle) && !(c.shapeType() === RAPIER.ShapeType.Cylinder && c.radius() < .35); }; // un poste o un tronco no tienen donde pararse
+const sirve = c => { if (c.collisionGroups() >>> 31 === 0) return false; /* los animales y las tunas vienen marcados con ese bit, que no cambia con que chocan */ const b = c.parent(); if (b) return b.isDynamic() && b.mass() >= 20; return !DEL_CAB.some(p => p[1].handle === c.handle) && !PISO.some(p => p[0].handle === c.handle) && !(c.shapeType() === RAPIER.ShapeType.Cylinder && c.radius() < .35); }; // un poste o un tronco no tienen donde pararse
 const mide = (a, b, c, d, e, f, l) => { const t = mundo.castRayAndGetNormal(rayoA(a, b, c, d, e, f), l, true, undefined, undefined, tubo, undefined, sirve); if (!t) return -1; CARA.x = t.normal.x; CARA.y = t.normal.y; CARA.z = t.normal.z; return t.timeOfImpact; };
 let persona = null; const cabe = (a, b, c) => { const [q, w] = EN(a, c); if (Math.abs(q - a) + Math.abs(w - c) > .05) return false; persona ??= new RAPIER.Capsule(.55, .22); return !mundo.intersectionWithShape({ x: a, y: b + .8, z: c }, QUIETO, persona, undefined, undefined, tubo); };
 // la barra: si adelante hay donde subirse, trepa; si no, salta. Se mira hacia donde se camina o, parado, hacia donde mira el cuerpo y despues hacia donde mira la camara
@@ -130,7 +134,7 @@ let FONDO = null, deFondo = []; function enElFondo(x, z, R = 45) {
   if (!FONDO) return; for (const c of deFondo) mundo.removeCollider(c, false); deFondo = []; const cerca = (a, b, r) => (a - x) ** 2 + (b - z) ** 2 < (R + r) ** 2;
   for (const q of FONDO.fijos) if (cerca(q[0], q[2], q[4])) deFondo.push(fijo(q)); for (const q of FONDO.troncos) if (cerca(q[0], q[2], 0)) deFondo.push(tronco(q));
 }
-const fijo = ([bx, by, bz, g, hx, hy, hz, ox, oy, oz]) => mundo.createCollider(C.cuboid(hx, hy, hz).setTranslation(bx + ox * Math.cos(g) + oz * Math.sin(g), by + oy, bz - ox * Math.sin(g) + oz * Math.cos(g)).setRotation({ x: 0, y: Math.sin(g / 2), z: 0, w: Math.cos(g / 2) })), tronco = ([x, y, z, r, h]) => mundo.createCollider(C.cylinder(h / 2, r).setTranslation(x, y + h / 2, z));
+const fijo = ([bx, by, bz, g, hx, hy, hz, ox, oy, oz, , liso]) => mundo.createCollider(C.cuboid(hx, hy, hz).setTranslation(bx + ox * Math.cos(g) + oz * Math.sin(g), by + oy, bz - ox * Math.sin(g) + oz * Math.cos(g)).setRotation({ x: 0, y: Math.sin(g / 2), z: 0, w: Math.cos(g / 2) }).setCollisionGroups(liso ? 0x7fffffff : 0xffffffff)), tronco = ([x, y, z, r, h]) => mundo.createCollider(C.cylinder(h / 2, r).setTranslation(x, y + h / 2, z));
 
 // ---------- gente, animales, carretas y cosas: la lista la arma el dibujo cuando los crea ----------
 let G = [], QUIEN = new Map(), CARRO = null, COSAS = [], tope = 0, n = 0;
@@ -147,7 +151,7 @@ function vida(d) {
 }
 // por donde camina la gente (caminos.js): se arma una sola vez, cuando ya llegaron las paredes, las cosas fijas y las calles
 let CAM = null, MUROS = null, FIJOS = null, buscadas = 0; const PALOS = []; function caminos() {
-  if (CAM || !MUROS || !FIJOS || !TRAMOS) return; const X = TRAMOS.flatMap(t => [t[0], t[2]]), Z = TRAMOS.flatMap(t => [t[1], t[3]]), c = creaCaminos({ x0: Math.min(-130, ...X) - 30, x1: Math.max(130, ...X) + 30, z0: Math.min(-200, ...Z) - 30, z1: Math.max(330, ...Z) + 30 }); c.paredes(...MUROS);
+  if (CAM || !MUROS || !FIJOS || !TRAMOS) return; const X = TRAMOS.flatMap(t => [t[0], t[2]]), Z = TRAMOS.flatMap(t => [t[1], t[3]]), c = creaCaminos({ x0: Math.min(-130, ...X) - 30, x1: Math.max(130, ...X) + 30, z0: Math.min(-200, ...Z) - 30, z1: Math.max(330, ...Z) + 30 }); c.paredes(...MUROS); if (TAPA) c.paredes(TAPA.pos, TAPA.ix);
   for (const [bx, by, bz, g, hx, hy, hz, ox, oy, oz, que] of [...FIJOS.fijos, ...FONDO.fijos]) { const a = bx + ox * Math.cos(g) + oz * Math.sin(g), b = bz - ox * Math.sin(g) + oz * Math.cos(g), h = piso(a, b); if (!que && by + oy - hy < h + 1.7 && by + oy + hy > h + .25) c.caja(a, b, g, hx, hz); } for (const [a, , b, r] of [...FIJOS.troncos, ...FONDO.troncos, ...PALOS]) c.disco(a, b, r); for (const [a0, a1, b0, b1, h0, h1] of [...CAJAS.siempre, ...CAJAS.dia]) if (h1 > 1) c.caja(ESQUINA[0] - (b0 + b1) / 2, ESQUINA[1] - (a0 + a1) / 2, 0, (b1 - b0) / 2, (a1 - a0) / 2); // las puertas de la pulperia
   c.cierra([[0, -35], [0, 30], ...TRAMOS.map(t => [(t[0] + t[2]) / 2, (t[1] + t[3]) / 2])]); CAM = c; MUROS = FIJOS = null; for (const g of G) despega(g); CALLE?.corta();
 }
