@@ -4,6 +4,9 @@
 //   quietos     los que se hacen en el lugar: { nombre nuestro: [el de ellos, cuadros por segundo, cuanto dura (16 segundos si no dice)] }
 //   nariz       de los perros: pinta de negro el hocico que queda detras de la nariz
 //   baja        cuantos segundos tarda en bajar la cabeza para comer (1,7 si no dice)
+//   come        las aves que no traen el picoteo: cuanto se inclinan el cuerpo, el cuello y la cabeza para llegar al piso, en radianes
+//   hasta       a cuantos metros pasa a la malla de media distancia y a la de lejos. Si no dice, segun lo largo que es
+//   partes      piezas que se simplifican aparte, con sus propios triangulos [de cerca, a media distancia, de lejos]. Las patas y la cola son tan finas que, mezcladas con el resto, desaparecian
 //   tri         triangulos de cerca, a media distancia y de lejos
 //   pruebas     en que movimientos se mide el error al sacar triangulos: los que mas doblan la piel
 //   pelada      en las aves, que piezas no llevan plumas ademas de la cabeza y las patas. pinta: cambia el color de los puntos (pieza, [r, g, b], x: hacia adelante)
@@ -39,7 +42,9 @@ export function especies({ trotLength, gallopLength, canidTravel, felineTrotTrav
 
   const FAMILIA = { patas: ['pasta', 'hoza', 'galope', 'revuelca', 'levanta'], perro: ['galope', 'sentado', 'duerme'], ave: ['paso', 'picotea', 'vuela'] }, sculpt = q => 'extras/sculpts/' + q + '.glb', pack = q => 'assets/animals-' + q + '.glb';
   // La europea del modelo tiene capucha marron, pico y patas rojos y lomo gris claro. La de aca, la cocinera, es blanca, de pico y patas amarillos y lomo pizarra
-  const cocinera = (pieza, [r, g, b], x) => pieza === 'head' ? r > .2 && g < .15 ? [.80, .46, .03] : r > .03 && r < .2 && g < .06 ? [.86, .86, .84] : [r, g, b] : /feet|shank|tibia/.test(pieza) ? g < .2 ? [.62 * r / .33, .46 * r / .33, .10 * r / .33] : [r, g, b] : /mantle|arm|hand/.test(pieza) ? r > .8 ? [r, g, b] : [r * .17, g * .19, b * .24] : [Math.min(.9, r * .55 + .5), Math.min(.9, g * .5 + .5), Math.min(.88, b * .5 + .49)];
+  const cocinera = (pieza, [r, g, b], x) => pieza === 'head' ? r > .2 && g < .15 ? [.80, .46, .03] : r > .03 && r < .2 && g < .06 ? [.86, .86, .84] : [r, g, b] : /feet|shank|tibia/.test(pieza) ? g < .2 ? [.62 * r / .33, .46 * r / .33, .10 * r / .33] : [r, g, b] : /mantle|arm|hand/.test(pieza) ? r > .8 ? [r, g, b] : [r * .18, g * .185, b * .20] : [Math.min(.9, r * .55 + .5), Math.min(.9, g * .5 + .5), Math.min(.88, b * .5 + .49)];
+  // El verde tornasolado es del cuello. El modelo lo lleva hasta la panza, y con tan pocos puntos la paloma quedaba con el pecho verde. Y a la sombra, con la luz del cielo, el gris azulado se veia azul marino: se le saca un tercio del color
+  const tornasol = (pieza, c) => { if (/feet|shank/.test(pieza)) return c; const [r, g, b] = pieza === 'body' && c[1] > c[0] * 1.15 ? c.map((x, i) => x + ([.115, .125, .155][i] - x) * .8) : c, l = r * .3 + g * .59 + b * .11; return [r, g, b].map(x => x + (l - x) * .34); };
   return {
     caballo: { glb: sculpt('horse'), key: 'horse', pasos: equino, quietos: { ...pasta, revuelca: ['roll', 20], levanta: ['rise', 15] }, tri: [7000, 2200, 500], pruebas: ['pasta', 'galope', 'revuelca'], foto: 1024, original: true },
     toro: { glb: pack('cattle'), key: 'bull', pasos: vacuno, quietos: rumiante, tri: [7000, 2200, 500], pruebas: ['pasta', 'galope', 'levanta'], original: true },
@@ -58,8 +63,8 @@ export function especies({ trotLength, gallopLength, canidTravel, felineTrotTrav
     rata: { glb: pack('farmSmall'), key: 'black-rat', pasos: roedor, quietos: { quieto: ['idle', 12], olfatea: ['alert', 15], come: ['forage', 15] }, tri: [2500, 700, 160], pruebas: ['galope', 'come', 'olfatea'] },
     pavo: { ave: true, glb: pack('poultry'), key: 'turkey', pelada: ['neck'], pasos: corral(.49, .25), quietos: { quieto: ['alert', 12], picotea: ['forage', 20], rueda: ['display', 20] }, tri: [6000, 1700, 320], pruebas: ['paso', 'picotea', 'rueda'] },
     pato: { ave: true, glb: pack('farmWater'), key: 'muscovy-duck', pasos: corral(.64, .266), quietos: { quieto: ['alert', 12], picotea: ['forage', 20], nada: ['swim', 15] }, tri: [4500, 1300, 260], pruebas: ['paso', 'picotea', 'nada'] },
-    paloma_barrada: { ave: true, glb: pack('streets'), key: 'feral-pigeon', pasos: camina(false), quietos: { quieto: ['ground', 12] }, vuela: vuela(9, 22, 5, 42), tri: [3500, 1000, 220], pruebas: ['paso', 'vuela'] },
-    gaviota: { ave: true, glb: pack('riverside'), key: 'black-headed-gull', pinta: cocinera, pasos: camina(false), quietos: { quieto: ['ground', 12] }, vuela: vuela(8, 16, 14, 24), tri: [4500, 1300, 280], pruebas: ['paso', 'vuela'] },
+    paloma_barrada: { ave: true, glb: pack('streets'), key: 'feral-pigeon', pinta: tornasol, pasos: camina(false), quietos: { quieto: ['ground', 12] }, vuela: vuela(9, 22, 5, 42), come: { cuerpo: .7, cuello: .47, cabeza: -.1 }, hasta: [3.5, 10], partes: [[/^(feet|shank)$/, [300, 120, 44]], [/^tail$/, [160, 60, 16]]], tri: [1800, 700, 190], pruebas: ['paso', 'vuela'] },
+    gaviota: { ave: true, glb: pack('riverside'), key: 'black-headed-gull', pinta: cocinera, pasos: camina(false), quietos: { quieto: ['ground', 12] }, vuela: vuela(8, 16, 14, 24), come: { cuerpo: .62, cuello: .5, cabeza: -.1 }, hasta: [6, 16], partes: [[/^(feet|shank)$/, [320, 130, 44]], [/^tail$/, [160, 60, 16]]], tri: [2200, 800, 210], pruebas: ['paso', 'vuela'] },
     garza_mora: { ave: true, glb: pack('riverside'), key: 'grey-heron', pasos: camina(true), quietos: { quieto: ['wade', 12] }, vuela: vuela(8, 24, 14, 24), tri: [5000, 1500, 300], pruebas: ['paso', 'vuela'] },
   };
 }

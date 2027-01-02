@@ -250,16 +250,17 @@ export function conDatos(g, color, tono, ruina, n) {
 // suelto: para lo que se mueve. La foto, la mugre y el relieve se miden desde el objeto y giran con el. Sin esto se miden desde el mundo, que sirve para una pared pero no para una carreta: andaba, y la madera quedaba
 //   quieta en el lugar, como vista a traves de un agujero. El numero corre el dibujo, asi dos carretas no tienen las mismas manchas.   eje: es una rueda, con el eje a esa altura: el barro va en toda la llanta.   alto: no toca el piso, va sin barro
 // gira: la pared esta torcida (mundo/ciudad/torcer.js). El dibujo del revoque se acomoda con la cara original, y la luz, con la torcida, que viene en el atributo giro.   canto: los bordes van redondos (mundo/ciudad/cantos.js), y trae a que distancia quedan, en el atributo borde
+// torre: [x, z, radio, angulo]. Una pared redonda (mundo/oeste/palomar.js): el dibujo la va rodeando. Desde ese angulo sale para los dos lados, asi del otro lado se encuentra con el mismo dibujo y no queda un corte. En las molduras acompaña la curva. Va con gira
 export function materia(nombre, base, tono, extra, horno) { // horno: el modelo trae el uv de las sombritas horneadas
   const [cl, a, mezcla = 0, fuerza = 1] = CLASE[nombre] || ['liso'];
   const m = new THREE.MeshStandardMaterial({ color: base, roughness: ASPERO[nombre] ?? .92, metalness: nombre === 'bronce' ? .75 : nombre === 'hierro' ? .35 : 0, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide });
-  if (extra) { const { flota, campo, ruina, junta, suelto, eje, alto, gira, canto, ...x } = extra; Object.assign(m, x); if (campo) m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; } if (horno) m.defines = { ...m.defines, HORNO: '', ...(horno.cual ? { TOPES: '' } : {}) };
+  if (extra) { const { flota, campo, ruina, junta, suelto, eje, alto, gira, canto, torre, ...x } = extra; Object.assign(m, x); if (campo) m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; } if (horno) m.defines = { ...m.defines, HORNO: '', ...(horno.cual ? { TOPES: '' } : {}) };
   if (nombre === 'ventana_luz') m.emissive.set('#ff9a3d');
   if (nombre === 'hoja' || nombre === 'junco') sinContacto(m);
   const hoja = nombre === 'hoja', P = k => `vec3(${T[k].p.join(',')})`, M = k => T[k].m.toFixed(2), en = (...l) => l.includes(a) ? 1 : 0;
-  const gira = !!extra?.gira, canto = !!extra?.canto, suelto = !!extra?.suelto, eje = extra?.eje?.toFixed(3), P_ = suelto ? 'lP' : 'wP', pie = extra?.campo ? 'vExt.x' : eje ? `${eje}-length(lP.xy-vec2(0.,${eje}))` : extra?.flota || extra?.alto ? '9.' : `${P_}.y<-.6?9.:${P_}.y`; m.userData.fija = !suelto; // fija: pruebas/quietos.mjs avisa si la lleva algo que se mueve
+  const gira = !!extra?.gira, canto = !!extra?.canto, torre = extra?.torre, suelto = !!extra?.suelto, eje = extra?.eje?.toFixed(3), P_ = suelto ? 'lP' : 'wP', pie = extra?.campo ? 'vExt.x' : eje ? `${eje}-length(lP.xy-vec2(0.,${eje}))` : extra?.flota || extra?.alto ? '9.' : `${P_}.y<-.6?9.:${P_}.y`; m.userData.fija = !suelto; // fija: pruebas/quietos.mjs avisa si la lleva algo que se mueve
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color(tono) } }, suelto ? { corre: { value: new THREE.Vector3(7.3, 0, 3.1).multiplyScalar(extra.suelto) } } : null, horno?.tLuz ? horno : null);
+    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color(tono) } }, suelto ? { corre: { value: new THREE.Vector3(7.3, 0, 3.1).multiplyScalar(extra.suelto) } } : null, torre ? { torre: { value: new THREE.Vector4(...torre) } } : null, horno?.tLuz ? horno : null);
     if (cl === 'cal') Object.assign(s.uniforms, { afuera: { value: a === 1 ? 0 : 1 }, ruina: { value: extra?.ruina ?? 1 }, a1: tex('revoque', '_c'), b1: tex('revoque', '_n'), a2: tex('cal', '_c'), b2: tex('cal', '_n'), a3: tex('roto', '_c'), b3: tex('roto', '_n') });
     if (cl === 'foto') Object.assign(s.uniforms, { a1: tex(a, '_c'), b1: tex(a, '_n'), fP: { value: new THREE.Vector3(...T[a].p) }, fK: { value: new THREE.Vector4(T[a].m, mezcla, fuerza, en('ladrillo', 'muro') ? .5 : .43) }, fT: { value: new THREE.Vector4(en('ladrillo', 'muro'), en('teja'), en('vereda', 'losa', 'baldosa'), en('ladrillo', 'muro', 'baldosa', 'vereda', 'revoque', 'losa')) } });
     // ancla: el dibujo de la pared se mide desde el pie del modelo, y las caras casi derechas se enderezan. A 3.000 m del origen, el redondeo de la direccion de una cara corria el dibujo varios metros, y cada pedazo de pared salia con otro: parches cuadrados
@@ -281,14 +282,14 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
     #endif`);
     const junta = !!extra?.junta; if (junta) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 dato;flat varying vec4 vDato;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvDato=dato;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      flat varying vec3 cN,vAn;${suelto ? 'varying vec3 lP;flat varying vec3 cL;flat varying mat3 giro;uniform vec3 corre;' : ''}${junta ? 'flat varying vec4 vDato;vec3 tono;float afuera,ruina;' : 'uniform vec3 tono;'}${COMUN}${gira || canto ? 'varying vec3 vGi;' : ''}${canto ? REDONDO : ''}
+      flat varying vec3 cN,vAn;${suelto ? 'varying vec3 lP;flat varying vec3 cL;flat varying mat3 giro;uniform vec3 corre;' : ''}${junta ? 'flat varying vec4 vDato;vec3 tono;float afuera,ruina;' : 'uniform vec3 tono;'}${COMUN}${gira || canto ? 'varying vec3 vGi;' : ''}${canto ? REDONDO : ''}${torre ? 'uniform vec4 torre;' : ''}
       ${cl === 'cal' ? (junta ? '' : 'uniform float afuera,ruina;') + 'uniform sampler2D a1,b1,a2,b2,a3,b3;' : cl === 'foto' ? 'uniform sampler2D a1,b1;uniform vec3 fP;uniform vec4 fK,fT;' : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       ${junta ? 'tono=vDato.rgb;afuera=step(.4999,vDato.a);ruina=(vDato.a-.5*afuera)/.49;' : ''}vec3 cara=normalize(${suelto ? 'cL' : 'cN'})*(gl_FrontFacing?1.:-1.);vec3 ta=abs(cara.y)>.985?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),cara)),bi=cross(cara,ta);${suelto ? 'vec3 dP=lP+corre;vec2 q=vec2(dot(dP,ta),dot(dP,bi));' : 'vec3 dP=wP;vec2 q=vec2(dot(wP-vAn,ta),dot(wP-vAn,bi))+fract(vAn.xz*.137)*40.;'}
       #ifdef TOPES
       if(vDib.z>.5){ta=vDib.z>1.5?vec3(-1.,0.,0.):vec3(0.,0.,-1.);bi=cross(cara,ta);q=vDib.xy;} // una boveda: el dibujo sigue la curva
       #endif
-
+      ${torre ? '{vec2 d=wP.xz-torre.xy;float a=atan(d.x,d.y)-torre.w;a-=6.2831853*floor(a/6.2831853+.5);if(a<0.)ta=-ta;q=vec2(abs(a)*torre.z,wP.y-clamp(normalize(vGi).y*4.,-1.,1.)*(length(d)-torre.z));}' : ''}
       vec3 nt=vec3(0.,0.,1.);float h=.5;rug=roughness;oscuro=1.;const float flota=${extra?.flota ? '1.' : '0.'};float pie=${pie};const vec3 deCara=vec3(1.,${eje ? '0.' : '1.'},1.);
       ${cl === 'cal' ? `
       vec3 pint=diffuseColor.rgb;vec2 u1=q/${M('revoque')},u2=q/${M('cal')}+.37,u3=q/${M('roto')}+.11;
@@ -326,7 +327,7 @@ export function materia(nombre, base, tono, extra, horno) { // horno: el modelo 
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=vela*.5*parpa(h21(floor(wP.xz)));')
       .replace('#include <lights_fragment_end>', LUZ).replace('#include <fog_fragment>', AIRE);
   };
-  m.customProgramCacheKey = () => 'e21' + (suelto ? 'S' : '') + (!suelto && /^(tapia|ladrillo|quincha)$/.test(nombre) ? 'z' : '') + pie + cl + (hoja ? 'h' : '') + (horno ? 'o' : '') + (/tela|cabo|cuero|paja/.test(nombre) ? 's' : '') + (a === 'tabla' ? 't' : '') + (extra?.flota ? 'f' : '') + (nombre === 'tosca' ? 'k' : '') + (extra?.campo ? 'C' : '') + (extra?.junta ? 'J' : '') + (gira ? 'G' : '') + (canto ? 'B' : ''); return m;
+  m.customProgramCacheKey = () => 'e21' + (suelto ? 'S' : '') + (!suelto && /^(tapia|ladrillo|quincha)$/.test(nombre) ? 'z' : '') + pie + cl + (hoja ? 'h' : '') + (horno ? 'o' : '') + (/tela|cabo|cuero|paja/.test(nombre) ? 's' : '') + (a === 'tabla' ? 't' : '') + (extra?.flota ? 'f' : '') + (nombre === 'tosca' ? 'k' : '') + (extra?.campo ? 'C' : '') + (extra?.junta ? 'J' : '') + (gira ? 'G' : '') + (canto ? 'B' : '') + (torre ? 'R' : ''); return m;
 }
 
 // ---------- gente ----------
@@ -377,11 +378,11 @@ export function materiaGente(orig, { manto = null, tinte = null, lejos = false, 
       {float ce=1.-smoothstep(5.,13.,length(vViewPosition));if(ce>0.){ // arrugas: pliegues cruzados y desparejos, mas chicos y mas juntos hacia los codos y las rodillas
        vec2 q=vec2(vCu.x*.8+vCu.z,vCu.y); /* sin elegir entre frente y costado: en el cambio de uno a otro habia un salto, y se veia una costura de rayitas */ float w=fb3(q*vec2(5.,9.)+3.),hh=fb3(vec2(q.x*7.+w*3.,q.y*17.+w*5.))*.7+fb3(vec2(q.x*30.,q.y*21.)+w)*.3;
        vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),R1=cross(sy,normal),R2=cross(normal,sx);float de=dot(sx,R1);vec3 gr=sign(de)*(dFdx(hh)*R1+dFdy(hh)*R2);gr*=.013*ce;gr*=min(1.,.7*abs(de)/max(length(gr),1e-12));normal=normalize(max(abs(de),1e-12)*normal-gr); /* con tope: en los bordes de los triangulos la cuenta se disparaba y salian puntaditas claras */diffuseColor.rgb*=mix(1.,.80+.4*hh,ce);}}` : '#include <normal_fragment_maps>') + '\nnW=normalize(inverseTransformDirection(normal,viewMatrix));')
-      // la piel deja pasar algo de luz roja en el borde de la sombra
-      .replace('#include <lights_fragment_end>', (ojo ? LUZ.replace('indirectSpecular*=cu*cu;', 'indirectSpecular*=cu;') : LUZ) /* a la sombra, el reflejo del cielo en el ojo es lo que le da vida */ + 'if(uPul.x>0.&&all(greaterThan(wP,airO))&&all(lessThan(wP,airO+airT)))reflectedLight.indirectSpecular*=.12;' /* adentro de la pulpería no se refleja el cielo */ + (piel ? 'float ns=dot(nW,sol);vec3 ro=diffuseColor.rgb*solC*vec3(.10,.025,.012)*smoothstep(-.35,.1,ns)*(1.-smoothstep(.1,.5,ns));reflectedLight.directDiffuse+=ro*min(1.,.22*dot(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,vec3(1.))/max(dot(ro,vec3(1.)),1e-6));' /* nunca mas que una parte de la luz que ya llega: si no, con toda la cara a la sombra los pliegues quedaban pintados de rojo */ : ''))
+      // la piel deja pasar algo de luz roja en el borde de la sombra. La de los animales no: tiene pelo o plumas, y en la cabeza de las aves eso encendia puntitos blancos
+      .replace('#include <lights_fragment_end>', (ojo ? LUZ.replace('indirectSpecular*=cu*cu;', 'indirectSpecular*=cu;') : LUZ) /* a la sombra, el reflejo del cielo en el ojo es lo que le da vida */ + 'if(uPul.x>0.&&all(greaterThan(wP,airO))&&all(lessThan(wP,airO+airT)))reflectedLight.indirectSpecular*=.12;' /* adentro de la pulpería no se refleja el cielo */ + (piel && !cosa ? 'float ns=dot(nW,sol);vec3 ro=diffuseColor.rgb*solC*vec3(.10,.025,.012)*smoothstep(-.35,.1,ns)*(1.-smoothstep(.1,.5,ns));reflectedLight.directDiffuse+=ro*min(1.,.22*dot(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,vec3(1.))/max(dot(ro,vec3(1.)),1e-6));' /* nunca mas que una parte de la luz que ya llega: si no, con toda la cara a la sombra los pliegues quedaban pintados de rojo */ : ''))
       .replace('#include <fog_fragment>', (piel || ojo ? `gl_FragColor.rgb=mix(vec3(dot(gl_FragColor.rgb,vec3(.3,.59,.11)))*(uPul.x>0.&&all(greaterThan(wP,airO))&&all(lessThan(wP,airO+airT))?vec3(1.42,.80,.34):vec3(${piel ? '1.30,.93,.58' : '1.12,.98,.8'})),gl_FragColor.rgb,1.-${piel ? '.30' : '.5'}*min(vela,1.));` : '') + AIRE); // a la luz de la vela el ojo se acostumbra: la piel no se ve tan roja
   };
-  m.customProgramCacheKey = () => 'g16' + ceja + (pelo ? 'h' + pelo : '') + (apaga ? 'a' + apaga : '') + (mancha ? 'm' : '') + (lejos ? 'l' : '') + (mota ? 't' : '') + (piel ? 'p' : '') + (cara ? 'c' : '') + (ojo ? 'o' : '') + (ropa ? 'r' : '') + (capa * 1000 | 0); return m;
+  m.customProgramCacheKey = () => 'g16' + ceja + (pelo ? 'h' + pelo : '') + (apaga ? 'a' + apaga : '') + (mancha ? 'm' : '') + (lejos ? 'l' : '') + (mota ? 't' : '') + (piel ? cosa ? 'pc' : 'p' : '') + (cara ? 'c' : '') + (ojo ? 'o' : '') + (ropa ? 'r' : '') + (capa * 1000 | 0); return m;
 }
 
 // ---------- cosas ----------

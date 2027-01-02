@@ -1,6 +1,7 @@
 // Que hay en cada lugar del campo: cercos, arboles, casas, ranchos, pozos, corrales. Sale del mapa (mundo/oeste/datos.json) y de un azar fijo por lugar.
 // Lo leen el hilo que dibuja y el de la fisica, por separado, y a los dos les da lo mismo. Se reparte en pedazos de 128 m que se arman cuando hacen falta.
 import { suelo } from '../../src/terreno.js';
+import { PALOMAR } from './palomar.js';
 import { RANCHOS, cualVa } from './ranchos.js';
 import { OMBUES } from './ombues.js';
 import { enLaguna, H2, ruido, aLaVia, cruceDe, adentro, PUENTES, PASOS, ARROYOS, llano, hondura, AGUA } from './relieve.js';
@@ -66,6 +67,7 @@ export function prepara(j) {
 }
 export let enCasa = () => null;
 export const enOmbu = (x, z, r) => { for (let i = 0; i < OMBUES.length; i += 4) { const a = OMBUES[i] - x, b = OMBUES[i + 1] - z; if (a * a + b * b < r * r) return true; } return false; }; // si cae a menos de r metros del pie de un ombu
+const enElClaro = (x, z) => (x - PALOMAR.x) ** 2 + (z - PALOMAR.z) ** 2 < PALOMAR.claro ** 2; // al lado del palomar no hay frutales
 // lo del interior de las manzanas del centro (mundo/ciudad/fondos.js). Lo manda la ciudad, antes de que alguien pida un pedazo
 export function agrega({ cosas, arboles, tunas, gallineros }) {
   for (const c of cosas) punto(c[1], c[2], 'cosas', c); for (const [x, z, n, e, g] of arboles) punto(x, z, 'arboles', [x, z, PLANTAS.indexOf(/\d$/.test(n) ? n : n + 0), e, g]); for (const [x, z, r] of gallineros) punto(x, z, 'gallineros', [x, z, r, 3 + Math.floor(H2(x, z, 54) * 5)]); hechos.clear(); // de 3 a 7 gallinas en cada fondo que tiene
@@ -88,7 +90,7 @@ function monte(p, x0, z0, pl) {
   const paso = { durazneros: 5.0, frutales: 6.2, huerta: 13, pasto: 0 }[p.cul]; if (!paso) return; const P = p.P, ax = P[0], az = P[1], l = Math.hypot(P[2] - ax, P[3] - az) || 1, ux = (P[2] - ax) / l, uz = (P[3] - az) / l; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
   for (const [x, z] of [[x0, z0], [x0 + LADO, z0], [x0, z0 + LADO], [x0 + LADO, z0 + LADO]]) { const a = (x - ax) * ux + (z - az) * uz, b = -(x - ax) * uz + (z - az) * ux; a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b); }
   for (let a = Math.floor(a0 / paso); a <= a1 / paso; a++) for (let b = Math.floor(b0 / paso); b <= b1 / paso; b++) { const h = H2(a, b, p.n), f = H2(a, b, p.n + 5000), x = ax + ux * a * paso - uz * b * paso + (h - .5) * .7, z = az + uz * a * paso + ux * b * paso + (f - .5) * .7; if (x < x0 || x >= x0 + LADO || z < z0 || z >= z0 + LADO || f < .09 || !adentro(P, x, z) || borde(P, x, z) < 3.2) continue;
-    if (p.cul === 'huerta' && f < .72 || aLaVia(x, z) < 1.5 || cruceDe(x, z, 2) || enLaguna(x, z) || enCasa(x, z, 2.5) || hechoEnPlaza(x, z)) continue; const m = p.cul === 'durazneros' ? (h < .45 ? 6 : h < .78 ? 7 : 8) : h < .36 ? 3 : h < .52 ? 1 : h < .74 ? 6 : h < .90 ? 7 : 8; pl.push(x, suelo(x, z), z, m, .72 + H2(a, b, p.n + 9) * .45, f * 97); }
+    if (p.cul === 'huerta' && f < .72 || aLaVia(x, z) < 1.5 || cruceDe(x, z, 2) || enLaguna(x, z) || enCasa(x, z, 2.5) || hechoEnPlaza(x, z) || enElClaro(x, z)) continue; const m = p.cul === 'durazneros' ? (h < .45 ? 6 : h < .78 ? 7 : 8) : h < .36 ? 3 : h < .52 ? 1 : h < .74 ? 6 : h < .90 ? 7 : 8; pl.push(x, suelo(x, z), z, m, .72 + H2(a, b, p.n + 9) * .45, f * 97); }
 }
 const borde = (P, x, z) => { let d = 1e9; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) { const ex = P[i] - P[j], ez = P[i + 1] - P[j + 1], l = Math.hypot(ex, ez) || 1; d = Math.min(d, Math.abs((x - P[j]) * ez - (z - P[j + 1]) * ex) / l); } return d; };
 export const parcelaEn = (x, z) => { const e = enPedazo?.get(id(Math.floor(x / LADO), Math.floor(z / LADO))); if (e) for (const p of e.parcelas) if (adentro(p.P, x, z)) return p; return null; };
