@@ -2806,7 +2806,7 @@ Facundo quiere que se pueda entrar a las iglesias. Se empezó por una sola, San 
 
 ![El altar mayor de noche](devlog/109-altar-noche.jpg)
 
-**Las tallas.** Una colección libre de frisos se miró de frente y se guardó en una sola imagen. Los doce retablos son formas simples que toman de ahí las volutas, las ovas y las hojas.
+**Las tallas.** Una colección libre de frisos se miró de frente y se guardó en una sola imagen. Los trece retablos son formas simples que toman de ahí las volutas, las ovas y las hojas.
 
 **La luz.** Está horneada para las cuatro horas, como la del Cabildo, pero sobre triángulos, porque acá casi todo es curvo. Las paredes la guardan en una imagen, y los retablos y los muebles, en cada punta. El oro refleja la luz que hay en el aire a su alrededor, a tres distancias.
 

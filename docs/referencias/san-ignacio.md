@@ -12,7 +12,7 @@ Ficha del prototipo [prototipos/iglesia.html](../../prototipos/iglesia.html). Es
 | Paredes | **Dato.** Blanqueadas [2] | Cal blanca, con manchas suaves |
 | Piso | **Supuesto.** El de hoy, calcáreo con estrellas, es moderno | Ladrillo, lo corriente en la ciudad |
 | Retablo mayor | **Dato.** De madera tallada y dorada, de Isidro Lorea, segunda mitad del siglo XVIII. En 1836 tenía arriba un nicho grande con una cruz, y abajo la Virgen de Montserrat [3]. Hoy tiene fondo azul y columnas doradas | El nicho con la cruz arriba, la Virgen en el medio, el fondo azul. **El dibujo es supuesto:** sigue el orden del altar mayor de la Compañía de Jesús de Córdoba (tres calles, dos cuerpos, remate y columnas salomónicas) |
-| Cuántos altares | **Dato.** Doce en los inventarios de 1767 y 1770 [3] | Doce: el mayor, dos en el crucero y uno por capilla |
+| Cuántos altares | **Dato.** Doce en los inventarios de 1767 y 1770 [3] | Trece, uno de más: el mayor, dos en el crucero y uno en cada una de las diez capillas. No sabemos cuál capilla no tenía |
 | De quién era cada altar | **Dato parcial.** En 1836 había de San José, San Luis Gonzaga, Santiago Apóstol, San Felipe Neri y Covadonga, entre otros [3]. No se sabe en qué capilla estaba cada uno | San José y San Luis Gonzaga están. Los demás son los santos que se consiguieron, y su lugar es supuesto |
 | Cuadros | **Dato.** Diez en los inventarios [3], sin decir cómo eran | Nueve cuadros de la época, la mayoría del Cuzco. Cuáles había es supuesto |
 | El monograma IHS | **Supuesto.** Era el sello de la Compañía. Pudo quedar después de 1767 | En el remate del retablo mayor |
