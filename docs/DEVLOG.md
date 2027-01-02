@@ -2882,7 +2882,9 @@ Facundo avisó que había animales que se podían atravesar, y pidió más gavio
 
 Había 28, todas enfrente de la plaza. Ahora son 706, en 83 bandos, a lo largo de toda la orilla. Están más juntas frente a la ciudad. Hudson cuenta que en invierno había muchas en la región; el número es un supuesto nuestro ([animales.md](referencias/animales.md)).
 
-![Gaviotas en la costa](devlog/111-gaviotas.jpg)
+![Una bandada levantando vuelo abajo del Fuerte](devlog/111-gaviotas.jpg)
+
+![Gaviotas en la orilla, al sur de la ciudad](devlog/111-sur.jpg)
 
 **Solo se calculan las que están cerca.** Cada bando se queda en su tramo de 90 metros. Parado en la playa, trabajan unas cien. Los cuerpos también se comparten: al alejarse de un bando, los suyos pasan al siguiente.
 
@@ -2898,9 +2900,10 @@ Había 28, todas enfrente de la plaza. Ahora son 706, en 83 bandos, a lo largo d
 | | ms por cuadro |
 |---|---|
 | Calcular las aves, parado en la playa | 0,04 |
+| Calcular las aves, parado en la plaza | 0,05 |
 | La física con 18 cajas de animales | 1,2 a 1,6 |
 | La física sin ellas | 1,1 a 1,8 |
 
 La física varía más entre una vuelta y otra que lo que cuestan las cajas.
 
-`pruebas/aves.mjs` marca mal la memoria: unos 1.000 a 1.400 bytes por cuadro, contra un tope de 400. En esta máquina el `main` de antes da lo mismo (1.035 a 1.374), así que no viene de este cambio. Falta ver por qué.
+`pruebas/aves.mjs` marca mal la memoria: unos 1.000 a 1.400 bytes por cuadro, contra un tope de 400. En esta máquina el `main` de antes da lo mismo (1.035 a 1.374), así que no viene de este cambio. Dentro del juego, `pruebas/palomas.mjs` mide entre 300 y 900 bytes y pasa. Falta ver por qué dan distinto.
