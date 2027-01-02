@@ -3280,7 +3280,7 @@ Las letras se dibujan una sola vez, cuando empieza cada renglón. Es lo único q
 
 Facundo pidió "carteles de verdad de lo que había en las calles día a día". Los periódicos quedaron para después (tarea 129): falta saber dónde los vendían y qué hacía la gente con ellos una vez leídos.
 
-![Las condiciones concedidas y la orden de las armas en un pilar del Cabildo, y otros tres lugares](devlog/120-calles.jpg)
+![El pilar del Cabildo y la puerta del Fuerte con los papeles de Beresford, el pasquín contra Sobre Monte y un pedazo que quedó después de la Reconquista](devlog/120-calles.jpg)
 
 **Son trece, y cada uno está en sus días.** Del 18 al 24 de junio hay un bando viejo de Sobre Monte, la proclama de la guerra y el arancel de las pulperías. El 25 aparece el bando para alistarse. Desde el 28 son de Beresford. El 12 de agosto se arrancan y quedan pedazos pegados. Después salen un pasquín contra Sobre Monte y el pedido de donaciones del Cabildo.
 
