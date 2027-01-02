@@ -17,7 +17,7 @@ export function geometria(b, a) {
   return arma({ position: new THREE.BufferAttribute(p, 3), normal: new THREE.BufferAttribute(new Int8Array(b, a.n, a.nv * 4), 4, true), uv: new THREE.BufferAttribute(new Uint16Array(b, a.u, a.nv * 2), 2, true), color: new THREE.BufferAttribute(cc, 3), ext: new THREE.BufferAttribute(e, 2) }, a.nv > 65535 ? new Uint32Array(b, a.i, a.ni) : new Uint16Array(b, a.i, a.ni));
 }
 
-// lugares: las listas de piezas de la ciudad (ciudad.js): tienda_telas: [[x, y, z, giro, 1, 1, letrero, cuanto sube el letrero], ...]. acomoda: corre cada una con la pared torcida donde esta
+// lugares: las listas de piezas de la ciudad (ciudad.js): tienda_telas: [[x, y, z, giro, 1, 1, letrero, cuanto sube el letrero, que negocio de la lista es], ...]. acomoda: corre cada una con la pared torcida donde esta
 export async function ponerTiendas({ esc, lugares, acomoda }) {
   const [{ J, b, c, n }, lejos] = await Promise.all([leeTiendas(), foto('lejos_c.webp', true)]), mats = {}, grupo = new THREE.Group(), m = new THREE.Matrix4(), v = new THREE.Vector3(), nn = new THREE.Matrix3(); esc.add(grupo);
   const mat = k => mats[k] ??= (() => { const { roughness, metalness, n: fuerza } = CLASES[k], o = new THREE.MeshStandardMaterial({ map: c, normalMap: n, normalScale: new THREE.Vector2(fuerza, fuerza), roughness, metalness, vertexColors: true }); o.defines = { ...o.defines, CAMPO: '', HORNO_PISO: '' }; const q = materiaCosa(o, { mugre: k === 'comun' ? .18 : 0 }); if (k === 'metal') q.envMapIntensity = 1.1; return q; })(); // CAMPO: la luz del cielo se corta con lo que trae cada punto (ext)
@@ -48,5 +48,5 @@ export async function ponerTiendas({ esc, lugares, acomoda }) {
     for (let k = 0; k < MOD.length; k++) MOD[k].n = 0; tarjetas.vacia(); letreros.vacia();
     for (let i = 0; i < N; i++) { const e = esta[i]; if (e & 1) { const o = MOD[no ? cerrada[i] : modelo[i]], q = o.A.array, a = o.n++ * 16; for (let j = 0; j < 16; j++) q[a + j] = M[i * 16 + j]; } if (e & 2) tarjetas.mete(no ? i + N : i); if (e & 4) letreros.mete(i); }
     for (let k = 0; k < MOD.length; k++) { const o = MOD[k]; for (let j = 0; j < o.mallas.length; j++) o.mallas[j].count = o.n; if (o.n) o.A.needsUpdate = true; } tarjetas.lista(); letreros.lista(); return sombra; }
-  return { grupo, letreros: letreros.o, tarjetas: tarjetas.o, reparte, cuantos: N };
+  return { grupo, letreros: letreros.o, tarjetas: tarjetas.o, reparte, cuantos: N, negocios: { q: T.map(t => t.q), letrero: T.map(t => t.l[6] || t.q.replace(/_i$/, '')), quien: T.map(t => t.l[8] || ''), M } }; // negocios: para la fisica (choques.js) y los que atienden (encargados.js)
 }

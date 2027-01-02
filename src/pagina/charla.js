@@ -17,8 +17,8 @@ export const ajusta = k => { P.k = k; };
 
 // ---------- la gente ----------
 const CLAVE = { ...Object.fromEntries(VECINOS.map(v => [v.id, v.clave])), [TOMASA]: 'tomasa' }, NOMBRE = { juana: 'Juana', anselmo: 'Don Anselmo Arrieta', ramon: 'Ramón Leiva', tomasa: 'Tomasa' }, VISTA = { juana: 'la vendedora de tortas', anselmo: 'el señor del chaleco a rayas', ramon: 'el carretero', tomasa: 'la vieja de la manta' };
-// los del campo no estan en la lista: su numero dice que cuerpo tienen (c-paisano_x_z)
-const GENTE = new Map(), de = id => { if (!GENTE.has(id) && /^c-/.test(id)) { const p = persona({ id, n: -1, q: id.split('_')[0].slice(2).replace(/^(vende|volante|boyero|carnea|viaja|tropero|jinete|naipes|payador|taba)-/, '').replace('pulpero', 'hombre'), rol: 'campo' }); GENTE.set(id, p); } return GENTE.get(id); }, conoce = q => Object.entries(CLAVE).some(([id, c]) => c === q && P.quien[id]?.nombre);
+// los del campo no estan en la lista: su numero dice que cuerpo tienen (c-paisano_x_z). Los de los negocios tampoco (t-rubro.letrero.cuerpo.negocio)
+const GENTE = new Map(), de = id => { if (!GENTE.has(id) && /^c-/.test(id)) { const p = persona({ id, n: -1, q: id.split('_')[0].slice(2).replace(/^(vende|volante|boyero|carnea|viaja|tropero|jinete|naipes|payador|taba)-/, '').replace('pulpero', 'hombre'), rol: 'campo' }); GENTE.set(id, p); } else if (!GENTE.has(id) && /^t-/.test(id)) GENTE.set(id, persona({ id, n: -1, rol: 'tienda' })); return GENTE.get(id); }, conoce = q => Object.entries(CLAVE).some(([id, c]) => c === q && P.quien[id]?.nombre);
 export function censo(lista) { for (const p of lista) { const c = CLAVE[p.id]; GENTE.set(p.id, c ? { ...p, clave: c, nombre: NOMBRE[c], visto: VISTA[c], s: c === 'juana' || c === 'tomasa' ? 1 : 0, oficio: { juana: 'vendedora de tortas', anselmo: 'comerciante', ramon: 'carretero', tomasa: 'vendedora' }[c] } : persona(p)); } }
 export const comoLoLlamo = id => { const p = de(id); return !p ? '' : P.quien[id]?.nombre ? (p.corto || p.nombre) : (p.visto || aspecto(p)); };
 const COLOR = ['#ffd98a', '#ffb38f', '#b9e3a0', '#a8d8ef', '#f3b6c8', '#dcc8ff']; // cada uno habla de su color
@@ -29,7 +29,7 @@ async function libreto(n) {
   ink ??= await import('../lib/ink.js'); if (!libretos[n]) { const r = await fetch(`${SITIO}recursos/dialogos/${n}.ink`, { cache: 'no-cache' }); if (!r.ok) throw new Error(`No se pudo bajar dialogos/${n}.ink`); const malos = [], c = new ink.Compiler(await r.text(), { errorHandler: (m, t) => { if (t > 1) malos.push(m); else console.warn(n, m); } }); const h = c.Compile(); if (malos.length) throw new Error(`${n}.ink: ${malos[0]}`); libretos[n] = h.ToJson(); }
   return new ink.Story(libretos[n]);
 }
-export const precarga = () => { for (const n of ['gente', 'pulperia', 'cabildo', 'juana', 'tomasa', 'anselmo', 'ramon']) libreto(n).catch(e => console.error(e)); };
+export const precarga = () => { for (const n of ['gente', 'pulperia', 'cabildo', 'tiendas', 'juana', 'tomasa', 'anselmo', 'ramon']) libreto(n).catch(e => console.error(e)); };
 
 // ---------- la conversacion ----------
 let act = null; // { id, p, h: el libreto, avisa, lineas }
@@ -81,7 +81,7 @@ $('charla').addEventListener('pointerdown', e => { if (!e.target.closest('button
 export function libreta() {
   const c = $('lb-lista'), L = Object.entries(P.quien).filter(([id, q]) => q.veces && de(id)).sort((a, b) => (b[1].notas.length > 0) - (a[1].notas.length > 0) || b[1].paso - a[1].paso); $('lb-fecha').textContent = `${fecha()} de 1806`;
   if (!L.length) { const p = document.createElement('p'); p.textContent = 'Todavía no hablaste con nadie. Acercate a alguien y apretá E.'; c.replaceChildren(p); return; }
-  c.replaceChildren(...L.map(([id, q]) => { const p = de(id), s = document.createElement('section'), h = document.createElement('h3'), i = document.createElement('p'); h.textContent = q.nombre ? p.nombre : comoLoLlamo(id)[0].toUpperCase() + comoLoLlamo(id).slice(1); const donde = p.clave ? DONDE[p.clave][P.k] : p.libro === 'cabildo' ? 'En el Cabildo.' : p.libro && P.k === 3 ? 'En la pulpería de la esquina.' : ''; i.textContent = [q.oficio || p.clave ? p.oficio[0].toUpperCase() + p.oficio.slice(1) : 'No sé a qué se dedica', donde && `Ahora: ${donde[0].toLowerCase()}${donde.slice(1)}`].filter(Boolean).join('. ').replace(/\.\. /g, '. '); s.append(h, i); if (q.notas.length) { const u = document.createElement('ul'); u.append(...q.notas.map(n => { const l = document.createElement('li'); l.textContent = n; return l; })); s.append(u); } return s; }));
+  c.replaceChildren(...L.map(([id, q]) => { const p = de(id), s = document.createElement('section'), h = document.createElement('h3'), i = document.createElement('p'); h.textContent = q.nombre ? p.nombre : comoLoLlamo(id)[0].toUpperCase() + comoLoLlamo(id).slice(1); const donde = p.clave ? DONDE[p.clave][P.k] : p.libro === 'cabildo' ? 'En el Cabildo.' : p.libro === 'tiendas' ? P.k === 3 ? 'Cerró. Abre cuando aclara.' : 'En su negocio.' : p.libro && P.k === 3 ? 'En la pulpería de la esquina.' : ''; i.textContent = [q.oficio || p.clave ? p.oficio[0].toUpperCase() + p.oficio.slice(1) : 'No sé a qué se dedica', donde && `Ahora: ${donde[0].toLowerCase()}${donde.slice(1)}`].filter(Boolean).join('. ').replace(/\.\. /g, '. '); s.append(h, i); if (q.notas.length) { const u = document.createElement('ul'); u.append(...q.notas.map(n => { const l = document.createElement('li'); l.textContent = n; return l; })); s.append(u); } return s; }));
 }
 export const deNuevo = () => { P = { ...nueva(), k: P.k }; guarda(); };
 self.__charla = { get P() { return P; }, get act() { return act; }, GENTE, empieza, elige, avanza, aprende };
