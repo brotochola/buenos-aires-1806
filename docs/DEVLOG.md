@@ -1959,3 +1959,12 @@ O sea que desde afuera cuesta algo: hasta 0,7 en la placa y 1,7 en el hilo, por 
 Todo va a 60 cuadros por segundo. El patio dio 54 en una pasada, y 60 en la anterior y en la siguiente.
 
 La visita baja unos 6,5 MB más, y otros 3,2 de los muebles de la pulpería, que se comparten. Calcular la luz de los cuatro momentos lleva unos cinco minutos.
+
+## 92. Las reglas, en un solo lugar
+
+Las reglas de trabajo estaban repartidas entre el handoff, el plan y la costumbre. Facundo las dictó todas juntas y ahora están en [CLAUDE.md](../CLAUDE.md), que se lee solo al empezar cada sesión.
+
+- **El código** no le da trabajo al recolector de basura, usa typed arrays, comparte memoria entre hilos en vez de copiar, y trae precalculado todo lo que se pueda.
+- **La velocidad se mide.** Nada es más rápido hasta tener los números de antes y de después.
+- **La historia se investiga,** y queda escrito de dónde sale cada decisión. Si solo hay descripciones, se le piden imágenes de referencia a Gemini, que ayudan con el aspecto pero no prueban nada.
+- **El juego no va a andar en celulares.** Pedía demasiada optimización. Por eso salió del backlog la prueba de los túneles en un teléfono. La interfaz sí se adapta a distintas pantallas.
