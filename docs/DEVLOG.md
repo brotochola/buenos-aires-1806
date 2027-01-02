@@ -2892,8 +2892,16 @@ Contra la gente no pasa. En primera persona tampoco: la caída arranca con la po
 
 Facundo mandó una captura trepando una tapia del campo: las manos asomaban por el medio de la tapia y los antebrazos la atravesaban.
 
-![Las manos agarradas del filo de una tapia con tapa, en tres momentos](devlog/111-manos.jpg)
+![Cinco momentos de la trepada de una tapia con tapa, de los dos lados: la cabeza y el pecho pasan por afuera y las manos se apoyan arriba](devlog/111-manos.jpg)
 
 - **La tapia se ve con una tapa que sobresale 8 cm, y para la física era una caja lisa.** El borde que encontraba quedaba 6 cm más adentro que el que se ve. Ahora son dos cajas, la pared y la tapa.
 - **El borde se busca arriba de todo.** Un rayo a 5 cm de la cima mide hasta dónde sobresale una tapa o una cornisa, y las manos van ahí.
+- **En una tapia de menos de dos metros los pies se hundían en el piso al colgarse.** Lo encontró la prueba. Ahora ahí se cuelga con las piernas encogidas.
 - **Los dedos se cierran sobre el filo.** Antes quedaban como cuando está parado. La muñeca va por afuera, contra la pared, y los dedos pasan por arriba.
+
+**La primera corrección estaba mal.** Miré solo las manos. Facundo marcó en la captura que la cabeza se metía en la piedra y que los brazos estaban rotos. Era cierto: entre colgarse y asomar, el cuerpo iba derecho de una postura a la otra, y esa línea pasaba por adentro de la pared. Los hombros también quedaban adentro, y los codos se doblaban para atrás para llegar a la mano.
+
+- **El cuerpo sube por afuera.** Al hornear, la cabeza, el cuello, el pecho, los hombros y la cadera son bolas que no pueden entrar en la pared. Donde alguna entra, el cuerpo entero se corre para atrás, con la curva alisada. Con el juego andando no se calcula nada.
+- **Va centrado entre las dos manos.** La captura trepaba 20 cm corrida a un costado.
+- **Las manos pasan de a una.** Antes se quedaban en el filo mientras el cuerpo ya estaba arriba, y el brazo no llegaba. Ahora primero una y después la otra se apoyan más adelante, con la cadera más baja.
+- **La prueba mira esto.** `pruebas/trepar.mjs` mide en cada paso a cuánto de la pared están la cabeza, el pecho y los brazos, y cuánto se estira el codo. En las cuatro paredes lo más cerca que pasa el centro de la cabeza es 11 cm; el pecho, 27, y los brazos, 2 (la muñeca, apoyada en el filo). El codo no pasa de 169 grados.

@@ -735,7 +735,7 @@ const qa = new THREE.Quaternion();
 // el que juega, cuando se choca y cae como un muñeco: la fisica manda las piezas y aca se mezclan con la animacion. Mientras corre, se le manda la postura de cada cuadro
 const POSE = new Float32Array(77), COPIA = new Float32Array(77);
 function flojo(s) {
-  const q = ACT.proeza[0], A = ANT.muneco, B = ACT.muneco, igual = ANT.proeza[2] === ACT.proeza[2]; s.pose = POSE; s.flojo = q === 8 ? 1 : q > 8 ? 1 - suave(0, .95, ACT.proeza[1]) : 0;
+  const q = ACT.proeza[0], A = ANT.muneco, B = ACT.muneco, igual = ANT.proeza[2] === ACT.proeza[2]; s.pose = POSE; s.flojo = q === 8 ? 1 : q === 9 || q === 10 ? 1 - suave(0, .95, ACT.proeza[1]) : 0;
   if (q === 8) for (let i = 0; i < 77; i += 7) { const d = igual && A[i + 3] * B[i + 3] + A[i + 4] * B[i + 4] + A[i + 5] * B[i + 5] + A[i + 6] * B[i + 6] < 0 ? -1 : 1, k = igual ? mez : 1; let n = 0; for (let j = 0; j < 7; j++) { const a = A[i + j] * (j > 2 ? d : 1), v = a + (B[i + j] - a) * k; POSE[i + j] = v; if (j > 2) n += v * v; } n = 1 / Math.sqrt(n || 1); for (let j = 3; j < 7; j++) POSE[i + j] *= n; } else if (q > 8 && s.flojo) for (let i = 0; i < 77; i++) POSE[i] = B[i];
   const c = S.cols.postura, va = !s.sombra && s.cu && q < 2 && ACT.yo[1] > 3; c[0] = va && s.copia ? 1 : 0; if (c[0]) { const p = s.cu.r.position; c[1] = p.x; c[2] = p.y; c[3] = p.z; c.set(COPIA, 4); } /* sale junto con la ropa, mas abajo */ s.copia = va ? COPIA : null; // la del cuadro anterior
 }

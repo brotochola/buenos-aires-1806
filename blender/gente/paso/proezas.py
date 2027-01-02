@@ -53,7 +53,7 @@ def arma(p,piso,agarra,apoya=.0):  # de la postura a los huesos. piso(z): a que 
             h=P[IX['hand_'+l]];alto=h[1]-piso(h[2]);w=float(np.clip((.13-alto)/.07,0,1))
             if w<=0: continue
             T=np.array([h[0],piso(h[2])+.05+max(0,alto-.05),h[2]]);cuelga=0;w=w*w*(3-2*w)
-        sg=1 if l=='l' else -1;up,lo,ha=(IX[x+l] for x in('upperarm_','lowerarm_','hand_'));A=P[up];T=P[ha]*(1-w)+T*w;L1=np.linalg.norm(RP[lo]-RP[up]);L2=np.linalg.norm(RP[ha]-RP[lo]);sube=np.clip((A[1]-T[1])/.35,-1,1);polo=np.array([sg*.55,-.9 if sube<0 else -.1,-.35-.5*max(sube,0)]);e0=P[lo]-(P[up]+P[ha])/2;polo=nz(e0+1e-5)*(1-w)+nz(polo)*w
+        sg=1 if l=='l' else -1;up,lo,ha=(IX[x+l] for x in('upperarm_','lowerarm_','hand_'));A=P[up];L1=np.linalg.norm(RP[lo]-RP[up]);L2=np.linalg.norm(RP[ha]-RP[lo]);w*=1-float(np.clip((np.linalg.norm(T-A)/(L1+L2)-1)/.12,0,1));T=P[ha]*(1-w)+T*w;v=T-A;T=A+v*min(1,.975*(L1+L2)/np.linalg.norm(v));sube=np.clip((A[1]-T[1])/.35,-1,1);polo=np.array([sg*.55,-.9 if sube<0 else -.1,-.35-.5*max(sube,0)]);e0=P[lo]-(P[up]+P[ha])/2;polo=nz(e0+1e-5)*(1-w)+nz(polo)*w
         k,T,f=articula(A,T,L1,L2,polo);f0=RP[lo]-(RP[up]+RP[ha])/2;U=marco(k-A,f)@marco(RP[lo]-RP[up],f0).T;D=marco(T-k,f)@marco(RP[ha]-RP[lo],f0).T
         R[up]=U@RR[up];R[lo]=D@RR[lo];P[lo]=k;P[ha]=T;de=RP[IX['middle_01_'+l]]-RP[ha];ac=RP[IX['index_01_'+l]]-RP[IX['pinky_01_'+l]];a=np.radians(68*cuelga);H=marco(np.array([-sg*.12,np.sin(a),np.cos(a)]),np.array([-sg,0,0.]))@marco(de,ac).T@RR[ha];libre=R[lo]@MANO['hand_'+l];R[ha]=libre@exp(w*log(orto(libre.T@H)))
         for i,h in enumerate(c.NOM):
@@ -62,7 +62,23 @@ def arma(p,piso,agarra,apoya=.0):  # de la postura a los huesos. piso(z): a que 
 def liso(a,n):
     for _ in range(n): b=np.concatenate([a[:1],a,a[-1:]]);a=.25*b[:-2]+.5*b[1:-1]+.25*b[2:]
     return a
-def hace(L,piso=lambda z:0.,manos=None,raiz='quieta',suaviza=2,toque=None,ciclo=False):
+GORDO=(('head',.19,.10),('neck_01',.09,0),('spine_03',.17,0),('spine_02',.17,0),('spine_01',.17,0),('pelvis',.17,0),('upperarm_l',.09,0),('upperarm_r',.09,0))  # cada parte del cuerpo como una bola: hueso, radio y cuanto mas arriba del hueso esta el centro
+def adentro(P,R):  # cuanto hay que correr el cuerpo para atras para que nada quede metido en la pared (ocupa z>0, y<0)
+    s=0.
+    for h,r,d in GORDO:
+        q=P[IX[h]]+R[IX[h]]@RR[IX[h]].T@np.array([0,d,0]);y=max(0,q[1])
+        if y<r: s=max(s,q[2]+np.sqrt(r*r-y*y))
+    return s
+def esquiva(S,piso,ta,tb):  # de ta a tb esta prendido del borde: el cuerpo sube por afuera de la pared, centrado entre las manos, y recien pasa por arriba cuando ya asomo
+    n=len(S);S=[dict(p) for p in S];en=np.array([np.clip((f/FPS-ta)/.15,0,1)*np.clip((tb-f/FPS)/.3,0,1) for f in range(n)]);X=[]
+    for p in S: R,P,_=arma(p,piso,{});X.append(-(P[IX['upperarm_l'],0]+P[IX['upperarm_r'],0])/2)
+    X=liso(np.array(X)*en,3)
+    for p,x in zip(S,X): d=np.array([x,0,0]);p['cad']=p['cad']+d;p['pie']={l:p['pie'][l]+d for l in'lr'}
+    for _ in range(3):
+        s=np.array([adentro(P,R) for R,P,_ in(arma(p,piso,{}) for p in S)]);s[:2]=0;m=np.array([s[max(0,f-4):f+5].max() for f in range(n)]);m=liso(m,8)
+        for p,v in zip(S,m): d=np.array([0,0,-v]);p['cad']=p['cad']+d;p['pie']={l:p['pie'][l]+d*np.clip(-p['pie'][l][1]/.15,0,1) for l in'lr'}
+    return S
+def hace(L,piso=lambda z:0.,manos=None,raiz='quieta',suaviza=2,toque=None,ciclo=False,muro=None):
     """L: momentos (segundo, captura o None si es parado, cuadro, [x,y,z] que se corre). manos(t): por mano, cuanto agarra, donde y cuanto cuelga."""
     T=L[-1][0];n=round(T*FPS)+1;S=[]
     L=[(*k,0) if len(k)<5 else k for k in L]  # quinto dato: cuantos metros mas abajo va la cadera, con los pies en su lugar
@@ -77,6 +93,7 @@ def hace(L,piso=lambda z:0.,manos=None,raiz='quieta',suaviza=2,toque=None,ciclo=
         for f in range(n):
             a,b=(S[(f-1)%(n-1)],S[(f+1)%(n-1)]) if ciclo else (S[max(0,f-1)],S[min(n-1,f+1)]);p=S[f];m=lambda g:.25*g(a)+.5*g(p)+.25*g(b);N.append(dict(cad=m(lambda q:q['cad']),pie={l:m(lambda q:q['pie'][l]) for l in'lr'},rod={l:m(lambda q:q['rod'][l]) for l in'lr'},R={h:orto(m(lambda q:q['R'][h])) for h in GIRAN}))
         S=N if ciclo else [S[0],*N[1:-1],S[-1]]
+    if muro: S=esquiva(S,piso,*muro)
     A=[arma(p,piso,manos(f/FPS) if manos else {}) for f,p in enumerate(S)];R=np.stack([a[0] for a in A]);P=np.stack([a[1] for a in A]);h=P[:,PEL]
     if raiz=='quieta': O=np.zeros((n,2))
     elif raiz=='rueda': O=np.stack([0*h[:,0],liso(h[:,2]-h[0,2],6)],1);O[:,1]-=O[0,1]
@@ -95,8 +112,11 @@ def bracea(t,p):  # cayendo: los brazos hacen el molinete y las piernas buscan e
         w=np.sin(a+(0 if l=='l' else np.pi));pie[l]=p['pie'][l]+[0,.07+.06*np.cos(a+(0 if l=='l' else np.pi)),.17*w];rod[l]=p['rod'][l]+[0,0,.05]
     return {**p,'R':R,'pie':pie,'rod':rod}
 AGARRE={}
-def prendido(tc,ts,dobla,nom):  # las manos en el borde, de tc a ts. dobla(t): 1 colgado, 0 apoyado de arriba
-    def f(t): w=np.clip((t-tc+.10)/.10,0,1)*np.clip((ts-t)/.18,0,1);w=w*w*(3-2*w);q=dobla(t);return {l:(w,np.array([sg*.25,.045-.13*q,.03-.066*q]),q) for l,sg in(('l',1),('r',-1))}
+def prendido(tc,ts,dobla,nom,pasa):  # las manos en el borde, de tc a ts. dobla(t): 1 colgado, 0 apoyado de arriba. pasa: cuando cada una se suelta del borde y se apoya mas adelante, y donde
+    def f(t):
+        w=np.clip((t-tc+.10)/.10,0,1)*np.clip((ts-t)/.25,0,1);w=w*w*(3-2*w);q=dobla(t);D={}
+        for l,sg in(('l',1),('r',-1)): t0,z=pasa[l];u=np.clip((t-t0)/.22,0,1);v=u*u*(3-2*u);D[l]=(w,np.array([sg*.25,.045-.13*q+.07*np.sin(np.pi*u),(.03-.066*q)*(1-v)+z*v]),q)
+        return D
     AGARRE[nom]=f;return f
 def prension():  # los dedos cerrados sobre un filo: cuanto se dobla cada uno en la palma. Colgado, la mano va contra la pared y los dedos pasan por arriba del borde y se apoyan
     D={}
@@ -119,8 +139,10 @@ HACE={
  'Repone':lambda:hace([(0,ALZA,232,(0,0,.35)),(.25,ALZA,238,(0,0,.35)),(1.15,ALZA,410,(0,0,.35)),(1.5,ALZA,478,(0,0,.35)),(1.95,None,0,(0,0,0))]),
  'Reponearriba':lambda:hace([(0,ESPALDA,84,(0,0,0)),(.25,ESPALDA,110,(0,0,0)),(.85,ESPALDA,230,(0,0,0)),(1.35,ESPALDA,330,(0,0,0)),(1.75,ESPALDA,410,(0,0,0)),(2.35,ESPALDA,540,(0,0,0)),(2.8,ESPALDA,640,(0,0,0)),(3.2,None,0,(0,0,0))]),
  'Sube':lambda:hace([(0,BRINCA,52,(0,-.7,.10)),(.27,BRINCA,92,(0,-.7,.10)),(.41,CAE,1280,(0,0,.38),.10),(.50,CAE,1292,(0,0,.38),.14),(.80,None,0,(0,0,.42))],piso=borde(.7),raiz=-.7),
- 'Trepa':lambda:hace([(0,None,0,(0,-1.25,-.42)),(.13,CAE,1280,(0,-1.25,-.55),.12),(.40,TREPA,1815,(0,0,.05)),(.66,TREPA,1722,(0,0,.05)),(1.0,ALZA,402,(0,0,.34)),(1.22,ALZA,450,(0,0,.34)),(1.55,None,0,(0,0,.30))],piso=borde(1.25),manos=prendido(.34,1.10,al([(0,.5),(.35,0)]),'Trepa'),raiz=-1.25),
- 'Cuelga':lambda:hace([(0,None,0,(0,-2.2,-.40)),(.14,CAE,1280,(0,-2.2,-.50),.16),(.36,CUELGA,1040,(0,-2.04,-.33)),(.50,CUELGA,1046,(0,-2.04,-.33)),(.98,TREPA,1862,(0,-.62,.12)),(1.32,TREPA,1812,(0,0,.05)),(1.58,TREPA,1722,(0,0,.05)),(1.92,ALZA,402,(0,0,.34)),(2.14,ALZA,450,(0,0,.34)),(2.47,None,0,(0,0,.30))],piso=borde(2.2),manos=prendido(.34,2.02,al([(0,1),(.7,1),(1.15,.25),(1.3,0)]),'Cuelga'),raiz=-2.2),
+ 'Trepa':lambda:hace([(0,None,0,(0,-1.25,-.42)),(.13,CAE,1280,(0,-1.25,-.55),.12),(.40,TREPA,1815,(0,0,.05),.10),(.66,TREPA,1722,(0,0,.05),.13),(1.0,ALZA,402,(0,0,.34)),(1.22,ALZA,450,(0,0,.34)),(1.55,None,0,(0,0,.30))],piso=borde(1.25),manos=prendido(.34,1.10,al([(0,.5),(.35,0)]),'Trepa',dict(l=(.50,.40),r=(.62,.30))),muro=(.2,1.2),raiz=-1.25),
+ # de una tapia que no llega a 2 metros tambien se cuelga, pero con las piernas encogidas: si no, los pies se hunden en el piso
+ 'Cuelgabajo':lambda:hace([(0,None,0,(0,-1.68,-.40)),(.14,CAE,1280,(0,-1.68,-.50),.16),(.36,CUELGA,1040,(0,-2.04,-.33)),(.50,CUELGA,1046,(0,-2.04,-.33)),(.98,TREPA,1862,(0,-.62,.12)),(1.32,TREPA,1812,(0,0,.05),.10),(1.58,TREPA,1722,(0,0,.05),.13),(1.92,ALZA,402,(0,0,.34)),(2.14,ALZA,450,(0,0,.34)),(2.47,None,0,(0,0,.30))],piso=borde(1.68),manos=prendido(.34,2.02,al([(0,1),(.98,1),(1.25,.15),(1.35,0)]),'Cuelgabajo',dict(l=(1.30,.40),r=(1.42,.30))),muro=(.2,2.1),raiz=-1.68),
+ 'Cuelga':lambda:hace([(0,None,0,(0,-2.2,-.40)),(.14,CAE,1280,(0,-2.2,-.50),.16),(.36,CUELGA,1040,(0,-2.04,-.33)),(.50,CUELGA,1046,(0,-2.04,-.33)),(.98,TREPA,1862,(0,-.62,.12)),(1.32,TREPA,1812,(0,0,.05),.10),(1.58,TREPA,1722,(0,0,.05),.13),(1.92,ALZA,402,(0,0,.34)),(2.14,ALZA,450,(0,0,.34)),(2.47,None,0,(0,0,.30))],piso=borde(2.2),manos=prendido(.34,2.02,al([(0,1),(.98,1),(1.25,.15),(1.35,0)]),'Cuelga',dict(l=(1.30,.40),r=(1.42,.30))),muro=(.2,2.1),raiz=-2.2),
 }
 if __name__=='__main__':
     RAIZ_=RAIZ;tabla={'fps':FPS,'huesos':HUESOS,'hace':{}};datos=[];o=0;VER={}

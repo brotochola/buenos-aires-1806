@@ -1,16 +1,17 @@
 // Lo que hace el que juega ademas de caminar: treparse a lo que tiene adelante, y caer de lo alto segun desde donde.
 // Aca estan las decisiones y por donde va el cuerpo; lo usan la fisica del juego (fisica.js) y el prototipo (prototipos/trepar.html). Las posturas son de mundo/vida/proezas.bin, y por donde va la raiz en cada una, de proezas.json: lo hace blender/gente/paso/proezas.py.
 // El borde se busca una sola vez, al apretar la barra. En cada paso no se crea nada.
-export const QUE = { NADA: 0, CAE: 1, ATERRIZA: 2, RUEDA: 3, LEVANTA: 4, SUBE: 5, TREPA: 6, CUELGA: 7, MUNECO: 8, REPONE: 9, REPONEARRIBA: 10 }, NOMBRES = ['', 'Cae', 'Aterriza', 'Rueda', 'Levanta', 'Sube', 'Trepa', 'Cuelga', 'Muneco', 'Repone', 'Reponearriba']; // MUNECO no tiene animacion: el cuerpo lo mueve muneco.js
+export const QUE = { NADA: 0, CAE: 1, ATERRIZA: 2, RUEDA: 3, LEVANTA: 4, SUBE: 5, TREPA: 6, CUELGA: 7, MUNECO: 8, REPONE: 9, REPONEARRIBA: 10, CUELGABAJO: 11 }, NOMBRES = ['', 'Cae', 'Aterriza', 'Rueda', 'Levanta', 'Sube', 'Trepa', 'Cuelga', 'Muneco', 'Repone', 'Reponearriba', 'Cuelgabajo']; // MUNECO no tiene animacion: el cuerpo lo mueve muneco.js
 // golpe: a cuantos metros por segundo se llega al piso. Un salto comun cae a 3,7. Con 11 de gravedad, 5 es un metro largo; 7,4 son 2,5 metros; 11,5 son 6
 export const GOLPE = { BLANDO: 5, RUEDA: 6, FEO: 7.4, PEOR: 11.5 };
 // de cada trepada: para que alto se hizo la captura (hecha), hasta que alto sirve (hasta), en que segundo llegan las manos o los pies al borde (toca), desde cuando se la puede cortar caminando (suelta) y a que velocidad va (ritmo)
 export const TREPA = [
   { que: QUE.SUBE, hecha: .7, hasta: 1, toca: .27, suelta: .46, ritmo: 1.1 },
   { que: QUE.TREPA, hecha: 1.25, hasta: 1.65, toca: .36, suelta: 1.34, ritmo: 1.2 },
+  { que: QUE.CUELGABAJO, hecha: 1.68, hasta: 2.03, toca: .34, suelta: 2.26, ritmo: 1.15 }, // las piernas encogidas
   { que: QUE.CUELGA, hecha: 2.2, hasta: 2.6, toca: .34, suelta: 2.26, ritmo: 1.15 },
 ];
-export const ALTO_MIN = .42, ALTO_MAX = TREPA[2].hasta;
+export const ALTO_MIN = .42, ALTO_MAX = TREPA[TREPA.length - 1].hasta;
 const suave = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
 
 // mide(x, y, z, dx, dy, dz, largo): a cuantos metros pega contra algo a lo que se pueda subir; deja hacia donde mira esa cara en `cara` (x, y, z). Si no pega, -1
@@ -40,7 +41,7 @@ export function creaProezas(tabla, { mide, cara, libre, cabe }) {
   }
   // si hay algo a que treparse, empieza. v: a cuanto viene
   function trepa(x, y, z, ux, uz, v, enAire) {
-    const b = enAire ? hay(x, y, z, ux, uz, .3 + Math.min(6, v) * .06, .25) : hay(x, y, z, ux, uz, .95 + Math.min(6, v) * .05); /* en el aire solo se agarra de lo que ya no alcanza a pasar por encima */ if (!b) return false; a = TREPA[0]; for (let i = 0; i < 3 && b[0] > a.hasta; i++) a = TREPA[i + 1];
+    const b = enAire ? hay(x, y, z, ux, uz, .3 + Math.min(6, v) * .06, .25) : hay(x, y, z, ux, uz, .95 + Math.min(6, v) * .05); /* en el aire solo se agarra de lo que ya no alcanza a pasar por encima */ if (!b) return false; a = TREPA[0]; for (let i = 0; i < TREPA.length - 1 && b[0] > a.hasta; i++) a = TREPA[i + 1];
     const px = x + uz * b[5], pz = z - ux * b[5]; empieza(a.que); P.trepando = true; P.alto = b[0]; dx = b[2]; dz = b[3]; ex = px + dx * b[1]; ez = pz + dz * b[1]; ey = y + b[0]; const R = CLIP[a.que].raiz; oz = -b[1] - R[1]; fz = b[4] ? -.15 : 0; P.rumbo = Math.atan2(dx, dz); P.x = x; P.y = y; P.z = z; lx = x - (ex - dx * b[1]); lz = z - (ez - dz * b[1]); return true;
   }
   let lx = 0, lz = 0;
