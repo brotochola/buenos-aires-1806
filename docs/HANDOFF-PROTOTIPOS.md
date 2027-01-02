@@ -42,13 +42,14 @@ Lo que quedó afuera ya no está en las páginas.
 | [/prototipos/](http://localhost:8000/prototipos/) | Los animales, juntos o de a uno. El caballo, además, con recado y ocho jinetes | `index.html`, `ver.js`, `manada.js`, `fichas.js` |
 | [/prototipos/plantas.html](http://localhost:8000/prototipos/plantas.html) | Las plantas que quedaron, y las macetas con cada flor | `plantas.html`, `ver_plantas.js`, `plantel.js`, `fichas_plantas.js` |
 | [/prototipos/casas/](http://localhost:8000/prototipos/casas/) | Siete casas de campo, del rancho cuidado a la tapera, con sus tres versiones por distancia, y leña, piedras, tocones y pozos | `casas/` |
+| [/prototipos/arboles.html](http://localhost:8000/prototipos/arboles.html) | Cada árbol dos veces, como era antes y como es ahora. La cámara se aleja sola y vuelve, para ver si cambia | `arboles.html`, `ver_arboles.js`. Los materiales, la luz y las distancias son las del juego. Los modelos y las fotos de antes están en `arboles/` (1,9 MB) y no los usa nadie más |
 | [/prototipos/cercos.html](http://localhost:8000/prototipos/cercos.html) | Dos cercos de tuna (el cactus) o de pita, como era antes y como es ahora. La cámara se aleja sola y vuelve, para ver si cambian de forma | `cercos.html`, `ver_cercos.js`. Las mallas y las distancias de ahora son las del juego. Las de antes: la tuna se arma en la página y la pita está en `pita_antes.bin` (61 KB) |
 | [/prototipos/gallinas.html](http://localhost:8000/prototipos/gallinas.html) | Un patio de rancho, en primera persona, con 10 a 100 gallinas que andan en bandada y se escapan de uno y de los vecinos | `gallinas.html`, `ver_gallinas.js`, `patio.js` (qué hay en el patio) y [`mundo/animales/bandada.js`](../mundo/animales/bandada.js) (lo que hacen las gallinas: el juego usa el mismo archivo). Se prueba sin navegador con `node pruebas/bandada.mjs` |
 | [/prototipos/palomas.html](http://localhost:8000/prototipos/palomas.html) | Palomas y gaviotas en la plaza, los techos, la playa y el palomar de una quinta, en primera persona. Los edificios, el piso, el río y la luz son los del juego; faltan la gente, el mercado y las plantas de la plaza | `palomas.html`, `ver_palomas.js`, `vecinos.js` (los que pasan caminando: también los usan las gallinas) y, en `mundo/`, los mismos archivos que usa el juego: `animales/aves.js`, `lugares.js`, `donde.js` y `oeste/palomar.js`. Se prueba sin navegador con `node pruebas/aves.mjs` |
 | [/prototipos/cuadra.html](http://localhost:8000/prototipos/cuadra.html) | Una cuadra del centro, con las paredes torcidas y los cantos redondos. Un botón muestra cómo era derecha. Usa las casas del juego, no una copia: lo que se cambie en `mundo/ciudad/` se ve acá | `cuadra.html`, `ver_cuadra.js` |
 | [/prototipos/manzanas/](http://localhost:8000/prototipos/manzanas/) | Mapa de qué había en cada manzana hacia 1806, con fuentes | Se edita `datos.js`, `padrones.js`, `supuestos.js`, `fachadas.js` o `plantilla.html`, y `node prototipos/manzanas/armar.mjs` rehace `index.html` y `negocios.json` |
 | [/prototipos/quintas.html](http://localhost:8000/prototipos/quintas.html) | Las quintas con las casas calcadas de nuevo del plano, y un botón para ver cómo eran antes. Usa el campo del juego | `quintas.html`, `ver_quintas.js`, `antes/quintas.json` (las de antes; cuando Facundo las apruebe se puede borrar) |
-| [/prototipos/ombues.html](http://localhost:8000/prototipos/ombues.html) | El ombú, de cerca y de lejos, con una persona al pie. Con `?cual=a,b`, también su versión simple | `ombues.html`, `ver_ombues.js`. El modelo es el del juego |
+| [/prototipos/ombues.html](http://localhost:8000/prototipos/ombues.html) | El ombú, de cerca y de lejos, con una persona al pie. Cómo se ve al alejarse está en la página de los árboles | `ombues.html`, `ver_ombues.js`. El modelo es el del juego |
 | [/prototipos/lugares.html](http://localhost:8000/prototipos/lugares.html) | Quince iglesias, conventos, plazas y huecos en su lugar, con cada uno en los planos de c. 1800, 1805 y 1814. Usa el campo y el centro del juego | `lugares.html`, `ver_quintas.js` (el mismo), `centro.js` (las casas del centro con sus rejas y puertas), `planos/` |
 | [/prototipos/bajo.html](http://localhost:8000/prototipos/bajo.html) | El bajo entre el Retiro y los Recoletos, con los planos de c. 1800, 1805 y 1814. Usa el campo del juego | `bajo.html`, `ver_quintas.js` (el mismo), `planos/bajo.webp` |
 | [/prototipos/arboledas.html](http://localhost:8000/prototipos/arboledas.html) | Cinco calles de árboles, cada una con su plano. Usa el campo del juego | `arboledas.html`, `ver_quintas.js` (el mismo), `planos/` |
@@ -107,11 +108,13 @@ De las plantas de la página salen las del juego, con un comando que tarda 15 se
 ```
 node prototipos/taller/al_juego.mjs
 ```
-Escribe `mundo/plantas/mallas.bin` (9,1 MB) y `mallas.json`, y las fotos de lejos en `lejos.webp` y `huerta.webp`. Ahí también se corrigen los colores (`PINTA`): la espiga de la totora salía naranja al sol, y el cardo, celeste.
+Escribe `mundo/plantas/mallas.bin` (7,6 MB) y `mallas.json`, y las fotos de lejos de la pita, las cebollas y las habas en `cercos.webp` y `huerta.webp`. De los árboles guarda solo el de cerca: después hay que correr `node mundo/plantas/taller/copas.mjs`, que hace los de lejos. Ahí también se corrigen los colores (`PINTA`): la espiga de la totora salía naranja al sol, y el cardo, celeste.
 
 | Archivo | Qué hace |
 |---|---|
 | `mundo/plantas/mallas.js` | Lee las mallas: `malla('totora1', 'medio')`. Todas usan un solo material, `matPlanta()` |
+| `mundo/plantas/lejos.js` | Los árboles de lejos: `malla('sauce0', 'copa')` con `matCopa()`, y más allá `Fotos`, una foto del lado desde el que se lo mira |
+| `mundo/plantas/taller/copas.mjs` | Hace los árboles de lejos a partir del de cerca. La tabla `ARBOLES`, arriba, dice cuánto detalle lleva cada uno |
 | `mundo/plantas/macetas.js` | Cuatro macetas de barro y un cajón. `cabe(flor, maceta)` dice dónde va cada planta y de qué tamaño |
 | `mundo/plantas/plantas.js` | La ciudad: macetas (`ARREGLOS` dice qué se combina en cada lugar), frutales de los patios y cardos de la barranca |
 | `mundo/oeste/matas.js` | El campo: totora, junco, carrizo, cardos, lengua de vaca, diente de león y alfalfa. Se siembran alrededor del jugador, en casilleros de 12 m |
@@ -123,8 +126,8 @@ Escribe `mundo/plantas/mallas.bin` (9,1 MB) y `mallas.json`, y las fotos de lejo
 - Donde la tierra cae a más de 45 grados no se siembra nada (`aPique`, en `matas.js`).
 - De cada planta hay tres tamaños: cerca, medio y lejos. Los dos últimos de las plantas bajas los hace `adelgaza()`, en `al_juego.mjs`: quedan todas las hojas, cada una con menos triángulos. La biblioteca los aligera tirando hojas, y se notaba al alejarse. `BAJAS` dice cuántos triángulos lleva cada una. La pita pasa por lo mismo desde el 2/1/2027, con dos arreglos antes: `suelda()` junta los puntos repetidos y `deAbajo()` le deja una sola cara a cada hoja de lejos. Después de tocarla, `node pruebas/siluetas.mjs`.
 - `node prototipos/taller/al_juego.mjs mallas` rehace solo las mallas, sin volver a guardar las fotos de lejos, que pierden un poco de calidad cada vez.
-- El árbol de media distancia ahora sale del de cerca en los frutales nuevos y el sauce. Los demás siguen como en la tarea 62.
-- Si se corre el taller viejo (`mundo/oeste/taller/`), después hay que correr `al_juego.mjs`.
+- De lejos, todos los árboles son el mismo de cerca (capítulo 108 del devlog). Después de tocar uno, `copas.mjs` y `node pruebas/arboles.mjs`.
+- Si se corre el taller viejo (`mundo/oeste/taller/`), después van `aire.mjs`, `ombues.mjs`, `al_juego.mjs` y `copas.mjs`, en ese orden.
 - Los cardos en flor son de primavera y verano, y el juego pasa en julio. Facundo los vio y los quiere.
 - La parra va con hojas aunque sea invierno. Es regla de Facundo ([PLAN.md](PLAN.md)).
 
@@ -167,8 +170,11 @@ Hay otras sesiones en la misma carpeta, con cambios sin guardar en git. Mirá `g
 - **La ropa y las caras:** `mundo/vida/tela.js`, `cara.js`, `editor/`, `gente/`, `personajes.html`, `blender/gente/`. Los jinetes usan `tela.js`: se importa, no se toca. Esa sesión avisó que Facundo ya aprobó las camisas, los chalecos y el rebozo rehechos, y que están en `main`. **Falta pasarlos a los jinetes.**
 - **Los saltos de un lugar a otro** (tarea 65) los hace la sesión de la ropa: toca `oeste.js` y `sembrados.js`.
 
-## Los árboles (tarea 62)
-Los del campo cambian de forma al alejarse. El de media distancia es otro árbol, no el mismo más simple, y el de lejos es una foto de un solo costado. Propuse sacar el del medio del de cerca y usar varias fotos alrededor. **Facundo no contestó todavía:** no lo toques sin su sí.
+## Los árboles, al alejarse
+De lejos cada árbol es el mismo de cerca, con las mismas ramas y las hojas juntadas de a grupos en tarjetas. Más allá es una foto, sacada desde ocho costados. Está contado en el capítulo 108 del devlog.
+
+- **No hagas a mano un árbol de lejos.** Los hace `node mundo/plantas/taller/copas.mjs`, en medio minuto.
+- **Mirá el cambio en [la página](http://localhost:8000/prototipos/arboles.html)** antes de tocar las distancias de `HASTA`, en `campo.js`.
 
 ## Lo que quedó flojo o sin mirar
 - Señora al trote: un pliegue chico en la espalda. Mujer quieta: el cabo del rebenque atraviesa apenas el rebozo.

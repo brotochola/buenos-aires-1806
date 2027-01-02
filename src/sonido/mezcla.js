@@ -18,7 +18,7 @@ export class Mezcla {
   llega(s, d) { const G = this.sonidos, k = s * S.POR, lejos = G[k + S.LEJOS]; if (d >= lejos) return 0; const c = G[k + S.CERCA], f = d / lejos; return (d <= c ? 1 : c / d) * (1 - f * f); }
   // a donde va una voz: volumen de cada oido y cuanto agudo le queda
   ubica(v, oido) {
-    const G = this.sonidos, s = this.son[v], vol = this.vol[v] * G[s * S.POR + S.VOL]; if (this.fijo[v]) { const a = oido[O.TAPA]; this.mi[v] = this.md[v] = vol * (1 - .75 * a); this.mab[v] = 1 - .88 * a; return; }
+    const G = this.sonidos, s = this.son[v], vol = this.vol[v] * G[s * S.POR + S.VOL]; if (this.fijo[v]) { const a = oido[O.TAPA]; this.mi[v] = this.md[v] = vol * (1 - .75 * a); this.mab[v] = (1 - .88 * a) * (1 - .9 * this.tapa[v]); return; }
     const dx = this.x[v] - oido[O.X], dy = this.y[v] - oido[O.Y], dz = this.z[v] - oido[O.Z], d = Math.sqrt(dx * dx + dy * dy + dz * dz), sn = Math.sin(oido[O.YAW]), cs = Math.cos(oido[O.YAW]), e = 1 / Math.max(d, .5);
     const lado = (dx * cs - dz * sn) * e, frente = -(dx * sn + dz * cs) * e, tapa = this.tapa[v], g = vol * this.llega(s, d) * (1 - .7 * tapa) * (frente < 0 ? 1 + .18 * frente : 1), p = lado * .82; // ni pegado a un oido se pierde del todo en el otro
     this.mi[v] = g * Math.sqrt((1 - p) * .5) * 1.4142; this.md[v] = g * Math.sqrt((1 + p) * .5) * 1.4142;

@@ -16,5 +16,5 @@ async function arbol({ arbol, talle = 1 }, t) { const [J, bin, tH, tC] = await P
     L.push(pieza(arma([['position', P, 3], ['normal', N, 3], ['color', C, 3], ['uv', U, 2]], [...new Uint16Array(bin, r.i, r.ni)]), parte === 'carne' ? null : hoja ? tH : tC, hoja, parte === 'carne')); } return junta(L); }
 // patio: las que arma mundo/plantas/plantas.js con cuentas. [funcion, lo que se le pasa...]; el detalle (1 de cerca, 0 de lejos) va donde dice F
 async function patio({ patio: [que, ...con] }, t) { const tH = await foto('mundo/plantas/hojas.webp'), r = PATIO[que](...con.map(x => x === 'F' ? +(t === 'cerca') : x)); return junta(Object.entries(r).filter(([, g]) => g?.attributes).map(([k, g]) => pieza(g, k === 'hoja' ? tH : null, k === 'hoja'))); }
-export const nuestro = (q, t = 'cerca') => (q.arbol ? arbol : patio)(q, t); // t: cerca, o b, la de lejos
+export const nuestro = (q, t = 'cerca') => (q.arbol ? arbol : patio)(q, t); // t: cerca, o b, la de lejos. De los arboles hay uno solo, el de cerca: los de lejos llevan el material del juego (mundo/plantas/lejos.js)
 export const maceta = m => junta([pieza(geoMaceta(m), null, false)]);

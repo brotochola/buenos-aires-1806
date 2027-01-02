@@ -13,6 +13,6 @@ export function emisor(s, numero) {
     golpe(cual, x, y, z, vol = 1, tono = 1, tapa = 0) { if (cual === undefined) return; pon(golpes, 1 + (golpes[0] % MAXT) * F.POR, cual, x, y, z, vol, tono, tapa, 0); golpes[0]++; },
     plano(cual, vol = 1, tono = 1) { if (cual === undefined) return; pon(golpes, 1 + (golpes[0] % MAXT) * F.POR, cual, 0, 0, 0, vol, tono, 0, 1); golpes[0]++; }, // sin lugar: lo de la pagina
     fuente(i, cual, x, y, z, vol = 1, tono = 1, tapa = 0) { if (cual === undefined) fuentes[i * F.POR] = 0; else pon(fuentes, i * F.POR, cual, x, y, z, vol, tono, tapa, 0); },
-    cama(i, cual, vol = 1) { const k = (MAXF - CAMAS + i) * F.POR; if (cual === undefined) fuentes[k] = 0; else pon(fuentes, k, cual, 0, 0, 0, vol, 1, 0, 1); },
+    cama(i, cual, vol = 1, tapa = 0) { const k = (MAXF - CAMAS + i) * F.POR; if (cual === undefined) fuentes[k] = 0; else pon(fuentes, k, cual, 0, 0, 0, vol, 1, tapa, 1); },
     calla(i) { fuentes[i * F.POR] = 0; } };
 }
