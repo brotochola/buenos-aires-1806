@@ -15,12 +15,13 @@ const ruido = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i,
 const matrices = (L, f) => { const M = new Float32Array(L.length * 16); L.forEach((l, i) => { f(l, i); m4.compose(v0, qt, v1).toArray(M, i * 16); }); return M; };
 
 // Tosca: la unica piedra natural de la costa. Planchas bajas y pardas, con pozos, que asoman del barro en lenguas y se meten en el agua
-export const LAVAN = [[63.5, 273.2, .5], [67.2, 271.6, .1], [74.5, 274.0, -.4], [90, 272.4, .3], [-22, 272.6, .2], [98.5, 274.8, -.7]];
+// donde lavan: tosca pareja justo arriba del nivel del rio, con la piedra ya en el agua. [x, z, rumbo]
+export const LAVAN = [[64.6, 283.6, -.25], [67.0, 284.9, .5], [69.6, 285.0, .5], [102.4, 287.2, -.25], [104.8, 286.8, -.25], [-17.2, 286.1, .25]];
 const altoTosca = (x, z) => {
   const orilla = suave(256, 270, z) * (1 - suave(300, 316, z)), zona = .55 * suave(-60, 10, x) * (1 - suave(125, 175, x)) + .42 * (1 - suave(-190, -120, x)) + .25, n = rugo(x * .085 + z * .03, z * .055 + 4), k = n + zona * .24 - (1 - orilla) * .6 - .575; if (k < -.04) return 0;
   const lo = Math.floor(rugo(x * .35, z * .35) * 5) / 5, pozo = suave(.62, .72, ruido(x * .9 + 31, z * .9)); return Math.max(0, suave(-.03, .05, k) * (.09 + lo * .22) * (1 - pozo * .75) + (rugo(x * 2.3, z * 2.3) - .5) * .09 * suave(0, .05, k)); };
 export const pisoTosca = (x, z) => z > 250 && z < 318 ? suelo(x, z) + Math.max(0, altoTosca(x, z) - .05) : suelo(x, z);
-async function toscas(esc, materia) {
+export async function toscas(esc, materia) {
   const p = .5, x0 = -235, nx = 980, z0 = 256, nz = 122, H = new Float32Array(nx * nz), id = new Int32Array(nx * nz).fill(-1), P = [], I = []; for (let j = 0; j < nz; j++) { await cede(); for (let i = 0; i < nx; i++) H[j * nx + i] = altoTosca(x0 + i * p, z0 + j * p); }
   const v = (i, j) => { const k = j * nx + i; if (id[k] < 0) { id[k] = P.length / 3; const x = x0 + i * p + (h2(i, j) - .5) * .3, z = z0 + j * p + (h2(j, i) - .5) * .3; P.push(x, suelo(x, z) + H[k] - .05, z); } return id[k]; };
   for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const k = j * nx + i; if (H[k] + H[k + 1] + H[k + nx] + H[k + nx + 1] < .03) continue; const a = v(i, j), b = v(i + 1, j), c = v(i, j + 1), d = v(i + 1, j + 1); I.push(a, c, b, b, c, d); }
