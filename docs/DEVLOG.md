@@ -1642,7 +1642,6 @@ El piso es plano. Lo que parece relieve es un truco: para cada punto se sigue la
 
 Ahora los pasos dependen de cuán de costado se mira, de 7 a 20, y entre los dos últimos se calcula el punto justo. Cuesta lo mismo que antes, un cuarto de milisegundo, porque la altura se lee de una foto más chica. Y al caminar titila entre 11 y 19 % menos.
 
-
 ## 72. Gente en las calles
 
 La plaza estaba llena y el resto del centro, vacío. Parado en siete esquinas distintas, de mañana, se veía una sola persona en total. Y era una ciudad de unos cuarenta mil habitantes.
@@ -1662,7 +1661,6 @@ La calle más importante casi queda afuera. La de las Torres, hoy Rivadavia, es 
 
 Una calle con gente le cuesta a la placa hasta 1,5 milisegundos más que vacía, y sigue siendo más liviana que la plaza. En la plaza no cambia nada.
 
-
 ## 73. El saco, en vivo
 
 El saco del que juega ya se movía, pero de memoria. Cada animación traía grabado su vaivén, calculado una sola vez. Al mezclar dos, la tela hacía el promedio de las dos. Saltando se inflaba como una campana, con el ruedo metido para adentro, y en el salto quieto se iba para adelante sola.
@@ -1681,7 +1679,6 @@ Salió en siete intentos, y cada uno enseñó algo sobre cómo cae un paño grue
 De paso se arregló algo que no se había visto: corriendo, la pierna atravesaba el saco hasta 6 cm. Ahora, nada. Cuesta 0,13 milisegundos por cuadro, y es para una sola persona.
 
 **Falta:** la sombra del jugador en el piso todavía usa el vaivén grabado.
-
 
 ## 74. Las calles en sombra dejaron de ser negras
 
@@ -1899,7 +1896,6 @@ Medido en la GTX 1650, en Alta, con la ventana a la vista, dos vueltas intercala
 | Desde el aire | 15,5 y 15,6 | 16,1 y 16,0 | 60 |
 
 El 22,2 no cuenta: algo más usó la placa en ese momento. La física pasó de 1,9 y 2,0 ms por paso a 2,3 y 2,1.
-
 
 ## 87. El Cabildo por dentro
 
@@ -2826,3 +2822,44 @@ Facundo vio los negocios y pidió poder entrar, que adentro haya un encargado co
 **Dónde verlo suelto:** en `prototipos/tiendas.html`, con el botón "Entrar o salir". Ahí no hablan: la charla anda en el juego.
 
 **Falta medir los cuadros por segundo con placa de video.**
+
+## 110. Saltar corriendo, caer y trepar
+
+Facundo pidió (2/1/2027) que el personaje salte bien cuando corre con Shift, que una caída de un lugar alto tenga su animación y la de reponerse, y que con la barra espaciadora se pueda trepar a cosas.
+
+![De arriba abajo: saltar corriendo, treparse a una tapia de 2,10 m, caer de 2,90 m y levantarse, y caer corriendo y rodar](devlog/110-trepar.jpg)
+
+**Los movimientos son de personas reales,** de la misma base que los pasos (Carnegie Mellon). `blender/gente/paso/proezas.py` corta pedazos de siete capturas, los une y los pasa al cuerpo del forastero. Lo que no viene de la captura es la unión entre dos pedazos y el ajuste de manos y pies, para que apoyen en el borde y en el piso.
+
+| Movimiento | Captura |
+|---|---|
+| Salto a la carrera | 127_21 |
+| Caer | 82_02, con los brazos movidos por cuenta |
+| Rodar | 127_24 |
+| Levantarse del piso | 140_01 |
+| Trepar | 81_14 (bajar de una cornisa, pasada al revés), 127_25 y 13_12 |
+
+**Qué hace la barra.** Si adelante hay un borde de entre 42 cm y 2,60 m, se trepa; si no, salta. Hasta 1 m sube de un envión, hasta 1,65 m apoya las manos, y más arriba se cuelga y se levanta con los brazos. Si salta corriendo contra algo que no alcanza a pasar, se agarra del borde. Parado, prueba primero hacia donde mira el cuerpo y después hacia donde mira la cámara. No se sube a la gente, a los animales, a las tunas, a los postes ni a las cosas livianas.
+
+**Qué pasa al caer.** Depende de la velocidad con que llega al piso.
+
+| Desde | Qué hace |
+|---|---|
+| Hasta 1,1 m | Sigue caminando |
+| De 1,1 a 2,5 m | Amortigua con las piernas |
+| Más de 2,5 m, parado | Cae de bruces y se levanta |
+| De 1,6 a 6 m, corriendo | Rueda y sigue |
+
+**El salto a la carrera** sube 60 cm y avanza 3,6 m. En el aire se conserva el envión, y la barra vale aunque se apriete un instante antes de tocar el piso o apenas después de dejar un borde.
+
+**Lo que salió mal.**
+- **Al subirse a un barril, lo volteaba.** El cuerpo lo empujaba mientras subía. Ahora, mientras trepa, no choca con nada.
+- **Corriendo hacia una tapia saltaba antes de tiempo y se la daba de frente.** Por eso ahora se agarra en el aire.
+- **La tapia de 90 cm no se trepaba desde un paso de distancia.** Lo encontró la prueba: miraba 75 cm adelante, y ahora 95.
+- **En la Recova se trepó a un burro.** Los animales quietos chocan igual que una tapia. Ahora llevan una marca, y las tunas también.
+- **Recién aparecido en un lugar, el primer salto no salía.** Parado y quieto no se anotaba que estaba en el piso.
+- **El juego entero dejó de saltar** por un comentario puesto en el medio de una línea, que se comió el resto.
+
+**Números.** La cuenta de cada paso lleva 12 nanosegundos y no pide memoria (medido en la nube, dos millones de pasos en Node). Los movimientos pesan 63 KB. **Falta medir en la computadora de Facundo** cuánto cambia el hilo de dibujo.
+
+**Cómo se prueba.** `node pruebas/trepar.mjs` corre once casos en [el prototipo](../prototipos/trepar.html), en medio minuto. Mira a qué alto termina, que no pegue saltos y que nada se hunda en el piso. Con un golpe fuerte, el pie entra hasta 5 cm durante tres o cuatro cuadros.

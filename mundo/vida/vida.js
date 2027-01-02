@@ -9,7 +9,7 @@ import { entra, entraSombra, envia, perezoso } from '../../src/dibujo/recorte.js
 import { cede } from '../../src/dibujo/detalle.js';
 import { bajaFauna, cargaFauna } from '../animales/fauna.js'; // los animales y los que montan
 import { armaVestuario, traeRopa } from './vestuario.js'; // la ropa de los de cerca, que se mueve sola
-import { conPasos } from './pasos.js'; import { creaPies } from './pies.js'; import { creaFaldon } from './faldon.js';
+import { conPasos } from './pasos.js'; import { conProezas } from './proezas.js'; import { creaAndar } from './andar.js'; import { creaPies } from './pies.js'; import { creaFaldon } from './faldon.js';
 import { clipsDe } from '../pulperia/posturas.js'; import { ponFalda, pesaFalda, pollera } from './falda.js';
 import { GESTOS } from '../oeste/taba_gestos.js'; import { GESTOS as VENDEN } from '../plaza/vendedoras_gestos.js';
 import { azar } from './vecinos.js'; // no es Math.random: cada persona tiene que salir igual en cada visita
@@ -46,7 +46,7 @@ const unEsqueleto = r => { let e = null; r.traverse(o => { if (o.isSkinnedMesh) 
 const MOTA = 45, SOMBRA_FINA = 18; // metros: desde donde la persona es una mota, y hasta donde su sombra usa la version de 1.500
 export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, sol = null, max = 500 }) { // sol: hacia donde esta, para saber si la sombra de alguien que no se ve entra en la vista
   const CUERPOS = [...Object.keys(GENTE), 'forastero'], n = [...CUERPOS, 'mestiza', 'vieja', 'carreta', 'rueda', 'objetos'], fauna = bajaFauna(), guardada = traeRopa(CUERPOS), g = Object.fromEntries((await Promise.all(n.map(trae))).map((x, i) => [n[i], x])), S = [], mats = {}, grupo = new THREE.Group(), tipos = {}; unicas(Object.values(g));
-  for (const q of CUERPOS) g[q].animations = await conPasos(q, g[q].animations);
+  for (const q of CUERPOS) g[q].animations = await conPasos(q, g[q].animations); g.forastero.animations = await conProezas(g.forastero.animations);
   for (const q of ['mujer', 'negra']) { const r = g[q].scene; ponFalda(r); r.traverse(o => { if (!o.isSkinnedMesh) return; const m = o.geometry.attributes._manto; if (m) pesaFalda(o.geometry, r, i => m.getX(i) < -.5 || q === 'mujer' && m.getX(i) > .5); else if (/^abajo/.test(o.name) || q === 'mujer' && /^sim/.test(o.name)) pesaFalda(o.geometry, r); else return; decimales(o.geometry); }); } // las que se sientan en el suelo. El rebozo de la mujer llega casi al piso: va con la pollera
   for (const q of ['mujer', 'negra']) for (const n in VENDEN) g[q].animations.push(...await clipsDe(g[q].scene, g[q].animations, [n], { lista: VENDEN, cede, luego: pollera })); // las que venden en el mercado (mundo/plaza/vendedoras.js)
   for (const q of ['hombre', 'paisano', 'negro']) for (const n in GESTOS) g[q].animations.push(...await clipsDe(g[q].scene, g[q].animations, [n], { lista: GESTOS, cede })); // los que juegan a la taba (mundo/oeste/taba.js)
@@ -97,23 +97,8 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
   const EXTRA = [], extra = (q, clip) => { const s = persona(q, clip); S.pop(); s.extra = true; EXTRA.push(s); return s; };
   // el que maneja el jugador no va en la lista de los demas: se crea al final para no correrles la numeracion
   let propio = null; function forastero() { propio = persona('forastero', 'Idle_Loop', { rol: 'yo' }); S.pop(); propio.caja.scale.setScalar(1); propio.fuera = true; return propio; }
-  // Como anda el jugador: quieto, paso, trote y corrida se mezclan segun la velocidad, todos en la misma parte del ciclo (0 a 1, arranca con el pie izquierdo adelante).
-  // LARGO es cuantos metros avanza cada ciclo: con eso el pie apoyado no patina. Los numeros los da blender/gente/paso/paso.py
-  const LARGO = { Walk_Loop: 1.80, Jog_Fwd_Loop: 2.65, Sprint_Loop: 3.18 }, sube = (v, a, b) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-  // El salto: impulso, vuelo y caida, en segundos (los mismos tramos que SALTO en blender/gente/paso/marcha.py). brinco llega de la fisica: 0 en el piso, de 0 a -1 mientras toma impulso, de 1 a 2 en el aire
-  const SALTA = /^Jump/, SALTO = { impulso: 6 / 48, vuelo: 28 / 48, caida: 20 / 48 };
-  function anda(s, dt, v, brinco, g) {
-    const p = s.paso ??= { ciclo: 0, g, lado: 0, t: 0, cae: 9, w: { Idle_Loop: 1, Walk_Loop: 0, Jog_Fwd_Loop: 0, Sprint_Loop: 0, Jump_Loop: 0, Jump_Run_Loop: 0 } }, aire = brinco > .5, { impulso, vuelo, caida } = SALTO;
-    // en que cuadro del salto se esta: en el aire lo dice la velocidad vertical, asi el pie llega al piso justo cuando toca
-    if (brinco) { if (!p.salta) p.corre = sube(v, 1.2, 4.2); p.salta = true; p.t = aire ? impulso + (brinco - 1) * vuelo : -brinco * impulso; p.cae = 0; } else if (p.salta) { p.salta = false; if (p.corre > .5) p.ciclo = .0; }
-    if (!brinco && p.cae < 9) { p.cae += dt; p.t = impulso + vuelo + p.cae; } const dura = caida - .24 * sube(v, .4, 3), J = brinco ? 1 : 1 - sube(p.cae, dura * .3, dura), m = sube(v, .1, .9), t = sube(v, 2.3, 3.3), c = sube(v, 3.7, 4.7), M = 1 - J;
-    const q = { Idle_Loop: (1 - m) * M, Walk_Loop: m * (1 - t) * M, Jog_Fwd_Loop: m * t * (1 - c) * M, Sprint_Loop: m * c * M, Jump_Loop: J * (1 - (p.corre || 0)), Jump_Run_Loop: J * (p.corre || 0) };
-    const k = 1 - Math.exp(-dt * (J > 0 ? 28 : 16)); let suma = 0, largo = 0, x = 0; for (const n in q) { p.w[n] += (q[n] - p.w[n]) * k; if (p.w[n] < .002) p.w[n] = 0; suma += p.w[n]; if (LARGO[n]) { largo += LARGO[n] * p.w[n]; x += p.w[n]; } } for (const n in q) p.w[n] /= suma;
-    if (p.w.Idle_Loop > .97) p.ciclo = .27; // arranca con el pie izquierdo apoyado donde ya lo tiene parado, y el derecho pasando
-    if (!aire) p.ciclo = (p.ciclo + dt * v / (x > .001 ? largo / x : LARGO.Walk_Loop)) % 1;
-    const d = Math.atan2(Math.sin(g - p.g), Math.cos(g - p.g)); p.g = g; if (dt > 0) p.lado += (Math.max(-.11, Math.min(.11, -d / dt * v * .012)) - p.lado) * (1 - Math.exp(-dt * 7)); s.caja.rotation.set(0, g, aire ? 0 : p.lado, 'YXZ'); // al doblar corriendo, el cuerpo se inclina hacia adentro
-    s.clip = Object.keys(p.w).reduce((a, b) => p.w[b] > p.w[a] ? b : a); s.k = tipos[s.q].clips[s.clip]; s.vel = 0; s.fase = LARGO[s.clip] ? p.ciclo * s.k.n : SALTA.test(s.clip) ? Math.min(p.t * FPS, s.k.n - 1.01) : (T * FPS) % s.k.n; // la sombra usa el paso que mas pesa
-  }
+  // como anda, salta, cae y trepa el jugador: que animaciones se mezclan y en que momento va cada una (andar.js). La sombra usa la que mas pesa
+  const anda = (s, dt, v, brinco, g, que = 0, t = 0) => { const a = s.paso ??= creaAndar(g); a.paso(dt, v, brinco, g, que, t); s.caja.rotation.set(0, g, a.lado, 'YXZ'); s.clip = a.mayor; s.k = tipos[s.q].clips[s.clip]; s.vel = 0; s.fase = a.fase(s.clip, s.k, FPS, T); };
   // cambia de animacion mezclando la vieja con la nueva durante un tercio de segundo
   function clip(s, n) { if (s.clip === n || !tipos[s.q].clips[n]) return; if (s.cu && s.mz < 1 && s.antes !== n) s.cu.ac[s.antes].stop(); s.antes = s.clip; s.faseA = s.fase; s.mz = 0; s.clip = n; s.k = tipos[s.q].clips[n]; if (s.cu) s.cu.ac[n].reset().play(); }
   // un gesto que se hace una vez, desde el principio. momento: en que segundo va. El que lo pide lo saca antes de que termine, si no vuelve a empezar
@@ -160,7 +145,7 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
     for (const s of vista) { const t = tipos[s.q], p = s.caja.position, som = s === propio || s.d < A.sombraGente && (s.ve || daSombra(p)); s.som = som; if (s.cu) s.cu.r.visible = s.ve; if (!som && !s.ve) continue; s.caja.updateMatrix();
       if (som && !s.alFarol) anota(t.multitud[s.d < SOMBRA_FINA ? 3 : 4], s); if (s.sombra) { if (s.cu) suelta(s); continue; } // en primera persona, de uno se ve solo la sombra
       if (!s.ve) continue;
-      if (s.cu) { const { r, mz, ac } = s.cu; r.puesto = false; r.position.copy(s.caja.position); r.quaternion.copy(s.caja.quaternion); r.scale.copy(s.caja.scale); if (s.paso) { for (const n in s.paso.w) { const a = ac[n], w = s.paso.w[n]; if (!a) continue; if (!w) { a.stop(); continue; } a.enabled = true; a.play().setEffectiveWeight(w); a.time = LARGO[n] ? s.paso.ciclo * a.getClip().duration : SALTA.test(n) ? Math.min(s.paso.t, a.getClip().duration - .03) : T % a.getClip().duration; } mz.update(0); (s.cu.pies ??= creaPies(r))(dT, s.paso.w.Idle_Loop, s.paso.w.Jump_Loop + s.paso.w.Jump_Run_Loop > .5); (s.cu.faldon ??= creaFaldon(r))(dT, soplo); continue; }
+      if (s.cu) { const { r, mz, ac } = s.cu; r.puesto = false; r.position.copy(s.caja.position); r.quaternion.copy(s.caja.quaternion); r.scale.copy(s.caja.scale); if (s.paso) { s.paso.pone(ac, T); mz.update(0); (s.cu.pies ??= creaPies(r))(dT, s.paso.w.Idle_Loop, s.paso.enAire); (s.cu.faldon ??= creaFaldon(r))(dT, soplo); continue; }
         const cu = T * FPS * s.vel + s.fase; if (s.mz < 1) { s.mz = Math.min(1, s.mz + dt * 3); const a = ac[s.antes], k = tipos[s.q].clips[s.antes]; a.enabled = true; a.play().setEffectiveWeight(1 - s.mz); a.time = ((cu - s.fase + s.faseA) % k.n) / FPS; if (s.mz === 1) a.stop(); }
         ac[s.clip].setEffectiveWeight(s.mz); ac[s.clip].time = (cu % s.k.n) / FPS; for (const h of s.cu.cz || []) if (h.userData.quieto) h.quaternion.copy(h.userData.quieto); mz.update(0); if (s.habla || s.mira || s.cab[0] || s.cab[1]) cabeza(s, dt, ojo); if (s.cu.ropa) { r.updateMatrixWorld(true); r.puesto = true; ROPA.cuelga(s, dt, hora); } continue; }
       anota(t.multitud[s.d < A.genteSimple ? 0 : s.d < MOTA ? 1 : 2], s); }
