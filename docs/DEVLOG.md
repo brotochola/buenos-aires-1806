@@ -2594,7 +2594,7 @@ Facundo pidió "una lista detalladísima de todos los sonidos", buscar de dónde
 
 **En el juego.** `src/dibujo/suena.js` mira dónde está cada cosa y avisa qué suena.
 - Los pasos y los cascos salen de la misma pisada que deja la huella, y cambian con el piso: tierra, barro, pasto, piedra o agua.
-- El yunque y el serrucho suenan en las 18 herrerías y hojalaterías y en las 9 carpinterías que puso el capítulo 103, de mañana y de tarde.
+- El yunque y el serrucho suenan en las 22 herrerías y hojalaterías y en las 11 carpinterías de los capítulos 103 y 107, de mañana y de tarde.
 - Las campanas repican cuando cambia el momento del día, el reloj es el del Cabildo y las lavanderas golpean en la orilla.
 - El aleteo suena cuando un bando de palomas (capítulo 104) levanta vuelo, y desde donde estaba.
 - La guitarra sale del payador. Los fogones, las moscas, las carretas, los botes y la bandera, de donde están.
