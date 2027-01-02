@@ -9,7 +9,7 @@ export const MATADERO = { x: 240, z: -2160 };
 // [id, x, z, giro, que hay]. Con giro 0 las carretas miran al este (z+)
 const LISTA = [
   ['miserere', 104, -2150, -Math.PI / 2, { tropa: 5, cueros: 5, enlaza: 1 }], ['matadero', MATADERO.x, MATADERO.z, -Math.PI / 2, { mata: 1 }], ['pantano', -44, -2500, -1.9, { rota: 1 }], ['miserere-puestos', 74, -2112, -Math.PI / 2, { puestos: 3 }], ['miserere-volante', 68, -2222, -Math.PI / 2, { volante: 1 }],
-  ['lorea', -6, -1392, Math.PI / 2, { tropa: 3 }], ['lorea-puestos', 50, -1368, Math.PI / 2, { puestos: 3 }],
+  ['lorea', -6, -1428, Math.PI / 2, { tropa: 3 }], ['lorea-puestos', 40, -1478, Math.PI / 2, { puestos: 3 }],
   ['camino-volante', -152, -2850, Math.PI / 2 + .25, { volante: 1 }], ['flores', -585, -3858, Math.PI, { tropa: 3 }], ['flores-puestos', -612, -3822, -Math.PI / 2, { puestos: 2 }]];
 let hechas = null;
 export function paradas() { // despues de cargaCampo()

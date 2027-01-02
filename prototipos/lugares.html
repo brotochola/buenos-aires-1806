@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Iglesias y plazas, en su lugar</title>
+<link rel="stylesheet" href="panel.css">
+<style>
+  #carga { position: fixed; inset: 0; display: grid; place-items: center; font-size: 18px; color: #3a2f22 }
+  #panel h2 { font-size: 14px; margin: 14px 0 4px }
+  .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 5px } #plano { width: 100%; margin-top: 10px; display: block }
+</style>
+<body data-que="lugares">
+<div id="carga">Armando la ciudad…</div>
+<div id="panel" hidden>
+  <h1>Iglesias y plazas, en su lugar</h1>
+  <nav><a href="./">Animales</a> <a href="gallinas.html">Gallinas</a> <a href="palomas.html">Palomas</a> <a href="plantas.html">Plantas</a> <a href="cercos.html">Cactus</a> <a href="pasto.html">Pasto</a> <a href="cuadra.html">Cuadra</a> <a href="casas/">Casas</a> <a href="quintas.html">Quintas</a> <a href="ombues.html">Ombúes</a> <b>Lugares</b> <a href="tiendas.html">Negocios</a></nav>
+  <h2>Dónde pararse</h2>
+  <div class="opciones" id="lugares"></div>
+  <img id="plano" alt="El lugar en los planos de c. 1800, 1805 y 1814, y en el mapa del juego">
+  <h2>Hora</h2>
+  <div class="opciones" id="horas"></div>
+  <table id="datos"></table>
+  <p id="ayuda">Arriba, el lugar en los planos de c. 1800, 1805 y 1814, y en el mapa del juego, con lo que se movió en rojo. Arrastrá para mirar. <b>W A S D</b> para caminar, <b>Shift</b> para ir rápido, <b>H</b> para esconder este panel. Acá se atraviesan las paredes y no hay gente. Las ocho manzanas de la Plaza Mayor no están.</p>
+</div>
+<script type="module" src="ver_quintas.js"></script>
+</html>
