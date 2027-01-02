@@ -6,10 +6,10 @@
     "modelo": "node mundo/cabildo/levantar.mjs && python blender/plaza.py && python blender/hornear.py && node blender/ciudad.mjs && python blender/hornear_luz.py 32 && node blender/chico.mjs && python blender/cabildo/cosas.py && python blender/cabildo/hornear.py 384",
     "cabildo": "node mundo/cabildo/levantar.mjs && python blender/cabildo/cosas.py && python blender/cabildo/hornear.py 384",
     "pulperia": "python blender/pulperia/baja.py /tmp/ph && python blender/pulperia/pulperia.py /tmp/ph && python blender/pulperia/hornear.py 120 && python blender/pulperia/cosas.py && node blender/pulperia/achica.mjs /tmp/cosas.glb mundo/pulperia/cosas.glb",
-    "oeste": "node mundo/oeste/preparar.mjs",
+    "oeste": "node mundo/oeste/preparar.mjs && node mundo/oeste/taller/ubicar_ombues.mjs",
     "tuneles": "node mundo/tuneles/cavar.mjs && node mundo/tuneles/plano.mjs",
     "carteles": "node mundo/carteles/ubicar.mjs",
-    "tiendas": "node mundo/tiendas/pinta.mjs && node mundo/tiendas/armar.mjs",
+    "tiendas": "node mundo/tiendas/pinta.mjs && node mundo/tiendas/armar.mjs && node mundo/tiendas/tarjetas.mjs",
     "ver": "node pruebas/servidor.mjs",
     "dev": "node pruebas/servidor.mjs",
     "start": "node pruebas/servidor.mjs"

@@ -1,4 +1,4 @@
-# Devlog: Buenos Aires 1806
+# Devlog de La Reconquista: Buenos Aires 1806
 
 Bitácora del proyecto, pensada también como guion para un video. Cada etapa dice qué se hizo, por qué, qué salió mal y qué se aprendió. Las imágenes están en `devlog/`.
 
@@ -2111,7 +2111,6 @@ En la mayoría de las casas hay de 4 a 10, y en 74 del campo, de 16 a 34. Cuánt
 | El fondo de una casa del centro | 101,8 y 107,1 | 108,1 y 109,7 |
 
 En el hilo de dibujo, mover animales y gente tarda 0,15 ms más donde hay 159 gallinas (de 0,81 a 0,96), y en los demás lugares, lo mismo o menos. La cuenta de la bandada, con 76 gallinas, es de 0,02 ms.
-=======
 
 ## 92. Las reglas, en un solo lugar
 
@@ -2228,9 +2227,65 @@ Las fuentes, y qué es supuesto, en [lugares.md](referencias/lugares.md). Se mir
 
 **Lo que cuesta,** contado sin placa de video: las casas de material del campo pasan de 1.345 a 1.349, los ranchos de 701 a 714 y los triángulos de 587.590 a 606.652 (3 % más). `pruebas/huecos.mjs` (1.942 casas) y `pruebas/alas.mjs` (196 casas de varias alas) no encuentran huecos. Los cuadros por segundo siguen sin medir (tarea 107).
 
+## 97. El ombú
+
+Facundo preguntó si no había árboles altos, de 50 metros, como los que ve hoy en el campo. No había: esas cortinas de eucaliptos se plantaron después. Lo que se veía de lejos en 1806 era el ombú, y "el faro de las pampas" le decían. Hudson recuerda una fila que se veía a diez millas. Las fuentes están en [ombues.md](referencias/ombues.md).
+
+El juego ya tenía ombúes, pero no se notaban: eran dos modelos parecidos a un árbol cualquiera, de 11 a 16 metros, y en algunos lugares había uno cada 20 metros.
+
+**Uno solo, y lo eligió él.** Vio los dos que había y uno nuevo, al lado de una persona, y se quedó con el nuevo.
+
+![Los dos de antes, el nuevo, y el pie del nuevo](devlog/97-tres.jpg)
+
+**Cómo está hecho.** `mundo/oeste/taller/ombues.mjs` lo arma en menos de diez segundos, sin navegador:
+1. Se reparten 1.700 puntos en la forma de la copa y las ramas crecen hacia ellos, cada punto tirando de la rama que tiene más cerca. El grosor de cada rama sale de las que lleva.
+2. La base, las raíces y los troncos se funden en una sola superficie, sin juntas entre uno y otro.
+3. Las hojas son las mismas ramitas que usaban los otros ombúes.
+
+**Uno cada varios cientos de metros,** como pidió. Son 151, a más de 380 metros uno del otro. Los elige un programa, que los prefiere al borde de un camino, cerca de una casa o en una loma, y que revisa que la copa no se meta en un techo ni en otro árbol. Corre solo con `npm run oeste`. La Alameda conserva su hilera de ombúes chicos, porque está contada.
+
+![El mismo lugar, al lado de los corrales de Miserere, antes y ahora](devlog/97-antes-y-ahora.jpg)
+
+**Lo que salió mal.**
+- El primer árbol salió sin tronco ni raíces: una cuenta daba un número roto en la punta de cada raíz y borraba todo lo grueso.
+- Con la luz del juego las hojas quedaban casi amarillas, y a los 120 metros, donde el árbol pasa a ser una foto, se volvía verde de golpe. Se corrigieron los dos colores mirándolos en el mismo lugar.
+- Entre que se hizo y que se publicó, las iglesias cambiaron de manzana y un ombú quedó encima de un tocón. Se volvieron a elegir los lugares: cambiaron diez, y quedaron 151. Cada vez que cambie el mapa hay que correr `node mundo/oeste/taller/ubicar_ombues.mjs --revisa`.
+- La primera vez el programa no prefería los caminos: la distancia al camino deja de contar a los 30 metros, y todo lo lejano le parecía "al borde".
+
+**Lo que cuesta,** contado sin placa de video:
+
+| | Antes | Ahora |
+|---|---|---|
+| Triángulos de un ombú, de cerca | 11.528 | 28.900 |
+| A media distancia | 1.734 | 5.676 |
+| Una vista con el ombú a 38 m (Miserere) | 548.191 | 586.911 |
+| Una vista con uno a 120 m | 722.927 | 722.945 |
+| `modelos.bin` | 2,40 MB | 2,62 MB |
+
+**Faltan los milisegundos en una computadora con placa de video** (tarea 110).
+
+![Un rancho al atardecer](devlog/97-rancho.jpg)
+
+## 98. El bajo, del Retiro a la Recoleta
+
+Entre la barranca y el río, al norte, había un camino junto al agua y nada más. Los planos muestran otra cosa: una fila de quintas al pie de la barranca, un camino que las bordea y calles que bajan hasta él. Facundo aprobó la propuesta ("sí, hacé todas").
+
+![La misma zona en los planos de c. 1800, 1805 y 1814, y en el mapa del juego. En rojo, lo nuevo](devlog/98-plano.jpg)
+
+**Qué se puso:** el camino al pie, siete bajadas, siete quintas con su cerco, dos montes en la barranca y tres casas del plano que se habían quedado afuera: una en el pajonal y dos en el filo. Las fuentes y lo supuesto, en [bajo.md](referencias/bajo.md). Se mira en [/prototipos/bajo.html](../prototipos/bajo.html).
+
+![El camino del pie, una quinta, el pajonal y la barranca con los Recoletos](devlog/98-bajo.jpg)
+
+**Lo que salió mal:**
+- **El camino no se veía.** Primero iba por el medio de la franja vacía del plano de c. 1800, a 45 metros de las quintas, y se perdía en el campo. El plano de 1805 lo dibuja pegado a los cercos. Ahí quedó, y los cercos lo marcan.
+- **Crecían totoras adentro de las quintas.** El juego las ponía en toda la tierra baja. Ahora, en lo sembrado, no. También cambia en las quintas de Barracas.
+- **Las dos casas del filo caían en la pendiente,** porque el borde del juego pasa más al oeste que el del plano. Se corrieron 24 y 44 metros tierra adentro.
+
+**Lo que cuesta,** contado sin placa de video: los triángulos de las casas del campo pasan de 606.652 a 611.764 (0,8 % más) y las plantas, de 205.293 a 206.455. `pruebas/huecos.mjs` y `pruebas/alas.mjs` (197 casas de varias alas) no encuentran huecos. En el juego entero se camina por el camino, una bajada y el filo sin errores. Falta medir los cuadros por segundo con placa de video.
+
 ## 99. Los negocios, desde la calle
 
-Facundo pidió las fachadas de las tiendas de la ciudad, "si tenían carteles o letreros", y que primero fueran un prototipo. Hay once, en una cuadra del centro, en [/prototipos/tiendas.html](../prototipos/tiendas.html). **No están en el juego.** (El número salta al 99 para dejarles lugar a los pedidos de cambio que estaban abiertos.)
+Facundo pidió las fachadas de las tiendas de la ciudad, "si tenían carteles o letreros", y que primero fueran un prototipo. Hay once, en una cuadra del centro, en [/prototipos/tiendas.html](../prototipos/tiendas.html). (Ya están en el juego: [capítulo 103](#103-los-negocios-en-la-ciudad). El número salta al 99 para dejarles lugar a los pedidos de cambio que estaban abiertos.)
 
 ![Nueve de los once](devlog/99-nueve.jpg)
 
@@ -2324,11 +2379,101 @@ La primera versión de esa página no se entendía. Tenía tres cercos, una casi
 
 A Facundo le gustó: "está perfecto, metelo". Entró al juego el 2/1/2027.
 
-## 101. La interfaz, con el papel de la época
+## 101. Calles de árboles
+
+Los planos de 1805 y de 1814 dibujan hileras de árboles en la calle Larga de Barracas, en una calle que va de ahí al Riachuelo y en tres quintas grandes. En el juego no había ninguna. Ahora están las cinco: 467 árboles.
+
+![Cada una en el plano y en el mapa del juego. En rojo, lo nuevo](devlog/101-plano.jpg)
+
+![La calle Larga, la quinta de la doble hilera, la de las cuatro calles y la del Riachuelo](devlog/101-arboledas.jpg)
+
+**Cómo está hecho.** Cada una es una línea en `ARBOLEDAS`, en `mundo/mapa/mapa.js`, con la especie y cada cuántos metros va un árbol. No hay modelos nuevos: son el naranjo y el sauce que ya estaban. Los árboles no van donde hay una casa, un camino o agua. Las fuentes y lo supuesto, sobre todo qué árboles eran, en [arboledas.md](referencias/arboledas.md). Se mira en [/prototipos/arboledas.html](../prototipos/arboledas.html).
+
+**Lo que salió mal:**
+- **Con las hileras solas no parecía una calle.** Era un pastizal con árboles a los lados. Se agregó la huella por el medio, y se partieron los sembrados que la cruzaban.
+- **En la calle Larga los sauces caían sobre el cerco de tuna.** Se acercaron un metro y medio al camino.
+
+**Lo que cuesta,** contado sin placa de video y comparado con el capítulo 98: las plantas pasan de 206.455 a 207.816 y los triángulos de las casas, de 611.764 a 612.410. Las pruebas de paredes no encuentran huecos. En el juego entero se camina por tres de ellas sin errores. Falta medir los cuadros por segundo con placa de video.
+
+## 102. El nombre, y las fotos mientras carga
+
+Facundo: "el juego quiero q se llame La Reconquista: Buenos Aires 1806. y que durante el loading pasen varias imagenes que tengamos prerenderizadas con super buena calidad: del cabildo de noche. del campo al atardecer, gallinas, etc". Las mismas fotos van en el README.
+
+**El nombre** cambió en la pestaña, en la pantalla de carga, arriba a la izquierda al jugar, en el README y en los documentos. La dirección de la página y la del repo siguen igual.
+
+![La pantalla de carga, en el juego](devlog/102-pantalla.jpg)
+
+**Cómo quedó la pantalla.** Una foto a pantalla completa, que se acerca muy despacio y cada seis segundos y medio se funde con la que sigue. Abajo, el nombre, qué se está haciendo ahora, qué muestra la foto, y una línea que se llena. Se fue la lista de once pasos, que tapaba media foto: se lee solo el que va. Cada visita empieza por la foto que sigue a la última que se vio.
+
+**El título es un dibujo de 22 KB** (`prototipos/taller/titulo.mjs`), hecho con IM Fell DW Pica, una letra de imprenta antigua. Así se ve desde el primer instante, sin esperar a que baje la letra.
+
+![Las trece](devlog/102-trece.jpg)
+
+**De dónde salen las fotos.** Del juego, en serio: `pruebas/postales.mjs` lo abre en Chrome, pone la cámara en el lugar y a la hora, sube todos los ajustes por encima de lo que se usa jugando y guarda cada foto a 3840 × 2160. De cada lugar saca varias tomas, porque la gente y los animales se mueven, y se elige una. No se retocan. A cuatro se les recortó un borde.
+
+Para llegar a trece se probaron más de cien encuadres en chico. La mejor fue suerte: en la segunda toma del Cabildo pasó un vecino con el farol por delante de la cámara. Esa es la tapa del README. En la pantalla de carga el título le caía justo encima, así que ahí va otra toma, sin nadie.
+
+**Lo que salió mal.**
+- Muchos lugares que andan bien caminando no aguantan una foto quieta: la pata de una vaca carneada en primer plano, una totora que de tan cerca parecía un ladrillo, un terrón como un papel doblado. Esas tres se arreglaron recortando.
+- El fogón de Miserere quedó afuera: hay una calavera de vaca apoyada en la olla. Está así en el juego.
+- También quedaron afuera el rancho con huerta (salía de espaldas) y la vereda norte de noche (demasiado oscura).
+- Las tomas grandes pesan 16 MB cada una y no pasaban de una vez de Chrome a Node, que corta los mensajes de más de 4 MB. Van en pedazos de 2 MB.
+- La prueba de la carga leía la lista de pasos de la pantalla. Como ya no está, ahora se los pide al programa. Esa prueba no se volvió a correr.
+
+**Lo que pesa.** Cada foto va en dos tamaños: 2560 de ancho para pantallas grandes (de 110 a 465 KB) y 1920 para el resto (de 75 a 271 KB). Se baja solo la que se está por ver. Las del README son otras, de 1600.
+
+**No se midió** si la carga tarda más que antes: Facundo pidió meterlo sin medir.
+
+## 103. Los negocios, en la ciudad
+
+Facundo vio las fachadas del capítulo 99 ("espectacular! me encanta!") y eligió que llevaran letrero. Ahora hay **186 negocios en la ciudad del juego**, de la lista de 256 del capítulo 95.
+
+![Una tienda de telas, en el juego](devlog/103-telas.jpg)
+
+**Dónde está cada uno.** `repartir.mjs` toma la lista y le busca a cada negocio la casa libre más cercana. Eligen primero los documentados y al final los supuestos, y las pulperías prefieren la esquina. La mitad quedó a menos de 4,5 m de su punto y nueve de cada diez, a menos de 15,5. El resultado es `lugares.json`, una línea por negocio: lugar, rubro, letrero y número en la lista. Si cambia el mapa o la lista se corre de nuevo, y después `npm run carteles`.
+
+**Los que no están:**
+- 37 en las manzanas de la plaza y la Recova. Esas casas no salen de `casas.js`: están en `plaza.glb`, y hay que abrirles el hueco en Blender.
+- 24 en las orillas, donde el centro no tiene casas.
+- 9 que no tenían un local propio a la calle o no se sabe cómo era: el médico, el arquitecto, el que vendía verdura.
+
+**Seis rubros nuevos:** café, herrería, carpintería, hojalatería, panadería y una pulpería de una sola puerta para la mitad de la cuadra. Qué es dato y qué es supuesto en cada uno está en [tiendas.md](referencias/tiendas.md).
+
+![Un café](devlog/103-cafe.jpg)
+
+**De noche cierran:** la puerta queda cerrada y no hay nada colgado. Queda el letrero.
+
+![Una tienda de telas cerrada, de noche](devlog/103-noche.jpg)
+
+**De lejos son una foto.** Hasta 32 m se ve el local entero. De ahí a 430 m, una tarjeta: la foto de frente de ese negocio, en dos triángulos. Todas las tarjetas son un solo dibujo, y los letreros, otro. Las fotos se hornean con `tarjetas.mjs`.
+
+![Una tienda a 36 metros: ya es la tarjeta](devlog/103-cuadra.jpg)
+
+**Lo que salió mal.**
+- Las tarjetas tenían la puerta beige. A la tarjeta le da el sol de lleno y al cuarto no, así que el interior se hornea a oscuras. Aun negro, de costado se veía gris, porque el plano reflejaba el cielo: se le sacó el reflejo.
+- Las imágenes no cargaban en el juego y sí en el prototipo. El juego dibuja en un worker, donde no hay `document`, y el cargador de three.js lo necesita.
+- Las puertas cerradas, de noche, eran un agujero negro. Se hornearon más claras.
+- En una casa angosta la mercadería se metía en la del vecino. Ahora el local se corre hacia adentro.
+- Al juntar lo último de `main`, la lista de negocios había movido varios. Se volvió a repartir y quedaron 186, uno menos.
+
+**Lo que cuesta,** contado sin placa de video:
+
+| | |
+|---|---|
+| Triángulos de los locales, parado en la puerta de uno | la mitad de las veces 31.318; lo más, 112.364 |
+| Lo mismo, si no hubiera tarjetas | 3.312.022 |
+| Casas con el hueco mal hecho (`pruebas/tiendas.mjs`) | 0 de 186 |
+| Archivos | 7,3 MB las formas y 1,5 MB las imágenes |
+
+**Falta medir los cuadros por segundo en una computadora con placa de video.** Lo demás que falta está en la tarea 111.
+
+Facundo dijo que sí. Entró al juego el 2/1/2027.
+
+## 104. La interfaz, con el papel de la época
 
 Facundo pidió (2/1/2027) un menú de configuración lindo y con la onda del juego, uno de depuración también lindo, pensar qué se ve jugando, y que para teletransportarse se use el mapa en vez de botones. Todo estaba junto en un panel a la izquierda, y abajo había una fila de botones.
 
-![Cómo es hoy](devlog/101-antes.jpg)
+![Cómo es hoy](devlog/104-antes.jpg)
 
 Está en una página aparte, [/prototipos/interfaz.html](../prototipos/interfaz.html), con fotos del juego atrás. **Todavía no está en el juego:** falta que Facundo diga si le gusta.
 
@@ -2342,17 +2487,17 @@ Está en una página aparte, [/prototipos/interfaz.html](../prototipos/interfaz.
 | La hora | Un sol o una luna tallados en madera. Aparece unos segundos cuando cambia la hora o se llega a un lugar, y se va |
 | Depuración (T) | La columna de un plano de ingeniero, con su escala, pero de milisegundos. De carmín, el trabajo; de verde, la espera |
 
-![La pausa](devlog/101-pausa.jpg)
+![La pausa](devlog/104-pausa.jpg)
 
-![La configuración](devlog/101-configuracion.jpg)
+![La configuración](devlog/104-configuracion.jpg)
 
-![Jugando](devlog/101-jugando.jpg)
+![Jugando](devlog/104-jugando.jpg)
 
-![La depuración](devlog/101-depuracion.jpg)
+![La depuración](devlog/104-depuracion.jpg)
 
 **Teletransportarse, desde el mapa.** Se toca un lugar y se elige "Aparecer acá", o Enter. "Ir caminando" deja la marca, como hasta ahora. Se apaga en la depuración, en Cámara; viene prendido.
 
-![El mapa](devlog/101-mapa.jpg)
+![El mapa](devlog/104-mapa.jpg)
 
 **Cómo está hecho.**
 - Las opciones están en una tabla, en `opciones.js`. El cuaderno se arma solo: una opción nueva es un renglón.
