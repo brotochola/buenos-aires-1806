@@ -1,5 +1,5 @@
 // Los negocios de la plaza y la Recova. Esas casas vienen hechas en plaza.glb, con una ventana o una puerta donde va el local: aca se recorta la pared al cargar, sin rehacer el modelo ni su luz horneada.
-// lugares_plaza.json sale de repartir.mjs: [x, y, z, giro, rubro, letrero, quien, pieza que reemplaza, su numero en piezas.json]
+// lugares_plaza.json sale de repartir.mjs: [x, y, z, giro, rubro, letrero, quien, pieza que reemplaza, su numero en piezas.json, cuanto sube el letrero]
 import { PUERTA } from './rubros.js';
 export const SE_CORTA = (ed, mat) => (ed === 'casas' || ed === 'recova') && /^(cal|ladrillo|tapia)/.test(mat) || ed === 'recova' && mat === 'madera' /* la tabla que hacia de puerta */, FONDO = .36, AFUERA = .15, ADENTRO = .5; // cuanto se come el recorte para cada lado de la pared
 const SALE = [[0, 1, PUERTA.m], [0, -1, PUERTA.m], [1, 1, PUERTA.a], [1, -1, -PUERTA.de], [2, 1, AFUERA], [2, -1, ADENTRO]]; // [eje, signo, hasta]: los seis planos de la caja, en (a lo ancho, alto, hacia la calle)

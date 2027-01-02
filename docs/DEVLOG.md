@@ -2468,3 +2468,23 @@ Facundo vio las fachadas del capítulo 99 ("espectacular! me encanta!") y eligi�
 **Falta medir los cuadros por segundo en una computadora con placa de video.** Lo demás que falta está en la tarea 111.
 
 Facundo dijo que sí. Entró al juego el 2/1/2027.
+
+## 104. Los negocios de la plaza y la Recova
+
+Faltaban los de las manzanas de la plaza (capítulo 103): esas casas no se arman en el juego, vienen hechas en `plaza.glb`. Ahora hay 41 más, 10 de ellos en la Recova, y en total son 227.
+
+![Un cuarto de la Recova con ropa hecha](devlog/104-recova.jpg)
+
+**No hizo falta Blender.** Rehacer `plaza.glb` obligaba a hornear de nuevo la luz de toda la plaza. En cambio, `locales.js` recorta la pared al cargar: donde había una ventana o una puerta saca un rectángulo de 1,72 × 2,87 m, le hace los cantos y pone ahí el mismo local que en el resto de la ciudad. La luz horneada de lo que queda de pared no cambia.
+
+**Dónde va cada uno.** `repartir.mjs` busca para cada negocio la ventana más cercana, a menos de 30 m, que dé a la calle, tenga pared a los dos lados y donde el cuarto entre sin chocar con otra pared. Lo prueba con rayos. Queda en `lugares_plaza.json`.
+
+![La vereda de las tiendas](devlog/104-vereda.jpg)
+
+**Los que no van:** las bandolas, que eran puestos en la vereda y no locales, y dos que no encontraron una ventana libre cerca.
+
+**Lo que salió mal.** En la Recova, detrás de cada puerta había una tabla oscura que quedó tapando el local. También se recorta. Y tres letreros quedaban medio tapados por el marco salido de la puerta o por su arco: ahora cada uno sube hasta donde la pared es lisa.
+
+**Lo que se probó.** `pruebas/tiendas.mjs` ahora mira también estos: ninguno de los 41 tiene el hueco mal, y la pared que falta es exactamente la que se recortó. Los carteles de calles se volvieron a ubicar, y uno de la calle de San Martín que quedaba tapado salió. No se entra a los locales, igual que en el resto de la ciudad.
+
+**Falta medir los cuadros por segundo en una computadora con placa de video.**
