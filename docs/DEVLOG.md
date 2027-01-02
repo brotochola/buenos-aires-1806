@@ -2343,11 +2343,11 @@ Facundo vio las fachadas del capítulo 99 ("espectacular! me encanta!") y eligi�
 
 **De noche cierran:** la puerta queda cerrada y no hay nada colgado. Queda el letrero.
 
-![La misma tienda, de noche](devlog/101-noche.jpg)
+![Una tienda de telas cerrada, de noche](devlog/101-noche.jpg)
 
 **De lejos son una foto.** Hasta 32 m se ve el local entero. De ahí a 430 m, una tarjeta: la foto de frente de ese negocio, en dos triángulos. Todas las tarjetas son un solo dibujo, y los letreros, otro. Las fotos se hornean con `tarjetas.mjs`.
 
-![La cuadra, con las tarjetas a lo lejos](devlog/101-cuadra.jpg)
+![Una tienda a 36 metros: ya es la tarjeta](devlog/101-cuadra.jpg)
 
 **Lo que salió mal.**
 - Las tarjetas tenían la puerta beige. A la tarjeta le da el sol de lleno y al cuarto no, así que el interior se hornea a oscuras. Aun negro, de costado se veía gris, porque el plano reflejaba el cielo: se le sacó el reflejo.
