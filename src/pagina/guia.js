@@ -9,13 +9,13 @@ export const rumbo = yaw => Math.atan2(-Math.cos(yaw), -Math.sin(yaw)); // desde
 const vuelta = a => a - TAU * Math.round(a / TAU); // entre -180 y 180 grados
 export const metros = d => d < 995 ? `${d < 100 ? Math.round(d) : Math.round(d / 10) * 10} m` : `${(d / 1000).toFixed(1).replace('.0', '').replace('.', ',')} km`;
 
-// O: { E, donde() -> [x, z], yaw(), aPie(), cambia(clave, valor), pausa(si) }
+// O: { E, donde() -> [x, z], yaw(), aPie(), cambia(clave, valor), pausa(si) }. De mas: letra y estrella (una imagen para el norte), y aparece(destino), para saltar a un lugar tocado en el mapa si E.aparece
 export function guia(O) {
   const { E } = O, destino = () => E.destino || null, lejosDe = () => { const d = destino(), [x, z] = O.donde(); return d ? Math.hypot(d.x - x, d.z - z) : 0; };
   if (E.destino && !(Number.isFinite(E.destino.x) && Number.isFinite(E.destino.z))) E.destino = null;
 
   // ---------- la brujula ----------
-  const cv = $('brujula'), g = cv.getContext('2d'), rotulo = $('br-destino'), ABRE = 80 / GR; let antes = '', texto = '', aviso = '', hastaCuando = 0; // se ven 80 grados para cada lado
+  const LETRA = O.letra || 'Alegreya, Georgia, serif', cv = $('brujula'), g = cv.getContext('2d'), rotulo = $('br-destino'), ABRE = 80 / GR; let antes = '', texto = '', aviso = '', hastaCuando = 0; // se ven 80 grados para cada lado
   document.fonts?.ready.then(() => { antes = ''; });
   function brujula() {
     requestAnimationFrame(brujula); if (!cv.offsetWidth) return; const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(3, devicePixelRatio || 1), a = rumbo(O.yaw()), d = destino(), [x, z] = O.donde(), b = d ? Math.atan2(d.z - z, d.x - x) : 0, k = [a.toFixed(4), W, dpr, d ? b.toFixed(3) : ''].join();
@@ -23,10 +23,11 @@ export function guia(O) {
     const t = performance.now() < hastaCuando ? aviso : d ? `${d.n || 'Tu marca'} · ${metros(lejosDe())}` : ''; if (t !== texto) { texto = t; rotulo.textContent = t; }
   }
   function dibuja(W, H, dpr, a, d, b) {
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); const px = W / 2 / ABRE, borde = u => clamp((1 - Math.abs(u) / (W / 2)) * 4, 0, 1); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.shadowColor = '#140b06'; g.shadowBlur = 5 * dpr;
+    const U = H / 54; W /= U; H = 54; dpr *= U; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); // los numeros de abajo son para una tira de 54 de alto
+    const px = W / 2 / ABRE, borde = u => clamp((1 - Math.abs(u) / (W / 2)) * 4, 0, 1); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.shadowColor = '#140b06'; g.shadowBlur = 5 * dpr;
     for (let q = Math.ceil((a - ABRE) * GR / 5) * 5; q <= (a + ABRE) * GR; q += 5) {
-      const u = (q / GR - a) * px, n = (q % 360 + 360) % 360, P = PUNTOS[n], medio = n % 15 === 0; g.globalAlpha = borde(u); g.fillStyle = '#fff8ea'; const X = W / 2 + u; g.fillRect(X - (P ? 1 : .5), 3, P ? 2 : 1, P ? 10 : medio ? 7 : 4);
-      if (P) { g.font = `700 ${P.length > 1 ? 18 : 23}px Alegreya, Georgia, serif`; g.fillText(P, X, 33); } else if (medio && W > 330) { g.globalAlpha *= .82; g.font = '500 13px "Alegreya Sans", system-ui, sans-serif'; g.fillText(n, X, 29); }
+      const u = (q / GR - a) * px, n = (q % 360 + 360) % 360, P = PUNTOS[n], medio = n % 15 === 0; g.globalAlpha = borde(u); g.fillStyle = '#fff8ea'; const X = W / 2 + u; if (n === 0 && O.estrella?.complete) g.drawImage(O.estrella, X - 10, -2, 20, 20); else g.fillRect(X - (P ? 1 : .5), 3, P ? 2 : 1, P ? 10 : medio ? 7 : 4);
+      if (P) { g.font = `${O.letra ? 400 : 700} ${P.length > 1 ? 18 : 23}px ${LETRA}`; g.fillText(P, X, 33); } else if (medio && W > 330) { g.globalAlpha *= .82; g.font = O.letra ? `400 14px ${LETRA}` : '500 13px "Alegreya Sans", system-ui, sans-serif'; g.fillText(n, X, 29); }
     }
     g.globalAlpha = 1; g.fillStyle = '#ffd98a'; g.beginPath(); g.moveTo(W / 2 - 5, 0); g.lineTo(W / 2 + 5, 0); g.lineTo(W / 2, 7); g.fill();
     if (d) { const u = vuelta(b - a), fuera = Math.abs(u) > ABRE * .93, X = W / 2 + clamp(u, -ABRE * .93, ABRE * .93) * px; g.fillStyle = '#e2603a'; g.strokeStyle = '#fff8ea'; g.lineWidth = 1.5; g.beginPath(); // un rombo donde queda; si esta atras, una flecha en la punta
@@ -76,7 +77,7 @@ export function guia(O) {
     if (lugar) { Object.assign(d, lugarDe(o)); if (o.id) d.lugar = o.id; } const siembra = o?.classList.contains('cultivo'); if (o && !siembra) d.n = o.dataset.n; elegido = { nota: (siembra ? o.dataset.n + '.' : o?.dataset.nota) || '', corrido: lleva(d) }; if (elegido.corrido) { delete d.lugar; delete d.n; delete d.r; } marca(d);
   }
   function ficha() {
-    const d = destino(), b = $('mp-ficha'); b.hidden = !d; if (!d) { elegido = null; return; } $('mp-n').textContent = d.n || 'Tu marca'; $('mp-d').textContent = `A ${metros(lejosDe())} en línea recta.` + (elegido?.corrido ? ' Hasta ahí no se puede llegar: la marca quedó en lo más cerca.' : ''); const t = elegido?.nota || ''; $('mp-nota').textContent = t; $('mp-nota').hidden = !t;
+    const d = destino(), b = $('mp-ficha'); b.hidden = !d; if (!d) { elegido = null; return; } $('mp-n').textContent = d.n || 'Tu marca'; $('mp-d').textContent = `A ${metros(lejosDe())} en línea recta.` + (elegido?.corrido ? ' Hasta ahí no se puede llegar: la marca quedó en lo más cerca.' : ''); const t = elegido?.nota || ''; $('mp-nota').textContent = t; $('mp-nota').hidden = !t; const a = $('mp-aparece'); if (a) a.hidden = !E.aparece;
   }
   async function abre() {
     if (abierto) return; abierto = true; O.pausa(true); D.showModal(); caja.focus({ preventScroll: true }); ficha(); if (!svg) { $('mp-espera').hidden = false; $('mp-espera').textContent = 'Abriendo el mapa…'; }
@@ -85,8 +86,9 @@ export function guia(O) {
   function cierra() { if (!abierto) return; abierto = false; clearTimeout(tQuieto); dedos.clear(); base = null; D.close(); O.pausa(false); }
   function tecla(e) {
     if (e.code === 'KeyM' || e.code === 'Escape') { e.preventDefault(); if (!e.repeat) cierra(); return; } if (!svg) return; const c = e.code, paso = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] }[c];
-    if (paso) { cx += paso[0] * 90 * k; cy += paso[1] * 90 * k; pone(); } else if (e.key === '+' || e.key === '=') zoom(.7); else if (e.key === '-') zoom(1.43); else if (c === 'Delete' || c === 'Backspace') marca(null); else return; e.preventDefault();
+    if (paso) { cx += paso[0] * 90 * k; cy += paso[1] * 90 * k; pone(); } else if (e.key === '+' || e.key === '=') zoom(.7); else if (e.key === '-') zoom(1.43); else if (c === 'Delete' || c === 'Backspace') marca(null); else if (c === 'Enter' && !e.target.closest?.('button')) aparece(); else return; e.preventDefault();
   }
+  function aparece() { const d = destino(); if (!d || !E.aparece || !O.aparece) return; marca(null); cierra(); O.aparece(d); }
   const dedos = new Map(); let movio = 0, sep = 0;
   caja.addEventListener('wheel', e => { e.preventDefault(); const c = caja.getBoundingClientRect(); zoom(Math.exp(clamp(e.deltaY * (e.deltaMode ? 30 : 1), -90, 90) * .0035), e.clientX - c.left, e.clientY - c.top); }, { passive: false });
   caja.addEventListener('pointerdown', e => { if (e.button) return; caja.setPointerCapture(e.pointerId); dedos.set(e.pointerId, [e.clientX, e.clientY]); if (dedos.size === 1) movio = 0; sep = 0; });
@@ -95,7 +97,7 @@ export function guia(O) {
     cx -= dx * k / dedos.size; cy -= dy * k / dedos.size; if (dedos.size > 1) { const [p, q] = [...dedos.values()], l = Math.hypot(p[0] - q[0], p[1] - q[1]), c = caja.getBoundingClientRect(); if (sep && l) zoom(sep / l, (p[0] + q[0]) / 2 - c.left, (p[1] + q[1]) / 2 - c.top); sep = l; } pone();
   });
   for (const t of ['pointerup', 'pointercancel']) caja.addEventListener(t, e => { const era = dedos.delete(e.pointerId); sep = 0; if (era && t === 'pointerup' && !dedos.size && movio < 6 && svg) toca(e); });
-  pin.onclick = $('mp-quita').onclick = () => { marca(null); caja.focus({ preventScroll: true }); }; $('mp-mas').onclick = () => zoom(.6); $('mp-menos').onclick = () => zoom(1.67); $('mp-cierra').onclick = cierra;
+  pin.onclick = $('mp-quita').onclick = () => { marca(null); caja.focus({ preventScroll: true }); }; if ($('mp-aparece')) $('mp-aparece').onclick = aparece; $('mp-mas').onclick = () => zoom(.6); $('mp-menos').onclick = () => zoom(1.67); $('mp-cierra').onclick = cierra;
   $('mp-aca').onclick = () => { if (svg) centra(...O.donde(), Math.min(1500, ANCHO() * 1.6)); }; $('mp-todo').onclick = () => { if (svg) centra(-(F.y + F.h / 2), F.x + F.w / 2, Math.max(F.w, F.h * ANCHO() / ALTO())); }; $('verMapon').onclick = abre;
   D.addEventListener('cancel', e => { e.preventDefault(); cierra(); }); addEventListener('resize', () => { base = null; antes = ''; pone(); });
   brujula(); return { abre, cierra, tecla, abierto: () => abierto, marca, centra };
