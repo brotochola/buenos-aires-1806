@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>La llegada</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&family=IM+Fell+DW+Pica:ital@0;1&family=Meddon&display=swap">
+<link rel="stylesheet" href="../src/pagina/interfaz.css">
+<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="historia.css">
+<div id="carga">
+  <h1>La llegada</h1>
+  <p>Junio de 1806. Dos meses en carreta desde Tucumán, ocho reales en el bolsillo y nadie que te espere.</p>
+  <p class="teclas"><b>W A S D</b> caminar &nbsp; <b>Shift</b> correr &nbsp; <b>Mouse</b> mirar &nbsp; <b>E</b> hablar, golpear, agarrar &nbsp; <b>I</b> lo que llevás &nbsp; <b>V</b> cámara &nbsp; <b>H</b> panel</p>
+  <button id="arranca" disabled>Armando el camino…</button>
+</div>
+<div id="panel" hidden>
+  <h1>La llegada</h1>
+  <nav><a href="./">Animales</a> <a href="gallinas.html">Gallinas</a> <a href="palomas.html">Palomas</a> <a href="plantas.html">Plantas</a> <a href="arboles.html">Árboles</a> <a href="cercos.html">Cactus</a> <a href="pasto.html">Pasto</a> <a href="cuadra.html">Cuadra</a> <a href="casas/">Casas</a> <a href="quintas.html">Quintas</a> <a href="ombues.html">Ombúes</a> <a href="lugares.html">Lugares</a> <a href="bajo.html">Bajo</a> <a href="arboledas.html">Arboledas</a> <a href="tiendas.html">Negocios</a> <a href="sonidos.html">Sonidos</a> <b>Historia</b></nav>
+  <h2>Ir directo a</h2>
+  <div id="saltos"></div>
+  <table id="datos"></table>
+  <p id="ayuda">La historia se guarda sola: si cerrás la página, sigue donde la dejaste.</p>
+</div>
+<p id="que"></p><p id="tiene"></p><p id="accion"></p><div id="mira"></div><p id="letrero"></p><p id="saltea">Espacio: saltear el viaje</p>
+<div id="velo"><b></b><span></span></div>
+<div id="charla"><p id="ch-dice" aria-live="polite"></p><div id="ch-abajo"><p id="ch-quien"></p><div id="ch-op" role="group" aria-label="Qué contestar"></div></div><p id="ch-mas" hidden>Clic o Espacio</p></div>
+<dialog id="bolsa" aria-labelledby="bo-t"><header><h2 id="bo-t">Lo que llevás</h2><span id="bo-fecha"></span></header><div id="cosas"></div><footer><span id="bo-nota"></span><button id="bo-cierra" type="button">Cerrar</button></footer></dialog>
+<script type="module" src="ver_historia.js"></script>
+</html>
