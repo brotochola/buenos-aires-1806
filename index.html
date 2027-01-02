@@ -48,7 +48,7 @@ button,summary{font:inherit;color:inherit;cursor:pointer}button:focus-visible,in
 <script>
 // si algo falla antes de dibujar, que se vea en la pagina y no solo en la consola
 { const di = t => { const c = document.getElementById('ct'); if (c) c.textContent = t; };
-addEventListener('error', e => { if (e.message) di('Error: ' + e.message); else if (e.target?.tagName === 'SCRIPT') di('No se pudo bajar un archivo del visor. Recargá la página.'); }, true);
+addEventListener('error', e => { if (e.message) di('Error: ' + e.message); else if (e.target?.tagName === 'SCRIPT' && e.target.src.startsWith(location.origin + '/')) /* los que agrega el servidor de prueba o una extension no son del juego */ di('No se pudo bajar un archivo del visor. Recargá la página.'); }, true);
 addEventListener('unhandledrejection', e => di('Error: ' + (e.reason?.message || e.reason)));
 setTimeout(() => { if (!window.__visor) di('El visor no arrancó. Puede ser un bloqueador.'); }, 15000); }
 </script>

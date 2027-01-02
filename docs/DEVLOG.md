@@ -2684,6 +2684,28 @@ Las imágenes que siguen son del juego andando.
 
 **Lo que no se hizo.** No se midió la velocidad antes y después. Lo esperable es que dé igual o un poco mejor, porque el mapa chico ya no se pinta con el juego andando. Es lo esperable, no un número.
 
+## 107. Los negocios de la plaza y la Recova
+
+Faltaban los de las manzanas de la plaza (capítulo 103): esas casas no se arman en el juego, vienen hechas en `plaza.glb`. Ahora hay 41 más, 10 de ellos en la Recova, y en total son 227.
+
+![Un cuarto de la Recova con ropa hecha](devlog/107-recova.jpg)
+
+**No hizo falta Blender.** Rehacer `plaza.glb` obligaba a hornear de nuevo la luz de toda la plaza. En cambio, `locales.js` recorta la pared al cargar: donde había una ventana o una puerta saca un rectángulo de 1,72 × 2,87 m, le hace los cantos y pone ahí el mismo local que en el resto de la ciudad. La luz horneada de lo que queda de pared no cambia.
+
+**Dónde va cada uno.** `repartir.mjs` busca para cada negocio la ventana más cercana, a menos de 30 m, que dé a la calle, tenga pared a los dos lados y donde el cuarto entre sin chocar con otra pared. Lo prueba con rayos. Queda en `lugares_plaza.json`.
+
+![La vereda de las tiendas](devlog/107-vereda.jpg)
+
+**Los que no van:** las bandolas, que eran puestos en la vereda y no locales, y dos que no encontraron una ventana libre cerca.
+
+**Lo que salió mal.** En la Recova, detrás de cada puerta había una tabla oscura que quedó tapando el local. También se recorta. Y tres letreros quedaban medio tapados por el marco salido de la puerta o por su arco: ahora cada uno sube hasta donde la pared es lisa.
+
+**Lo que se probó.** `pruebas/tiendas.mjs` ahora mira también estos: ninguno de los 41 tiene el hueco mal, y la pared que falta es exactamente la que se recortó. Los carteles de calles se volvieron a ubicar, y uno de la calle de San Martín que quedaba tapado salió. No se entra a los locales, igual que en el resto de la ciudad.
+
+**El aviso falso al cargar.** A Facundo, en la versión de prueba, le apareció "No se pudo bajar un archivo del visor", con los 114 MB ya bajados. El aviso salía si fallaba cualquier script de la página, también uno que no es del juego. Lo más probable es que fuera el de la barra de comentarios que Vercel agrega solo en las versiones de prueba: un bloqueador de anuncios lo frena. Bloqueando ese script a mano sale el mismo cartel. Ahora solo cuentan los scripts del propio juego.
+
+**Falta medir los cuadros por segundo en una computadora con placa de video.**
+
 ## 108. Los árboles, iguales de cerca y de lejos
 
 Después de los cactus (capítulo 100), Facundo pidió lo mismo para los árboles: que se cambien por uno más simple está bien, pero que se vean igual. Ya lo había visto en Corrales de Miserere: "queda mal".
