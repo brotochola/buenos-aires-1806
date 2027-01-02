@@ -3047,3 +3047,56 @@ De las manzanas, solo las nueve de alrededor están en la versión de cerca: a m
 **Lo que se probó.** `huecos.mjs` da 0. `encimadas.mjs` da lo mismo que antes. `torcidas.mjs`: lo apoyado en un frente se separa 1,54 cm como mucho, igual que antes. Los 227 negocios siguen con su hueco bien. Se rehicieron los lugares de los carteles y de los pájaros.
 
 **Lo que queda derecho:** el Cabildo, la Recova, el Fuerte y las iglesias, que levantaron maestros de obra. La física también sigue con la punta recta: son pocos centímetros.
+
+## 115. Los vecinos hacen algo
+
+Facundo pidió (2/1/2027) usar las capturas de movimiento para los vecinos: gente sentada contra una pared, otra apoyada, caminando lento y rápido, algún borracho durmiendo en la puerta de una pulpería, y vecinos que charlen parados de distintas formas y sin exagerar los gestos. Y sumar lo que haga falta para que la ciudad se sienta viva y de 1806.
+
+![Arriba, en el juego: sentado contra una tapia, apoyados, la mona al lado de una pulpería. Abajo, el prototipo](devlog/115-vecinos.jpg)
+
+Antes, tres de cada ocho estaban parados en la vereda, todos con la misma postura, y el resto caminaba igual.
+
+**Qué hacen ahora.** Cada movimiento es de una persona real (Carnegie Mellon).
+
+| Qué | Quiénes | De dónde sale |
+|---|---|---|
+| Charlar, hablando y escuchando | Todos | Lo pidió Facundo |
+| Apoyarse de espalda o de hombro, sentarse contra la pared | Hombres del pueblo, esclavos y mujeres (de hombro) | Lo pidió Facundo |
+| Dormir la mona al lado de una pulpería, y caminar borracho | Hombres | Gillespie, que estuvo en 1806: pulperías en casi cada esquina, siempre llenas |
+| Caminar lento y apurado | Todos | Lo pidió Facundo |
+| Barrer la vereda | Esclavos, de mañana | Wilde |
+| Fumar | Hombres | Gillespie: todos llevan cigarros de papel |
+| Pedir limosna, sobre todo al lado de una iglesia | Hombres | Vidal |
+| Rezar cuando tocan la oración, al caer la tarde. Se para toda la calle | Todos, menos los que están en el piso | Wilde |
+| Saludarse al cruzarse | Todos | Wilde |
+
+Qué es dato y qué es supuesto está en [la ficha](referencias/vecinos.md). Los señores y las señoras no se sientan ni se apoyan en la calle: es un supuesto.
+
+**Cómo está armado.**
+- `blender/gente/paso/calle.py` pasa las capturas a los siete cuerpos, apoya los pies, las manos y la espalda donde van, y escribe `calle.bin`. Son 1,2 MB y tarda cinco segundos.
+- `mundo/vida/rincones.mjs` busca con rayos dónde hay un pedazo de pared lisa, sin puertas, rejas ni pilares: 6778 lugares en 221 calles. 55 están al lado de una pulpería y 49, al lado de una iglesia.
+- La física elige qué hace cada uno según el lugar, la hora y cuántos hay ya de cada cosa: cuatro barriendo, tres durmiendo y dos pidiendo como mucho. El dibujo pone la animación.
+- En una charla habla uno y el otro escucha, y se turnan cada cuatro a nueve segundos. El turno también se puede dar desde afuera, para cuando tengan texto.
+
+**Lo que salió mal.**
+- **Los apoyados no se veían.** Una cuenta empezaba sin uno de sus dos números y los mandaba a ningún lado. Sin una foto en el juego no se notaba.
+- **Las escobas crecían solas.** En cada cuadro se multiplicaban por el tamaño de la persona, y llegaron a medir el doble que ella.
+- **Uno sentado aparecía parado y se sentaba al acercarse uno.** La mezcla entre dos animaciones quedaba en pausa para los de lejos. Ahora, de lejos, cambia de golpe.
+- **Charlaban dos mellizos,** con el mismo cuerpo y el mismo poncho. Ya no se juntan.
+- **Los cuerpos sentados quedaban adentro de la pared, los pies flotaban hasta 9 cm y los dedos se abrían al revés.** Se corrigió en el prototipo.
+
+**Números.** Medido en la nube, sin placa de video, antes y después en las mismas condiciones.
+
+| Qué | Antes | Ahora |
+|---|---|---|
+| Mover todo lo vivo en un cuadro, en San José | 0,27 ms | 0,33 ms |
+| Lo mismo, en la calle de las Torres | 0,29 ms | 0,38 ms |
+| Elegir qué hace la gente, por paso de la física | 0,0030 y 0,0016 ms | 0,0020 y 0,0012 ms |
+| Preparar los cuerpos al cargar | 0,30 s | 0,48 s |
+| Memoria de la placa para las animaciones | 12,3 MB | 16,8 MB |
+
+Las animaciones de los que se ven de lejos ahora se guardan con decimales de 16 bits, que ocupan la mitad. Los gestos lentos guardan un cuadro de cada dos. **Falta medir los milisegundos con placa de video** (tarea 120).
+
+**Lo que se probó.** `pruebas/vecinos.mjs`, nueva: que haya de todo sin pasarse, que el apoyado tenga la pared atrás, que en cada charla hable uno solo, que a la oración recen y después sigan. `gente.mjs`: en 13 km andados nadie atravesó una pared. `calles.mjs`: en tres corridas, dos sin ningún cambio de lugar a la vista y una con uno, a 165 m. `pasos.mjs` no anda sin placa; los pasos nuevos patinan hasta 1,1 cm por segundo, según la cuenta que los hornea.
+
+**Dónde verlo suelto:** en `prototipos/calle.html`. [Un video](devlog/115-vecinos.mp4).
