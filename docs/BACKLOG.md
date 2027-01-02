@@ -28,14 +28,14 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 71 | **Decir qué hacemos con los que no nombraste:** chancho rosado, oveja esquilada, oveja con cuernos, gato, y la rosa trepadora | Están solo en [las páginas de prototipos](../prototipos/index.html). Si no van, se borran |
 | 72 | **Apagar GitHub Pages** en el repo (Settings → Pages), o dejar ahí un cartel que mande a la dirección nueva | El juego ya no arranca en la dirección vieja: los hilos piden cabeceras que ahí no se pueden poner |
 | 37 | **Mirar las sombras y las orillas nuevas,** y decir si van. Si en la depuración encontrás valores que te gustan más, tocá "Copiar" y pasá el texto | Ya está publicado: lo que no te guste se corrige |
-| 5 | **Escuchar [los sonidos](../prototipos/sonidos.html)** y decir cuáles no van. Los primeros 45 ya te gustaron; los 55 nuevos no los escuchó nadie. Y decir si van los seis con voces (el murmullo del mercado, la pulpería) | Ya están en el juego, salvo las voces: lo que no te guste se saca |
+| 5 | **Escuchar [los sonidos](../prototipos/sonidos.html)** y decir cuáles no van. Los primeros 45 ya te gustaron; los otros 81 no los escuchó nadie | Ya están en el juego: lo que no te guste se saca |
 | 7 | **Subir imágenes de época** de la Aduana Vieja, el Coliseo, el Consulado y la Casa de la Virreina | Frena la 24. Se hicieron con descripciones escritas, porque desde la nube no se abren las fotos |
 
 ## Lo próximo, en este orden
 
 | # | Tarea | Está lista cuando |
 |---|---|---|
-| 112 | **Los sonidos que faltan** (Facundo). En el juego hay 94 de los 129; a 29 les falta la grabación y están marcados en la [lista entera](referencias/sonidos.md) (capítulo 105 del devlog) | Están las grabaciones que faltan, suenan en su lugar, y está medido lo que cuesta en la computadora de Facundo |
+| 112 | **Los sonidos que faltan** (Facundo): la carreta en el vado, la llama de la antorcha y el cuarto cerrado, sin grabación que sirva en la [lista entera](referencias/sonidos.md). Y el aguatero y los centinelas, que tienen sonido pero no están en el juego (capítulo 105 del devlog) | Están las tres grabaciones, y está medido lo que cuesta todo en la computadora de Facundo |
 | 11 | **Entrar a los ranchos** donde vive gente. Hoy se entra solo a las taperas, que están vacías (capítulo 93 del devlog) | Se entra al menos a uno, con sus cosas adentro |
 | 13 | **Gente mejor de cerca** | La ropa tiene arrugas, costuras y mugre, y hay más caras |
 | 14 | **Gauchos de la época** | Los hay a pie y a caballo, como en la [pintura de Pueyrredón](referencias/pueyrredon-un-alto-en-la-pulperia-c1860.jpg), con ropa de 1806 |
