@@ -101,5 +101,5 @@ export function armaVestuario({ guardada, materiaGente, decimales }) {
       const a = s.mz < 1 ? CLIPS.indexOf(s.antes) : -1; C[o + VE.TURNO] = R.turno; C[o + VE.CUAL] = s.extra ? -1 : s.n; C[o + VE.CLIP] = c; C[o + VE.T] = cu % s.k.n / FPS; C[o + VE.ANTES] = a; C[o + VE.T_ANTES] = a < 0 ? 0 : (cu - s.fase + s.faseA) % clips(s.q)[s.antes].n / FPS; C[o + VE.MEZ] = a < 0 ? 1 : s.mz; C[o + VE.VEL] = s.vel * s.ritmo;
       C[o + VE.X] = p.x; C[o + VE.Z] = p.z; C[o + VE.GIRO] = g; C[o + VE.VX] = R.vx; C[o + VE.VZ] = R.vz; C[o + VE.VG] = R.vg; C[o + VE.CAB_GIRA] = s.cab[0]; C[o + VE.CAB_SUBE] = -s.cab[1]; C[o + VE.TALLE] = s.caja.scale.x; }
   }
-  return { prepara, cose, daSombra, enSombra, moldes, enchufa, empieza, termina, cuelga, publica, CUERPOS };
+  return { mallas: q => HECHAS[q], prepara, cose, daSombra, enSombra, moldes, enchufa, empieza, termina, cuelga, publica, CUERPOS };
 }

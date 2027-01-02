@@ -2791,3 +2791,38 @@ Entraron los diez: ombú, higuera, tala, ceibo, membrillo, sauce, naranjo, limon
 **Cómo se prueba.** `node pruebas/arboles.mjs` compara la silueta de cada árbol de lejos con la del de cerca, sin navegador y en cinco segundos. Hoy tapan entre el 94 y el 106 %. Si alguien toca un árbol de cerca y se olvida de rehacer los de lejos, avisa. Además se miraron en el juego en los cuatro momentos del día y en calidad liviana, media y alta. De noche, el color de cerca y el de lejos se llevan como mucho 5 puntos de 255. Al atardecer la diferencia es un poco mayor que de día: el ombú y el tala se aclaran un 14 % al pasar a la versión de lejos.
 
 **Lo que queda.** La parra, el jazmín, la madreselva y el clavel tienen el mismo problema del aire entre las hojas, pero en negro: de lejos se oscurecen (tarea 113).
+
+## 109. Se entra a los negocios
+
+Facundo vio los negocios y pidió poder entrar, que adentro haya un encargado con quien hablar, como el de la pulpería, y que de noche cierren. Ahora se entra a los 227.
+
+![Adentro de la tienda de telas](devlog/109-adentro.jpg)
+
+**Quién atiende.** Hay 26 oficios, uno por letrero: el tendero, el pulpero, la que despacha el pan, el zapatero, el herrero, el platero, el boticario, y así. Cada uno tiene su saludo, lo suyo para contar y una seña para la libreta. Cuando el padrón de 1806 dice de quién era el negocio, el que atiende lo nombra como dueño. El que atiende es siempre inventado, así no se le hace decir nada a alguien que existió. Lo que es dato y lo que es supuesto: [tiendas.md](referencias/tiendas.md#quién-atendía).
+
+![La charla](devlog/109-charla.jpg)
+
+**De noche cierran.** Con las hojas cerradas no se pasa. Si a uno lo agarra la hora adentro, aparece en la vereda. La pulpería vieja de la plaza sigue abriendo de noche, como antes.
+
+![De noche](devlog/109-noche.jpg)
+
+**Cómo está hecho.**
+- **Dieciocho cuerpos para 227 negocios.** Cada cuerpo se muda al negocio más cercano de su oficio, y se ve desde 24 m. Quién es cada uno sale del negocio y no del cuerpo: el mismo zapatero está siempre en la misma zapatería. El reparto se hace cada 2,5 m caminados y no crea nada.
+- **Las paredes.** La física tenía las casas macizas. Al cargar se recortan la puerta y el cuarto: se miran 482.452 triángulos y se tocan 3.022, en 127 ms. Las mallas de los negocios tardan 23 ms más: 44.460 triángulos de día y 16.344 de noche. Son dos mallas, y a la hora de cerrar se cambia una por otra. Números de la máquina de la nube, en el hilo de la física.
+- **Los muebles.** Algunos se corrieron para que se pueda llegar hasta el que atiende. `tiendas.bin` pasó de 7,35 a 8,76 MB, porque ahora lo del fondo se ve de cerca y lleva más detalle.
+- **La luz.** Las paredes de cal se veían azules: lo de adentro solo recibía la luz del cielo. Ahora suma, ya horneada, la que rebota en la calle y en las baldosas. Cuánta, está puesto a ojo.
+
+![La panadería, la armería, una pulpería y la tienda de telas desde la vereda](devlog/109-cuatro.jpg)
+
+**Lo que salió mal.**
+- **Manchas negras entre las telas.** Ya estaban en el juego. Donde una superficie se junta en un punto, la dirección de la cara daba cero, y la placa la pinta negra. Eran 2.388 puntos solo en la tienda de telas. Ahora no queda ninguno en los 17.
+- **Los zunchos de los barriles** se mezclaban con la madera. También estaba de antes. Salen 4 mm más.
+- **El señor sin levita tenía las mangas rotas:** su camisa solo existía donde la levita no la tapaba. Ahora lleva la camisa entera del hombre, pasada a su esqueleto. Los escribanos del Cabildo usan el mismo cuerpo, así que también cambian; falta mirarlos.
+- **El rebozo de la panadera** se abría al apoyar las manos. Lleva el que ya estaba rehecho para la calle.
+- **Cinco negocios de la plaza se podían atravesar de noche:** al recortar se había sacado la pared de al lado. De noche se cierra también el cuarto.
+
+**Lo que se probó.** `pruebas/negocios.mjs` camina con la física de verdad: se entra a los 227 de día y se llega a menos de 1,2 m del que atiende, y de noche no se entra a ninguno. Las charlas se recorrieron enteras, en los 227 negocios y en tres momentos del día: 8.289 renglones, y todas terminan.
+
+**Dónde verlo suelto:** en `prototipos/tiendas.html`, con el botón "Entrar o salir". Ahí no hablan: la charla anda en el juego.
+
+**Falta medir los cuadros por segundo con placa de video.**
