@@ -3130,3 +3130,54 @@ Por ahora está en [su página](../prototipos/historia.html), para probarla ante
 **Cómo se probó.** `node pruebas/historia.mjs` juega la historia entera, una vez con cada casa: las tres llegan al final con tres reales y diez naranjas. Los textos entran en 1024 × 768, 1280 × 720, 1920 × 1080, 2560 × 1440 y 2560 × 1080.
 
 **Falta medir en la computadora de Facundo.** Todo se hizo en la nube, sin placa de video: no se sabe a cuántos cuadros va, ni cuánto cuesta el cambio en los árboles.
+
+## 117. El mercado se patea, y las vendedoras se enojan
+
+Facundo pidió (2/1/2027) que al pasar corriendo por encima de lo que se vende en el suelo, cada zapallo y cada fruta salga volando, con física recién desde que uno los toca. Que los que venden se enojen, levanten los brazos y griten, sin audio por ahora. Y que los troncos y las piedras tirados se sientan pesados.
+
+![El mercado después de una corrida](devlog/117-desparramo.jpg)
+
+**Cómo anda.** En el mercado hay 2.072 piezas. Mientras nadie las toca son un dibujo y no cuestan nada en la física. Cuando uno pisa una pila, cada pieza pasa a ser un cuerpo de verdad, y deja de serlo cuando se queda quieta. Lo que vuela desarma la pila de al lado, los huevos se rompen y lo pateado lo frena un poco a uno. Si uno se aleja 75 metros, todo vuelve a su lugar.
+
+**Las que venden.** Un roce las hace quejarse sentadas. Si les pasan por encima se paran de golpe, levantan los brazos, gritan, amenazan, se agarran la cabeza y al rato se sientan. Las de al lado dan vuelta la cabeza. El grito va escrito arriba de cada una, tres a la vez como mucho.
+
+![A la izquierda tranquilas, a la derecha enojadas](devlog/117-enojadas.jpg)
+
+**La cara de enojo** ya estaba hecha para el editor de personajes, que la calcula en cada cuadro sobre una cabeza de 20.000 puntos. `mundo/vida/enojo_hornear.py` la pasa una sola vez a la cabeza del juego: 82 KB para las dos mujeres. Jugando la aplica la placa.
+
+**Sin rebozo.** El rebozo se cruzaba con el cuerpo al levantar los brazos. Primero lo hice chocar contra el torso, y quedó bastante bien. Facundo propuso algo mejor: que las que venden no lo lleven. Es un supuesto, porque en julio hace frío: está en [referencias/mercaderia.md](referencias/mercaderia.md).
+
+**Qué más tiene física ahora.**
+
+| Cosa | Qué hace |
+|---|---|
+| Troncos, barriles, barricas, cajones y bolsas de trigo | Pesan de 22 a 56 kilos. Se corren apenas y frenan al que los empuja |
+| Leños, piedras y huesos de al lado de los ranchos | Se pueden patear, y van cerca: una piedra, de 50 a 80 cm |
+| Baldes, canastas, ollas y cráneos | Salen rodando |
+| Las petacas de cuero del mercado | Se corren |
+
+Quedan fijos la leña apilada, los tocones, los fogones, los puestos y las carretas: están clavados, apilados o pesan demasiado para moverlos con el cuerpo. En el campo son 2.750 cosas, y solo tienen cuerpo las que uno tiene al lado: 34 a la vez como mucho.
+
+**Lo que salió mal.**
+- **Dos mil cuerpos dormidos también cuestan:** 0,7 ms por paso. Por eso nacen al tocarlos.
+- **Las perdices no se dormían nunca.** La forma redondeada que tenían temblaba para siempre. Con una cápsula se quedan quietas.
+- **`Math.hypot` pide memoria** cada vez que se la llama. La reemplacé por una cuenta propia.
+- **Al pararse, la pollera se hundía en la tierra y dejaba las rodillas al aire.** Estaba cosida a la cadera. Ahora tiene treinta huesos propios (`falda.js`).
+- **A la mujer le faltaba la piel de los antebrazos,** que antes tapaba el rebozo. Su cuerpo y el de la negra tienen los mismos puntos, así que copié los triángulos que faltaban.
+- **La primera cara de enojo daba miedo:** las cejas se metían en los ojos. Quedó a la mitad.
+- **En el prototipo las cejas salían blancas.** El pelo fino dejaba ver el fondo claro de la página. En el juego no pasaba.
+
+- **De lejos, a las que venden les faltaba medio torso.** Los modelos de lejos no traían lo que tapaba el rebozo. Ahora tienen los suyos, sacados de las mallas de cerca (`blender/gente/sin_rebozo.mjs`, 279 KB). Lo encontré mirando una foto del prototipo, no con una prueba.
+
+**Números.** El juego completo, en la nube, sin placa de video, con la misma corrida por el mercado antes y después. Cada valor es la mediana de 18 muestras en seis segundos.
+
+| Hilo de la física, ms por paso | Antes | Después |
+|---|---|---|
+| Mirando el mercado quieto | 3,70 | 3,38 |
+| Corriendo por encima de la mercadería | 3,97 | 4,05 |
+
+La diferencia está adentro de lo que varía una corrida a otra: no se nota. En Node, sin el resto del juego, patear cuesta 0,10 ms por paso, Rapier 0,50 y leer 0,07, con 141 cuerpos a la vez como mucho. Una vez caliente pide 16 bytes por paso, menos de 1 KB por segundo.
+
+**Falta medir en la computadora de Facundo** el hilo de dibujo y la placa: acá no hay placa de video.
+
+**Cómo se prueba.** `node pruebas/mercaderia.mjs`, sin navegador y en unos segundos. Para verlo sin cargar el juego, [el prototipo](../prototipos/mercado.html).

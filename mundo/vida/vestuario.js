@@ -21,7 +21,8 @@ import { graba } from './ropaviva.js';
 
 export const CLIPS = ['Walk_Loop', 'Walk_Formal_Loop', 'Idle_Loop', 'Idle_Talking_Loop', 'Taba_Tira', 'Taba_Mira', 'Taba_Rodilla', 'Taba_Festeja', 'Taba_Lamenta', 'Taba_Junta']; // las que usan los que llevan tela. Con cualquier otra, la ropa va con los huesos
 const LEJOS = 1.12; // hasta cuanto mas alla del limite se termina de apagar
-export const traeRopa = quienes => Promise.all(quienes.map(async q => [q, await trae(new URL(`ropa/${q}.bin`, import.meta.url))])).then(Object.fromEntries);
+export const traeRopa = quienes => Promise.all(quienes.map(async q => [q, await trae(new URL(`ropa/${q}.bin`, import.meta.url))])).then(Object.fromEntries).then(async R => { if (R.mujer) R.mujer.brazos = new Uint16Array(await (await fetch(new URL('ropa/brazos_mujer.bin', import.meta.url))).arrayBuffer()); const E = await trae(new URL('ropa/enojo.bin', import.meta.url)); for (const q of ['mujer', 'negra']) if (R[q]) R[q].enojo = Object.fromEntries(['piel', 'ceja', 'pest'].map(n => [n, ['i', 'p', 'n'].map(k => E[`${q}_${n}_${k}`])])); return R; }); // los antebrazos que tapaba el rebozo (brazos_hornear.py), para la que va sin el
+const GESTO = ['piel', 'sinPantorrilla', 'ceja', 'pest']; // las mallas que cambian con la bronca
 
 // ---------- las mallas ----------
 const atr = (X, n, ent = false) => new THREE.BufferAttribute(X, n, ent), suelta = (X, tope) => Float32Array.from(X, x => x / 32767 * tope), EJES = ['getX', 'getY', 'getZ', 'getW'];
@@ -41,7 +42,10 @@ function mallas(D, original, decimales) {
   }
   { const G = original('piel'), P = lee(G), ix = G.index.array, queda = quedan(ix, D.piel_queda); // la piel que quedo tapada no se dibuja, y la de al lado del escote va unos milimetros mas adentro
     D.piel_hunde_i.forEach((i, j) => { for (let c = 0; c < 3; c++) P.p[i * 3 + c] += D.piel_hunde_d[j * 3 + c] / 32767 * .05 / D.escala; }); S.piel = D.pantorrilla_p ? arma(...suma(P, queda, 'pantorrilla')) : arma(P, Uint16Array.from(queda));
-    if (D.pantorrilla_p) { const G = S.sinPantorrilla = new THREE.BufferGeometry(); Object.assign(G.attributes, S.piel.attributes); G.setIndex(atr(Uint16Array.from(queda), 1)); } } // con la pollera dura la pantorrilla la atraviesa: va solo cuando la tela esta viva
+    if (D.pantorrilla_p) { const G = S.sinPantorrilla = new THREE.BufferGeometry(); Object.assign(G.attributes, S.piel.attributes); G.setIndex(atr(Uint16Array.from(queda), 1)); } }
+  if (D.enojo) { S.enojo = {}; const corre = {}; // las que venden: la misma cabeza y cuanto se corre cada punto al enojarse (enojo_hornear.py). Cuanto de eso se ve lo dice morphTargetInfluences, de 0 a 1. La que no tiene antebrazos los recupera
+    for (const n of GESTO) { const de = S[n] ?? original(n), G = S.enojo[n] = new THREE.BufferGeometry(), k = n === 'sinPantorrilla' ? 'piel' : n; Object.assign(G.attributes, de.attributes); corre[k] ??= (() => { const [I, P, N] = D.enojo[k], m = de.attributes.position.count * 3, p = new Float32Array(m), x = new Float32Array(m); I.forEach((i, j) => { for (let c = 0; c < 3; c++) { p[i * 3 + c] = P[j * 3 + c] / 1e6; x[i * 3 + c] = N[j * 3 + c] / 32767 * 2; } }); return [atr(p, 3), atr(x, 3)]; })();
+      G.morphAttributes.position = [corre[k][0]]; G.morphAttributes.normal = [corre[k][1]]; G.morphTargetsRelative = true; const a = de.index.array; if (k !== 'piel' || !D.brazos) { G.setIndex(de.index); continue; } const ix = new a.constructor(a.length + D.brazos.length); ix.set(a); ix.set(D.brazos, a.length); G.setIndex(atr(ix, 1)); } }
   return S;
 }
 
@@ -49,8 +53,8 @@ function mallas(D, original, decimales) {
 export function armaVestuario({ guardada, materiaGente, decimales }) {
   const MOLDES = {}, CUERPOS = [], HECHAS = {}; let turnos = 0, antes = 0;
   // una vez por modelo, antes de copiarlo. mx: su AnimationMixer
-  function prepara(q, raiz, mx, animaciones) {
-    const D = guardada[q], M = {}; raiz.traverse(o => { if (o.isMesh) M[o.name] = o; }); HECHAS[q] = mallas(D, n => M[n].geometry, decimales); const telas = {};
+  function prepara(q, raiz, mx, animaciones, pesa) { // pesa: le pasa la pollera a los huesos de falda.js
+    const D = guardada[q], M = {}; raiz.traverse(o => { if (o.isMesh) M[o.name] = o; }); HECHAS[q] = mallas(D, n => M[n].geometry, decimales); if (pesa) for (const m of D.mallas) if (m.nueva && (m.n === 'abajo' || q === 'mujer' && m.n === 'sim')) { pesa(HECHAS[q][m.n]); decimales(HECHAS[q][m.n]); } const telas = {};
     for (const n of D.lejos ?? []) { const G = M[n].geometry.attributes, k = 'lejos_' + n, de = x => D[`${k}_${x}`], p = suelta(de('p'), D.alto), m = suelta(de('n'), 1), j = de('j'), w = de('w'); de('i').forEach((i, t) => { G.position.setXYZ(i, p[t * 3], p[t * 3 + 1], p[t * 3 + 2]); G.normal.setXYZ(i, m[t * 3], m[t * 3 + 1], m[t * 3 + 2]); G.skinIndex.setXYZW(i, ...j.subarray(t * 4, t * 4 + 4)); G.skinWeight.setXYZW(i, ...Array.from(w.subarray(t * 4, t * 4 + 4), x => x / 255)); }); M[n].geometry.setIndex(quedan(M[n].geometry.index.array, de('queda'))); } // el rebozo atado de la negra, tambien en las versiones de lejos
     for (const [cual, t] of Object.entries(D.telas)) { const de = x => D[`red_${cual}_${x}`], red = compila(cual === 'abajo' ? redPollera(t.K, t.L, de('reposo')) : redManto(t.K, t.L, de('reposo'), { ...t.con, ...Object.fromEntries(['cabeza', 'hueso', 'peso', 'mirada', 'aire', 'techo'].map(x => [x, de(x)])), huesos: t.huesos })); telas[cual] = { red, inversas: de('inversas'), choca: t.choca, opciones: t.opciones, mallas: [t.malla, t.flecos].filter(Boolean), adelanta: t.adelanta }; }
     if (!Object.keys(telas).length) return; const H = Object.values(telas).flatMap(t => [...t.red.huesos, ...t.choca.flatMap(c => [c[0], c[1]])]).flatMap(n => raiz.getObjectByName(n) ? [n] : [n + '_l', n + '_r']);
@@ -59,7 +63,7 @@ export function armaVestuario({ guardada, materiaGente, decimales }) {
   // cada cuerpo de la reserva: le cambia las mallas, y si lleva tela le hace sus propios materiales
   function cose(q, cu, grupo) {
     const M = {}; cu.r.traverse(o => { if (!o.isMesh) return; M[o.name] = o; if (HECHAS[q][o.name]) o.geometry = HECHAS[q][o.name]; }); if (!MOLDES[q] || CUERPOS.length >= MAXV) return;
-    const lugar = { value: new THREE.Vector4(0, 0, 0, 1) }, fisica = { value: 0 }, R = cu.ropa = { q, cu, s: null, turno: 0, peso: 0, vx: 0, vz: 0, vg: 0, x: 0, z: 0, g: 0, sombra: false, lugar: lugar.value, fisica, telas: [], piel: HECHAS[q].sinPantorrilla ? M.piel : null };
+    const lugar = { value: new THREE.Vector4(0, 0, 0, 1) }, fisica = { value: 0 }, R = cu.ropa = { q, cu, s: null, turno: 0, peso: 0, vx: 0, vz: 0, vg: 0, x: 0, z: 0, g: 0, sombra: false, lugar: lugar.value, fisica, telas: [], piel: HECHAS[q].sinPantorrilla ? M.piel : null, cara: HECHAS[q].enojo ? ['ceja', 'pest'].map(n => [M[n], M[n].geometry, HECHAS[q].enojo[n]]) : [], bronca: [0] }; if (R.cara.length) for (const o of [M.piel, M.ceja, M.pest]) o.morphTargetInfluences = R.bronca;
     for (const [cual, t] of Object.entries(MOLDES[q].telas)) {
       const { K, L } = t.red, colgado = creaColgado(t.red), tRed = new THREE.DataTexture(colgado.tabla, K * 3, L, THREE.RGBAFormat, THREE.FloatType), color = new THREE.Color(1, 1, 1), L_ = t.mallas.map(n => M[n]), m = tinteFisico(materiaGente(L_[0].userData.m, cual === 'manto' ? { manto: color } : { tinte: color, pollera: true }), { tRed: { value: tRed }, uRed: { value: new THREE.Vector2(K, L) }, uFisica: fisica, uLugar: lugar }, t.adelanta);
       tRed.needsUpdate = true; for (const o of L_) { o.material = m; o.userData.tiñe = cual === 'manto' ? color : m.color; } const red = sombraDe(t.red, tRed); grupo.add(red); R.telas.push({ cual, colgado, tRed, red, inversas: t.inversas, huesos: t.red.huesos.map(n => cu.r.getObjectByName(n)), tela: null }); }
@@ -79,7 +83,7 @@ export function armaVestuario({ guardada, materiaGente, decimales }) {
   const moldes = () => ({ t: 'vestuario', cuerpos: CUERPOS.map(R => R.q), moldes: Object.fromEntries(Object.entries(MOLDES).map(([q, { tabla, telas }]) => [q, { tabla, telas: Object.fromEntries(Object.entries(telas).map(([c, { red, inversas, choca, opciones }]) => [c, { red, inversas, choca, opciones }])) }])) });
   const enchufa = L => L.forEach((d, i) => { for (const t of CUERPOS[i].telas) t.tela = apunta(d[t.cual]); });
 
-  const piernas = (R, si) => { if (R.piel) R.piel.geometry = HECHAS[R.q][si ? 'piel' : 'sinPantorrilla']; }, empieza = (cu, s) => { const R = cu.ropa; if (R) { piernas(R, false); R.s = s; R.sombra = false; R.turno = R.peso = 0; R.fisica.value = 0; } }, termina = cu => { const R = cu.ropa; if (R) { R.s = null; R.turno = 0; for (const t of R.telas) t.red.matrixWorld.setPosition(0, -1e4, 0); } }; // lejos: los faroles buscan quien tiene sombra por el lugar de cada malla
+  const piernas = (R, si) => { if (R.piel) R.piel.geometry = (R.s?.sinManto ? HECHAS[R.q].enojo : HECHAS[R.q])[si ? 'piel' : 'sinPantorrilla']; }, empieza = (cu, s) => { const R = cu.ropa; if (R) { R.s = s; R.bronca[0] = s.enojo || 0; for (const [o, calma, enojo] of R.cara) o.geometry = s.sinManto ? enojo : calma; piernas(R, false); R.sombra = false; R.turno = R.peso = 0; R.fisica.value = 0; } }, termina = cu => { const R = cu.ropa; if (R) { R.s = null; R.turno = 0; for (const t of R.telas) t.red.matrixWorld.setPosition(0, -1e4, 0); } }; // lejos: los faroles buscan quien tiene sombra por el lugar de cada malla
   // los huesos de una persona, contados desde sus pies y en su tamaño: lo que se movio cada uno desde el reposo
   function huesos(t, p, e) { const M = t.colgado.huesos, I = t.inversas, px = p.x, py = p.y, pz = p.z; for (let k = 0, o = 0; k < t.huesos.length; k++) { const W = t.huesos[k].matrixWorld.elements; for (let c = 0; c < 4; c++, o += 4) { const a = I[o] / e, b = I[o + 1] / e, d = I[o + 2] / e, w = I[o + 3] / e; M[o] = W[0] * a + W[4] * b + W[8] * d + (W[12] - px) * w; M[o + 1] = W[1] * a + W[5] * b + W[9] * d + (W[13] - py) * w; M[o + 2] = W[2] * a + W[6] * b + W[10] * d + (W[14] - pz) * w; } } }
   // un cuadro de alguien que se ve, con los huesos ya puestos. hora: la del paso que se esta dibujando
