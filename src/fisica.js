@@ -2,7 +2,7 @@
 // Aca viven el que camina, la gente que va y viene, la carreta y los objetos sueltos. El dibujo solo recibe posiciones.
 import RAPIER from './lib/rapier.js';
 import { joinSync, clock } from './lib/sab-polyfill/index.js';
-import { M, PIE, DIOS, ORBITA, OJOS, ALTO, detras, PUENTE, MAXG, MAXC, ETAPAS_FISICA, T_FISICA, T_ENVIO, clamp, suave } from './datos.js';
+import { M, PIE, DIOS, ORBITA, OJOS, ALTO, detras, PUENTE, MAXG, MAXC, MAXB, PORB, ETAPAS_FISICA, T_FISICA, T_ENVIO, clamp, suave } from './datos.js';
 import { suelo, piso, GRILLA, RIO, enElRio } from './terreno.js';
 import { choques, limite } from '../mundo/oeste/choques.js'; import { ARROYOS, RIACHUELO, enLaguna } from '../mundo/oeste/relieve.js';
 import { VECINOS, sale } from '../mundo/vida/vecinos.js';
@@ -13,7 +13,7 @@ import { usaMemoria } from '../mundo/vida/tela_nucleo.js';
 import { ponVestidos } from './vestidos.js';
 import { ponCalles, GUARDADO } from './calles.js'; import { MONA, contraPared } from './haceres.js';
 import { creaCaminos } from './caminos.js';
-import { creaProezas } from './proezas.js';
+import { creaProezas } from './proezas.js'; import { creaMuneco, PIEZAS } from './muneco.js';
 
 const H = 1 / 60, ANDA = 2.1, CORRE = 5.8, SALTO = 3.3, SALTO_CORRE = 3.75, PESO = 11; // parado sube 50 cm, como una persona con buenas piernas; a la carrera, 64
 let S, m, ropa, mundo, cuerpo, tubo, pies, rayo; const f4 = new Float32Array(4);
@@ -29,7 +29,7 @@ async function arranca() {
     mundo.createCollider(C.heightfield(nz, nx, h, { x: x1 - x0, y: 1, z: z1 - z0 }).setTranslation((x0 + x1) / 2, 0, (z0 + z1) / 2).setFriction(.9)); }
   mundo.createCollider(C.cuboid((PUENTE.x1 - PUENTE.x0) / 2, .2, (PUENTE.z1 - PUENTE.z0) / 2).setTranslation((PUENTE.x0 + PUENTE.x1) / 2, -.08, (PUENTE.z0 + PUENTE.z1) / 2));
   cuerpo = mundo.createRigidBody(B.kinematicPositionBased()); tubo = mundo.createCollider(C.capsule(.58, .27).setTranslation(0, .85, 0), cuerpo);
-  PR = creaProezas(await fetch(new URL('../mundo/vida/proezas.json', import.meta.url)).then(r => r.json()), { mide, cara: CARA, libre: (a, b, c, d, e, f, l) => mundo.castRay(rayoA(a, b, c, d, e, f), l, true, undefined, undefined, tubo) === null, cabe });
+  const tabla = await fetch(new URL('../mundo/vida/proezas.json', import.meta.url)).then(r => r.json()); MU = creaMuneco(RAPIER, mundo, tabla.reposo); PR = creaProezas(tabla, { mide, cara: CARA, libre: (a, b, c, d, e, f, l) => mundo.castRay(rayoA(a, b, c, d, e, f), l, true, undefined, undefined, tubo) === null, cabe });
   pies = mundo.createCharacterController(.02); pies.enableAutostep(.45, .12, false); pies.enableSnapToGround(.3); pies.setMaxSlopeClimbAngle(.92); pies.setMinSlopeSlideAngle(1.05); pies.setApplyImpulsesToDynamicBodies(false); // el empujon se hace a mano, ver empuja()
   for (const k in CAJAS) PULPE[k] = CAJAS[k].map(([a0, a1, b0, b1, h0, h1]) => mundo.createCollider(C.cuboid((b1 - b0) / 2, (h1 - h0) / 2, (a1 - a0) / 2).setTranslation(ESQUINA[0] - (b0 + b1) / 2, (h0 + h1) / 2, ESQUINA[1] - (a0 + a1) / 2)));
   for (const p of PRESENTES) { const [a, l, h, d] = BULTO[p.c] || PARADO, s = Math.sin(p.g), c = Math.cos(p.g); DEL_CAB.push([p, mundo.createCollider(C.cuboid(a, h / 2, l).setTranslation(CABILDO.x + p.u + s * d, p.y + h / 2, CABILDO.z - p.v + c * d).setRotation({ x: 0, y: Math.sin(p.g / 2), z: 0, w: Math.cos(p.g / 2) }))]); } puertas();
@@ -70,6 +70,19 @@ function trepando() {
   if (!suelto) tubo.setEnabled(!(suelto = true)); PR.paso(H, false, 0, 0, (m[M.F] || m[M.L]) && !charla); x = PR.x; y = PR.y; z = PR.z; enPiso = true; brinco = vuela = impulso = 0; va = 0;
   if (PR.llego) { const v = m[M.F] || m[M.L] ? m[M.CORRE] ? 3.4 : 1.2 : 0; PR.termina(); vx = Math.sin(PR.rumbo) * v; vz = Math.cos(PR.rumbo) * v; vy = 0; lejosDelPiso = 0; } cuerpo.setNextKinematicTranslation({ x, y, z }); ey += (y - ey) * (1 - Math.exp(-H * 20));
 }
+// ---------- darse de frente contra algo, corriendo: cae como un muñeco (muneco.js) y despues se repone. Solo en tercera persona: la postura con que arranca la manda el dibujo ----------
+let MU = null, camX = 0, camZ = 0; const SIN_MU = 0xffffbfff; // los rayos que no ven al muñeco. camX, camZ: lo que le falta a la camara para llegar a donde quedo parado
+const duro = c => { const b = c.parent(); return b ? b.isDynamic() && b.mass() >= 20 : !DEL_CAB.some(p => p[1].handle === c.handle) && !PISO.some(p => p[0].handle === c.handle); };
+function chocado(q) {
+  const v = Math.hypot(vx, vz), A = S.cols.postura; if (v < 4.4 || !m[M.TERCERA] || !A[0] || Math.hypot(q.x, q.z) > v * H * .45) return false;
+  for (let i = 0; i < pies.numComputedCollisions(); i++) { const c = pies.computedCollision(i), n = c.normal1, h = Math.hypot(n.x, n.z); if (!c.collider || n.y > .5 || h < .5 /* para abajo si puede mirar: es una tapa o una cornisa, que da en la cabeza */ || n.x * vx + n.z * vz > -.72 * v * h || c.witness1.y < y + .6 || !duro(c.collider)) continue;
+    for (let k = 0; k < PIEZAS.length * 7; k++) MU.pose[k] = A[k + 4] + (k % 7 === 0 ? x - A[1] : k % 7 === 1 ? y - A[2] : k % 7 === 2 ? z - A[3] : 0); PR.choca(cara); MU.empieza(vx * .9, vy, vz * .9, n.x / h, n.z / h, v * .34); tubo.setEnabled(!(suelto = true)); return true; }
+  return false;
+}
+function cayendo() {
+  MU.paso(H); PR.paso(H, true, 0, 0, 0); vx = vz = vy = va = brinco = vuela = impulso = 0; enPiso = true; [x, z] = EN(MU.x, MU.z); const r = rayoA(MU.x, MU.y + .1, MU.z, 0, -1, 0), t = mundo.castRay(r, 3, true, undefined, SIN_MU, tubo), b = t ? MU.y + .1 - t.timeOfImpact : suelo(x, z); y += (b - y) * .2; ey = y; PR.ojo = MU.pose[15] - y - 1.55; camX = camZ = 0;
+  if (MU.listo) { MU.termina(); PR.repone(MU, b); camX = MU.x - PR.x; camZ = MU.z - PR.z; x = PR.x; y = PR.y; z = PR.z; cara = PR.rumbo; lejosDelPiso = 0; } cuerpo.setNextKinematicTranslation({ x, y, z });
+}
 // ---------- bajo tierra (subsuelo.js). Los tuneles se traen recien cuando alguien baja ----------
 let sub = null, trae = null; function baja() { (trae ??= ponSubsuelo(RAPIER, H).then(s => { sub = s; })).then(() => postMessage({ t: 'tunel' }), e => { trae = null; console.error(e); postMessage({ t: 'tunel', mal: e?.message || String(e) }); }); }
 const abajoEsta = () => sub && m[M.BAJO] === 1;
@@ -101,20 +114,20 @@ function salida(q, w) {
       const a = cx + u - LADO / 2, b = cz + v - LADO / 2, y = piso(a, b) + 1.05; if (tiro(a, y, b, i - u, 0, j - v, 1) < 1) continue; /* una pared fina entre las dos */ visto[c] = ronda; if (!mundo.intersectionWithShape({ x: a, y, z: b }, QUIETO, parado, RAPIER.QueryFilterFlags.ONLY_FIXED, undefined, tubo)) pila[n++] = c; } }
   return false;
 }
-function planta() { cuerpo.setTranslation({ x, y, z }, true); cuerpo.setNextKinematicTranslation({ x, y, z }); vx = vz = vy = va = 0; ey = y; enPiso = true; PR.termina(); apurado = 9; }
+function planta() { cuerpo.setTranslation({ x, y, z }, true); cuerpo.setNextKinematicTranslation({ x, y, z }); vx = vz = vy = va = 0; ey = y; enPiso = true; PR.termina(); MU.termina(); camX = camZ = 0; apurado = 9; }
 function yo() {
   const mo = m[M.MODO]; if (m[M.TELE] !== tele) { tele = m[M.TELE]; x = m[M.PX]; y = m[M.PY] - OJOS; z = m[M.PZ]; if (mo === PIE) { campo?.(x, z); if (modo !== PIE && y > suelo(x, z) + 3) y = abajo(x, y + 1, z); } modo = mo; salto = m[M.SALTO]; planta(); }
   if (mo !== modo) { if (mo === DIOS && y < 12) y += 14; if (mo === PIE) { [x, z] = EN(x, z); campo?.(x, z); y = abajo(x, y + 1, z); } modo = mo; planta(); } // despega para que se note; al bajar, pisa lo que haya: la calle o una azotea
   if (modo === ORBITA) return; const f = charla ? 0 : m[M.F], l = charla ? 0 : m[M.L], s = Math.sin(m[M.YAW]), c = Math.cos(m[M.YAW]);
   if (modo === DIOS) { const v = (m[M.CORRE] ? 90 + Math.max(0, y - 40) * .8 : 24) * H, h = Math.cos(m[M.PIT]); x = clamp(x + (-s * h * f + c * l) * v, -3400, 3300); z = clamp(z + (-c * h * f - s * l) * v, -4950, 900); y = clamp(y + (Math.sin(m[M.PIT]) * f + m[M.U]) * v, suelo(x, z) - 1.2, 500); ey = y; cuerpo.setNextKinematicTranslation({ x, y: y + 900, z }); return; } // volando no choca: la capsula se guarda lejos
-  if (!firme || !campo && (Math.abs(x) > 330 || z < -285)) return; campo?.(x, z); apurado += H; if (m[M.SALTO] !== salto) { salto = m[M.SALTO]; if (!charla) apurado = 0; } if (PR.trepando) return trepando(); if (suelto) tubo.setEnabled(!(suelto = false)); /* la barra apretada un instante antes de tocar el piso tambien vale */ const n = Math.max(1, Math.hypot(f, l)), agua = z > 200 ? Math.max(0, RIO - y) : 0, v = PR.freno * (m[M.CORRE] ? CORRE : ANDA) * (1 - .45 * suave(.08, .5, agua)) * (1 - (m[M.CORRE] ? .6 : .3) * suave(.4, 1, agua)), /* en el agua hay que empujar: por la rodilla se va a la mitad, y por la cintura ya da lo mismo correr */ k = 1 - Math.exp(-H * (!enPiso ? f || l ? 2.2 : .5 : PR.freno < 1 ? 14 : agua > .3 ? 5 : 9)); /* en el aire se sigue con el envion: apenas se corrige */ vx += ((-s * f + c * l) / n * v - vx) * k; vz += ((-c * f - s * l) / n * v - vz) * k;
+  if (!firme || !campo && (Math.abs(x) > 330 || z < -285)) return; campo?.(x, z); apurado += H; if (m[M.SALTO] !== salto) { salto = m[M.SALTO]; if (!charla) apurado = 0; } camX *= .965; camZ *= .965; if (PR.que === 8) return cayendo(); if (PR.trepando) return trepando(); if (suelto) tubo.setEnabled(!(suelto = false)); /* la barra apretada un instante antes de tocar el piso tambien vale */ const n = Math.max(1, Math.hypot(f, l)), agua = z > 200 ? Math.max(0, RIO - y) : 0, v = PR.freno * (m[M.CORRE] ? CORRE : ANDA) * (1 - .45 * suave(.08, .5, agua)) * (1 - (m[M.CORRE] ? .6 : .3) * suave(.4, 1, agua)), /* en el agua hay que empujar: por la rodilla se va a la mitad, y por la cintura ya da lo mismo correr */ k = 1 - Math.exp(-H * (!enPiso ? f || l ? 2.2 : .5 : PR.freno < 1 ? 14 : agua > .3 ? 5 : 9)); /* en el aire se sigue con el envion: apenas se corrige */ vx += ((-s * f + c * l) / n * v - vx) * k; vz += ((-c * f - s * l) / n * v - vz) * k;
   if (PR.avanza >= 0) { vx = Math.sin(PR.rumbo) * PR.avanza; vz = Math.cos(PR.rumbo) * PR.avanza; }
   if (charla) { const q = charla.g || charla, dx = q.x - x, dz = q.z - z, d = Math.hypot(dx, dz) || 1, w = clamp((d - charla.cerca) * 2.6, -1.3, 1.6); vx += (dx / d * w - vx) * k; vz += (dz / d * w - vz) * k; } // conversando, uno se arrima solo hasta la distancia de charla
   if (apurado < .16 && agua < .6 && !impulso && (!PR.que || PR.que === 1 || PR.suelta)) { const antes = apurado; apurado = 9; if (antes < H / 2 && barra(f, l, s, c, Math.hypot(vx, vz))) return trepando(); if (lejosDelPiso < .1) { impulso = H; if (PR.que) PR.termina(); } else apurado = antes; }
   if (!enPiso && salte && (f || l) && agua < .6 && vuela > 1.1 && Math.round(vuela * 60) % 3 === 0 && barra(f, l, s, c, Math.hypot(vx, vz))) return trepando(); // el que salto contra algo y sigue yendo para adelante se agarra del borde
   if (enPiso) vy = -.6; if (impulso) { impulso += H * (1 + Math.min(1, va / CORRE) * 3); if (impulso >= IMPULSO) { vy = despega_ = SALTO + (SALTO_CORRE - SALTO) * suave(3, 5.4, va); impulso = 0; vuela = 1; lejosDelPiso = 9; enPiso = false; salte = true; } } vy -= PESO * H; // primero flexiona; corriendo, casi nada
   if (enPiso && vy < 0 && Math.hypot(vx, vz) < .004) { vx = vz = va = vuela = lejosDelPiso = 0; } else {
-    if (vy > 0) pies.disableSnapToGround(); else pies.enableSnapToGround(.3); pies.computeColliderMovement(tubo, { x: vx * H, y: vy * H, z: vz * H }); empuja(); const q = pies.computedMovement(); va += (Math.min(Math.hypot(q.x, q.z) / H, Math.hypot(vx, vz)) - va) * .3; const antes = enPiso, cae = vy; enPiso = pies.computedGrounded() && vy <= 0; if (enPiso && !antes && agua < .5) PR.golpea(-cae, va > 3.2 && !!(f || l), cara); if (enPiso) salte = false; lejosDelPiso = enPiso ? 0 : lejosDelPiso + H;
+    if (vy > 0) pies.disableSnapToGround(); else pies.enableSnapToGround(.3); pies.computeColliderMovement(tubo, { x: vx * H, y: vy * H, z: vz * H }); empuja(); const q = pies.computedMovement(); va += (Math.min(Math.hypot(q.x, q.z) / H, Math.hypot(vx, vz)) - va) * .3; const antes = enPiso, cae = vy; enPiso = pies.computedGrounded() && vy <= 0; if (enPiso && !antes && agua < .5) PR.golpea(-cae, va > 3.2 && !!(f || l), cara); if (enPiso) salte = false; lejosDelPiso = enPiso ? 0 : lejosDelPiso + H; if ((f || l) && agua < .3 && chocado(q)) return;
     [x, z] = EN(x + q.x, z + q.z); y += q.y; if (vy > 0 && q.y < vy * H * .3) vy = 0; if (enPiso) andado += Math.hypot(q.x, q.z); if (y < suelo(x, z) - 3) { y = suelo(x, z); vy = 0; } }
   PR.paso(H, enPiso, vy, vuela, (f || l) && !charla); vuela = enPiso ? 0 : vuela + H; brinco = vuela > .14 ? 1 + clamp((despega_ - vy) / 2 / despega_, 0, 1) : impulso ? -Math.min(1, impulso / IMPULSO) : 0; // bajar un escalon no es saltar
   cuerpo.setNextKinematicTranslation({ x, y, z }); ey += (y - ey) * (enPiso ? 1 - Math.exp(-H * 16) : 1); // los escalones se suben de golpe y la vista los suaviza
@@ -123,9 +136,9 @@ function yo() {
 // ---------- tercera persona: el cuerpo se da vuelta hacia donde camina y la camara se acerca si hay una pared en el medio ----------
 let cara = 0, kCam = 1; const dC = [0, 0, 0];
 function cuerpoYCamara() {
-  const v = Math.hypot(vx, vz); let a = null; if (charla) { const q = charla.g || charla; a = Math.atan2(q.x - x, q.z - z); } else if (!m[M.TERCERA]) a = m[M.YAW] + Math.PI; else if (v > .3) a = Math.atan2(vx, vz); if (PR.que > 1) a = PR.rumbo; if (a !== null) [cara] = gira(cara, a, H * (PR.trepando ? 14 : 9));
+  const v = Math.hypot(vx, vz); let a = null; if (charla) { const q = charla.g || charla; a = Math.atan2(q.x - x, q.z - z); } else if (!m[M.TERCERA]) a = m[M.YAW] + Math.PI; else if (v > .3) a = Math.atan2(vx, vz); if (PR.que === 8) a = null; else if (PR.que > 1) a = PR.rumbo; if (a !== null) [cara] = gira(cara, a, H * (PR.trepando ? 14 : 9));
   if (!m[M.TERCERA] || modo !== PIE || !firme) { kCam = 1; return; } const d = m[M.ZOOM]; detras(dC, m[M.YAW], m[M.PIT], d); const l = Math.hypot(...dC) || 1, r = .24, s = Math.sin(m[M.YAW]), c = Math.cos(m[M.YAW]); let k = 1;
-  rayo.origin.x = x; rayo.origin.y = ey + ALTO; rayo.origin.z = z; for (const [a_, b_] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const ex = dC[0] + c * a_, ey_ = dC[1] + b_, ez = dC[2] - s * a_; rayo.dir.x = ex; rayo.dir.y = ey_; rayo.dir.z = ez; const t = mundo.castRay(rayo, 1.08, true, RAPIER.QueryFilterFlags.ONLY_FIXED, undefined, tubo); if (t) k = Math.min(k, Math.max(.06, t.timeOfImpact - .22 / l)); }
+  rayo.origin.x = x + camX; rayo.origin.y = ey + ALTO; rayo.origin.z = z + camZ; for (const [a_, b_] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const ex = dC[0] + c * a_, ey_ = dC[1] + b_, ez = dC[2] - s * a_; rayo.dir.x = ex; rayo.dir.y = ey_; rayo.dir.z = ez; const t = mundo.castRay(rayo, 1.08, true, RAPIER.QueryFilterFlags.ONLY_FIXED, undefined, tubo); if (t) k = Math.min(k, Math.max(.06, t.timeOfImpact - .22 / l)); }
   kCam += (k - kCam) * (k < kCam ? .45 : .06); // se acerca de golpe y se aleja despacio
 }
 
@@ -180,6 +193,13 @@ const VIAJE = []; function viajan(L) {
     if (!v) { const b = mundo.createRigidBody(B.kinematicPositionBased().setTranslation(px, py, pz)); if (que === 1) { mundo.createCollider(C.cuboid(1.2, 1.5, 2.1).setTranslation(0, 1.5, 0), b); mundo.createCollider(C.cuboid(1.0, .75, 1.3).setTranslation(0, .75, 5), b); mundo.createCollider(C.cuboid(1.0, .75, 2.8).setTranslation(0, .75, 9.6), b); } else mundo.createCollider(que === 3 ? C.capsule(.6, .23).setTranslation(0, .83, 0) : C.cuboid(.34, 1.1, .95).setTranslation(0, 1.1, 0), b); v = VIAJE[i] = { b, si: true, x: 1e9, z: 0 }; }
     const p = { x: px, y: py, z: pz }, r = { x: 0, y: Math.sin(g / 2), z: 0, w: Math.cos(g / 2) }; if (!v.si) { v.si = true; v.b.setEnabled(true); } if (Math.hypot(px - v.x, pz - v.z) > 3) { v.b.setTranslation(p, true); v.b.setRotation(r, true); } v.b.setNextKinematicTranslation(p); v.b.setNextKinematicRotation(r); v.x = px; v.z = pz; }
 }
+// los animales que se tienen cerca: donde estan y cuanto ocupan lo dice el dibujo en cada cuadro (mundo/animales/bultos.js). Un cuerpo por lugar de la columna, que se crea la primera vez que hace falta
+const BICHO = new Array(MAXB).fill(null), BA = new Float32Array(MAXB * PORB), vB = { x: 0, y: 0, z: 0 }, qB = { x: 0, y: 0, z: 0, w: 1 }; function bichos() {
+  const c = S.cols.bichos; for (let k = 0, o = 0; k < MAXB; k++, o += PORB) { let b = BICHO[k]; const hx = c[o + 4], hubo = BA[o + 4]; if (hx === 0) { if (hubo) { b.b.setEnabled(false); BA[o + 4] = 0; } continue; }
+    const dx = c[o] - BA[o], dz = c[o + 2] - BA[o + 2], salta = !hubo || dx * dx + dz * dz > 2.25, medida = hx !== hubo || c[o + 5] !== BA[o + 5] || c[o + 6] !== BA[o + 6]; if (!salta && !medida && dx === 0 && dz === 0 && c[o + 1] === BA[o + 1] && c[o + 3] === BA[o + 3]) continue;
+    if (!b) { const r = mundo.createRigidBody(B.kinematicPositionBased()); b = BICHO[k] = { b: r, c: mundo.createCollider(C.cuboid(hx, c[o + 5], c[o + 6]), r) }; } else if (medida) { vB.x = hx; vB.y = c[o + 5]; vB.z = c[o + 6]; b.c.setHalfExtents(vB); } if (!hubo) b.b.setEnabled(true);
+    vB.x = c[o]; vB.y = c[o + 1]; vB.z = c[o + 2]; qB.y = Math.sin(c[o + 3] / 2); qB.w = Math.cos(c[o + 3] / 2); if (salta) { b.b.setTranslation(vB, true); b.b.setRotation(qB, true); } b.b.setNextKinematicTranslation(vB); b.b.setNextKinematicRotation(qB); for (let i = 0; i < PORB; i++) BA[o + i] = c[o + i]; }
+}
 // cambia el momento del dia: los vecinos van a donde les toca, unos entran a su casa y el resto sigue desde otro punto de su camino
 function muda(lejos) {
   G.forEach((g, i) => {
@@ -221,7 +241,7 @@ function carreta() { // dobla despacio; el boyero va al lado de la yunta. Si est
 // ---------- bucle: pasos fijos de 1/60. Si se atrasa recupera hasta cuatro; con la pestaña oculta descansa ----------
 let prox = 0, pasos = 0, tM = 0, tE = 0; const costo = new Float64Array(ETAPAS_FISICA.length), corta = k => { const t = performance.now(); costo[k] += t - tE; tE = t; }; // corta(k): lo que paso desde el corte anterior fue la etapa k
 function paso() {
-  tE = performance.now(); n++; if (busca) { hallando(); if (abajoEsta()) mundo.step(); } if (abajoEsta()) { bajoTierra(); cuerpoYCamara(); corta(0); pasos++; return; } /* arriba todo queda quieto hasta que uno vuelve */ if (!busca) yo(); cuerpoYCamara(); corta(0); gente(); corta(1); carreta(); corta(2); mundo.step(); corta(3); ropa.paso(S.cols.vestidos, prox, G); corta(4); for (let i = 0; i < COSAS.length; i++) { const b = COSAS[i]; if (!b.isSleeping()) { if (b.translation().y < -25) b.setTranslation({ x: b.translation().x, y: suelo(b.translation().x, b.translation().z) + 1, z: b.translation().z }, true); escribe(b, i); } }
+  tE = performance.now(); n++; if (busca) { hallando(); if (abajoEsta()) mundo.step(); } if (abajoEsta()) { bajoTierra(); cuerpoYCamara(); corta(0); pasos++; return; } /* arriba todo queda quieto hasta que uno vuelve */ if (!busca) yo(); cuerpoYCamara(); corta(0); gente(); corta(1); carreta(); bichos(); corta(2); mundo.step(); corta(3); ropa.paso(S.cols.vestidos, prox, G); corta(4); for (let i = 0; i < COSAS.length; i++) { const b = COSAS[i]; if (!b.isSleeping()) { if (b.translation().y < -25) b.setTranslation({ x: b.translation().x, y: suelo(b.translation().x, b.translation().z) + 1, z: b.translation().z }, true); escribe(b, i); } }
   corta(5); pasos++;
 }
 function informaEnvio(c, dt) { // sab-polyfill lleva la cuenta de cada canal
@@ -232,7 +252,7 @@ function bucle() {
     let k = 0; while (prox <= t && k < 4) { paso(); prox += H * 1000; k++; } if (k) { tE = performance.now();
       const c = S.cols, g = c.gente; for (let i = 0, j = 0; i < G.length && i < MAXG; i++) { const q = G[i]; g[j++] = q.x; g[j++] = q.y; g[j++] = q.z; g[j++] = q.g; }
       if (CALLE) { const h = c.hace; for (let i = 0, j = 0; i < G.length && i < MAXG; i++, j += 4) { const q = G[i], a = q.jinete ? 0 : q.calle || CALLE.reza(q) ? CALLE.haceAhora(q) : 0; if (a !== q.hizo) { q.hizo = a; q.vez = (q.vez | 0) + 1 & 32767; } h[j] = a; h[j + 1] = q.vez; h[j + 2] = q.con && q.para > 0 ? q.con.n : -1; h[j + 3] = q.con && q.para > 0 ? q.turno : 0; } }
-      const hora = prox - H * 1000; c.reloj[0] = Math.floor(hora / 1000); c.reloj[1] = hora % 1000; c.reloj[2] = tele; c.ojo[0] = x; c.ojo[1] = ey + PR.ojo * (m[M.TERCERA] ? .3 : 1) + (abajoEsta() ? sub.ojos : OJOS) + (enPiso ? Math.sin(andado * 4.2) * .018 : 0); c.ojo[2] = z; c.ojo[3] = ey; c.yo[0] = cara; c.yo[1] = modo === PIE ? va : 0; c.yo[2] = modo === PIE ? brinco : 0; c.yo[3] = kCam; c.proeza[0] = modo === PIE ? PR.que : 0; c.proeza[1] = PR.t; c.proeza[2] = PR.n; corta(6); S.commit('reloj'); }
+      const hora = prox - H * 1000; c.reloj[0] = Math.floor(hora / 1000); c.reloj[1] = hora % 1000; c.reloj[2] = tele; c.ojo[0] = x + camX; if (PR.que > 7) c.muneco.set(MU.pose); c.muneco[77] = -camX; c.muneco[78] = -camZ; c.ojo[1] = ey + PR.ojo * (m[M.TERCERA] ? .3 : 1) + (abajoEsta() ? sub.ojos : OJOS) + (enPiso ? Math.sin(andado * 4.2) * .018 : 0); c.ojo[2] = z + camZ; c.ojo[3] = ey; c.yo[0] = cara; c.yo[1] = modo === PIE ? va : 0; c.yo[2] = modo === PIE ? brinco : 0; c.yo[3] = kCam; c.proeza[0] = modo === PIE ? PR.que : 0; c.proeza[1] = PR.t; c.proeza[2] = PR.n; corta(6); S.commit('reloj'); }
     if (prox < t - 100) prox = t;
     if (t - tM > 250) { const c = S.cols.sitio; c[0] = x; c[1] = y + OJOS; c[2] = z; c[4] = 0; costo.forEach((v, i) => { v = pasos ? v / pasos : 0; c[T_FISICA + i] = v; c[4] += v; }); costo.fill(0); informaEnvio(c, t - tM); c[5] = pasos / (t - tM) * 1000; c[6] = mundo.bodies.len(); c[7] = COSAS.reduce((a, b) => a + !b.isSleeping(), 0); pasos = 0; tM = t; S.commit('sitio'); } }
   setTimeout(bucle, m[M.VISTO] === 0 ? 200 : Math.max(0, prox - clock()));

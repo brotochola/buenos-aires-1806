@@ -11,7 +11,7 @@
     "tuneles": "node mundo/tuneles/cavar.mjs && node mundo/tuneles/plano.mjs",
     "carteles": "node mundo/carteles/ubicar.mjs",
     "sonidos": "node mundo/sonido/armar.mjs crudos && node mundo/sonido/papel.mjs",
-    "aves": "node mundo/animales/ubicar.mjs",
+    "aves": "node mundo/animales/ubicar.mjs && node mundo/animales/costa.mjs",
     "rincones": "node mundo/vida/rincones.mjs",
     "tiendas": "node mundo/tiendas/pinta.mjs && node mundo/tiendas/armar.mjs && node mundo/tiendas/tarjetas.mjs",
     "ver": "node pruebas/servidor.mjs",

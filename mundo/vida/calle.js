@@ -2,7 +2,7 @@
 // Sale de capturas de personas reales: lo hornea blender/gente/paso/calle.py en calle.bin. Las que van contra una pared la tienen PARED metros atras del lugar donde esta la persona.
 import { AnimationClip, QuaternionKeyframeTrack, VectorKeyframeTrack } from '../../src/lib/three.js';
 export const PARED = .32;
-let archivo; const trae = () => archivo ??= fetch(new URL('calle.bin', import.meta.url)).then(r => r.arrayBuffer()).then(b => { const n = new Uint32Array(b, 0, 1)[0]; return { ...JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), D: new Int16Array(b, 4 + n) }; });
+let archivo; export const bajaCalle = () => { trae().catch(() => { }); }; /* para pedirlo antes: mientras baja se arma lo demas */ const trae = () => archivo ??= fetch(new URL('calle.bin', import.meta.url)).then(r => r.arrayBuffer()).then(b => { const n = new Uint32Array(b, 0, 1)[0]; return { ...JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), D: new Int16Array(b, 4 + n) }; });
 // las animaciones de siempre y, atras, las de este cuerpo. El que no tiene ninguna se queda como estaba
 export async function conCalle(q, animaciones) {
   const { huesos, mueve: M, hace, D } = await trae(), L = [...animaciones]; if (!hace[q]) return L;
