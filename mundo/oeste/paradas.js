@@ -5,9 +5,10 @@
 import { H2, aLaVia, cauce, enLaguna } from './relieve.js';
 import { enCasa } from './campo.js';
 const CARGA = ['barrica', 'cajon', 'trigo', 'soga', 'canasta', 'tinaja', 'barril', 'trigo'], PUESTO = [['canasta', 'tinaja', 'canasta', 'olla'], ['trigo', 'canasta', 'cajon', 'balde'], ['tinaja', 'tinaja', 'barrica', 'olla']];
+export const MATADERO = { x: 240, z: -2160 };
 // [id, x, z, giro, que hay]. Con giro 0 las carretas miran al este (z+)
 const LISTA = [
-  ['miserere', 104, -2150, -Math.PI / 2, { tropa: 5, cueros: 5, enlaza: 1 }], ['matadero', 240, -2160, -Math.PI / 2, { mata: 1 }], ['pantano', -44, -2500, -1.9, { rota: 1 }], ['miserere-puestos', 74, -2112, -Math.PI / 2, { puestos: 3 }], ['miserere-volante', 68, -2222, -Math.PI / 2, { volante: 1 }],
+  ['miserere', 104, -2150, -Math.PI / 2, { tropa: 5, cueros: 5, enlaza: 1 }], ['matadero', MATADERO.x, MATADERO.z, -Math.PI / 2, { mata: 1 }], ['pantano', -44, -2500, -1.9, { rota: 1 }], ['miserere-puestos', 74, -2112, -Math.PI / 2, { puestos: 3 }], ['miserere-volante', 68, -2222, -Math.PI / 2, { volante: 1 }],
   ['lorea', -6, -1428, Math.PI / 2, { tropa: 3 }], ['lorea-puestos', 40, -1478, Math.PI / 2, { puestos: 3 }],
   ['camino-volante', -152, -2850, Math.PI / 2 + .25, { volante: 1 }], ['flores', -585, -3858, Math.PI, { tropa: 3 }], ['flores-puestos', -612, -3822, -Math.PI / 2, { puestos: 2 }]];
 let hechas = null;
@@ -26,10 +27,10 @@ export function paradas() { // despues de cargaCampo()
     if (que.volante) { // la carreta parada al borde, con los barriles atras: se despacha por la culata
       pon(r.carretas, 0, 0, Math.PI, 2); [['barril', -1.2, 3.4], ['barrica', -.2, 3.7], ['barril', .8, 3.3], ['tinaja', 1.7, 3.5], ['cajon', 2.3, 2.6], ['canasta', -2.1, 3.1]].forEach(([t, a, b], k) => cosa(t, a, b, 130 + k)); pon(r.gente, .2, 2.6, 0, 0, 'negro', 'volante'); pon(r.gente, -.6, 5.2, Math.PI, 0, 'paisano', ''); pon(r.gente, .9, 5.4, Math.PI - .5, 0, 'paisano', ''); pon(r.bichos, 3.6, 6.6, 2.4, 1, 'caballo'); pon(r.bichos, -3.4, 6.2, -2.2, 1, 'perro'); }
     for (let i = 0; i < (que.cueros || 0); i++) pon(r.cueros, 24 + (i % 3) * 3.1 + h(i, 60) * .6, -5 + Math.floor(i / 3) * 3.6, h(i, 61) * 6.28, 1, .85 + h(i, 62) * .3, i); if (que.cueros) for (let i = 0; i < 9; i++) cosa('craneo', 14 + h(i, 63) * 22, 6 + h(i, 64) * 16, 140 + i);
-    if (que.mata) { // la lamina del matadero: un toro enlazado por dos jinetes, las reses, los que carnean, las carretas de los cueros y los pajaros
+    if (que.mata) { // la lamina del matadero: un toro enlazado por dos jinetes, las reses, los que carnean y las carretas de los cueros. Las gaviotas van en bandada: mundo/animales/donde.js
       pon(r.enlace, 0, 0, 0, 1); pon(r.jinetes, .5, 7.6, 0, 1); pon(r.jinetes, -.6, -5.2, .1, 1); pon(r.gente, -7.5, 13, -2.4, 0, 'mujer', '');
       [[13, 1.5], [15.5, 6], [11, 9]].forEach(([a, b], i) => { pon(r.reses, a, b, h(i, 80) * 6.28, 1, .95 + h(i, 81) * .12); if (i < 2) { pon(r.gente, a - .4, b - 1.7, .2, 0, 'paisano', 'carnea'); if (!i) pon(r.gente, a + .9, b + 1.8, Math.PI, 0, 'negro', 'carnea'); } });
-      pon(r.carretas, 20, 3, 1.9, 1); pon(r.carretas, 17, 13, 1.2, 1); for (let i = 0; i < 9; i++) i % 3 ? pon(r.bichos, 6 + h(i, 82) * 13, -6 + h(i, 83) * 17, h(i, 87) * 6.28, 1, 'gaviota') : cosa('craneo', 3 + h(i, 82) * 13, -6 + h(i, 83) * 17, 150 + i); for (let i = 0; i < 5; i++) pon(r.bichos, 9 + h(i, 88) * 9, -1 + h(i, 89) * 14, h(i, 90) * 6.28, 1, 'chancho_lanudo'); // los limpiaban las gaviotas y las piaras (Vidal, pp. 36 y 38)
+      pon(r.carretas, 20, 3, 1.9, 1); pon(r.carretas, 17, 13, 1.2, 1); for (let i = 0; i < 9; i += 3) cosa('craneo', 3 + h(i, 82) * 13, -6 + h(i, 83) * 17, 150 + i); for (let i = 0; i < 5; i++) pon(r.bichos, 9 + h(i, 88) * 9, -1 + h(i, 89) * 14, h(i, 90) * 6.28, 1, 'chancho_lanudo'); // los limpiaban las gaviotas y las piaras (Vidal, pp. 36 y 38)
       pon(r.bichos, 14, -2, 1, 1, 'perro'); for (let i = 0; i < 4; i++) pon(r.bichos, 22 + h(i, 84) * 12, 6 + h(i, 85) * 18, h(i, 86) * 6.28, 1, i % 2 ? 'buey' : 'vaca'); }
     if (que.rota) { // la del pantano: una carreta que se rompio en el barro, ya seco, y el buey que no salio
       for (const l of [0, 3, -3]) { const [x, z] = en(l, 0); if (!r.carretas.length && va(x, z, 3)) { r.carretas.push([x, z, G + .35, 1]); pon(r.reses, l + 1.2, 6.2, 1.7, 1, 1); cosa('craneo', l - 3, 3, 170); cosa('barril', l + 2.6, -1.5, 171, .3, 1.5); cosa('cajon', l - 2.4, -3, 172); } } }

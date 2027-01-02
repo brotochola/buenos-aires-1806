@@ -6,6 +6,7 @@ import { R, esc, cam, sol, haciaSol } from './escena.js';
 import { traeAnimal, Manada, reloj } from './manada.js';
 import { nuestro } from './nuestros.js';
 import { FICHA } from './fichas.js';
+import { QUIENES, vecino, pasea } from './vecinos.js';
 import { bandada, GUSTOS, PICOTEA, CAMINA, CORRE, ALETEA } from '../mundo/animales/bandada.js';
 import { PIEZAS, OBJETOS, VUELTAS, LEJOS, libre, entra, PERSONA } from './patio.js';
 const $ = id => document.getElementById(id), PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), al = (a, b) => a + Math.random() * (b - a), DE = u => new URL('../' + u, import.meta.url).href;
@@ -47,12 +48,7 @@ function camina(dt) { const ad = T('KeyW', 'ArrowUp') - T('KeyS', 'ArrowDown'), 
   cam.position.set(P.x, OJOS, P.z); cam.rotation.set(P.pit, P.yaw, 0, 'YXZ'); cam.updateMatrixWorld(); }
 
 // ---------- los vecinos ----------
-const QUIENES = ['mujer', 'paisano', 'negra'], ZANCADA = 1.8 / 1.3333, vecinos = []; // ZANCADA: a cuantos metros por segundo avanza Walk_Loop
-async function vecino(i) { const g = await new GLTFLoader().loadAsync(DE(`mundo/vida/${QUIENES[i]}.glb`)), fuera = []; g.scene.traverse(m => { if (!m.isMesh) return; if (/^(lejos|puntito)/.test(m.name)) return fuera.push(m); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.material.side = THREE.DoubleSide; m.material.metalness = 0; }); for (const m of fuera) m.removeFromParent();
-  const mix = new THREE.AnimationMixer(g.scene), hace = n => { const a = mix.clipAction(THREE.AnimationClip.findByName(g.animations, n)); a.play(); return a; }, [x, z] = VUELTAS[i][0]; vecinos[i] = { o: g.scene, mix, anda: hace('Walk_Loop'), para: hace('Idle_Loop'), ruta: VUELTAS[i], k: 1, x, z, rumbo: 0, v: 0, espera: 0 }; g.scene.visible = false; esc.add(g.scene); }
-function pasea(p, dt) { const [a, b] = p.ruta[p.k]; let dx = a - p.x, dz = b - p.z; const d = Math.hypot(dx, dz); if (d < .25) { p.k = (p.k + 1) % p.ruta.length; if (Math.random() < .4) p.espera = al(4, 10); } p.espera -= dt; let g = Math.atan2(dx, dz) - p.rumbo; g -= Math.round(g / 2 / PI) * 2 * PI;
-  const hx = Math.sin(p.rumbo), hz = Math.cos(p.rumbo), ux = P.x - p.x, uz = P.z - p.z, tapado = ux * ux + uz * uz < 1 && ux * hx + uz * hz > 0, quiere = p.espera > 0 || tapado ? 0 : 1.15 * Math.max(.1, Math.cos(g)); p.v += clamp(quiere - p.v, -2.5 * dt, 1.8 * dt); if (p.espera <= 0) p.rumbo += clamp(g, -2.4 * dt, 2.4 * dt); p.x += hx * p.v * dt; p.z += hz * p.v * dt;
-  const k = Math.min(1, p.v / .8); p.anda.setEffectiveWeight(k); p.para.setEffectiveWeight(1 - k); p.anda.setEffectiveTimeScale(p.v / ZANCADA); p.mix.update(dt); p.o.position.set(p.x, 0, p.z); p.o.rotation.y = p.rumbo; }
+const vecinos = [];
 
 // ---------- las gallinas ----------
 // La bandada dice donde esta cada una y a que velocidad va; aca se elige el movimiento y se lo hace ir justo a esa velocidad, asi las patas no patinan
@@ -76,9 +72,9 @@ const filas = ['Cuadros por segundo', 'Paradas', 'Picoteando', 'Caminando', 'Cor
 function datos(ahora) { cuentas.fill(0); let d = 99; for (let i = 0; i < B.n; i++) { cuentas[va[i]]++; d = Math.min(d, Math.hypot(B.x[i] - P.x, B.z[i] - P.z)); } const c = (x, n) => x.toFixed(n).replace('.', ','); [c(cuadros * 1000 / (ahora - desde), 0), cuentas[0], cuentas[1], cuentas[2], cuentas[3] + cuentas[4], c(d, 1) + ' m', c(ms / cuadros, 2) + ' ms', Math.round(M.cuenta.triangulos).toLocaleString('es-AR')].forEach((x, i) => { filas[i].textContent = x; }); cuadros = ms = 0; desde = ahora; }
 
 // ---------- a andar ----------
-await Promise.all([casas(), cosas(), tierra(), ...QUIENES.map((_, i) => vecino(i))]); cam.fov = 62; cam.near = .08; cam.updateProjectionMatrix(); junta(); pinta(); $('carga').remove(); $('panel').hidden = $('aviso').hidden = false;
+await Promise.all([casas(), cosas(), tierra(), ...QUIENES.map(async (q, i) => { vecinos[i] = await vecino(esc, q, VUELTAS[i]); })]); cam.fov = 62; cam.near = .08; cam.updateProjectionMatrix(); junta(); pinta(); $('carga').remove(); $('panel').hidden = $('aviso').hidden = false;
 function gente(i, x, z, vx, vz) { const o = i * 4; B.gente[o] = x; B.gente[o + 1] = z; B.gente[o + 2] = vx; B.gente[o + 3] = vz; }
-function cuadro(dt) { reloj.value += dt; camina(dt); gente(0, P.x, P.z, P.vx, P.vz); for (let i = 0; i < vecinos.length; i++) { const p = vecinos[i], va = i < C.gente; p.o.visible = va; if (!va) continue; pasea(p, dt); gente(i + 1, p.x, p.z, Math.sin(p.rumbo) * p.v, Math.cos(p.rumbo) * p.v); } B.cuantaGente = C.gente + 1;
+function cuadro(dt) { reloj.value += dt; camina(dt); gente(0, P.x, P.z, P.vx, P.vz); for (let i = 0; i < vecinos.length; i++) { const p = vecinos[i], va = i < C.gente; p.o.visible = va; if (!va) continue; pasea(p, dt, P); gente(i + 1, p.x, p.z, Math.sin(p.rumbo) * p.v, Math.cos(p.rumbo) * p.v); } B.cuantaGente = C.gente + 1;
   const t0 = performance.now(); B.cuadro(dt); ms += performance.now() - t0; for (let i = 0; i < B.n; i++) anima(i, dt, reloj.value);
   for (let i = 0; i < aros.length; i++) for (let k = 0; k < 2; k++) { const a = aros[i][k]; a.visible = !!C.circulos && i < B.cuantaGente; a.position.set(B.gente[i * 4], .03, B.gente[i * 4 + 1]); a.scale.setScalar(B.hasta[i * 2 + k] || 1); } }
 let va0 = performance.now(), suelto = true; R.setAnimationLoop(ahora => { const dt = Math.min(.05, Math.max(0, (ahora - va0) / 1000)); va0 = ahora; if (suelto) cuadro(dt); M.dibuja(cam); R.info.reset(); R.render(esc, cam); cuadros++; if (ahora - desde > 400) datos(ahora); });

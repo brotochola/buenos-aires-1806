@@ -4,6 +4,7 @@ import { cargaCampo, pedazo, LADO, PLANTAS, MEMBRILLO, TRONCO, TAPIA, RANCHO, OE
 import { CAJAS } from './pulperia.js';
 import { solidos } from './ranchos.js';
 import { paradas } from './paradas.js';
+import { PALOMAR } from './palomar.js';
 import { llano, alaCosta, hayOrilla, H2 } from './relieve.js';
 const T = 24, P = 2.4, FINO = .6, R = 52, CADA = 10; // cuadros de piso de 24 m, con un punto cada 2,4 m, o cada 60 cm si hay una orilla; y lo demas a 52 m a la redonda, revisado cada 10 m que se camina
 // medidas de cada cosa: [medio ancho, medio alto, medio fondo, corrido x, alto del centro, corrido z]
@@ -15,6 +16,7 @@ export function recorre(x, z, R, caja, tronco) { const cerca = (a, b, r) => (a -
     for (let k = 0; k < A.length; k += 6) { if (!cerca(A[k], A[k + 2], R)) continue; const m = A[k + 3], e = A[k + 4]; if (m === TAPIA) caja(A[k], A[k + 1], A[k + 2], A[k + 5], [1.5 * e, .92, .24, 0, .9, 0]); else if (m >= MEMBRILLO) caja(A[k], A[k + 1], A[k + 2], A[k + 5], [1.5 * e, .8, PLANTAS[m] === 'tuna0' ? .5 : .32, 0, .8, 0]); else tronco(A[k], A[k + 1], A[k + 2], TRONCO[m] * e); }
     for (const c of q.casas) if (cerca(c.x, c.z, R + 30)) { const y = suelo(c.x, c.z), cajas = (L, a, b, h = 1) => { for (const [x0, x1, y0, y1, z0, z1] of L) caja(c.x, y, c.z, c.g, [(x1 - x0) / 2 * a, (y1 - y0) / 2 * h, (z1 - z0) / 2 * b, (x0 + x1) / 2 * a, (y0 + y1) / 2 * h, (z0 + z1) / 2 * b]); }; if (c.que === 'pulperia') cajas(CAJAS, c.l / 13, c.f / 9); else if (c.t === RANCHO) cajas(solidos(c.r), c.e[0], c.e[2], c.e[1]); else caja(c.x, y, c.z, c.g, [c.l / 2, 2.6, c.f / 2, 0, 2.4, 0]); }
     for (const [n, a, b, g, e] of q.cosas) if (CAJA[n] && cerca(a, b, R)) for (const k of CAJA[n]) caja(a, n === 'puente' ? llano(a, b) + .02 : suelo(a, b), b, g, k, n === 'puente' || n === 'pique' ? 1 : e); }
+  if (cerca(PALOMAR.x, PALOMAR.z, R)) tronco(PALOMAR.x, suelo(PALOMAR.x, PALOMAR.z), PALOMAR.z, PALOMAR.r + .07);
   for (const r of paradas()) if (cerca(r.x, r.z, R + 60)) { for (const [a, b, g] of r.carretas) if (cerca(a, b, R)) caja(a, suelo(a, b), b, g, CARRO); for (const [a, b, g, t, e] of r.cosas) if (DURO[t] && cerca(a, b, R)) caja(a, suelo(a, b), b, g, DURO[t], e); for (const [a, b, g, e] of r.reses) if (cerca(a, b, R)) caja(a, suelo(a, b), b, g, [.6, .3, 1.0, 0, .3, 0], e); for (const [a, b, g] of r.enlace) if (cerca(a, b, R)) caja(a, suelo(a, b), b, g, [.4, .75, 1.1, 0, .75, 0]); for (const [a, b, g] of r.jinetes) if (cerca(a, b, R)) caja(a, suelo(a, b), b, g, [.3, 1.1, .95, 0, 1.1, 0]); }
 }
 export async function choques(RAPIER, mundo) {
