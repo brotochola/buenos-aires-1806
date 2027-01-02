@@ -3047,3 +3047,82 @@ De las manzanas, solo las nueve de alrededor están en la versión de cerca: a m
 **Lo que se probó.** `huecos.mjs` da 0. `encimadas.mjs` da lo mismo que antes. `torcidas.mjs`: lo apoyado en un frente se separa 1,54 cm como mucho, igual que antes. Los 227 negocios siguen con su hueco bien. Se rehicieron los lugares de los carteles y de los pájaros.
 
 **Lo que queda derecho:** el Cabildo, la Recova, el Fuerte y las iglesias, que levantaron maestros de obra. La física también sigue con la punta recta: son pocos centímetros.
+
+## 115. El puerto
+
+Facundo pidió (2/1/2027) averiguar cómo era el movimiento del puerto y llevarlo al juego: los botes que iban y venían de los barcos, los caballos con el agua a media panza y la gente con cajas y bolsas. Lo que se encontró, con sus fuentes, está en [referencias/puerto.md](referencias/puerto.md).
+
+**Cómo era.** No había muelle que sirviera. El río es tan playo que los barcos grandes quedaban a varias leguas. De ahí se pasaba a un bote, y del bote a una carretilla de ruedas de 2,4 metros que se metía en el agua, con dos caballos y el que manejaba montado en uno. Todo eso lo dibujó y lo contó Emeric Essex Vidal, que vivió acá entre 1816 y 1818.
+
+![Al lado del Fuerte: los pasajeros pasan del bote a la carretilla](devlog/115-desembarco.jpg)
+
+**Qué se ve ahora.**
+- **Al lado del Fuerte, los pasajeros.** Dos carretillas entran al río y esperan. El bote llega a remo, levanta los remos, gira y arrima la punta a la cola. La gente cruza, la carretilla vuelve a tierra y baja por una escalerita. Cerca, una lancha varada se descarga a mano.
+- **Frente a la Aduana, la carga.** Entran cajones, barriles, tercios de yerba y bolsas; salen cueros. Los cargadores los llevan al hombro entre la pila y un portón.
+- **Gente a caballo** por el agua, y tres barcos más fondeados cerca.
+- **De noche no trabaja nadie.** Es un supuesto.
+
+![Frente a la Aduana: la pila de bultos y los cargadores](devlog/115-aduana.jpg)
+
+**La espuma.** Facundo vio las primeras fotos y pidió "un toque blanco" alrededor de lo que toca el agua. Una imagen de 64 × 64 metros acompaña a la cámara, y veinte veces por segundo cada cosa estampa ahí su forma. Lo que ya estaba se apaga de a poco, y así el que anda deja una estela sin que haya que guardar por dónde pasó. El agua lee esa imagen una vez por punto y la rompe en burbujas: cuesta casi lo mismo con diez cosas que con cien.
+
+![La espuma en la rueda y al lado de los caballos](devlog/115-espuma.jpg)
+
+**Lo que salió mal.**
+- **El palo cruzado de la punta** les atravesaba el pecho a los caballos. Según Vidal iban atados al pértigo con lonjas de cuero, así que se sacó.
+- **La bolsa que ya estaba en el juego era un atado de trigo.** Las de arpillera, los tercios y los fardos se hicieron de nuevo.
+- **La espuma, primero, era una mancha blanca pareja,** y después casi no se veía. Ahora es pareja solo pegada a la cosa.
+- **El pasto tapaba la pila de la Aduana** y el camino. Ahí el piso quedó pisado.
+- **Se veía el río adentro del bote.** El piso quedaba abajo del agua. Ahora tiene tablas, apenas más altas.
+- **El dibujo de los listones se corría** al andar la carretilla: estaba medido desde el mundo y no desde ella. Lo encontró `pruebas/quietos.mjs`.
+- **Preguntar la altura del piso era lo más caro.** Se hace unas cuarenta veces por cuadro, y cada vez se sumaban varios ruidos. Ahora se hornea al cargar.
+
+**Números,** en la máquina de la nube: mover los dos lugares llevaba 56 microsegundos por cuadro con la altura calculada, y lleva 34 con la altura horneada. La memoria que pide cada cuadro bajó de 2.659 a 1.461 bytes: son números sueltos, sin objetos ni listas. Si uno está a más de 300 metros, no se mueve nada.
+
+**Cómo se prueba.** `node pruebas/puerto.mjs` corre 25 minutos de trabajo en [el prototipo](../prototipos/puerto.html) y mira que nadie quede esperando más de la cuenta.
+
+**Lo que falta.** Medirlo con placa de video, conversar con la gente del puerto y que se oigan los remos. Tampoco está el camino hondo de la Aduana, con el jinete que frenaba los carros con el lazo: hay que tocar el terreno.
+
+## 116. Candombe en el barrio del Tambor
+
+Facundo pidió gente tocando tambores de candombe en el barrio donde se hacía, con una grabación de tambores sin voces y tambores de la época. Lo investigado, con sus fuentes y lo que es supuesto, está en [candombe.md](referencias/candombe.md).
+
+**Qué hay.** Al atardecer y a la noche, en el fondo de una casa de Salta entre Chile y México: tres que tocan, dos parejas que bailan, seis que miran y un fogón para templar los cueros. Con los trece se puede hablar. A la mañana no están.
+
+![Al atardecer, en el juego](devlog/116-atardecer.jpg)
+
+![De noche](devlog/116-noche.jpg)
+
+![Los dos tambores parados, en el prototipo](devlog/116-manos.jpg)
+
+[El video, con el sonido](devlog/116-candombe.mp4).
+
+**Cómo está hecho.**
+- **La música manda.** La grabación venía con la lista de golpes de cada tambor, anotada por los investigadores que la hicieron. `taller/toque.py` recorta 16 compases, los hace repetirse sin corte y guarda el segundo, la fuerza y la mano de cada golpe. En el juego las manos bajan para caer justo ahí, y los que bailan pisan en el pulso.
+- **El sonido va con el reloj del juego.** El motor de sonido ahora puede seguir un reloj: si la grabación se adelanta o se atrasa, corrige hasta un 1 % la velocidad, que no se nota. Si la diferencia pasa de 0,15 segundos, corta y entra de nuevo.
+- **Los tambores** los hace un script (`taller/tambores.py`): tronco ahuecado a mano, torcido, con las marcas de la azuela, y el cuero clavado al borde. Las fotos de madera y cuero son de Poly Haven.
+- **Los brazos** no se calculan jugando. Cada uno tiene una tabla de posturas, de apoyado a levantado, y en cada cuadro se elige entre dos.
+
+**Lo que salió mal.**
+- **Busqué tambores ya hechos.** Los libres que encontré tenían pintura, sogas o formas de ahora. Por eso son propios.
+- **Las manos parecían garras.** La animación de base trae los dedos cerrados. Se abrieron a mano.
+- **Algunos golpes estaban anotados dos veces,** a menos de 90 milésimas, y la mano temblaba. Se juntaron.
+- **La prueba decía que con nadie se podía hablar.** Miraba la lista de la ciudad, y los del campo tienen otra.
+- **Abajo decía "Hablar con undefined".** La página saca del nombre interno de cada uno si es hombre o mujer, y no conocía los nombres nuevos. Lo mostró una foto. Ahora lo mira la prueba.
+
+**Números**, en la máquina de la nube, que no tiene placa de video:
+
+| Qué | Cuánto |
+|---|---|
+| Decidir qué hace cada uno de los trece | 0,01 a 0,02 ms por cuadro |
+| Mover a toda la gente cerca del patio, antes y después | 0,20 ms por cuadro sin el candombe y 0,28 con él |
+| Mezclar 28 sonidos a la vez, con el reloj puesto | 0,05 ms cada 2,7 |
+| Diferencia entre el sonido y las manos | 5 ms; 17 si el juego va 0,5 % más rápido |
+| Triángulos de los tres tambores y el banco | unos 11.700 de cerca y 350 desde 16 m |
+| Archivos nuevos | 2,2 MB. El banco de sonidos pasó de 9,27 a 9,51 MB |
+
+**Falta medir los cuadros por segundo con placa,** y que Facundo escuche la grabación.
+
+**Lo que se probó.** `pruebas/candombe.mjs`, en el juego: cuándo están, que la mano esté en el cuero en cada golpe, que sean sólidos, que contesten y que en el patio no haya árboles. `pruebas/sonido.mjs`: que el sonido entre donde va el reloj, que lo siga y que vuelva si el juego salta.
+
+**Dónde verlo suelto:** en `prototipos/candombe.html`, también en cámara lenta y con sonido.
