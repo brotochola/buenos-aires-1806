@@ -25,7 +25,7 @@ export const SECCIONES = [
     { k: 'mapa', n: 'Mapa chico', si: 1, ayuda: 'El recuadro de abajo a la derecha, con lo que tenés alrededor.' },
     { k: 'reloj', n: 'La hora y el lugar', op: [['cambia', 'Al cambiar'], ['siempre', 'Siempre'], ['nunca', 'Nunca']], ayuda: 'Al cambiar: el nombre aparece unos segundos cuando llegás a un lugar o pasa el tiempo, y después queda solo el sol o la luna.' },
     { k: 'recuerda', n: 'Recordar las teclas', si: 1, ayuda: 'Al empezar muestra con qué tecla se abre cada cosa.' } ] },
-  { id: 'teclas', n: 'Las teclas', sub: 'con qué se hace cada cosa', teclas: [['W A S D', 'Caminar'], ['Shift', 'Correr'], ['Espacio', 'Saltar'], ['E', 'Hablar, entrar'], ['V', 'Cambiar la vista'], ['R', 'Esperar'], ['M', 'El mapa'], ['L', 'La libreta'], ['Esc', 'La pausa'], ['T', 'Depuración']], ayuda: 'El mouse mueve la mirada y la rueda acerca o aleja la cámara.' },
+  { id: 'teclas', n: 'Las teclas', sub: 'con qué se hace cada cosa', teclas: [['W A S D', 'Caminar'], ['Shift', 'Correr'], ['Espacio', 'Saltar o trepar'], ['E', 'Hablar, entrar'], ['V', 'Cambiar la vista'], ['R', 'Esperar'], ['M', 'El mapa'], ['L', 'La libreta'], ['Esc', 'La pausa'], ['T', 'Depuración']], ayuda: 'El mouse mueve la mirada y la rueda acerca o aleja la cámara.' },
 ];
 // estas son ajustes del dibujo (ajustes.js): lo elegido va con lo que se toca a mano en la depuracion
 export const DEL_DIBUJO = new Set(['resolucion', 'tope', 'contraste', 'desenfoque']);

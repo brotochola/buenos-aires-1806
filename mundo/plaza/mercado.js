@@ -4,7 +4,6 @@
 import * as THREE from '../../src/lib/three.js';
 import { mergeGeometries } from '../../src/lib/three.js';
 import { semilla, azar } from '../vida/vecinos.js';
-import { LAVAN, pisoTosca } from '../playa/playa.js';
 import { piso } from '../../src/terreno.js';
 import { cede } from '../../src/dibujo/detalle.js';
 
@@ -17,7 +16,7 @@ export const SENTADAS = []; {
   fila.forEach((x, i) => { if (![-8.6, -12.4, 5.2].includes(x)) pon(x, 29.7, 0, AVES[i % 7]); if (x < 15) pon(x + 1.2, 36.4, P, AVES[(i * 3 + 2) % 7]); });
   for (let z = 25.5, i = 0; z < 63; z += 4.2, i++) pon(-69.4, z, P / 2, ['verdura', 'zapallos', 'verdura', 'naranjas'][i % 4]);
   for (let x = -63, i = 0; x < -40; x += 4.3, i++) pon(x, 12.9, 0, ['naranjas', 'verdura', 'zapallos'][i % 3]);
-  SENTADAS.forEach((s, i) => { s.id = 'p' + i; s.y = piso(s.x, s.z); }); LAVAN.forEach(([x, z, g], i) => SENTADAS.push({ x, z, g, id: 'l' + i, y: pisoTosca(x, z) })); SENTADAS.forEach((s, i) => { s.q = i % 3 === 2 ? 'vieja' : 'mestiza'; });
+  SENTADAS.forEach((s, i) => { s.id = 'p' + i; s.y = piso(s.x, s.z); }); SENTADAS.forEach((s, i) => { s.q = i % 3 === 2 ? 'vieja' : 'mestiza'; });
 }
 const CARROS = [[-44, 84, .5], [-35.5, 87, -.3], [-27, 84, 2.9]], COLGADERO = [76.7, 85.3]; // los carros del pescado; las barras del corral de la carne (corral() en blender/plaza.py)
 // los que estan parados: quien, donde, hacia donde mira y que hace ahi

@@ -13,7 +13,8 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 1/1/2027.
 | 80 | **Las habas cambian de forma al alejarse un metro** (Facundo, en una quinta del vado). Arreglado, junto con las demás plantas bajas (capítulo 61 del devlog). Ya está publicado | Facundo lo mira y dice que sí |
 | 105 | **Medir cuánto cuestan los ranchos nuevos,** con placa de video (capítulo 93 del devlog). Ya están publicados y a Facundo le gustaron | Están los números de antes y de después, en el devlog |
 | 107 | **Medir cuánto cuestan las quintas nuevas,** con placa de video. Son 1.345 casas de material contra 628, y 588 mil triángulos contra 157 mil (capítulo 94 del devlog). A Facundo le gustaron; de la fluidez no dijo nada | Están los números de antes y de después, en el devlog |
-| 116 | **Medir cuánto cuestan las esquinas redondas,** con placa de video (capítulo 112 del devlog): en la plaza, en una calle del centro y en una quinta | Están los números de antes y de después, en el devlog |
+| 118 | **Medir cuánto cuestan las esquinas redondas,** con placa de video (capítulo 113 del devlog): en la plaza, en una calle del centro y en una quinta | Están los números de antes y de después, en el devlog |
+| 117 | **Medir cuánto cuesta trepar, caer y chocarse** (capítulos 110 y 112 del devlog), con placa de video | Están los números de antes y de después, en el devlog |
 | 114 | **Que el ombú cueste menos de cerca** (Facundo: "por ahora dejalo así"). Parado a 28 metros, él solo le lleva a la placa 1 milisegundo de los 9,2 del cuadro. Son 28.900 triángulos, y a esa distancia se dibuja entero. Al sauce, al naranjo y a los duraznos ya se les hizo una versión de media distancia; el ombú no la tiene (capítulo 108 del devlog) | En el mismo lugar cuesta bastante menos, medido con `node pruebas/placa.mjs`, y no se nota el cambio |
 | 113 | **La parra, el jazmín, la madreselva y el clavel se oscurecen al alejarse.** En su foto de hojas (`mundo/plantas/hojas.webp`) los huecos entre hoja y hoja son negros, y de lejos se mezclan con el verde. Es lo mismo que les pasaba a los árboles (capítulo 108 del devlog) | De lejos tienen el mismo color que de cerca |
 | 57 | **Probar los controles de "Campo"** de la depuración (T, Dibujo) uno por uno |
@@ -88,14 +89,14 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 | 73 | **Que no se note dónde termina el pasto.** Llega a 58 metros, y más allá el piso se ve más marrón. Propongo pintar el piso de lejos con el color del pasto que le toca, que no cuesta casi nada, en vez de llevar el pasto más lejos |
 | 75 | **Que los rebozos y los ponchos no se atraviesen a sí mismos.** Al caminar la tela se cruza en los pliegues y se ven manchas oscuras chiquitas. Ahora que la cuenta es barata, hay lugar para calcular el choque de la tela contra sí misma |
 | 74 | **Borrar los animales de la versión anterior** de `mundo/vida/` (buey, caballo, burro, perro, jinete y `lejos.bin`). El juego ya no los usa |
-| 103 | **Seguir con las casas menos perfectas** (viene de un pedido de Facundo). Las paredes torcidas y los cantos redondos ya están en el juego (capítulo 90 del devlog), y las esquinas también (capítulo 112). Quedan por probar en [la cuadra](../prototipos/cuadra.html): los cantos rotos, con el ladrillo a la vista; que las ventanas de una casa no sean todas iguales; y el piso con relieve. También torcer las casas del campo, que siguen derechas. Paralaje, sombra del relieve y mugre en los rincones **no van:** se probaron y no le gustaron |
+| 103 | **Seguir con las casas menos perfectas** (viene de un pedido de Facundo). Las paredes torcidas y los cantos redondos ya están en el juego (capítulo 90 del devlog), y las esquinas también (capítulo 113). Quedan por probar en [la cuadra](../prototipos/cuadra.html): los cantos rotos, con el ladrillo a la vista; que las ventanas de una casa no sean todas iguales; y el piso con relieve. También torcer las casas del campo, que siguen derechas. Paralaje, sombra del relieve y mugre en los rincones **no van:** se probaron y no le gustaron |
 | 29 | **Que el mapa dibuje el recorrido** por las calles hasta la marca, como en el GTA |
 | 48 | **Mucha gente con caras distintas,** hechas en el editor: una sola malla para todos, y los rasgos de cada uno guardados en una textura. Se prueba primero en el editor, con 50 o 100 personas. Antes, Facundo elige qué caras van y hasta qué distancia sirve cada nivel de la solapa Medir |
 | 49 | **Viejos y barbas en el editor:** pieles con arrugas y barba. Los cuerpos, las pieles y los pelos de hombre ya están, pero la edad todavía cambia solo la forma de la cara |
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **117**: los del 91 al 110 que no están acá los usan otras ramas. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **119**: los del 91 al 110 que no están acá los usan otras ramas. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).
