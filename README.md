@@ -1,8 +1,22 @@
-# Buenos Aires 1806
+# La Reconquista: Buenos Aires 1806
 
-La Plaza Mayor y la Plaza del Fuerte de Buenos Aires en tiempos de las Invasiones Inglesas, en three.js. El modelo se genera con Python en Blender y se camina en el navegador.
+![El Cabildo de noche, iluminado para una fiesta](docs/postales/cabildo.jpg)
 
-**Verla:** https://buenos-aires-1806.vercel.app/
+Buenos Aires en julio de 1806, en tiempos de las Invasiones Inglesas: la plaza, la ciudad, el río y el campo hasta Flores. Se camina en el navegador, está hecha con three.js y los modelos se generan con Python en Blender.
+
+**Jugarlo:** https://buenos-aires-1806.vercel.app/
+
+| ![Una laguna en el campo, al atardecer](docs/postales/laguna.jpg)<br>Una laguna en el campo, al atardecer | ![Bajo el arco de la Recova, a la tarde](docs/postales/arco.jpg)<br>Bajo el arco de la Recova, a la tarde |
+|---|---|
+| ![Gallinas en la plaza, a la mañana](docs/postales/gallinas.jpg)<br>Gallinas en la plaza, a la mañana | ![La pulpería de la plaza, de noche](docs/postales/pulperia.jpg)<br>La pulpería de la plaza, de noche |
+| ![La pulpería de campo, al atardecer](docs/postales/campo.jpg)<br>La pulpería de campo, al atardecer | ![La galería del Cabildo, al amanecer](docs/postales/galeria.jpg)<br>La galería del Cabildo, al amanecer |
+| ![El río y los barcos, al amanecer](docs/postales/rio.jpg)<br>El río y los barcos, al amanecer | ![El payador, en la pulpería](docs/postales/payador.jpg)<br>El payador, en la pulpería |
+| ![La bandera del Fuerte y la ciudad, al amanecer](docs/postales/bandera.jpg)<br>La bandera del Fuerte y la ciudad, al amanecer | ![Enlazando en los corrales de Miserere](docs/postales/lazo.jpg)<br>Enlazando en los corrales de Miserere |
+| ![La Sala Capitular, a la luz de las velas](docs/postales/sala.jpg)<br>La Sala Capitular, a la luz de las velas | ![La Recova y el mercado, a la mañana](docs/postales/mercado.jpg)<br>La Recova y el mercado, a la mañana |
+
+Son fotos del juego, sin retocar: a lo sumo, recortadas. Se sacan con `pruebas/postales.mjs`, a más calidad que jugando. Son las mismas que pasan mientras carga.
+
+## Cómo se maneja
 
 **V** (o la rueda del mouse) cambia entre tercera y primera persona. Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio salta, E habla, L abre la libreta. De 1 a 4 cambia el momento del día y R deja pasar el tiempo. G es el modo Dios: vuelo libre, Espacio sube y C baja. T muestra cuánto tarda cada proceso y M el minimapa.
 
@@ -16,7 +30,7 @@ En la raíz están la página (`index.html`) y seis carpetas. No hay build: lo q
 | `mundo/` | Lo que hay en el juego. Una carpeta por tema, cada una con su código, sus modelos y sus datos |
 | `recursos/` | Lo que usan varios temas: texturas, tipografías, sonidos y diálogos |
 | `blender/` | Con qué se hacen los modelos y la luz |
-| `pruebas/` | Las comprobaciones: velocidad, sombras, noche, fotos de cualquier lugar y hora, y las tomas del tráiler |
+| `pruebas/` | Las comprobaciones: velocidad, sombras, noche, fotos de cualquier lugar y hora, las postales de la pantalla de carga y las tomas del tráiler |
 | `docs/` | El devlog, lo que falta, los planes y la investigación |
 
 ### `src/`
@@ -113,7 +127,7 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 - Naranjo, limonero, duraznero, sauce, pita, totora, junco, carrizo, cardos, rosa, caléndula, salvia, alfalfa, cebolla, habas y diente de león: [WeedsJS](https://github.com/maxliebscher/WeedsJS) 0.24.1, de Max Liebscher, MIT. Los avisos de las dos licencias están en [LICENCIAS.md](docs/LICENCIAS.md).
 - Casas de campo y lo que las rodea (`mundo/oeste/tex/rancho/`, `mundo/oeste/techo_alto.glb`, `mundo/oeste/cosas_de_rancho.glb`, `prototipos/casas/`): escaneos y modelos de Sketchfab, todos [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) y **modificados** (con menos triángulos, recortados o usados solo como textura). De [House 17](https://sketchfab.com/3d-models/museum-village-duppel-house-17-891577ea5c894fe3879c808af699079a), del City Museum Berlin, la paja de los techos. De [Haus 13](https://sketchfab.com/3d-models/museum-village-duppel-haus-13-88cefd7c4ca94eeea3d1f7686e2651e5), del City Museum Berlin, el techo alto. De [Adobe Small House](https://sketchfab.com/3d-models/adobe-small-house-8dfb4ed9b35d4cafb897a83787f4bcc2), de RubaQewar, el adobe. Enteros o en piezas: [Pile of Stones](https://sketchfab.com/3d-models/pile-of-stones-61fe51decdcd4d77990dd89ccde35ea4), de vincurek.f; [Firewood 3](https://sketchfab.com/3d-models/firewood-3-4ce601cf47374acf87695fedf2482db8), de orphanrtg; [Tree Stump 1](https://sketchfab.com/3d-models/tree-stump-1-60b03030191a443eacf691b6e9dce7a7), de Alexandre González Rivas; [Cut beech tree stump](https://sketchfab.com/3d-models/cut-beech-tree-stump-1b827163f5cf4b4abf4457b59f2501f6), de matousekfoto, y [Cow Skull](https://sketchfab.com/3d-models/cow-skull-0b35b10c8a2e43ca8d1dd61bf0fefdd4), de ForevereQ.
 - Objetos y animales de la versión anterior: [mint.gg](https://mint.gg/free-3d-models), CC0.
-- Ladridos (`recursos/sonido/perro*.mp3`): grabaciones de [OpenGameArt](https://opengameart.org), CC0, tomadas del paquete [game-sound-effects](https://www.npmjs.com/package/game-sound-effects).
+- Sonidos: grabaciones CC0, CC BY, CC BY-SA y de dominio público. El autor, el enlace y la licencia de cada una están en [docs/referencias/sonidos.md](docs/referencias/sonidos.md).
 - Los demás sonidos (`recursos/sonido/banco.bin`): cada grabación, con su autor, su enlace y su licencia, en [sonidos.md](docs/referencias/sonidos.md).
 - Esqueleto y animaciones de los animales de la versión anterior: [Vinish.Dev](https://vinish.dev/free-3d-models), **CC BY 4.0** (pasados a otros modelos).
 - Estrellas y Vía Láctea: [d3-celestial](https://github.com/ofrohn/d3-celestial), de Olaf Frohn, BSD-3.
@@ -128,4 +142,4 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 - [three.js](https://threejs.org), MIT. [Rapier](https://rapier.rs), Apache 2.0. [sab-polyfill](https://github.com/brotochola/sab-polyfill), MIT.
 - Diálogos: [ink](https://github.com/inkle/ink) de inkle, con [inkjs](https://github.com/y-lohse/inkjs), MIT.
 - Los personajes son inventados. El contexto sale de: [esclavos y Defensores de Pobres](https://www.redalyc.org/journal/3801/380162083002/380162083002.pdf) (Rebagliati), [esclavitud a jornal](https://dialnet.unirioja.es/descarga/articulo/5104075.pdf), [aporte documental sobre las invasiones](https://static.buenosaires.gob.ar/sites/default/files/media/document/2015/02/09/548df33596147536c14d28a2b8c351437ca96cf3.pdf) (Instituto Histórico) y Wilde.
-- Tipografías: Homemade Apple (Apache 2.0), Nothing You Could Do y Alegreya (OFL).
+- Tipografías: Homemade Apple (Apache 2.0), Nothing You Could Do, Alegreya e IM Fell DW Pica, la del título (OFL).

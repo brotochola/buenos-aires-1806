@@ -28,15 +28,14 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 71 | **Decir qué hacemos con los que no nombraste:** chancho rosado, oveja esquilada, oveja con cuernos, gato, y la rosa trepadora | Están solo en [las páginas de prototipos](../prototipos/index.html). Si no van, se borran |
 | 72 | **Apagar GitHub Pages** en el repo (Settings → Pages), o dejar ahí un cartel que mande a la dirección nueva | El juego ya no arranca en la dirección vieja: los hilos piden cabeceras que ahí no se pueden poner |
 | 37 | **Mirar las sombras y las orillas nuevas,** y decir si van. Si con el panel encontrás valores que te gustan más, tocá "Copiar" y pasá el texto | Ya está publicado: lo que no te guste se corrige |
-| 5 | **Escuchar [los sonidos](../prototipos/sonidos.html)** y decir cuáles no van | Frena la 112. La guitarra que había está sintetizada, así que se cambia por una grabación |
+| 5 | **Escuchar [los sonidos](../prototipos/sonidos.html)** y decir cuáles no van. Los primeros 45 ya te gustaron; los 55 nuevos no los escuchó nadie. Y decir si van los seis con voces (el murmullo del mercado, la pulpería) | Ya están en el juego, salvo las voces: lo que no te guste se saca |
 | 7 | **Subir imágenes de época** de la Aduana Vieja, el Coliseo, el Consulado y la Casa de la Virreina | Frena la 24. Se hicieron con descripciones escritas, porque desde la nube no se abren las fotos |
 
 ## Lo próximo, en este orden
 
 | # | Tarea | Está lista cuando |
 |---|---|---|
-| 112 | **Todos los sonidos, en el juego** (Facundo). El motor y 45 de los 129 están en [el prototipo](../prototipos/sonidos.html); la [lista entera](referencias/sonidos.md) dice cuáles faltan (capítulo 102 del devlog) | Están las grabaciones que faltan, Facundo las escuchó, suenan en su lugar y `src/pagina/sonido.js` ya no existe |
-| 9 | **Que suene la guitarra,** con una grabación de verdad | Sale del payador, en loop y sin voz, y se oye más fuerte al acercarse |
+| 112 | **Los sonidos que faltan** (Facundo). En el juego hay 94 de los 129; a 29 les falta la grabación y están marcados en la [lista entera](referencias/sonidos.md) (capítulo 104 del devlog) | Están las grabaciones que faltan, suenan en su lugar, y está medido lo que cuesta en la computadora de Facundo |
 | 11 | **Entrar a los ranchos** donde vive gente. Hoy se entra solo a las taperas, que están vacías (capítulo 93 del devlog) | Se entra al menos a uno, con sus cosas adentro |
 | 13 | **Gente mejor de cerca** | La ropa tiene arrugas, costuras y mugre, y hay más caras |
 | 14 | **Gauchos de la época** | Los hay a pie y a caballo, como en la [pintura de Pueyrredón](referencias/pueyrredon-un-alto-en-la-pulperia-c1860.jpg), con ropa de 1806 |
@@ -56,7 +55,7 @@ Anotado el 1/1/2027 a pedido de Facundo. **No se empieza ninguna hasta que él l
 | # | Tarea | Está lista cuando |
 |---|---|---|
 | 91 | **El empedrado, donde estaba** (Facundo). Hoy la piedra rodea la Recova y pasa por abajo del arco. Del lado del Fuerte va en una faja bajo el mercado, separada de la Recova; abajo del arco va barro con huellas. Del lado del Cabildo queda como está | Desde el lugar de Vidal, las vendedoras están sobre piedra y el borde se ve neto, como en su lámina |
-| 111 | **Los negocios, en la ciudad** (pedido de Facundo). Las once fachadas están en [el prototipo](../prototipos/tiendas.html), y a Facundo le encantaron. **Van con letrero:** lo eligió el 2/1/2027, sabiendo que los textos son inventados. Falta: darle una casa a cada uno de los 256 de [la lista de las manzanas](../prototipos/manzanas/negocios.json) (leerla por `id`, sin copiar las posiciones: cambian si se mueve una iglesia o una plaza), una versión para lejos, la puerta cerrada de noche, los choques, y los rubros que faltan (herrería, sastrería, café, fonda, panadería, relojería) | Se camina por el centro y se reconoce cada negocio, y los cuadros por segundo no bajan en la computadora de Facundo |
+| 111 | **Los negocios que faltan.** Hay 186 en la ciudad ([ficha](referencias/tiendas.md)). Quedan afuera unos 37 de las manzanas de la plaza y la Recova, porque esas casas están en `plaza.glb` y hay que abrirles el hueco en Blender, y 24 en las orillas, donde el centro no tiene casas. Además: medir con placa, que los peatones esquiven los barriles de la vereda, y entrar en alguno (tarea 94) | Se reconoce cada negocio también alrededor de la plaza, y los cuadros por segundo no bajan en la computadora de Facundo |
 | 92 | **Piedras redondas.** Las de hoy son cuadradas y en hileras, de fines del siglo XIX. Va junto con la 91: es el mismo piso | Son cantos redondos y desparejos, de 15 a 30 cm, tirando a gris, como en las láminas de Bacle |
 | 95 | **El aguatero:** tonel entre dos ruedas enormes, dos bueyes y una campanita. Él va sentado sobre el yugo | Carga en el río, sube a la ciudad y reparte por las calles. La campanita se oye al acercarse |
 | 94 | **Una tienda de la Recova a la que se entra.** Vendían ropa barata, sobre todo a marineros. Comprar de verdad queda para después: hay que inventar la plata y dónde se guardan las cosas | Se entra, hay mostrador, estantes con telas, ropa colgada en la puerta y un tendero que conversa |
@@ -71,7 +70,6 @@ Anotado el 1/1/2027 a pedido de Facundo. **No se empieza ninguna hasta que él l
 
 | # | Qué se ve mal | Está listo cuando |
 |---|---|---|
-| 109 | **El bajo del norte,** del Retiro a la Recoleta, y las calles de árboles de las quintas grandes, como en los planos ([informe](https://claude.ai/artifact/1TpEvY9EBshaXxmFZeSY5H)). Facundo dijo que sí el 2/1/2027: un PR para cada cosa | Están las quintas al pie de la barranca, el camino y el bañado |
 | 24 | **Aduana, Coliseo, Consulado y Casa de la Virreina,** sin comparar con imágenes | Se corrigieron mirando las imágenes de la tarea 7 |
 | 31 | **Las paredes de la pulpería de campo,** por dentro, tienen manchas cuadradas de revoque caído | Las manchas tienen bordes irregulares, como en la plaza |
 

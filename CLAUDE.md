@@ -1,4 +1,4 @@
-# Buenos Aires 1806
+# La Reconquista: Buenos Aires 1806
 
 La ciudad en julio de 1806, en three.js, para caminarla en el navegador. Antes de tocar algo, leé [docs/HANDOFF.md](docs/HANDOFF.md): cómo está armado, cómo se prueba y las trampas conocidas. Lo que falta está en [docs/BACKLOG.md](docs/BACKLOG.md), y lo que ya se decidió sobre el juego, en [docs/PLAN.md](docs/PLAN.md).
 
