@@ -1,8 +1,22 @@
-# Buenos Aires 1806
+# La Reconquista: Buenos Aires 1806
 
-La Plaza Mayor y la Plaza del Fuerte de Buenos Aires en tiempos de las Invasiones Inglesas, en three.js. El modelo se genera con Python en Blender y se camina en el navegador.
+![El Cabildo de noche, iluminado para una fiesta](docs/postales/cabildo.jpg)
 
-**Verla:** https://buenos-aires-1806.vercel.app/
+Buenos Aires en julio de 1806, en tiempos de las Invasiones Inglesas: la plaza, la ciudad, el río y el campo hasta Flores. Se camina en el navegador, está hecha con three.js y los modelos se generan con Python en Blender.
+
+**Jugarlo:** https://buenos-aires-1806.vercel.app/
+
+| ![Una laguna en el campo, al atardecer](docs/postales/laguna.jpg)<br>Una laguna en el campo, al atardecer | ![Bajo el arco de la Recova, a la tarde](docs/postales/arco.jpg)<br>Bajo el arco de la Recova, a la tarde |
+|---|---|
+| ![Gallinas en la plaza, a la mañana](docs/postales/gallinas.jpg)<br>Gallinas en la plaza, a la mañana | ![La pulpería de la plaza, de noche](docs/postales/pulperia.jpg)<br>La pulpería de la plaza, de noche |
+| ![La pulpería de campo, al atardecer](docs/postales/campo.jpg)<br>La pulpería de campo, al atardecer | ![La galería del Cabildo, al amanecer](docs/postales/galeria.jpg)<br>La galería del Cabildo, al amanecer |
+| ![El río y los barcos, al amanecer](docs/postales/rio.jpg)<br>El río y los barcos, al amanecer | ![El payador, en la pulpería](docs/postales/payador.jpg)<br>El payador, en la pulpería |
+| ![La bandera del Fuerte y la ciudad, al amanecer](docs/postales/bandera.jpg)<br>La bandera del Fuerte y la ciudad, al amanecer | ![Enlazando en los corrales de Miserere](docs/postales/lazo.jpg)<br>Enlazando en los corrales de Miserere |
+| ![La Sala Capitular, a la luz de las velas](docs/postales/sala.jpg)<br>La Sala Capitular, a la luz de las velas | ![La Recova y el mercado, a la mañana](docs/postales/mercado.jpg)<br>La Recova y el mercado, a la mañana |
+
+Son fotos del juego, sin retocar: a lo sumo, recortadas. Se sacan con `pruebas/postales.mjs`, a más calidad que jugando. Son las mismas que pasan mientras carga.
+
+## Cómo se maneja
 
 **V** (o la rueda del mouse) cambia entre tercera y primera persona. Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio salta, E habla, L abre la libreta. De 1 a 4 cambia el momento del día y R deja pasar el tiempo. G es el modo Dios: vuelo libre, Espacio sube y C baja. T muestra cuánto tarda cada proceso y M el minimapa.
 
@@ -16,7 +30,7 @@ En la raíz están la página (`index.html`) y seis carpetas. No hay build: lo q
 | `mundo/` | Lo que hay en el juego. Una carpeta por tema, cada una con su código, sus modelos y sus datos |
 | `recursos/` | Lo que usan varios temas: texturas, tipografías, sonidos y diálogos |
 | `blender/` | Con qué se hacen los modelos y la luz |
-| `pruebas/` | Las comprobaciones: velocidad, sombras, noche, fotos de cualquier lugar y hora, y las tomas del tráiler |
+| `pruebas/` | Las comprobaciones: velocidad, sombras, noche, fotos de cualquier lugar y hora, las postales de la pantalla de carga y las tomas del tráiler |
 | `docs/` | El devlog, lo que falta, los planes y la investigación |
 
 ### `src/`
@@ -127,4 +141,4 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 - [three.js](https://threejs.org), MIT. [Rapier](https://rapier.rs), Apache 2.0. [sab-polyfill](https://github.com/brotochola/sab-polyfill), MIT.
 - Diálogos: [ink](https://github.com/inkle/ink) de inkle, con [inkjs](https://github.com/y-lohse/inkjs), MIT.
 - Los personajes son inventados. El contexto sale de: [esclavos y Defensores de Pobres](https://www.redalyc.org/journal/3801/380162083002/380162083002.pdf) (Rebagliati), [esclavitud a jornal](https://dialnet.unirioja.es/descarga/articulo/5104075.pdf), [aporte documental sobre las invasiones](https://static.buenosaires.gob.ar/sites/default/files/media/document/2015/02/09/548df33596147536c14d28a2b8c351437ca96cf3.pdf) (Instituto Histórico) y Wilde.
-- Tipografías: Homemade Apple (Apache 2.0), Nothing You Could Do y Alegreya (OFL).
+- Tipografías: Homemade Apple (Apache 2.0), Nothing You Could Do, Alegreya e IM Fell DW Pica, la del título (OFL).

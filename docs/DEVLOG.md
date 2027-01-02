@@ -1,4 +1,4 @@
-# Devlog: Buenos Aires 1806
+# Devlog de La Reconquista: Buenos Aires 1806
 
 Bitácora del proyecto, pensada también como guion para un video. Cada etapa dice qué se hizo, por qué, qué salió mal y qué se aprendió. Las imágenes están en `devlog/`.
 
@@ -2111,7 +2111,6 @@ En la mayoría de las casas hay de 4 a 10, y en 74 del campo, de 16 a 34. Cuánt
 | El fondo de una casa del centro | 101,8 y 107,1 | 108,1 y 109,7 |
 
 En el hilo de dibujo, mover animales y gente tarda 0,15 ms más donde hay 159 gallinas (de 0,81 a 0,96), y en los demás lugares, lo mismo o menos. La cuenta de la bandada, con 76 gallinas, es de 0,02 ms.
-=======
 
 ## 92. Las reglas, en un solo lugar
 
@@ -2286,7 +2285,7 @@ Entre la barranca y el río, al norte, había un camino junto al agua y nada má
 
 ## 99. Los negocios, desde la calle
 
-Facundo pidió las fachadas de las tiendas de la ciudad, "si tenían carteles o letreros", y que primero fueran un prototipo. Hay once, en una cuadra del centro, en [/prototipos/tiendas.html](../prototipos/tiendas.html). (Ya están en el juego: [capítulo 102](#102-los-negocios-en-la-ciudad). El número salta al 99 para dejarles lugar a los pedidos de cambio que estaban abiertos.)
+Facundo pidió las fachadas de las tiendas de la ciudad, "si tenían carteles o letreros", y que primero fueran un prototipo. Hay once, en una cuadra del centro, en [/prototipos/tiendas.html](../prototipos/tiendas.html). (Ya están en el juego: [capítulo 103](#103-los-negocios-en-la-ciudad). El número salta al 99 para dejarles lugar a los pedidos de cambio que estaban abiertos.)
 
 ![Nueve de los once](devlog/99-nueve.jpg)
 
@@ -2396,11 +2395,40 @@ Los planos de 1805 y de 1814 dibujan hileras de árboles en la calle Larga de Ba
 
 **Lo que cuesta,** contado sin placa de video y comparado con el capítulo 98: las plantas pasan de 206.455 a 207.816 y los triángulos de las casas, de 611.764 a 612.410. Las pruebas de paredes no encuentran huecos. En el juego entero se camina por tres de ellas sin errores. Falta medir los cuadros por segundo con placa de video.
 
-## 102. Los negocios, en la ciudad
+## 102. El nombre, y las fotos mientras carga
+
+Facundo: "el juego quiero q se llame La Reconquista: Buenos Aires 1806. y que durante el loading pasen varias imagenes que tengamos prerenderizadas con super buena calidad: del cabildo de noche. del campo al atardecer, gallinas, etc". Las mismas fotos van en el README.
+
+**El nombre** cambió en la pestaña, en la pantalla de carga, arriba a la izquierda al jugar, en el README y en los documentos. La dirección de la página y la del repo siguen igual.
+
+![La pantalla de carga, en el juego](devlog/102-pantalla.jpg)
+
+**Cómo quedó la pantalla.** Una foto a pantalla completa, que se acerca muy despacio y cada seis segundos y medio se funde con la que sigue. Abajo, el nombre, qué se está haciendo ahora, qué muestra la foto, y una línea que se llena. Se fue la lista de once pasos, que tapaba media foto: se lee solo el que va. Cada visita empieza por la foto que sigue a la última que se vio.
+
+**El título es un dibujo de 22 KB** (`prototipos/taller/titulo.mjs`), hecho con IM Fell DW Pica, una letra de imprenta antigua. Así se ve desde el primer instante, sin esperar a que baje la letra.
+
+![Las trece](devlog/102-trece.jpg)
+
+**De dónde salen las fotos.** Del juego, en serio: `pruebas/postales.mjs` lo abre en Chrome, pone la cámara en el lugar y a la hora, sube todos los ajustes por encima de lo que se usa jugando y guarda cada foto a 3840 × 2160. De cada lugar saca varias tomas, porque la gente y los animales se mueven, y se elige una. No se retocan. A cuatro se les recortó un borde.
+
+Para llegar a trece se probaron más de cien encuadres en chico. La mejor fue suerte: en la segunda toma del Cabildo pasó un vecino con el farol por delante de la cámara. Esa es la tapa del README. En la pantalla de carga el título le caía justo encima, así que ahí va otra toma, sin nadie.
+
+**Lo que salió mal.**
+- Muchos lugares que andan bien caminando no aguantan una foto quieta: la pata de una vaca carneada en primer plano, una totora que de tan cerca parecía un ladrillo, un terrón como un papel doblado. Esas tres se arreglaron recortando.
+- El fogón de Miserere quedó afuera: hay una calavera de vaca apoyada en la olla. Está así en el juego.
+- También quedaron afuera el rancho con huerta (salía de espaldas) y la vereda norte de noche (demasiado oscura).
+- Las tomas grandes pesan 16 MB cada una y no pasaban de una vez de Chrome a Node, que corta los mensajes de más de 4 MB. Van en pedazos de 2 MB.
+- La prueba de la carga leía la lista de pasos de la pantalla. Como ya no está, ahora se los pide al programa. Esa prueba no se volvió a correr.
+
+**Lo que pesa.** Cada foto va en dos tamaños: 2560 de ancho para pantallas grandes (de 110 a 465 KB) y 1920 para el resto (de 75 a 271 KB). Se baja solo la que se está por ver. Las del README son otras, de 1600.
+
+**No se midió** si la carga tarda más que antes: Facundo pidió meterlo sin medir.
+
+## 103. Los negocios, en la ciudad
 
 Facundo vio las fachadas del capítulo 99 ("espectacular! me encanta!") y eligió que llevaran letrero. Ahora hay **186 negocios en la ciudad del juego**, de la lista de 256 del capítulo 95.
 
-![Una tienda de telas, en el juego](devlog/102-telas.jpg)
+![Una tienda de telas, en el juego](devlog/103-telas.jpg)
 
 **Dónde está cada uno.** `repartir.mjs` toma la lista y le busca a cada negocio la casa libre más cercana. Eligen primero los documentados y al final los supuestos, y las pulperías prefieren la esquina. La mitad quedó a menos de 4,5 m de su punto y nueve de cada diez, a menos de 15,5. El resultado es `lugares.json`, una línea por negocio: lugar, rubro, letrero y número en la lista. Si cambia el mapa o la lista se corre de nuevo, y después `npm run carteles`.
 
@@ -2411,15 +2439,15 @@ Facundo vio las fachadas del capítulo 99 ("espectacular! me encanta!") y eligi�
 
 **Seis rubros nuevos:** café, herrería, carpintería, hojalatería, panadería y una pulpería de una sola puerta para la mitad de la cuadra. Qué es dato y qué es supuesto en cada uno está en [tiendas.md](referencias/tiendas.md).
 
-![Un café](devlog/102-cafe.jpg)
+![Un café](devlog/103-cafe.jpg)
 
 **De noche cierran:** la puerta queda cerrada y no hay nada colgado. Queda el letrero.
 
-![Una tienda de telas cerrada, de noche](devlog/102-noche.jpg)
+![Una tienda de telas cerrada, de noche](devlog/103-noche.jpg)
 
 **De lejos son una foto.** Hasta 32 m se ve el local entero. De ahí a 430 m, una tarjeta: la foto de frente de ese negocio, en dos triángulos. Todas las tarjetas son un solo dibujo, y los letreros, otro. Las fotos se hornean con `tarjetas.mjs`.
 
-![Una tienda a 36 metros: ya es la tarjeta](devlog/102-cuadra.jpg)
+![Una tienda a 36 metros: ya es la tarjeta](devlog/103-cuadra.jpg)
 
 **Lo que salió mal.**
 - Las tarjetas tenían la puerta beige. A la tarjeta le da el sol de lleno y al cuarto no, así que el interior se hornea a oscuras. Aun negro, de costado se veía gris, porque el plano reflejaba el cielo: se le sacó el reflejo.
