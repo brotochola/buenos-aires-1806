@@ -641,13 +641,13 @@ export function materiaRio() {
       // el que anda por el agua: anillos que se abren, y la espuma que deja cada paso
       if(uAniC.w>0.&&distance(p,uAniC.xy)<uAniC.z)for(int i=0;i<12;i++){vec4 q=uAni[i];float a=t-q.z;if(a<0.||a>3.2)continue;vec2 d=p-q.xy;float r=length(d)+.001,x=(r-.16-.72*a)/(.085+.055*a),f=q.w*exp(-a*1.15)*smoothstep(3.2,2.,a);pe+=d/r*f*exp(-x*x*.45)*sin(x*2.2)*.62;esp=max(esp,f*smoothstep(.62,.18,r)*exp(-a*1.6)*smoothstep(.34,.62,ru)*.55);}
       // alrededor de caballos, ruedas, botes y gente: pegada a ellos es casi pareja, y a medida que se apaga se abre en islas
-      float bl=0.;vec2 ue=(p-uEsp.xy)*uEsp.z;if(uEsp.w>0.&&ue.x>0.&&ue.y>0.&&ue.x<1.&&ue.y<1.){float e=texture2D(tEsp,ue).r;if(e>.004){vec2 o=min(ue,1.-ue);e*=smoothstep(0.,.06,min(o.x,o.y));float bu=fb3(p*6.3+vec2(t*.22,-t*.17))*.5+fb3(p*19.-vec2(t*.3,t*.1))*.5,lo=.72-e*.38;bl=smoothstep(lo,lo+.26,bu)*min(1.,e*2.)*.82;esp=max(esp,bl);}}
+      float bl=0.;vec2 ue=(p-uEsp.xy)*uEsp.z;if(uEsp.w>0.&&ue.x>0.&&ue.y>0.&&ue.x<1.&&ue.y<1.){float e=texture2D(tEsp,ue).r;if(e>.004){vec2 o=min(ue,1.-ue);e*=smoothstep(0.,.06,min(o.x,o.y));float bu=fb3(p*6.3+vec2(t*.22,-t*.17))*.5+fb3(p*19.-vec2(t*.3,t*.1))*.5,lo=.66-e*.50;bl=smoothstep(lo,lo+.26,bu)*min(1.,e*2.)*.82;esp=max(esp,bl);}}
       // mas claro y rojizo donde el fondo esta cerca y el agua levanta barro
       diffuseColor.rgb=mix(diffuseColor.rgb*vec3(1.35,1.2,1.05),diffuseColor.rgb*vec3(.86,.92,1.02),smoothstep(.1,1.6,vH));diffuseColor.rgb*=.92+.22*fbm(p*.03+t*.01);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.60,.52,.40),vec3(.80,.77,.70),bl),esp);
       diffuseColor.a=max(smoothstep(0.,.012,vH)*(1.-exp(-max(vH,0.)*9.))*.93+.07*smoothstep(0.,.03,vH),esp*smoothstep(0.,.02,vH));oscuro=1.;nW=normalize(vec3(-pe.x,1.,-pe.y));`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.07+.20*smoothstep(15.,420.,dis)+.05*raf,.85,esp);')
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(nW,0.)).xyz);').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectSpecular*=uEspejo;').replace('#include <common>', '#include <common>\nuniform float uEspejo;').replace('#include <fog_fragment>', AIRE);
-  }; m.customProgramCacheKey = () => 'rio8'; return m;
+  }; m.customProgramCacheKey = () => 'rio9'; return m;
 }
 
 // ---------- plantas del campo ----------

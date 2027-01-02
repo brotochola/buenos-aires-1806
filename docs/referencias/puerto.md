@@ -63,6 +63,10 @@ Un libro de 1904 dice que el temporal del 5 de junio de 1805 lo destruyó entero
 | Pasajeros al lado del Fuerte; la carga, frente a la Aduana | Vidal | PROBABLE |
 | Changadores con bolsas y cajones al hombro | Mawe, Gillespie. Que el bulto vaya al hombro, SUPUESTO | PROBABLE |
 | Una lancha encallada en la orilla, que se descarga a pie | SUPUESTO: las de poco fondo llegaban cerca | SUPUESTO |
+| El portón de la Aduana del lado del río, y los cargadores que llevan los bultos a pie desde la playa | SUPUESTO: Vidal cuenta que los carros subían hasta la Aduana por el camino hondo, que en el juego no está. Cómo era la puerta, no lo encontré | SUPUESTO |
+| La escalerita para bajar de la carretilla en tierra | SUPUESTO | SUPUESTO |
+| La yerba en tercios de cuero crudo, y los cueros secos doblados al medio | Los cueros, Vidal. Los tercios, [tiendas.md](tiendas.md). El tamaño, las ataduras y las costuras, SUPUESTO | PROBABLE |
+| La espuma alrededor de lo que toca el agua | Pedido de Facundo (2/1/2027) | SUPUESTO |
 | De noche no trabaja nadie | SUPUESTO | SUPUESTO |
 | Cuántos hay de cada uno, y cuánto tardan | SUPUESTO. En el juego el agua honda está a 60 metros de la orilla; en 1806, a 400 | SUPUESTO |
 
