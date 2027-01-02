@@ -50,6 +50,7 @@ export const CAMINOS = [
   { id: 'sola', n: 'Camino al paso de Burgos', c: 'probable', ancho: 14, nota: 'Hacia el vado del Riachuelo, hoy Puente Alsina.', p: [[-1879, -1100], [-2350, -1750], [-2750, -2500], hoy(-34.6440, -58.4080), hoy(-34.6610, -58.4170), [-5900, -4800]] },
   { id: 'recoleta', n: 'Camino a los Recoletos', c: 'seguro', ancho: 14, nota: 'Calcado del plano: la diagonal que llega al convento.', p: [plano(883, 67), plano(905, 95), plano(925, 125), plano(941, 141), plano(960, 160), plano(986, 182)] },
   { id: 'bajo-norte', n: 'Camino del Bajo, a San Isidro', c: 'seguro', ancho: 14, nota: 'Calcado del plano: camino por la ribera con hileras de árboles a los costados. Se inundaba con las crecientes.', p: [[150, 236], [700, 236], [1240, 200], [1480, 130], [1730, -40], [2050, -420], [2560, -950], [3000, -1560], [3500, -2280], [4300, -3350]] },
+  { id: 'pie-barranca', n: 'Camino al pie de la barranca', c: 'seguro', ancho: 10, nota: 'Del Retiro a los Recoletos, entre las quintas del bajo y el bañado. Está en el plano de 1805; en el de c. 1800 es la franja vacía entre las quintas y los pastos.', p: [[1986, -340], [2004, -410], [2010, -458], [2054, -604], [2132, -740], [2228, -925], [2318, -1098], [2378, -1208], [2438, -1318], [2494, -1440], [2580, -1530], [2700, -1590], [2860, -1610], [3000, -1560]] },
   { id: 'arriba-norte', n: 'Camino de arriba, a San Isidro', c: 'probable', ancho: 14, nota: 'Hoy Santa Fe y Cabildo: por la tierra alta.', p: [plano(866, 186), plano(867, 135), plano(873, 110), plano(880, 85), plano(885, 60), plano(885, 8), hoy(-34.5850, -58.4150), hoy(-34.5785, -58.4265), hoy(-34.5700, -58.4440)] },
   { id: 'chacarita', n: 'Camino a la Chacarita', c: 'probable', ancho: 12, nota: 'Cruza el Maldonado por un vado: con creciente no se pasaba.', p: [[600, -1844], [640, -2750], [760, -3500], hoy(-34.5990, -58.4320), hoy(-34.5945, -58.4440), hoy(-34.5885, -58.4530), hoy(-34.5760, -58.4720)] },
   { id: 'tunas', n: 'Camino de las Tunas', c: 'probable', ancho: 12, nota: 'Hoy Callao y Entre Ríos: huella de tierra entre cercos de tuna.', p: [[-1900, -1844], [1650, -1844]] }];
@@ -76,6 +77,29 @@ export const SENDAS = [
   [plano(274, 186), plano(274, 202)],
   [plano(207, 184), plano(282, 184)],
   [plano(232, 203), plano(282, 203)]];
+// las bajadas al río, entre el Retiro y los Recoletos: siguen las calles de arriba hasta el camino del pie. Las dibujan los planos de 1805 y de 1814
+export const BAJADAS = [
+  [[1904, -532], [1945, -490], [2009, -446]],
+  [[1904, -669], [1975, -655], [2030, -632], [2062, -616]],
+  [[2035, -800], [2080, -785], [2115, -762], [2141, -757]],
+  [[2073, -1012], [2120, -985], [2185, -925], [2228, -925]],
+  [[2262, -1336], [2320, -1285], [2360, -1232], [2386, -1222]],
+  [[2338, -1438], [2380, -1385], [2426, -1342], [2447, -1338]],
+  [[2375, -1585], [2420, -1530], [2480, -1478], [2524, -1474]]];
+SENDAS.push(...BAJADAS);
+// las quintas del bajo, entre el pie de la barranca y el camino: [polígono, cultivo, cerco]. El contorno es el del plano de c. 1800, y el de 1814 dibuja las mismas. Qué tenían sembrado es supuesto
+export const QUINTAS_BAJO = [
+  [[[2400, -1508], [2478, -1448], [2434, -1356], [2382, -1402]], 'pasto', 'tuna'],
+  [[[2346, -1326], [2416, -1324], [2376, -1246], [2322, -1296]], 'alfalfa', 'tuna'],
+  [[[2240, -1266], [2302, -1262], [2358, -1214], [2310, -1110], [2218, -1160]], 'frutales', 'membrillo'],
+  [[[2126, -1108], [2212, -1152], [2302, -1104], [2222, -946], [2186, -935], [2122, -1000]], 'huerta', 'tuna'],
+  [[[2076, -972], [2116, -975], [2176, -906], [2204, -896], [2132, -762], [2078, -792]], 'alfalfa', 'tuna'],
+  [[[2024, -776], [2078, -776], [2117, -744], [2048, -624], [1985, -650]], 'huerta', 'tuna'],
+  [[[1975, -638], [2040, -608], [1992, -462], [1948, -500]], 'huerta', 'tuna']];
+// dos casas del filo de la barranca: el plano pone el borde un poco más al este que el juego, y caían en la pendiente. [x, z del calco, cuánto se corren en x]
+export const CORRIDAS = [[2042.6, -943.1, -44], [2334.1, -1488.5, -24]];
+// los montes sueltos de la barranca que dibuja el plano de 1814: [x, z, cuántos, radio]
+export const MONTES = [[2200, -1185, 9, 34], [2085, -1030, 9, 30]];
 // zona de las diagonales: ahí no hay damero
 export const DIAGONALES = [plano(867, 143), plano(872, 112), plano(883, 66), plano(941, 140), plano(990, 182), plano(965, 225), plano(935, 275), plano(891, 264), plano(891, 186), plano(867, 186)];
 export const QUINTAS_DIAGONALES = [

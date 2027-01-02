@@ -69,7 +69,7 @@ Anotado el 1/1/2027 a pedido de Facundo. **No se empieza ninguna hasta que él l
 
 | # | Qué se ve mal | Está listo cuando |
 |---|---|---|
-| 109 | **El bajo del norte,** del Retiro a la Recoleta, y las calles de árboles de las quintas grandes, como en los planos ([informe](https://claude.ai/artifact/1TpEvY9EBshaXxmFZeSY5H)). Facundo dijo que sí el 2/1/2027: un PR para cada cosa | Están las quintas al pie de la barranca, el camino y el bañado |
+| 109 | **Las calles de árboles de las quintas grandes,** como en los planos ([informe](https://claude.ai/artifact/1TpEvY9EBshaXxmFZeSY5H)). Facundo dijo que sí el 2/1/2027 | Están las quintas, sin las hileras |
 | 24 | **Aduana, Coliseo, Consulado y Casa de la Virreina,** sin comparar con imágenes | Se corrigieron mirando las imágenes de la tarea 7 |
 | 31 | **Las paredes de la pulpería de campo,** por dentro, tienen manchas cuadradas de revoque caído | Las manchas tienen bordes irregulares, como en la plaza |
 
