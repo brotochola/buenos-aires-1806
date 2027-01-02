@@ -2582,20 +2582,25 @@ Facundo pidió "una lista detalladísima de todos los sonidos", buscar de dónde
 
 ![La página: la lista a la izquierda y la plaza para caminarla](devlog/105-pagina.jpg)
 
-**La lista.** Son 129 sonidos, en [sonidos.md](referencias/sonidos.md): cuándo suena cada uno, qué lo respalda, cuántas tomas distintas lleva y de dónde salió. Hay grabación para 100 (302 tomas), con el autor y la licencia de cada una. En el juego suenan 94. Los otros seis tienen voces de gente, y Facundo todavía no las quiso: van en otro archivo, que el juego no baja.
+**La lista.** Son 129 sonidos, en [sonidos.md](referencias/sonidos.md): cuándo suena cada uno, qué lo respalda, cuántas tomas distintas lleva y de dónde salió. Hay grabación para 126 (375 tomas), con el autor y la licencia de cada una: 100 de la primera tanda y 26 de una segunda, bajada de Freesound por su API. El juego baja 120. Los otros seis tienen voces de gente y van en otro archivo.
+
+**Las voces.** Facundo eligió "solo los murmullos": el del mercado y el de la pulpería. Suenan tapados, casi sin agudos, para que no se entienda una palabra. Los chicos, el pregón, el candombe, la gente en la calle, la tos y el silbido quedan afuera.
 
 **El motor.** Un solo AudioWorklet mezcla todo en el hilo del audio.
 - El juego escribe en memoria compartida dónde está el que escucha, qué suena sin parar y qué golpe acaba de sonar. No se crea un nodo de audio por sonido, como hacían los ladridos.
 - Hay 64 voces: 28 para lo que no para y 36 para los golpes. Si sobran candidatos, suenan los que más se oyen.
 - Cada voz lee su grabación con el volumen de cada oído. Lo lejano, lo de atrás y lo tapado por una pared pierden agudos. Eso sí es un filtro, pero acomoda una grabación, no la fabrica.
-- Las grabaciones viajan comprimidas (7,8 MB), se abren una vez al cargar y quedan en memoria (80,8 MB).
+- Las grabaciones viajan comprimidas (9,3 MB), se abren una vez al cargar y quedan en memoria (96,5 MB).
 
 **En el juego.** `src/dibujo/suena.js` mira dónde está cada cosa y avisa qué suena.
 - Los pasos y los cascos salen de la misma pisada que deja la huella, y cambian con el piso: tierra, barro, pasto, piedra o agua.
-- El yunque y el serrucho suenan en las 18 herrerías y hojalaterías y en las 9 carpinterías que puso el capítulo 103, de mañana y de tarde.
+- El yunque y el serrucho suenan en las 22 herrerías y hojalaterías y en las 11 carpinterías de los capítulos 103 y 107, de mañana y de tarde.
 - Las campanas repican cuando cambia el momento del día, el reloj es el del Cabildo y las lavanderas golpean en la orilla.
 - El aleteo suena cuando un bando de palomas (capítulo 104) levanta vuelo, y desde donde estaba.
 - La guitarra sale del payador. Los fogones, las moscas, las carretas, los botes y la bandera, de donde están.
+- La carreta chirría: es un carro de bueyes brasileño. Arriba de un puente de tablas suena a madera, y cada tanto se le sacude la carga.
+- En la mesa de la pulpería se oyen naipes, vasos, el vino que se sirve, un banco que se corre y el mate. Los paisanos llevan espuelas.
+- De noche ladran perros lejos. Caer de un salto suena según la altura.
 - En los túneles no se oye la ciudad.
 
 **Lo que cuesta,** medido con node en la computadora de la nube, no en la de Facundo (`node --expose-gc pruebas/sonido.mjs`). Cada tanda de 128 muestras tiene 2,667 ms para hacerse:
@@ -2615,13 +2620,14 @@ Con esto no hace falta WebAssembly. Avisar qué suena le lleva al hilo de dibujo
 - Desde la nube no se llegaba a Freesound, Wikimedia ni Xeno-canto. Hubo que armar otro entorno que los deje pasar.
 - Se bajaron 22 tomas de Freesound antes de leer que su página no deja bajar así. Se sacaron del banco. Se puede seguir con su API, que pide una clave.
 - Tres grabaciones que prometían ser el eje de una carreta y el agua contra un casco eran, en el espectrograma, zumbido de motor y tránsito. También quedaron afuera.
+- Las cintas viejas de una colección de Freesound terminan con un pitido, y el programa lo elegía como el mejor golpe: era el más limpio. Ahora `elegidos.json` puede decir hasta dónde se busca.
 - Los yunques iban a sonar donde el mapa de manzanas ponía a los herreros. Mientras tanto entraron los negocios, con herrerías que se ven: ahora salen de esa lista.
 - Cada golpe pedía memoria, por pasar números con coma entre funciones. Se bajó, pero no a cero: quedan unos 330 bytes por golpe.
 - [naturaleza.md](referencias/naturaleza.md) proponía serenos cantando la hora. En 1806 no había: empezaron en la década de 1830.
 
-**Ojo:** Claude no escucha. Eligió las tomas midiéndolas (volumen, ruido de fondo, qué tan parejas son). Facundo escuchó los primeros 45 sonidos. Los otros 55 entraron sin que los escuchara nadie, así que alguno puede estar mal.
+**Ojo:** Claude no escucha. Eligió las tomas por lo que dicen ser y midiéndolas (volumen, ruido de fondo, qué tan parejas son). Facundo escuchó los primeros 45 sonidos. Los demás entraron sin que los escuchara nadie, así que alguno puede estar mal.
 
-**Falta:** 29 sonidos sin grabación (el eje de la carreta, el mate, el mortero, las espuelas, entre otros), y decidir si van las voces.
+**Falta:** la carreta en el vado, la llama de la antorcha y el cuarto cerrado. Lo que se encontró era un charco pisado por un auto, zumbido, o una heladera. La campanita del aguatero tiene grabación, pero en el juego todavía no hay aguatero. Lo mismo el fusil: no hay centinelas.
 
 ## 106. La interfaz, con el papel de la época
 
