@@ -2204,6 +2204,28 @@ Facundo pidió cruzar censos, registros y diarios para saber qué había en cada
 
 Las fuentes, las deducciones y las dudas están en [comercios-por-manzana.md](referencias/comercios-por-manzana.md).
 
+## 96. Iglesias y plazas, en su manzana
+
+Las iglesias y los huecos de afuera del centro estaban puestos por la esquina donde hoy están o estuvieron, de memoria. Al ponerlos encima de los planos de época, muchos caían enfrente, o a una cuadra. Se movieron trece y se sumaron tres que faltaban: el hospital de los Betlemitas, la plaza de la Concepción y la Plaza Nueva.
+
+![San Telmo y la plaza de Monserrat, en tres planos y en el mapa. En rojo, las iglesias y los conventos](devlog/96-plano.jpg)
+
+**El plano bueno llegó a mitad de camino.** El trabajo se hizo con un dibujo del plano de Giannini publicado en un diario, que alcanzaba para saber la manzana y nada más. Facundo encontró después la copia manuscrita, a color, de 1805: 5.161 puntos de ancho y 52 lugares numerados. Confirmó todos los cambios de manzana, y agregó el contorno de los mataderos del sur con sus tres casillas.
+
+![San Telmo, Monserrat, San Miguel, Santa Catalina, la Casa de Ejercicios y la Plaza Nueva](devlog/96-lugares.jpg)
+
+**Qué cambió, además del lugar:**
+- **Cada iglesia mira a su calle.** Las del campo miraban siempre al este o al sur. Ahora el mapa lo dice (`hacia`).
+- **Seis tienen atrio.** En los planos es una muesca en la manzana. Ahí no va ninguna casa, tapia ni fondo.
+- **Los conventos y hospitales tienen patio.** Antes eran un bloque macizo, o una iglesia de 60 metros de ancho. Son cuatro alas alrededor de un patio, con las casas de las quintas.
+- **Una plaza puede ocupar media manzana,** y la otra mitad tiene casas que dan a la plaza.
+
+Las fuentes, y qué es supuesto, en [lugares.md](referencias/lugares.md). Se mira en [/prototipos/lugares.html](../prototipos/lugares.html): quince lugares, cada uno con sus planos.
+
+**Lo que salió mal.** La primera vez, el centro de la plaza de Monserrat caía justo dentro de la plaza, y el mapa dejaba la manzana entera sin casas. Y en la esquina del atrio de las Capuchinas quedaba un poste blanco de 3,6 metros: era el relleno que tapa las rendijas entre dos casas. Apareció otro igual en San Miguel al abrir el juego entero: al lado de un atrio ya no va relleno.
+
+**Lo que cuesta,** contado sin placa de video: las casas de material del campo pasan de 1.345 a 1.349, los ranchos de 701 a 714 y los triángulos de 587.590 a 606.652 (3 % más). `pruebas/huecos.mjs` (1.942 casas) y `pruebas/alas.mjs` (196 casas de varias alas) no encuentran huecos. Los cuadros por segundo siguen sin medir (tarea 107).
+
 ## 99. Los negocios, desde la calle
 
 Facundo pidió las fachadas de las tiendas de la ciudad, "si tenían carteles o letreros", y que primero fueran un prototipo. Hay once, en una cuadra del centro, en [/prototipos/tiendas.html](../prototipos/tiendas.html). **No están en el juego.** (El número salta al 99 para dejarles lugar a los pedidos de cambio que estaban abiertos.)

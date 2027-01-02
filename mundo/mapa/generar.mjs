@@ -25,8 +25,9 @@ const real = CAM.find(c => c.id === 'real-oeste').p, larga = CAM.find(c => c.id 
 const ABI = M.ABIERTOS, LUG = M.LUGARES, PLAZAF = ABI.find(a => a.id === 'plaza-flores');
 const enAbierto = (x, z, m = 0) => ABI.some(a => m ? (dentro(x, z, a.p) || dLinea(x, z, [...a.p, a.p[0]]) < m) : dentro(x, z, a.p));
 const chocaLugar = (x, z, r) => LUG.some(l => !l.tarde && Math.abs(x - l.p[0]) < Math.max(l.m[0], l.g ? l.m[1] : 0) / 2 + r && Math.abs(z - l.p[1]) < Math.max(l.m[1], l.g ? l.m[0] : 0) / 2 + r);
+const enAtrio = (x, z, w, d) => ABI.some(a => a.t === 'atrio' && x + w / 2 > a.p[0][0] && x - w / 2 < a.p[2][0] && z + d / 2 > a.p[0][1] && z - d / 2 < a.p[2][1]);
 const muestras = p => { const c = centro(p), r = [c]; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; for (const t of [0, .25, .5, .75]) { const q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; r.push(q, [(q[0] + c[0]) / 2, (q[1] + c[1]) / 2]); } }); return r; };
-const libre = (p, { firme = true, camino = 2, agua = 8, calle = 0 } = {}) => !ARR.some(r => r.p.some(([x, z]) => dentro(x, z, p))) && muestras(p).every(([x, z]) => (!firme || dentro(x, z, FIRME)) && !enAbierto(x, z) && CAM.every(c => dLinea(x, z, c.p) > (calle || c.ancho / 2 + camino)) && (calle || SENDAS.every(l => dLinea(x, z, l) > 5 + camino)) && ARR.every(a => dLinea(x, z, a.p) > a.ancho / 2 + agua) && dLinea(x, z, RIACH) > 90);
+const libre = (p, { firme = true, camino = 2, agua = 8, calle = 0 } = {}) => !ARR.some(r => r.p.some(([x, z]) => dentro(x, z, p))) && !LUG.some(l => l.patio && (dentro(...l.p, p) || muestras(p).some(([x, z]) => Math.abs(x - l.p[0]) < l.m[0] / 2 + 1 && Math.abs(z - l.p[1]) < l.m[1] / 2 + 1))) && muestras(p).every(([x, z]) => (!firme || dentro(x, z, FIRME)) && !enAbierto(x, z) && CAM.every(c => dLinea(x, z, c.p) > (calle || c.ancho / 2 + camino)) && (calle || SENDAS.every(l => dLinea(x, z, l) > 5 + camino)) && ARR.every(a => dLinea(x, z, a.p) > a.ancho / 2 + agua) && dLinea(x, z, RIACH) > 90);
 
 // ---------- lo que se junta ----------
 const parcelas = [], casas = [], pozos = [], arboles = [], huellas = [], cuadras = [], corrales = [];
@@ -49,17 +50,18 @@ function poblar(p, zona) {
 }
 
 // ---------- la ciudad: manzanas calcadas ----------
-const { xs, zs } = calco, tipo = (i, j) => calco.manzanas[j]?.[i] ?? 'o', usado = new Set();
+const { xs, zs } = calco, tipo = (i, j) => M.EDIFICADAS.some(([x, z]) => xs[i] === x && zs[j] === z) ? 'E' : calco.manzanas[j]?.[i] ?? 'o', usado = new Set();
 for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) {
-  const [x0, x1, z0, z1] = [xs[i] + 5.5, xs[i + 1] - 5.5, zs[j] + 5.5, zs[j + 1] - 5.5], cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; if (tipo(i, j) !== 'E' || cx < -2100 || z1 < -1200 || cx > 1400) continue;
-  if (enAbierto(cx, cz)) { usado.add(i + ',' + j); continue; }
+  let [x0, x1, z0, z1] = [xs[i] + 5.5, xs[i + 1] - 5.5, zs[j] + 5.5, zs[j + 1] - 5.5]; const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; if (tipo(i, j) !== 'E' || cx < -2100 || z1 < -1200 || cx > 1400) continue;
+  for (const a of ABI) { if (a.t === 'atrio') continue; const [p, , q] = a.p; if (p[0] < x0 + 3 && q[0] > x1 - 3 && q[1] > z0 && p[1] < z1) { if (p[1] < z0 + 3) z0 = q[1] + 2; else z1 = p[1] - 2; } } // la que tiene media manzana de plaza: las casas, en la otra mitad
+  if (enAbierto((x0 + x1) / 2, (z0 + z1) / 2)) { usado.add(i + ',' + j); continue; }
   usado.add(i + ',' + j); const lejos = Math.hypot(cx, cz), lleno = Math.max(.72, 1.04 - lejos / 4200), p = rect(x0, x1, z0, z1); cuadras.push({ p, t: 'edificada' });
   for (let l = 0; l < 4; l++) { sem = Math.imul(i * 64 + calco.fila[j] * 4 + l + 1, 0x9E3779B1) | 0; // cada frente tiene su propio azar: mover un edificio no cambia las casas de otra cuadra. Casas pegadas por los cuatro frentes; adentro, patios y huerta
     const ns = l % 2 === 0, a0 = ns ? x0 : z0 + 30, a1 = ns ? x1 : z1 - 30; let u = a0;
-    while (u < a1 - 4) { let w = Math.min(az(9, 18), a1 - u); if (a1 - u - w < 7) w = a1 - u; const esq = ns && (u - a0 < 41 || a1 - u - w < 41), d = az(18, esq ? 29 : lejos < 700 ? 42 : 30), m = u + w / 2;
+    while (u < a1 - 4) { let w = Math.min(az(9, 18), a1 - u); if (a1 - u - w < 7) w = a1 - u; const esq = ns && (u - a0 < 41 || a1 - u - w < 41), d = Math.min(az(18, esq ? 29 : lejos < 700 ? 42 : 30), (z1 - z0) / 2 - 1), m = u + w / 2;
       const x = ns ? m : l === 1 ? x1 - d / 2 : x0 + d / 2, z = ns ? (l === 0 ? z0 + d / 2 : z1 - d / 2) : m;
       const agua = ARR.some(r => dLinea(x, z, r.p) < 16);
-      if (az() < lleno && !agua && !chocaLugar(x, z, Math.min(w, d) / 2)) { casa(x, z, ns ? w - .6 : d, ns ? d : w - .6, 'casa'); casas.at(-1).fr = 'ONES'[l]; if (d > 24 && w > 9.6 && az() < (lejos < 800 ? .5 : .2)) { const f = l === 1 || l === 2 ? -1 : 1; pozo(x + (ns ? w * .1 : f * d * .06), z + (ns ? f * d * .06 : w * .1), lejos < 800 ? 'aljibe' : 'pozo'); }; }
+      if (az() < lleno && !agua && !chocaLugar(x, z, Math.min(w, d) / 2) && !enAtrio(x, z, ns ? w : d, ns ? d : w)) { casa(x, z, ns ? w - .6 : d, ns ? d : w - .6, 'casa'); casas.at(-1).fr = 'ONES'[l]; if (d > 24 && w > 9.6 && az() < (lejos < 800 ? .5 : .2)) { const f = l === 1 || l === 2 ? -1 : 1; pozo(x + (ns ? w * .1 : f * d * .06), z + (ns ? f * d * .06 : w * .1), lejos < 800 ? 'aljibe' : 'pozo'); }; }
       u += w; } }
 }
 // los frentes de la plaza, corridos hasta donde los tiene el juego, y los edificios que van en ellos
@@ -78,7 +80,10 @@ const RANCHITO = 105, enCuadra = (x, z) => cuadras.some(c => dentro(x, z, c.p)),
 { const { callesEO: EO, callesNS: NS } = calco, LINEA = 5.8, puestas = [], MIRA = { N: [1, 0], S: [-1, 0], E: [0, 1], O: [0, -1] }, AL = { N: [0, -1], S: [0, 1], E: [1, 0], O: [-1, 0] }, quien = (dx, dz) => Math.abs(dx) > Math.abs(dz) ? dx > 0 ? 'N' : 'S' : dz > 0 ? 'E' : 'O', OTRO = { N: 'S', S: 'N', E: 'O', O: 'E' };
   const celda = (v, l) => { for (let i = 0; i < l.length - 1; i++) if (v >= l[i] && v < l[i + 1]) return i; return -1; }, caja = A => [Math.min(...A.map(a => a[0] - a[2] / 2)), Math.max(...A.map(a => a[0] + a[2] / 2)), Math.min(...A.map(a => a[1] - a[3] / 2)), Math.max(...A.map(a => a[1] + a[3] / 2))];
   const L = calco.casas.map(([x, z, g, ...r]) => { const A = [[0, 0, r[0], r[1]]]; for (let k = 2; k < r.length; k += 4) A.push(r.slice(k, k + 4)); return { x, z, g, A, b: caja(A) }; }).sort((a, b) => (b.b[1] - b.b[0]) * (b.b[3] - b.b[2]) - (a.b[1] - a.b[0]) * (a.b[3] - a.b[2]));
-  for (const [x, z, w, d, t] of M.JUEGO.bajo) casa(x, z, w, d, t, 0, 1);
+  for (const [x, z, w, d, t] of [...M.JUEGO.bajo, ...M.CASILLAS]) casa(x, z, w, d, t, 0, 1);
+  // los conventos y hospitales: cuatro alas alrededor de un patio con su aljibe. La primera da a la calle; las otras miran al patio
+  for (const { p: [x, z], m: [W, D], patio: fr } of LUG) { if (!fr) continue; const f = 6.5, ns = fr === 'N' || fr === 'S', m = fr === 'N' || fr === 'E' ? 1 : -1, u = m * ((ns ? W : D) - f) / 2, v = ((ns ? D : W) - f) / 2, e = (ns ? W : D) - 2 * f, l = ns ? D : W, de = ns ? [x + u, z] : [x, z + u];
+    (ns ? [[u, 0, f, l], [-u, 0, f, l], [0, -v, e, f], [0, v, e, f]] : [[0, u, l, f], [0, -u, l, f], [-v, 0, f, e], [v, 0, f, e]]).forEach(([a, b, w, d], k) => { casa(x + a, z + b, w, d, 'casa', 0, 1); Object.assign(casas.at(-1), { fr: k < 2 ? fr : ns ? k === 2 ? 'E' : 'O' : k === 2 ? 'N' : 'S', de: de.map(q => Math.round(q * 10) / 10), ...(k ? { junta: k === 1 ? 0 : 2 } : {}) }); }); pozo(x, z, 'aljibe'); }
   for (const q of L) {
     let { x, z, g, A, b } = q; const no = n => { FUERA[n] = (FUERA[n] || 0) + 1; }; if (x < -2080 && z > -700) { no('bañado'); continue; } if (Math.abs(x) < 490 && z > 100) { no('bajo de la Plaza'); continue; }
     // contra la calle: la casa que el plano dibuja sobre la vereda va justo en la linea, y ninguna la pasa
@@ -86,7 +91,7 @@ const RANCHITO = 105, enCuadra = (x, z) => cuadras.some(c => dentro(x, z, c.p)),
     if (!g && !diag && i >= 0 && j >= 0) { const corre = (a0, a1, l0, l1, h0, h1, n0, n1) => { const d0 = h0 ? l0 + LINEA - a0 : -1e9, d1 = a1 - (l1 - LINEA), m = -4; if (d0 > m && d0 >= (h1 ? d1 : -1e9)) { calle += n0; return d0; } if (h1 && d1 > m) { calle += n1; return -d1; } return 0; };
       x += corre(x + b[0], x + b[1], xs[i], xs[i + 1], EO[j][i] === '1', EO[j][i + 1] === '1', 'S', 'N'); z += corre(z + b[2], z + b[3], zs[j], zs[j + 1], NS[j][i] === '1', NS[j + 1][i] === '1', 'O', 'E'); }
     const c = Math.cos(g * Math.PI / 180), s = Math.sin(g * Math.PI / 180), P = (u, v) => [x + u * c - v * s, z + u * s + v * c], [b0, b1, b2, b3] = b, W = b1 - b0, D = b3 - b2, medio = P((b0 + b1) / 2, (b2 + b3) / 2), puntas = [[b0, b2], [b1, b2], [b1, b3], [b0, b3]].map(p => P(...p)), T = [medio, ...puntas], R = Math.min(W, D) / 2;
-    const mal = T.some(p => enCuadra(...p)) ? 'manzana edificada' : chocaLugar(...medio, R + 2) ? 'lugar con nombre' : T.some(p => CAM.some(c => dLinea(...p, c.p) < c.ancho / 2 + 3)) ? 'camino' : T.some(p => SENDAS.some(l => dLinea(...p, l) < 6)) ? 'senda' : T.some(p => ARR.some(a => dLinea(...p, a.p) < a.ancho / 2 + 5)) ? 'arroyo' : T.some(p => ABI.some(a => a.t === 'plaza' && dentro(...p, a.p))) ? 'plaza' : T.some(p => dLinea(...p, COSTA) < 50 || dentro(...p, RIO)) ? 'orilla' : T.some(p => dLinea(...p, BARR) < 9) ? 'barranca' : g && !diag && i >= 0 && j >= 0 && T.some(([u, v]) => EO[j][i] === '1' && u < xs[i] + LINEA || EO[j][i + 1] === '1' && u > xs[i + 1] - LINEA || NS[j][i] === '1' && v < zs[j] + LINEA || NS[j + 1][i] === '1' && v > zs[j + 1] - LINEA) ? 'calle' : puestas.some(([a, d, r]) => Math.hypot(a - medio[0], d - medio[1]) < r + Math.hypot(W, D) / 2 && pegan(puntas, a, d)) ? 'otra casa' : '';
+    const mal = T.some(p => enCuadra(...p)) ? 'manzana edificada' : chocaLugar(...medio, R + 2) ? 'lugar con nombre' : T.some(p => CAM.some(c => dLinea(...p, c.p) < c.ancho / 2 + 3)) ? 'camino' : T.some(p => SENDAS.some(l => dLinea(...p, l) < 6)) ? 'senda' : T.some(p => ARR.some(a => dLinea(...p, a.p) < a.ancho / 2 + 5)) ? 'arroyo' : T.some(p => ABI.some(a => (a.t === 'plaza' && !a.casas || a.t === 'atrio' || a.limpio) && dentro(...p, a.p))) ? 'plaza' : T.some(p => dLinea(...p, COSTA) < 50 || dentro(...p, RIO)) ? 'orilla' : T.some(p => dLinea(...p, BARR) < 9) ? 'barranca' : g && !diag && i >= 0 && j >= 0 && T.some(([u, v]) => EO[j][i] === '1' && u < xs[i] + LINEA || EO[j][i + 1] === '1' && u > xs[i + 1] - LINEA || NS[j][i] === '1' && v < zs[j] + LINEA || NS[j + 1][i] === '1' && v > zs[j + 1] - LINEA) ? 'calle' : puestas.some(([a, d, r]) => Math.hypot(a - medio[0], d - medio[1]) < r + Math.hypot(W, D) / 2 && pegan(puntas, a, d)) ? 'otra casa' : '';
     if (mal) { no(mal); continue; }
     // de que lado va el frente: a la calle; si no toca ninguna, lo decide mundo/oeste/campo.js, hacia la que tenga mas cerca
     let F = null; if (A.length === 1 && Math.min(W, D) > 16) { const f = 6.5, fr = calle[0] || 'E', ns = fr === 'N' || fr === 'S', m = fr === 'N' || fr === 'E' ? 1 : -1; F = [fr, fr, ns ? 'E' : 'N', ns ? 'O' : 'S']; // una caja muy honda no es un cuarto: es una casa con su patio
@@ -148,7 +153,7 @@ for (const [x, z] of M.RANCHOS_FLORES) { casa(x, z, 5, 9, 'rancho', az(-10, 10))
 for (let i = 0; i < 26; i++) { const x = az(-840, -130); casa(x, en(BARR.filter(a => a[0] < 300 && a[0] > -2000).map(a => [a[1], a[0]]), x) + az(24, 52), az(4, 5), az(6, 8), 'rancho', az(-8, 8)); }
 // corrales de Miserere: palo a pique
 for (const [x, z, r] of [[190, -2960, 34], [280, -2985, 28], [205, -3050, 30], [300, -3080, 38], [215, -3150, 26], [390, -3000, 24]]) corrales.push({ p: pasa([x, z]).map(Math.round), r });
-for (const [x, z, r] of [[-1960, -990, 26], [-2010, -1050, 24], [-2090, -8420, 20]]) corrales.push({ p: pasa([x, z]).map(Math.round), r });
+for (const [x, z, r] of [[-1945, -735, 26], [-1950, -860, 22], [-2090, -8420, 20]]) corrales.push({ p: pasa([x, z]).map(Math.round), r });
 // árboles: Alameda y camino del Bajo, ombúes y sauces
 { const l = CAM.find(c => c.id === 'bajo-norte').p; let acc = 0; for (let i = 1; i < l.length; i++) { const [a, b] = [l[i - 1], l[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; for (; acc < L; acc += 22) for (const s of [-13, 13]) { const x = a[0] + (b[0] - a[0]) * acc / L + n[0] * s, z = a[1] + (b[1] - a[1]) * acc / L + n[1] * s; if (x < 2700 && dLinea(x, z, COSTA) > 25) arbol(x, z, x < 800 ? 'ombu' : 'sauce'); } acc -= L; } }
 for (const a of ARR.filter(a => a.ancho > 7 || a.id === 'manso')) for (const [x, z] of a.p) for (let k = 0; k < 2; k++) if (az() < .5) arbol(x + az(-30, 30), z + az(-30, 30), elige([['sauce', 3], ['ceibo', 1], ['tala', 1]]));

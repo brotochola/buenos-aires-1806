@@ -25,9 +25,9 @@ export const LUGARES = [
   { id: 'san-roque', hacia: 'O', poste: [-231, 12.5], t: ['Capilla de', 'SAN ROQUE'] },
   { id: 'santo-domingo', hacia: 'N', t: ['Convento de', 'SANTO DOMINGO'] },
   { id: 'merced', hacia: 'O', t: ['Convento de', 'LA MERCED'] },
-  { id: 'san-miguel', t: ['Iglesia de', 'SAN MIGUEL'] },
+  { id: 'san-miguel', hacia: 'N', t: ['Iglesia de', 'SAN MIGUEL'] },
   { id: 'san-nicolas', t: ['Iglesia de', 'SAN NICOLÁS'] },
-  { id: 'capuchinas', t: ['Monasterio de', 'CAPUCHINAS'] },
+  { id: 'capuchinas', hacia: 'N', t: ['Monasterio de', 'CAPUCHINAS'] },
   { id: 'hospital-mujeres', t: ['Hospital de', 'MUGERES'] },
   { id: 'consulado', hacia: 'O', t: ['Real', 'CONSULADO', 'de Comercio'] },
   { id: 'aduana', hacia: 'N', t: ['Real', 'ADUANA'] },
@@ -40,7 +40,7 @@ export const LUGARES = [
 
 // El campo: un poste al borde del camino mas cercano a cada lugar, con una flecha que lo señala. El lugar sale de mundo/mapa/mapa.json por su id (lugares o abiertos), asi que se corre solo si cambia el mapa
 export const CAMPO = [
-  ['piedad', 'Iglesia de', 'LA PIEDAD'], ['monserrat', 'Plaza de', 'MONSERRAT'], ['monserrat-iglesia', 'Iglesia de', 'MONSERRAT'], ['concepcion', 'Iglesia de', 'LA CONCEPCIÓN'], ['ejercicios', 'Casa de', 'EJERCICIOS'], ['alto', 'Alto de', 'SAN PEDRO'], ['san-telmo', 'San Telmo y', 'LA RESIDENCIA'],
+  ['piedad', 'Iglesia de', 'LA PIEDAD'], ['monserrat', 'Plaza de', 'MONSERRAT'], ['monserrat-iglesia', 'Iglesia de', 'MONSERRAT'], ['concepcion', 'Iglesia de', 'LA CONCEPCIÓN'], ['ejercicios', 'Casa de', 'EJERCICIOS'], ['alto', 'Alto de', 'SAN PEDRO'], ['san-telmo', 'Iglesia de', 'SAN TELMO'], ['residencia', 'Hospital de', 'LA RESIDENCIA'], ['betlemitas', 'Hospital de', 'BETLEMITAS'], ['concepcion-plaza', 'Plaza de', 'LA CONCEPCIÓN'], ['plaza-nueva', 'Plaza', 'NUEVA'],
   ['lorea', 'Hueco de', 'LOREA'], ['zamudio', 'Hueco de', 'ZAMUDIO'], ['engracia', 'Hueco de', 'DOÑA ENGRACIA'], ['cabecitas', 'Hueco de', 'LAS CABECITAS'], ['corrales-alto', 'Corrales', 'DEL ALTO'], ['sauces', 'Hueco de', 'LOS SAUCES'],
   ['catalinas', 'Monasterio de', 'LAS CATALINAS'], ['retiro', 'Campo del', 'RETIRO'], ['toros', 'Plaza de', 'TOROS'], ['socorro', 'Iglesia del', 'SOCORRO'], ['recoletos', 'Convento de', 'RECOLETOS'], ['lezama', 'Quinta de', 'GALLEGO'], ['convalecencia', 'Chacra de la', 'CONVALECENCIA'], ['santa-lucia', 'Capilla de', 'SANTA LUCÍA'], ['galvez', 'Puente de', 'GÁLVEZ'], ['burgos', 'Paso de', 'BURGOS'],
   ['miserere', 'Corrales de', 'MISERERE'], ['balvanera', 'Capilla de', 'BALVANERA'], ['gonzalez-varela', 'Pulpería y posada', 'MISERERE'], ['white', 'Quinta que fue de', 'LINIERS'], ['valente', 'Quinta de', 'VALENTE'], ['chacarita', 'Chacarita de los', 'COLEGIALES'],
