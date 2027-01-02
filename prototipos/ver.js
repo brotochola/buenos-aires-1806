@@ -11,7 +11,7 @@ for (const [id, k] of [['que', 'que'], ['cuantos', 'n'], ['malla', 'malla'], ['m
 const FIJO = URLP.has('t') ? +URLP.get('t') : null, MIRA = URLP.get('mira')?.split(',').map(Number); // mira: para ver algo de cerca, ?mira=x,y,z en metros
 
 // ---------- lo que se baja, una sola vez ----------
-const TROPA = [['pasta', 9], ['hoza', 9], ['picotea', 9], ['quieto', 3], ['alerta', 2], ['descansa', 2], ['paso', 5], ['trote', 2], ['galopito', 1], ['galope', 1], ['revuelca', .5], ['rumia', 3], ['sentado', 3], ['duerme', 2], ['ladra', 1], ['jadea', 1], ['se_rasca', 1], ['se_lame', 2], ['olfatea', 3], ['come', 4], ['tierra', 1], ['rueda', 3]]; // que hace cada uno por su cuenta, y cuan seguido
+const TROPA = [['pasta', 9], ['hoza', 9], ['picotea', 9], ['quieto', 3], ['alerta', 2], ['descansa', 2], ['paso', 5], ['trote', 2], ['galopito', 1], ['galope', 1], ['corre', 1], ['aletea', .5], ['revuelca', .5], ['rumia', 3], ['sentado', 3], ['duerme', 2], ['ladra', 1], ['jadea', 1], ['se_rasca', 1], ['se_lame', 2], ['olfatea', 3], ['come', 4], ['tierra', 1], ['rueda', 3]]; // que hace cada uno por su cuenta, y cuan seguido
 const NADIE_ENCIMA = ['descansa', 'revuelca', 'levanta'], GENTE = [...$('monta').options].map(o => o.value).filter(q => q && q !== 'varios'), CON_ORIGINAL = ['caballo', 'toro'];
 const animales = {}, trae = q => animales[q] ??= traeAnimal(FICHA[q].usa ?? q, CON_ORIGINAL.includes(q)), gente = {}, traeGente = q => gente[q] ??= traeJinete(q, recado); let recado = null;
 const elige = (clips, ensillado) => { const L = TROPA.filter(([c]) => clips[c] && !(ensillado && NADIE_ENCIMA.includes(c))); let t = Math.random() * L.reduce((a, [, p]) => a + p, 0); for (const [c, p] of L) if ((t -= p) <= 0) return c; return L[0][0]; };
@@ -42,7 +42,7 @@ async function armaFamilia(yo) { // cada especie, un dibujo. Los lugares se repa
       const m = new Manada(l.a, 1), b = m.suma({ x: px, z, rumbo: RUMBO, clip: 'quieto', talle: l.f.talle, pelo: l.f.pelos[0] }); b.dura = azar(1, 9); b.casa = [px, z]; manadas.push(m); esc.add(m.grupo); jefe ??= b; cartel(l.f.nombre, { x: px, z, hace: () => ve(l.q) }); } }
   $('acciones').replaceChildren(); CAM.min = 1; const vista = { yaw: 0, pit: .31, d: 17.5 }; if (primera) camara(vista); else Object.assign(CAM, vista); primera = false;
 }
-const QUIETOS = c => !['paso', 'trote', 'galopito', 'galope', 'vuela', 'nada', 'levanta', 'revuelca'].includes(c);
+const QUIETOS = c => !['paso', 'trote', 'galopito', 'galope', 'corre', 'aletea', 'vuela', 'nada', 'levanta', 'revuelca'].includes(c);
 for (const id of ['que', 'cuantos', 'recado', 'monta']) $(id).onchange = arma;
 
 // ---------- el cuadro ----------
