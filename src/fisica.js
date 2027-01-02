@@ -201,6 +201,7 @@ function puerto() {
     dP.x = C5[o]; dP.y = C5[o + 1]; dP.z = C5[o + 2]; dR.y = Math.sin(C5[o + 3] / 2); dR.w = Math.cos(C5[o + 3] / 2);
     if (!v) { const b = mundo.createRigidBody(B.kinematicPositionBased().setTranslation(dP.x, dP.y, dP.z)); if (que === 3) mundo.createCollider(C.capsule(.6, .23).setTranslation(0, .83, 0), b); else for (const f of FORMAS[que]) mundo.createCollider(C.cuboid(f[0], f[1], f[2]).setTranslation(f[3], f[4], f[5]), b); v = MUELLE[i] = { b, que, si: true, x: 1e9, z: 0 }; }
     if (!v.si) { v.si = true; v.b.setEnabled(true); } if (Math.abs(dP.x - v.x) + Math.abs(dP.z - v.z) > 3) { v.b.setTranslation(dP, true); v.b.setRotation(dR, true); } v.b.setNextKinematicTranslation(dP); v.b.setNextKinematicRotation(dR); v.x = dP.x; v.z = dP.z; }
+}
 // los animales que se tienen cerca: donde estan y cuanto ocupan lo dice el dibujo en cada cuadro (mundo/animales/bultos.js). Un cuerpo por lugar de la columna, que se crea la primera vez que hace falta
 const BICHO = new Array(MAXB).fill(null), BA = new Float32Array(MAXB * PORB), vB = { x: 0, y: 0, z: 0 }, qB = { x: 0, y: 0, z: 0, w: 1 }; function bichos() {
   const c = S.cols.bichos; for (let k = 0, o = 0; k < MAXB; k++, o += PORB) { let b = BICHO[k]; const hx = c[o + 4], hubo = BA[o + 4]; if (hx === 0) { if (hubo) { b.b.setEnabled(false); BA[o + 4] = 0; } continue; }
