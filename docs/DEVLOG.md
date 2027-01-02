@@ -2189,10 +2189,10 @@ Facundo pidió cruzar censos, registros y diarios para saber qué había en cada
 
 | | Cantidad |
 |---|---|
-| Negocios y talleres con la manzana documentada | 105 |
-| Aproximados | 51 |
+| Negocios y talleres con la manzana documentada | 104 |
+| Aproximados | 52 |
 | Supuestos: existieron, el lugar lo elegimos | 100 |
-| Manzanas con al menos uno que no es supuesto | 47 de 111 |
+| Manzanas con al menos uno que no es supuesto | 49 de 114 |
 | Oficios de 1778, con la cuadra estimada | 152 |
 
 - **Lo mejor que apareció:** los padrones de extranjeros de 1804, 1807 y 1809 anotan la manzana, y a veces la vereda y el dueño de casa. Dos relojeros en la misma manzana, tres plateros en los cuartos de los Niños Expósitos, dos figones frente al río.
@@ -2202,7 +2202,31 @@ Facundo pidió cruzar censos, registros y diarios para saber qué había en cada
 - **Los supuestos:** Facundo pidió que les eligiéramos lugar a los que se sabe que existían. Van con línea de puntos y cada uno dice el criterio. 59 son pulperías sin nombre.
 - **Para las fachadas:** `negocios.json` trae rubro, dueño, posición, a qué lado mira la puerta y cómo mostraban la mercadería. Sigue sin aparecer el texto de un cartel de 1806.
 
+- **Después del capítulo 96:** al mover las Capuchinas, Santa Catalina y otros lugares, algunos negocios quedaron encima de un atrio o de un edificio. Ahora los que caen ahí se corren solos por la misma vereda. El herrero Egans pasó a la manzana de al lado y a aproximado.
+
 Las fuentes, las deducciones y las dudas están en [comercios-por-manzana.md](referencias/comercios-por-manzana.md).
+
+## 96. Iglesias y plazas, en su manzana
+
+Las iglesias y los huecos de afuera del centro estaban puestos por la esquina donde hoy están o estuvieron, de memoria. Al ponerlos encima de los planos de época, muchos caían enfrente, o a una cuadra. Se movieron trece y se sumaron tres que faltaban: el hospital de los Betlemitas, la plaza de la Concepción y la Plaza Nueva.
+
+![San Telmo y la plaza de Monserrat, en tres planos y en el mapa. En rojo, las iglesias y los conventos](devlog/96-plano.jpg)
+
+**El plano bueno llegó a mitad de camino.** El trabajo se hizo con un dibujo del plano de Giannini publicado en un diario, que alcanzaba para saber la manzana y nada más. Facundo encontró después la copia manuscrita, a color, de 1805: 5.161 puntos de ancho y 52 lugares numerados. Confirmó todos los cambios de manzana, y agregó el contorno de los mataderos del sur con sus tres casillas.
+
+![San Telmo, Monserrat, San Miguel, Santa Catalina, la Casa de Ejercicios y la Plaza Nueva](devlog/96-lugares.jpg)
+
+**Qué cambió, además del lugar:**
+- **Cada iglesia mira a su calle.** Las del campo miraban siempre al este o al sur. Ahora el mapa lo dice (`hacia`).
+- **Seis tienen atrio.** En los planos es una muesca en la manzana. Ahí no va ninguna casa, tapia ni fondo.
+- **Los conventos y hospitales tienen patio.** Antes eran un bloque macizo, o una iglesia de 60 metros de ancho. Son cuatro alas alrededor de un patio, con las casas de las quintas.
+- **Una plaza puede ocupar media manzana,** y la otra mitad tiene casas que dan a la plaza.
+
+Las fuentes, y qué es supuesto, en [lugares.md](referencias/lugares.md). Se mira en [/prototipos/lugares.html](../prototipos/lugares.html): quince lugares, cada uno con sus planos.
+
+**Lo que salió mal.** La primera vez, el centro de la plaza de Monserrat caía justo dentro de la plaza, y el mapa dejaba la manzana entera sin casas. Y en la esquina del atrio de las Capuchinas quedaba un poste blanco de 3,6 metros: era el relleno que tapa las rendijas entre dos casas. Apareció otro igual en San Miguel al abrir el juego entero: al lado de un atrio ya no va relleno.
+
+**Lo que cuesta,** contado sin placa de video: las casas de material del campo pasan de 1.345 a 1.349, los ranchos de 701 a 714 y los triángulos de 587.590 a 606.652 (3 % más). `pruebas/huecos.mjs` (1.942 casas) y `pruebas/alas.mjs` (196 casas de varias alas) no encuentran huecos. Los cuadros por segundo siguen sin medir (tarea 107).
 
 ## 99. Los negocios, desde la calle
 
@@ -2241,11 +2265,70 @@ Facundo pidió las fachadas de las tiendas de la ciudad, "si tenían carteles o 
 
 **Falta medir los cuadros por segundo en una computadora con placa de video.** Con los 256 negocios de la lista, sin una versión para lejos, serían casi 5 millones de triángulos: antes de pasarlo al juego hay que hacerla. También falta la puerta cerrada de noche, que la gente choque contra los mostradores, y seis rubros (tarea 111).
 
-## 100. La interfaz, con el papel de la época
+## 100. Los cactus, iguales de cerca y de lejos
+
+Facundo: "los cactus, cuando me alejo cambian de forma. está bien que se reemplacen por modelos de menos triángulos, pero tienen que lucir igual". Tenía razón, y no era un detalle: a los 19 metros el cerco de tuna se cambiaba por **otra planta**.
+
+![El mismo cerco de tuna, antes y ahora, a 16, 25 y 50 metros](devlog/100-tuna.jpg)
+
+**Qué pasaba.** Eran tres cosas distintas:
+
+- **La tuna.** La versión simple se había sorteado aparte: 61 pencas contra 231, y 27 cm más baja. Tapaba el 63 % de lo que tapa la entera, y su luz era un tercio más baja.
+- **La pita.** Para aligerarla se le sacaban hojas: 117 de cerca, 84 a media distancia y 48 de lejos. Además, las de lejos quedaban casi blancas.
+- **La foto,** que reemplaza a los dos pasando los 120 metros. Estaba iluminada como si fuera la copa redonda de un árbol, así que cada tramo de tres metros tenía una mitad clara y otra oscura. Tampoco respetaba que unos tramos son más altos que otros, y a la tuna le cambiaba el color de tramo en tramo.
+
+**Qué se hizo.** La regla nueva es que de lejos está la planta entera, con cada parte más simple:
+
+- **La tuna** tiene siempre las mismas 231 pencas, en el mismo lugar. Cambia cuántos triángulos lleva cada una: 42 de cerca, 12 a media distancia y 4 de lejos. Las hace `mundo/oeste/taller/tunas.js`.
+- **La pita** conserva todas las hojas, como ya se hacía con las plantas bajas. La hoja de lejos tiene una sola cara, la de abajo, que es la que se ve.
+- **La foto** de un cerco ya no lleva la luz redonda, y tiene el alto y el tono de su tramo.
+- **A cuántos metros cambia cada planta** está ahora en una sola tabla, `HASTA`, en `campo.js`. Antes estaba repartido en `oeste.js`.
+
+![Lo mismo con la pita, a 11, 20 y 35 metros](devlog/100-pita.jpg)
+
+**Los números,** cada versión comparada con la planta entera, vista de costado (`pruebas/siluetas.mjs`):
+
+| Cerco | Versión | Triángulos | Tapa | Luz |
+|---|---|---|---|---|
+| Tuna | Entera | 9.702 | 100 % | 100 % |
+| | Lejos, antes (desde 19 m) | 732 | 63 % | 67 % |
+| | Medio, ahora (desde 13 m) | 2.772 | 100 % | 96 % |
+| | Lejos, ahora (desde 40 m) | 924 | 100 % | 92 % |
+| Pita | Medio, antes | 2.835 | 96 % | 95 % |
+| | Lejos, antes | 273 | 78 % | 241 % |
+| | Medio, ahora (desde 7 m) | 3.507 | 98 % | 106 % |
+| | Lejos, ahora (desde 24 m) | 755 | 97 % | 98 % |
+
+**Lo que cuesta en la placa** (ventana a la vista, 1920 × 922, calidad alta, los dos peores lugares del campo, tres vueltas de cada versión, intercaladas):
+
+| | Antes | Ahora |
+|---|---|---|
+| Donde hay más tuna: cercos y árboles | 2,42 a 2,84 ms | 2,47 a 2,59 ms |
+| Ahí mismo, la escena entera | 7,68 a 8,34 ms | 7,69 a 7,85 ms |
+| Ahí mismo, triángulos de cercos y árboles | 503.155 | 547.723 |
+| Donde hay más pita: cercos y árboles | 3,23 a 3,49 ms | 3,52 a 3,65 ms |
+| Ahí mismo, la escena entera | 9,28 a 9,59 ms | 9,24 a 9,86 ms |
+| Ahí mismo, triángulos de cercos y árboles | 407.760 | 491.698 |
+| Lo que baja el juego | 105,49 MB | 104,95 MB |
+
+Con la tuna no se nota diferencia. Con la pita, en el peor lugar, es un cuarto de milisegundo más, y se repitió en todas las vueltas. Hubo una cuarta vuelta de "antes", la primera de todas, que se descartó: dio más lento todo, también las sombras, que no cambiaron (4,56 ms contra 2,25 a 3,34 en las otras).
+
+**Lo que salió mal.**
+- La primera pita de lejos quedó blanquecina. Había dejado la cara de arriba de las hojas, y mi programa para comparar no lo vio, porque daba vuelta la luz en una planta que en el juego no la da vuelta. Se corrigió el programa y se dejó la cara de abajo.
+- La primera explicación de por qué el cerco se veía marrón desde lejos, que era el color de cada tramo, estaba incompleta. Lo que más pesaba era la luz redonda.
+- El taller completo (`taller.js`) se cambió para usar la tuna nueva, pero no se volvió a correr entero: necesita EZ-Tree. `tunas.mjs` rehace solo la tuna, y las otras 59 mallas de `modelos.bin` quedaron iguales byte por byte.
+
+**Los árboles tienen el mismo problema** (tarea 62) y no se tocaron. Se mira en [/prototipos/cercos.html](../prototipos/cercos.html): dos cercos, como era antes y como es ahora, y la cámara se aleja sola y vuelve.
+
+La primera versión de esa página no se entendía. Tenía tres cercos, una casilla que decía "catalejo" y ninguna pista de qué mirar. Facundo: "no me doy cuenta qué mirar". Una página de prueba tiene que decir arriba de todo qué hay que mirar y qué tendría que pasar.
+
+A Facundo le gustó: "está perfecto, metelo". Entró al juego el 2/1/2027.
+
+## 101. La interfaz, con el papel de la época
 
 Facundo pidió (2/1/2027) un menú de configuración lindo y con la onda del juego, uno de depuración también lindo, pensar qué se ve jugando, y que para teletransportarse se use el mapa en vez de botones. Todo estaba junto en un panel a la izquierda, y abajo había una fila de botones.
 
-![Cómo es hoy](devlog/100-antes.jpg)
+![Cómo es hoy](devlog/101-antes.jpg)
 
 Está en una página aparte, [/prototipos/interfaz.html](../prototipos/interfaz.html), con fotos del juego atrás. **Todavía no está en el juego:** falta que Facundo diga si le gusta.
 
@@ -2259,17 +2342,17 @@ Está en una página aparte, [/prototipos/interfaz.html](../prototipos/interfaz.
 | La hora | Un sol o una luna tallados en madera. Aparece unos segundos cuando cambia la hora o se llega a un lugar, y se va |
 | Depuración (T) | La columna de un plano de ingeniero, con su escala, pero de milisegundos. De carmín, el trabajo; de verde, la espera |
 
-![La pausa](devlog/100-pausa.jpg)
+![La pausa](devlog/101-pausa.jpg)
 
-![La configuración](devlog/100-configuracion.jpg)
+![La configuración](devlog/101-configuracion.jpg)
 
-![Jugando](devlog/100-jugando.jpg)
+![Jugando](devlog/101-jugando.jpg)
 
-![La depuración](devlog/100-depuracion.jpg)
+![La depuración](devlog/101-depuracion.jpg)
 
 **Teletransportarse, desde el mapa.** Se toca un lugar y se elige "Aparecer acá", o Enter. "Ir caminando" deja la marca, como hasta ahora. Se apaga en la depuración, en Cámara; viene prendido.
 
-![El mapa](devlog/100-mapa.jpg)
+![El mapa](devlog/101-mapa.jpg)
 
 **Cómo está hecho.**
 - Las opciones están en una tabla, en `opciones.js`. El cuaderno se arma solo: una opción nueva es un renglón.

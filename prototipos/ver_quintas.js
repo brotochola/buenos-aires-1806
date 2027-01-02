@@ -1,6 +1,7 @@
 // Las quintas con las casas calcadas de nuevo del plano de c. 1800: que lugar, que medida y que forma tiene cada una. El campo, las casas y la luz son los del juego; no hay gente ni casas del centro.
+// lugares.html usa este mismo archivo: ademas trae las casas del centro (centro.js) y muestra, de cada iglesia o plaza, como la dibujan tres planos.
 // ?antes: con las casas de antes (antes/quintas.json, el datos.json del 1/1/2027). Ademas: ?v=esquina&hora=manana&x=&z=&yaw=&pit=&ojo= para pararse en otro lado, y &limpio para sacar el panel
-const URLP = new URLSearchParams(location.search), ANTES = URLP.has('antes');
+const URLP = new URLSearchParams(location.search), SITIOS = document.body.dataset.que === 'lugares', ANTES = !SITIOS && URLP.has('antes');
 if (ANTES) { const pide = globalThis.fetch; globalThis.fetch = (u, o) => pide(String(u).endsWith('oeste/datos.json') ? new URL('antes/quintas.json', import.meta.url) : u, o); }
 import * as THREE from '../src/lib/three.js';
 import { materia, U, RUIDO, tRuido, fotosListas } from '../src/dibujo/materia.js';
@@ -17,9 +18,11 @@ const { ponerOeste } = await import('../mundo/oeste/oeste.js');
 
 const $ = id => document.getElementById(id), num = (k, d) => URLP.has(k) && isFinite(+URLP.get(k)) ? +URLP.get(k) : d, espera = ms => new Promise(r => setTimeout(r, ms));
 // nombre, x, z, giro, inclinacion, altura de los ojos
-const LUGARES = { aire: ['Desde el aire', -420, -980, .5, -.36, 60], ele: ['Una casa en L', -530, -735, -2.26, -.35, 22], u: ['Una casa en U', 215, -1429, 1.57, -.28, 16], patio: ['El patio', -512, -712, -2.4, .05], calle: ['Una calle', -470.5, -765, 3.1, .04], norte: ['Hacia el norte', 1120, -1050, .6, -.4, 70] };
+const LUGARES = SITIOS ? {
+  telmo: ['San Telmo', -1379, 92, 0.3, 0.14, 2.2], monserrat: ['Plaza de Monserrat', -352, -806, .9, -.1, 7], 'monserrat-iglesia': ['Iglesia de Monserrat', -474, -968, -.75, .12, 2.2], concepcion: ['Plaza de la Concepción', -998, -930, 2.34, -0.14, 14], miguel: ['San Miguel', 208, -672, 2.07, 0.16, 2], capuchinas: ['Capuchinas', -206, -530, 0.88, 0.16, 2], nueva: ['Plaza Nueva', 458, -797, 2.05, -.12, 7],
+  lorea: ['Hueco de Lorea', 84, -1400, 0.92, -0.14, 9], piedad: ['La Piedad', 208, -1490, 1.99, 0.14, 2], catalinas: ['Santa Catalina', 990, -155, -2.73, 0.14, 2.2], socorro: ['El Socorro', 1781, -655, 2.37, 0.12, 2.5], ejercicios: ['Casa de Ejercicios', -978, -985, 0.94, -0.26, 15], betlemitas: ['Betlemitas', -722, -30, 2.42, -0.26, 15], convalecencia: ['La Convalecencia', -3075, -1210, 0.86, -0.13, 13], corrales: ['Corrales del Alto', -1790, -700, 1.01, -0.12, 14] } : { aire: ['Desde el aire', -420, -980, .5, -.36, 60], ele: ['Una casa en L', -530, -735, -2.26, -.35, 22], u: ['Una casa en U', 215, -1429, 1.57, -.28, 16], patio: ['El patio', -512, -712, -2.4, .05], calle: ['Una calle', -470.5, -765, 3.1, .04], norte: ['Hacia el norte', 1120, -1050, .6, -.4, 70] };
 const HORAS = { manana: ['Mañana', 8.8, 1.75, 1.42], atardecer: ['Atardecer', 16.9, 1.9, 1.75] }; // hora, CIELO (visor.js) y cuanto se aclara la imagen
-const C = { v: LUGARES[URLP.get('v')] ? URLP.get('v') : 'aire', hora: HORAS[URLP.get('hora')] ? URLP.get('hora') : 'manana' };
+const C = { v: LUGARES[URLP.get('v')] ? URLP.get('v') : Object.keys(LUGARES)[0], hora: HORAS[URLP.get('hora')] ? URLP.get('hora') : 'manana' };
 
 // ---------- como el juego ----------
 const R = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }), LZ = R.domElement; R.info.autoReset = false; document.body.prepend(LZ); atajo(R.getContext());
@@ -47,12 +50,13 @@ const dondeSombra = new THREE.Vector3(1e9, 0, 0); function sombra() {
 
 // ---------- el campo del juego ----------
 const fallas = [], OE = await ponerOeste({ esc, falla: t => { fallas.push(t); console.warn(t); } }); OE.G.visible = true;
+const CENTRO = SITIOS ? await (await import('./centro.js')).ponerCentro({ esc, cambia: () => { R.shadowMap.needsUpdate = true; }, puntos: Object.values(LUGARES).map(l => [l[1], l[2]]) }) : null;
 const afina = () => esc.traverse(o => { if (o.isMesh && o.material?.userData?.hacer) o.material = o.material.userData.fino ??= o.material.userData.hacer(); });
 
 // ---------- el panel ----------
-function usa() { for (const b of document.querySelectorAll('.opciones button')) b.setAttribute('aria-pressed', b.dataset.v === C[b.parentNode.id === 'horas' ? 'hora' : 'v']); const q = new URLSearchParams(location.search); for (const k of ['v', 'hora']) q.set(k, C[k]); for (const k of ['x', 'z', 'yaw', 'pit', 'ojo']) q.delete(k); history.replaceState(null, '', '?' + q); }
+function usa() { for (const b of document.querySelectorAll('.opciones button')) b.setAttribute('aria-pressed', b.dataset.v === C[b.parentNode.id === 'horas' ? 'hora' : 'v']); const q = new URLSearchParams(location.search); for (const k of ['v', 'hora']) q.set(k, C[k]); for (const k of ['x', 'z', 'yaw', 'pit', 'ojo']) q.delete(k); history.replaceState(null, '', '?' + q); if (SITIOS) $('plano').src = `planos/${C.v}.webp`; }
 for (const [id, L, k, hace] of [['lugares', LUGARES, 'v', () => va()], ['horas', HORAS, 'hora', () => luz()]]) $(id).replaceChildren(...Object.entries(L).map(([v, [n]]) => { const b = document.createElement('button'); b.textContent = n; b.dataset.v = v; b.onclick = () => { C[k] = v; hace(); usa(); b.blur(); }; return b; }));
-$('compara').textContent = ANTES ? 'Volver a las casas nuevas' : 'Ver cómo era antes'; $('compara').onclick = () => { const q = new URLSearchParams({ v: C.v, hora: C.hora, x: YO.x.toFixed(1), z: YO.z.toFixed(1), yaw: YO.yaw.toFixed(3), pit: YO.pit.toFixed(3), ojo: YO.ojo }); if (!ANTES) q.set('antes', ''); location.search = q; }; // se carga de nuevo, parado en el mismo lugar
+if (!SITIOS) $('compara').textContent = ANTES ? 'Volver a las casas nuevas' : 'Ver cómo era antes'; if (!SITIOS) $('compara').onclick = () => { const q = new URLSearchParams({ v: C.v, hora: C.hora, x: YO.x.toFixed(1), z: YO.z.toFixed(1), yaw: YO.yaw.toFixed(3), pit: YO.pit.toFixed(3), ojo: YO.ojo }); if (!ANTES) q.set('antes', ''); location.search = q; }; // se carga de nuevo, parado en el mismo lugar
 
 // ---------- caminar y mirar ----------
 const YO = { x: 0, z: 0, yaw: 0, pit: 0, ojo: 1.62 }, teclas = new Set(); let agarra = null;
@@ -64,9 +68,9 @@ function camina(dt) { const T = (a, b) => +(teclas.has(a) || teclas.has(b)), ad 
 
 // ---------- cada cuadro ----------
 const talle = () => { R.setPixelRatio(Math.min(devicePixelRatio, A.puntos)); R.setSize(innerWidth, innerHeight); IMG.mide(LZ.width, LZ.height); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); dondeSombra.x = 1e9; }; addEventListener('resize', talle); talle();
-let t = 0, vistos = 0; function afinaSiFalta() { let n = 0; for (const g of Object.values(OE.grupos)) n += g.children.length; if (n !== vistos) { vistos = n; afina(); } }
-function dibuja(dt) { t += dt; U.t.value = IMG.t.value = num('t', t); camina(dt); cam.updateMatrixWorld(); mirar(cam, LZ.height); if (OE.cuadro(cam, LZ.height, dt)) R.shadowMap.needsUpdate = true; trabaja(); afinaSiFalta(); EST.corre(); sombra(); R.info.reset(); recorta(); repasa(); IMG.escena(); if (IMG.hayContacto) IMG.sombra(); IMG.final(); }
+let t = 0, vistos = 0; function afinaSiFalta() { let n = 0; for (const g of Object.values(OE.grupos)) n += g.children.length; if (CENTRO) n += CENTRO.grupo.children.length; if (n !== vistos) { vistos = n; afina(); } }
+function dibuja(dt) { t += dt; U.t.value = IMG.t.value = num('t', t); camina(dt); cam.updateMatrixWorld(); mirar(cam, LZ.height); if (OE.cuadro(cam, LZ.height, dt)) R.shadowMap.needsUpdate = true; trabaja(); CENTRO?.reparte(cam.position); afinaSiFalta(); EST.corre(); sombra(); R.info.reset(); recorta(); repasa(); IMG.escena(); if (IMG.hayContacto) IMG.sombra(); IMG.final(); }
 const mallas = () => { const L = []; esc.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) L.push([o, m]); if (o.customDepthMaterial) L.push([o, o.customDepthMaterial]); }); return L; };
-va(true); luz(); usa(); camina(0); mirar(cam, LZ.height); OE.cuadro(cam, LZ.height, 0); await fotosListas(); afinaSiFalta(); await EST.prepara(mallas()); do { dibuja(0); await espera(20); } while (EST.cuantos()); await fotosListas(); $('carga').remove(); $('panel').hidden = URLP.has('limpio');
+va(true); luz(); usa(); camina(0); if (CENTRO) { CENTRO.reparte(cam.position); await CENTRO.torcidas.listas(); } mirar(cam, LZ.height); OE.cuadro(cam, LZ.height, 0); await fotosListas(); afinaSiFalta(); await EST.prepara(mallas()); do { dibuja(0); await espera(20); } while (EST.cuantos()); await fotosListas(); $('carga').remove(); $('panel').hidden = URLP.has('limpio');
 let antes = performance.now(), dato = antes, cuadros = 0; globalThis.PROTO = { lista: true, esc, YO, C, R, cam, OE, fallas, va, luz, dibuja, para: () => R.setAnimationLoop(null) };
 R.setAnimationLoop(ahora => { const dt = clamp((ahora - antes) / 1000, 0, .1); antes = ahora; dibuja(dt); cuadros++; if (ahora - dato < 500) return; const n = x => Math.round(x).toLocaleString('es-AR'); $('datos').innerHTML = `<tr><td>Cuadros por segundo</td><td>${n(cuadros * 1000 / (ahora - dato))}</td></tr><tr><td>Triángulos de todo el cuadro</td><td>${n(R.info.render.triangles)}</td></tr>`; dato = ahora; cuadros = 0; });
