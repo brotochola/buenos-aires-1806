@@ -2884,6 +2884,16 @@ Contra la gente no pasa. En primera persona tampoco: la caída arranca con la po
 - **Al levantarse, una pierna pegaba un salto de hasta 80 cm.** El mezclador de three.js no vuelve a escribir un hueso si su animación no cambió, así que la postura del muñeco se sumaba una y otra vez. Ahora se guarda lo que decía la animación.
 - **En el paso de una postura a la otra, un pie se hundía hasta 40 cm.** Ahora se lo sube y se dobla la rodilla.
 
-**Cómo se probó.** Veinticuatro corridas en el prototipo, desde distintos lugares y ángulos, contra un tronco y contra una pared. Chocó en 22; en las otras dos pasó por al lado. En ninguna una mano, un pie o la cabeza se movió más de 12 cm en un paso. `node pruebas/trepar.mjs` tiene ahora tres choques.
+**Cómo se probó.** Veinticuatro corridas en el prototipo, desde distintos lugares y ángulos, contra un tronco y contra una pared. Chocó en 22; en las otras dos pasó por al lado. En ninguna una mano, un pie o la cabeza se movió más de 12 cm en un paso. `node pruebas/trepar.mjs` tiene ahora tres choques y una tapia con tapa.
 
 **Falta medir en la computadora de Facundo.** Mientras no cae, las once piezas están apagadas. Mientras cae, leer las piezas de Rapier crea objetos: son unos pocos por paso, durante un segundo.
+
+### Las manos, en el filo
+
+Facundo mandó una captura trepando una tapia del campo: las manos asomaban por el medio de la tapia y los antebrazos la atravesaban.
+
+![Las manos agarradas del filo de una tapia con tapa, en tres momentos](devlog/111-manos.jpg)
+
+- **La tapia se ve con una tapa que sobresale 8 cm, y para la física era una caja lisa.** El borde que encontraba quedaba 6 cm más adentro que el que se ve. Ahora son dos cajas, la pared y la tapa.
+- **El borde se busca arriba de todo.** Un rayo a 5 cm de la cima mide hasta dónde sobresale una tapa o una cornisa, y las manos van ahí.
+- **Los dedos se cierran sobre el filo.** Antes quedaban como cuando está parado. La muñeca va por afuera, contra la pared, y los dedos pasan por arriba.

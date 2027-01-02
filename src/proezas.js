@@ -34,7 +34,8 @@ export function creaProezas(tabla, { mide, cara, libre, cabe }) {
         const alto = ALTO_MAX + .25 - baja; if (alto > ALTO_MAX || alto < h - .02 || alto < minimo) continue;
         if (!libre(px, y + 1, pz, 0, 1, 0, alto + .35) || !libre(px, y + alto + .2, pz, wx, 0, wz, d + .45)) continue; // un alero, o la pared sigue
         const q = mide(px + wx * (d + .3), y + alto + .2, pz + wz * (d + .3), 0, -1, 0, .45), fino = q < 0 ? 1 : 0, f = fino ? .1 : .27; if (!cabe(px + wx * (d + f), y + alto + .04, pz + wz * (d + f))) continue;
-        B[0] = alto; B[1] = d; B[2] = wx; B[3] = wz; B[4] = fino; B[5] = l; return B; } }
+        /* el filo de arriba puede sobresalir de la pared (una tapa, una cornisa): las manos van ahi */ const filo = mide(px, y + alto - .05, pz, wx, 0, wz, lejos), lejosFilo = filo > 0 && filo < d ? filo : d;
+        B[0] = alto; B[1] = lejosFilo; B[2] = wx; B[3] = wz; B[4] = fino; B[5] = l; return B; } }
     return null;
   }
   // si hay algo a que treparse, empieza. v: a cuanto viene

@@ -5,7 +5,7 @@ const SALE = process.env.SALE; if (SALE) mkdirSync(SALE, { recursive: true });
 const J = await abre({ consulta: 'prototipos/trepar.html', listo: '!!self.__trepar', enPagina: true, tope: 120, ancho: 640, alto: 480 }); let mal = 0; const dice = (si, t) => { if (!si) mal++; console.log((si ? 'bien  ' : 'MAL   ') + t); };
 // al golpear fuerte contra el piso, durante tres o cuatro cuadros el pie puede quedar hasta 5 cm adentro: es lo que tarda en pasar de una postura a la otra
 // prueba: [cuantos segundos, a que alto termina, que movimiento tiene que hacer (QUE, en src/proezas.js; 0: ninguno), a cuanto mira la foto]
-const SOLO = process.argv[2]?.split(','), CASOS = { salto: [3, 0, 0, 1.2], barril: [2.5, .96, 5, .6], baja: [2.5, .9, 5, .6], media: [3, 1.25, 6, .9], alta: [3.6, 2.1, 7, 1.1], altisima: [3.6, 2.55, 7, 1.1], corriendo: [3, 0, 5, 1.15], cae15: [3, 0, 2, 1.45], cae29: [5.5, 0, 4, 1.9], rueda: [4, 0, 3, 1.3], cae64: [6.5, 0, 4, 2.4], arbol: [6, 0, 8, 1.5], dearbol: [6, 0, 8, 1.5], pared: [6, 0, 8, 1.7] };
+const SOLO = process.argv[2]?.split(','), CASOS = { salto: [3, 0, 0, 1.2], barril: [2.5, .96, 5, .6], baja: [2.5, .9, 5, .6], media: [3, 1.25, 6, .9], alta: [3.6, 2.1, 7, 1.1], tapa: [3.6, 1.84, 7, 1], altisima: [3.6, 2.55, 7, 1.1], corriendo: [3, 0, 5, 1.15], cae15: [3, 0, 2, 1.45], cae29: [5.5, 0, 4, 1.9], rueda: [4, 0, 3, 1.3], cae64: [6.5, 0, 4, 2.4], arbol: [6, 0, 8, 1.5], dearbol: [6, 0, 8, 1.5], pared: [6, 0, 8, 1.7] };
 try {
   await J.pg(`__trepar.para(); for (const i of ['panel', 'aviso']) document.getElementById(i).style.display = 'none'`);
   for (const [k, [seg, alto, que, en]] of Object.entries(CASOS)) { if (SOLO && !SOLO.includes(k)) continue;

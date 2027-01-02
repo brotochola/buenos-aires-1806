@@ -25,7 +25,7 @@ def quieto():  # parado, como lo deja la animacion de siempre
         for ch in a['channels']:
             if ch['target']['node']==b: n[ch['target']['path']]=c.g.acc(a['samplers'][ch['sampler']]['output'])[0].astype(float)
         M=np.eye(4);M[:3,:3]=qm(n.get('rotation',[0,0,0,1]));M[:3,3]=n.get('translation',[0,0,0]);W[i]=(W[PA[i]] if PA[i]>=0 else np.eye(4))@M
-    G=W[:,:3,:3];p=W[:,:3,3];return G,dict(cad=p[PEL],R={h:G[IX[h]]@RR[IX[h]].T for h in GIRAN},pie={l:p[IX['foot_'+l]] for l in'lr'},rod={l:p[IX['calf_'+l]]-(p[IX['thigh_'+l]]+p[IX['foot_'+l]])/2 for l in'lr'})
+    G=W[:,:3,:3];p=W[:,:3,3];global QP;QP=p;return G,dict(cad=p[PEL],R={h:G[IX[h]]@RR[IX[h]].T for h in GIRAN},pie={l:p[IX['foot_'+l]] for l in'lr'},rod={l:p[IX['calf_'+l]]-(p[IX['thigh_'+l]]+p[IX['foot_'+l]])/2 for l in'lr'})
 QG,QUIETO=quieto();MANO={h:QG[PA[IX[h]]].T@QG[IX[h]] for h in c.NOM if re.match('hand|index|middle|ring|pinky|thumb',h)}
 def corre(p,d): return dict(cad=p['cad']+d,R=p['R'],rod=p['rod'],pie={l:v+d for l,v in p['pie'].items()})
 def funde(a,b,u):
@@ -94,9 +94,19 @@ def bracea(t,p):  # cayendo: los brazos hacen el molinete y las piernas buscan e
         for h in('upperarm_','lowerarm_'): R[h+l]=q@R[h+l]
         w=np.sin(a+(0 if l=='l' else np.pi));pie[l]=p['pie'][l]+[0,.07+.06*np.cos(a+(0 if l=='l' else np.pi)),.17*w];rod[l]=p['rod'][l]+[0,0,.05]
     return {**p,'R':R,'pie':pie,'rod':rod}
-def prendido(tc,ts,dobla):  # las manos en el borde, de tc a ts. dobla(t): 1 colgado, 0 apoyado de arriba
-    def f(t): w=np.clip((t-tc+.10)/.10,0,1)*np.clip((ts-t)/.18,0,1);w=w*w*(3-2*w);q=dobla(t);return {l:(w,np.array([sg*.25,.045-.085*q,.03-.07*q]),q) for l,sg in(('l',1),('r',-1))}
-    return f
+AGARRE={}
+def prendido(tc,ts,dobla,nom):  # las manos en el borde, de tc a ts. dobla(t): 1 colgado, 0 apoyado de arriba
+    def f(t): w=np.clip((t-tc+.10)/.10,0,1)*np.clip((ts-t)/.18,0,1);w=w*w*(3-2*w);q=dobla(t);return {l:(w,np.array([sg*.25,.045-.13*q,.03-.066*q]),q) for l,sg in(('l',1),('r',-1))}
+    AGARRE[nom]=f;return f
+def prension():  # los dedos cerrados sobre un filo: cuanto se dobla cada uno en la palma. Colgado, la mano va contra la pared y los dedos pasan por arriba del borde y se apoyan
+    D={}
+    for h in c.NOM:
+        m=re.match('(index|middle|ring|pinky)_0([123])_([lr])$',h)
+        if not m: continue
+        l=m[3];de=QP[IX['middle_01_'+l]]-QP[IX['hand_'+l]];pal=np.cross(de,QP[IX['index_01_'+l]]-QP[IX['pinky_01_'+l]])*(1 if l=='l' else -1);eje=QG[PA[IX[h]]].T@nz(np.cross(de,pal));ya=0
+        if m[2]=='1': v=nz(QP[IX[h.replace('_01_','_02_')]]-QP[IX[h]]);ya=np.degrees(np.arctan2(v@nz(pal),v@nz(de)))  # lo que ya esta doblado parado
+        D[h]=np.round(cuat((exp(eje*np.radians((66-ya,0,0)[int(m[2])-1]))@QG[PA[IX[h]]].T@QG[IX[h]])[None])[0],4).tolist()
+    return D
 borde=lambda H:lambda z:0. if z>-.03 else -H
 def al(D): x=[d[0] for d in D];y=[d[1] for d in D];return lambda t:float(np.interp(t,x,y))
 HACE={
@@ -109,17 +119,18 @@ HACE={
  'Repone':lambda:hace([(0,ALZA,232,(0,0,.35)),(.25,ALZA,238,(0,0,.35)),(1.15,ALZA,410,(0,0,.35)),(1.5,ALZA,478,(0,0,.35)),(1.95,None,0,(0,0,0))]),
  'Reponearriba':lambda:hace([(0,ESPALDA,84,(0,0,0)),(.25,ESPALDA,110,(0,0,0)),(.85,ESPALDA,230,(0,0,0)),(1.35,ESPALDA,330,(0,0,0)),(1.75,ESPALDA,410,(0,0,0)),(2.35,ESPALDA,540,(0,0,0)),(2.8,ESPALDA,640,(0,0,0)),(3.2,None,0,(0,0,0))]),
  'Sube':lambda:hace([(0,BRINCA,52,(0,-.7,.10)),(.27,BRINCA,92,(0,-.7,.10)),(.41,CAE,1280,(0,0,.38),.10),(.50,CAE,1292,(0,0,.38),.14),(.80,None,0,(0,0,.42))],piso=borde(.7),raiz=-.7),
- 'Trepa':lambda:hace([(0,None,0,(0,-1.25,-.42)),(.13,CAE,1280,(0,-1.25,-.55),.12),(.40,TREPA,1815,(0,0,.05)),(.66,TREPA,1722,(0,0,.05)),(1.0,ALZA,402,(0,0,.34)),(1.22,ALZA,450,(0,0,.34)),(1.55,None,0,(0,0,.30))],piso=borde(1.25),manos=prendido(.34,1.10,al([(0,.5),(.35,0)])),raiz=-1.25),
- 'Cuelga':lambda:hace([(0,None,0,(0,-2.2,-.40)),(.14,CAE,1280,(0,-2.2,-.50),.16),(.36,CUELGA,1040,(0,-2.04,-.33)),(.50,CUELGA,1046,(0,-2.04,-.33)),(.98,TREPA,1862,(0,-.62,.12)),(1.32,TREPA,1812,(0,0,.05)),(1.58,TREPA,1722,(0,0,.05)),(1.92,ALZA,402,(0,0,.34)),(2.14,ALZA,450,(0,0,.34)),(2.47,None,0,(0,0,.30))],piso=borde(2.2),manos=prendido(.34,2.02,al([(0,1),(.7,1),(1.15,.25),(1.3,0)])),raiz=-2.2),
+ 'Trepa':lambda:hace([(0,None,0,(0,-1.25,-.42)),(.13,CAE,1280,(0,-1.25,-.55),.12),(.40,TREPA,1815,(0,0,.05)),(.66,TREPA,1722,(0,0,.05)),(1.0,ALZA,402,(0,0,.34)),(1.22,ALZA,450,(0,0,.34)),(1.55,None,0,(0,0,.30))],piso=borde(1.25),manos=prendido(.34,1.10,al([(0,.5),(.35,0)]),'Trepa'),raiz=-1.25),
+ 'Cuelga':lambda:hace([(0,None,0,(0,-2.2,-.40)),(.14,CAE,1280,(0,-2.2,-.50),.16),(.36,CUELGA,1040,(0,-2.04,-.33)),(.50,CUELGA,1046,(0,-2.04,-.33)),(.98,TREPA,1862,(0,-.62,.12)),(1.32,TREPA,1812,(0,0,.05)),(1.58,TREPA,1722,(0,0,.05)),(1.92,ALZA,402,(0,0,.34)),(2.14,ALZA,450,(0,0,.34)),(2.47,None,0,(0,0,.30))],piso=borde(2.2),manos=prendido(.34,2.02,al([(0,1),(.7,1),(1.15,.25),(1.3,0)]),'Cuelga'),raiz=-2.2),
 }
 if __name__=='__main__':
     RAIZ_=RAIZ;tabla={'fps':FPS,'huesos':HUESOS,'hace':{}};datos=[];o=0;VER={}
+    tabla['prension']=prension()
     for nom,f in HACE.items():
         print(nom);R,P,O=f();n=len(R);VER[nom]=(P,O);Ro=np.stack([R[:,0]]*1);Q=np.stack([cuat(np.swapaxes(R[:,PA[i]],1,2)@R[:,i]) for i in(IX[h] for h in HUESOS)],1)
         for k in range(1,n): Q[k]*=np.where((Q[k]*Q[k-1]).sum(-1,keepdims=True)<0,-1,1)
         pel=np.einsum('fji,fj->fi',R[:,0],P[:,PEL]-np.stack([0*O[:,0],O[:,0],O[:,1]],1)-P[:,0]);assert np.abs(pel).max()<2
         if nom.startswith('Repone'): a,b=P[0,PEL],P[0,IX['head']];tabla.setdefault('acostado',{})[nom]=[round(float(v),3) for v in(a[0],a[1],a[2],np.arctan2(b[0]-a[0],b[2]-a[2]))]  # donde esta la cadera al empezar, y hacia donde la cabeza
-        tabla['hace'][nom]=dict(n=n,o=o,**({} if not O.any() else dict(raiz=np.round(O,3).reshape(-1).tolist())),**({} if nom in('Jump_Run_Loop','Cae') else dict(ojo=np.round(P[:,IX['head'],1]-O[:,0]-RP[IX['head'],1],2).tolist())));b=np.concatenate([np.round(Q.reshape(-1)*32767),np.round(pel.reshape(-1)*16384)]).astype('<i2');datos.append(b);o+=len(b)
+        ag=AGARRE.get(nom);tabla['hace'][nom]=dict(n=n,o=o,**({} if ag is None else dict(agarra=[round(float(ag(i/FPS)['l'][0]*ag(i/FPS)['l'][2]),2) for i in range(n)])),**({} if not O.any() else dict(raiz=np.round(O,3).reshape(-1).tolist())),**({} if nom in('Jump_Run_Loop','Cae') else dict(ojo=np.round(P[:,IX['head'],1]-O[:,0]-RP[IX['head'],1],2).tolist())));b=np.concatenate([np.round(Q.reshape(-1)*32767),np.round(pel.reshape(-1)*16384)]).astype('<i2');datos.append(b);o+=len(b)
     tabla['reposo']={h:[*np.round(RP[IX[h]],4).tolist(),*np.round(cuat(RR[IX[h]][None])[0],5).tolist()] for h in('pelvis','spine_01','spine_02','spine_03','neck_01','head',*[b+l for l in('_l','_r') for b in('upperarm','lowerarm','hand','thigh','calf','foot','ball')])}  # el cuerpo de frente y con los brazos abiertos, para el muñeco
     open(os.path.join(RAIZ_,'proezas.json'),'w').write(json.dumps(tabla,separators=(',',':')));open(os.path.join(RAIZ_,'proezas.bin'),'wb').write(np.concatenate(datos).tobytes());print('proezas.bin',round(o*2/1024),'KB')
     if os.environ.get('VER'): np.save(os.environ['VER'],{'NOM':c.NOM,'PA':PA,**VER},allow_pickle=True)
