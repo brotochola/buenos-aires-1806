@@ -68,8 +68,7 @@ Anotado el 1/1/2027 a pedido de Facundo. **No se empieza ninguna hasta que él l
 
 | # | Qué se ve mal | Está listo cuando |
 |---|---|---|
-| 108 | **Iglesias, plazas y otros lugares corridos** según Cerviño y Giannini: San Telmo, Santa Catalina, San Miguel, Monserrat, Lorea, la Convalecencia, la Casa de Ejercicios, las Capuchinas, el Socorro y los Corrales del Alto. Faltan la plaza de la Concepción, la Plaza Nueva y los Betlemitas ([informe](https://claude.ai/artifact/1TpEvY9EBshaXxmFZeSY5H)). **No se empieza hasta que Facundo lo diga** | Están en la manzana que dicen los planos |
-| 109 | **El bajo del norte,** del Retiro a la Recoleta, y las calles de árboles de las quintas grandes, como en los planos (mismo informe). **No se empieza hasta que Facundo lo diga** | Están las quintas al pie de la barranca, el camino y el bañado |
+| 109 | **El bajo del norte,** del Retiro a la Recoleta, y las calles de árboles de las quintas grandes, como en los planos ([informe](https://claude.ai/artifact/1TpEvY9EBshaXxmFZeSY5H)). Facundo dijo que sí el 2/1/2027: un PR para cada cosa | Están las quintas al pie de la barranca, el camino y el bañado |
 | 24 | **Aduana, Coliseo, Consulado y Casa de la Virreina,** sin comparar con imágenes | Se corrigieron mirando las imágenes de la tarea 7 |
 | 31 | **Las paredes de la pulpería de campo,** por dentro, tienen manchas cuadradas de revoque caído | Las manchas tienen bordes irregulares, como en la plaza |
 
