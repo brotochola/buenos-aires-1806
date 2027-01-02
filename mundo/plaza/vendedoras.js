@@ -19,13 +19,14 @@ export const GRITOS = {
   zapallos: ['¡El zapallo no es una pelota!', '¡Mis zapallos!', '¿Sabe lo que pesa traer un zapallo?'],
 };
 const ESPERA = 0, QUEJA = 1, LEVANTA = 2, GRITA = 3, AMENAZA = 4, LAMENTA = 5, SIENTA = 6, CLIP = ['Vende_Espera', 'Vende_Queja', 'Vende_Levanta', 'Vende_Grita', 'Vende_Amenaza', 'Vende_Lamenta', 'Vende_Sienta'];
+const BRONCA = [0, .7, 1, 1, 1, .75, .75]; // que cara pone en cada uno
 const DURA = [0, 2.5, SUBE - .08, 2.6, 2.6, 3.0, BAJA], { hypot, atan2, sin, cos, max, min, exp, PI } = Math;
 export const LUGARES = 3; // cuantos gritos se leen a la vez
 
 // L: [{ x, y, z, g, que, id, q }]. grita({ i, texto, id }): aparece uno; sin texto, se va
 export function ponVendedoras({ V, L, grita = () => { } }) {
   const al = semilla(1822), uno = l => l[Math.floor(al() * l.length)], tt = new THREE.Vector3(), LETRA = Array.from({ length: LUGARES }, () => ({ de: null, t: 0, p: new THREE.Vector3() }));
-  const T = L.map((v, n) => { const s = V.extra(v.q, 'Vende_Espera'); s.sinManto = true; s.i = n; s.j = v.abajo ?? (n * 2 + 1) % 5; s.caja.position.set(v.x, v.y, v.z); s.caja.rotation.y = v.g; s.px = v.x; s.pz = v.z; s.id = v.id; return { v, s, n, e: ESPERA, t: al() * 9, dano: -1, furia: 0, veces: 0, ofrece: 0, gira: v.g, mira: null, tMira: 0, ult: '' }; });
+  const T = L.map((v, n) => { const s = V.extra(v.q, 'Vende_Espera'); s.sinManto = true; s.enojo = 0; /* cuanto se le nota en la cara, de 0 a 1 (vestuario.js) */ s.i = n; s.j = v.abajo ?? (n * 2 + 1) % 5; s.caja.position.set(v.x, v.y, v.z); s.caja.rotation.y = v.g; s.px = v.x; s.pz = v.z; s.id = v.id; return { v, s, n, e: ESPERA, t: al() * 9, dano: -1, furia: 0, veces: 0, ofrece: 0, gira: v.g, mira: null, tMira: 0, ult: '' }; });
   const PASO = new THREE.Vector3(); // la cabeza del que juega, para mirarlo
   function pasa(w, e) { w.e = e; w.t = 0; V.gesto(w.s, CLIP[e]); }
   function dice(w, lista, dura = 2.6) { let x = null; for (const l of LETRA) if (l.de === w) x = l; for (const l of LETRA) if (!x && !l.de) x = l; if (!x) return; let t = uno(lista); if (t === w.ult) t = uno(lista); w.ult = t; x.de = w; x.t = dura; grita({ i: LETRA.indexOf(x), texto: t, id: w.v.id }); }
@@ -43,6 +44,7 @@ export function ponVendedoras({ V, L, grita = () => { } }) {
         else if (w.furia > .5 && cerca) { pasa(w, w.e === GRITA && al() < .65 ? AMENAZA : GRITA); dice(w, al() < .35 ? GRITOS[w.v.que] : w.veces > 1 && al() < .5 ? GRITOS.otra : GRITOS.bronca); } else { pasa(w, LAMENTA); dice(w, GRITOS.lamento, 3); w.mira = null; } }
       // parada se da vuelta hacia el que le hizo eso; para sentarse vuelve a mirar su manta
       const quiere = (w.e === GRITA || w.e === AMENAZA) && yo && lejos < 30 ? atan2(yo.x - w.v.x, yo.z - w.v.z) : w.v.g, g = w.gira, a = atan2(sin(quiere - g), cos(quiere - g)); if (Math.abs(a) > .002) { w.gira = g + max(-2.6 * dt, min(2.6 * dt, a * (1 - exp(-dt * 5)))); s.caja.rotation.y = w.gira; } }
+    for (const { s, e } of T) { const a = BRONCA[e], d = a - s.enojo; s.enojo += d > 0 ? d * (1 - exp(-dt * 9)) : max(d, -dt * .05); } // la cara se pone de golpe y se va despacio: ya sentada, sigue con el ceño fruncido un rato
     for (let i = 0; i < LUGARES; i++) { const l = LETRA[i]; if (!l.de) continue; l.t -= dt; if (l.t <= 0 || l.de.s.fuera) { l.de = null; grita({ i }); continue; } const s = l.de.s; V.donde(s, 'head', tt); const c = cos(l.de.gira), n = sin(l.de.gira), k = s.caja.scale.x; l.p.set(l.de.v.x + (tt.x * c + tt.z * n) * k, l.de.v.y + tt.y * k + .34, l.de.v.z + (tt.z * c - tt.x * n) * k); hay = true; }
     return hay;
   }

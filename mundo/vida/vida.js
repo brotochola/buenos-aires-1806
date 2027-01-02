@@ -77,14 +77,14 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
     return { clips, multitud, libres };
   }
   const prenda = (q, n, i, j) => n === 'manto' ? { manto: MANTO[q][i] } : n === 'abajo' ? { tinte: ABAJO[q][j], pollera: MUJERES.includes(q) } : /^piel/.test(n) ? { cara: caras[q], tinte: PIEL[q] } : { pollera: MUJERES.includes(q) };
-  const tela = (q, n, m, i, j) => mat(q, m, prenda(q, n, i, j), n === 'manto' ? i : n === 'abajo' ? j : '');
+  const tela = (q, n, m, i, j, vende) => mat(q, m, prenda(q, n, i, j), n === 'manto' ? i : n === 'abajo' ? j : vende && /^(piel|pelo_ceja|pelo_pest)/.test(n) ? 'enojo' : ''); // la cara que se enoja lleva su propio material: el programa de la placa es otro
   // los que montan llevan la misma ropa. color: un numero, que elige el poncho o el rebozo y el pantalon o la pollera
   const deLista = (L, k) => L[k % L.length], ropaDe = (q, pieza, m, color, lejos) => materiaGente(m, lejos ? { lejos: true } : pieza === 'piernas' ? { tinte: PIEL[q] } : prenda(q, m.name, color % MANTO[q].length, color % ABAJO[q].length)), tintesDe = (q, color) => [deLista(MANTO[q], color), deLista(ABAJO[q], color)];
   // la tela que se mueve sola es de cada cuerpo y solo cambia de color; las demas prendas se comparten
-  const pinta = (cu, q, i, j) => { for (const [n, os] of Object.entries(cu.P)) for (const o of os) { if (o.userData.tiñe) o.userData.tiñe.copy(n === 'manto' ? MANTO[q][i] : ABAJO[q][j]); else o.material = tela(q, n, o.userData.m, i, j); } };
-  function viste(cu, s) { pinta(cu, s.q, s.i, s.j); for (const o of cu.P.manto || []) o.visible = !s.sinManto; ROPA.empieza(cu, s); cu.mz.stopAllAction(); cu.ac[s.clip].reset().play(); cu.r.visible = s.ve; s.cu = cu; }
+  const pinta = (cu, q, i, j, vende) => { for (const [n, os] of Object.entries(cu.P)) for (const o of os) { if (o.userData.tiñe) o.userData.tiñe.copy(n === 'manto' ? MANTO[q][i] : ABAJO[q][j]); else o.material = tela(q, n, o.userData.m, i, j, vende); } };
+  function viste(cu, s) { pinta(cu, s.q, s.i, s.j, s.sinManto); for (const o of cu.P.manto || []) o.visible = !s.sinManto; ROPA.empieza(cu, s); cu.mz.stopAllAction(); cu.ac[s.clip].reset().play(); cu.r.visible = s.ve; s.cu = cu; }
   // los cuerpos de cerca, vestidos: para compilar sus materiales y subir sus fotos antes de que alguien se acerque
-  const probador = () => { for (const q in tipos) for (const cu of tipos[q].libres) pinta(cu, q, 0, 0); };
+  const probador = () => { for (const q in tipos) tipos[q].libres.forEach((cu, n) => { const vende = n === 1 && !!cu.ropa?.cara.length; pinta(cu, q, 0, 0, vende); if (vende) ROPA.empieza(cu, { sinManto: true }), ROPA.termina(cu); }); }; // el segundo va como las que venden
   function suelta(s) { ROPA.termina(s.cu); s.cu.r.visible = false; tipos[s.q].libres.push(s.cu); s.cu = null; }
 
   // un cuerpo aparte, siempre con esqueleto: para los que se quedan en su lugar con una postura propia (ver parroquianos.js)
@@ -147,7 +147,7 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
       if (!s.ve) continue;
       if (s.cu) { const { r, mz, ac } = s.cu; r.puesto = false; r.position.copy(s.caja.position); r.quaternion.copy(s.caja.quaternion); r.scale.copy(s.caja.scale); if (s.paso) { s.paso.pone(ac, T); mz.update(0); (s.cu.pies ??= creaPies(r))(dT, s.paso.w.Idle_Loop, s.paso.enAire); (s.cu.faldon ??= creaFaldon(r))(dT, soplo); continue; }
         const cu = T * FPS * s.vel + s.fase; if (s.mz < 1) { s.mz = Math.min(1, s.mz + dt * 3); const a = ac[s.antes], k = tipos[s.q].clips[s.antes]; a.enabled = true; a.play().setEffectiveWeight(1 - s.mz); a.time = ((cu - s.fase + s.faseA) % k.n) / FPS; if (s.mz === 1) a.stop(); }
-        ac[s.clip].setEffectiveWeight(s.mz); ac[s.clip].time = (cu % s.k.n) / FPS; for (const h of s.cu.cz || []) if (h.userData.quieto) h.quaternion.copy(h.userData.quieto); mz.update(0); if (s.habla || s.mira || s.cab[0] || s.cab[1]) cabeza(s, dt, ojo); if (s.cu.ropa) { r.updateMatrixWorld(true); r.puesto = true; ROPA.cuelga(s, dt, hora); } continue; }
+        ac[s.clip].setEffectiveWeight(s.mz); ac[s.clip].time = (cu % s.k.n) / FPS; for (const h of s.cu.cz || []) if (h.userData.quieto) h.quaternion.copy(h.userData.quieto); mz.update(0); if (s.habla || s.mira || s.cab[0] || s.cab[1]) cabeza(s, dt, ojo); if (s.cu.ropa) { s.cu.ropa.bronca[0] = s.enojo || 0; r.updateMatrixWorld(true); r.puesto = true; ROPA.cuelga(s, dt, hora); } continue; }
       anota(t.multitud[s.d < A.genteSimple ? 0 : s.d < MOTA ? 1 : 2], s); }
     for (const q of CUERPOS) for (const I of tipos[q].multitud) { const n = I.count, u = I.userData; I.visible = n > 0 && !u.doble; if (!n) continue; envia(I.instanceMatrix, n); envia(u.an, n); envia(u.co, n); envia(u.ba, n); }
   }
