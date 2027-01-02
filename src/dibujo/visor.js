@@ -31,7 +31,9 @@ import { trabaja, reparte, cede, ritmo, obras, preparado, noVa } from './detalle
 import { nivelAgua } from '../../mundo/oeste/relieve.js';
 import { ponerHabitantes } from '../../mundo/oeste/habitantes.js';
 import { ponerSueltos } from '../../mundo/animales/sueltos.js';
+import { losQueAsustan } from '../../mundo/animales/asustan.js';
 import { ponerGallinas } from '../../mundo/animales/gallinas.js';
+import { ponerPalomas, bajaLugares } from '../../mundo/animales/palomas.js';
 import { recorre } from '../../mundo/oeste/choques.js';
 import { ponerMarca } from './marca.js';
 import { A, AJUSTES, calcula } from '../ajustes.js';
@@ -633,7 +635,7 @@ function trastos() {
   for (const [x, z] of [[-50, 60], [34, 60], [-41, 66]]) for (let k = 0; k < 6; k++) { const [a, b] = cerca(x, z, 3.6); pon(['cajon', 'barrica', 'soga', 'canasta', 'tinaja', 'trigo'][k], a, b, 1, k === 5 ? .08 : 0, k === 5 ? 1.4 : 0); }                                      // carga bajada de las carretas
   pon('carreton', 46, 33, 1, 0, 0, 2.4); pon('carreton', -60.5, 24, 1, 0, 0, .6); pon('galera', 62, -34, 1, 0, 0, 0); pon('escoba', -61.2, 12.5, 1, 0, .22, 1.2);
   let n = 0; for (let i = 0; i < 4000 && n < 26; i++) { const x = -66 + az() * 140, z = 40 + az() * 46; if (choca(x, z) || dFuerte(x, z) < 6) continue; n++; pon(['craneo', 'canasta', 'soga', 'balde', 'craneo', 'barrica', 'tronco'][n % 7], x, z, .7 + az() * .3, 0, n % 7 === 4 ? 1.3 : (az() - .5) * .3); }                      // basura suelta en la plaza chica
-  V.gallinas.plaza = [[27, 27.5, 3, 7], [-47, 43, 3, 6], [-20, 26, 3, 4]]; for (const [x, z, k] of [[-12, 26, 9], [20, 46, 8], [10, -40, 10]]) for (let i = 0; i < k; i++) { const [a, b] = cerca(x, z, 2.6); V.sueltos.pon('paloma_barrada', esc, a, b, 3); }
+  V.gallinas.plaza = [[27, 27.5, 3, 7], [-47, 43, 3, 6], [-20, 26, 3, 4]];
   for (const [x, z, k] of [[-20, 32, 3], [24, 30, 2], [-49, 37, 2], [-60, 8, 2]]) for (let i = 0; i < k; i++) { const [a, b] = cerca(x, z, 5); V.sueltos.pon('rata', esc, a, b, 7, 'olfatea'); } // de noche salen las ratas: «la gran plaga», dice Gillespie (p. 120)
   for (const k in L) { const o = V.objetos[k], M = new THREE.InstancedMesh(o.geometry, o.material, L[k].length), e = new THREE.Euler(); L[k].forEach((l, i) => { v0.set(l[0], l[1], l[2]); qt.setFromEuler(e.set(l[5], l[3], 0, 'YXZ')); v1.setScalar(l[4]); M.setMatrixAt(i, mt4.compose(v0, qt, v1).multiply(o.matrixWorld)); }); M.castShadow = M.receiveShadow = true; { const g = o.geometry; g.computeBoundingSphere(); const b = g.boundingSphere; M.userData.mueve = (b.center.length() + b.radius) * o.matrixWorld.getMaxScaleOnAxis() * Math.max(...L[k].map(l => l[4])); } M.computeBoundingSphere(); esc.add(M);
     { M.frustumCulled = false; M.instanceMatrix.setUsage(THREE.DynamicDrawUsage); porVista(M); const F = new THREE.InstancedMesh(o.userData.lejos, o.material, L[k].length); F.castShadow = F.receiveShadow = true; F.userData.mueve = M.userData.mueve; F.frustumCulled = false; F.instanceMatrix.setUsage(THREE.DynamicDrawUsage); esc.add(F); porVista(F); CERCANOS.push({ M, F, ocupa: M.userData.mueve, quieta: 0, todas: M.instanceMatrix.array.slice(), n: L[k].length, r: /barril|barrica|cajon|carreton|galera|fogon/.test(k) ? 95 : 55 }); }
@@ -657,10 +659,10 @@ const CUZCOS = []; let tCuzco = 0; function cuzcos(dt) {
   if (!CIUDAD || (tCuzco += dt) < .4) return; tCuzco = 0; const b = CUZCOS.shift(); if (!b) return; CUZCOS.push(b); const c = cam.position; if (Math.hypot(b.x - c.x, b.z - c.z) < 150) return;
   const q = enUnaCalle(CIUDAD.calles, c.x, c.z, 45, 135); if (!q) return; cam.getWorldDirection(v1); const d = Math.hypot(q[0] - c.x, q[1] - c.z); if (d < 110 && ((q[0] - c.x) * v1.x + (q[1] - c.z) * v1.z) / d > .3) return; b.b.caja.position.set(q[0], piso(...q), q[1]); V.sueltos.muda(b, ...q);
 }
-// lo que una gallina no atraviesa, ademas de las paredes: los puestos, las carretas paradas, los barriles, y en el campo lo mismo que frena al que camina
+// lo que una gallina o una paloma no atraviesa, ademas de las paredes: los puestos, las carretas paradas, los barriles, y en el campo lo mismo que frena al que camina
 function estorbos(x, z, r, caja, tronco) { for (const L of [FIJOS, CIUDAD?.fijos ?? []]) for (const f of L) if (Math.hypot(f[0] - x, f[2] - z) < r + 4) caja(f[0], f[1], f[2], f[3], f.slice(4, 10)); for (const L of [TRONCOS, CIUDAD?.troncos ?? []]) for (const t of L) if (Math.hypot(t[0] - x, t[2] - z) < r) tronco(t[0], t[1], t[2], t[3]); for (const { fis: { p, h } } of SUELTAS) if (Math.hypot(p[0] - x, p[2] - z) < r) tronco(p[0], p[1], p[2], Math.max(h[0], h[2])); if (OE) recorre(x, z, r, caja, tronco); if (!enMalla(x - r, z - r) || !enMalla(x + r, z + r)) CIUDAD?.muros(x, z, r, caja); }
-let cuelga = null; async function poblar(cuerpos) {
-  V = await cuerpos; V.sueltos = ponerSueltos({ F: V.fauna, piso, libre: (x, z) => !choca(x, z) }); V.gallinas = ponerGallinas({ F: V.fauna, esc, personas: [V.S, V.EXTRA], alto: sueloMalla, choca: (x, z) => enMalla(x, z) && choca(x, z), estorbos }); V.grupo.visible = false; /* aparecen todos juntos y vestidos: ver gente(), abajo */ esc.add(V.grupo);
+let cuelga = null; async function poblar(cuerpos, techos) { // techos: lugares.bin, de las palomas
+  V = await cuerpos; V.sueltos = ponerSueltos({ F: V.fauna, piso, libre: (x, z) => !choca(x, z) }); V.asustan = losQueAsustan({ F: V.fauna, personas: [V.S, V.EXTRA] }); V.gallinas = ponerGallinas({ F: V.fauna, esc, asustan: V.asustan, alto: sueloMalla, choca: (x, z) => enMalla(x, z) && choca(x, z), estorbos }); V.grupo.visible = false; /* aparecen todos juntos y vestidos: ver gente(), abajo */ esc.add(V.grupo);
   puerto.onmessage = ({ data: d }) => d.t === 'telas' && V.ropa.enchufa(d.L); puerto.postMessage(V.ropa.moldes()); // la ropa de los de cerca la mueve la fisica
   const pone1 = (s, x, z, g) => { s.caja.position.set(x, piso(x, z), z); s.caja.rotation.y = g; return s; }, az2 = L => L[Math.floor(azar() * L.length)], P = Math.PI;
   for (const v of VECINOS) { const s = V.persona(v.q, 'Idle_Loop', { rol: 'vecino', i: v.i, j: v.j }), [x, z, g] = v.rutina[1]; pone1(s, x, z, g); s.id = v.id; s.caja.scale.setScalar(1); }
@@ -691,6 +693,7 @@ let cuelga = null; async function poblar(cuerpos) {
   V.forastero(); dice('gente', { lista: HABLAN.map(({ id, n, q, rol, que }) => ({ id, n, q, rol, que })) }); turno(); V.deNoche(prende > .02);
   puerto.postMessage({ t: 'vida', gente: [...V.S.map(s => ({ id: s.id, rol: s.rol, farol: s.farol, calle: s.calle, x: s.caja.position.x, y: s.caja.position.y, z: s.caja.position.z, g: s.caja.rotation.y, boyero: s.boyero, v: V.paso(s, 'Walk_Loop'), ...s.ruta })), ...JINETES.map(j => j.fis)], fijos: FIJOS, troncos: TRONCOS, fondos: { fijos: CIUDAD.fijos, troncos: CIUDAD.troncos }, carro: CARRO.fis, cosas: SUELTAS.map(c => c.fis) });
   if (OE) { esc.add(DEL_CAMPO); await cede(); HAB = await ponerHabitantes({ esc: DEL_CAMPO, V, halo, avisa: L => puerto.postMessage({ t: 'viajan', L }), ladra: (x, z, i, h) => { const dx = x - cam.position.x, dz = z - cam.position.z, d = Math.hypot(dx, dz); dice('ladra', { d, lado: d > .5 ? (dx * Math.cos(lis.yaw) - dz * Math.sin(lis.yaw)) / d : 0, i, h }); } }); V.deNoche(prende > .02); }
+  await cede(); V.palomas = await ponerPalomas({ F: V.fauna, esc, asustan: V.asustan, piso: sueloMalla, estorbos, datos: techos }); // al final, cuando ya esta todo lo que no atraviesan
 }
 async function gente() { V.probador(); await estrena(V.grupo, 1); V.grupo.visible = true; }
 // ---------- lo que la gente lleva encima: canasto en la cabeza de dia, farol en la mano de noche ----------
@@ -745,7 +748,7 @@ function vive(dt) { // cada cosa va a donde dice la fisica, a mitad de camino en
   tP += dt; for (const { M, L, o } of PICAN) { if (M.boundingSphere.center.distanceTo(cam.position) > 90) continue; const e = new THREE.Euler(); L.forEach((l, i) => { const k = Math.sin(tP * (.5 + (i % 5) * .09) + i * 2.4), c = k > .25 ? Math.max(0, Math.sin(tP * 7 + i)) * .55 : 0; v0.set(l[0], l[1], l[2]); qt.setFromEuler(e.set(c, l[3] + Math.sin(tP * .21 + i * 3) * .7, 0, 'YXZ')); v1.setScalar(l[4]); M.setMatrixAt(i, mt4.compose(v0, qt, v1).multiply(o.matrixWorld)); }); M.instanceMatrix.needsUpdate = true; }
   if (V.propio) { // el cuerpo propio: vida.js mezcla los pasos segun la velocidad
     const s = V.propio; s.caja.position.set(YO.p.x, YO.pie, YO.p.z); V.anda(s, dt, entre('yo', 1), ACT.yo[2], giro('yo', 0)); s.fuera = !YO.va; s.sombra = YO.t < .02 || cam.position.distanceTo(YO.p) < .85; }
-  HAB?.cuadro(cam.position, dt, YO.p, E.dios || E.orbita, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), prende > .02); etapa(D.ANIMA); cuzcos(dt); V.sueltos.cuadro(dt, E.dios || E.orbita ? null : YO.p, prende > .02); V.gallinas.B.gustos.piensan = A.gallinasPiensan; V.gallinas.cuadro(dt, E.dios || E.orbita ? null : YO.p, cam.position); { const hora = tAnt + (tAct - tAnt) * mez; V.actualiza(dt, cam.position, E.gente, hora); V.publicaRopa(S.cols.vestidos, hora); S.commit('vestidos'); } HAB?.sogas(dt, cam.position); llevar(); eligeFaroles(dt); parroquia(dt); mesa(dt);
+  HAB?.cuadro(cam.position, dt, YO.p, E.dios || E.orbita, LZ.height / 2 / Math.tan(cam.fov * Math.PI / 360), prende > .02); etapa(D.ANIMA); cuzcos(dt); V.sueltos.cuadro(dt, E.dios || E.orbita ? null : YO.p, prende > .02); V.asustan.cuadro(dt, E.dios || E.orbita ? null : YO.p, YO.pie, A.avesPiensan); V.gallinas.B.gustos.piensan = A.avesPiensan; V.gallinas.cuadro(dt, cam.position); V.palomas?.cuadro(dt, cam.position, prende > .02); { const hora = tAnt + (tAct - tAnt) * mez; V.actualiza(dt, cam.position, E.gente, hora); V.publicaRopa(S.cols.vestidos, hora); S.commit('vestidos'); } HAB?.sogas(dt, cam.position); llevar(); eligeFaroles(dt); parroquia(dt); mesa(dt);
 }
 
 // ---------- el pasto se aplasta por donde pasa alguien: el que juega, un pie de cada lado; y la gente y los animales que esten cerca, unos pocos en cada cuadro ----------
@@ -786,19 +789,19 @@ const MENUDO = /^(mercado__(?!ladrillo|teja)|.*__(urna|hierro|bronce|tela|fruta|
 // Todo se hace con la pantalla de carga puesta, y cada parte cuenta por donde va (carga.js). El juego empieza recien cuando esta todo y el ensayo salio parejo
 async function empezar() {
   try {
-    ritmo(40); const cuerpos = cargarVida({ materiaGente, animaEnPlaca, tGente, sol: luzDir, madera: (m, x) => materiaFina(m.name === 'cuero' ? 'tela' : m.name, m.color, '#d39a2c', x) }); cuerpos.catch(() => { }); // se bajan mientras se arma la ciudad; si falla, lo dice poblar()
-    const [campo, verde] = await parte('plaza', levanta), cosas = pueblo(campo, verde, cuerpos), nubes = parte('cielo', async () => { await NUB.prepara(cede); reflejo(); });
+    ritmo(40); const cuerpos = cargarVida({ materiaGente, animaEnPlaca, tGente, sol: luzDir, madera: (m, x) => materiaFina(m.name === 'cuero' ? 'tela' : m.name, m.color, '#d39a2c', x) }); const techos = bajaLugares(); cuerpos.catch(() => { }); techos.catch(() => { }); // se bajan mientras se arma la ciudad; si falla, lo dice poblar()
+    const [campo, verde] = await parte('plaza', levanta), cosas = pueblo(campo, verde, cuerpos, techos), nubes = parte('cielo', async () => { await NUB.prepara(cede); reflejo(); });
     await parte('materiales', async () => { // se van armando en la placa mientras este hilo hace el resto: cada tanto se piden los de lo que haya aparecido
       const barre = setInterval(() => { afinar(); estrena(); }, 1500); await afinar(); await cosas; clearInterval(barre); await afinar(); await afinar(); /* el primero puede ser uno que ya estaba en marcha */ await fotosListas(); await estrena(); await EST.sube(mallas()); await dibujaTodo(); await nubes;
     }, { cuenta: EST.cuenta });
     termina(); await parte('ensayo', ensaya); entero = true; ritmo(8); dice('lista');
   } catch (e) { console.error(e); falla(`No se pudo cargar la plaza: ${e?.message || e}. Recargá la página.`); }
 }
-async function pueblo(campo, verde, cuerpos) { // todo lo que va sobre la plaza ya levantada
+async function pueblo(campo, verde, cuerpos, techos) { // todo lo que va sobre la plaza ya levantada
   cuerpos.then(v => { v.probador(); estrena(v.grupo, 1); }, () => { }); // la ropa es la mitad de los programas: se piden apenas estan los cuerpos
   PLA = await verde; if (PLA) repartir(true); OE = await campo; if (OE) OE.G.visible = true;
   const pulpe = parte('pulperia', async () => { const p = await ponerPulperia({ esc, halo, falla }); PUL = p; p.momento(cualMomento() === 3); await OE?.amuebla(); }, { que: 'la pulpería' });
-  await parte('gente', async () => { await poblar(cuerpos); await gente(); await pulpe; if (PUL) await traeParroquia(); if (OE) await traeMesa(); }, { que: 'la gente', cuenta: () => [V?.S.length || 0, 396] }); await pulpe; await cuelga;
+  await parte('gente', async () => { await poblar(cuerpos, techos); await gente(); await pulpe; if (PUL) await traeParroquia(); if (OE) await traeMesa(); }, { que: 'la gente', cuenta: () => [V?.S.length || 0, 396] }); await pulpe; await cuelga;
 }
 // Con la pantalla de carga todavia puesta se dibuja de verdad. Primero una vuelta entera, para que todo lo de alrededor llegue a la placa. Despues, hasta que ande parejo: al principio la placa viene
 // de estar quieta, con el reloj bajo, y el navegador todavia no optimizo este codigo. Son unos 3 segundos a 35 o 40 cuadros. Termina cuando en un segundo no se pierden mas de tres cuadros, o cuando deja de

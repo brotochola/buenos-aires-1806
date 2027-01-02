@@ -43,7 +43,7 @@ Lo que quedó afuera ya no está en las páginas.
 | [/prototipos/plantas.html](http://localhost:8000/prototipos/plantas.html) | Las plantas que quedaron, y las macetas con cada flor | `plantas.html`, `ver_plantas.js`, `plantel.js`, `fichas_plantas.js` |
 | [/prototipos/casas/](http://localhost:8000/prototipos/casas/) | Siete casas de campo, del rancho cuidado a la tapera, con sus tres versiones por distancia, y leña, piedras, tocones y pozos | `casas/` |
 | [/prototipos/gallinas.html](http://localhost:8000/prototipos/gallinas.html) | Un patio de rancho, en primera persona, con 10 a 100 gallinas que andan en bandada y se escapan de uno y de los vecinos | `gallinas.html`, `ver_gallinas.js`, `patio.js` (qué hay en el patio) y [`mundo/animales/bandada.js`](../mundo/animales/bandada.js) (lo que hacen las gallinas: el juego usa el mismo archivo). Se prueba sin navegador con `node pruebas/bandada.mjs` |
-| [/prototipos/palomas.html](http://localhost:8000/prototipos/palomas.html) | Palomas y gaviotas en la plaza, los techos, la playa y el palomar de una quinta, en primera persona. **Todavía no están en el juego.** Los edificios, el piso, el río y la luz son los del juego; faltan la gente, el mercado y las plantas de la plaza | `palomas.html`, `ver_palomas.js`, `vecinos.js` (los que pasan caminando: también los usan las gallinas) y, en `mundo/`, lo que va a usar el juego: `animales/aves.js`, `lugares.js`, `donde.js` y `oeste/palomar.js`. Se prueba sin navegador con `node pruebas/aves.mjs` |
+| [/prototipos/palomas.html](http://localhost:8000/prototipos/palomas.html) | Palomas y gaviotas en la plaza, los techos, la playa y el palomar de una quinta, en primera persona. Los edificios, el piso, el río y la luz son los del juego; faltan la gente, el mercado y las plantas de la plaza | `palomas.html`, `ver_palomas.js`, `vecinos.js` (los que pasan caminando: también los usan las gallinas) y, en `mundo/`, los mismos archivos que usa el juego: `animales/aves.js`, `lugares.js`, `donde.js` y `oeste/palomar.js`. Se prueba sin navegador con `node pruebas/aves.mjs` |
 | [/prototipos/cuadra.html](http://localhost:8000/prototipos/cuadra.html) | Una cuadra del centro, con las paredes torcidas y los cantos redondos. Un botón muestra cómo era derecha. Usa las casas del juego, no una copia: lo que se cambie en `mundo/ciudad/` se ve acá | `cuadra.html`, `ver_cuadra.js` |
 | [/prototipos/quintas.html](http://localhost:8000/prototipos/quintas.html) | Las quintas con las casas calcadas de nuevo del plano, y un botón para ver cómo eran antes. Usa el campo del juego | `quintas.html`, `ver_quintas.js`, `antes/quintas.json` (las de antes; cuando Facundo las apruebe se puede borrar) |
 
@@ -130,11 +130,13 @@ Escribe `mundo/animales/fauna.bin` (8,8 MB): solo los animales y los movimientos
 | `fauna.js` | Los dibuja. `F.animal('vaca', 'pasta')`, `F.monta(b, 'mujer', 2)`, `F.hace(b, 'ladra')`: está explicado arriba de todo |
 | `posa.js` | El programa de la placa que lee las posturas. Lo usan el juego y la página |
 | `jinetes.js` | La gente a caballo y el recado |
-| `sueltos.js` | Los que andan solos: pavos, patos, palomas, gaviotas y ratas |
+| `sueltos.js` | Los que andan solos: pavos, patos, ratas y perros |
 | `gallinas.js` | Las gallinas: dónde están, de quién se escapan y qué no atraviesan. Son 160 en total y se mudan a las casas que uno tiene cerca |
 | `bandada.js` | Lo que hace cada gallina: las cuentas solas, sin nada de dibujo |
-| `aves.js` | Lo mismo para las que vuelan, palomas y gaviotas. Por ahora lo usa solo `palomas.html` |
-| `lugares.js`, `lugares.bin` | Qué tan alto es todo en la plaza, la costa y la quinta del palomar, y en qué cornisas entra una bandada. El archivo lo arma `npm run aves` (`ubicar.mjs`), en 17 segundos |
+| `palomas.js` | Las palomas y las gaviotas del juego: cuántas hay, de quién se escapan y qué no atraviesan. Las que están lejos de uno no se calculan |
+| `aves.js` | Lo que hace cada paloma y cada gaviota: las cuentas solas, sin nada de dibujo |
+| `asustan.js` | De quién se escapan todas las aves: el que juega, la gente, las carretas y los animales grandes. Se mira una sola vez para gallinas, palomas y gaviotas |
+| `lugares.js`, `lugares.bin` | Qué tan alto es todo en la plaza, la costa, la quinta del palomar y el matadero, y en qué cornisas entra una bandada. El archivo lo arma `npm run aves` (`ubicar.mjs`), en medio minuto. Los puestos, los barriles y las carretas los agrega el juego al cargar (`tapa`) |
 | `donde.js` | Dónde anda cada bandada al empezar, y los lugares del piso, puestos a mano |
 
 El resto del juego los pide por `V.animal()` y `V.monta()`, de `mundo/vida/vida.js`. Dónde va cada uno: `mundo/oeste/habitantes.js` (campo y ranchos), `tropas.js` y `paradas.js` (carretas y matadero), `mundo/playa/playa.js`, `mundo/plaza/mercado.js` y `src/dibujo/visor.js` (la plaza).

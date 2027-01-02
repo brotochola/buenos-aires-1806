@@ -45,7 +45,7 @@ Tres hilos: `principal.js` (teclado, panel) → `fisica.js` (Rapier, 60 Hz) → 
 | Luz horneada | `blender/hornear_luz.py` → `recursos/tex/luz_*` (imagen para paredes, imagen para piso, sondas en el aire) |
 | El cielo | `nubes.js`: pinta las nubes de a cuadraditos en una imagen (el cielo visto desde abajo, con el cenit al medio) y funde cada una con la anterior. En la imagen va luz, no color: el color lo pone el domo, en `visor.js`. La forma de las nubes son las constantes de `PINTA`. El pedazo de cielo de la mañana es `ELEGIDO`. `reflejo()`, en `visor.js`, rehace el reflejo para el agua y los metales; el río lo devuelve entero con `uEspejo`. Ninguna nube puede tapar el sol (`claro()`), porque la ciudad tiene la luz horneada |
 | Parámetros del dibujo y calidades | `ajustes.js`: la tabla con el valor de cada calidad. Un control nuevo es un renglón ahí y leer `A.clave` donde haga falta; si hay que rehacer algo cuando cambia, va en `REHACE`, en `visor.js`. `panel.js` arma los controles solo |
-| Animales | `mundo/animales/`: `especies.js` (tamaño, pelajes y qué hace cada uno), `fauna.js` (cómo se dibujan) y `sueltos.js` (los que andan solos). Para saber si uno se ve, `b.ve`: `b.caja.visible` solo sirve en los que llevan algo colgado. Los jinetes no tienen esqueleto: cada andar se graba en fase con el del caballo en `prototipos/taller/jinetes.mjs` y `animales_al_juego.mjs` lo mete en `fauna.bin`. `F.gesto(b, 'lazo')` cambia el gesto del jinete y `F.mano(b, 'der', o)` dice dónde tiene la mano |
+| Animales | `mundo/animales/`: `especies.js` (tamaño, pelajes y qué hace cada uno), `fauna.js` (cómo se dibujan), `sueltos.js` (los que andan solos), `gallinas.js` y `palomas.js` (los que andan en bandada). Para saber si uno se ve, `b.ve`: `b.caja.visible` solo sirve en los que llevan algo colgado. Los jinetes no tienen esqueleto: cada andar se graba en fase con el del caballo en `prototipos/taller/jinetes.mjs` y `animales_al_juego.mjs` lo mete en `fauna.bin`. `F.gesto(b, 'lazo')` cambia el gesto del jinete y `F.mano(b, 'der', o)` dice dónde tiene la mano |
 | Gente | `vida.js`, `vecinos.js` (también a qué hora está cada uno: `sale()`), `personas.js`, `blender/gente/` |
 | Mercado | `mercado.js`: quién vende, qué y dónde. Los puestos y el corral de la carne están en `blender/plaza.py` |
 | Qué se manda a la placa | `recorte.js`: cada conjunto repetido guarda su lista entera para la sombra y dibuja solo lo que entra en la vista |
@@ -102,7 +102,7 @@ npm run modelo      # plaza y su luz, unos 15 minutos
 npm run pulperia    # pulpería, unos 5 minutos
 npm run oeste       # del mapa al campo, un segundo
 npm run carteles    # busca pared para cada cartel de la ciudad, 5 segundos
-npm run aves        # dónde se posan las palomas y qué tan alto es todo, 17 segundos
+npm run aves        # dónde se posan las palomas y qué tan alto es todo, medio minuto
 npm run ver
 ```
 `npm run dev` y `npm start` hacen lo mismo que `ver`: http://localhost:8000. Es `pruebas/servidor.mjs`, que manda las cabeceras de `vercel.json`. **Con otro servidor (`python -m http.server`) el juego no arranca.** Desde otro aparato de la red tampoco: el navegador solo comparte memoria en `localhost` o por https. Para eso está la dirección de Vercel.
@@ -131,6 +131,10 @@ node pruebas/gente.mjs 60 plaza,arco    # que nadie atraviese una pared: un rayo
 node pruebas/viaje.mjs                    # cuánto se traba al saltar de una vista a otra, y quién la frena
 node pruebas/ropa.mjs                    # el editor de personajes: la tela, la piel que asoma, el uso con clics y cuánto cuesta. Con el nombre de una parte, solo esa
 node pruebas/vestidos.mjs                 # la ropa con física en el juego: veinte personas caminando pegadas a la cámara. Que todas la tengan, que las piernas queden adentro y cuánto cuesta (un minuto y medio)
+node pruebas/gallinas.mjs                 # las gallinas del juego: que no atraviesen nada, que se escapen y que no pidan memoria
+node pruebas/palomas.mjs                  # palomas y gaviotas del juego: lo mismo, y que de noche suban a dormir
+node pruebas/aves.mjs                     # las cuentas de las que vuelan, sin navegador: que ninguna pase por adentro de una casa y que todas bajen. SEMILLA=7 para repetir la misma corrida
+node pruebas/bandada.mjs                  # las cuentas de las gallinas, sin navegador
 node pruebas/memoria.mjs                  # que ningún hilo lea un paso a medio escribir. Cuatro segundos, sin navegador
 ```
 Fotos automáticas, con Playwright instalado. Cada vista tarda unos 2 minutos sin placa de video y la hora va de 0 a 24:
