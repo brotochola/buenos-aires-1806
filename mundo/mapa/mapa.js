@@ -103,13 +103,15 @@ export const QUINTAS_DIAGONALES = [
 const caja = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 export const ABIERTOS = [
   { id: 'plaza-mayor', n: 'Plaza Mayor', t: 'plaza', c: 'seguro', p: caja(-73, 70, -147, -10), piso: caja(-75, 70, -147, 0) }, { id: 'plaza-fuerte', n: 'Plaza del Fuerte', t: 'plaza', c: 'seguro', p: caja(-73, 70, 10, 92), piso: caja(-75, 70, 0, 92) },
-  { id: 'monserrat', n: 'Plaza de Monserrat', t: 'plaza', c: 'seguro', nota: 'Carretas y pulperías. La plaza de toros que hubo acá ya estaba demolida.', p: caja(-460, -215, -1055, -930) },
+  { id: 'monserrat', n: 'Plaza de Monserrat', t: 'plaza', c: 'seguro', nota: 'Media manzana entre Lima y Buen Orden. Carretas y pulperías. La plaza de toros que hubo acá ya estaba demolida.', p: caja(-464, -346, -872, -806) },
+  { id: 'concepcion-plaza', n: 'Plaza de la Concepción', t: 'plaza', c: 'seguro', casas: 1, nota: 'Una manzana entera frente a la iglesia. La casa sola del medio está en los planos de c. 1800 y de 1805; no encontré qué era.', p: caja(-1116, -998, -923, -807) },
+  { id: 'plaza-nueva', n: 'Plaza Nueva', t: 'plaza', c: 'seguro', nota: 'Media manzana, la del lado de Carlos Pellegrini. Después, mercado del Plata.', p: caja(345, 462, -793, -746) },
   { id: 'alto', n: 'Alto de San Pedro', t: 'plaza', c: 'seguro', nota: 'Hoy plaza Dorrego: parada de las carretas que venían del Riachuelo.', p: caja(-1350, -1290, -80, -22) },
   { id: 'zamudio', n: 'Hueco de Zamudio', t: 'hueco', c: 'seguro', nota: 'Hoy plaza Lavalle: baldío con laguna, de mala fama.', p: caja(606, 856, -1186, -936) },
-  { id: 'lorea', n: 'Hueco de Lorea', t: 'hueco', c: 'seguro', nota: 'Parada de carretas al sur de la calle de las Torres.', p: caja(-74, 68, -1448, -1327) },
+  { id: 'lorea', n: 'Hueco de Lorea', t: 'hueco', c: 'seguro', limpio: 1, nota: 'Parada de carretas al sur de la calle de las Torres. La calle pasa por el medio: tiene media manzana de cada lado.', p: caja(-72, 68, -1502, -1408) },
   { id: 'engracia', n: 'Hueco de doña Engracia', t: 'hueco', c: 'probable', nota: 'Hoy plaza Libertad.', p: caja(1260, 1380, -1056, -936) },
   { id: 'cabecitas', n: 'Hueco de las Cabecitas', t: 'hueco', c: 'probable', nota: 'Hoy plaza Vicente López. En el plano se ve abierto, con un par de casas.', p: caja(1650, 1800, -1580, -1335) },
-  { id: 'corrales-alto', n: 'Corrales del Alto', t: 'corrales', c: 'probable', nota: 'Hoy plaza Constitución: corrales, matadero y parada de carretas del sur.', p: caja(-2060, -1885, -1185, -936) },
+  { id: 'corrales-alto', n: 'Corrales del Alto', t: 'corrales', c: 'seguro', limpio: 1, nota: 'Los mataderos del sur, cerca de la actual plaza Constitución. El contorno y las tres casillas son los del plano de 1805.', p: [[-2030, -924], [-1782, -924], [-1782, -794], [-1651, -794], [-1651, -545], [-1770, -545], [-1770, -676], [-2030, -676]] },
   { id: 'sauces', n: 'Hueco de los Sauces', t: 'hueco', c: 'probable', nota: 'Hoy plaza Garay.', p: caja(-1875, -1755, -1710, -1590) },
   { id: 'hueco-oeste', n: 'Hueco del oeste', t: 'hueco', c: 'seguro', nota: 'Descampado que se ve en el plano, cruzado por huellas. No encontré su nombre.', p: caja(-606, -470, -1970, -1530) },
   { id: 'retiro', n: 'Campo del Retiro', t: 'plaza', c: 'seguro', nota: 'Descampado sobre la barranca, con la plaza de toros, el cuartel y el parque de artillería.', p: [[1400, -550], [1650, -545], [1640, -330], [1530, -130], [1425, -30], [1340, -20], [1290, -230], [1390, -420]] },
@@ -117,6 +119,14 @@ export const ABIERTOS = [
   { id: 'campo-norte', n: 'Campo abierto', t: 'hueco', c: 'seguro', nota: 'Claro grande que se ve arriba en el plano, con ranchos sueltos y huellas.', p: caja(480, 1120, -2745, -2385) },
   { id: 'plaza-flores', n: 'Plaza de Flores', t: 'plaza', c: 'probable', nota: 'LICENCIA: en julio de 1806 era un potrero donado para la plaza, con unos ranchos cerca. En el juego ya está el pueblo.', p: [[-1780, -8600], [-1660, -8600], [-1660, -8480], [-1780, -8480]] },
   { id: 'corral-flores', n: 'Corrales de Flores', t: 'corrales', c: 'probable', nota: 'Manzana donada para corrales y mataderos.', p: [[-2150, -8480], [-2030, -8480], [-2030, -8360], [-2150, -8360]] }];
+
+// en las plazas no queda ninguna casa del plano; con casas: 1 sí, y en un hueco con limpio: 1 tampoco
+// los atrios: abiertos a la calle y sin casas delante. Se ven en los planos de c. 1800 y de 1814 como una muesca en la manzana
+ABIERTOS.push(...[['capuchinas', 'las Capuchinas', -239, -215.5, -585, -544.5], ['san-miguel', 'San Miguel', 172, 201.5, -664.5, -634], ['piedad', 'la Piedad', 171, 201.5, -1492, -1457.8], ['socorro', 'el Socorro', 1758, 1772.5, -642, -608], ['monserrat-iglesia', 'Monserrat', -463.2, -455, -1018, -986], ['catalinas', 'Santa Catalina', 998.5, 1030, -142.5, -108]].map(([id, n, ...c]) => ({ id: 'atrio-' + id, n: 'Atrio de ' + n, t: 'atrio', c: 'seguro', p: caja(...c) })));
+// manzanas que en el plano de c. 1800 están a medio hacer y en los de 1805 y 1814 ya tienen casas en todo el borde: [x, z] de su esquina sudoeste
+// casas que están en el plano de 1805 y no en el de c. 1800: las tres casillas de los mataderos. [x, z, ancho, fondo, qué]
+export const CASILLAS = [[-1998, -842, 7, 9, 'rancho'], [-1998, -765, 7, 9, 'rancho'], [-1998, -694, 7, 9, 'rancho']];
+export const EDIFICADAS = [[-470, -930], [-340, -930], [338, -800]];
 
 // los dos frentes que dan a la plaza por el sur, donde los tiene el juego: de = donde caería el damero, a = donde está el frente, z = desde y hasta dónde
 export const FRENTES = [
@@ -129,6 +139,7 @@ export const MERCADO = [[33, 33, 9.5, 4.6, 18, 'rancho'], [42, 27.5, 7, 5.5, 14,
 
 // ---------- edificios y lugares con nombre: p = centro, m = [norte-sur, este-oeste] en metros, g = giro en grados ----------
 // t: iglesia, publico, casa, quinta, chacra, pulperia, horno, puente. tarde = se pone encima de la manzana ya hecha y las casas vecinas se corren
+// hacia: a qué calle da el frente (N, S, E, O). patio: lo mismo, para los conventos y hospitales de cuatro alas alrededor de un patio: las alas van con las casas
 export const LUGARES = [
   { id: 'fuerte', n: 'El Fuerte', t: 'publico', c: 'seguro', nota: 'El mismo contorno que usa el juego (datos.js).', p: [0, 165], m: [214, 142], poli: [[-71.89,97.86],[-42.36,102.68],[-40.47,115.73],[56.78,113.36],[56.19,99.96],[99.11,95.04],[90.11,136.91],[81.13,137.9],[83.27,189.37],[94.23,189.16],[103.33,237.23],[50.44,233.35],[49.02,219.47],[-60.03,220.28],[-60.74,234.68],[-110.96,233.69],[-94.17,197.39],[-83.34,199.14],[-68.03,128.53],[-75.43,126.22]] },
   { id: 'recova', n: 'Recova', t: 'publico', c: 'seguro', p: [0, 0], m: [131, 18] },
@@ -146,16 +157,20 @@ export const LUGARES = [
   { id: 'santo-domingo', n: 'Santo Domingo', t: 'iglesia', c: 'seguro', nota: 'El frente mira al norte, a la calle Belgrano. En 1806 tenía una sola torre, la del este.', p: [-517, 7], m: [56, 26] },
   { id: 'merced', n: 'La Merced', t: 'iglesia', c: 'seguro', nota: 'El frente mira al oeste, a la calle Reconquista.', p: [360, 17], m: [24, 50] },
   { id: 'comedias', n: 'Coliseo Provisional', t: 'publico', c: 'probable', nota: 'Teatro, de 1804, frente a la Merced. Lote de 20 varas y media por 45, sin revocar, con un portón de pino.', p: [324.5, -39], m: [17, 38] },
-  { id: 'catalinas', n: 'Santa Catalina', t: 'iglesia', c: 'probable', p: [1030, -190], m: [62, 70] },
-  { id: 'san-miguel', n: 'San Miguel', t: 'iglesia', c: 'probable', p: [230, -700], m: [22, 45] },
+  { id: 'catalinas', n: 'Santa Catalina', t: 'iglesia', c: 'probable', hacia: 'O', nota: 'Al este de San Martín y al norte de Viamonte, con el atrio en la esquina.', p: [1014, -81], m: [30, 52] },
+  { id: 'catalinas-claustro', n: 'Convento de Santa Catalina', t: 'publico', c: 'probable', patio: 'E', nota: 'El claustro de las monjas, detrás de la iglesia. Que estaba ahí es seguro; la medida es supuesta.', p: [1062, -62], m: [60, 62] },
+  { id: 'san-miguel', n: 'San Miguel', t: 'iglesia', c: 'seguro', hacia: 'N', nota: 'Esquina de Bartolomé Mitre y Suipacha, con el atrio en la esquina.', p: [149, -650], m: [44, 24] },
   { id: 'san-nicolas', n: 'San Nicolás', t: 'iglesia', c: 'seguro', p: [626, -838], m: [24, 48] },
-  { id: 'piedad', n: 'La Piedad', t: 'iglesia', c: 'seguro', p: [180, -1484], m: [22, 40] },
-  { id: 'socorro', n: 'El Socorro', t: 'iglesia', c: 'probable', p: [1800, -705], m: [20, 40] },
-  { id: 'capuchinas', n: 'Las Capuchinas', t: 'iglesia', c: 'probable', p: [-180, -570], m: [40, 50] },
-  { id: 'monserrat-iglesia', n: 'Monserrat', t: 'iglesia', c: 'probable', p: [-442, -1090], m: [22, 44] },
-  { id: 'concepcion', n: 'La Concepción', t: 'iglesia', c: 'probable', p: [-1012, -704], m: [24, 45] },
-  { id: 'ejercicios', n: 'Casa de Ejercicios', t: 'iglesia', c: 'probable', nota: 'De la beata Antonia de Paz y Figueroa, empezada hacia 1795.', p: [-932, -1100], m: [62, 60] },
-  { id: 'san-telmo', n: 'San Pedro Telmo y la Residencia', t: 'iglesia', c: 'seguro', nota: 'Iglesia, hospital de los betlemitas y cárcel de mujeres.', p: [-1420, -58], m: [58, 70] },
+  { id: 'piedad', n: 'La Piedad', t: 'iglesia', c: 'seguro', hacia: 'N', nota: 'Con el atrio sobre Bartolomé Mitre.', p: [148, -1472], m: [44, 24] },
+  { id: 'socorro', n: 'El Socorro', t: 'iglesia', c: 'seguro', hacia: 'N', nota: 'Sobre Juncal, cerca de Suipacha.', p: [1735, -625], m: [44, 22] },
+  { id: 'capuchinas', n: 'Las Capuchinas', t: 'iglesia', c: 'seguro', hacia: 'N', nota: 'Hoy San Juan Bautista, en Alsina y Piedras, con el atrio en la esquina.', p: [-264, -561], m: [48, 24] },
+  { id: 'capuchinas-claustro', n: 'Convento de las Capuchinas', t: 'publico', c: 'probable', patio: 'E', nota: 'El claustro de las monjas, al lado de la iglesia. La medida es supuesta.', p: [-311, -577], m: [44, 62] },
+  { id: 'monserrat-iglesia', n: 'Monserrat', t: 'iglesia', c: 'seguro', hacia: 'S', nota: 'Sobre Belgrano, entre Lima y Salta.', p: [-425, -1002], m: [58, 26] },
+  { id: 'concepcion', n: 'La Concepción', t: 'iglesia', c: 'seguro', hacia: 'N', nota: 'Mira al norte, a Independencia; la plaza le queda al oeste.', p: [-1037, -700], m: [60, 24] },
+  { id: 'ejercicios', n: 'Casa de Ejercicios', t: 'publico', c: 'seguro', patio: 'N', nota: 'De la beata Antonia de Paz y Figueroa, empezada hacia 1795. En Independencia, entre Lima y Salta.', p: [-1042, -1026], m: [86, 58] },
+  { id: 'san-telmo', n: 'San Pedro Telmo', t: 'iglesia', c: 'seguro', hacia: 'N', nota: 'En Humberto I, al este de Defensa. Mira al norte.', p: [-1419, 47], m: [56, 26] },
+  { id: 'residencia', n: 'La Residencia', t: 'publico', c: 'seguro', patio: 'N', nota: 'Al lado de San Telmo: hospital de hombres de los betlemitas y cárcel de mujeres.', p: [-1428, 11], m: [74, 40] },
+  { id: 'betlemitas', n: 'Hospital de los Betlemitas', t: 'publico', c: 'seguro', patio: 'O', nota: 'El primero que tuvieron, en Defensa y México. El mayor ya era el de la Residencia.', p: [-766, 24], m: [57, 67] },
   { id: 'hospital-mujeres', n: 'Hospital de Mujeres', t: 'publico', c: 'probable', p: [150, -564], m: [45, 40] },
   { id: 'consulado', n: 'Real Consulado', t: 'publico', c: 'probable', nota: 'San Martín 137, en la vereda este, donde está el Banco Provincia. Solar propio de 1.750 m² desde 1805.', p: [280, -117], m: [35, 50] },
   { id: 'aduana', n: 'Aduana', t: 'publico', c: 'seguro', nota: 'La Aduana Vieja: Belgrano entre Balcarce y el río. 65 m de frente por 84 de fondo.', p: [-517.5, 153.5], m: [84, 65] },
@@ -170,7 +185,7 @@ export const LUGARES = [
   { id: 'white', n: 'Quinta que fue de Liniers', t: 'quinta', c: 'probable', nota: 'Después de White.', p: [-250, -3850], m: [24, 34] },
   { id: 'valente', n: 'Quinta de Dos Santos Valente', t: 'quinta', c: 'probable', nota: 'Quinta grande con capilla. El camino la bordea.', p: [-240, -4750], m: [34, 30] },
   { id: 'lezama', n: 'Quinta de Gallego y Valcárcel', t: 'quinta', c: 'probable', nota: 'Hoy parque Lezama, en el borde de la barranca.', p: [-2010, 60], m: [24, 34] },
-  { id: 'convalecencia', n: 'La Convalecencia', t: 'publico', c: 'probable', nota: 'Chacra y hospicio de los betlemitas.', p: hoy(-34.6320, -58.3850), m: [50, 60] },
+  { id: 'convalecencia', n: 'La Convalecencia', t: 'publico', c: 'probable', patio: 'E', nota: 'Chacra y hospicio de los betlemitas, arriba de la barranca. Calcada del plano de Cerviño, de 1814.', p: [-3150, -1275], m: [80, 54] },
   { id: 'santa-lucia', n: 'Capilla de Santa Lucía', t: 'iglesia', c: 'probable', p: hoy(-34.6365, -58.3750), m: [12, 26] },
   { id: 'galvez', n: 'Puente de Gálvez', t: 'puente', c: 'seguro', nota: 'De madera. Por acá entraron los ingleses en junio de 1806.', p: hoy(-34.6566, -58.3735), m: [70, 9] },
   { id: 'burgos', n: 'Paso de Burgos', t: 'puente', c: 'probable', nota: 'Vado, sin puente.', p: hoy(-34.6610, -58.4168), m: [50, 12] },
