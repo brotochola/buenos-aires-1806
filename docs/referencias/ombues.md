@@ -22,6 +22,6 @@ El eucalipto no va: los primeros se plantaron medio siglo después del juego.
 
 - **Tamaño:** entre 14 y 18 m de alto, con una copa de 21 a 27 y unos 13 m de contorno de tronco. El contorno es el de Hudson. **La altura y la copa están por encima de lo que dan las fuentes botánicas.** Es a propósito: Facundo quería altura en el campo.
 - **Forma:** seis troncos que salen de una base ancha, con raíces a la vista. SUPUESTO, hecho sin una pintura al lado.
-- **Dónde:** no hay un plano que los marque uno por uno. Son 152, a 380 metros o más uno del otro, con preferencia por el borde de los caminos, la cercanía de una casa y las lomas. SUPUESTO. La distancia la pidió Facundo ("uno cada varios cientos de metros").
+- **Dónde:** no hay un plano que los marque uno por uno. Son 151, a 380 metros o más uno del otro, con preferencia por el borde de los caminos, la cercanía de una casa y las lomas. SUPUESTO. La distancia la pidió Facundo ("uno cada varios cientos de metros").
 - **La Alameda** sigue con su hilera de ombúes chicos, porque eso sí está contado (Wilde, en [naturaleza.md](naturaleza.md)).
 - **Los que dibujaba el mapa** junto a las quintas son ahora higueras, que Vidal pone a la sombra de las casas. Los del camino del Bajo son sauces, como ya eran más al norte. SUPUESTO.

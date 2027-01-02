@@ -13,7 +13,7 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 1/1/2027.
 | 80 | **Las habas cambian de forma al alejarse un metro** (Facundo, en una quinta del vado). Arreglado, junto con las demás plantas bajas (capítulo 61 del devlog). Ya está publicado | Facundo lo mira y dice que sí |
 | 105 | **Medir cuánto cuestan los ranchos nuevos,** con placa de video (capítulo 93 del devlog). Ya están publicados y a Facundo le gustaron | Están los números de antes y de después, en el devlog |
 | 107 | **Medir cuánto cuestan las quintas nuevas,** con placa de video. Son 1.345 casas de material contra 628, y 588 mil triángulos contra 157 mil (capítulo 94 del devlog). A Facundo le gustaron; de la fluidez no dijo nada | Están los números de antes y de después, en el devlog |
-| 110 | **Medir cuánto cuestan los ombúes nuevos,** con placa de video. Al pie de uno se dibujan 39 mil triángulos más (capítulo 95 del devlog) | Están los milisegundos de antes y de después en el devlog |
+| 110 | **Medir cuánto cuestan los ombúes nuevos,** con placa de video. Al pie de uno se dibujan 39 mil triángulos más (capítulo 97 del devlog) | Están los milisegundos de antes y de después en el devlog |
 | 62 | **Los árboles cambian de forma con la distancia** (Facundo, en Corrales de Miserere: "queda mal"). El de media distancia no es el de cerca simplificado: es otro, generado con menos ramas. El de lejos es una foto de un solo costado | Propuesto, espera el sí de Facundo: sacar el del medio del de cerca, con las mismas ramas y menos hojas, más grandes, cada una en su lugar; y de lejos, varias fotos alrededor del árbol |
 | 57 | **Probar los controles de "Campo"** del panel uno por uno |
 | 13 | **La gente de cerca** | Está más abajo, en la lista |
@@ -55,6 +55,7 @@ Anotado el 1/1/2027 a pedido de Facundo. **No se empieza ninguna hasta que él l
 | # | Tarea | Está lista cuando |
 |---|---|---|
 | 91 | **El empedrado, donde estaba** (Facundo). Hoy la piedra rodea la Recova y pasa por abajo del arco. Del lado del Fuerte va en una faja bajo el mercado, separada de la Recova; abajo del arco va barro con huellas. Del lado del Cabildo queda como está | Desde el lugar de Vidal, las vendedoras están sobre piedra y el borde se ve neto, como en su lámina |
+| 111 | **Los negocios, en la ciudad** (pedido de Facundo). Las once fachadas están en [el prototipo](../prototipos/tiendas.html), y a Facundo le encantaron. **Van con letrero:** lo eligió el 2/1/2027, sabiendo que los textos son inventados. Falta: darle una casa a cada uno de los 256 de [la lista de las manzanas](../prototipos/manzanas/negocios.json) (leerla por `id`, sin copiar las posiciones: cambian si se mueve una iglesia o una plaza), una versión para lejos, la puerta cerrada de noche, los choques, y los rubros que faltan (herrería, sastrería, café, fonda, panadería, relojería) | Se camina por el centro y se reconoce cada negocio, y los cuadros por segundo no bajan en la computadora de Facundo |
 | 92 | **Piedras redondas.** Las de hoy son cuadradas y en hileras, de fines del siglo XIX. Va junto con la 91: es el mismo piso | Son cantos redondos y desparejos, de 15 a 30 cm, tirando a gris, como en las láminas de Bacle |
 | 95 | **El aguatero:** tonel entre dos ruedas enormes, dos bueyes y una campanita. Él va sentado sobre el yugo | Carga en el río, sube a la ciudad y reparte por las calles. La campanita se oye al acercarse |
 | 94 | **Una tienda de la Recova a la que se entra.** Vendían ropa barata, sobre todo a marineros. Comprar de verdad queda para después: hay que inventar la plata y dónde se guardan las cosas | Se entra, hay mostrador, estantes con telas, ropa colgada en la puerta y un tendero que conversa |
@@ -69,8 +70,7 @@ Anotado el 1/1/2027 a pedido de Facundo. **No se empieza ninguna hasta que él l
 
 | # | Qué se ve mal | Está listo cuando |
 |---|---|---|
-| 108 | **Iglesias, plazas y otros lugares corridos** según Cerviño y Giannini: San Telmo, Santa Catalina, San Miguel, Monserrat, Lorea, la Convalecencia, la Casa de Ejercicios, las Capuchinas, el Socorro y los Corrales del Alto. Faltan la plaza de la Concepción, la Plaza Nueva y los Betlemitas ([informe](https://claude.ai/artifact/1TpEvY9EBshaXxmFZeSY5H)). **No se empieza hasta que Facundo lo diga** | Están en la manzana que dicen los planos |
-| 109 | **El bajo del norte,** del Retiro a la Recoleta, y las calles de árboles de las quintas grandes, como en los planos (mismo informe). **No se empieza hasta que Facundo lo diga** | Están las quintas al pie de la barranca, el camino y el bañado |
+| 109 | **El bajo del norte,** del Retiro a la Recoleta, y las calles de árboles de las quintas grandes, como en los planos ([informe](https://claude.ai/artifact/1TpEvY9EBshaXxmFZeSY5H)). Facundo dijo que sí el 2/1/2027: un PR para cada cosa | Están las quintas al pie de la barranca, el camino y el bañado |
 | 24 | **Aduana, Coliseo, Consulado y Casa de la Virreina,** sin comparar con imágenes | Se corrigieron mirando las imágenes de la tarea 7 |
 | 31 | **Las paredes de la pulpería de campo,** por dentro, tienen manchas cuadradas de revoque caído | Las manchas tienen bordes irregulares, como en la plaza |
 

@@ -42,10 +42,14 @@ Lo que quedó afuera ya no está en las páginas.
 | [/prototipos/](http://localhost:8000/prototipos/) | Los animales, juntos o de a uno. El caballo, además, con recado y ocho jinetes | `index.html`, `ver.js`, `manada.js`, `fichas.js` |
 | [/prototipos/plantas.html](http://localhost:8000/prototipos/plantas.html) | Las plantas que quedaron, y las macetas con cada flor | `plantas.html`, `ver_plantas.js`, `plantel.js`, `fichas_plantas.js` |
 | [/prototipos/casas/](http://localhost:8000/prototipos/casas/) | Siete casas de campo, del rancho cuidado a la tapera, con sus tres versiones por distancia, y leña, piedras, tocones y pozos | `casas/` |
+| [/prototipos/cercos.html](http://localhost:8000/prototipos/cercos.html) | Dos cercos de tuna (el cactus) o de pita, como era antes y como es ahora. La cámara se aleja sola y vuelve, para ver si cambian de forma | `cercos.html`, `ver_cercos.js`. Las mallas y las distancias de ahora son las del juego. Las de antes: la tuna se arma en la página y la pita está en `pita_antes.bin` (61 KB) |
 | [/prototipos/gallinas.html](http://localhost:8000/prototipos/gallinas.html) | Un patio de rancho, en primera persona, con 10 a 100 gallinas que andan en bandada y se escapan de uno y de los vecinos | `gallinas.html`, `ver_gallinas.js`, `patio.js` (qué hay en el patio) y [`mundo/animales/bandada.js`](../mundo/animales/bandada.js) (lo que hacen las gallinas: el juego usa el mismo archivo). Se prueba sin navegador con `node pruebas/bandada.mjs` |
 | [/prototipos/cuadra.html](http://localhost:8000/prototipos/cuadra.html) | Una cuadra del centro, con las paredes torcidas y los cantos redondos. Un botón muestra cómo era derecha. Usa las casas del juego, no una copia: lo que se cambie en `mundo/ciudad/` se ve acá | `cuadra.html`, `ver_cuadra.js` |
+| [/prototipos/manzanas/](http://localhost:8000/prototipos/manzanas/) | Mapa de qué había en cada manzana hacia 1806, con fuentes | Se edita `datos.js`, `padrones.js`, `supuestos.js`, `fachadas.js` o `plantilla.html`, y `node prototipos/manzanas/armar.mjs` rehace `index.html` y `negocios.json` |
 | [/prototipos/quintas.html](http://localhost:8000/prototipos/quintas.html) | Las quintas con las casas calcadas de nuevo del plano, y un botón para ver cómo eran antes. Usa el campo del juego | `quintas.html`, `ver_quintas.js`, `antes/quintas.json` (las de antes; cuando Facundo las apruebe se puede borrar) |
 | [/prototipos/ombues.html](http://localhost:8000/prototipos/ombues.html) | El ombú, de cerca y de lejos, con una persona al pie. Con `?cual=a,b`, también su versión simple | `ombues.html`, `ver_ombues.js`. El modelo es el del juego |
+| [/prototipos/lugares.html](http://localhost:8000/prototipos/lugares.html) | Quince iglesias, conventos, plazas y huecos en su lugar, con cada uno en los planos de c. 1800, 1805 y 1814. Usa el campo y el centro del juego | `lugares.html`, `ver_quintas.js` (el mismo), `centro.js` (las casas del centro con sus rejas y puertas), `planos/` |
+| [/prototipos/tiendas.html](http://localhost:8000/prototipos/tiendas.html) | Once negocios en una cuadra del centro, con letreros o sin ellos. Usa las casas del juego | `tiendas.html`, `ver_tiendas.js` (en qué casa va cada uno: `NEGOCIOS`). Los negocios están en `mundo/tiendas/`: los textos y las medidas en `rubros.js`, las formas en `armar.mjs`, los dibujos en `pinta.js`. Al cambiar algo, `npm run tiendas` |
 
 Lo que después va a usar el juego conviene escribirlo desde el principio en `mundo/`, y que la página lo tome de ahí, como hacen el pasto y las gallinas: así lo que se prueba es lo mismo que entra.
 
@@ -96,7 +100,7 @@ De las plantas de la página salen las del juego, con un comando que tarda 15 se
 ```
 node prototipos/taller/al_juego.mjs
 ```
-Escribe `mundo/plantas/mallas.bin` (9,4 MB) y `mallas.json`, y las fotos de lejos en `lejos.webp` y `huerta.webp`. Ahí también se corrigen los colores (`PINTA`): la espiga de la totora salía naranja al sol, y el cardo, celeste.
+Escribe `mundo/plantas/mallas.bin` (9,1 MB) y `mallas.json`, y las fotos de lejos en `lejos.webp` y `huerta.webp`. Ahí también se corrigen los colores (`PINTA`): la espiga de la totora salía naranja al sol, y el cardo, celeste.
 
 | Archivo | Qué hace |
 |---|---|
@@ -110,7 +114,7 @@ Escribe `mundo/plantas/mallas.bin` (9,4 MB) y `mallas.json`, y las fotos de lejo
 **Para tener en cuenta:**
 - El material sabe qué es cada punto por el cuarto valor del color: 1 hoja, 0,67 pétalo, 0,33 tallo o fruta, 0 tronco. El tronco lleva corteza dibujada en la placa.
 - Donde la tierra cae a más de 45 grados no se siembra nada (`aPique`, en `matas.js`).
-- De cada planta hay tres tamaños: cerca, medio y lejos. Los dos últimos de las plantas bajas los hace `adelgaza()`, en `al_juego.mjs`: quedan todas las hojas, cada una con menos triángulos. La biblioteca los aligera tirando hojas, y se notaba al alejarse. `BAJAS` dice cuántos triángulos lleva cada una.
+- De cada planta hay tres tamaños: cerca, medio y lejos. Los dos últimos de las plantas bajas los hace `adelgaza()`, en `al_juego.mjs`: quedan todas las hojas, cada una con menos triángulos. La biblioteca los aligera tirando hojas, y se notaba al alejarse. `BAJAS` dice cuántos triángulos lleva cada una. La pita pasa por lo mismo desde el 2/1/2027, con dos arreglos antes: `suelda()` junta los puntos repetidos y `deAbajo()` le deja una sola cara a cada hoja de lejos. Después de tocarla, `node pruebas/siluetas.mjs`.
 - `node prototipos/taller/al_juego.mjs mallas` rehace solo las mallas, sin volver a guardar las fotos de lejos, que pierden un poco de calidad cada vez.
 - El árbol de media distancia ahora sale del de cerca en los frutales nuevos y el sauce. Los demás siguen como en la tarea 62.
 - Si se corre el taller viejo (`mundo/oeste/taller/`), después hay que correr `al_juego.mjs`.
