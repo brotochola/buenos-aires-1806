@@ -2812,12 +2812,12 @@ Facundo vio los negocios y pidió poder entrar, que adentro haya un encargado co
 - **Los muebles.** Algunos se corrieron para que se pueda llegar hasta el que atiende. `tiendas.bin` pasó de 7,35 a 8,76 MB, porque ahora lo del fondo se ve de cerca y lleva más detalle.
 - **La luz.** Las paredes de cal se veían azules: lo de adentro solo recibía la luz del cielo. Ahora suma, ya horneada, la que rebota en la calle y en las baldosas. Cuánta, está puesto a ojo.
 
-![Cuatro de los diecisiete](devlog/109-cuatro.jpg)
+![La panadería, la armería, una pulpería y la tienda de telas desde la vereda](devlog/109-cuatro.jpg)
 
 **Lo que salió mal.**
 - **Manchas negras entre las telas.** Ya estaban en el juego. Donde una superficie se junta en un punto, la dirección de la cara daba cero, y la placa la pinta negra. Eran 2.388 puntos solo en la tienda de telas. Ahora no queda ninguno en los 17.
 - **Los zunchos de los barriles** se mezclaban con la madera. También estaba de antes. Salen 4 mm más.
-- **El señor sin levita tenía las mangas rotas:** su camisa solo existía donde la levita no la tapaba. Ahora lleva la camisa entera del hombre, pasada a su esqueleto. Los escribanos del Cabildo usan el mismo cuerpo, así que se arreglan también.
+- **El señor sin levita tenía las mangas rotas:** su camisa solo existía donde la levita no la tapaba. Ahora lleva la camisa entera del hombre, pasada a su esqueleto. Los escribanos del Cabildo usan el mismo cuerpo, así que también cambian; falta mirarlos.
 - **El rebozo de la panadera** se abría al apoyar las manos. Lleva el que ya estaba rehecho para la calle.
 - **Cinco negocios de la plaza se podían atravesar de noche:** al recortar se había sacado la pared de al lado. De noche se cierra también el cuarto.
 
