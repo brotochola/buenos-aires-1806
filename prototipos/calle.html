@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>La gente en la calle</title>
+<link rel="stylesheet" href="panel.css">
+<style>
+  #carga { position: fixed; inset: 0; display: grid; place-items: center; font-size: 18px; color: #3a2f22 }
+  #panel h2 { font-size: 14px; margin: 14px 0 4px } .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 5px }
+</style>
+<div id="carga">Juntando a los vecinos…</div>
+<div id="panel" hidden>
+  <h1>La gente en la calle</h1>
+  <nav><a href="index.html">Animales</a> <a href="gallinas.html">Gallinas</a> <a href="palomas.html">Palomas</a> <a href="plantas.html">Plantas</a> <a href="arboles.html">Árboles</a> <a href="cercos.html">Cactus</a> <a href="pasto.html">Pasto</a> <a href="cuadra.html">Cuadra</a> <a href="casas/">Casas</a> <a href="quintas.html">Quintas</a> <a href="ombues.html">Ombúes</a> <a href="lugares.html">Lugares</a> <a href="bajo.html">Bajo</a> <a href="arboledas.html">Arboledas</a> <a href="tiendas.html">Negocios</a> <a href="carga.html">Carga</a> <a href="sonidos.html">Sonidos</a> <a href="lavanderas.html">Lavanderas</a> <b>Vecinos</b> <a href="interfaz.html">Interfaz</a> <a href="trepar.html">Trepar</a></nav>
+  <h2>Quién</h2>
+  <div class="opciones" id="quienes"></div>
+  <h2>Qué hace</h2>
+  <div class="opciones" id="hacen"></div>
+  <h2>A qué velocidad</h2>
+  <div class="opciones" id="ritmos"></div>
+  <h2>Hora</h2>
+  <div class="opciones" id="horas"></div>
+  <table id="datos"></table>
+  <p id="ayuda">Arrastrá para dar la vuelta, usá la rueda para acercarte y <b>A</b> y <b>D</b> para correrte a los costados. Los movimientos son capturas de personas reales. Las bocas no se mueven y todavía no hay sonido. La tecla <b>H</b> esconde este panel.</p>
+</div>
+<script type="module" src="ver_calle.js"></script>
+</html>

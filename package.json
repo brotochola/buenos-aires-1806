@@ -12,6 +12,7 @@
     "carteles": "node mundo/carteles/ubicar.mjs",
     "sonidos": "node mundo/sonido/armar.mjs crudos && node mundo/sonido/papel.mjs",
     "aves": "node mundo/animales/ubicar.mjs",
+    "rincones": "node mundo/vida/rincones.mjs",
     "tiendas": "node mundo/tiendas/pinta.mjs && node mundo/tiendas/armar.mjs && node mundo/tiendas/tarjetas.mjs",
     "ver": "node pruebas/servidor.mjs",
     "dev": "node pruebas/servidor.mjs",

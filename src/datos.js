@@ -62,6 +62,7 @@ export const COLUMNAS = {
   yo: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },            // en tercera persona: hacia donde mira el cuerpo, a que velocidad va, si esta en el aire y cuanto se puede alejar la camara (0 a 1)
   proeza: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },        // caer, reponerse y trepar (proezas.js): cual es, por que segundo va y su numero, que cambia con cada una
   gente: { len: MAXG * 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },  // x y z giro
+  hace: { len: MAXG * 4, type: 'i16', stride: 4, writer: 'fisica', readers: ['pinta'] },   // que hace cada uno, cuantas veces empezo algo, con quien charla y si es el que habla (haceres.js)
   carro: { len: 4, type: 'f32', stride: 4, writer: 'fisica', readers: ['pinta'] },         // la carreta en viaje: x y z giro
   cosas: { len: MAXC * 7, type: 'f32', stride: 7, writer: 'fisica', readers: ['pinta'] },  // x y z + cuaternion
   vestidos: { len: VE.CAB + MAXV * VE.POR, type: 'f32', writer: 'pinta', readers: ['fisica'] }, // los que estan cerca y llevan ropa con fisica: quien, donde y en que momento de que animacion (indices en VE)
