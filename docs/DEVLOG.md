@@ -1960,21 +1960,55 @@ Todo va a 60 cuadros por segundo. El patio dio 54 en una pasada, y 60 en la ante
 
 La visita baja unos 6,5 MB más, y otros 3,2 de los muebles de la pulpería, que se comparten. Calcular la luz de los cuatro momentos lleva unos cinco minutos.
 
-## 88. Los ranchos del campo
+## 88. Una gallina que corre
 
-En el campo había 585 ranchos y eran dos: uno de barro y uno encalado, estirados para llenar cada lugar. Facundo pidió un prototipo suelto con casas de campo bajadas de Sketchfab, realistas, y que mostraran también la desigualdad: gente en casas semidestruidas, con basura, leña y piedras alrededor. Le gustó, y pidió llevarlo al campo.
+Facundo eligió en Sketchfab una gallina que camina, corre y aletea, para cambiar la de siempre. Por ahora está solo en [la página de prototipos](../prototipos/index.html), para que la mire.
 
-![Un rancho de palos y barro, uno de techo alto con su leña y una tapera, en el bajo](devlog/88-ranchos.jpg)
+![Un grupo en la página: las hay marrones, negras, blancas y coloradas](devlog/88-gallina.jpg)
 
-**De los escaneos quedó la piel.** Los modelos enteros no servían: pesaban demasiado, traían pegado el piso del lugar donde los escanearon y parecían puestos ahí, no que estuvieran hace décadas. De uno salió la foto de la paja, de otro la del adobe, y de un tercero un techo. Las paredes, los palos, las puertas y los techos los arma un programa con unos números: largo, cuánto está gastado, si tiene galería, si se le cayó una punta. El mismo archivo arma el prototipo y el juego.
+- **Tamaño.** El modelo mide 48 cm de alto. Lo llevamos a 35, lo que mide una gallina parada.
+- **No picoteaba.** El archivo trae una sola tira de 7,6 segundos: salta, se cae muerta, camina, corre aleteando y corre con las alas plegadas. El picoteo lo hicimos girando sus huesos: se inclina el cuerpo, se dobla el cuello y los pies quedan clavados. También le hicimos la pose quieta. Cambia la cabeza de golpe y la deja fija, como las de verdad.
+- **Cuatro colores con un solo modelo.** La malla dice qué partes son plumas, así la cresta, el pico y las patas no cambian.
+- **El gallo se va.** No había uno que le hiciera juego.
 
-**Son doce, en cinco clases.** De cada cien, 13 están cuidados, con cal y galería; 44 son comunes; 30 son pobres, con un cuero de puerta y un palo que sostiene la pared; 6 se están cayendo y 7 son taperas, que ya no tienen techo. Cuántos hay de cada clase es un supuesto: no encontramos un censo que lo diga. Ninguno tiene vidrio. Se estiran como mucho un 12 %, así la puerta siempre tiene el tamaño de una puerta, y cada uno tiene su tono de barro y de paja.
+**Lo que salió mal.** Facundo vio que al caminar pegaba un salto. La caminata se repite cada 30 cuadros, y yo había controlado que la última pose coincidiera con la primera: la diferencia era de 0,16 mm. Pero lo que se cortaba era el envión. El cuerpo venía bajando y en un cuadro pasaba a subir. En mitad del paso ese mismo cambio se reparte en varios cuadros, y por eso ahí no se nota. Corriendo, además, la cabeza saltaba 2 cm.
 
-**Lo que los rodea.** La leña apilada contra el costado, los tocones de lo que se taló y, en los más pobres, una calavera de vaca, piedras y leños tirados. En las taperas se puede entrar, y ahí no vive nadie: no hay gente, ni horno, ni vela de noche.
+El arreglo suaviza los cuadros de alrededor de esa costura. En la caminata, el cambio brusco del cuerpo bajó de 7,1 a 1,9 mm.
 
-![De noche](devlog/88-noche.jpg)
+**Lo aprendido:** para que un movimiento se repita bien no alcanza con que cierre la pose, tiene que cerrar la velocidad. Ahora `prototipos/taller/revisa.mjs` lo controla en todos los animales: compara el cambio en la costura con el peor de los demás cuadros. Las versiones con el salto daban entre 2,3 y 2,9, y las arregladas dan menos de 1.
 
-**Lo que cuesta.** Cada rancho tiene tres mallas: la de cerca, hasta 28 metros, tiene entre 8.000 y 24.000 triángulos; la del medio, hasta 80, unos 3.500; la de lejos, unos 1.000. Un rancho entero es un solo dibujo, con un solo material: antes eran cuatro. Las mallas no se bajan: se arman al cargar, en menos de un segundo. Se bajan 3,8 MB de fotos, el techo y la leña, y se fueron 0,4 de los ranchos viejos. Falta medir los cuadros por segundo en una computadora con placa de video.
+## 89. Las gallinas en bandada
+
+Facundo quería ver, antes de llevarlo al juego, un grupo de gallinas que anda junto y se escapa cuando uno se acerca. Hicimos [un patio de rancho](../prototipos/gallinas.html) para caminarlo en primera persona, con 10, 20, 50 o 100 gallinas y hasta tres vecinos que pasan caminando. Lo probó y le gustó.
+
+![Un paisano cruza el patio y las gallinas se abren; después vuelven a juntarse](devlog/89-bandada.jpg)
+
+**Cómo es.** Cada gallina junta cuatro ganas: alejarse de la gente, no encimarse, ir para donde van las demás y no quedarse sola. Después prueba 16 rumbos y elige el que más se parece y no está tapado. Piensa diez veces por segundo, y se mueve en todos los cuadros. El paso va a la velocidad que lleva cada una, así las patas no patinan.
+
+**Lo que salió mal.** La prueba sin navegador (`node pruebas/bandada.mjs`) dio todo bien de entrada: ninguna atravesaba nada ni se encimaba. Pero al dibujarlas desde arriba se veía raro: se abrían en un círculo perfecto alrededor de la persona, y si uno se quedaba quieto, volvían y lo rodeaban. Lo arreglamos así:
+- cada una es más o menos miedosa, así no frenan todas en la misma raya;
+- tiran para el lado donde está el grupo, y por eso se van juntas;
+- si hay alguien donde estaban comiendo, se van a comer a otro lado.
+
+![Desde arriba: la persona, en azul, entra al patio y dobla hacia el rincón. En verde las que caminan, en rojo las que corren](devlog/89-desde-arriba.png)
+
+**Menos triángulos.** Con la página andando, Facundo vio que las gallinas llevaban demasiados. Dibujamos once versiones al tamaño exacto en que se ven a cada distancia, y nos quedamos con la más liviana que no se distingue de la entera:
+
+| | Antes | Ahora |
+|---|---|---|
+| De cerca, hasta 3,8 m | 3.844 triángulos | 1.400 |
+| A media distancia | 1.300, hasta 10,8 m | 500, hasta 8 m |
+| De lejos | 500 | 200 |
+| **100 gallinas en el patio** | 155.000 triángulos | 53.000 |
+| **Lo que tarda la placa en dibujarlas** | 0,97 ms | **0,51 ms** |
+
+Medido con la GTX 1650, en una ventana de 1982 × 1132 y con la misma vista, dos veces cada una e intercaladas (0,95 y 1,00 contra 0,56 y 0,46). Es la diferencia entre dibujar el patio con gallinas y sin ellas, e incluye sus sombras. El resto del patio tarda unos 3,2 ms.
+
+Con 200 triángulos la cola quedaba como un alambre. Lo resolvimos diciéndole al programa que no toque seis puntas de la cola. La primera vez clavamos la cresta: en este esqueleto, el hueso que se llama «cola de caballo» es la cresta.
+
+**Cuánto cuesta la cuenta.** Con 100 gallinas, menos de 0,1 ms por cuadro, y casi no pide memoria: unos 100 bytes por cuadro, que son números sueltos.
+
+**Lo aprendido:** en un movimiento de grupo, los números dicen si algo está roto, pero no si parece de verdad. Hay que dibujarlo desde arriba y mirarlo.
 
 ## 90. Casas menos derechas
 
@@ -2026,3 +2060,80 @@ Todo va a 60 cuadros por segundo. Una medición anterior, contra el main de un r
 **Lo que queda sin explicar.** La prueba de sombras (`quietos.mjs`) falló una vez, en el Arco y corriendo: 1.438 puntos distintos sobre 4 millones. Se repitió la misma secuencia y no volvió a pasar: en total coincidieron 41 de 42 comparaciones, y en main 18 de 18. El juego rehace esa sombra cada cinco segundos, así que si pasa dura poco.
 
 **Lo que no se hizo.** La física choca con las paredes derechas: son pocos centímetros. Las casas del campo también siguen derechas.
+
+## 91. Las gallinas, en el juego
+
+Facundo probó el patio, le gustó y pidió pasarlas al juego. La gallina nueva reemplaza a la de antes en todos lados, también a las que esperan atadas en el mercado. Ya no hay gallos.
+
+![Una casa del campo con 34 gallinas: una se aparta y las demás picotean en la tierra pelada](devlog/91-casa-con-muchas.jpg)
+
+**Dónde hay:**
+
+| Lugar | Grupos | Gallinas |
+|---|---|---|
+| La plaza | 3 | 24 |
+| El campo: casi la mitad de los ranchos, una de cada siete quintas y las pulperías | 342 | 3.471 |
+| Los fondos de las casas del centro | 369 | 1.861 |
+
+En la mayoría de las casas hay de 4 a 10, y en 74 del campo, de 16 a 34. Cuántas había por casa en 1806 no lo sabemos: es un supuesto, y se cambia en un solo renglón.
+
+**De quién se escapan.** Del jugador, de la gente, de los animales más grandes que un gato y de las carretas que andan. Caminan más rápido cuanto más cerca está uno, y si está muy cerca corren un poco.
+
+![En la plaza, un grupo suelto junto a la gente](devlog/91-plaza.jpg)
+
+**Cómo entran tantas.** El juego tiene 160 cuerpos de gallina, que se mudan. Cuando uno llega a 122 m de una casa, un grupo se acomoda ahí, y recién a los 115 m se empieza a dibujar: por eso nunca se las ve aparecer. Cada grupo lleva un mapita de su patio, en cuadraditos de 25 cm, con lo que se puede pisar. Sale de la misma lista de cercos, postes y troncos que frena al jugador.
+
+![Un rancho: donde andan las gallinas no crece el pasto](devlog/91-rancho.jpg)
+
+**Cada cuánto deciden.** Facundo preguntó por qué tenían que pensar en todos los cuadros. Ya no lo hacían: decidían diez veces por segundo. Probamos con menos, y con tres se portan igual y la cuenta cuesta la mitad. Ahora es una perilla, en el panel, en «Animales». Cada una tiene su propio reloj, así que no piensan todas a la vez: con 100 gallinas, en cada cuadro deciden unas 5. La única excepción es la que tiene a alguien encima, que decide diez veces por segundo. Con tres, al que las corría lo dejaban llegar a 28 cm.
+
+| 100 gallinas, milisegundos por cuadro | Diez veces por segundo | Tres |
+|---|---|---|
+| Las cuentas de la bandada | 0,069 a 0,109 | 0,035 a 0,052 |
+
+**Lo que salió mal:**
+- **El pasto las tapaba.** En los ranchos llega a la cintura, y de las gallinas no se veía nada. Ahora donde andan hay tierra pelada, que además es lo que pasa en un gallinero de verdad.
+- **Las casas del centro no tenían paredes para ellas.** El mapa de lo que se puede pisar llega hasta el borde de la plaza, y casi todos los fondos quedan afuera. Ahora, al cargar, se cortan las paredes de la ciudad a 25 cm del piso y se guardan las líneas: tarda 83 ms una sola vez.
+- **Atravesaban los postes de los parrales.** La física los recibe en una lista aparte, que las gallinas no miraban. Lo encontró la prueba que compara los lugares que pisaron con las paredes de la física.
+- **Dos posiciones adentro de una pared,** en medio millón. La cuenta se hacía con muchos decimales, decía «se puede» y al guardarla se redondeaba para el otro lado. Ahora se redondea antes de preguntar.
+- **La cresta quedaba rosa fuerte** con la luz del juego. La volvimos roja en la foto del modelo.
+- **Las fotos de la plaza salían negras.** El juego andaba bien: el error era de la prueba. Ahí la altura del piso da «menos cero», y el navegador no devuelve ese número. La cámara quedaba en ningún lado.
+
+**Cómo se probó.** `node pruebas/gallinas.mjs` visita la plaza, 38 casas del campo y 30 fondos del centro, y en cada lugar persigue a las gallinas durante 45 segundos. Ninguna se metió en una pared, un cerco ni un poste, todas corrieron, y ninguna salió de su patio. En nueve lugares se comparó además con las paredes de la física: de unas mil posiciones, ninguna adentro de algo.
+
+**Velocidad.** Cada lugar se midió dos veces antes y dos después, intercaladas: el mismo `main`, sin esto y con esto. Ventana de 1920 × 950, a la mañana y en calidad alta. El juego va igual.
+
+| Cuadros por segundo | Antes | Ahora |
+|---|---|---|
+| El mercado | 71,3 y 72,1 | 74,6 y 73,6 |
+| La casa con 34 gallinas | 127,1 y 131,9 | 129,8 y 127,5 |
+| Donde más casas hay juntas: 159 gallinas cerca | 109,2 y 107,7 | 109,9 y 107,3 |
+| El fondo de una casa del centro | 101,8 y 107,1 | 108,1 y 109,7 |
+
+En el hilo de dibujo, mover animales y gente tarda 0,15 ms más donde hay 159 gallinas (de 0,81 a 0,96), y en los demás lugares, lo mismo o menos. La cuenta de la bandada, con 76 gallinas, es de 0,02 ms.
+=======
+
+## 92. Las reglas, en un solo lugar
+
+Las reglas de trabajo estaban repartidas entre el handoff, el plan y la costumbre. Facundo las dictó todas juntas y ahora están en [CLAUDE.md](../CLAUDE.md), que se lee solo al empezar cada sesión.
+
+- **El código** no le da trabajo al recolector de basura, usa typed arrays, comparte memoria entre hilos en vez de copiar, y trae precalculado todo lo que se pueda.
+- **La velocidad se mide.** Nada es más rápido hasta tener los números de antes y de después.
+- **La historia se investiga,** y queda escrito de dónde sale cada decisión. Si solo hay descripciones, se le piden imágenes de referencia a Gemini, que ayudan con el aspecto pero no prueban nada.
+- **El juego no va a andar en celulares.** Pedía demasiada optimización. Por eso salió del backlog la prueba de los túneles en un teléfono. La interfaz sí se adapta a distintas pantallas.
+
+## 93. Los ranchos del campo
+
+En el campo había 585 ranchos y eran dos: uno de barro y uno encalado, estirados para llenar cada lugar. Facundo pidió un prototipo suelto con casas de campo bajadas de Sketchfab, realistas, y que mostraran también la desigualdad: gente en casas semidestruidas, con basura, leña y piedras alrededor. Le gustó, y pidió llevarlo al campo.
+
+![Un rancho de palos y barro, uno de techo alto con su leña y una tapera, en el bajo](devlog/93-ranchos.jpg)
+
+**De los escaneos quedó la piel.** Los modelos enteros no servían: pesaban demasiado, traían pegado el piso del lugar donde los escanearon y parecían puestos ahí, no que estuvieran hace décadas. De uno salió la foto de la paja, de otro la del adobe, y de un tercero un techo. Las paredes, los palos, las puertas y los techos los arma un programa con unos números: largo, cuánto está gastado, si tiene galería, si se le cayó una punta. El mismo archivo arma el prototipo y el juego.
+
+**Son doce, en cinco clases.** De cada cien, 13 están cuidados, con cal y galería; 44 son comunes; 30 son pobres, con un cuero de puerta y un palo que sostiene la pared; 6 se están cayendo y 7 son taperas, que ya no tienen techo. Cuántos hay de cada clase es un supuesto: no encontramos un censo que lo diga. Ninguno tiene vidrio. Se estiran como mucho un 12 %, así la puerta siempre tiene el tamaño de una puerta, y cada uno tiene su tono de barro y de paja.
+
+**Lo que los rodea.** La leña apilada contra el costado, los tocones de lo que se taló y, en los más pobres, una calavera de vaca, piedras y leños tirados. En las taperas se puede entrar, y ahí no vive nadie: no hay gente, ni horno, ni vela de noche.
+
+![De noche](devlog/93-noche.jpg)
+
+**Lo que cuesta.** Cada rancho tiene tres mallas: la de cerca, hasta 28 metros, tiene entre 8.000 y 24.000 triángulos; la del medio, hasta 80, unos 3.500; la de lejos, unos 1.000. Un rancho entero es un solo dibujo, con un solo material: antes eran cuatro. Las mallas no se bajan: se arman al cargar, en menos de un segundo. Se bajan 3,8 MB de fotos, el techo y la leña, y se fueron 0,4 de los ranchos viejos. Falta medir los cuadros por segundo en una computadora con placa de video.

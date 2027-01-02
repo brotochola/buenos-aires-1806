@@ -4,12 +4,13 @@
 //   F.monta(b, 'mujer', 2)                lo ensilla y le pone alguien arriba; el numero cambia el color de la ropa. F.monta(b, 'nadie'): ensillado y solo
 //   F.hace(b, 'ladra')                    cambia de movimiento sin cortes
 //   F.cuelga(b, [cerca, lejos], mat)      algo que va prendido al lomo.  F.ata(b, [x, y, z]): devuelve una funcion que dice donde esta ahora ese punto del cuerpo
+//   b.guiada = true; F.lleva(b, 'corre', 1.4)   lo lleva otro, que dice que hace y a cuantos metros por segundo va: las gallinas (gallinas.js)
 //   b.fuera = true                        no existe por ahora: ni se dibuja ni se mueve.  b.fija = true: se queda en la postura que tiene
 //   F.empieza(b, 'descansa', .37)         arranca de cero con otra cosa, sin mezclar: para los que se mudan de lugar. El numero elige pelaje y tamaño, siempre los mismos
 //   F.gesto(b, 'lazo')                    el jinete hace otra cosa con el brazo al mismo compas del caballo, si ese andar la tiene grabada ('galopito_lazo'). F.gesto(b): vuelve a lo de siempre
 //   F.mano(b, 'der', o)                   deja en o donde esta ahora el puño del jinete: 'der' o 'izq'
 //   F.bulto(b)                            lo que ocupa, para la fisica
-// Las gallinas, las palomas y las ratas que caminan solas estan en sueltos.js
+// Las palomas, los patos y las ratas que caminan solos estan en sueltos.js, y las gallinas en gallinas.js
 // Los modelos salen de animaJS, de Max Liebscher (MIT). Los empaqueta prototipos/taller/animales_al_juego.mjs en fauna.bin.
 import * as THREE from '../../src/lib/three.js';
 import { GLTFLoader } from '../../src/lib/three.js';
@@ -39,7 +40,7 @@ export async function cargaFauna({ datos: b, materiaGente, ropaDe, tintesDe, gen
   const comun = (m, tH, pelo, pelaje, lado) => { m = materiaGente(m, { cosa: true }); m.side = lado; if (m.map) m.map.anisotropy = 8; return { mat: enPlaca(m, tH, pelo, 0, pelaje), oscura: sombraDe(m, tH, pelo) }; };
   const especies = {}; for (const q in J.animales) { const d = J.animales[q], P = await suelta(trozo(q + '.pos'), d.filas), tH = texturaDe(P, d.huesos, d.filas), s = await escena(q + '.glb'), mallas = {}; let mat; const pelaje = PELAJE[q] ?? (d.ave ? deAve(d) : null);
     s.traverse(m => { if (!m.isMesh) return; m.material.name = 'fauna'; mat ??= comun(m.material, tH, true, pelaje && { ...pelaje, ave: !!d.ave }, d.ave ? THREE.DoubleSide : THREE.FrontSide); mallas[m.name] = [{ geo: conHuesos(m.geometry), ...mat }]; });
-    const escala = Math.min(1, Math.max(.24, d.largo / 2.4)); especies[q] = { q, ...d, andar: d.clips.paso ? 'paso' : 'galope', corre: ['galopito', 'galope'].find(c => d.clips[c]), P, tH, mallas, hasta: HASTA.map(x => x * escala), tandas: {}, radio: Math.max(.5, d.largo * .8) }; await cede(); } // un animal chico cambia de malla mas cerca: a 16 metros una gallina son veinte puntos de la pantalla
+    const escala = Math.min(1, Math.max(.24, d.largo / 2.4)); especies[q] = { q, ...d, andar: d.clips.paso ? 'paso' : 'galope', corre: ['galopito', 'galope'].find(c => d.clips[c]), P, tH, mallas, hasta: d.hasta ?? HASTA.map(x => x * escala), tandas: {}, radio: Math.max(.5, d.largo * .8) }; await cede(); } // un animal chico cambia de malla mas cerca: a 16 metros una gallina son veinte puntos de la pantalla
   // el recado va atado a los huesos del caballo, asi que se mueve con sus mismas posturas
   const caballo = especies.caballo, recado = { mallas: {}, tandas: {}, radio: 2.4 }; let cuero, telaRecado; { const s = await escena('recado.glb'); s.traverse(m => { if (!m.isMesh) return; telaRecado = m.material; cuero ??= comun(m.material, caballo.tH, false, null, THREE.DoubleSide); recado.mallas[m.name] = [{ geo: conHuesos(m.geometry), ...cuero }]; }); }
   const apero = await escena('apero.glb'), cuerpos = {}, montados = {};
@@ -54,9 +55,12 @@ export async function cargaFauna({ datos: b, materiaGente, ropaDe, tintesDe, gen
   const TODOS = [], p0 = new THREE.Vector3(), rueda = V => { let s = 0; for (const [, , , w] of V) s += w; let r = Math.random() * s; for (const v of V) if ((r -= v[3]) <= 0) return v; return V[0]; };
   function animal(t, clip = 'quieto', e = 1) {
     const E = ESPECIES[t], s = especies[E.usa || t], C = s.clips, talle = E.talle * e * (.94 + Math.random() * .1), caja = new THREE.Group(); caja.scale.setScalar(talle); caja.visible = false;
-    const b = { t, s, caja, talle, ritmo: 1 / Math.sqrt(talle / E.talle), pelo: E.pelos[Math.floor(Math.random() * E.pelos.length)], vida: VIDAS[clip] ?? null, anda: clip === 'paso', clip, A: C[clip], a: Math.random() * C[clip].n, B: C[clip], b: 0, k: 1, puente: false, quiere: null, falta: 0, vel: 0, ult: new THREE.Vector3(NaN, 0, 0), fuera: false, fija: false, jinete: null, gA: '', gB: '', cosas: [], d: 1e9, ve: false, som: false, pisa: s.largo * talle > .6 ? .16 + s.largo * talle * .11 : 0 }; b.b = b.a; b.falta = 2 + Math.random() * 14; TODOS.push(b); return b; }
+    const b = { t, s, caja, talle, ritmo: 1 / Math.sqrt(talle / E.talle), pelo: E.pelos[Math.floor(Math.random() * E.pelos.length)], vida: VIDAS[clip] ?? null, anda: clip === 'paso', clip, A: C[clip], a: Math.random() * C[clip].n, B: C[clip], b: 0, k: 1, puente: false, quiere: null, falta: 0, vel: 0, guiada: false, cruce: .2, ult: new THREE.Vector3(NaN, 0, 0), fuera: false, fija: false, jinete: null, gA: '', gB: '', cosas: [], d: 1e9, ve: false, som: false, pisa: s.largo * talle > .6 ? .16 + s.largo * talle * .11 : 0 }; b.b = b.a; b.falta = 2 + Math.random() * 14; TODOS.push(b); return b; }
   function empieza(b, clip, h) { const E = ESPECIES[b.t], C = b.s.clips; if (h !== undefined) { b.pelo = E.pelos[Math.floor(h * 97 % 1 * E.pelos.length)]; b.talle = E.talle * (.93 + h * 31 % 1 * .12); b.caja.scale.setScalar(b.talle); } b.vida = VIDAS[clip] ?? null; b.anda = false; b.clip = clip; b.A = b.B = C[clip]; b.a = b.b = Math.random() * b.B.n; b.k = 1; b.puente = false; b.quiere = null; b.falta = 2 + Math.random() * 14; return b; }
   function anda(b, si, clip) { b.anda = si; if (si) { b.vida = null; b.ult.copy(b.caja.position); return; } b.vida = VIDAS[clip] ?? null; b.falta = 3 + Math.random() * 6; hace(b, clip); } // el que camina de a ratos: ver sueltos.js
+  // Las patas apoyan en la misma parte del paso cualquiera sea el andar (pata: en que parte del movimiento apoya la primera). Un cambio no empieza hasta que termina el anterior: si no, pega un salto
+  function lleva(b, clip, v) { b.vel = v; if (b.clip === clip || b.k < 1) return; const de = b.B, c = b.s.clips[clip]; b.A = de; b.a = b.b; b.B = c; b.b = ((c.v ? de.v ? b.a / de.n - de.pata + c.pata : c.pata + .25 : clip === 'picotea' ? 0 : Math.random()) + 1) % 1 * c.n; b.clip = clip; b.k = 0; b.cruce = c.v > 1 ? .14 : clip === 'picotea' ? .35 : .22; }
+  const marcha = (c, b, dt) => dt * (c.v ? c.fps * Math.min(3, Math.max(.35, b.vel / b.talle / c.v)) : c.fps * b.ritmo);
   const bulto = b => { const [x, y, z] = ESPECIES[b.t].choca, k = b.talle / ESPECIES[b.t].talle, p = b.caja.position, h = b.jinete ? 1.1 : y * k; return [p.x, p.y, p.z, b.caja.rotation.y, x * k, h, z * k, 0, h, 0]; };
   const monta = (b, quien, color = 0) => { b.jinete = vestido(quien, color); prepara(b.jinete); return b; };
   // Pasa a otro movimiento mezclando el de antes. Entre paso y trote sigue con la misma pata. Para bajar la cabeza a comer, y para subirla, hay un movimiento puente: b.quiere es lo que va a hacer despues
@@ -64,7 +68,8 @@ export async function cargaFauna({ datos: b, materiaGente, ropaDe, tintesDe, gen
   const gesto = (b, g = '') => { if (b.gB === g) return; pasa(b, b.clip); b.gB = g; };
   function pasa(b, clip) { const antes = b.s.clips[b.clip], c = b.s.clips[clip]; b.gA = b.gB; b.A = b.B; b.a = b.b; b.B = c; b.b = antes.v && c.v ? b.a / b.A.n * c.n : 0; b.clip = clip; b.k = 0; }
   function avanza(b, dt) {
-    if (b.fija) return; if (b.anda) { const m = p0.distanceTo(b.ult); if (m < 1.5 && dt > 0) b.vel += (m / dt - b.vel) * Math.min(1, dt * 5); b.ult.copy(p0); const C = b.s.clips, v = b.vel / b.talle, { andar, corre } = b.s; hace(b, v < C[andar].v * .15 ? b.parado ?? 'quieto' : C.trote && v > (C.paso.v + C.trote.v) * .5 ? corre && v > (C.trote.v + C[corre].v) * .5 ? corre : 'trote' : andar); }
+    if (b.fija) return; if (b.guiada) { b.a = (b.a + marcha(b.A, b, dt)) % b.A.n; b.b = (b.b + marcha(b.B, b, dt)) % b.B.n; b.k = Math.min(1, b.k + dt / b.cruce); return; }
+    if (b.anda) { const m = p0.distanceTo(b.ult); if (m < 1.5 && dt > 0) b.vel += (m / dt - b.vel) * Math.min(1, dt * 5); b.ult.copy(p0); const C = b.s.clips, v = b.vel / b.talle, { andar, corre } = b.s; hace(b, v < C[andar].v * .15 ? b.parado ?? 'quieto' : C.trote && v > (C.paso.v + C.trote.v) * .5 ? corre && v > (C.trote.v + C[corre].v) * .5 ? corre : 'trote' : andar); }
     else if (b.vida && (b.falta -= dt) < 0) { const [clip, de, a] = rueda(b.vida); b.falta = de + Math.random() * (a - de); hace(b, clip); }
     const fps = c => c.v && b.anda ? c.fps * Math.min(1.7, Math.max(.35, b.vel / b.talle / c.v)) * (b.recula ? -1 : 1) : c.fps * b.ritmo; b.a = (b.a + dt * fps(b.A) + b.A.n) % b.A.n; b.b += dt * fps(b.B); b.k = Math.min(1, b.k + dt / CRUCE);
     if (b.puente && b.b >= b.B.n - 1) { const q = b.quiere; b.clip = b.sigue; b.A = b.B = b.s.clips[b.clip]; b.a = b.b = 0; b.k = 1; b.puente = false; b.quiere = null; hace(b, q); } else if (!b.puente) b.b = (b.b + b.B.n) % b.B.n; } // el puente termina justo en la postura con la que empieza lo que sigue
@@ -92,7 +97,7 @@ export async function cargaFauna({ datos: b, materiaGente, ropaDe, tintesDe, gen
   const colgadoDeAlgoApagado = o => { for (o = o.parent; o; o = o.parent) if (!o.visible) return true; return false; }; let faroles = [];
   function actualiza(dt, ojo) {
     for (const t of TANDAS) t.n = t.alFarol = 0; const van = [];
-    for (const b of TODOS) { if (b.fuera || !b.caja.parent || colgadoDeAlgoApagado(b.caja)) { b.caja.visible = b.ve = b.som = false; continue; }
+    for (const b of TODOS) { if (b.fuera || !b.caja.parent || colgadoDeAlgoApagado(b.caja)) { b.caja.visible = b.ve = b.som = false; b.d = 1e9; continue; }
       b.caja.updateWorldMatrix(true, false); p0.setFromMatrixPosition(b.caja.matrixWorld); const d = b.d = p0.distanceTo(ojo), alto = b.s.alto * b.talle + (b.jinete ? .9 : 0), r = b.s.radio * b.talle + (b.jinete ? .4 : 0); if (d > A.genteNada * Math.min(1, .3 + b.s.largo * .5)) { /* una gallina a mas de 130 metros no llega a dos puntos de la pantalla */ b.caja.visible = b.ve = b.som = false; if (b.anda) b.ult.copy(p0); continue; }
       avanza(b, dt); b.ve = entra(p0.x, p0.y + alto * .5, p0.z, Math.max(r, alto * .6)); b.som = d < A.sombraAnimales * Math.min(1, .35 + b.s.largo * .3) && (b.ve || daSombra(p0, alto)); b.caja.visible = b.cosas.length > 0 && (b.ve || b.som); if (!b.ve && !b.som) continue;
       b.alFarol = b.som && faroles.some(f => f.id !== null && (p0.x - f.x) ** 2 + (p0.z - f.z) ** 2 < 100); van.push(b);
@@ -105,7 +110,7 @@ export async function cargaFauna({ datos: b, materiaGente, ropaDe, tintesDe, gen
     if (b.som) { const n = d < 14 ? 'medio' : 'lejos'; pon(s, n, true); if (j) { pon(recado, n, true); pon(j, n, true, 1 / TALLE); } } }
   // en que listas de sombra esta un animal, para la luz de los faroles (alrededor, en visor.js)
   const enSombra = b => { const n = b.d < 14 ? 'medio' : 'lejos'; return (b.jinete ? [b.s, recado, b.jinete] : [b.s]).flatMap(q => tanda(q, n, true)?.I ?? []); };
-  return { animal, monta, hace, gesto, mano, empieza, anda, bulto, cuelga, ata, actualiza, pisadas, enSombra, TODOS, grupo, conFaroles(l) { faroles = l; }, sombras: () => TANDAS.filter(t => t.I[0].castShadow).flatMap(t => t.I),
+  return { animal, monta, hace, lleva, gesto, mano, empieza, anda, bulto, cuelga, ata, actualiza, pisadas, enSombra, TODOS, grupo, conFaroles(l) { faroles = l; }, sombras: () => TANDAS.filter(t => t.I[0].castShadow).flatMap(t => t.I),
     // lo que se ve ahora de los animales, para el panel y las pruebas
     cuenta() { let animales = 0, triangulos = 0, dibujos = 0; for (const b of TODOS) animales += b.ve; for (const t of TANDAS) if (t.n && !t.I[0].castShadow) { dibujos += t.I.length; triangulos += t.n * t.I.reduce((a, I) => a + I.geometry.index.count / 3, 0); } return { hay: TODOS.length, animales, triangulos, dibujos }; } };
 }

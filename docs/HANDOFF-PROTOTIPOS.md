@@ -42,12 +42,15 @@ Lo que quedó afuera ya no está en las páginas.
 | [/prototipos/](http://localhost:8000/prototipos/) | Los animales, juntos o de a uno. El caballo, además, con recado y ocho jinetes | `index.html`, `ver.js`, `manada.js`, `fichas.js` |
 | [/prototipos/plantas.html](http://localhost:8000/prototipos/plantas.html) | Las plantas que quedaron, y las macetas con cada flor | `plantas.html`, `ver_plantas.js`, `plantel.js`, `fichas_plantas.js` |
 | [/prototipos/casas/](http://localhost:8000/prototipos/casas/) | Siete casas de campo, del rancho cuidado a la tapera, con sus tres versiones por distancia, y leña, piedras, tocones y pozos | `casas/` |
+| [/prototipos/gallinas.html](http://localhost:8000/prototipos/gallinas.html) | Un patio de rancho, en primera persona, con 10 a 100 gallinas que andan en bandada y se escapan de uno y de los vecinos | `gallinas.html`, `ver_gallinas.js`, `patio.js` (qué hay en el patio) y [`mundo/animales/bandada.js`](../mundo/animales/bandada.js) (lo que hacen las gallinas: el juego usa el mismo archivo). Se prueba sin navegador con `node pruebas/bandada.mjs` |
 | [/prototipos/cuadra.html](http://localhost:8000/prototipos/cuadra.html) | Una cuadra del centro, con las paredes torcidas y los cantos redondos. Un botón muestra cómo era derecha. Usa las casas del juego, no una copia: lo que se cambie en `mundo/ciudad/` se ve acá | `cuadra.html`, `ver_cuadra.js` |
 
-`escena.js` es el campo, el sol y la cámara de las dos. `carteles.js` pone los nombres en las fotos de conjunto. `nuestros.js` trae las plantas del juego para comparar. Para eso `mundo/plantas/plantas.js` exporta cinco funciones en su último renglón. Las matas que el juego dibuja solo están copiadas en `plantas/hoy_campo.webp` y `hoy_plaza.webp`. Los controles también se ponen en la dirección, y sirve para sacar fotos iguales: `?que=caballo&clip=trote&monta=mujer&nuestro=0&t=3.5&yaw=1.2&pit=.15&d=6`. `t` congela el tiempo.
+Lo que después va a usar el juego conviene escribirlo desde el principio en `mundo/`, y que la página lo tome de ahí, como hacen el pasto y las gallinas: así lo que se prueba es lo mismo que entra.
+
+`escena.js` es el campo, el sol y la cámara de las tres (en la de las gallinas, la cámara es uno caminando). `carteles.js` pone los nombres en las fotos de conjunto. `nuestros.js` trae las plantas del juego para comparar. Para eso `mundo/plantas/plantas.js` exporta cinco funciones en su último renglón. Las matas que el juego dibuja solo están copiadas en `plantas/hoy_campo.webp` y `hoy_plaza.webp`. Los controles también se ponen en la dirección, y sirve para sacar fotos iguales: `?que=caballo&clip=trote&monta=mujer&nuestro=0&t=3.5&yaw=1.2&pit=.15&d=6`. `t` congela el tiempo.
 
 **Cómo funciona.** Las bibliotecas de Max Liebscher calculan animales y plantas con cuentas, en JavaScript. Acá se las llama una sola vez, en Node, y se guarda el resultado. El juego no lleva nada de ellas.
-- **Animal:** la malla en tres tamaños (7.000, 2.200 y 500 triángulos; cambia a los 16 y a los 45 m) y un `.bin` con las posturas, que la placa lee como textura. Muchos animales iguales son un solo dibujo por tamaño. Las aves no tienen huesos sino piezas sueltas: cada pieza se trata como un hueso. El relieve del pelo, las plumas o la lana es una foto que se repite (`PELAJE`, en `mundo/animales/posa.js`).
+- **Animal:** la malla en tres tamaños (7.000, 2.200 y 500 triángulos; cambia a los 16 y a los 45 m; los chicos, más cerca, y la gallina tiene sus propias distancias) y un `.bin` con las posturas, que la placa lee como textura. Muchos animales iguales son un solo dibujo por tamaño. Las aves no tienen huesos sino piezas sueltas: cada pieza se trata como un hueso. El relieve del pelo, las plumas o la lana es una foto que se repite (`PELAJE`, en `mundo/animales/posa.js`).
 - **Jinete:** es la persona del juego (`mundo/vida/<quien>.glb`) con posturas grabadas al compás del caballo. Desde los 9 m usa una malla liviana. La pollera, el rebozo y el faldón vienen simulados de antes.
 - **Planta:** variantes en tres tamaños, con el color en cada punto. El viento se hace en la placa.
 
@@ -66,6 +69,7 @@ cd animajs && git sparse-checkout set --no-cone 'src/*' LICENSE THIRD_PARTY.md a
 Desde la raíz del proyecto:
 ```
 node prototipos/taller/animales.mjs <animajs> caballo toro     # la lista entera está en especies.mjs
+node prototipos/taller/gallina.mjs <chicken.glb>     # la gallina, de Sketchfab: no sale de animaJS (planes/gallina-nueva.md)
 node prototipos/taller/pelo.mjs; node prototipos/taller/plumas_y_lana.mjs     # las fotos de pelo, plumas y lana
 node prototipos/taller/revisa.mjs caballo toro     # que nada se hunda ni patine
 node prototipos/taller/montura.mjs                 # el recado: después del caballo
@@ -124,7 +128,9 @@ Escribe `mundo/animales/fauna.bin` (8,8 MB): solo los animales y los movimientos
 | `fauna.js` | Los dibuja. `F.animal('vaca', 'pasta')`, `F.monta(b, 'mujer', 2)`, `F.hace(b, 'ladra')`: está explicado arriba de todo |
 | `posa.js` | El programa de la placa que lee las posturas. Lo usan el juego y la página |
 | `jinetes.js` | La gente a caballo y el recado |
-| `sueltos.js` | Los que andan solos: gallinas, gallos, pavos, patos, palomas, gaviotas y ratas |
+| `sueltos.js` | Los que andan solos: pavos, patos, palomas, gaviotas y ratas |
+| `gallinas.js` | Las gallinas: dónde están, de quién se escapan y qué no atraviesan. Son 160 en total y se mudan a las casas que uno tiene cerca |
+| `bandada.js` | Lo que hace cada gallina: las cuentas solas, sin nada de dibujo |
 
 El resto del juego los pide por `V.animal()` y `V.monta()`, de `mundo/vida/vida.js`. Dónde va cada uno: `mundo/oeste/habitantes.js` (campo y ranchos), `tropas.js` y `paradas.js` (carretas y matadero), `mundo/playa/playa.js`, `mundo/plaza/mercado.js` y `src/dibujo/visor.js` (la plaza).
 

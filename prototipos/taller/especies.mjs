@@ -40,7 +40,6 @@ export function especies({ trotLength, gallopLength, canidTravel, felineTrotTrav
   const FAMILIA = { patas: ['pasta', 'hoza', 'galope', 'revuelca', 'levanta'], perro: ['galope', 'sentado', 'duerme'], ave: ['paso', 'picotea', 'vuela'] }, sculpt = q => 'extras/sculpts/' + q + '.glb', pack = q => 'assets/animals-' + q + '.glb';
   // La europea del modelo tiene capucha marron, pico y patas rojos y lomo gris claro. La de aca, la cocinera, es blanca, de pico y patas amarillos y lomo pizarra
   const cocinera = (pieza, [r, g, b], x) => pieza === 'head' ? r > .2 && g < .15 ? [.80, .46, .03] : r > .03 && r < .2 && g < .06 ? [.86, .86, .84] : [r, g, b] : /feet|shank|tibia/.test(pieza) ? g < .2 ? [.62 * r / .33, .46 * r / .33, .10 * r / .33] : [r, g, b] : /mantle|arm|hand/.test(pieza) ? r > .8 ? [r, g, b] : [r * .17, g * .19, b * .24] : [Math.min(.9, r * .55 + .5), Math.min(.9, g * .5 + .5), Math.min(.88, b * .5 + .49)];
-  const gallina = { quieto: ['alert', 12], picotea: ['forage', 20], tierra: ['dust-bathe', 20, 12] };
   return {
     caballo: { glb: sculpt('horse'), key: 'horse', pasos: equino, quietos: { ...pasta, revuelca: ['roll', 20], levanta: ['rise', 15] }, tri: [7000, 2200, 500], pruebas: ['pasta', 'galope', 'revuelca'], foto: 1024, original: true },
     toro: { glb: pack('cattle'), key: 'bull', pasos: vacuno, quietos: rumiante, tri: [7000, 2200, 500], pruebas: ['pasta', 'galope', 'levanta'], original: true },
@@ -57,8 +56,6 @@ export function especies({ trotLength, gallopLength, canidTravel, felineTrotTrav
     perrito: { glb: pack('workingDogs'), key: 'farm-terrier', pasos: canino, quietos: { quieto: ['idle', 10], sentado: ['sit', 10], ladra: ['bark', 24, 8], jadea: ['pant', 24, 6], se_rasca: ['groom', 15], duerme: ['sleep', 8] }, nariz: true, tri: [5000, 1500, 350], pruebas: FAMILIA.perro },
     gato: { glb: sculpt('domestic-cat'), key: 'domestic-cat', pasos: felino, quietos: { quieto: ['idle', 10], sentado: ['sit', 10], se_lame: ['groom', 20], duerme: ['sleep', 8] }, tri: [5000, 1500, 350], pruebas: FAMILIA.perro, foto: 512 },
     rata: { glb: pack('farmSmall'), key: 'black-rat', pasos: roedor, quietos: { quieto: ['idle', 12], olfatea: ['alert', 15], come: ['forage', 15] }, tri: [2500, 700, 160], pruebas: ['galope', 'come', 'olfatea'] },
-    gallina: { ave: true, glb: pack('poultry'), key: 'hen', pasos: corral(.88, .309), quietos: gallina, tri: [4500, 1300, 260], pruebas: ['paso', 'picotea', 'tierra'] },
-    gallo: { ave: true, glb: pack('poultry'), key: 'rooster', pasos: corral(.79, .314), quietos: gallina, tri: [4500, 1300, 260], pruebas: ['paso', 'picotea', 'tierra'] },
     pavo: { ave: true, glb: pack('poultry'), key: 'turkey', pelada: ['neck'], pasos: corral(.49, .25), quietos: { quieto: ['alert', 12], picotea: ['forage', 20], rueda: ['display', 20] }, tri: [6000, 1700, 320], pruebas: ['paso', 'picotea', 'rueda'] },
     pato: { ave: true, glb: pack('farmWater'), key: 'muscovy-duck', pasos: corral(.64, .266), quietos: { quieto: ['alert', 12], picotea: ['forage', 20], nada: ['swim', 15] }, tri: [4500, 1300, 260], pruebas: ['paso', 'picotea', 'nada'] },
     paloma_barrada: { ave: true, glb: pack('streets'), key: 'feral-pigeon', pasos: camina(false), quietos: { quieto: ['ground', 12] }, vuela: vuela(9, 22, 5, 42), tri: [3500, 1000, 220], pruebas: ['paso', 'vuela'] },

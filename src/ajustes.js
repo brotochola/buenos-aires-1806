@@ -45,6 +45,9 @@ export const GRUPOS = [
     { k: 'genteSimple', n: 'Cuerpo simple, hasta', de: [0, 100, 1], u: 'm', valores: [14, 17, 24, 24] },
     { k: 'genteNada', n: 'Se ve hasta', de: [40, 400, 10], u: 'm', valores: [220] },
   ]],
+  ['Animales', [
+    { k: 'gallinasPiensan', n: 'Las gallinas deciden adónde ir', op: [[2, '2 veces por segundo'], [3, '3 veces por segundo'], [5, '5 veces por segundo'], [10, '10 veces por segundo']], valores: [2, 3, 3, 3] }, // huir, juntarse y elegir el rumbo. El paso lo dan en todos los cuadros: mundo/animales/bandada.js
+  ]],
   ['Campo', [
     { k: 'pisoAgua', n: 'Suelo junto al agua, un punto cada', op: [[2, '2 metros'], [1, '1 metro'], [.5, '50 cm'], [.25, '25 cm']], valores: [1, .5, .5, .5], rehace: 'campo' },
     { k: 'plantaEntera', n: 'Plantas enteras, hasta', de: [0, 70, 1], u: 'm', valores: [20, 26, 34, 34], rehace: 'campo' },

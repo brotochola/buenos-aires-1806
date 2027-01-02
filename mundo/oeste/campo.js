@@ -18,6 +18,8 @@ export const hechoEnPlaza = (x, z) => Math.abs(x) < 480 && z > -545;
 export const CASCO = { x: 900, z: -1000, aparte: true }, delCasco = (x, z) => CASCO.aparte && Math.abs(x) < CASCO.x && z > CASCO.z;
 const FUERA = new Set(['fuerte', 'santo-domingo', 'merced', 'san-ignacio', 'san-francisco', 'galvez', 'burgos', 'toros']);
 
+// Cuantas gallinas hay en cada casa; h da un numero de 0 a 1, siempre el mismo para la misma casa. Menos de la mitad de los ranchos tiene, y alguna de las quintas; en unas pocas hay muchas. Que habia esta contado (Gillespie, Vidal); cuantas, es un supuesto: docs/referencias/animales.md
+const gallinas = (c, h) => c.que === 'pulperia' ? 7 : /capilla|iglesia/.test(c.que) || c.clase === 'tapera' ? 0 : c.t === RANCHO ? h(7) > .45 ? 0 : h(13) < .2 ? 16 + Math.floor(h(14) * 13) : 4 + Math.floor(h(14) * 5) : h(7) > .15 ? 0 : h(13) < .3 ? 20 + Math.floor(h(14) * 15) : 5 + Math.floor(h(14) * 6);
 export function prepara(j) {
   D = j; enPedazo = new Map(); const casas = []; D.lugares = D.lugares.filter(l => !FUERA.has(l.id));
   // casas y ranchos: [tipo, x, z, largo, fondo, giro, semilla, techo]. El largo es el del frente
@@ -39,6 +41,8 @@ export function prepara(j) {
   for (const [x, z, r] of D.corrales) { const n = Math.round(2 * Math.PI * r / 2), boca = Math.floor(H2(x, z, 8) * n); for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, v = (i - boca + n) % n; if (v < 2 || hechoEnPlaza(px, pz)) continue; punto(px, pz, 'cosas', ['pique', px, pz, -a + Math.PI / 2, 1]); } const a = (boca + .5) / n * 2 * Math.PI + .9 / r; punto(x, z, 'cosas', ['tranquera', x + Math.cos(a + 1.9 / r) * (r + 1.7), z + Math.sin(a + 1.9 / r) * (r + 1.7), -a + .15, 1]); }
   for (const [x, z, g, l] of PUENTES) for (let i = 0; i < l + 2; i++) { const a = g * Math.PI / 180, d = i - (l + 1) / 2; punto(x, z, 'cosas', ['puente', x + (g ? 0 : d), z + (g ? d : 0), g ? 0 : Math.PI / 2, 1, 1]); }
   for (const [t, x, z] of D.arboles) if (!hechoEnPlaza(x, z) && aLaVia(x, z) > .8) { const n = SUELTOS[t], e = H2(x, z, 3), k = PLANTAS.indexOf(n === 'ombu' ? 'ombu' + (e < .5 ? 0 : 1) : n + 0); punto(x, z, 'arboles', [x, z, k, ({ ombu: 1, sauce: .74 }[n] || .85) + H2(x, z, 4) * .42, H2(x, z, 5) * 6.28]); }
+  // los gallineros: [x, z, radio de la tierra que escarban, cuantas]. En el rancho andan adelante de la puerta; en la quinta y en la pulperia, atras. Las mueve mundo/animales/gallinas.js, y la tierra pelada la pinta oeste.js
+  D.gallineros = []; for (const c of casas) { const h = k => H2(c.x, c.z, 40 + k), n = gallinas(c, h); if (!n) continue; const s = Math.sin(c.g), k = Math.cos(c.g), ran = c.t === RANCHO, d = ran ? c.f * .5 + c.sale + 4.5 : -c.f * .5 - 4.5, l = c.que === 'pulperia' ? 2 : (h(15) - .5) * (ran ? 7 : c.l * .6), x = c.x + s * d + k * l, z = c.z + k * d - s * l; if (delCasco(c.x, c.z) || hechoEnPlaza(x, z) || aLaVia(x, z) < 1 || cruceDe(x, z, 2) || enLaguna(x, z)) continue; const q = [x, z, 3 + .5 * Math.sqrt(n), n]; D.gallineros.push(q); punto(x, z, 'gallineros', q); }
   // cercos: tramos de tres metros alrededor de cada parcela. Donde dos vecinos comparten el borde va uno solo
   const S = [], vistos = new Set(), K = D.cercos;
   D.parcelas.forEach((p, n) => { const [zona, cul, ce] = p, P = p.slice(3), m = P.length / 2, q = { n, zona, cul: D.cultivos[cul], ce: K[ce], P }; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < m; i++) { x0 = Math.min(x0, P[i * 2]); x1 = Math.max(x1, P[i * 2]); z0 = Math.min(z0, P[i * 2 + 1]); z1 = Math.max(z1, P[i * 2 + 1]); } anota(x0, x1, z0, z1, 'parcelas', q);
@@ -56,7 +60,7 @@ export function prepara(j) {
 export let enCasa = () => null;
 // lo del interior de las manzanas del centro (mundo/ciudad/fondos.js). Lo manda la ciudad, antes de que alguien pida un pedazo
 export function agrega({ cosas, arboles, tunas, gallineros }) {
-  for (const c of cosas) punto(c[1], c[2], 'cosas', c); for (const [x, z, n, e, g] of arboles) punto(x, z, 'arboles', [x, z, PLANTAS.indexOf(/\d$/.test(n) ? n : n + 0), e, g]); for (const q of gallineros) punto(q[0], q[1], 'gallineros', q); hechos.clear();
+  for (const c of cosas) punto(c[1], c[2], 'cosas', c); for (const [x, z, n, e, g] of arboles) punto(x, z, 'arboles', [x, z, PLANTAS.indexOf(/\d$/.test(n) ? n : n + 0), e, g]); for (const [x, z, r] of gallineros) punto(x, z, 'gallineros', [x, z, r, 3 + Math.floor(H2(x, z, 54) * 5)]); hechos.clear(); // de 3 a 7 gallinas en cada fondo que tiene
   for (const [ax, az, bx, bz] of tunas) { const l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / tramo)), g = Math.atan2(az - bz, bx - ax); for (let k = 0; k < n; k++) { const x = ax + (bx - ax) * (k + .5) / n, z = az + (bz - az) * (k + .5) / n; punto(x, z, 'arboles', [x, z, TUNA, l / n / tramo, g + (H2(x, z, 23) < .5 ? Math.PI : 0)]); } }
 }
 

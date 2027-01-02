@@ -3,6 +3,7 @@
 Lo que ya se decidió sobre el juego y no hay que volver a discutir. **Lo que falta hacer está en [BACKLOG.md](BACKLOG.md).** Lo que es solo una idea para algún día va en [IDEAS.md](IDEAS.md), y lo ya hecho se cuenta en [DEVLOG.md](DEVLOG.md).
 
 ## Reglas que valen siempre
+- **Cómo se programa, se mide, se investiga y se documenta** está en [CLAUDE.md](../CLAUDE.md). También que el juego no va a andar en celulares (Facundo, 1/1/2027).
 - Aspecto realista, nada de low poly.
 - Sin agua ni charcos en el piso, y nada que de lejos parezca un charco. Los arroyos sí llevan agua (pedido del 30/12/2026).
 - Los hilos comparten memoria (SharedArrayBuffer), y el sitio va en Vercel, que deja poner las cabeceras COOP y COEP que eso pide (Facundo, 31/12/2026). Hay un solo camino: sin las cabeceras el juego lo dice y no arranca.
