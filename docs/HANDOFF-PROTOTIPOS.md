@@ -46,6 +46,7 @@ Lo que quedó afuera ya no está en las páginas.
 | [/prototipos/cuadra.html](http://localhost:8000/prototipos/cuadra.html) | Una cuadra del centro, con las paredes torcidas y los cantos redondos. Un botón muestra cómo era derecha. Usa las casas del juego, no una copia: lo que se cambie en `mundo/ciudad/` se ve acá | `cuadra.html`, `ver_cuadra.js` |
 | [/prototipos/manzanas/](http://localhost:8000/prototipos/manzanas/) | Mapa de qué había en cada manzana hacia 1806, con fuentes | Se edita `datos.js`, `padrones.js`, `supuestos.js`, `fachadas.js` o `plantilla.html`, y `node prototipos/manzanas/armar.mjs` rehace `index.html` y `negocios.json` |
 | [/prototipos/quintas.html](http://localhost:8000/prototipos/quintas.html) | Las quintas con las casas calcadas de nuevo del plano, y un botón para ver cómo eran antes. Usa el campo del juego | `quintas.html`, `ver_quintas.js`, `antes/quintas.json` (las de antes; cuando Facundo las apruebe se puede borrar) |
+| [/prototipos/tiendas.html](http://localhost:8000/prototipos/tiendas.html) | Once negocios en una cuadra del centro, con letreros o sin ellos. Usa las casas del juego | `tiendas.html`, `ver_tiendas.js` (en qué casa va cada uno: `NEGOCIOS`). Los negocios están en `mundo/tiendas/`: los textos y las medidas en `rubros.js`, las formas en `armar.mjs`, los dibujos en `pinta.js`. Al cambiar algo, `npm run tiendas` |
 
 Lo que después va a usar el juego conviene escribirlo desde el principio en `mundo/`, y que la página lo tome de ahí, como hacen el pasto y las gallinas: así lo que se prueba es lo mismo que entra.
 

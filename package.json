@@ -9,6 +9,7 @@
     "oeste": "node mundo/oeste/preparar.mjs",
     "tuneles": "node mundo/tuneles/cavar.mjs && node mundo/tuneles/plano.mjs",
     "carteles": "node mundo/carteles/ubicar.mjs",
+    "tiendas": "node mundo/tiendas/pinta.mjs && node mundo/tiendas/armar.mjs",
     "ver": "node pruebas/servidor.mjs",
     "dev": "node pruebas/servidor.mjs",
     "start": "node pruebas/servidor.mjs"
