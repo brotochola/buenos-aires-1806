@@ -5,7 +5,7 @@
 // La camara se mueve adentro del hilo de dibujo: con __plaza.vuela() cada paso era un salto de vista, y cada salto de vista rehace las sombras.
 import fs from 'node:fs'; import path from 'node:path'; import { abre, espera, med } from './placa.mjs';
 const RECORRIDOS = { // [x, z] de donde a donde; se mira hacia adelante
-  quinta: [[250, -1220], [250, -1230]], campo: [[-79, -760], [-79, -770]], calle: [[207, -233], [207, -243]], // corriendo se hace seis veces mas largo: que no haya casas en el medio
+  quinta: [[250, -1220], [250, -1230]], campo: [[-79, -760], [-79, -770]], calle: [[207, -233], [207, -243]], manzana: [[76.5, -343], [76.5, -353]], /* en el medio se prende la manzana torcida de adelante (mundo/ciudad/torcidas.js) */ // corriendo se hace seis veces mas largo: que no haya casas en el medio
 };
 const [cuales = 'quinta', aj] = process.argv.slice(2), SALE = process.env.SALE, V = +process.env.V || 6, QUE = process.env.QUE || 'saltos,trabas'; if (SALE) fs.mkdirSync(SALE, { recursive: true });
 const pon = (t, a, b) => { if (!t.includes(a)) throw new Error('cambió visor.js: ' + a); return t.replace(a, b); };
