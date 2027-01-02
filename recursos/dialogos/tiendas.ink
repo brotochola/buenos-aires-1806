@@ -1,5 +1,6 @@
 // LOS QUE ATIENDEN LOS NEGOCIOS, de día. Un nudo por letrero (los de mundo/tiendas/rubros.js); lo que preguntan todos está en "comunes".
 // Quién es cada uno y de quién es el negocio sale de mundo/vida/tenderos.js y de mundo/tiendas/duenos.js. Qué es dato y qué es invento: docs/referencias/tiendas.md
+EXTERNAL ocupada()
 EXTERNAL veces()
 EXTERNAL momento()
 EXTERNAL conoce(quien)
@@ -94,7 +95,7 @@ VAR desconfia = false
     Bayeta, lienzo de algodón, angaripola y paño azul. El azul es el que sale: todos quieren parecer serios.
     Lo de afuera lo cuelgo para que lo miren. Para que lo toquen está adentro, que acá los veo.
     -> tienda
-* [¿Le compran los ingleses?]
+* {ocupada()} [¿Le compran los ingleses?]
     Al revés: me venden. Entraron con más fardos que fusiles.
     Mi paño cuesta ocho. El de ellos, cuatro. Estoy evaluando tener principios. #nota:Los ingleses trajeron paño a la mitad de precio.
     -> tienda
@@ -131,7 +132,7 @@ VAR desconfia = false
 * [¿Quién se la compra?]
     Marineros. Bajan con plata y suben con camisa. A veces, ni una cosa ni la otra.
     -> ropa
-* [¿Le vendió a algún inglés?]
+* {ocupada()} [¿Le vendió a algún inglés?]
     Tres ponchos en una semana. Uno pidió que fuera usado. Y que no lo anotara. #nota:Un inglés compró un poncho usado y pidió que no lo anotaran. Parece que alguno piensa irse.
     -> ropa
 
@@ -196,7 +197,7 @@ VAR desconfia = false
     Fieltro, vapor, goma y paciencia. La cabeza la trae el cliente, que es lo que menos calza.
     -> sombrereria
 * [¿Vende muchos?]
-    Desde junio, menos. Hay que sacárselo cada vez que pasa un oficial, y la gente prefiere no tener.
+    {ocupada(): Desde junio, menos. Hay que sacárselo cada vez que pasa un oficial, y la gente prefiere no tener.|Los necesarios. El que se saca mucho el sombrero lo gasta antes: vivo de los educados.}
     -> sombrereria
 
 === plateria ===
@@ -208,11 +209,15 @@ VAR desconfia = false
     Un pie de mate. La plata baja del Potosí, y acá le enseñamos a tomar mate.
     -> plateria
 * [¿Vende o guarda?]
-    Este mes, guardo. La gente trae los candeleros para componer y no los viene a buscar. Dicen que acá están más seguros.
-    Yo digo que sí y duermo arriba. #nota:Muchas familias dejaron la platería en lo del platero, para que no la vean los ingleses.
+    {ocupada():
+        Este mes, guardo. La gente trae los candeleros para componer y no los viene a buscar. Dicen que acá están más seguros.
+        Yo digo que sí y duermo arriba. #nota:Muchas familias dejaron la platería en lo del platero, para que no la vean los ingleses.
+    - else:
+        Vendo, cuando me pagan. Hay un obispo que me debe un cáliz. ¿Cómo le cobro? ¿Lo confieso?
+    }
     -> plateria
 * [¿Cómo sé que es plata?]
-    Muérdala. Si se dobla la cuchara, es plata. Si se dobla el diente, es inglesa.
+    Muérdala. Si se dobla la cuchara, es plata. Si se dobla el diente, es de otro platero.
     -> plateria
 
 === relojero ===
@@ -224,7 +229,7 @@ VAR desconfia = false
     Tengo once relojes y once horas. Elija una que le convenga.
     -> relojero
 * [¿Qué le traen a componer?]
-    Relojes de bolsillo que se cayeron en junio. Todos pararon a la misma hora: cuando entraron los ingleses y hubo que correr.
+    {ocupada(): Relojes de bolsillo que se cayeron en junio. Todos pararon a la misma hora: cuando entraron los ingleses y hubo que correr.|Relojes que atrasan. El dueño también, pero eso no se compone.}
     -> relojero
 * [¿Le queda tiempo?]
     Es lo único que entra roto y sale andando. A veces.
@@ -306,7 +311,11 @@ VAR desconfia = false
     Eso es para la iglesia. Dios paga al contado; los demás, sebo.
     -> velas
 * [¿Se vende mucho?]
-    Desde que están los ingleses, el doble. La gente se queda despierta hablando bajito. #nota:Se venden el doble de velas: de noche, mucha gente se reúne.
+    {ocupada():
+        Desde que están los ingleses, el doble. La gente se queda despierta hablando bajito. #nota:Se venden el doble de velas: de noche, mucha gente se reúne.
+    - else:
+        En junio, sí. A las seis es de noche y todos descubren que les falta una.
+    }
     -> velas
 
 === barraca ===
@@ -333,10 +342,10 @@ VAR desconfia = false
     Solo el del Rey. Negro, en rama o en cigarros. El otro es contrabando y es mejor, pero yo no dije eso.
     -> estanco
 * [¿De qué rey?]
-    Ahí me agarra. El cartel es de uno, la caja la cuenta el otro. Yo sigo pesando.
+    Ahí me agarra. {ocupada(): El cartel es de uno, la caja la cuenta el otro. Yo sigo pesando.|Del mismo que sale en la moneda. Nunca lo vi pasar por acá a buscar el vuelto.}
     -> estanco
 * [¿Lo controla alguien?]
-    Antes venía un inspector a ver si yo robaba. Ahora viene un inglés a ver cuánto robaba el inspector.
+    Antes venía un inspector a ver si yo robaba. {ocupada(): Ahora viene un inglés a ver cuánto robaba el inspector.|Ya no viene. Se ve que le gustó cómo.}
     -> estanco
 
 === pulperia ===
@@ -370,7 +379,7 @@ VAR desconfia = false
 * [¿Quién viene?]
     Comerciantes, escribanos y gente que dice que espera a alguien. Nunca llega nadie, pero vuelven a esperarlo.
     -> cafe
-* [¿Vienen ingleses?]
+* {ocupada()} [¿Vienen ingleses?]
     Oficiales. Cuando entran, todos se ponen a hablar del tiempo. Nunca se habló tanto del tiempo. #nota:En el café, cuando entra un inglés, todos hablan del tiempo.
     -> cafe
 
@@ -386,7 +395,11 @@ VAR desconfia = false
     Entre las dos y las tres. De acá comen todos los tenderos: les mando la vianda en lata y vuelve limpia. Del cajón, no tanto.
     -> fonda
 * [¿Se queda a dormir alguien?]
-    Hay camas. El general inglés paró en otra, cuando llegó. Desde entonces me fijo mucho en las sábanas, por si se cansa. #nota:Cuando llegó, el general inglés paró en la Fonda de los Tres Reyes.
+    {ocupada():
+        Hay camas. El general inglés paró en otra, cuando llegó. Desde entonces me fijo mucho en las sábanas, por si se cansa. #nota:Cuando llegó, el general inglés paró en la Fonda de los Tres Reyes.
+    - else:
+        Hay camas. El que ronca paga igual que los demás. El que escucha, también.
+    }
     -> fonda
 
 === confiteria ===
@@ -410,7 +423,7 @@ VAR desconfia = false
 -> DONE
 = temas
 * [¿Qué está forjando?]
-    Una reja. Desde junio todos quieren rejas. Antes las pedían lindas; ahora, gruesas.
+    {ocupada(): Una reja. Desde junio todos quieren rejas. Antes las pedían lindas; ahora, gruesas.|Una reja, con firuletes. Es para una ventana que da a otra reja.}
     -> herreria
 * [¿Hace herraduras?]
     Pocas. Acá el caballo anda descalzo, que no hay piedra que lo lastime. Las que cuelgan son para los de paso.
@@ -493,6 +506,6 @@ VAR desconfia = false
     Saque la lengua. Ajá. Guárdela y no se la muestre a nadie.
     Agua de la pila no tome. Agua del río, menos. Tome caldo y paciencia, que no los vendo.
     -> botica
-* [¿Le compran los ingleses?]
+* {ocupada()} [¿Le compran los ingleses?]
     Sus cirujanos. Piden en latín y pagan en plata. Con los dos idiomas nos entendemos. #nota:Los cirujanos ingleses compran sus remedios en la botica.
     -> botica

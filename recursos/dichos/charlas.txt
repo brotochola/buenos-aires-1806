@@ -1,0 +1,662 @@
+# LO QUE CONVERSAN DOS VECINOS. Se lee arriba de ellos cuando el que juega pasa cerca. Se hornea con:  node mundo/vida/dichos_hornear.mjs
+#
+# % desde hasta [amtn] [a=quien] [b=quien] [sabe=hecho] [cree=hecho]
+#   desde y hasta: dia y momento, los dos incluidos. Un * es siempre. [mt]: solo a la mañana y a la tarde.
+#   a, b: pueblo, rico, negro, mujer, hombre, campo, puerto, venta, tienda, pulperia, cabildo. a=negro+mujer: las dos cosas. a=!rico: cualquiera menos ricos
+#   sabe: el que habla primero tiene que saber ese hecho (recursos/dichos/hechos.txt); cree: que lo sepa mal. El que pasa y lo oye puede preguntar por eso despues
+# A: y B: los renglones. Cortos: se leen caminando
+
+# ---------- la semana de antes ----------
+% 18jun.a 24jun.n sabe=velas
+A: Otra lancha de Montevideo. Otra vez velas.
+B: ¿Muchas?
+A: Cada vez más. Se ve que cuentan mejor.
+
+% 18jun.a 24jun.n sabe=velas a=puerto
+A: El patrón fue al Fuerte a avisar de las velas.
+B: ¿Y qué le dijeron?
+A: Que volviera si las veía más cerca.
+
+% 18jun.a 24jun.n cree=velas
+A: Cien barcos. Me lo juró.
+B: ¿Quién?
+A: Uno que no sabe contar. Por eso le creo: no inventa.
+
+% 18jun.a 22jun.n sabe=mozambique a=negro
+A: Setenta y cinco bajaron.
+B: ¿Oíste si alguno hablaba como nosotros?
+A: Dos mujeres. Les contesté. Me miraron como si fuera de la familia.
+
+% 18jun.a 24jun.n sabe=mozambique a=!negro b=!negro
+A: El Semanario trae los cueros, el trigo y la gente de Mozambique.
+B: ¿En ese orden?
+A: En ese orden.
+
+% 18jun.a 24jun.n sabe=cuartel a=hombre
+A: Esta tarde tengo lista en las Catalinas.
+B: ¿Y te pagan?
+A: Me prometen. Es casi lo mismo, pero no se come.
+
+% 19jun.a 24jun.n sabe=cuartel a=mujer
+A: Mi hijo va a la lista, grita "presente" y vuelve.
+B: ¿Y la guerra?
+A: Todavía no grita presente.
+
+% 21jun.m 25jun.a sabe=alfombra
+A: Doscientos cincuenta pesos, la alfombra.
+B: ¿Vuela?
+A: A ese precio, tendría.
+
+% 21jun.m 25jun.a sabe=alfombra a=rico
+A: Hay que reconocer que la Sala necesitaba una alfombra.
+B: ¿Hacía frío?
+A: No. Crujía el piso y se oían las deudas.
+
+% 20jun.m 25jun.a sabe=montevideo
+A: Montevideo está armando gente.
+B: Ahí siempre están por pelear. ¿Contra quién?
+A: Contra unos que, según nuestro Virrey, van para allá.
+B: ¿Y según ellos?
+A: Vienen para acá.
+
+% 20jun.m 25jun.a cree=montevideo
+A: En Montevideo ya los echaron.
+B: ¿A quiénes?
+A: No me dijeron. Pero los echaron.
+
+% 18jun.a 24jun.n a=rico b=rico
+A: ¿Usted cree que se atreverían a venir aquí?
+B: ¿Los ingleses? Con el río que tenemos se quedan sentados en el barro.
+A: Eso mismo le dije yo a mi barbero.
+B: ¿Y qué dijo?
+A: Que el barro se camina.
+
+% 18jun.a 24jun.n
+A: Con Inglaterra estamos en guerra, ¿no?
+B: Desde hace dos años.
+A: Con razón no llega el papel.
+
+% 23jun.a 24jun.n sabe=sanjuan
+A: ¿Me guarda esas ramas para el fuego de San Juan?
+B: Es la silla de mi suegra.
+A: ¿Y me la guarda?
+
+% 24jun.t 24jun.n a=mujer
+A: Esta noche se salta el fuego.
+B: El año pasado me quemé la pollera.
+A: Y el otro año se casó. No sé qué es peor.
+
+% 24jun.a 24jun.t
+A: ¿Va esta noche a la comedia?
+B: Va el Virrey.
+A: Entonces llego tarde. Con él siempre empieza tarde.
+
+# ---------- llegan ----------
+% 25jun.a 25jun.n sabe=generala
+A: ¡Son diez! ¡Diez barcos!
+B: Yo cuento nueve.
+A: ¡Cuente el que tapa el sol!
+
+% 25jun.a 26jun.n sabe=generala a=hombre
+A: Me presenté. Me dijeron que espere.
+B: ¿Y qué hace acá?
+A: Espero.
+
+% 25jun.a 25jun.t sabe=generala a=mujer
+A: Métase adentro, mujer, que hay guerra.
+B: Adentro está mi suegra.
+A: Quédese, entonces.
+
+% 25jun.m 27jun.a sabe=armas
+A: ¿Te dieron balas?
+B: Seis. No entran.
+A: Empujá.
+B: Empujé. Ahora no salen.
+
+% 25jun.m 27jun.a sabe=armas a=rico
+A: Me dieron una pistola sin piedra.
+B: ¿Y qué va a hacer?
+A: Apuntar con convicción.
+
+% 25jun.t 27jun.a sabe=balcon
+A: "Es mucha gloria ésta", dijo.
+B: ¿Y qué hacemos?
+A: Eso no lo dijo.
+
+% 25jun.t 26jun.n sabe=desembarco
+A: Bajaron en Quilmes.
+B: ¿Y quién los paró?
+A: El barro. Un rato.
+
+% 25jun.t 26jun.n cree=desembarco
+A: No bajaron. Es para asustarnos.
+B: ¿Y los cañonazos?
+A: Para asustarnos fuerte.
+
+% 26jun.m 28jun.n sabe=quilmes
+A: ¿Qué tal en Quilmes?
+B: Lindo campo. Lo recorrí entero.
+A: ¿Peleando?
+B: No. De vuelta.
+
+% 26jun.m 27jun.n cree=quilmes
+A: ¡Ganamos en Quilmes!
+B: ¿Y por qué vienen todos corriendo?
+A: Para contarlo.
+
+% 26jun.t 28jun.n sabe=puente
+A: Quemaron el puente.
+B: ¿Y las lanchas?
+A: ¿Qué lanchas?
+B: Las que están del otro lado.
+A: Ah.
+
+% 26jun.n 27jun.n sabe=alameda
+A: Anoche corrí hasta la Alameda con un asador.
+B: ¿Y?
+A: Había otros cuarenta con asadores. Casi nos ensartamos.
+
+% 27jun.a 28jun.n sabe=huida
+A: Se fue el Virrey.
+B: ¿Adónde?
+A: A buscar refuerzos.
+B: ¿Muy lejos?
+A: Hasta que no oiga los tiros.
+
+% 27jun.a 27jun.m
+A: Está por llover.
+B: ¿Hoy? ¿Con lo que está pasando?
+A: Al cielo no le avisó nadie.
+
+% 27jun.t 29jun.n sabe=entrada
+A: ¿Ésos son todos?
+B: Ésos son todos.
+A: ¿Y nosotros dónde estábamos?
+B: Mirando.
+
+% 27jun.t 30jun.n sabe=entrada a=mujer
+A: ¿Vio al de la pollera?
+B: Lo vi. Linda tela.
+A: Y con ese frío. Alguien le tiene que decir a la madre.
+
+% 27jun.t 30jun.n sabe=entrada a=negro
+A: Uno me saludó. Con la mano en el sombrero.
+B: ¿Y qué hiciste?
+A: Miré para atrás, a ver a quién saludaba.
+
+# ---------- con los ingleses ----------
+% 28jun.m 6jul.n sabe=bandera
+A: No mire para arriba.
+B: ¿Qué hay?
+A: Otra bandera.
+B: Ah. Desde acá abajo está igual de alto.
+
+% 28jun.m 4jul.n sabe=fonda a=mujer
+A: "Las mujeres los habríamos echado a pedradas", les dijo.
+B: Y es cierto.
+A: Claro que es cierto. Yo ya tenía elegida la piedra.
+
+% 28jun.t 10jul.n sabe=proclama
+A: Prometen respetar la religión.
+B: ¿Cuál?
+A: La nuestra. De la de ellos no dicen nada.
+
+% 28jun.t 10jul.n sabe=proclama a=rico
+A: Es un general muy cortés.
+B: Cortés es el que se va temprano.
+
+% 28jun.n 10jul.n sabe=libertad a=negro b=negro
+A: Ya salió el papel.
+B: ¿Y?
+A: Cada uno con su amo.
+B: ¿Y para eso cruzaron el mar?
+
+% 28jun.n 8jul.n cree=libertad a=negro
+A: Dicen que el mes que viene nos sueltan.
+B: ¿Quién dice?
+A: Mi hermano. Ya regaló la escoba.
+
+% 29jun.a 29jun.n
+A: Hoy es San Pedro.
+B: El que tiene las llaves.
+A: Las del Fuerte se las hubiéramos dado a él.
+
+% 30jun.m 6jul.n sabe=lanchas a=puerto
+A: Me devolvieron la lancha.
+B: ¿Entera?
+A: Con un remo de más. No sé si decirles.
+
+% 2jul.m 31jul.n sabe=cuentan
+A: Mil quinientos ochenta y dos.
+B: Ayer eran mil quinientos noventa.
+A: Tres tienen cólico y cinco están en lo de mi primo.
+
+% 2jul.m 9ago.n sabe=cuentan
+A: Si cada uno de nosotros agarra a uno…
+B: Sobran treinta y ocho mil de nosotros.
+A: Ésos que traigan la soga.
+
+% 2jul.m 20jul.n cree=cuentan
+A: Son cinco mil.
+B: ¿Y dónde están los otros?
+A: Eso es lo que me da miedo.
+
+% 4jul.m 20jul.n sabe=aduana a=rico
+A: Doce y medio por ciento, ahora.
+B: Es una barbaridad.
+A: Antes era el doble.
+B: Sí, pero no lo pagábamos.
+
+% 4jul.m 30jul.n a=tienda+!mujer
+A: El paño inglés está a la mitad.
+B: ¿Es malo?
+A: Es bueno. Eso es lo malo.
+
+% 4jul.m 30jul.n a=mujer b=mujer
+A: ¿Ese percal es de ellos?
+B: No me lo mire así. Ya estaba cortado.
+A: No, si le pregunto dónde.
+
+% 7jul.m 18jul.n sabe=jura
+A: ¿Juró?
+B: Moví los labios. ¿Y usted?
+A: Tosí.
+
+% 7jul.m 18jul.n sabe=jura a=cabildo
+A: Hay que firmar el libro.
+B: ¿Con qué mano?
+A: Con la que no piense usar.
+
+% 7jul.m 18jul.n sabe=fusiles
+A: ¿Ya entregó las armas?
+B: Todas las que saben que tengo.
+
+% 7jul.m 18jul.n sabe=fusiles a=mujer
+A: ¿Qué lleva ahí, tan pesado?
+B: Ropa.
+A: Está apuntando para acá, la ropa.
+
+% 9jul.m 24jul.n sabe=lujan
+A: La tiraron en los pozos.
+B: ¿La plata? ¿Y quién sacó agua después?
+A: Todo Luján. Nunca se tomó tanta agua.
+
+% 9jul.m 24jul.n cree=lujan
+A: La plata está al lado de un ombú.
+B: ¿De cuál?
+A: Si le digo, somos dos. Ya somos dos.
+
+% 12jul.m 28jul.n sabe=embarcan
+A: Un millón de pesos, al barco.
+B: ¿Y para nosotros?
+A: Las huellas del carro.
+
+% 16jul.a 16jul.n a=mujer
+A: Hoy es la Virgen del Carmen.
+B: Le pedí que se vayan los ingleses.
+A: Yo le pedí que paguen antes.
+
+% 14jul.m 3ago.n sabe=liniers
+A: El francés cruzó el río.
+B: ¿Se fue con ellos?
+A: Se fue a buscar a otros.
+B: Siempre hay otros.
+
+% 14jul.m 3ago.n cree=liniers
+A: Liniers se fugó por amor.
+B: ¿De quién?
+A: De la patria, dicen. No la conozco.
+
+% 17jul.m 30jul.n sabe=consulado a=rico
+A: El secretario se negó y cruzó el río.
+B: Hay que tener principios.
+A: Hay que tener bote.
+
+% 19jul.m 4ago.n sabe=desertores
+A: Cien pesos por entregar a un desertor.
+B: ¿Y si es amigo?
+A: Ochenta.
+
+% 19jul.m 4ago.n sabe=desertores a=mujer
+A: ¿Quién es el rubio que le corta la leña?
+B: Mi sobrino. De Catamarca.
+A: ¿Y por qué no contesta?
+B: Catamarca es lejos.
+
+% 16jul.m 26jul.n sabe=polvora
+A: ¿Oyó el estruendo?
+B: Se me cayó San Antonio de la repisa.
+A: ¿Se rompió?
+B: Se puso de cabeza solo. Ahora me caso.
+
+% 20jul.m 10ago.n sabe=tunel
+A: No pise ahí tan fuerte.
+B: ¿Por qué?
+A: Por nada. Hay gente trabajando.
+
+% 20jul.m 10ago.n sabe=tunel a=hombre
+A: ¿Y esa tierra en los zapatos?
+B: De la huerta.
+A: Usted no tiene huerta.
+B: Y usted no tiene discreción.
+
+% 22jul.m 31jul.n sabe=quintas
+A: ¿Me presta el caballo?
+B: ¿Para qué?
+A: Para pasear. De noche. Con una lanza.
+B: Llévese la manta también.
+
+% 25jul.a 25jul.n
+A: Hoy es Santiago, patrón de España.
+B: El que anda a caballo con la espada.
+A: Se lo espera por Perdriel.
+
+% 1ago.m 5ago.n sabe=perdriel
+A: Los corrieron, en Perdriel.
+B: ¿Volvió su hermano?
+A: Volvió. Dice que fue a comprar huevos.
+B: ¿Los trajo?
+A: Un susto trajo.
+
+% 2ago.a 5ago.n sabe=perdriel a=pueblo
+A: Hoy saludé a un inglés.
+B: ¿Por qué?
+A: Por las dudas. Todos saludan, desde ayer.
+
+% 4ago.t 9ago.n
+A: Cuatro días de sudestada.
+B: El río se comió la ribera.
+A: Que se coma las cañoneras, ya que está.
+
+% 4ago.t 9ago.n sabe=conchas
+A: Ya está de este lado.
+B: ¿Quién?
+A: El que usted sabe.
+B: Yo no sé nada.
+A: Ése mismo.
+
+% 4ago.t 9ago.n sabe=conchas a=campo
+A: Vienen arrastrando los cañones por el barro.
+B: ¿Y los bueyes?
+A: Renunciaron. Tiran los muchachos.
+
+% 9ago.t 11ago.a sabe=miserere
+A: Le dio quince minutos al general.
+B: ¿Y qué hizo el general?
+A: Los usó.
+
+% 10ago.m 11ago.n a=mujer
+A: ¿Para qué sube tejas a la azotea, si ya tiene techo?
+B: Para el que pase.
+
+% 11ago.m 12ago.m sabe=calles
+A: ¡Agáchese!
+B: ¿Son los nuestros?
+A: La bala no dijo.
+
+% 11ago.m 12ago.m sabe=calles a=mujer
+A: ¿Ésa es su olla buena?
+B: Era. Le di a uno.
+
+% 9ago.a 11ago.n
+A: ¿Qué es ese ruido?
+B: Gente cerrando ventanas.
+A: ¿Y ese otro?
+B: Gente abriéndolas para mirar.
+
+% 9ago.a 11ago.n a=hombre
+A: Me voy para Miserere.
+B: ¿Lleva arma?
+A: Llevo pan. Armas dicen que hay.
+
+% 9ago.t 11ago.n sabe=miserere a=mujer
+A: Pasaron trescientos por mi puerta, sin decir nada.
+B: ¿Y usted?
+A: Les saqué agua. Tampoco dije nada.
+
+% 9ago.t 11ago.n sabe=miserere a=negro
+A: Liniers está en el Retiro.
+B: ¿Y nos dan armas?
+A: Esta vez ni preguntaron de quién éramos.
+
+% 10ago.a 10ago.n
+A: Es domingo y no tocaron las campanas.
+B: Están esperando.
+A: ¿Las campanas?
+B: Todos.
+
+% 11ago.a 12ago.m sabe=calles a=hombre
+A: No duermo desde el sábado.
+B: Yo tampoco.
+A: ¿Usted peleó?
+B: No. Mi perro oyó todo.
+
+% 11ago.a 12ago.m sabe=calles
+A: ¿Cuántas cuadras les quedan?
+B: La plaza y el Fuerte.
+A: Ayer tenían la ciudad. Cómo se achica todo.
+
+% 5ago.a 9ago.n a=rico
+A: El general hizo embarcar a los heridos.
+B: ¿Se va?
+A: Está averiguando si el río lo deja.
+
+% 13ago.a 30sep.n a=mujer
+A: ¿Encontró su olla?
+B: Un soldado la usaba de sombrero.
+A: ¿Y se la devolvió?
+B: Le quedaba mejor a él.
+
+% 13ago.a 30sep.n a=!rico
+A: ¿Vio al gringo que barre la barraca?
+B: Era cabo.
+A: Ahora barre derecho.
+
+% 14ago.m 14ago.n
+A: Hoy se junta todo el mundo frente al Cabildo.
+B: ¿Para qué?
+A: Para decir quién manda. Nunca nos habían preguntado.
+B: Y no nos preguntaron. Fuimos.
+
+# ---------- despues ----------
+% 12ago.t 20ago.n sabe=rendicion
+A: Se rindieron.
+B: ¿Y ahora quién manda?
+A: No pregunte eso hoy. Hoy se festeja.
+
+% 12ago.t 20ago.n sabe=rendicion a=pueblo
+A: Yo le apunté al general.
+B: Usted estaba debajo de mi cama.
+A: Desde ahí le apunté.
+
+% 12ago.t 31ago.n sabe=rendicion a=negro
+A: Peleé toda la noche.
+B: ¿Y qué te dijeron?
+A: Que era un valiente. Y que volviera a las seis, a prender el horno.
+
+% 12ago.n 31ago.n sabe=justina
+A: Tomaron un barco a caballo.
+B: ¿Y el capitán?
+A: Preguntaba qué iba a poner en el diario de a bordo.
+
+% 13ago.a 30sep.n
+A: ¿Y el Virrey?
+B: Dicen que viene con tropas.
+A: ¿A echar a los ingleses?
+B: A eso. Nadie se anima a decirle.
+
+% 13ago.a 30sep.n a=rico b=rico
+A: Siempre dije que los íbamos a echar.
+B: Usted les vendió las camas.
+A: Para que se confiaran.
+
+# ---------- de cualquier dia, antes de los ingleses ----------
+% 18jun.a 24jun.n [am]
+A: ¿Ya está el pan?
+B: El pan está. El panadero, no sé.
+
+% 18jun.a 24jun.n
+A: ¿Quién es ése de las botas limpias?
+B: Uno que llegó en carreta.
+A: ¿Con esas botas? No caminó ni un charco.
+
+% 18jun.a 24jun.n [tn]
+A: ¿Ya se va?
+B: Mañana madrugo.
+A: ¿Para qué?
+B: Para volver a irme temprano.
+
+# ---------- con los ingleses, cualquier dia ----------
+% 29jun.a 11ago.n [n]
+A: Apague esa luz, que viene la patrulla.
+B: Si la apago van a sospechar.
+A: Entonces sosténgala con cara de tonto. Así. Perfecto.
+
+% 29jun.a 9ago.n
+A: Pagan todo lo que compran.
+B: ¿Y eso qué tiene?
+A: Que no me deja odiarlos tranquilo.
+
+% 29jun.a 9ago.n a=mujer
+A: Tengo un oficial alojado en casa.
+B: ¿Y cómo es?
+A: Se lava. Todos los días. Me tiene preocupada.
+
+% 29jun.a 9ago.n
+A: Le di un mate a un inglés.
+B: ¿Y?
+A: Revolvió la bombilla. Casi se arma la guerra de nuevo.
+
+% 1jul.a 9ago.n [tn]
+A: Mi vecino aprendió a decir "good morning".
+B: Son las seis de la tarde.
+A: No sabe otra cosa.
+
+# ---------- de siempre ----------
+% *
+A: ¿Cómo anda?
+B: Tirando.
+A: ¿Tirando qué?
+B: Hoy, del burro.
+
+% *
+A: Me debe dos reales.
+B: Uno y medio.
+A: El medio es por esperarlo.
+
+% * [a]
+A: ¿Durmió bien?
+B: Dormí. Bien es otra cosa.
+
+% * [n]
+A: ¿No tiene casa?
+B: Tengo. También tengo suegra.
+
+% * a=mujer b=mujer
+A: ¿Y el marido?
+B: Bien. En Córdoba.
+A: ¿Cuándo vuelve?
+B: Por eso está bien.
+
+% * a=mujer b=mujer
+A: Lo que le voy a contar no sale de acá.
+B: No.
+A: Ya lo sabe toda la cuadra.
+
+% * a=venta
+A: Mire qué zapallo.
+B: Está blando.
+A: Está tierno. Blando es el que se lo pierde.
+
+% * a=venta
+A: ¿Lo lleva o lo conversa?
+B: ¿Cuál es más barato?
+
+% * a=rico b=rico
+A: Mi hija toca el clave.
+B: Lo sé. Vivimos a dos cuadras.
+A: ¿Y se oye?
+B: Desde la primera.
+
+% * a=rico
+A: ¿Recibió mi carta?
+B: Sí.
+A: ¿Y qué le pareció?
+B: Muy bien doblada.
+
+% * a=negro b=negro
+A: ¿Vas el domingo al tambor?
+B: Si me dan permiso.
+A: ¿Y si no?
+B: Voy sin que me lo den.
+
+% * a=negro b=negro
+A: ¿Cuánto te falta?
+B: Ciento diez pesos.
+A: El mes pasado eran cien.
+B: El amo dice que mejoré.
+
+% * a=negro
+A: Cargué un ropero desde la Merced.
+B: ¿Pesado?
+A: Adentro venía el dueño, dando órdenes.
+
+% * a=campo
+A: ¿Lloverá?
+B: Las hormigas dicen que sí.
+A: ¿Y su rodilla?
+B: La rodilla dice que no. Hace años que no se hablan.
+
+% * a=campo
+A: Se me escapó la vaca.
+B: ¿Otra vez?
+A: La misma vez. Todavía no volvió.
+
+% * a=puerto
+A: ¿Picó algo?
+B: El frío.
+
+% * a=puerto+mujer b=mujer
+A: Esta camisa es del escribano.
+B: ¿Y esa mancha?
+A: Dice que es tinta. La tinta no usa carmín.
+
+% * a=hombre b=hombre
+A: Ayer lo vi salir de la pulpería.
+B: Ayer no fui.
+A: Por eso lo vi salir. Entrar no lo vio nadie.
+
+% * a=hombre
+A: Me duele esta muela.
+B: Vaya al barbero.
+A: Fui. Me dejó la muela y me sacó el bigote.
+
+% * a=hombre b=hombre
+A: ¿Trabaja mañana?
+B: Estoy viendo si se puede evitar.
+
+% *
+A: ¿Ese perro es suyo?
+B: No.
+A: Entonces le está comiendo la comida uno que no conoce.
+
+% *
+A: ¿Ve al forastero? Está escuchando.
+B: No lo mire.
+A: No lo miro. Hable de las gallinas.
+B: Las gallinas están bien.
+
+% *
+A: Me mandaron decirle algo.
+B: ¿Qué?
+A: Se me fue. Si me acuerdo, vuelvo.
+
+% * a=pulperia
+A: ¿Me fía otra?
+B: La anterior todavía no la pagó.
+A: Por eso. Así pago las dos juntas.
+
+% * a=cabildo
+A: El expediente está casi listo.
+B: ¿Cuánto falta?
+A: Encontrarlo.

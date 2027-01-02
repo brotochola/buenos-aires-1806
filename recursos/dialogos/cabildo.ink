@@ -1,6 +1,7 @@
 // LA GENTE DEL CABILDO. Un nudo por persona; quien es cada una y donde esta: mundo/cabildo/presentes.js. Como saludan y se llaman: CABILDO, en mundo/vida/personas.js.
 // Lo que preguntan todos (nombre, chismes, ingleses, irse) esta en "comunes". Lo de la carcel sale de expedientes de verdad: docs/referencias/cabildo.md. Los nombres son inventados.
 // Hay un hilo: Ventura lleva dos años y medio preso "en deposito", sin delito. Datos: deposito -> legajo -> visita.
+EXTERNAL ocupada()
 EXTERNAL veces()
 EXTERNAL momento()
 EXTERNAL conoce(quien)
@@ -99,7 +100,7 @@ VAR busca_anselmo = ""
     Guardias. Le debo hasta octubre. Si pierdo otra, me quedo a vivir.
     -> guardia1
 * [¿Y si se escapa un preso?]
-    ¿Adónde? Afuera están los ingleses y adentro dan carne. Hay que pensarlo bien.
+    ¿Adónde? {ocupada(): Afuera están los ingleses y adentro dan carne.|Afuera hace frío y adentro dan carne.} Hay que pensarlo bien.
     -> guardia1
 
 === guardia2 ===
@@ -274,8 +275,12 @@ Si pasa por las escribanías, las de la galería, fíjese si existo. Medina, Ven
     Ocho libras cada pie. Los primeros días cansan. Después, cuando se los sacan, uno camina como un gallo.
     -> engrillado
 * [¿Cuál es su condena?]
-    Destierro. Cuatro años a la isla Martín García. Estaba por salir cuando llegaron los ingleses y taparon el río de barcos.
-    No me pueden mandar. Es la primera guerra que me conviene. #nota:Uno tiene que cumplir destierro en Martín García, pero los barcos ingleses no dejan salir a nadie.
+    Destierro. Cuatro años a la isla Martín García.
+    {ocupada():
+        Estaba por salir cuando llegaron los ingleses y taparon el río de barcos. No me pueden mandar. Es la primera guerra que me conviene. #nota:Uno tiene que cumplir destierro en Martín García, pero los barcos ingleses no dejan salir a nadie.
+    - else:
+        Salgo cuando haya viento. Hace once meses que no hay viento. No lo apure. #nota:Uno tiene que cumplir destierro en Martín García y espera el barco.
+    }
     -> engrillado
 * [¿Qué se hace todo el día?]
     Se espera que sea de noche. A la noche hay ratas, que por lo menos es una novedad.
@@ -372,7 +377,7 @@ Si pasa por las escribanías, las de la galería, fíjese si existo. Medina, Ven
 -> DONE
 = temas
 * [¿Están reunidos?]
-    Desde el veintisiete de junio. Entran, se miran, y salen más viejos.
+    {ocupada(): Desde el veintisiete de junio. Entran, se miran, y salen más viejos.|Desde temprano. Están por decidir qué van a decidir.}
     -> ujier
 * [Quiero hablar con un regidor.]
     Hoy no reciben. Pase.
@@ -434,9 +439,9 @@ Y si se pierde el papel otra vez, me lo aprendo. #nota:El regidor Urrutia firmó
 -> DONE
 = temas
 * [¿Qué mira?]
-    El Fuerte. Desde acá se ve la bandera de ellos. Si me doy vuelta, adentro está el retrato del nuestro. Hago equilibrio.
+    {ocupada(): El Fuerte. Desde acá se ve la bandera de ellos. Si me doy vuelta, adentro está el retrato del nuestro. Hago equilibrio.|El río, atrás del Fuerte. Dicen que se vieron velas. Yo veo río. Mucho.}
     -> regidor3
-* [¿Son muchos?]
+* {ocupada()} [¿Son muchos?]
     Los cuento todas las mañanas cuando forman. Hacen tres filas muy largas y muy finitas, para que parezcan más. #nota:Desde el balcón del Cabildo un regidor cuenta a los ingleses todas las mañanas.
     ** [¿Y cuántos le dan?]
         Menos que los que vienen a comprar pan. No lo repita. O repítalo.
@@ -457,7 +462,7 @@ Y si se pierde el papel otra vez, me lo aprendo. #nota:El regidor Urrutia firmó
 * [¿Qué está escribiendo?]
     El acta de hoy. "Se juntaron los señores y no resolvieron nada." Es verdad, y encima hay que ponerlo con letra linda.
     -> actas
-* [¿Anotó el día que llegaron los ingleses?]
+* {ocupada()} [¿Anotó el día que llegaron los ingleses?]
     Tres renglones. Ese día escribir poco era lo más valiente que se podía hacer. #nota:El acta del día de la invasión tiene tres renglones.
     -> actas
 * [¿Quién va a leer todo eso?]

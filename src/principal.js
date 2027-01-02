@@ -45,11 +45,12 @@ else {
   pinta.postMessage({ sync: sync.setup('pinta'), lienzo: c, mapa, puerto: directo.port1, memoria, E, tactil, pantalla: pantalla() }, [c, mapa, directo.port1, ...sync.transfer('pinta')]);
   fisica.postMessage({ sync: sync.setup('fisica'), puerto: directo.port2, memoria }, [directo.port2, ...sync.transfer('fisica')]);
   pinta.onmessage = ({ data: d }) => {
-    if (d.t === 'carga') carga.avisa(d); else if (d.t === 'lista') listo('dibujo'); else if (d.t === 'nota') mr.avisa(d.txt, true); else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt); else if (d.t === 'luz') luzLista?.(); else if (d.t === 'gente') { charla.censo(d.lista); charla.precarga(); } else if (d.t === 'cerca') enfrente(d); else if (d.t === 'tunel') tunelListo?.('dibujo', d.mal); else if (d.t === 'mirada') { yaw = d.yaw; pit = d.pit; envia(); } else if (d.t === 'llegue') { if (d.n === viaje.n) viaje.ya ? viaje.ya() : llega(viaje.v); }
+    if (d.t === 'carga') carga.avisa(d); else if (d.t === 'lista') listo('dibujo'); else if (d.t === 'nota') mr.avisa(d.txt, true); else if (d.t === 'diag') $('diag').textContent = d.txt; else if (d.t === 'falla') falla(d.txt); else if (d.t === 'luz') luzLista?.(); else if (d.t === 'gente') { charla.censo(d.lista); charla.precarga(); traeDichos(); } else if (d.t === 'cerca') enfrente(d); else if (d.t === 'oido') { if (charla.oye(d.h, d.como)) mr.avisa('Oíste algo nuevo. Ya podés preguntar por eso.'); } else if (d.t === 'tunel') tunelListo?.('dibujo', d.mal); else if (d.t === 'mirada') { yaw = d.yaw; pit = d.pit; envia(); } else if (d.t === 'llegue') { if (d.n === viaje.n) viaje.ya ? viaje.ya() : llega(viaje.v); }
     else if (d.t === 'perdida') { falla('La placa de video se reinició. Recargá la página y elegí la calidad Liviana.'); E.calidad = 'baja'; E.toques = {}; E.ab = null; guarda(); }
   };
   fisica.onmessage = ({ data: d }) => { if (d.t === 'carga') carga.avisa(d); else if (d.t === 'tunel') tunelListo?.('fisica', d.mal); else if (d.t === 'hueco') hallado?.(d.p); else if (d.t === 'lista') listo('fisica'); else if (d.t === 'falla') falla(d.txt); };
 }
+const avisaDia = mas => pinta?.postMessage({ t: 'dia', d: { ...charla.hoy(), ...mas } }); let pedidos = null; const traeDichos = () => { pedidos ??= charla.traeDichos().then(dichos => avisaDia({ dichos })).catch(e => console.error('dichos', e)); }; // los textos se bajan una vez, a memoria compartida: los leen la pagina y el dibujo
 // ---------- hablar con alguien: el dialogo se lleva aca; la fisica lo frena y lo da vuelta, y el dibujo le acerca la camara ----------
 let cerca = null; function enfrente(d) { cerca = d.id ? d : null; mr.habla(!cerca || charla.charlando() ? '' : cerca.boca ? (bajo ? `Salir por ${deBoca(cerca.boca).n}` : 'Bajar al túnel') : `Hablar con ${charla.comoLoLlamo(cerca.id)}`); }
 function habla() {
@@ -136,7 +137,7 @@ const nombre = () => enLugar === -2 ? `Bajo ${bajo.n}` : NOMBRES[enLugar] || '',
 let cambiando = null, luzLista = null;
 async function momento(id, mas = {}) {
   const x = MOMENTOS.find(q => q.id === id); if (!x || cambiando || !lista || charla.charlando()) return; if (x.hora === E.hora && !Object.keys(mas).length) return; cambiando = id; const v = $('velo'), k = MOMENTOS.indexOf(x), dia = charla.pasaElTiempo(k); v.firstElementChild.textContent = x.t; v.lastElementChild.textContent = charla.fecha(); v.classList.toggle('dia', dia); v.classList.add('on'); await respiro(750);
-  Object.assign(E, { hora: x.hora }, mas); O.pinta(); mr.momento(x); fisica.postMessage({ t: 'momento', k }); const lista_ = new Promise(r => { luzLista = r; }); manda({ hora: x.hora, ...mas, aviso: 1 }); await Promise.race([lista_, respiro(6000)]); await respiro(650); v.classList.remove('on'); cambiando = null; guardaLuego();
+  Object.assign(E, { hora: x.hora }, mas); O.pinta(); mr.momento(x); fisica.postMessage({ t: 'momento', k }); avisaDia(); const lista_ = new Promise(r => { luzLista = r; }); manda({ hora: x.hora, ...mas, aviso: 1 }); await Promise.race([lista_, respiro(6000)]); await respiro(650); v.classList.remove('on'); cambiando = null; guardaLuego();
 }
 const ahora = () => MOMENTOS.findIndex(q => q.hora === E.hora), espera = () => momento(MOMENTOS[(ahora() + 1) % 4].id);
 // ---------- medidas: cada hilo manda las suyas y aca solo se escriben, dos veces por segundo y si se estan viendo ----------
@@ -173,7 +174,7 @@ addEventListener('keydown', e => {
   tecla[e.code] = 1; if (e.code === 'Space') m[M.SALTO] = (m[M.SALTO] + 1) % 1e6; envia(); if (modo !== ORBITA) guardaLuego();
 });
 function verLibreta() { const d = $('libreta'); if (d.open) return d.close(); charla.libreta(); suelta(); soltar(); d.showModal(); pista(); }
-$('libreta').addEventListener('close', () => sigue()); $('libreta').addEventListener('click', e => { if (e.target === $('libreta')) $('libreta').close(); }); $('lb-cerrar').onclick = () => $('libreta').close(); $('lb-nuevo').onclick = () => { charla.deNuevo(); charla.libreta(); };
+$('libreta').addEventListener('close', () => sigue()); $('libreta').addEventListener('click', e => { if (e.target === $('libreta')) $('libreta').close(); }); $('lb-cerrar').onclick = () => $('libreta').close(); $('lb-nuevo').onclick = () => { charla.deNuevo(); avisaDia(); charla.libreta(); };
 const suelta = () => { for (const k in tecla) tecla[k] = 0; envia(); };
 addEventListener('keyup', e => { if (tecla[e.code]) { tecla[e.code] = 0; envia(); guardaLuego(); } }); addEventListener('blur', suelta); document.addEventListener('visibilitychange', () => envia());
 const gira = (dx, dy, k, tope) => { k *= fov / 60 * E.pulso / 100; yaw -= dx * k; pit = clamp(pit - (E.alreves ? -dy : dy) * k, -tope, tope); envia(); guardaLuego(); };
@@ -203,7 +204,7 @@ P = pausa({ lee, pone: cambia, lugar: () => nombre() || (enCiudad() ? 'En la ciu
 
 // ---------- arranque: donde habia quedado ----------
 { const { p, orb, yaw: y, pit: i, dios: d, vista } = E; ir(vista); if (modo === ORBITA && orb) { T.splice(0, 3, ...orb.t); dist = orb.d; yaw = y; pit = i; envia(); } else if (modo === PIE && p) { yaw = y; pit = i; E.dios = !!d; modo = d ? DIOS : PIE; envia(p); punto(); } mr.ajusta(); mr.momento(MOMENTOS[ahora()]); }
-fisica?.postMessage({ t: 'momento', k: ahora() }); charla.ajusta(ahora());
+fisica?.postMessage({ t: 'momento', k: ahora() }); charla.ajusta(ahora()); { const d = /[?&]dia=(\d+)/.exec(location.search); if (d) charla.alDia(+d[1]); } // ?dia=9 para caer en un dia: el 0 es el 18 de junio (calendario.js)
 // lo que usan las pruebas. ajusta('alta sombraHz:30'): lo mismo que pegar ese texto en el panel. junta: si es una lista, va guardando las medidas
 window.__plaza = { baja, sube, bajo: () => bajo?.id || null, gira: (y, i) => { yaw = y; pit = i; envia(); }, get fino() { return O.fino; }, junta: null, ajusta: t => { const r = deTexto(t); O.fino.pon(r.calidad || E.calidad, r.toques); }, habla, G, P, O, mr, E, aparece, tercera, verObra, momento, ir, dios, cambia, s, sync, mira: (p, y, i) => { yaw = y; pit = i; modo = PIE; envia(p); }, vuela: (p, y, i) => { yaw = y; pit = i; modo = DIOS; envia(p); }, tecla: (k, v) => { tecla[k] = v; envia(); } };
 window.__visor = 1;

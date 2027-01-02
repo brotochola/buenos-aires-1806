@@ -1,4 +1,5 @@
 // TOMASA. Vieja, liberta, vende sentada en el piso. Sabe todo y cobra en atención.
+EXTERNAL ocupada()
 EXTERNAL veces()
 EXTERNAL momento()
 EXTERNAL sabe(dato)
@@ -18,7 +19,7 @@ VAR paciencia = 0
 
 === charla ===
 * [Buenos días para usted también.]
-    Buenos serán. Ayer pasó un inglés y me quiso pagar con una moneda que tenía la cara de otro.
+    {ocupada(): Buenos serán. Ayer pasó un inglés y me quiso pagar con una moneda que tenía la cara de otro.|Buenos serán. Ayer uno me quiso pagar con una promesa. Le di una papa prometida.}
     ~ paciencia++
     -> charla
 * [¿Cómo se llama, abuela?]
@@ -37,7 +38,7 @@ VAR paciencia = 0
 * {insiste && paciencia > 1 && not la_historia} [Entonces, ahora que ya conversamos…]
     Je. Aprende rápido.
     -> la_historia
-* [¿Usted vio entrar a los ingleses?]
+* {ocupada()} [¿Usted vio entrar a los ingleses?]
     Los vi, los oí y los olí. Llovía. Entraron con gaitas, unos hombres grandes con pollera.
     Le juro por ésta. Con pollera.
     Y el Virrey, a esa hora, iba por el camino de Córdoba. Rápido, eso sí. Nunca lo habían visto tan decidido. #nota:Vio entrar a los ingleses: llovía, venían con gaitas.
