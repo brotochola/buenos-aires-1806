@@ -2323,3 +2323,37 @@ Con la tuna no se nota diferencia. Con la pita, en el peor lugar, es un cuarto d
 La primera versión de esa página no se entendía. Tenía tres cercos, una casilla que decía "catalejo" y ninguna pista de qué mirar. Facundo: "no me doy cuenta qué mirar". Una página de prueba tiene que decir arriba de todo qué hay que mirar y qué tendría que pasar.
 
 A Facundo le gustó: "está perfecto, metelo". Entró al juego el 2/1/2027.
+
+## 102. Los sonidos: la lista, el motor y una página para escucharlos
+
+Facundo pidió "una lista detalladísima de todos los sonidos", buscar de dónde sacarlos y un sistema "súper óptimo, en un audio worklet". Y puso una condición: nada de osciladores, filtros ni síntesis, sino grabaciones realistas. **Todavía no está en el juego:** es un prototipo, en [/prototipos/sonidos.html](../prototipos/sonidos.html).
+
+![La página: la lista a la izquierda y la plaza para caminarla](devlog/102-pagina.jpg)
+
+**La lista.** Son 129 sonidos, en [sonidos.md](referencias/sonidos.md): cuándo suena cada uno, qué lo respalda, cuántas tomas distintas lleva y de dónde salió. Hay grabación para 45 (146 tomas). Lo que más falta: las carretas de bueyes, los cascos, las campanas grandes, la guitarra y los pájaros de acá.
+
+**El motor.** Un solo AudioWorklet mezcla todo en el hilo del audio.
+- El juego escribe en memoria compartida dónde está el que escucha, qué suena sin parar y qué golpe acaba de sonar. No se crea un nodo de audio por sonido, como hacían los ladridos.
+- Hay 64 voces: 28 para lo que no para y 36 para los golpes. Si sobran candidatos, suenan los que más se oyen.
+- Cada voz lee su grabación con el volumen de cada oído. Lo lejano, lo de atrás y lo tapado por una pared pierden agudos. Eso sí es un filtro, pero acomoda una grabación, no la fabrica.
+- Las grabaciones viajan comprimidas (1,1 MB), se abren una vez al cargar y quedan en memoria (10,4 MB).
+
+**Lo que cuesta,** medido con node en la computadora de la nube, no en la de Facundo (`node --expose-gc pruebas/sonido.mjs`). Cada tanda de 128 muestras tiene 2,667 ms para hacerse:
+
+| Suenan | Promedio | De lo que hay | Peor de cada cien | Memoria pedida |
+|---|---|---|---|---|
+| Nada | 0,0011 ms | 0,0 % | 0,0020 ms | 1 byte |
+| 10 | 0,0207 ms | 0,8 % | 0,0386 ms | 1 byte |
+| 28 | 0,0518 ms | 1,9 % | 0,0725 ms | 1 byte |
+| 63, casi el máximo | 0,1137 ms | 4,3 % | 0,1468 ms | 109 bytes |
+
+Con esto no hace falta WebAssembly. **Falta medirlo en la computadora de Facundo** y con el juego andando.
+
+**Lo que salió mal.**
+- Un paquete de sonidos "libres" traía los ambientes sintetizados: fuego, viento, lluvia, mar y grillos. Ya estaban en el banco cuando se descubrió, y se sacaron. Otro paquete entero estaba rehecho por síntesis.
+- La guitarra que esperaba en `recursos/sonido/` también es sintetizada: la había hecho un programa nuestro. Hay que cambiarla.
+- Desde la nube no se llegaba a Freesound, Wikimedia ni Xeno-canto. Hubo que armar otro entorno que los deje pasar.
+- Cada golpe pedía memoria, por pasar números con coma entre funciones. Se bajó, pero no a cero: quedan unos 330 bytes por golpe.
+- [naturaleza.md](referencias/naturaleza.md) proponía serenos cantando la hora. En 1806 no había: empezaron en la década de 1830.
+
+**Ojo:** Claude no escucha. Eligió las tomas midiéndolas (volumen, ruido de fondo, qué tan parejas son), así que alguna puede estar mal. Por eso hace falta que Facundo las escuche antes de pasarlas al juego.
