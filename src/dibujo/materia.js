@@ -734,7 +734,7 @@ export function materiaLejos(map, nor, celdas) {
       .replace('#include <normal_fragment_maps>', '{vec3 n=textureGrad(tNor,uF,gx,gy).xyz*2.-1.;if(vDe.z<1.5){juntas=min(1.,length(n));n/=max(juntas,.01);float c=cos(vDe.y),q=sin(vDe.y);nW=vec3(c*n.x+q*n.z,n.y,c*n.z-q*n.x);normal=normalize((viewMatrix*vec4(nW,0.)).xyz);}else{nW=normalize(inverseTransformDirection(vNormal,viewMatrix));normal=normalize(vNormal);}}')
       .replace('#include <lights_fragment_end>', LUZ_HOJA + 'if(vDe.z<2.5){' + CONTRALUZ('vDe.w') + '}').replace('#include <fog_fragment>', AIRE);
     fundido(s, true);
-  }; m.customProgramCacheKey = () => 'lj8'; return m;
+  }; m.customProgramCacheKey = () => 'lj8' + celdas.length; return m;
 }
 // El agua quieta y barrosa de los arroyos: refleja el cielo, con ondas chicas
 export function materiaArroyo() {

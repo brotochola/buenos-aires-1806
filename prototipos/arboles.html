@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Los árboles al alejarse</title>
+<link rel="stylesheet" href="panel.css">
+<style>
+  #carga { position: fixed; inset: 0; display: grid; place-items: center; font-size: 18px; color: #3a2f22 }
+  .cartel { font-size: 17px; padding: 4px 14px; border-radius: 14px; pointer-events: none }
+  #mirar { margin: 8px 0 }
+  #botones { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 8px 0 }
+  #solo { width: 100% }
+</style>
+<div id="carga">Plantando los árboles…</div>
+<div id="carteles"></div>
+<div id="panel" hidden>
+  <h1>Los árboles al alejarse</h1>
+  <nav><a href="./">Animales</a> <a href="gallinas.html">Gallinas</a> <a href="palomas.html">Palomas</a> <a href="plantas.html">Plantas</a> <b>Árboles</b> <a href="cercos.html">Cactus</a> <a href="pasto.html">Pasto</a> <a href="cuadra.html">Cuadra</a> <a href="casas/">Casas</a> <a href="quintas.html">Quintas</a> <a href="ombues.html">Ombúes</a> <a href="lugares.html">Lugares</a> <a href="bajo.html">Bajo</a> <a href="arboledas.html">Arboledas</a> <a href="tiendas.html">Negocios</a></nav>
+  <p id="mirar"></p>
+  <div id="botones"></div>
+  <button id="solo"></button>
+  <label><span>Estás a <b id="metros"></b></span><input type="range" id="d" min="0" max="1" step=".002" value="0" aria-label="A cuántos metros estás"></label>
+  <label><span>Que se achique al alejarte, como en el juego</span><input type="checkbox" id="real"></label>
+  <p id="ayuda">De lejos la página agranda la imagen hasta tres veces, para que puedas comparar. Arrastrar gira alrededor de los árboles.</p>
+</div>
+<script type="module" src="ver_arboles.js"></script>
+</html>
