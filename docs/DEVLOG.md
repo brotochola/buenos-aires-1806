@@ -2139,3 +2139,16 @@ En el campo había 585 ranchos y eran dos: uno de barro y uno encalado, estirado
 **Lo que cuesta.** Cada rancho tiene tres mallas: la de cerca, hasta 28 metros, tiene entre 8.000 y 24.000 triángulos; la del medio, hasta 80, unos 3.500; la de lejos, unos 1.000. Un rancho entero es un solo dibujo, con un solo material: antes eran cuatro. Las mallas no se bajan: se arman al cargar, en menos de un segundo. Se bajan 3,8 MB de fotos, el techo y la leña, y se fueron 0,4 de los ranchos viejos. Falta medir los cuadros por segundo en una computadora con placa de video.
 
 **Lo que salió mal.** La galería sale dos metros para adelante, y en siete casas el cerco de tunas o la tapia le pasaba por adentro: el campo contaba la casa sin la galería. Ahora la cuenta. Se encontró revisando las 585 casas con un script, no mirando fotos. Con el mismo método se probaron las puertas: se entra en las 34 taperas, y los otros 551 ranchos cierran el paso. Las gallinas (capítulo 91) tampoco van a las taperas, y donde hay galería andan delante de ella.
+
+## 94. Qué había en cada manzana
+
+Facundo pidió cruzar censos, registros y diarios para saber qué había en cada casa de la ciudad, y un mapa propio que lo diga. Esta es la primera versión, en [`prototipos/manzanas/`](../prototipos/manzanas/), con las mismas manzanas y coordenadas del juego.
+
+![La primera versión del mapa](devlog/94-manzanas.jpg)
+
+- **Qué tiene:** 22 comercios y casas, 22 edificios y 31 vecinos de 1778 con su oficio. De las 111 manzanas edificadas, 12 tienen un comercio o una casa con nombre. Otros 20 comercios tienen dueño y fecha, pero no lugar.
+- **Lo mejor que apareció:** el padrón de 1778, que recorre la ciudad vereda por vereda con nombre y oficio. Es lo que puede llenar las manzanas que faltan.
+- **Carteles:** no apareció el texto de ningún cartel de comercio de 1806. Los primeros son de la década de 1820.
+- **Lo que salió mal:** desde la nube no se puede bajar el padrón entero, y el escaneo está borroso: los nombres y los oficios se mezclan de columna. Lo leído es una muestra, sin cotejar con la página impresa.
+
+Cada lugar dice si está documentado, si falta afinarlo o si es supuesto. Las fuentes y las dudas están en [comercios-por-manzana.md](referencias/comercios-por-manzana.md). Nada de esto entró en el juego.
