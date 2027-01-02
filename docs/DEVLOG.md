@@ -3276,11 +3276,42 @@ Las letras se dibujan una sola vez, cuando empieza cada renglón. Es lo único q
 
 **Lo que falta.** Las voces, los gestos del que habla, que se acuerden de lo que uno les hizo, y la bandera inglesa en el Fuerte desde el 28 de junio. Está en el [backlog](BACKLOG.md), del 123 al 128.
 
-## 120. Los vecinos hacen algo
+## 120. Los papeles de la calle, día por día
+
+Facundo pidió "carteles de verdad de lo que había en las calles día a día". Los periódicos quedaron para después (tarea 129): falta saber dónde los vendían y qué hacía la gente con ellos una vez leídos.
+
+![El pilar del Cabildo y la puerta del Fuerte con los papeles de Beresford, el pasquín contra Sobre Monte y un pedazo que quedó después de la Reconquista](devlog/120-calles.jpg)
+
+**Son trece, y cada uno está en sus días.** Del 18 al 24 de junio hay un bando viejo de Sobre Monte, la proclama de la guerra y el arancel de las pulperías. El 25 aparece el bando para alistarse. Desde el 28 son de Beresford. El 12 de agosto se arrancan y quedan pedazos pegados. Después salen un pasquín contra Sobre Monte y el pedido de donaciones del Cabildo.
+
+**Qué se sabe y qué no.** Está papel por papel en [papeles.md](referencias/papeles.md), y el juego lo muestra al leerlos.
+
+- **Las paredes:** en diciembre de 1805 un escribano anotó dónde dejaba las copias: las puertas del Fuerte y del Cabildo, una esquina de la Merced y la Plaza Chica. "Y demás parajes acostumbrados": cuáles eran no lo dice, así que las otras esquinas son un supuesto.
+- **Los textos:** están completos y salen de copias publicadas. Dos papeles son la foto del original.
+- **Lo que no se usó:** la cronología del repo traía cinco textos que no son los verdaderos o no tienen fuente. Uno, las reglas de comercio, estaba un mes antes de lo que fue. Quedó corregido ahí mismo.
+
+![La hoja para leer un papel, con el texto, qué es dato y qué es supuesto](devlog/120-leer.jpg)
+
+**Se leen con la E.** Se abre la hoja grande, con el texto en letra clara al lado. Las hojas grandes pesan 2 MB entre todas y cada una se baja recién al abrirla. Al cargar el juego se suman 0,7 MB.
+
+### Cómo está hecho
+
+- **Una sola malla y una sola imagen.** Las formas se arman al cargar. Cuando cambia el día se reescribe la lista de cuáles se dibujan. Por cuadro no se calcula nada; diez veces por segundo se mira si hay uno adelante, sin crear objetos.
+- **La pared se mide antes.** Las paredes del juego están torcidas y un papel no tiene grueso que lo disimule: al principio el del Fuerte y los de las pulperías quedaban metidos adentro. Ahora `apoyar.mjs` abre el prototipo, mira la pared debajo de cada papel y guarda nueve alturas en milímetros. Van de 5 cm para adentro a 5 cm para afuera.
+
+### Qué salió mal
+
+- **La primera medición estaba mal en la mitad de los papeles.** La cámara que medía no avisaba qué casas tenía delante y el juego no se las dibujaba. Se notó porque decía que no había pared.
+- **En la plaza ya había papeles, inventados y siempre iguales:** un bando con renglones de mentira, una proclama y una copla. Se sacaron. Quedaron las pintadas con carbón, y las que se burlan de Sobre Monte aparecen recién cuando huyó.
+- **Dos papeles se pisaban** en una esquina que también es pulpería. Lo encontró `pruebas/papeles.mjs`.
+
+**Falta medir en la computadora de Facundo** cuánto cuestan. Acá no hay placa de video.
+
+## 121. Los vecinos hacen algo
 
 Facundo pidió (2/1/2027) usar las capturas de movimiento para los vecinos: gente sentada contra una pared, otra apoyada, caminando lento y rápido, algún borracho durmiendo en la puerta de una pulpería, y vecinos que charlen parados de distintas formas y sin exagerar los gestos. Y sumar lo que haga falta para que la ciudad se sienta viva y de 1806.
 
-![Arriba, en el juego: dos sentados en la vereda, uno apoyado y dos que charlan. Abajo, el prototipo](devlog/120-vecinos.jpg)
+![Arriba, en el juego: dos sentados en la vereda, uno apoyado y dos que charlan. Abajo, el prototipo](devlog/121-vecinos.jpg)
 
 Antes, tres de cada ocho estaban parados en la vereda, todos con la misma postura, y el resto caminaba igual.
 
@@ -3323,8 +3354,8 @@ Qué es dato y qué es supuesto está en [la ficha](referencias/vecinos.md). Los
 | Preparar los cuerpos al cargar | 0,30 s | 0,48 s |
 | Memoria de la placa para las animaciones | 12,3 MB | 16,8 MB |
 
-Las animaciones de los que se ven de lejos ahora se guardan con decimales de 16 bits, que ocupan la mitad. Los gestos lentos guardan un cuadro de cada dos. **Falta medir los milisegundos con placa de video** (tarea 129).
+Las animaciones de los que se ven de lejos ahora se guardan con decimales de 16 bits, que ocupan la mitad. Los gestos lentos guardan un cuadro de cada dos. **Falta medir los milisegundos con placa de video** (tarea 130).
 
-**Lo que se probó.** `pruebas/vecinos.mjs`, nueva: que haya de todo sin pasarse, que el apoyado tenga la pared atrás, que en cada charla hable uno solo, que a la oración recen y después sigan. `gente.mjs`: en 13 km andados nadie atravesó una pared. `calles.mjs`: en tres corridas, dos sin ningún cambio de lugar a la vista y una con uno, a 165 m. `pasos.mjs` no anda sin placa; los pasos nuevos patinan hasta 1,1 cm por segundo, según la cuenta que los hornea.
+**Lo que se probó.** `pruebas/vecinos.mjs`, nueva: que haya de todo sin pasarse, que el apoyado tenga la pared atrás, que en cada charla hable uno solo, que a la oración recen y después sigan. `gente.mjs`: en 13 km andados nadie atravesó una pared. `calles.mjs`: en cinco corridas, tres sin nada que marcar, una con un cambio de lugar a la vista, a 165 m, y otra con uno trabado más de dos segundos. Las dos fueron con otra prueba corriendo al lado, y repetidas solas no volvieron a salir. `pasos.mjs` no anda sin placa; los pasos nuevos patinan hasta 1,1 cm por segundo, según la cuenta que los hornea.
 
-**Dónde verlo suelto:** en `prototipos/calle.html`. [Un video](devlog/120-vecinos.mp4).
+**Dónde verlo suelto:** en `prototipos/calle.html`. [Un video](devlog/121-vecinos.mp4).

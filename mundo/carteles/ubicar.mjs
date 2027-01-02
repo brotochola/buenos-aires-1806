@@ -1,6 +1,6 @@
 // Busca en las paredes donde va cada cartel de la ciudad y lo guarda en mundo/carteles/ciudad.json.   npm run carteles   (cada vez que cambia el mapa o plaza.glb)
-// Tira rayos contra los mismos triangulos que se ven: plaza.glb y las casas que arma mundo/ciudad/casas.js. Un cartel va donde la pared es lisa en todo su ancho.
-import fs from 'fs'; import path from 'path'; import { suelo } from '../../src/terreno.js'; import { R, mapa, apoya } from './paredes.mjs';
+// Un cartel va donde la pared es lisa en todo su ancho: lo mira apoya(), en paredes.mjs.
+import fs from 'fs'; import path from 'path'; import { suelo } from '../../src/terreno.js'; import { apoya, mapa, R } from './paredes.mjs';
 import { ESTE_OESTE, NORTE_SUR, LUGARES, TAM } from './nombres.js';
 const r3 = v => Math.round(v * 1000) / 1000, SALE = { calles: [], lugares: [], sin: [] };
 

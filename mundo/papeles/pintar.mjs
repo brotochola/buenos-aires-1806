@@ -1,0 +1,5 @@
+// Dibuja los papeles de la calle: papeles.webp (la lamina de las paredes), lamina.json (donde quedo cada uno) y leer/ (los grandes, para leer).   npm run papeles   Necesita Playwright.
+import { createRequire } from 'module'; import fs from 'fs'; import { sirve } from '../../pruebas/servidor.mjs';
+fs.mkdirSync(new URL('leer/', import.meta.url), { recursive: true }); const pw = createRequire(import.meta.url)('playwright'), s = await sirve(), b = await pw.chromium.launch(), p = await b.newPage(); p.on('pageerror', e => { console.error(e.stack); process.exit(1); }); p.on('console', m => console.log(m.text()));
+await p.exposeFunction('guarda', (n, t) => { const f = new URL(n, import.meta.url); fs.writeFileSync(f, Buffer.from(t, 'base64')); console.log(n, (fs.statSync(f).size / 1024).toFixed(0) + ' KB'); });
+await p.route('**/pintar.html', r => r.fulfill({ contentType: 'text/html', body: '<meta charset="utf-8"><script type="module" src="/mundo/papeles/pintar.js"></script>' })); await p.goto(`http://127.0.0.1:${s.puerto}/pintar.html`); await p.waitForFunction('self.LISTO', null, { timeout: 240000 }); await b.close(); s.cierra();

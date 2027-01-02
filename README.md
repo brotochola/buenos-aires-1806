@@ -149,4 +149,4 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 - [three.js](https://threejs.org), MIT. [Rapier](https://rapier.rs), Apache 2.0. [sab-polyfill](https://github.com/brotochola/sab-polyfill), MIT.
 - Diálogos: [ink](https://github.com/inkle/ink) de inkle, con [inkjs](https://github.com/y-lohse/inkjs), MIT.
 - Los personajes son inventados. El contexto sale de: [esclavos y Defensores de Pobres](https://www.redalyc.org/journal/3801/380162083002/380162083002.pdf) (Rebagliati), [esclavitud a jornal](https://dialnet.unirioja.es/descarga/articulo/5104075.pdf), [aporte documental sobre las invasiones](https://static.buenosaires.gob.ar/sites/default/files/media/document/2015/02/09/548df33596147536c14d28a2b8c351437ca96cf3.pdf) (Instituto Histórico) y Wilde.
-- Tipografías: Homemade Apple (Apache 2.0), Nothing You Could Do, Alegreya e IM Fell DW Pica, la del título (OFL).
+- Tipografías: Nothing You Could Do, Alegreya e IM Fell DW Pica, la del título (OFL).

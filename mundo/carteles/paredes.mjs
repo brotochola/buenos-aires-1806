@@ -1,4 +1,4 @@
-// Las paredes de la ciudad tal como se ven, para buscar en ellas donde va algo: un cartel (ubicar.mjs) o alguien que se apoya (mundo/vida/rincones.mjs). Son cuentas sueltas, fuera del juego.
+// Las paredes de la ciudad tal como se ven, para buscar en ellas donde va algo: un cartel (ubicar.mjs), un papel (papeles/ubicar.mjs) o alguien que se apoya (vida/rincones.mjs). Son cuentas sueltas, fuera del juego.
 // Los triangulos son los de plaza.glb y los de las casas que arma mundo/ciudad/casas.js.
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { armar } from '../ciudad/casas.js'; import { suelo } from '../../src/terreno.js'; import { conTiendas } from '../tiendas/lugares.js'; import { cruceDe } from '../oeste/relieve.js';
 export const R = fileURLToPath(new URL('../..', import.meta.url)), lee = f => JSON.parse(fs.readFileSync(path.join(R, f))), mapa = conTiendas(lee('mundo/mapa/mapa.json'), lee('mundo/tiendas/lugares.json'));
