@@ -1,5 +1,6 @@
 // Que hay en cada lugar del campo: cercos, arboles, casas, ranchos, pozos, corrales. Sale del mapa (mundo/oeste/datos.json) y de un azar fijo por lugar.
 // Lo leen el hilo que dibuja y el de la fisica, por separado, y a los dos les da lo mismo. Se reparte en pedazos de 128 m que se arman cuando hacen falta.
+import { enYarda } from '../candombe/lugar.js';
 import { suelo } from '../../src/terreno.js';
 import { PALOMAR } from './palomar.js';
 import { RANCHOS, cualVa } from './ranchos.js';
@@ -69,7 +70,7 @@ export function prepara(j) { BASURAS.length = 0;
 export let enCasa = () => null;
 const RESERVADOS = []; export const reserva = c => { RESERVADOS.push(c); }; // el lugar de una casa que no sale del mapa (mundo/historia/cuartos.js): ahi no crece pasto ni se planta nada. Se avisa antes de armar el campo
 export const enOmbu = (x, z, r) => { for (let i = 0; i < OMBUES.length; i += 4) { const a = OMBUES[i] - x, b = OMBUES[i + 1] - z; if (a * a + b * b < r * r) return true; } return false; }; // si cae a menos de r metros del pie de un ombu
-const enElClaro = (x, z) => (x - PALOMAR.x) ** 2 + (z - PALOMAR.z) ** 2 < PALOMAR.claro ** 2; // al lado del palomar no hay frutales
+const enElClaro = (x, z) => (x - PALOMAR.x) ** 2 + (z - PALOMAR.z) ** 2 < PALOMAR.claro ** 2 || enYarda(x, z); // al lado del palomar no hay frutales, ni donde se baila el candombe
 // lo del interior de las manzanas del centro (mundo/ciudad/fondos.js). Lo manda la ciudad, antes de que alguien pida un pedazo
 export function agrega({ cosas, arboles, tunas, gallineros }) {
   for (const c of cosas) punto(c[1], c[2], 'cosas', c); for (const [x, z, n, e, g] of arboles) punto(x, z, 'arboles', [x, z, PLANTAS.indexOf(/\d$/.test(n) ? n : n + 0), e, g]); for (const [x, z, r] of gallineros) punto(x, z, 'gallineros', [x, z, r, 3 + Math.floor(H2(x, z, 54) * 5)]); hechos.clear(); // de 3 a 7 gallinas en cada fondo que tiene

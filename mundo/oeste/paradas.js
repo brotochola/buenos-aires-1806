@@ -4,10 +4,12 @@
 // Las pulperias volantes vendian bebida y comida desde una carreta: el Cabildo ya se quejaba en 1775. Que estuvieran justo aca es supuesto. Ver docs/referencias/oeste.md
 import { H2, aLaVia, cauce, enLaguna } from './relieve.js';
 import { enCasa } from './campo.js';
+import { LUGAR, FOGON, enSitio } from '../candombe/lugar.js';
 const CARGA = ['barrica', 'cajon', 'trigo', 'soga', 'canasta', 'tinaja', 'barril', 'trigo'], PUESTO = [['canasta', 'tinaja', 'canasta', 'olla'], ['trigo', 'canasta', 'cajon', 'balde'], ['tinaja', 'tinaja', 'barrica', 'olla']];
 export const MATADERO = { x: 240, z: -2160 };
 // [id, x, z, giro, que hay]. Con giro 0 las carretas miran al este (z+)
 const LISTA = [
+  ['candombe', ...enSitio(...FOGON), LUGAR.g, { templa: 1 }],
   ['miserere', 104, -2150, -Math.PI / 2, { tropa: 5, cueros: 5, enlaza: 1 }], ['matadero', MATADERO.x, MATADERO.z, -Math.PI / 2, { mata: 1 }], ['pantano', -44, -2500, -1.9, { rota: 1 }], ['miserere-puestos', 74, -2112, -Math.PI / 2, { puestos: 3 }], ['miserere-volante', 68, -2222, -Math.PI / 2, { volante: 1 }],
   ['lorea', -6, -1428, Math.PI / 2, { tropa: 3 }], ['lorea-puestos', 40, -1478, Math.PI / 2, { puestos: 3 }],
   ['camino-volante', -152, -2850, Math.PI / 2 + .25, { volante: 1 }], ['flores', -585, -3858, Math.PI, { tropa: 3 }], ['flores-puestos', -612, -3822, -Math.PI / 2, { puestos: 2 }]];
@@ -26,6 +28,7 @@ export function paradas() { // despues de cargaCampo()
       if (h(i, 43) < .8) pon(r.gente, a - .3, b + 2.3, Math.PI + (h(i, 44) - .5) * .6, 0, i % 2 ? 'negro' : 'paisano', ''); if (i === 1) pon(r.bichos, a + 3.2, b + 1.6, .6, 1, 'perro'); }
     if (que.volante) { // la carreta parada al borde, con los barriles atras: se despacha por la culata
       pon(r.carretas, 0, 0, Math.PI, 2); [['barril', -1.2, 3.4], ['barrica', -.2, 3.7], ['barril', .8, 3.3], ['tinaja', 1.7, 3.5], ['cajon', 2.3, 2.6], ['canasta', -2.1, 3.1]].forEach(([t, a, b], k) => cosa(t, a, b, 130 + k)); pon(r.gente, .2, 2.6, 0, 0, 'negro', 'volante'); pon(r.gente, -.6, 5.2, Math.PI, 0, 'paisano', ''); pon(r.gente, .9, 5.4, Math.PI - .5, 0, 'paisano', ''); pon(r.bichos, 3.6, 6.6, 2.4, 1, 'caballo'); pon(r.bichos, -3.4, 6.2, -2.2, 1, 'perro'); }
+    if (que.templa) { const [x, z] = en(0, 0); r.fogones.push([x, z]); cosa('fogon', 0, 0, 190); cosa('tronco', 1.5, .5, 191); cosa('tronco', .6, -1.5, 192); cosa('tinaja', 2.4, -.9, 193); cosa('canasta', 2.0, -1.7, 194); } // el fogon donde se templan los cueros de los tambores. La gente la pone mundo/candombe/
     for (let i = 0; i < (que.cueros || 0); i++) pon(r.cueros, 24 + (i % 3) * 3.1 + h(i, 60) * .6, -5 + Math.floor(i / 3) * 3.6, h(i, 61) * 6.28, 1, .85 + h(i, 62) * .3, i); if (que.cueros) for (let i = 0; i < 9; i++) cosa('craneo', 14 + h(i, 63) * 22, 6 + h(i, 64) * 16, 140 + i);
     if (que.mata) { // la lamina del matadero: un toro enlazado por dos jinetes, las reses, los que carnean y las carretas de los cueros. Las gaviotas van en bandada: mundo/animales/donde.js
       pon(r.enlace, 0, 0, 0, 1); pon(r.jinetes, .5, 7.6, 0, 1); pon(r.jinetes, -.6, -5.2, .1, 1); pon(r.gente, -7.5, 13, -2.4, 0, 'mujer', '');

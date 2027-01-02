@@ -6,10 +6,10 @@ const LIBRE = 0, SUENA = 1, SEVA = 2, HONDO = .0004;
 export class Mezcla {
   // banco: Int16Array con todas las grabaciones, una atras de otra. tomas y sonidos: las tablas (columnas.js). hz: a cuanto esta grabado el banco. sale: a cuanto sale el audio
   constructor({ banco, tomas, sonidos, hz, sale }) {
-    this.banco = banco; this.tomas = tomas; this.sonidos = sonidos; this.paso = hz / sale; this.sale = sale;
+    this.banco = banco; this.tomas = tomas; this.sonidos = sonidos; this.paso = hz / sale; this.sale = sale; this.hz = hz;
     const i32 = () => new Int32Array(VOCES), f32 = () => new Float32Array(VOCES);
     this.est = new Uint8Array(VOCES); this.fue = new Int16Array(VOCES).fill(-1); this.son = i32(); this.desde = i32(); this.largo = i32(); this.dos = new Uint8Array(VOCES); this.vuelta = new Uint8Array(VOCES);
-    this.pos = new Float64Array(VOCES); this.vel = new Float64Array(VOCES); this.gi = f32(); this.gd = f32(); this.mi = f32(); this.md = f32(); this.ab = f32(); this.mab = f32(); this.zi = f32(); this.zd = f32(); this.x = f32(); this.y = f32(); this.z = f32(); this.vol = f32(); this.tapa = f32(); this.fijo = new Uint8Array(VOCES);
+    this.pos = new Float64Array(VOCES); this.vel = new Float64Array(VOCES); this.gi = f32(); this.gd = f32(); this.mi = f32(); this.md = f32(); this.ab = f32(); this.mab = f32(); this.zi = f32(); this.zd = f32(); this.x = f32(); this.y = f32(); this.z = f32(); this.vol = f32(); this.tapa = f32(); this.fijo = new Uint8Array(VOCES); this.en = f32(); // en: el ultimo EN que se leyo
     this.deQuien = new Int16Array(MAXF).fill(-1); this.oye = new Float32Array(MAXF); this.mejor = new Int16Array(SIGUEN); this.ultima = new Int16Array(sonidos.length / S.POR).fill(-1);
     this.visto = -1; this.tanda = 0; this.lim = 1; this.azar = new Int32Array([1806]); this.fuerza = 0; this.suenan = 0; this.ij = new Float32Array(2); this.corto = 1 - Math.exp(-128 / sale / .012); this.largoS = 1 - Math.exp(-128 / sale / .7); // cuanto tarda en llegar a su volumen: 12 ms, y 0,7 s las camas
   }
@@ -26,7 +26,7 @@ export class Mezcla {
   }
   arranca(v, s, A, a, fuente) { // A y a: la columna y el renglon de donde salen los datos. Pasarlos de a uno, como numeros con coma, hacia pedir memoria en cada golpe
     const G = this.sonidos, k = s * S.POR, n = G[k + S.TOMAS]; const Z = this.azar; this.tira(); let t = ((Z[0] >>> 8) % n) | 0; if (n > 1 && t === this.ultima[s]) t = (t + 1) % n; this.ultima[s] = t; t += G[k + S.PRIMERA]; t *= T.POR; // nunca la misma toma dos veces seguidas
-    const vuelta = G[k + S.VUELTA]; this.son[v] = s; this.desde[v] = this.tomas[t + T.DESDE]; this.largo[v] = this.tomas[t + T.LARGO]; this.dos[v] = this.tomas[t + T.CANALES] === 2 ? 1 : 0; this.vuelta[v] = vuelta; this.tira(); this.pos[v] = vuelta ? (Z[0] >>> 8) / 16777216 * (this.largo[v] - 1) : 0; /* dos carretas no chirrian juntas */
+    const vuelta = G[k + S.VUELTA]; this.son[v] = s; this.desde[v] = this.tomas[t + T.DESDE]; this.largo[v] = this.tomas[t + T.LARGO]; this.dos[v] = this.tomas[t + T.CANALES] === 2 ? 1 : 0; this.vuelta[v] = vuelta; this.tira(); const en = A[a + F.EN]; this.en[v] = en; this.pos[v] = vuelta ? en >= 0 ? en * this.hz % this.largo[v] : (Z[0] >>> 8) / 16777216 * (this.largo[v] - 1) : 0; /* dos carretas no chirrian juntas */
     this.tira(); this.vel[v] = this.paso * A[a + F.TONO] * (1 + ((Z[0] >>> 8) / 8388608 - 1) * G[k + S.VARIA]); this.x[v] = A[a + F.X]; this.y[v] = A[a + F.Y]; this.z[v] = A[a + F.Z]; this.vol[v] = A[a + F.VOL]; this.tapa[v] = A[a + F.TAPA]; this.fijo[v] = A[a + F.FIJO]; this.fue[v] = fuente; this.zi[v] = this.zd[v] = 0; this.est[v] = SUENA; this.gi[v] = this.gd[v] = 0;
   }
   // una voz para un golpe: la primera libre, o la que menos se oye si es mas baja que la nueva
@@ -46,8 +46,10 @@ export class Mezcla {
     }
     for (let v = 0; v < SIGUEN; v++) { const i = this.fue[v]; if (i < 0) continue; let esta = false; for (let j = 0; j < n; j++) if (mejor[j] === i) { esta = true; break; } if (!esta) { this.est[v] = SEVA; this.fue[v] = -1; deQuien[i] = -1; } }
     for (let j = 0; j < n; j++) { const i = mejor[j], k = i * F.POR; let v = deQuien[i]; if (v < 0) { for (let w = 0; w < SIGUEN; w++) if (this.est[w] === LIBRE) { v = w; break; } if (v < 0) continue; /* se esta yendo una: le toca en la proxima */ this.arranca(v, Q[k + F.CUAL] - 1, Q, k, i); this.ab[v] = .5; deQuien[i] = v; }
-      this.x[v] = Q[k + F.X]; this.y[v] = Q[k + F.Y]; this.z[v] = Q[k + F.Z]; this.vol[v] = Q[k + F.VOL]; this.tapa[v] = Q[k + F.TAPA]; this.fijo[v] = Q[k + F.FIJO]; this.vel[v] = this.paso * Q[k + F.TONO]; }
+      this.x[v] = Q[k + F.X]; this.y[v] = Q[k + F.Y]; this.z[v] = Q[k + F.Z]; this.vol[v] = Q[k + F.VOL]; this.tapa[v] = Q[k + F.TAPA]; this.fijo[v] = Q[k + F.FIJO]; this.vel[v] = this.paso * Q[k + F.TONO]; const en = Q[k + F.EN]; if (en >= 0 && en !== this.en[v]) this.acompasa(v, i, en); }
   }
+  // lo que se ve al compas: la grabacion sigue al reloj del juego. Si esta cerca lo alcanza apurandose o demorandose hasta un 1 %, que no se nota; si no, se corta y entra de nuevo donde va
+  acompasa(v, i, en) { this.en[v] = en; const L = this.largo[v]; let e = (en * this.hz - this.pos[v]) % L; if (e > L / 2) e -= L; else if (e < -L / 2) e += L; e /= this.hz; if (e > .15 || e < -.15) { this.est[v] = SEVA; this.fue[v] = -1; this.deQuien[i] = -1; } else this.vel[v] *= 1 + (e > .02 ? .01 : e < -.02 ? -.01 : e * .5); }
   // una tanda: n muestras en I y D. Devuelve cuantas voces sonaron
   tandaDe(I, D, n, oido, Q, G) {
     I.fill(0); D.fill(0); this.golpes(G, oido); if (this.tanda++ % CADA === 0) { this.reparte(Q, oido); for (let v = 0; v < VOCES; v++) if (this.est[v] === SUENA) this.ubica(v, oido); }

@@ -3181,3 +3181,49 @@ La diferencia está adentro de lo que varía una corrida a otra: no se nota. En 
 **Falta medir en la computadora de Facundo** el hilo de dibujo y la placa: acá no hay placa de video.
 
 **Cómo se prueba.** `node pruebas/mercaderia.mjs`, sin navegador y en unos segundos. Para verlo sin cargar el juego, [el prototipo](../prototipos/mercado.html).
+
+## 118. Candombe en el barrio del Tambor
+
+Facundo pidió gente tocando tambores de candombe en el barrio donde se hacía, con una grabación de tambores sin voces y tambores de la época. Lo investigado, con sus fuentes y lo que es supuesto, está en [candombe.md](referencias/candombe.md).
+
+**Qué hay.** Al atardecer y a la noche, en el fondo de una casa de Salta entre Chile y México: tres que tocan, dos parejas que bailan, seis que miran y un fogón para templar los cueros. Con los trece se puede hablar. A la mañana no están.
+
+![Al atardecer, en el juego, con calidad media](devlog/118-media.jpg)
+
+![La misma vista con calidad baja, que dibuja el suelo sin fotos](devlog/118-atardecer.jpg)
+
+![De noche](devlog/118-noche.jpg)
+
+![Los dos tambores parados, en el prototipo](devlog/118-manos.jpg)
+
+[El video, con el sonido](devlog/118-candombe.mp4).
+
+**Cómo está hecho.**
+- **La música manda.** La grabación venía con la lista de golpes de cada tambor, anotada por los investigadores que la hicieron. `taller/toque.py` recorta 16 compases, los hace repetirse sin corte y guarda el segundo, la fuerza y la mano de cada golpe. En el juego las manos bajan para caer justo ahí, y los que bailan pisan en el pulso.
+- **El sonido va con el reloj del juego.** El motor de sonido ahora puede seguir un reloj: si la grabación se adelanta o se atrasa, corrige hasta un 1 % la velocidad, que no se nota. Si la diferencia pasa de 0,15 segundos, corta y entra de nuevo.
+- **Los tambores** los hace un script (`taller/tambores.py`): tronco ahuecado a mano, torcido, con las marcas de la azuela, y el cuero clavado al borde. Las fotos de madera y cuero son de Poly Haven.
+- **Los brazos** no se calculan jugando. Cada uno tiene una tabla de posturas, de apoyado a levantado, y en cada cuadro se elige entre dos.
+
+**Lo que salió mal.**
+- **Busqué tambores ya hechos.** Los libres que encontré tenían pintura, sogas o formas de ahora. Por eso son propios.
+- **Las manos parecían garras.** La animación de base trae los dedos cerrados. Se abrieron a mano.
+- **Algunos golpes estaban anotados dos veces,** a menos de 90 milésimas: con una sola mano no se puede. Se juntaron.
+- **La prueba decía que con nadie se podía hablar.** Miraba la lista de la ciudad, y los del campo tienen otra.
+- **Abajo decía "Hablar con undefined".** La página saca del nombre interno de cada uno si es hombre o mujer, y no conocía los nombres nuevos. Lo mostró una foto. Ahora lo mira la prueba.
+
+**Números**, en la máquina de la nube, que no tiene placa de video:
+
+| Qué | Cuánto |
+|---|---|
+| Decidir qué hace cada uno de los trece | 0,01 a 0,02 ms por cuadro |
+| Mover a toda la gente cerca del patio, antes y después | 0,20 ms por cuadro sin el candombe y 0,28 con él. En otra corrida, con la máquina ocupada, 0,30 y 0,57 |
+| Mezclar 28 sonidos a la vez, con el reloj puesto | 0,05 ms cada 2,7 |
+| Diferencia entre el sonido y las manos | 5 ms; 17 si el juego va 0,5 % más rápido |
+| Triángulos de los tres tambores y el banco | unos 11.700 de cerca y 350 desde 16 m |
+| Archivos nuevos | 2,2 MB. El banco de sonidos pasó de 9,27 a 9,51 MB |
+
+**Falta medir los cuadros por segundo con placa,** y que Facundo escuche la grabación.
+
+**Lo que se probó.** `pruebas/candombe.mjs`, en el juego: cuándo están, que la mano esté en el cuero en cada golpe, que sean sólidos, que contesten y que en el patio no haya árboles. `pruebas/sonido.mjs`: que el sonido entre donde va el reloj, que lo siga y que vuelva si el juego salta.
+
+**Dónde verlo suelto:** en `prototipos/candombe.html`, también en cámara lenta y con sonido.

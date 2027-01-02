@@ -67,7 +67,6 @@ Anotado el 1/1/2027 a pedido de Facundo. **No se empieza ninguna hasta que él l
 | 97 | **El farolero, el vendedor de escobas y el panadero a caballo** | Andan por el centro. El farolero, con su escalera, sale al atardecer |
 | 98 | **Miradores** sobre algunas azoteas | Desde el río la ciudad se ve baja y despareja, como en la acuarela de Pellegrini |
 | 100 | **Postes y zócalo de la Recova:** postes de madera cerca de los arcos. El zócalo negro es dudoso, porque sale de un cuadro de 1829 | Los postes están, y Facundo decidió si va el zócalo |
-| 99 | **Un candombe** de domingo, en un baldío del sur. Primero, buscar una fuente más cercana a 1806 | Está la fuente, y hay gente que toca y baila |
 
 ## Para arreglar
 

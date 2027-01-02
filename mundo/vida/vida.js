@@ -13,6 +13,7 @@ import { armaVestuario, traeRopa } from './vestuario.js'; // la ropa de los de c
 import { conPasos } from './pasos.js'; import { conProezas, REPOSO } from './proezas.js'; import { creaPosa } from './muneco.js'; import { creaAndar } from './andar.js'; import { creaPies } from './pies.js'; import { creaFaldon } from './faldon.js';
 import { clipsDe } from '../pulperia/posturas.js'; import { ponFalda, pesaFalda, pollera } from './falda.js';
 import { GESTOS } from '../oeste/taba_gestos.js'; import { GESTOS as VENDEN } from '../plaza/vendedoras_gestos.js'; import * as PUERTO from '../playa/puerto_gestos.js';
+import { GESTOS as CANDOMBE, DE as DE_CANDOMBE } from '../candombe/gestos.js';
 import { azar } from './vecinos.js'; // no es Math.random: cada persona tiene que salir igual en cada visita
 const C = (...c) => new THREE.Color(...c);
 // el color de fabrica del poncho, el rebozo, la pollera... se multiplica por uno de estos
@@ -38,7 +39,7 @@ const bocaAdentro = ({ attributes: { position: P, uv: U } }) => {
   const y = P.getY(l), z = P.getZ(l) - .05, q = D.filter(i => !borde.has(clave(i))); for (const i of q) P.setXYZ(i, P.getX(i) * .65, y + (P.getY(i) - y) * .65, z + (P.getZ(i) - z) * .65);
 };
 const L = new GLTFLoader(), trae = u => fetch(new URL(u + '.glb', import.meta.url)).then(r => r.arrayBuffer()).then(async b => { await cede(); return L.parseAsync(b, ''); }).then(r => { r.scene.traverse(o => { if (o.isSkinnedMesh) { decimales(o.geometry); if (/^piel/.test(o.material.name)) bocaAdentro(o.geometry); } }); return r; }), FPS = 24;
-const RESERVA = { hombre: 4, mujer: 5, senor: 3, senora: 3, forastero: 1 };
+const RESERVA = { hombre: 4, mujer: 5, senor: 3, senora: 3, forastero: 1, negro: 7, negra: 5 };
 // muchas prendas usan la misma imagen (tejidos, ojos, piel): cada una sube a la placa una sola vez
 function unicas(G) { const V = new Map(); for (const { parser, scene } of G) scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k in m) { const t = m[k]; if (!t?.isTexture) continue; const J = parser.json, a = parser.associations.get(t), i = a && J.textures[a.textures], im = i && J.images[i.extensions?.EXT_texture_webp?.source ?? i.source], n = im && J.bufferViews[im.bufferView]?.byteLength; if (!n) continue;
   const c = [im.name.replace(/^(?!n_)[a-z]+_/, ''), n, t.image.width, t.colorSpace, t.wrapS, t.wrapT, t.channel, t.repeat.x, t.repeat.y, t.offset.x, t.offset.y].join(), u = V.get(c); if (!u) V.set(c, t); else if (u !== t) m[k] = u; } }); }
@@ -51,6 +52,7 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
   for (const q of ['mujer', 'negra']) { const r = g[q].scene; ponFalda(r); r.traverse(o => { if (!o.isSkinnedMesh) return; const m = o.geometry.attributes._manto; if (m) pesaFalda(o.geometry, r, i => m.getX(i) < -.5 || q === 'mujer' && m.getX(i) > .5); else if (/^abajo/.test(o.name) || q === 'mujer' && /^sim/.test(o.name)) pesaFalda(o.geometry, r); else return; decimales(o.geometry); }); } // las que se sientan en el suelo. El rebozo de la mujer llega casi al piso: va con la pollera
   for (const q of ['mujer', 'negra']) for (const n in VENDEN) g[q].animations.push(...await clipsDe(g[q].scene, g[q].animations, [n], { lista: VENDEN, cede, luego: pollera })); // las que venden en el mercado (mundo/plaza/vendedoras.js)
   for (const q of ['hombre', 'paisano', 'negro']) for (const n in GESTOS) g[q].animations.push(...await clipsDe(g[q].scene, g[q].animations, [n], { lista: GESTOS, cede })); // los que juegan a la taba (mundo/oeste/taba.js)
+  for (const q in DE_CANDOMBE) g[q].animations.push(...await clipsDe(g[q].scene, g[q].animations, DE_CANDOMBE[q], { lista: CANDOMBE, cede })); // los del candombe (mundo/candombe/)
   for (const q in PUERTO.QUIENES) for (const n of PUERTO.QUIENES[q]) g[q].animations.push(...await clipsDe(g[q].scene, g[q].animations, [n], { lista: PUERTO.GESTOS, cede })); // los del puerto (mundo/playa/puerto.js)
   const objetosLejos = await (await fetch(new URL('objetos_lejos.bin', import.meta.url))).arrayBuffer();
   const MOTAS = {}; { const b = await (await fetch(new URL('motas.bin', import.meta.url))).arrayBuffer(), n = new Uint32Array(b, 0, 1)[0], C = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n; for (const q in C) { const c = C[q], g = MOTAS[q] = new THREE.BufferGeometry(), pon = (k, T, d, s, nor) => g.setAttribute(k, new THREE.BufferAttribute(new T(b, o + s, c.n * d), d, nor)); pon('position', Int16Array, 3, c.P, true); pon('normal', Int8Array, 4, c.N, true); pon('skinIndex', Uint8Array, 4, c.J, false); pon('skinWeight', Uint8Array, 4, c.W, true); pon('tono_', Uint8Array, 4, c.C, true); g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, o + c.I, c.i), 1)); decimales(g); } }
@@ -112,10 +114,12 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
   function clip(s, n) { if (s.clip === n || !tipos[s.q].clips[n]) return; if (s.cu && s.mz < 1 && s.antes !== n) s.cu.ac[s.antes].stop(); s.antes = s.clip; s.faseA = s.fase; s.mz = 0; s.clip = n; s.k = tipos[s.q].clips[n]; if (s.cu) s.cu.ac[n].reset().play(); }
   // un gesto que se hace una vez, desde el principio. momento: en que segundo va. El que lo pide lo saca antes de que termine, si no vuelve a empezar
   function gesto(s, n) { clip(s, n); s.para = null; s.fase = 1e-3 - T * FPS * s.vel; }
+  // pone su animacion en un punto de la vuelta (0 a 1). Para lo que va con la musica: se llama en cada cuadro
+  const va = (s, k) => { s.fase = k * s.k.n - T * FPS * s.vel; };
   const momento = s => T * s.vel + s.fase / FPS;
   // donde tiene ahora la cabeza o la mano derecha, parado en su lugar. Lo que se lleva encima va con ese hueso, sin necesidad de tener el esqueleto puesto
-  const va = new THREE.Vector3(), enCuadro = (k, h, t, o) => { const P = k.en[h], f = t % k.n, i = Math.floor(f) % k.n, j = (i + 1) % k.n, u = f - Math.floor(f), d = c => P[i * 3 + c] + (P[j * 3 + c] - P[i * 3 + c]) * u; return o.set(d(0), d(1), d(2)); };
-  function donde(s, h, o) { const t = T * FPS * s.vel + s.fase; enCuadro(s.k, h, t, o); return s.cu && s.mz < 1 ? o.lerp(enCuadro(tipos[s.q].clips[s.antes], h, t - s.fase + s.faseA, va), 1 - s.mz) : o; }
+  const alla = new THREE.Vector3(), enCuadro = (k, h, t, o) => { const P = k.en[h], f = t % k.n, i = Math.floor(f) % k.n, j = (i + 1) % k.n, u = f - Math.floor(f), d = c => P[i * 3 + c] + (P[j * 3 + c] - P[i * 3 + c]) * u; return o.set(d(0), d(1), d(2)); };
+  function donde(s, h, o) { const t = T * FPS * s.vel + s.fase; enCuadro(s.k, h, t, o); return s.cu && s.mz < 1 ? o.lerp(enCuadro(tipos[s.q].clips[s.antes], h, t - s.fase + s.faseA, alla), 1 - s.mz) : o; }
   const paso = (s, n = s.clip) => tipos[s.q].clips[n].v * s.vel * s.caja.scale.x; // a cuantos metros por segundo camina, sin patinar
   // las piernas van con lo que avanza de verdad: el que frena para doblar o esquivar da los pasos mas lentos. d: segundos desde el cuadro anterior
   // El que se para baja el pie: a los 3 decimos de segundo pasa a estar parado, y si tiene a otro al lado, conversa. para: la animacion con la que venia
@@ -156,7 +160,7 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
       if (!s.ve) continue;
       if (s.cu) { const { r, mz, ac } = s.cu; r.puesto = false; r.position.copy(s.caja.position); r.quaternion.copy(s.caja.quaternion); r.scale.copy(s.caja.scale); if (s.paso) { s.paso.pone(ac, T); mz.update(0); (s.cu.pies ??= creaPies(r))(dT, s.paso.w.Idle_Loop, s.paso.enAire); cae(s); (s.cu.faldon ??= creaFaldon(r))(dT, soplo); continue; }
         const cu = T * FPS * s.vel + s.fase; if (s.mz < 1) { s.mz = Math.min(1, s.mz + dt * 3); const a = ac[s.antes], k = tipos[s.q].clips[s.antes]; a.enabled = true; a.play().setEffectiveWeight(1 - s.mz); a.time = ((cu - s.fase + s.faseA) % k.n) / FPS; if (s.mz === 1) a.stop(); }
-        ac[s.clip].setEffectiveWeight(s.mz); ac[s.clip].time = (cu % s.k.n) / FPS; for (const h of s.cu.cz || []) if (h.userData.quieto) h.quaternion.copy(h.userData.quieto); mz.update(0); if (s.habla || s.mira || s.cab[0] || s.cab[1]) cabeza(s, dt, ojo); if (s.cu.ropa) { s.cu.ropa.bronca[0] = s.enojo || 0; r.updateMatrixWorld(true); r.puesto = true; ROPA.cuelga(s, dt, hora); } continue; }
+        ac[s.clip].setEffectiveWeight(s.mz); ac[s.clip].time = (cu % s.k.n) / FPS; for (const h of s.cu.cz || []) if (h.userData.quieto) h.quaternion.copy(h.userData.quieto); mz.update(0); if (s.posa) s.posa(r); /* lo que no sale de una animacion: las manos de los que tocan */ if (s.habla || s.mira || s.cab[0] || s.cab[1]) cabeza(s, dt, ojo); if (s.cu.ropa) { s.cu.ropa.bronca[0] = s.enojo || 0; r.updateMatrixWorld(true); r.puesto = true; ROPA.cuelga(s, dt, hora); } continue; }
       anota(versiones(s)[s.d < A.genteSimple ? 0 : s.d < MOTA ? 1 : 2], s); }
     for (const I of MULTITUDES) { const n = I.count, u = I.userData; I.visible = n > 0 && !u.doble; if (!n) continue; envia(I.instanceMatrix, n); envia(u.an, n); envia(u.co, n); envia(u.ba, n); }
   }
@@ -177,5 +181,5 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
   }
   const cuenta = () => ({ cerca: S.filter(s => s.cu).length, lejos: MULTITUDES.reduce((a, I) => a + (I.name === 'multitud0' ? I.count : 0), 0), muyLejos: MULTITUDES.reduce((a, I) => a + (/[12]$/.test(I.name) ? I.count : 0), 0) });
   const ropaDeTela = (m, color) => materiaGente(m, { tinte: color, pollera: true }); // la misma tela de m, teñida: para las prendas que se arman aparte (mundo/playa/lavanderas.js)
-  return { grupo, modelo: q => g[q], ropaDeTela, suelto, clip, gesto, momento, donde, paso, anda, forastero, get propio() { return propio; }, deNoche, quieta, persona, extra, animal: F.animal, monta: F.monta, hace: F.hace, empieza: F.empieza, cuelga: F.cuelga, ata: F.ata, bulto: F.bulto, fauna: F, objetos, carreta, actualiza, ropa: ROPA, publicaRopa: (C, hora) => ROPA.publica(C, hora, T, FPS, q => tipos[q].clips), dobles, doblesFinos, dobleDe: s => versiones(s)[3], conFaroles(L) { faroles = L; F.conFaroles(L); }, vista, pisadas, cuenta, probador, S, EXTRA };
+  return { grupo, modelo: q => g[q], ropaDeTela, suelto, clip, gesto, va, get tiempo() { return T; }, momento, donde, paso, anda, forastero, get propio() { return propio; }, deNoche, quieta, persona, extra, animal: F.animal, monta: F.monta, hace: F.hace, empieza: F.empieza, cuelga: F.cuelga, ata: F.ata, bulto: F.bulto, fauna: F, objetos, carreta, actualiza, ropa: ROPA, publicaRopa: (C, hora) => ROPA.publica(C, hora, T, FPS, q => tipos[q].clips), dobles, doblesFinos, dobleDe: s => versiones(s)[3], conFaroles(L) { faroles = L; F.conFaroles(L); }, vista, pisadas, cuenta, probador, S, EXTRA };
 }

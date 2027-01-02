@@ -7,12 +7,12 @@ import { MAXF, MAXT, O, F } from './columnas.js';
 export const CAMAS = 8; // los ultimos lugares quedan para los fondos
 export function emisor(s, numero) {
   const { oido, fuentes, golpes } = s.cols; oido[O.VOL] = 1; for (let i = 0; i < MAXF; i++) fuentes[i * F.POR + F.TONO] = 1;
-  function pon(A, k, cual, x, y, z, vol, tono, tapa, fijo) { A[k] = cual + 1; A[k + F.X] = x; A[k + F.Y] = y; A[k + F.Z] = z; A[k + F.VOL] = vol; A[k + F.TONO] = tono; A[k + F.TAPA] = tapa; A[k + F.FIJO] = fijo; }
+  function pon(A, k, cual, x, y, z, vol, tono, tapa, fijo, en = -1) { A[k] = cual + 1; A[k + F.X] = x; A[k + F.Y] = y; A[k + F.Z] = z; A[k + F.VOL] = vol; A[k + F.TONO] = tono; A[k + F.TAPA] = tapa; A[k + F.FIJO] = fijo; A[k + F.EN] = en; }
   return { n: numero,
     oido(x, y, z, yaw, tapa = 0) { oido[O.X] = x; oido[O.Y] = y; oido[O.Z] = z; oido[O.YAW] = yaw; oido[O.TAPA] = tapa; }, volumen(v) { oido[O.VOL] = v; },
     golpe(cual, x, y, z, vol = 1, tono = 1, tapa = 0) { if (cual === undefined) return; pon(golpes, 1 + (golpes[0] % MAXT) * F.POR, cual, x, y, z, vol, tono, tapa, 0); golpes[0]++; },
     plano(cual, vol = 1, tono = 1) { if (cual === undefined) return; pon(golpes, 1 + (golpes[0] % MAXT) * F.POR, cual, 0, 0, 0, vol, tono, 0, 1); golpes[0]++; }, // sin lugar: lo de la pagina
-    fuente(i, cual, x, y, z, vol = 1, tono = 1, tapa = 0) { if (cual === undefined) fuentes[i * F.POR] = 0; else pon(fuentes, i * F.POR, cual, x, y, z, vol, tono, tapa, 0); },
+    fuente(i, cual, x, y, z, vol = 1, tono = 1, tapa = 0, en = -1) { if (cual === undefined) fuentes[i * F.POR] = 0; else pon(fuentes, i * F.POR, cual, x, y, z, vol, tono, tapa, 0, en); },
     cama(i, cual, vol = 1, tapa = 0) { const k = (MAXF - CAMAS + i) * F.POR; if (cual === undefined) fuentes[k] = 0; else pon(fuentes, k, cual, 0, 0, 0, vol, 1, tapa, 1); },
     calla(i) { fuentes[i * F.POR] = 0; } };
 }
