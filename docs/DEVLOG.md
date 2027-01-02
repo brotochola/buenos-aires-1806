@@ -1,4 +1,4 @@
-# Devlog: Buenos Aires 1806
+# Devlog de La Reconquista: Buenos Aires 1806
 
 Bitácora del proyecto, pensada también como guion para un video. Cada etapa dice qué se hizo, por qué, qué salió mal y qué se aprendió. Las imágenes están en `devlog/`.
 
@@ -2380,6 +2380,36 @@ La primera versión de esa página no se entendía. Tenía tres cercos, una casi
 
 A Facundo le gustó: "está perfecto, metelo". Entró al juego el 2/1/2027.
 
+<<<<<<< HEAD
+## 102. El nombre, y las fotos mientras carga
+
+Facundo: "el juego quiero q se llame La Reconquista: Buenos Aires 1806. y que durante el loading pasen varias imagenes que tengamos prerenderizadas con super buena calidad: del cabildo de noche. del campo al atardecer, gallinas, etc". Las mismas fotos van en el README. (El 101 queda para la interfaz nueva, que está en otra rama.)
+
+**El nombre** cambió en la pestaña, en la pantalla de carga, arriba a la izquierda al jugar, en el README y en los documentos. La dirección de la página y la del repo siguen igual.
+
+![La pantalla de carga, en el juego](devlog/102-pantalla.jpg)
+
+**Cómo quedó la pantalla.** Una foto a pantalla completa, que se acerca muy despacio y cada seis segundos y medio se funde con la que sigue. Abajo, el nombre, qué se está haciendo ahora, qué muestra la foto, y una línea que se llena. Se fue la lista de once pasos, que tapaba media foto: se lee solo el que va. Cada visita empieza por la foto que sigue a la última que se vio.
+
+**El título es un dibujo de 22 KB** (`prototipos/taller/titulo.mjs`), hecho con IM Fell DW Pica, una letra de imprenta antigua. Así se ve desde el primer instante, sin esperar a que baje la letra.
+
+![Las trece](devlog/102-trece.jpg)
+
+**De dónde salen las fotos.** Del juego, en serio: `pruebas/postales.mjs` lo abre en Chrome, pone la cámara en el lugar y a la hora, sube todos los ajustes por encima de lo que se usa jugando y guarda cada foto a 3840 × 2160. De cada lugar saca varias tomas, porque la gente y los animales se mueven, y se elige una. No se retocan. A cuatro se les recortó un borde.
+
+Para llegar a trece se probaron más de cien encuadres en chico. La mejor fue suerte: en la segunda toma del Cabildo pasó un vecino con el farol por delante de la cámara. Esa es la tapa del README. En la pantalla de carga el título le caía justo encima, así que ahí va otra toma, sin nadie.
+
+**Lo que salió mal.**
+- Muchos lugares que andan bien caminando no aguantan una foto quieta: la pata de una vaca carneada en primer plano, una totora que de tan cerca parecía un ladrillo, un terrón como un papel doblado. Esas tres se arreglaron recortando.
+- El fogón de Miserere quedó afuera: hay una calavera de vaca apoyada en la olla. Está así en el juego.
+- También quedaron afuera el rancho con huerta (salía de espaldas) y la vereda norte de noche (demasiado oscura).
+- Las tomas grandes pesan 16 MB cada una y no pasaban de una vez de Chrome a Node, que corta los mensajes de más de 4 MB. Van en pedazos de 2 MB.
+- La prueba de la carga leía la lista de pasos de la pantalla. Como ya no está, ahora se los pide al programa. Esa prueba no se volvió a correr.
+
+**Lo que pesa.** Cada foto va en dos tamaños: 2560 de ancho para pantallas grandes (de 110 a 465 KB) y 1920 para el resto (de 75 a 271 KB). Se baja solo la que se está por ver. Las del README son otras, de 1600.
+
+**No se midió** si la carga tarda más que antes: Facundo pidió meterlo sin medir.
+=======
 ## 101. Calles de árboles
 
 Los planos de 1805 y de 1814 dibujan hileras de árboles en la calle Larga de Barracas, en una calle que va de ahí al Riachuelo y en tres quintas grandes. En el juego no había ninguna. Ahora están las cinco: 467 árboles.
@@ -2395,3 +2425,4 @@ Los planos de 1805 y de 1814 dibujan hileras de árboles en la calle Larga de Ba
 - **En la calle Larga los sauces caían sobre el cerco de tuna.** Se acercaron un metro y medio al camino.
 
 **Lo que cuesta,** contado sin placa de video y comparado con el capítulo 98: las plantas pasan de 206.455 a 207.816 y los triángulos de las casas, de 611.764 a 612.410. Las pruebas de paredes no encuentran huecos. En el juego entero se camina por tres de ellas sin errores. Falta medir los cuadros por segundo con placa de video.
+>>>>>>> origin/main
