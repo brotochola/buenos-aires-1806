@@ -7,16 +7,14 @@ import { VENDEN, arma } from './puestos.js';
 import { bola, forma, pasa, una, onda, montada, montadaDe, ponSueltas } from './mercaderia.js';
 import { MON } from './patadas.js';
 import { semilla, azar } from '../vida/vecinos.js';
-import { LAVAN, pisoTosca } from '../playa/playa.js';
 import { piso } from '../../src/terreno.js';
 import { cede } from '../../src/dibujo/detalle.js';
 
 const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), v0 = new THREE.Vector3(), v1 = new THREE.Vector3();
 const P = Math.PI, az = semilla(1820), entre = (a, b) => a + az() * (b - a);
-// las que venden sentadas salen de puestos.js. Las lavanderas van en la misma lista
+// las que venden sentadas salen de puestos.js.
 export const SENTADAS = [...VENDEN], PUESTO = arma(VENDEN); // PUESTO: los montones y las piezas, iguales a los de la fisica
 VENDEN.forEach((s, i) => { s.q = i % 3 === 1 ? 'mujer' : 'negra'; }); // con esqueleto: las mueve vendedoras.js
-LAVAN.forEach(([x, z, g], i) => SENTADAS.push({ x, z, g, id: 'l' + i, y: pisoTosca(x, z), q: i % 3 === 2 ? 'vieja' : 'mestiza' }));
 const CARROS = [[-44, 84, .5], [-35.5, 87, -.3], [-27, 84, 2.9]], COLGADERO = [76.7, 85.3]; // los carros del pescado; las barras del corral de la carne (corral() en blender/plaza.py)
 // los que estan parados: quien, donde, hacia donde mira y que hace ahi
 export function parados() {
@@ -81,8 +79,5 @@ export async function ponerMercado({ V, lod, lienzo, materiaGente, fijos, grupo 
   { const o = V.objetos.carreton, g = o.geometry.attributes.position, alto = (() => { let y = 0; for (let i = 0; i < g.count; i++) { v0.fromBufferAttribute(g, i).applyMatrix4(o.matrixWorld); if (Math.abs(v0.x) < .35 && Math.abs(v0.z) < .45) y = Math.max(y, v0.y); } return y; })(), F = montadaDe('pez', 26, .052, { tapa: .45, tira: 1, varia: .22, abre: 1.5 }), T = CARROS.map(([x, z, g], i) => ({ x, z, y: piso(x, z), g, id: 'carro' }));
     tanda([[o.geometry, o.material, 1]], [[o.userData.lejos, o.material, 1]], T, 14, 0, o.matrixWorld); tanda([[F[0], brilla, 1]], [[F[1], color, 0]], T.flatMap((t, i) => [-.42, .28].map(d => ({ ...t, x: t.x + Math.sin(t.g) * d, z: t.z + Math.cos(t.g) * d, y: t.y + alto + .01, g: t.g + d, id: 'pesca' + i }))), 12, 90); for (const t of T) fijos.push([t.x, t.y, t.z, t.g, .72, .6, 1.3, 0, .6, 0]); }
   await cede(); { const R = []; COLGADERO.forEach((z, k) => { for (let i = 0; i < 9; i++) { const x = -71 + i * 1.75; R.push({ x: x + entre(-.1, .1), y: 2.36, z, g: entre(-.5, .5) + (k ? P : 0), e: entre(.86, 1.02), id: 'res' + (k * 9 + i) }); } }); tanda([[media(1), color, 1]], [[media(0), color, 1]], R, 14, 120); }
-  // ellas
-  const TONOS = { mestiza: [[1, 1, 1], [.35, 1.6, 3.6], [2.4, 2.1, 1.7]], vieja: [[1, 1, 1], [3.2, 1.6, .5], [1.5, 1.9, 2.6]] };
-  for (const q in TONOS) TONOS[q].forEach((c, t) => { const v = V.quieta(q), m = v.tinta(new THREE.Color(...c), .38); tanda([[v.cerca, m, 1]], [[v.lejos, m, 1]], SENTADAS.filter((s, i) => s.q === q && Math.floor(i / 3) % 3 === t), 15, 0); });
   return MER;
 }
