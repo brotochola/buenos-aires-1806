@@ -2189,10 +2189,10 @@ Facundo pidió cruzar censos, registros y diarios para saber qué había en cada
 
 | | Cantidad |
 |---|---|
-| Negocios y talleres con la manzana documentada | 105 |
-| Aproximados | 51 |
+| Negocios y talleres con la manzana documentada | 104 |
+| Aproximados | 52 |
 | Supuestos: existieron, el lugar lo elegimos | 100 |
-| Manzanas con al menos uno que no es supuesto | 47 de 111 |
+| Manzanas con al menos uno que no es supuesto | 49 de 114 |
 | Oficios de 1778, con la cuadra estimada | 152 |
 
 - **Lo mejor que apareció:** los padrones de extranjeros de 1804, 1807 y 1809 anotan la manzana, y a veces la vereda y el dueño de casa. Dos relojeros en la misma manzana, tres plateros en los cuartos de los Niños Expósitos, dos figones frente al río.
@@ -2201,6 +2201,8 @@ Facundo pidió cruzar censos, registros y diarios para saber qué había en cada
 - **El de 1778:** el lector mezcló las columnas y separó nombres de oficios. Se estimó la cuadra por el orden de la lista. Tres lugares conocidos cayeron en la cuadra correcta.
 - **Los supuestos:** Facundo pidió que les eligiéramos lugar a los que se sabe que existían. Van con línea de puntos y cada uno dice el criterio. 59 son pulperías sin nombre.
 - **Para las fachadas:** `negocios.json` trae rubro, dueño, posición, a qué lado mira la puerta y cómo mostraban la mercadería. Sigue sin aparecer el texto de un cartel de 1806.
+
+- **Después del capítulo 96:** al mover las Capuchinas, Santa Catalina y otros lugares, algunos negocios quedaron encima de un atrio o de un edificio. Ahora los que caen ahí se corren solos por la misma vereda. El herrero Egans pasó a la manzana de al lado y a aproximado.
 
 Las fuentes, las deducciones y las dudas están en [comercios-por-manzana.md](referencias/comercios-por-manzana.md).
 
