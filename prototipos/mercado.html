@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Mercado: patear la mercadería</title>
+<link rel="stylesheet" href="../src/pagina/interfaz.css">
+<link rel="stylesheet" href="panel.css">
+<style>
+  #carga { position: fixed; inset: 0; display: grid; place-items: center; font-size: 18px; color: #3a2f22 }
+  #panel { z-index: 3; scrollbar-color: #6b573f transparent; scrollbar-width: thin } #panel h2 { font-size: 14px; margin: 14px 0 4px } #panel > button { width: 100%; margin-top: 8px }
+  .opciones { display: flex; flex-wrap: wrap; gap: 5px } .opciones button { flex: 1 1 30%; padding: 3px 0 !important }
+  #aviso { position: fixed; left: calc(50% + 152px); max-width: calc(100vw - 390px); bottom: 28px; transform: translateX(-50%); padding: 8px 16px; background: #241c14d9; border-radius: 8px; pointer-events: none; text-align: center }
+  #mira { position: fixed; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #fff9; pointer-events: none }
+</style>
+<div id="carga">Armando los puestos…</div>
+<div id="mira" hidden></div>
+<div id="aviso" hidden>Hacé clic para caminar. <b>W A S D</b> para moverte, <b>Shift</b> para correr, <b>Esc</b> para soltar el mouse.</div>
+<div id="panel" hidden>
+  <h1>Patear la mercadería</h1>
+  <nav><a href="./">Animales</a> <a href="gallinas.html">Gallinas</a> <a href="palomas.html">Palomas</a> <a href="plantas.html">Plantas</a> <a href="arboles.html">Árboles</a> <a href="cercos.html">Cactus</a> <a href="pasto.html">Pasto</a> <a href="cuadra.html">Cuadra</a> <a href="casas/">Casas</a> <a href="quintas.html">Quintas</a> <a href="ombues.html">Ombúes</a> <a href="lugares.html">Lugares</a> <a href="bajo.html">Bajo</a> <a href="arboledas.html">Arboledas</a> <a href="tiendas.html">Negocios</a> <a href="sonidos.html">Sonidos</a> <b>Mercado</b></nav>
+  <h2>Ir a</h2>
+  <div class="opciones" id="lugares"></div>
+  <button id="corrida">Pasar corriendo por encima</button>
+  <button id="ordena">Poner todo en su lugar</button>
+  <table id="datos"></table>
+  <p id="ayuda">Hasta que no tocás una pila, está quieta y no gasta nada. Caminando la corrés un poco y se quejan sentadas; corriendo sale volando y se paran a gritarte. Al fondo hay troncos, piedras y trastos para empujar. La tecla H esconde este panel.</p>
+</div>
+<script type="module" src="ver_mercado.js"></script>
+</html>
