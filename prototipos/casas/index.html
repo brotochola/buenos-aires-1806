@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Prototipos de casas de campo</title>
+<style>
+body{margin:0;background:#8d8a80;color:#f6f0e2;font:16px/1.45 Georgia,'Times New Roman',serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;left:20px;top:16px;pointer-events:none;text-shadow:0 1px 6px #000a}
+header p{margin:4px 0 0;font-size:14px;pointer-events:auto}header a{color:inherit;margin-right:8px}h1{font-size:clamp(22px,3.4vw,34px);line-height:1.05;margin:0;font-weight:400}
+nav{position:fixed;left:0;right:0;bottom:0;padding:14px 16px;display:flex;gap:8px;overflow-x:auto;background:linear-gradient(#0000,#000a)}
+button{flex:none;min-height:44px;padding:0 16px;font:inherit;color:inherit;background:#2a2118cc;border:0;border-radius:3px;cursor:pointer}
+button[aria-pressed=true]{background:#f1e4c6;color:#241a10}button:focus-visible,summary:focus-visible{outline:3px solid #f1e4c6;outline-offset:2px}
+details{position:fixed;right:16px;top:14px;max-width:min(430px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:#2a2118e6;padding:0 14px;border-radius:3px;font-size:14px}
+summary{min-height:44px;line-height:44px;cursor:pointer}details a{color:#f3d9a2}details ul{padding-left:18px;margin:0 0 14px}
+#nivel{position:fixed;left:20px;top:clamp(76px,9vw,88px);font-size:14px;max-width:calc(100vw - 40px)}#nivel summary{min-height:36px;line-height:36px;text-shadow:0 1px 6px #000a}#nivel{background:none;padding:0;right:auto}#nivel[open]{background:#2a2118e6;padding:0 12px 12px}#nivel div{display:flex;flex-wrap:wrap;gap:6px}#nivel button{padding:0 12px}#nivel p{margin:0 0 8px}
+#carga{position:fixed;left:20px;bottom:84px;text-shadow:0 1px 6px #000}
+</style>
+<script type="importmap">{"imports":{"three":"../../src/lib/three.js","three/addons/controls/OrbitControls.js":"./lib/OrbitControls.js","three/addons/loaders/GLTFLoader.js":"../../src/lib/three.js","three/addons/libs/meshopt_decoder.module.js":"./lib/meshopt_decoder.module.js"}}</script>
+</head><body>
+<canvas id="c" aria-label="Escena 3D del campo"></canvas>
+<header><h1>Casas de campo, 1806</h1><p><a href="../">Animales</a> <a href="../plantas.html">Plantas</a> <a href="../pasto.html">Pasto</a> <b>Casas</b></p></header>
+<details id="nivel"><summary>Detalle según la distancia</summary><p id="caras">&nbsp;</p><div><button data-n="-1" aria-pressed="true">Automático</button><button data-n="0" aria-pressed="false">Cerca</button><button data-n="1" aria-pressed="false">Medio</button><button data-n="2" aria-pressed="false">Lejos</button></div></details>
+<details id="cred"><summary>Modelos y autores</summary><ul></ul></details>
+<p id="carga" role="status">Cargando el campo…</p><nav id="vistas" aria-label="Vistas"></nav>
+<script type="module" src="escena.js"></script>
+</body></html>

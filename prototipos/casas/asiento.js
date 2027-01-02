@@ -1,0 +1,54 @@
+// Lo que hace que las cosas parezcan estar ahí hace décadas: tierra amontonada contra las paredes, yuyos al pie, terrones y paja caída.
+import * as THREE from 'three';
+import { altura } from './terreno.js';
+import { ranchos as casas, cosas, pozos } from './disposicion.js';
+import { rui, h3, sua, mez } from '../../mundo/oeste/rancho.js';
+const local = (c, X, Z) => { const k = Math.cos(c.r), s = Math.sin(c.r), x = X-c.x, z = Z-c.z; return [k*x-s*z, s*x+k*z]; };
+const mundo = (c, u, v) => { const k = Math.cos(c.r), s = Math.sin(c.r); return [c.x+k*u+s*v, c.z-s*u+k*v]; };
+const MARGEN = 1.7;
+// altura del montículo de un rancho en sus coordenadas: alto contra la pared, nada en la puerta, piso apisonado adentro
+function pie(c, u, v) { const a = c.largo/2, b = c.ancho/2, S = c.semilla*5.1, E = c.estado, g = c.galeria||0, th = .2, pm = (c.puertaX?.[0]??-.5)+.45;
+  if (Math.abs(u) < a-th && Math.abs(v) < b-th) return .035+.025*rui(u*1.7,v*1.7,S)+(c.techo === 0 ? .16*Math.max(0,rui(u*.7,v*.7,S+2))+.12*sua(.9,0,Math.min(a-Math.abs(u),b-Math.abs(v))) : 0);
+  const dx = Math.max(0,Math.abs(u)-a), dz = Math.max(0,Math.abs(v)-b-(v > 0 ? 0 : 0)), d = Math.hypot(dx,dz); if (d > MARGEN) return -.03;
+  const A = (.10+.14*E)*(.75+.65*rui(u*.8,v*.8,S)+.35*rui(u*2.7,v*2.7,S)), an = .42+.22*rui(u*.5,v*.5,S+7);
+  let y = Math.max(.01,A)*Math.exp(-Math.pow(d/an,1.25)); if (d > .25) y += .035*Math.exp(-Math.pow((d-.95)/.28,2))*(.4+rui(u*1.3,v*1.3,S)); // la gotera del alero cava y deja un bordecito
+  if (v > b-th) { const p = sua(1.15,.5,Math.abs(u-pm)); y *= 1-p; if (g) y = Math.max(y*.25, .05*sua(b+g+.35,b+g-.05,v)*sua(a+.3,a-.1,Math.abs(u))); }
+  return mez(y, -.03, sua(MARGEN-.45,MARGEN,d)); }
+// lo chico (tocones, pilas, piedrones, pozos): un lomito redondo alrededor
+export const lomos = [...cosas.filter(c => c.lomo).map(c => ({ x:c.x, z:c.z, R:c.lomo[0], A:c.lomo[1] })), ...pozos.map(c => ({ x:c.x, z:c.z, R:1.75, A:.13 }))];
+const lomo = (l, d, f) => { const q = d/l.R; return q > 1 ? -.03 : mez(l.A*(1+.5*rui(l.x+Math.cos(f)*1.6,l.z+Math.sin(f)*1.6,d*2.5))*(1-sua(.45,1,q)), -.03, sua(.75,1,q)); };
+export function suelo(X, Z) { let y = 0; for (const c of casas) { const [u,v] = local(c,X,Z); y = Math.max(y, pie(c,u,v)); } for (const l of lomos) { const d = Math.hypot(X-l.x,Z-l.z); if (d < l.R) y = Math.max(y, lomo(l,d,Math.atan2(Z-l.z,X-l.x))); } return altura(X,Z)+y; }
+export function monticulos(mat) { const P = [], I = [];
+  for (const c of casas) { const A = c.largo/2+MARGEN, B = c.ancho/2+MARGEN, m = Math.ceil(2*A/.25), n = Math.ceil(2*B/.25), n0 = P.length/3; for (let j = 0; j <= n; j++) for (let i = 0; i <= m; i++) { const u = mez(-A,A,i/m), v = mez(-B,B,j/n), [x,z] = mundo(c,u,v); P.push(x, altura(x,z)+pie(c,u,v), z); } for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) { const a = n0+j*(m+1)+i, d = a+m+1; if ([a,a+1,d,d+1].every(k => P[k*3+1]-altura(P[k*3],P[k*3+2]) < -.02)) continue; I.push(a,d,a+1,a+1,d,d+1); } }
+  for (const l of lomos) { const n0 = P.length/3, N = 18, R = 5; for (let j = 0; j <= R; j++) for (let i = 0; i < N; i++) { const f = i/N*Math.PI*2, d = l.R*Math.pow(j/R,.9), x = l.x+Math.cos(f)*d, z = l.z+Math.sin(f)*d; P.push(x, altura(x,z)+lomo(l,d,f), z); } for (let j = 0; j < R; j++) for (let i = 0; i < N; i++) { const a = n0+j*N+i, b = n0+j*N+(i+1)%N; I.push(a,b,a+N,b,b+N,a+N); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(P.length/3*2),2)); g.setIndex(I); g.computeVertexNormals(); const q = new THREE.Mesh(g, mat); q.receiveShadow = true; q.userData.caras = I.length/3; return q; }
+
+// ---- yuyos: matas de hojas finas pintadas en un lienzo, en tres planos cruzados
+function lienzo(hoja) { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'); let s = hoja ? 7 : 3; const al = () => h3(s++,1.7,3.1);
+  const tonos = hoja ? ['#4d5426','#5d6330','#6b6a38','#7c6f42'] : ['#5d5730','#6f6439','#82724a','#4c5028','#8d7d55']; for (let k = 0; k < (hoja ? 34 : 190); k++) { const x = 256+(al()-.5)*(hoja ? 190 : 250), al2 = (hoja ? 90 : 120)+al()*(hoja ? 90 : 130)*(1-Math.abs(x-256)/190), dx = (x-256)*(.35+al()*.9)+(al()-.5)*80, w = hoja ? 9+al()*11 : 1.6+al()*2.2, y1 = 256-al2, mx = x+dx*.25, my = 256-al2*.75, gr = g.createLinearGradient(0,256,0,y1); gr.addColorStop(0,'#3d3520'); gr.addColorStop(.45,tonos[k%tonos.length]); gr.addColorStop(1,hoja ? '#8b8250' : '#a29168');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(x-w*.5,256); g.quadraticCurveTo(mx-w*(hoja ? 1.3 : .8),my,x+dx,y1+(hoja ? 20 : 8)); g.quadraticCurveTo(mx+w*(hoja ? 1.3 : .8),my,x+w*.5,256); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+function mata() { const P = [], U = [], N = [], I = []; for (let k = 0; k < 3; k++) { const f = k*Math.PI/3, c = Math.cos(f), s = Math.sin(f), n = P.length/3; for (const [x,y] of [[-.5,0],[.5,0],[.5,.5],[-.5,.5]]) { P.push(x*c+y*.12*s,y,x*s-y*.12*c); U.push(x+.5,y*2); N.push(x*c*.6,1,x*s*.6); } I.push(n,n+1,n+2,n,n+2,n+3); } const g = new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3)); g.setIndex(I); return g; }
+const libre = (x, z) => !casas.some(c => { const [u,v] = local(c,x,z); return Math.abs(u) < c.largo/2+.03 && Math.abs(v) < c.ancho/2+.03; });
+function puestos() { const pasto = [], hoja = [], terron = [], paja = []; let s = 1; const al = () => h3(s++,2.3,9.1);
+  for (const c of casas) { const a = c.largo/2, b = c.ancho/2, E = c.estado, pm = (c.puertaX?.[0]??-.5)+.45, per = 2*(c.largo+c.ancho), toma = (d, lados) => { let q = al()*per; if (q < c.largo) return [q-a, b+d, 0]; q -= c.largo; if (q < c.largo) return [q-a, -b-d, 1]; q -= c.largo; return q < c.ancho ? [a+d, q-b, 2] : [-a-d, q-c.ancho-b, 3]; };
+    for (let k = 0; k < per*(3+7*E); k++) { const d = .06+.5*al()*al(), [u,v,l] = toma(d), claro = rui(u*.9,v*.9,c.semilla) ; if (l === 0 && (c.galeria || Math.abs(u-pm) < 1.1)) continue; if (claro < (E > .5 ? -.25 : 0)) continue; const [x,z] = mundo(c,u,v); (al() < .22 ? hoja : pasto).push([x,z,(.28+.45*al())*(l === 0 ? .65 : 1)]); }
+    for (let k = 0; k < per*(5+9*E); k++) { const [u,v,l] = toma(.04+1.0*al()*al()); if (l === 0 && Math.abs(u-pm) < .6) continue; const [x,z] = mundo(c,u,v); terron.push([x,z,.018+.05*al()*al()]); }
+    if (c.techo !== 0) for (let k = 0; k < per*(10+16*E); k++) { const [u,v] = toma(.05+1.5*al()); const [x,z] = mundo(c,u,v); paja.push([x,z,.10+.22*al()]); }
+    if (c.techo === 0) for (let k = 0; k < 70; k++) { const [x,z] = mundo(c,(al()*2-1)*(a-.5),(al()*2-1)*(b-.5)); (k%4 ? pasto : hoja).push([x,z,.3+.5*al(),1]); terron.push([x+.3,z+.2,.02+.06*al()]); } }
+  for (const l of lomos) { const n = Math.round(10+l.R*9); for (let k = 0; k < n; k++) { const f = al()*6.283, d = l.R*(.42+.55*al()), x = l.x+Math.cos(f)*d, z = l.z+Math.sin(f)*d; if (rui(x*1.4,z*1.4,2) < -.2) continue; if (k%3) (al() < .2 ? hoja : pasto).push([x,z,.18+.3*al()]); else terron.push([x,z,.015+.035*al()]); } }
+  for (const c of cosas) if (!c.lomo && c.m !== 'craneo') for (let k = 0; k < 3; k++) { const f = al()*6.283, d = .08+.16*al()*(c.s||1); pasto.push([c.x+Math.cos(f)*d,c.z+Math.sin(f)*d,.13+.15*al()]); }
+  return { pasto:pasto.filter(p => p[3]||libre(p[0],p[1])), hoja:hoja.filter(p => p[3]||libre(p[0],p[1])), terron, paja }; }
+export function detalle(t) { const q = puestos(), G = new THREE.Group(), M = new THREE.Matrix4(), e = new THREE.Euler(), Q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), col = new THREE.Color(); G.userData.caras = 0;
+  const pon = (geo, mat, L, f, sombra = true) => { const m = new THREE.InstancedMesh(geo, mat, L.length); L.forEach((c,i) => { f(c,i); M.compose(p,Q.setFromEuler(e),s); M.elements[11] = 55; m.setMatrixAt(i,M); m.setColorAt(i,col); }); m.castShadow = sombra; m.receiveShadow = true; m.frustumCulled = false; G.add(m); G.userData.caras += L.length*(geo.index ? geo.index.count : geo.attributes.position.count)/3; };
+  const mt = mata(); for (const [L,h] of [[q.pasto,0],[q.hoja,1]]) { const mp = lienzo(h), mat = new THREE.MeshStandardMaterial({ map:mp, alphaTest:.42, side:THREE.DoubleSide, roughness:1 }); mat.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);'); };
+    pon(mt, mat, L, ([x,z,a],i) => { p.set(x,suelo(x,z)-.025,z); e.set(.12*rui(i,1),h3(i,4,h)*6.3,.12*rui(i,2)); s.set(a*(h ? .9 : 1.15),a*(h ? .7 : 1)*(.8+.5*h3(i,2,2)),a*(h ? .9 : 1.15)); const k = .50+.38*h3(i,7,1); col.setRGB(k*(1+.10*rui(i,3)),k,k*.9); }); }
+  const te = new THREE.IcosahedronGeometry(1,0), tp = te.attributes.position; for (let i = 0; i < tp.count; i++) { const k = 1+.35*rui(tp.getX(i)*2,tp.getY(i)*2,tp.getZ(i)*2); tp.setXYZ(i,tp.getX(i)*k,tp.getY(i)*k*.7,tp.getZ(i)*k); } te.computeVertexNormals();
+  pon(te, new THREE.MeshStandardMaterial({ map:t.adC, roughness:1 }), q.terron, ([x,z,a],i) => { p.set(x,suelo(x,z)+a*.15,z); e.set(h3(i,1,1)*6,h3(i,2,1)*6,h3(i,3,1)*6); s.set(a*(1+.5*h3(i,5,1)),a,a); const k = .62+.4*h3(i,7,3); col.setRGB(k,k*.94,k*.86); });
+  const pj = new THREE.BufferGeometry(); pj.setAttribute('position',new THREE.Float32BufferAttribute([-.5,0,-.012,-.5,0,.012,.5,.0,.006],3)); pj.setAttribute('normal',new THREE.Float32BufferAttribute([0,1,0,0,1,0,0,1,0],3));
+  pon(pj, new THREE.MeshStandardMaterial({ roughness:1, side:THREE.DoubleSide }), q.paja, ([x,z,a],i) => { p.set(x,suelo(x,z)+.012,z); e.set(0,h3(i,1,8)*6.3,.10*rui(i,6)); s.set(a,1,.8); const k = .30+.28*h3(i,5,8); col.setRGB(k,k*.82,k*.52); }, false);
+  return G; }
+// banda húmeda y gastada en la máscara del suelo (canal azul) y el suelo pelado de la puerta (rojo)
+export function pintar(g, p, e) { g.save(); for (const c of casas) { g.save(); g.translate(p(c.x),p(c.z)); g.rotate(-c.r); const a = c.largo/2*e, b = c.ancho/2*e, pm = ((c.puertaX?.[0]??-.5)+.45)*e; g.filter = 'blur(5px)'; g.strokeStyle = 'rgba(70,0,150,1)'; g.lineWidth = 1.3*e; g.strokeRect(-a,-b,2*a,2*b); g.filter = 'blur(2px)'; g.strokeStyle = 'rgba(0,0,140,1)'; g.lineWidth = .5*e; g.strokeRect(-a,-b,2*a,2*b);
+    g.filter = 'blur(6px)'; g.fillStyle = 'rgba(255,0,0,1)'; g.beginPath(); g.ellipse(pm,b+1.3*e+(c.galeria||0)*e,1.5*e,2.0*e,0,0,7); g.fill(); g.restore(); }
+  for (const l of lomos) { const q = g.createRadialGradient(p(l.x),p(l.z),0,p(l.x),p(l.z),l.R*1.15*e); q.addColorStop(0,'rgba(150,0,200,1)'); q.addColorStop(.55,'rgba(120,0,130,1)'); q.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(p(l.x)-l.R*2*e,p(l.z)-l.R*2*e,l.R*4*e,l.R*4*e); } g.restore(); }
