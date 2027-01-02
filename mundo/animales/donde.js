@@ -6,7 +6,7 @@ const PISO = [ // x, z, radio, y para quien: 1 palomas, 2 gaviotas
   [-12, 26, 7, 1], [22, 46, 7, 1], [-40, 40, 6, 1], [48, 30, 6, 1], [10, -40, 9, 1], [-25, -70, 9, 1], [40, -95, 9, 1], [-30, -125, 8, 1], [20, -118, 9, 1], [-32, -22, 6, 1], // las dos plazas: donde se vende de comer, y enfrente del Cabildo
   [-28, 262, 7, 3], [16, 258, 7, 3], [52, 264, 7, 3], [-68, 262, 7, 3], [92, 262, 7, 3], [-105, 262, 8, 2], [135, 264, 8, 2], [-165, 265, 9, 2], [180, 265, 9, 2], [225, 266, 9, 2], [-215, 266, 9, 2], [272, 266, 9, 2], // la playa donde desembarcan, abajo del Fuerte, y la orilla para los dos lados
   [-106.6, -2630.4, 2.2, 1], [-116.4, -2636, 1.8, 1], [-84, -2627, 4, 1], [-80, -2646, 4, 1], // el palomar: al lado de la puerta, atras, y en el camino, donde cae grano de las carretas
-  ...[[8, -10, 4.5], [24, -4, 5], [-4, -12, 5], [-12, 2, 5], [8, 20, 5]].map(([a, b, r]) => [MATADERO.x - b, MATADERO.z + a, r, 2]), // el matadero: alrededor de donde carnean. a y b son los mismos de paradas.js
+  ...[[-14, 14, 5], [-3, 24, 5], [8, 20, 5], [18, 28, 5], [6, 32, 5]].map(([a, b, r]) => [MATADERO.x - b, MATADERO.z + a, r, 2]), // el matadero: del lado de aca, lejos de la corrida del novillo (enlazada.js), que pasa al galope y las espanta. a y b son los mismos de paradas.js
 ];
 export const PLAZA = [0, -20, 130], PUERTO = [0, 225, 130], COSTA = [20, 262, 260], QUINTA = [PALOMAR.x, PALOMAR.z, 48], CARNE = [MATADERO.x, MATADERO.z, 48];
 export const enElPiso = piso => PISO.map(([x, z, r, de]) => ({ x, y: piso(x, z), z, r, de, puestos: null }));
