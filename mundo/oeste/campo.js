@@ -19,7 +19,7 @@ export const CASCO = { x: 900, z: -1000, aparte: true }, delCasco = (x, z) => CA
 const FUERA = new Set(['fuerte', 'santo-domingo', 'merced', 'san-ignacio', 'san-francisco', 'galvez', 'burgos', 'toros']);
 
 // Cuantas gallinas hay en cada casa; h da un numero de 0 a 1, siempre el mismo para la misma casa. Menos de la mitad de los ranchos tiene, y alguna de las quintas; en unas pocas hay muchas. Que habia esta contado (Gillespie, Vidal); cuantas, es un supuesto: docs/referencias/animales.md
-const gallinas = (c, h) => c.que === 'pulperia' ? 7 : /capilla|iglesia/.test(c.que) || c.clase === 'tapera' ? 0 : c.t === RANCHO ? h(7) > .45 ? 0 : h(13) < .2 ? 16 + Math.floor(h(14) * 13) : 4 + Math.floor(h(14) * 5) : h(7) > .15 ? 0 : h(13) < .3 ? 20 + Math.floor(h(14) * 15) : 5 + Math.floor(h(14) * 6);
+const gallinas = (c, h) => c.ala ? 0 : c.que === 'pulperia' ? 7 : /capilla|iglesia/.test(c.que) || c.clase === 'tapera' ? 0 : c.t === RANCHO ? h(7) > .45 ? 0 : h(13) < .2 ? 16 + Math.floor(h(14) * 13) : 4 + Math.floor(h(14) * 5) : h(7) > .15 ? 0 : h(13) < .3 ? 20 + Math.floor(h(14) * 15) : 5 + Math.floor(h(14) * 6);
 export function prepara(j) {
   D = j; enPedazo = new Map(); const casas = []; D.lugares = D.lugares.filter(l => !FUERA.has(l.id));
   // casas y ranchos: [tipo, x, z, largo, fondo, giro, semilla, techo]. El largo es el del frente
@@ -27,7 +27,9 @@ export function prepara(j) {
     // el mapa dice donde hay un rancho y de que tamaño era el lugar; cual es (y su medida justa) sale de ranchos.js
     if (t === RANCHO) { const v = cualVa(largo, fondo, H2(x, z, 91), H2(x, z, 92)), r = RANCHOS[v.n]; largo = r.largo * v.e[0]; fondo = r.ancho * v.e[2]; mas = { ...mas, r: v.n, e: v.e, clase: r.clase, sale: (r.galeria || 0) * v.e[2] }; }
     const c = { t, x, z, l: largo, f: fondo, g: giro, s, ...mas }; casas.push(c); punto(x, z, 'casas', c); return c; };
-  D.casas.forEach(([t, x, z, mx, mz, g, fr], i) => { if (!hechoEnPlaza(x, z) && !(t !== RANCHO && delCasco(x, z)) && !cruceDe(x, z, 2)) mete(t, x, z, mx, mz, g, fr, H2(i, 77)); });
+  // las calcadas del plano (las que traen el centro de su primera ala, a y b) son todas de aca, tambien las del borde del casco. Las alas de una misma casa comparten sus caras: color, alto y techo. junta: por que punta se pega a la primera (1, -1, o 2 por las dos); 4, que no es un ala y da a la calle
+  let grupo = null; D.casas.forEach(([t, x, z, mx, mz, g, fr, a, b, junta], i) => { const plano = a !== undefined; if (hechoEnPlaza(plano ? a : x, plano ? b : z) || !plano && t !== RANCHO && delCasco(x, z) || cruceDe(x, z, 2)) return; const c = mete(t, x, z, mx, mz, plano ? -g : g, fr, H2(i, 77)); if (!plano || t === RANCHO) return;
+    c.plano = true; c.a = a; c.b = b; c.calle = junta === 4; c.junta = c.calle ? 0 : junta; c.ala = a !== x || b !== z; c.sale = c.ala || !c.calle && D.casas[i + 1]?.[7] !== a ? 3 : 0; c.atras = c.calle ? 3 : 0; /* lo que sobresale el corredor, para que no le pase un cerco */ if (grupo && grupo[0].a === a && grupo[0].b === b) grupo.push(c); else grupo = [c]; c.grupo = grupo; });
   for (const l of D.lugares) { const [x, z] = l.p; if (delCasco(x, z)) continue; if (l.t === 'pulperia' && l.m[0] < 20) { mete(CASA, x, z, l.m[0], l.m[1], l.g, -1, .5, { que: 'pulperia' }); } else if (l.t === 'horno') punto(x, z, 'cosas', ['ladrillera', x, z, H2(x, z) * 6, 1]); else if (l.t === 'iglesia') mete(CASA, x, z, l.m[0], l.m[1], l.g, l.m[1] >= l.m[0] ? 2 : 1, .3, { que: l.id === 'capilla-flores' ? 'capilla' : 'iglesia' }); else mete(CASA, x, z, l.m[0], l.m[1], l.g, -1, .2 + H2(x, z) * .1, { que: 'grande' }); }
   // las cosas de cada rancho y de cada quinta
   const libre = (x, z, r) => !hechoEnPlaza(x, z) && aLaVia(x, z) > r && !cruceDe(x, z, r) && !casas.some(c => Math.abs(c.x - x) < 26 && Math.abs(c.z - z) < 26 && Math.hypot(c.x - x, c.z - z) < Math.max(c.l, c.f) * .55 + r);
@@ -53,8 +55,8 @@ export function prepara(j) {
         const y = T === TAPIA ? 0 : 1; S.push(x + y * (h - .5) * .5, z + y * (H2(x, z, 22) - .5) * .5, T, l / c / tramo, g + (y && H2(x, z, 23) < .5 ? Math.PI : 0)); } } });
   // un cerco no pasa por adentro de una casa
   const cerca = new Map(); for (const c of casas) { const r = Math.max(c.l, c.f) / 2 + 2; for (let a = Math.floor((c.x - r) / 32); a <= Math.floor((c.x + r) / 32); a++) for (let b = Math.floor((c.z - r) / 32); b <= Math.floor((c.z + r) / 32); b++) { const k = a * 4096 + b; if (!cerca.has(k)) cerca.set(k, []); cerca.get(k).push(c); } }
-  // con la galeria, que sale del lado del frente
-  enCasa = (x, z, r) => { const L = cerca.get(Math.floor(x / 32) * 4096 + Math.floor(z / 32)); if (L) for (const c of L) { const s = Math.sin(c.g), k = Math.cos(c.g), dx = x - c.x, dz = z - c.z; let d; if (Math.abs(dx * k - dz * s) < c.l / 2 + r && (d = dx * s + dz * k) > -c.f / 2 - r && d < c.f / 2 + (c.sale || 0) + r) return c; } return null; };
+  // con la galeria, que sale del lado del frente (en las que dan a la calle, atras)
+  enCasa = (x, z, r) => { const L = cerca.get(Math.floor(x / 32) * 4096 + Math.floor(z / 32)); if (L) for (const c of L) { const s = Math.sin(c.g), k = Math.cos(c.g), dx = x - c.x, dz = z - c.z; let d; if (Math.abs(dx * k - dz * s) < c.l / 2 + r && (d = dx * s + dz * k) > -c.f / 2 - (c.atras || 0) - r && d < c.f / 2 + (c.sale || 0) + r) return c; } return null; };
   setos = new Float32Array(S); for (let i = 0; i < S.length; i += 5) if (!enCasa(S[i], S[i + 1], .8)) punto(S[i], S[i + 1], 'setos', i); return D;
 }
 export let enCasa = () => null;
