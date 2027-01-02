@@ -23,7 +23,7 @@ Lo que quedó afuera ya no está en las páginas.
 | Totora, junco, carrizo, cardo de Castilla, cardo negro | La nueva: "me encantan" |
 | Rosa criolla y clavel | Van en **macetas que se puedan reusar** por la ciudad y las casas |
 | Diente de león | Al costado de los arroyos y los zanjones |
-| Ombú | El de hoy, más grande |
+| Ombú | El 31/12, el de hoy más grande. El 2/1/2027 vio tres y eligió el viejo y grande, uno solo para todo el juego |
 | Parra | La más liviana: la de hoy, con 1.836 triángulos contra 34.316 |
 | Madreselva, higuera, membrillo, tala, ceibo, tuna, lengua de vaca | Quedan como están |
 | Llantén, malva, lechuga | Afuera |
@@ -47,6 +47,7 @@ Lo que quedó afuera ya no está en las páginas.
 | [/prototipos/cuadra.html](http://localhost:8000/prototipos/cuadra.html) | Una cuadra del centro, con las paredes torcidas y los cantos redondos. Un botón muestra cómo era derecha. Usa las casas del juego, no una copia: lo que se cambie en `mundo/ciudad/` se ve acá | `cuadra.html`, `ver_cuadra.js` |
 | [/prototipos/manzanas/](http://localhost:8000/prototipos/manzanas/) | Mapa de qué había en cada manzana hacia 1806, con fuentes | Se edita `datos.js`, `padrones.js`, `supuestos.js`, `fachadas.js` o `plantilla.html`, y `node prototipos/manzanas/armar.mjs` rehace `index.html` y `negocios.json` |
 | [/prototipos/quintas.html](http://localhost:8000/prototipos/quintas.html) | Las quintas con las casas calcadas de nuevo del plano, y un botón para ver cómo eran antes. Usa el campo del juego | `quintas.html`, `ver_quintas.js`, `antes/quintas.json` (las de antes; cuando Facundo las apruebe se puede borrar) |
+| [/prototipos/ombues.html](http://localhost:8000/prototipos/ombues.html) | El ombú, de cerca y de lejos, con una persona al pie. Con `?cual=a,b`, también su versión simple | `ombues.html`, `ver_ombues.js`. El modelo es el del juego |
 | [/prototipos/lugares.html](http://localhost:8000/prototipos/lugares.html) | Quince iglesias, conventos, plazas y huecos en su lugar, con cada uno en los planos de c. 1800, 1805 y 1814. Usa el campo y el centro del juego | `lugares.html`, `ver_quintas.js` (el mismo), `centro.js` (las casas del centro con sus rejas y puertas), `planos/` |
 | [/prototipos/bajo.html](http://localhost:8000/prototipos/bajo.html) | El bajo entre el Retiro y los Recoletos, con los planos de c. 1800, 1805 y 1814. Usa el campo del juego | `bajo.html`, `ver_quintas.js` (el mismo), `planos/bajo.webp` |
 | [/prototipos/tiendas.html](http://localhost:8000/prototipos/tiendas.html) | Once negocios en una cuadra del centro, con letreros o sin ellos. Usa las casas del juego | `tiendas.html`, `ver_tiendas.js` (en qué casa va cada uno: `NEGOCIOS`). Los negocios están en `mundo/tiendas/`: los textos y las medidas en `rubros.js`, las formas en `armar.mjs`, los dibujos en `pinta.js`. Al cambiar algo, `npm run tiendas` |

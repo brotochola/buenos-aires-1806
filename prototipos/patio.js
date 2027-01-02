@@ -6,7 +6,7 @@ export const PIEZAS = [['rancho1', 0, -9.5, 0], ['ramada', 7.2, -8.2, 0], ['horn
   // el corral de palo a pique: hace un rincon en (9,5), a proposito, para ver que hacen si uno las arrincona
   ...Array.from({ length: 6 }, (_, i) => ['pique', 9.5, -4.4 + i * 2.1, PI / 2]), ...Array.from({ length: 3 }, (_, i) => ['pique', 8.4 - i * 2.1, 7.15, 0])];
 // lo que se ve de fondo, mas alla de donde se puede caminar
-export const LEJOS = [['ombu0', -24, -20, 0], ['tala0', 18, -27, 2], ['ombu1', 30, 3, 1], ['tala0', -31, 6, 3], ['tala0', 11, 31, .5], ['ombu0', -16, 29, 2], ['rancho0', 33, -22, -.9], ['tala0', 27, -19, 1]];
+export const LEJOS = [['ombu0', -24, -20, 0], ['tala0', 18, -27, 2], ['ceibo0', 30, 3, 1], ['tala0', -31, 6, 3], ['tala0', 11, 31, .5], ['tala0', -16, 29, 2], ['rancho0', 33, -22, -.9], ['tala0', 27, -19, 1]];
 // [objeto de mundo/vida/objetos.glb, x, z, giro, tamaño]
 export const OBJETOS = [['fogon', -2.6, -3.4, .4, 1], ['banco', -3.5, -2.9, 1.1, 1], ['banco', -2.1, -2.5, 2.9, 1], ['tronco', -2.9, -4.5, .3, 1], ['barril', 4.1, -6.5, 0, 1], ['tinaja', 3.3, -6.6, 1, 1], ['barril', 8.6, -6.9, .8, 1], ['canasta', 2.5, -6.5, 0, 1], ['cajon', 7.4, -7.2, .3, 1], ['balde', 4.4, -2.4, 0, 1]];
 // cajas: [x, z, medio ancho, medio fondo, giro]. ruedas: [x, z, radio]
