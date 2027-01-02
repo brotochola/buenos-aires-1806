@@ -174,4 +174,4 @@ De los escaneos quedaron la foto de la paja y la del adobe (`mundo/oeste/tex/ran
 
 `lib/` trae dos piezas de afuera, las dos MIT: `OrbitControls.js` de three.js y el lector de mallas de meshoptimizer.
 
-`node prototipos/taller/techo_alto.mjs` vuelve a armar `mundo/oeste/techo_alto.glb` a partir de los tres techos del prototipo.
+`node prototipos/taller/techo_alto.mjs` vuelve a armar `mundo/oeste/techo_alto.glb` a partir de los tres techos del prototipo. `node prototipos/taller/cosas_de_rancho.mjs` hace lo mismo con la leña, los tocones y lo que queda tirado (`mundo/oeste/cosas_de_rancho.glb`).

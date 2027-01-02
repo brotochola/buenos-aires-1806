@@ -1,6 +1,7 @@
 // Que hay en cada lugar del campo: cercos, arboles, casas, ranchos, pozos, corrales. Sale del mapa (mundo/oeste/datos.json) y de un azar fijo por lugar.
 // Lo leen el hilo que dibuja y el de la fisica, por separado, y a los dos les da lo mismo. Se reparte en pedazos de 128 m que se arman cuando hacen falta.
 import { suelo } from '../../src/terreno.js';
+import { RANCHOS, cualVa } from './ranchos.js';
 import { enLaguna, H2, ruido, aLaVia, cruceDe, adentro, PUENTES, PASOS, ARROYOS, llano, hondura, AGUA } from './relieve.js';
 export const LADO = 128, CASA = 0, RANCHO = 1, BARRACA = 2, OESTE = { x0: -3400, x1: 3300, z0: -4950, z1: 275 };
 // arboles y cercos: nombre del modelo, radio del tronco (o del cerco) para no atravesarlo
@@ -21,13 +22,19 @@ export function prepara(j) {
   D = j; enPedazo = new Map(); const casas = []; D.lugares = D.lugares.filter(l => !FUERA.has(l.id));
   // casas y ranchos: [tipo, x, z, largo, fondo, giro, semilla, techo]. El largo es el del frente
   const mete = (t, x, z, mx, mz, g, fr, s, mas) => { let largo, fondo, giro = g * Math.PI / 180; if (t === CASA && fr >= 0) { largo = fr < 2 ? mz : mx; fondo = fr < 2 ? mx : mz; giro += [Math.PI / 2, -Math.PI / 2, 0, Math.PI][fr]; } else { if (mx >= mz) { largo = mx; fondo = mz; } else { largo = mz; fondo = mx; giro += Math.PI / 2; } const c = Math.cos(giro), q = Math.sin(giro), r = fondo / 2 + 9; if (aLaVia(x - q * r, z - c * r) < aLaVia(x + q * r, z + c * r)) giro += Math.PI; }
+    // el mapa dice donde hay un rancho y de que tamaño era el lugar; cual es (y su medida justa) sale de ranchos.js
+    if (t === RANCHO) { const v = cualVa(largo, fondo, H2(x, z, 91), H2(x, z, 92)), r = RANCHOS[v.n]; largo = r.largo * v.e[0]; fondo = r.ancho * v.e[2]; mas = { ...mas, r: v.n, e: v.e, clase: r.clase, sale: (r.galeria || 0) * v.e[2] }; }
     const c = { t, x, z, l: largo, f: fondo, g: giro, s, ...mas }; casas.push(c); punto(x, z, 'casas', c); return c; };
   D.casas.forEach(([t, x, z, mx, mz, g, fr], i) => { if (!hechoEnPlaza(x, z) && !(t !== RANCHO && delCasco(x, z)) && !cruceDe(x, z, 2)) mete(t, x, z, mx, mz, g, fr, H2(i, 77)); });
   for (const l of D.lugares) { const [x, z] = l.p; if (delCasco(x, z)) continue; if (l.t === 'pulperia' && l.m[0] < 20) { mete(CASA, x, z, l.m[0], l.m[1], l.g, -1, .5, { que: 'pulperia' }); } else if (l.t === 'horno') punto(x, z, 'cosas', ['ladrillera', x, z, H2(x, z) * 6, 1]); else if (l.t === 'iglesia') mete(CASA, x, z, l.m[0], l.m[1], l.g, l.m[1] >= l.m[0] ? 2 : 1, .3, { que: l.id === 'capilla-flores' ? 'capilla' : 'iglesia' }); else mete(CASA, x, z, l.m[0], l.m[1], l.g, -1, .2 + H2(x, z) * .1, { que: 'grande' }); }
   // las cosas de cada rancho y de cada quinta
   const libre = (x, z, r) => !hechoEnPlaza(x, z) && aLaVia(x, z) > r && !cruceDe(x, z, r) && !casas.some(c => Math.abs(c.x - x) < 26 && Math.abs(c.z - z) < 26 && Math.hypot(c.x - x, c.z - z) < Math.max(c.l, c.f) * .55 + r);
   casas.forEach((c, i) => { if (c.t !== RANCHO) return; const h = k => H2(i, k, 5), a = c.g, cerca = (d, l) => [c.x + Math.sin(a) * d + Math.cos(a) * l, c.z + Math.cos(a) * d - Math.sin(a) * l], prueba = (n, p, d, l, r, e = 1) => { if (h(n.length * 7 + d) > p) return; const [x, z] = cerca(d, l); if (libre(x, z, r)) punto(x, z, 'cosas', [n, x, z, a + (h(l + 40) - .5) * .8, e]); };
-    prueba('horno', .5, 3.5, 7.5, 1.5); prueba('ramada', .42, 6.5, -5.5, 3); if (c.z < -2550) prueba('parva', .45, -9, 6 + h(3) * 5, 2, .8 + h(4) * .35); });
+    // la leña contra el costado, los tocones de lo que se taló y, en los mas pobres, lo que quedo tirado
+    const mal = { pobre: .7, caido: .9, tapera: .6 }[c.clase] || .12, F = c.f / 2 + c.sale; for (let k = 0; k < 4; k++) if (h(60 + k) < .38) { const [x, z] = cerca((h(64 + k) < .6 ? -1 : 1) * (c.f / 2 + 5 + h(68 + k) * 9), (h(72 + k) - .5) * (c.l + 16)); if (libre(x, z, 1.2)) punto(x, z, 'cosas', ['tocon', x, z, h(76 + k) * 6.28, .75 + h(80 + k) * .6]); }
+    if (h(84) < mal) { const [x, z] = cerca(F + 2 + h(85) * 1.5, (h(86) < .5 ? -1 : 1) * c.l * .36); punto(x, z, 'cosas', ['basura', x, z, h(87) * 6.28, 1]); } if (c.clase === 'tapera') return;
+    if (h(88) < .55) { const [x, z] = cerca((h(89) - .6) * c.f * .5, (h(90) < .5 ? -1 : 1) * (c.l / 2 + 1.35)); if (libre(x, z, -1)) punto(x, z, 'cosas', ['lena', x, z, a + Math.PI / 2 + (h(91) - .5) * .2, .8 + h(92) * .2]); }
+    if (c.clase !== 'caido') prueba('horno', .5, 3.5, 7.5, 1.5); prueba('ramada', .42, 6.5, -5.5, 3); if (c.z < -2550) prueba('parva', .45, -9, 6 + h(3) * 5, 2, .8 + h(4) * .35); });
   for (const [t, x, z] of D.pozos) if (!hechoEnPlaza(x, z) && !delCasco(x, z) && aLaVia(x, z) > 1 && !cruceDe(x, z, 2)) punto(x, z, 'cosas', [t ? 'aljibe' : 'pozo', x, z, H2(x * 10, z) * 6.28, 1]);
   for (const [x, z, r] of D.corrales) { const n = Math.round(2 * Math.PI * r / 2), boca = Math.floor(H2(x, z, 8) * n); for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, v = (i - boca + n) % n; if (v < 2 || hechoEnPlaza(px, pz)) continue; punto(px, pz, 'cosas', ['pique', px, pz, -a + Math.PI / 2, 1]); } const a = (boca + .5) / n * 2 * Math.PI + .9 / r; punto(x, z, 'cosas', ['tranquera', x + Math.cos(a + 1.9 / r) * (r + 1.7), z + Math.sin(a + 1.9 / r) * (r + 1.7), -a + .15, 1]); }
   for (const [x, z, g, l] of PUENTES) for (let i = 0; i < l + 2; i++) { const a = g * Math.PI / 180, d = i - (l + 1) / 2; punto(x, z, 'cosas', ['puente', x + (g ? 0 : d), z + (g ? d : 0), g ? 0 : Math.PI / 2, 1, 1]); }

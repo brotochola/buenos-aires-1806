@@ -392,6 +392,34 @@ export function materiaCosa(orig, { propia = false, vert = false, metros = 1, mu
   }; m.customProgramCacheKey = () => 'c2' + (vert ? 'v' : '') + (propia ? 'p' + metros : '') + 'm' + mugre; return m;
 }
 
+// Los ranchos del campo (mundo/oeste/armar_ranchos.js): adobe, cal, madera, cuero y paja en un solo material, asi un rancho entero es un solo dibujo. Las fotos van por uv, que las trae cada malla, y no por el lugar del mundo:
+// las hiladas de paja siguen la caida del techo. F: las fotos. El color del punto es el promedio de cada cosa (lo que se ve con los materiales simples), y la foto lo tiñe alrededor.
+// foto: una cosa suelta con su propia foto (el techo alto, la leña, los tocones): todo lo demas es igual
+const CORTE_PAJA = `float mecha(float x){float i=floor(x),f=fract(x),a=fract(sin(i*91.7)*4375.5),b=fract(sin((i+1.)*91.7)*4375.5);return mix(a,b,f*f*(3.-2.*f));}`; // la paja termina en flecos: cada mechon se corta a otra altura
+export function materiaRancho(F, { foto = false, barro = 1 } = {}) {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, vertexColors: !foto }); m.defines = { ...m.defines, CAMPO: '', HORNO_PISO: '' }; m.envMapIntensity = .7;
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, U, { tono: { value: new THREE.Color('#b8452a') } }); for (const k in F) s.uniforms['r_' + k] = { value: F[k] };
+    s.vertexShader = VERT(s.vertexShader).replace('#include <common>', `#include <common>\nvarying vec2 vU;varying vec3 vPa;flat varying float vQue;flat varying vec2 vSuyo;${foto ? '' : 'attribute vec4 parte;'}`)
+      .replace('#include <fog_vertex>', `#include <fog_vertex>\nvU=uv;${foto ? 'vQue=9.;vPa=vec3(0.);' : 'vQue=floor(parte.x*255./32.+.5);vPa=parte.yzw;'}vSuyo=vec2(.5);\n#ifdef USE_INSTANCING\n{vec2 o=fract(instanceMatrix[3].xz*vec2(.1931,.2717));vSuyo=fract(vec2((o.x+.37)*(o.y+.71)*43.7,(o.x+.11)*(o.y+.53)*91.3));}\n#endif`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nflat varying vec3 cN;uniform vec3 tono;varying vec2 vU;varying vec3 vPa;flat varying float vQue;flat varying vec2 vSuyo;${Object.keys(F).map(k => `uniform sampler2D r_${k};`).join('')}vec2 cielo2;vec3 rel;${COMUN}${CORTE_PAJA}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\noscuro=1.;rel=vec3(0.,0.,1.);cielo2=vExt;vec3 col=diffuseColor.rgb;vec2 dx=dFdx(vU),dy=dFdy(vU);bool cerca=length(vViewPosition)<70.;float rug=1.,pie=vExt.x;
+      ${foto ? 'col=texture2D(r_foto,vU).rgb;' : `if(vQue>4.5){float n=mecha(vU.x*46.)*.30+mecha(vU.x*151.)*.38+mecha(vU.x*420.)*.32;if(vPa.x*1.5+(1.-n)*.62>1.)discard;vec3 c=textureGrad(r_paC,vU,dx,dy).rgb/vec3(.240,.177,.123);col*=c*mix(vec3(.86,.90,1.02),vec3(1.16,1.07,.92),vSuyo.x);if(cerca)rel=textureGrad(r_paN,vU,dx,dy).xyz*2.-1.;rel.xy*=1.5;oscuro=clamp(dot(c,vec3(.33)),.45,1.);
+        if(dot(cN,wP-cameraPosition)>0.&&cameraPosition.y<wP.y+.3)cielo2.y=min(cielo2.y,.16);} // la panza del techo
+      else if(vQue>3.5)col*=textureGrad(r_cuero,vU,dx,dy).rgb/vec3(.227,.150,.093);else if(vQue>1.5)col*=textureGrad(r_tabla,vU,dx,dy).rgb/vec3(.122,.092,.063);
+      else{vec3 c=textureGrad(r_adC,vU,dx,dy).rgb/vec3(.193,.118,.060);c=mix(vec3(1.),c,.78);col*=mix(c,vec3(dot(c,vec3(.33))),.5)*mix(vec3(.88,.90,.94),vec3(1.14,1.07,.98),vSuyo.y);if(cerca)rel=textureGrad(r_adN,vU,dx,dy).xyz*2.-1.;rel.xy*=.55;oscuro=clamp(.45+.55*dot(c,vec3(.33)),.6,1.);
+        if(vQue>.5){vec2 q=vU*vec2(.62,.8),qx=dx*.8,qy=dy*.8;vec3 c=textureGrad(r_cal,q,qx,qy).rgb;float l=dot(c,vec3(.333)),g=textureGrad(r_cal,q*.23+.37,qx*.23,qy*.23).g,ch=textureGrad(r_cal,vec2(q.x*1.3,q.y*.05+.2),qx,qy*.1).g,ma=textureGrad(r_cal,q*.11+.6,qx*.11,qy*.11).g,vi=vPa.z;
+         l-=vi*(smoothstep(.62,.40,ma)*.30+.16*smoothstep(.55,.35,ch)*smoothstep(.6,2.1,pie));float k=smoothstep(.20,.42,l)*smoothstep(.02,.55+.5*(1.-g),pie)*smoothstep(0.,.25,l+vPa.y-.75+g*.35)*vPa.y;
+         vec3 b=mix(vec3(.56,.50,.41),vec3(.78,.74,.65),smoothstep(.35,.8,l))*mix(vec3(1.),vec3(.66,.55,.42),vi*smoothstep(.62,.38,ch)*(.35+.65*smoothstep(.4,2.1,pie)));col=mix(col,b*(.85+.5*dot(col,vec3(.33))),k);rel.xy*=1.-.6*k;oscuro=mix(oscuro,1.,k);}}`}
+      ${barro ? `if(vQue!=5.&&pie<1.5){vec3 nt=vec3(0.,0.,1.);vec3 d=abs(cN);zocalo(col,nt,rug,vec2(d.x>d.z?wP.z:wP.x,pie),pie${foto ? '*2.+.05' : ''},1.);rel.xy+=nt.xy*.5;}` : ''}
+      diffuseColor.rgb=mix(col,tono,cierto*.72);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rug;')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\nif(rel.x!=0.||rel.y!=0.){vec3 e0=dFdx(-vViewPosition),e1=dFdy(-vViewPosition),q1=cross(e1,normal),q0=cross(normal,e0);vec3 T=q1*dx.x+q0*dy.x,B=q1*dx.y+q0*dy.y;float de=max(dot(T,T),dot(B,B));if(de>0.){float e=inversesqrt(de);normal=normalize(T*(rel.x*e)+B*(rel.y*e)+normal*rel.z);}}nW=normalize(inverseTransformDirection(normal,viewMatrix));`)
+      .replace('#include <lights_fragment_end>', LUZ.replaceAll('vExt', 'cielo2')).replace('#include <fog_fragment>', AIRE);
+    fundido(s);
+  }; m.customProgramCacheKey = () => 'ra1' + (foto ? 'f' : '') + barro; return m;
+}
+
 // ---------- suelo ----------
 // uso: la version del campo. Trae de que esta hecho cada lugar en un mapa (tUso: rojo = tierra pisada, verde y azul = surcos en una u otra direccion; los dos juntos sobre tierra pisada = el pasto del fondo de una casa)
 // plaza: la del centro. Trae por donde pasan las carretas y la gente (piso.js)
