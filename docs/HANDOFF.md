@@ -46,7 +46,7 @@ Tres hilos: `principal.js` (teclado, mouse y menús) → `fisica.js` (Rapier, 60
 | Luz horneada | `blender/hornear_luz.py` → `recursos/tex/luz_*` (imagen para paredes, imagen para piso, sondas en el aire) |
 | El cielo | `nubes.js`: pinta las nubes de a cuadraditos en una imagen (el cielo visto desde abajo, con el cenit al medio) y funde cada una con la anterior. En la imagen va luz, no color: el color lo pone el domo, en `visor.js`. La forma de las nubes son las constantes de `PINTA`. El pedazo de cielo de la mañana es `ELEGIDO`. `reflejo()`, en `visor.js`, rehace el reflejo para el agua y los metales; el río lo devuelve entero con `uEspejo`. Ninguna nube puede tapar el sol (`claro()`), porque la ciudad tiene la luz horneada |
 | Parámetros del dibujo y calidades | `ajustes.js`: la tabla con el valor de cada calidad. Un control nuevo es un renglón ahí y leer `A.clave` donde haga falta; si hay que rehacer algo cuando cambia, va en `REHACE`, en `visor.js`. `panel.js` arma los controles solo |
-| Animales | `mundo/animales/`: `especies.js` (tamaño, pelajes y qué hace cada uno), `fauna.js` (cómo se dibujan) y `sueltos.js` (los que andan solos). Para saber si uno se ve, `b.ve`: `b.caja.visible` solo sirve en los que llevan algo colgado. Los jinetes no tienen esqueleto: cada andar se graba en fase con el del caballo en `prototipos/taller/jinetes.mjs` y `animales_al_juego.mjs` lo mete en `fauna.bin`. `F.gesto(b, 'lazo')` cambia el gesto del jinete y `F.mano(b, 'der', o)` dice dónde tiene la mano |
+| Animales | `mundo/animales/`: `especies.js` (tamaño, pelajes y qué hace cada uno), `fauna.js` (cómo se dibujan), `sueltos.js` (los que andan solos), `gallinas.js` y `palomas.js` (los que andan en bandada). Para saber si uno se ve, `b.ve`: `b.caja.visible` solo sirve en los que llevan algo colgado. Los jinetes no tienen esqueleto: cada andar se graba en fase con el del caballo en `prototipos/taller/jinetes.mjs` y `animales_al_juego.mjs` lo mete en `fauna.bin`. `F.gesto(b, 'lazo')` cambia el gesto del jinete y `F.mano(b, 'der', o)` dice dónde tiene la mano |
 | Gente | `vida.js`, `vecinos.js` (también a qué hora está cada uno: `sale()`), `personas.js`, `blender/gente/` |
 | Mercado | `mercado.js`: quién vende, qué y dónde. Los puestos y el corral de la carne están en `blender/plaza.py` |
 | Qué se manda a la placa | `recorte.js`: cada conjunto repetido guarda su lista entera para la sombra y dibuja solo lo que entra en la vista |
@@ -109,6 +109,7 @@ npm run pulperia    # pulpería, unos 5 minutos
 npm run mapa        # el mapa, el mapa chico y los nombres de los lugares, medio minuto
 npm run oeste       # del mapa al campo, un segundo
 npm run carteles    # busca pared para cada cartel de la ciudad, 5 segundos
+npm run aves        # dónde se posan las palomas y qué tan alto es todo, medio minuto
 npm run ver
 ```
 `npm run dev` y `npm start` hacen lo mismo que `ver`: http://localhost:8000. Es `pruebas/servidor.mjs`, que manda las cabeceras de `vercel.json`. **Con otro servidor (`python -m http.server`) el juego no arranca.** Desde otro aparato de la red tampoco: el navegador solo comparte memoria en `localhost` o por https. Para eso está la dirección de Vercel.
@@ -138,6 +139,10 @@ node pruebas/gente.mjs 60 plaza,arco    # que nadie atraviese una pared: un rayo
 node pruebas/viaje.mjs                    # cuánto se traba al saltar de una vista a otra, y quién la frena
 node pruebas/ropa.mjs                    # el editor de personajes: la tela, la piel que asoma, el uso con clics y cuánto cuesta. Con el nombre de una parte, solo esa
 node pruebas/vestidos.mjs                 # la ropa con física en el juego: veinte personas caminando pegadas a la cámara. Que todas la tengan, que las piernas queden adentro y cuánto cuesta (un minuto y medio)
+node pruebas/gallinas.mjs                 # las gallinas del juego: que no atraviesen nada, que se escapen y que no pidan memoria
+node pruebas/palomas.mjs                  # palomas y gaviotas del juego: lo mismo, y que de noche suban a dormir
+node pruebas/aves.mjs                     # las cuentas de las que vuelan, sin navegador: que ninguna pase por adentro de una casa y que todas bajen. SEMILLA=7 para repetir la misma corrida
+node pruebas/bandada.mjs                  # las cuentas de las gallinas, sin navegador
 node pruebas/siluetas.mjs                # que los cercos de tuna y de pita tengan la misma forma y la misma luz de cerca y de lejos. Cuatro segundos, sin navegador
 node pruebas/memoria.mjs                  # que ningún hilo lea un paso a medio escribir. Cuatro segundos, sin navegador
 ```
@@ -167,7 +172,7 @@ python ropa_junta.py ../../mundo/pulperia/ropa /tmp/r*.npz
 - **Mover una casa o una calle de afuera de la plaza:** se toca `mundo/mapa/mapa.js`, se corre `npm run mapa` y listo. Si el cambio está a menos de unos 100 m de la plaza, correr también `npm run modelo`, porque esas casas le hacen sombra (`blender/ciudad.mjs` se las pasa al horneado).
 - **Después de tocar la forma de las casas,** correr `node pruebas/huecos.mjs` (busca huecos entre paredes: tiene que dar 0), `node pruebas/encimadas.mjs` (busca caras en el mismo plano, que son las que titilan) y `node pruebas/torcidas.mjs` (que al torcerlas nada se despegue de lo que tiene al lado, y que cada manzana entre en su lugar de la memoria). Tardan segundos y no abren el navegador. `pruebas/vibra.mjs` lo comprueba con fotos.
 - **Edificios con nombre** (Aduana, Consulado y otros): cómo es cada uno está en `COMO`, en `mundo/ciudad/casas.js`; dónde está, en `mundo/mapa/mapa.js`; de dónde sale, en `docs/referencias/edificios.md`.
-- **Carteles:** los de la ciudad tienen su lugar guardado en `mundo/carteles/ciudad.json`. Si cambian las casas del mapa, `mundo/ciudad/casas.js` o `plaza.glb`, correr `npm run carteles`, o quedan en el aire. Los del campo se ubican solos al cargar, por el `id` del lugar en el mapa.
+- **Carteles:** los de la ciudad tienen su lugar guardado en `mundo/carteles/ciudad.json`. Si cambian las casas del mapa, `mundo/ciudad/casas.js` o `plaza.glb`, correr `npm run carteles`, o quedan en el aire, y `npm run aves`, o las palomas se paran donde ya no hay techo. Los del campo se ubican solos al cargar, por el `id` del lugar en el mapa.
 - **Mover una iglesia es en dos lugares:** `mundo/mapa/mapa.js` y la llamada a `iglesia()` en `plaza.py`.
 - Después de tocar `plaza.py` hay que correr toda la cadena, o el modelo y su luz no coinciden.
 - Lo chico y curvo toma la luz de las sondas y no de la imagen: lo decide la expresión `MENUDO`, que está repetida en `visor.js` y `hornear.py`.

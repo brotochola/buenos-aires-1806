@@ -2469,11 +2469,118 @@ Facundo vio las fachadas del capítulo 99 ("espectacular! me encanta!") y eligi�
 
 Facundo dijo que sí. Entró al juego el 2/1/2027.
 
-## 104. La interfaz, con el papel de la época
+## 104. Palomas y gaviotas en bandada
+
+Facundo pidió llevar lo de las gallinas a las aves que vuelan: muchas palomas por la plaza y el puerto, gaviotas cerca del río, y un palomar en una quinta. Está en [una página aparte](../prototipos/palomas.html), con la plaza, los techos y la playa del juego. La probó, dijo «está excelente, metelo al juego», y reemplazan a las palomas y gaviotas que había. Primero va el prototipo; cómo pasaron al juego, al final.
+
+![Una bandada en la plaza, cuando se levanta, en el aire y posada en la cornisa de la Recova](devlog/104-palomas.jpg)
+
+**Cómo se portan.** Si uno camina, las palomas se corren. Si corre, se va toda la bandada, da unas vueltas y baja en otro lado: en el piso, en una cornisa o en un techo. Las gaviotas andan más separadas y no dejan llegar tan cerca. Cada tanto se levantan solas. De 12 bandadas que se cruzaron caminando, se fue una o ninguna; corriendo, las 12.
+
+**Cómo saben dónde posarse.** Un programa (`npm run aves`) mira la plaza desde arriba, cada medio metro, y guarda qué tan alto es todo y 283 cornisas y techos donde entra una bandada. Tarda 17 segundos, una sola vez, y el archivo pesa 114 KB. Con ese mapa esquivan los edificios sin que el juego tenga que calcular choques.
+
+![Un rato de vuelos, desde arriba. Cada color es una bandada](devlog/104-desde-arriba.png)
+
+**El palomar.** Es una torre redonda, blanqueada, de dos cuerpos y con puerta de arco bajo. Está en una quinta del oeste, lejos de la casa, y tiene su bandada. De dónde sale cada cosa, y qué es supuesto, está en [la ficha](referencias/animales.md).
+
+![El palomar, con las palomas en el borde](devlog/104-palomar.jpg)
+
+**El picoteo.** El modelo de la paloma no traía ese movimiento, y el de la gaviota tampoco. Los hicimos nosotros: inclinan el cuerpo sobre las patas, que quedan quietas, bajan el cuello y dan picotazos de a dos o tres.
+
+**Menos triángulos.**
+
+| | Paloma, antes | Paloma, ahora | Gaviota, antes | Gaviota, ahora |
+|---|---|---|---|---|
+| De cerca | 3.500 | 1.800 | 4.500 | 2.200 |
+| A media distancia | 1.000 | 700 | 1.300 | 800 |
+| De lejos | 220 | 190 | 280 | 210 |
+
+Las patas y la cola se achican aparte. Mezcladas con el resto, desaparecían.
+
+### Lo que salió mal
+
+- **Bajaban como en un ascensor.** Las pruebas daban todo bien, y lo vimos recién al mirar una bajada cuadro por cuadro. La cuenta que busca paredes adelante nunca las dejaba perder altura, así que llegaban altas y caían derecho. Ahora bajan en diagonal, y si están muy arriba dan una vuelta planeando. La prueba lo mide: antes, el 90 % de la bajada era casi vertical; ahora, el 0,3 %.
+- **Atravesaban la baranda.** Las que venían del lado del techo cruzaban la reja y los jarrones para llegar a la cornisa. Ahora salen por arriba y entran de frente, desde la calle.
+- **Una no bajaba nunca.** Quería llegar a una cornisa del Fuerte y daba la vuelta por encima del techo de al lado, que es más alto. Apareció en una de cada tres pruebas. Ahora la vuelta la dan del lado de la calle, y si en 12 segundos no pudieron, bajan derecho. Con siete pruebas distintas, cuatro de ellas de diez minutos, bajan todas.
+- **Puntitos blancos en los bordes.** Al lado de una pluma negra, la placa calculaba un color por debajo de cero, y eso terminaba en blanco. Los de la cabeza venían de otro lado: a los animales les estábamos poniendo la luz rojiza que pasa por la piel de la gente. En seis fotos había 168 puntitos, y ahora no hay ninguno. El arreglo vale para todos los animales del juego.
+- **Palomas verdes.** El verde brillante es del cuello, pero el modelo lo llevaba hasta la panza. Además sorteábamos el rojo, el verde y el azul de cada una por separado, y algunas salían verdosas enteras. Ahora se sortea qué tan clara es.
+- **La página dibujaba 4 millones de triángulos,** porque mostraba enteras todas las rejas y puertas de la ciudad. Usa las mismas reglas que el juego, y son 1,2 millones.
+
+### Lo que cuesta
+
+Medido en la página, con ventana, la GTX 1650 y 1920 × 950. Milisegundos por cuadro, dos vueltas de cada una, ida y vuelta. Siempre a 60 cuadros por segundo:
+
+| | Sin aves | 200 palomas y 28 gaviotas | 500 y 60 |
+|---|---|---|---|
+| La placa, en la plaza | 10,1 y 9,0 | 7,9 y 10,4 | 9,5 y 9,6 |
+| La placa, frente a una cornisa con palomas | 9,3 y 8,6 | 9,0 y 8,8 | 9,0 y 8,9 |
+| El hilo de dibujo, en la plaza | 4,8 y 4,8 | 4,6 y 4,7 | 4,7 y 4,6 |
+| El hilo de dibujo, frente a la cornisa | 4,7 y 4,8 | 4,8 y 5,2 | 4,9 y 5,0 |
+| La cuenta de todas las aves | 0,10 a 0,15 | 0,18 a 0,27 | 0,26 a 0,30 |
+
+En la placa no se distingue: dos vueltas iguales varían más que eso. Lo que sí se ve es la cuenta, 0,1 ms con 228 aves y 0,15 con 560. La fila «sin aves» no da cero porque incluye a los vecinos que pasan.
+
+La memoria es un solo bloque de 276 KB para 600 aves, que se pide al cargar. Con el juego andando, la cuenta pide entre 70 y 290 bytes por cuadro. Cuando un ave hace algo por primera vez, el navegador rehace esa función y por unos segundos pide hasta 1.300.
+
+**Lo aprendido:** una prueba solo encuentra lo que uno le pregunta. «Que todas bajen» daba bien, y bajaban en ascensor. Hay que mirar el movimiento cuadro por cuadro, y después convertir lo que se vio en un número.
+
+### En el juego
+
+![Una bandada en el mercado, entre los puestos](devlog/104-mercado.jpg)
+
+| Dónde | Cuántas |
+|---|---|
+| La plaza | 110 palomas |
+| El puerto, abajo del Fuerte | 54 palomas |
+| La costa | 28 gaviotas |
+| El palomar de la quinta | 36 palomas |
+| El matadero | 8 gaviotas |
+
+![La cornisa de la Recova](devlog/104-cornisa.jpg)
+
+**Lo que se agregó al pasarlas:**
+- **Esquivan lo que en la página no estaba:** puestos, barriles, carretas y canastos. El juego los marca en el mapa de las aves al cargar.
+- **De noche duermen.** Las palomas suben a las cornisas, cada bandada a su hora, y se quedan quietas. A la mañana bajan.
+- **Las gaviotas del matadero también van en bandada.** Antes eran cuerpos sueltos que caminaban.
+- **Las que están lejos no se calculan.** Estando en la plaza, las del palomar cuestan cero.
+- **De quién se escapan se mira una sola vez** para gallinas, palomas y gaviotas. Antes lo hacían las gallinas solas.
+- **En el panel, en «Animales»,** se elige cuántas hay, y cada cuánto deciden todas las aves.
+
+**Lo que salió mal:**
+- **Al rato casi todas terminaban en los techos.** Hay 120 cornisas y 15 lugares en el piso, y elegían al azar. Ahora, si nadie las corrió, tres de cada cuatro veces bajan a comer. En la plaza pasan el 69 % del tiempo en el piso.
+- **Las lejanas gastaban de más.** El cuerpo de cada una nacía «presente», y el juego las revisaba en todos los cuadros aunque estuvieran a 2 km. Lo encontró la prueba.
+- **Las gaviotas del matadero volaban siempre que uno llegaba.** Dos motivos. El juego creía que los que carnean recién aparecían, y se asustaban: ahora, al que se ve por primera vez se lo cuenta como quieto. Y uno de los lugares donde bajaban quedaba en el medio de la corrida del novillo enlazado, que pasa al galope: ahora bajan a quince metros o más de ahí.
+- **Si uno estaba quieto un rato y arrancaba a caminar, no se corrían, y se iban todas.** Las aves cuentan cuántos segundos lleva quieto cada uno, y al que está tranquilo lo dejan acercarse más. Esa cuenta no tenía tope: después de cinco minutos quieto, casi un minuto más lo seguían creyendo quieto. Uno las casi pisaba y se levantaba toda la bandada. En 165 cruces caminando se fueron 80; en 165 ratos sin nadie, 16. Con un tope de siete segundos, caminando se va el 19 % y sin nadie el 14 %. Las gallinas tenían el mismo error. La prueba sin navegador no lo veía porque miraba bandadas recién puestas: ahora incluye a uno que estuvo cinco minutos quieto.
+- **Parecía que no daban sombra.** Sí daban: con el sol a la espalda, cada paloma tapa la suya.
+
+**Cómo se probó.** `node pruebas/palomas.mjs` mira la plaza veinte segundos con toda la gente, camina y corre por el medio de cada bandada, y hace pasar una noche y una mañana. Ninguna quedó parada adentro de algo. Caminando se fue 1 bandada de 8; corriendo, las 8. De noche, las 164 de la plaza y el puerto estaban en los techos.
+
+**Velocidad.** Las aves cuestan unos 0,3 ms por cuadro, entre un 3 y un 4 %. Se midió en una sola carga, con aves y sin aves seis veces cada una, intercaladas. Ventana de 1920 × 950, a la mañana y en calidad alta. Va el valor del medio:
+
+| | Sin aves | Con 236 |
+|---|---|---|
+| Frente al Cabildo, cuadros por segundo | 110,6 | 106,3 |
+| El mercado, cuadros por segundo | 66,0 | 63,5 |
+| Frente al Cabildo, mover animales y gente | 0,98 ms | 1,24 ms |
+| El mercado, mover animales y gente | 1,52 ms | 1,90 ms |
+
+También se comparó con el `main` de antes, dos vueltas de cada uno:
+
+| Cuadros por segundo | Antes | Ahora |
+|---|---|---|
+| El mercado | 63,8 y 67,2 | 75,6 y 71,6 |
+| Frente al Cabildo | 109,1 y 100,0 | 76,0 y 98,5 |
+| La playa | 134,7 y 120,0 | 142,8 y 130,6 |
+
+El 76 del Cabildo fue una vuelta mala entera, también en lo que no tiene que ver con las aves: por eso se hizo la otra medición. Dos vueltas iguales varían más que lo que cuestan las aves. El juego tarda lo mismo en cargar: 49,6 y 52,8 segundos antes, 54,1 y 47,6 ahora.
+
+La cuenta de las aves, con 236, tarda 0,07 ms por cuadro y pide unos 170 bytes. `fauna.bin` pesa 0,2 MB menos, porque ya no lleva el vuelo viejo, y el mapa de techos suma 0,1.
+
+## 105. La interfaz, con el papel de la época
 
 Facundo pidió (2/1/2027) un menú de configuración lindo y con la onda del juego, uno de depuración también lindo, pensar qué se ve jugando, y que para teletransportarse se use el mapa en vez de botones. Todo estaba junto en un panel a la izquierda, y abajo había una fila de botones.
 
-![Cómo es hoy](devlog/104-antes.jpg)
+![Cómo es hoy](devlog/105-antes.jpg)
 
 Está en una página aparte, [/prototipos/interfaz.html](../prototipos/interfaz.html), con fotos del juego atrás. **Todavía no está en el juego:** falta que Facundo diga si le gusta.
 
@@ -2487,17 +2594,17 @@ Está en una página aparte, [/prototipos/interfaz.html](../prototipos/interfaz.
 | La hora | Un sol o una luna tallados en madera. Aparece unos segundos cuando cambia la hora o se llega a un lugar, y se va |
 | Depuración (T) | La columna de un plano de ingeniero, con su escala, pero de milisegundos. De carmín, el trabajo; de verde, la espera |
 
-![La pausa](devlog/104-pausa.jpg)
+![La pausa](devlog/105-pausa.jpg)
 
-![La configuración](devlog/104-configuracion.jpg)
+![La configuración](devlog/105-configuracion.jpg)
 
-![Jugando](devlog/104-jugando.jpg)
+![Jugando](devlog/105-jugando.jpg)
 
-![La depuración](devlog/104-depuracion.jpg)
+![La depuración](devlog/105-depuracion.jpg)
 
 **Teletransportarse, desde el mapa.** Se toca un lugar y se elige "Aparecer acá", o Enter. "Ir caminando" deja la marca, como hasta ahora. Se apaga en la depuración, en Cámara; viene prendido.
 
-![El mapa](devlog/104-mapa.jpg)
+![El mapa](devlog/105-mapa.jpg)
 
 **Cómo está hecho.**
 - Las opciones están en una tabla, en `opciones.js`. El cuaderno se arma solo: una opción nueva es un renglón.

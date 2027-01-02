@@ -46,7 +46,8 @@ export const GRUPOS = [
     { k: 'genteNada', n: 'Se ve hasta', de: [40, 400, 10], u: 'm', valores: [220] },
   ]],
   ['Animales', [
-    { k: 'gallinasPiensan', n: 'Las gallinas deciden adónde ir', op: [[2, '2 veces por segundo'], [3, '3 veces por segundo'], [5, '5 veces por segundo'], [10, '10 veces por segundo']], valores: [2, 3, 3, 3] }, // huir, juntarse y elegir el rumbo. El paso lo dan en todos los cuadros: mundo/animales/bandada.js
+    { k: 'palomas', n: 'Palomas y gaviotas', op: [[0, 'Ninguna'], [.5, 'La mitad'], [1, 'Las de siempre'], [2, 'El doble']], valores: [.5, 1, 1, 1] }, // cuantas son: SON, en mundo/animales/palomas.js
+    { k: 'avesPiensan', n: 'Gallinas, palomas y gaviotas deciden adónde ir', op: [[2, '2 veces por segundo'], [3, '3 veces por segundo'], [5, '5 veces por segundo'], [10, '10 veces por segundo']], valores: [2, 3, 3, 3] }, // huir, juntarse y elegir el rumbo. El paso, o el vuelo, va en todos los cuadros: mundo/animales/bandada.js y aves.js
   ]],
   ['Campo', [
     { k: 'pisoAgua', n: 'Suelo junto al agua, un punto cada', op: [[2, '2 metros'], [1, '1 metro'], [.5, '50 cm'], [.25, '25 cm']], valores: [1, .5, .5, .5], rehace: 'campo' },
