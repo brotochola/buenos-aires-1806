@@ -2210,7 +2210,7 @@ Facundo pidió las fachadas de las tiendas de la ciudad, "si tenían carteles o 
 
 ![Nueve de los once](devlog/99-nueve.jpg)
 
-**¿Tenían letreros?** No apareció el texto de ninguno de 1806. Un negocio se reconocía por lo que colgaba o dejaba a la vista. Los primeros letreros escritos que aparecen son de los artesanos ingleses de la década de 1820. Qué es dato y qué es supuesto está en [tiendas.md](referencias/tiendas.md): en cinco de los once, todo lo que se ve afuera es supuesto. La página arranca sin letreros y un botón los pone.
+**¿Tenían letreros?** No apareció el texto de ninguno de 1806. Un negocio se reconocía por lo que colgaba o dejaba a la vista. Los primeros letreros escritos que aparecen son de los artesanos ingleses de la década de 1820. Qué es dato y qué es supuesto está en [tiendas.md](referencias/tiendas.md): en cinco de los once, todo lo que se ve afuera es supuesto. Facundo vio las dos versiones y eligió **con letreros**, para que cada negocio se reconozca. La página arranca así y un botón los saca.
 
 ![La misma tienda, sin letrero y con letrero](devlog/99-letreros.jpg)
 
