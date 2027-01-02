@@ -17,7 +17,7 @@ export function hinca(E, baja, dobla = 0, gira = 0) {
 
 export const PIEDRA = { y: .165, z: .56 }; // la tapa de la piedra donde lava, y a cuanto de ella
 // lo que dura la vuelta entera, y en que segundo agarra y deja la paleta. Cada golpe cae en GOLPES
-export const DURA = 27, TOMA = 9.5, DEJA = 17.5, RETUERCE = [20.6, 21.3, 24.6, 25.5], GOLPES = Array.from({ length: 7 }, (_, i) => 10.94 + i * .9);
+export const DURA = 27, TOMA = 9.5, DEJA = 17.5, RETUERCE = [20.6, 21.3, 24.6, 25.5], CADA = 11 / 12, GOLPES = Array.from({ length: 7 }, (_, i) => 11 + i * CADA); // los clips guardan doce posturas por segundo: los golpes caen justo en una, si no la paleta quedaba a mitad de camino
 export const DONDE_PALETA = [-.34, .10, .44]; // donde la deja: la muñeca, en el momento de soltarla
 // la paleta empuñada, en ejes del mundo: el mango (z) sale por el lado del pulgar y la hoja pega hacia donde apuntan los nudillos. Lo usan el juego y el taller de la tela
 export const DEDOS = ['middle_02_r', 'thumb_03_r', 'index_01_r', 'pinky_01_r']; const ea = V(), eb = V(), ec = V(), em = new THREE.Matrix4();
@@ -32,7 +32,7 @@ export const LAVAN = {
     const s = t * DURA, ret = pulso(s, 20.0, 21.5, 24.4, 25.9), pega = pulso(s, TOMA + .15, TOMA + .75, DEJA - .75, DEJA - .15), busca = pulso(s, 8.7, TOMA - .1, TOMA + .1, TOMA + .7) + pulso(s, DEJA - .7, DEJA - .1, DEJA + .1, DEJA + .8), frota = 1 - max(ret, pulso(s, 8.6, 9.2, 17.9, 18.6)), resp = pulso(s, 4.2, 4.9, 5.6, 6.3); // resp: para un momento y estira la espalda
     const f = frota * (1 - resp), w = s * 2 * PI * 1.15, va = sin(w) * f;
     // el golpe: sube, queda un instante arriba y cae de golpe
-    const u = ((s - GOLPES[0]) / .9 + 100) % 1, enGolpes = s > GOLPES[0] - .62 && s < GOLPES.at(-1) + .35, alto = enGolpes ? u < .12 ? 0 : u < .62 ? suave((u - .12) / .50) : u < .74 ? 1 : 1 - ((u - .74) / .26) ** 2.2 : 0, alza = alto * pega;
+    const u = ((s - GOLPES[0]) / CADA + 100 + 1e-6) % 1, enGolpes = s > GOLPES[0] - .62 && s < GOLPES.at(-1) + .35, alto = enGolpes ? u < .12 ? 0 : u < .62 ? suave((u - .12) / .50) : u < .74 ? 1 : 1 - ((u - .74) / .26) ** 2.2 : 0, alza = alto * pega;
     hinca(E, .74 + .05 * va - .10 * alza + .34 * ret + .10 * resp, .96 + .07 * va - .20 * alza - .66 * ret - .34 * resp, -.10 * busca - .14 * alza + .10 * sin(s * 2.7) * ret);
     cabeza(E, -.34 + .10 * alza + .40 * ret - .05 * va + .18 * resp, .05 * sin(s * .9) - .25 * busca, .04 * sin(s * .7));
     const y = PIEDRA.y + .065, z = PIEDRA.z - .11, tuerce = sin((s - 21.2) * 2.3) * ret;

@@ -12,7 +12,7 @@ import { LAVAN, pisoTosca } from './playa.js';
 
 // quien es cada una: el cuerpo, el color de la blusa no cambia, el de la pollera si (ABAJO, en vida.js). Casi todas eran negras o mulatas; una blanca era rara (Wilde)
 const QUIENES = [['negra', 1], ['negra', 0], ['mujer', 3], ['negra', 3], ['negra', 4], ['negra', 2]], CORPINO = [[.42, .33, .23], [.20, .25, .33], [.50, .44, .34], [.27, .21, .16], [.40, .18, .12], [.30, .28, .17]], ROPA = [[.46, .43, .36], [.38, .34, .27], [.44, .41, .35], [.25, .09, .06], [.42, .37, .29], [.12, .15, .21]];
-const CERCA = 15, MEDIA = 42, LEJOS = 420, QUIETAS = 130; // metros: hasta donde va cada version; mas alla de QUIETAS no se mueven, porque no se nota
+const CERCA = 15, MEDIA = 42, LEJOS = 420, QUIETAS = 130, CAE = RETUERCE[1] + .6; // metros: hasta donde va cada version; mas alla de QUIETAS no se mueven, porque no se nota
 const { sin, cos, max, min, abs, hypot, PI } = Math, sube = (t, a, b) => { t = min(1, max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // ---------- lo que usan ----------
@@ -41,7 +41,7 @@ function hazPrenda(F) {
   }
   return [g, pon];
 }
-export async function ponerLavanderas({ esc, V, materia, fijos = [], cede = () => 0, lugares = LAVAN, piso = pisoTosca }) {
+export async function ponerLavanderas({ esc, V, materia, fijos = [], cede = () => 0, lugares = LAVAN, piso = pisoTosca, suena = null }) {
   const [D, RO, CU, FR] = await Promise.all(['polleras', 'ropa', 'cuerpos', 'fregar'].map(n => trae(new URL(`./${n}.bin`, import.meta.url)))), G = new THREE.Group(), T = []; G.name = 'lavanderas'; esc.add(G);
   const TONO = '#b8452a', SUELTO = { suelto: true, alto: true }, palo = materia('cabo', new THREE.Color(.135, .082, .043), TONO, SUELTO), roca = materia('tosca', new THREE.Color(.118, .088, .060), TONO, SUELTO), gPaleta = hazPaleta(), redes = [red(FR.lado, 1), red(FR.lado, 1), red(FR.lado, 2)], mojada = ROPA.map(c => materia('tela', new THREE.Color(...c).multiplyScalar(.82), TONO, { ...SUELTO, vertexColors: true, roughness: .62 })), telas = ROPA.map(c => materia('tela', new THREE.Color(...c), TONO, { ...SUELTO, vertexColors: true })), TE = Object.fromEntries(['canasta', 'monton'].map(k => [k, hazTela(RO, k)]));
   const clips = {}; for (const q of new Set(lugares.map((_, i) => QUIENES[i % QUIENES.length][0]))) { await cede(); const g = V.modelo(q); clips[q] = await clipsDe(g.scene, g.animations, Object.keys(GESTOS), { lista: GESTOS, cede }); }
@@ -83,10 +83,15 @@ export async function ponerLavanderas({ esc, V, materia, fijos = [], cede = () =
   }
   // que version se dibuja
   function version(s, n) { if (s.cual === n) return; s.cual = n; for (let k = 0; k < 3; k++) for (const o of s.versiones[k]) o.visible = k === n; for (const [o, g] of s.ropa) o.geometry = g[n ? 1 : 0]; s.prenda.geometry.setIndex(redes[n]); s.salta = 0; }
+  // lo que suena entre un cuadro y el otro: cada golpe de la paleta, y el agua que cae al retorcer
+  function suenan(s, antes, d) {
+    const p = s.caja.position, t = s.t; for (let k = 0; k < GOLPES.length; k++) if (antes < GOLPES[k] && t >= GOLPES[k]) { s.golpes++; if (d < 130) suena?.('lavandera', p.x, p.y + .2, p.z); }
+    if (d < 20 && antes < CAE && t >= CAE) suena?.('agua_cae', p.x, p.y + .2, p.z);
+  }
   function mueve(s, dt, ojo, d) {
     s.reloj = (s.reloj || s.i) + dt; const antes = s.t, habla = s.habla ? 1 : 0; s.charla += tope(habla - s.charla, dt / .7); s.dice += tope((s.habla === 'dice' ? 1 : 0) - s.dice, dt / .5);
     if (habla && s.charla === 1) s.t = 0; else if (!habla && s.charla < .3 || s.charla === 0) s.t = (s.t + dt * s.vel) % DURA; // despues de conversar arranca de nuevo a fregar
-    if (!s.charla) for (let k = 0; k < GOLPES.length; k++) if (antes < GOLPES[k] && s.t >= GOLPES[k]) s.golpes++; // lo lee el sonido
+    if (!s.charla) suenan(s, antes, d);
     if (d > QUIETAS) return; const e = s.charla * s.charla * (3 - 2 * s.charla), ac = s.ac; ac[0].setEffectiveWeight(1 - e); ac[1].setEffectiveWeight(e * (1 - s.dice)); ac[2].setEffectiveWeight(e * s.dice); ac[0].time = s.t; ac[1].time = s.reloj % ac[1].getClip().duration; ac[2].time = s.reloj % ac[2].getClip().duration;
     for (let i = 0; i < 2; i++) s.par[i].quaternion.copy(s.limpio[i]); s.mz.update(0); for (let i = 0; i < 2; i++) s.limpio[i].copy(s.par[i].quaternion); s.caja.updateMatrixWorld(true); if (d < 24) levanta(s, dt, ojo, d);
     // la paleta: en la mano o en el piso. El cambio cae justo cuando la mano esta ahi
@@ -97,7 +102,7 @@ export async function ponerLavanderas({ esc, V, materia, fijos = [], cede = () =
   for (let i = 0; i < lugares.length; i++) { await cede(); T.push(await arma(i)); }
   // en cada cuadro. ojo: la camara
   function cuadro(dt, ojo) {
-    dt = min(dt, .05); for (let n = 0; n < T.length; n++) { const s = T[n], p = s.caja.position, d = hypot(p.x - ojo.x, p.y - ojo.y, p.z - ojo.z); s.caja.visible = !s.fuera && d < LEJOS; if (!s.caja.visible) continue; s.ve = entra(p.x, p.y + .5, p.z, 1.6); if (!s.ve && d > 20 && !s.habla) { s.t = (s.t + dt * s.vel) % DURA; continue; } version(s, d < CERCA || s.habla ? 0 : d < MEDIA ? 1 : 2); mueve(s, dt, ojo, d); }
+    dt = min(dt, .05); for (let n = 0; n < T.length; n++) { const s = T[n], p = s.caja.position, d = hypot(p.x - ojo.x, p.y - ojo.y, p.z - ojo.z); s.caja.visible = !s.fuera && d < LEJOS; if (!s.caja.visible) continue; s.ve = entra(p.x, p.y + .5, p.z, 1.6); if (!s.ve && d > 20 && !s.habla && !s.charla) { const antes = s.t; s.t = (s.t + dt * s.vel) % DURA; suenan(s, antes, d); continue; } version(s, d < CERCA || s.habla ? 0 : d < MEDIA ? 1 : 2); mueve(s, dt, ojo, d); }
   }
   for (const s of T) { version(s, 2); mueve(s, .016, c.set(0, 0, 0), 30); }
   return { G, T, cuadro, hablan: T.map(s => s.con), turno(esta) { for (const s of T) s.fuera = !esta(s.id); } };
