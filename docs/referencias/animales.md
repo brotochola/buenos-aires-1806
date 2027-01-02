@@ -23,6 +23,8 @@ Las dos fuentes principales:
 | Perdiz y mulita | Se vendían en la plaza | Vidal, pp. 24-25 |
 | Chancho | Piaras siempre al lado de los mataderos, comiendo cabezas e hígados | Vidal, p. 36 |
 | Gaviota | «Pico y patas amarillos, lomo y hombros azules y el resto del cuerpo de un blanco hermoso.» Limpiaba los mataderos y andaba por los lugares públicos. Por los colores es la gaviota cocinera | Vidal, p. 38 |
+| | «Es común en toda la región del Plata en invierno, de abril a agosto.» Con el frío deja el mar y entra tierra adentro; unos años hay pocas y otros muchísimas: vio quinientas o seiscientas alrededor de una vaca muerta. Comen carne y gritan largo y ronco mientras dan vueltas en el aire | [Hudson][h], n.º 416 (décadas después de 1806) |
+| Gaviota capucho café | Muy abundante en la pampa de Buenos Aires, donde le decían «gaviota» a secas. No está en el juego | [Hudson][h], n.º 417 |
 | Paloma doméstica | Se criaba en palomares para comer. En 1796, el tesorero del obispo anotó compras de «pajaritos, pichones de paloma, palomitas y torcazas» | [Schávelzon][p], pp. 47 y 50, con el documento del Archivo General de la Nación |
 | | El palomar de Diego Casero, cerca de la ciudad, es de 1788: redondo, de 25 metros de ancho, para diez mil palomas. De una estancia, en 1820: «Aquí se crían en gran cantidad para abastecer a Buenos Aires» | [Schávelzon][p], pp. 51-52; la cita es de Miers |
 | | Salían a buscar la comida solas y volvían al palomar | [Schávelzon][p], p. 46 |
@@ -43,10 +45,12 @@ Las dos fuentes principales:
 - **Palomas sueltas en la plaza o en los techos**: no encontré a nadie que lo cuente. Había muchas cerca de la ciudad y comían afuera del palomar, así que es razonable que bajaran adonde se vendía grano. Ponerlas ahí es una suposición, y cuántas, también. Wilde y Vidal no los leí enteros buscando esto.
 - **El palomar de nuestra quinta**: que hubiera palomares cerca de la ciudad está documentado. Que lo tuviera esta quinta, la que fue de Liniers, es una suposición. La forma junta lo de arriba: redondo y blanqueado (Hudson), de dos cuerpos con moldura y puerta de arco bajo (La Postrera), sin techo y lejos de la casa. Mide 5,7 m de ancho y 6,8 de alto, a ojo de las fotos.
 - **Cómo se portan las aves**: a qué distancia se asustan, cuánto vuelan y cada cuánto se levantan solas está puesto a ojo, para que se parezca a una plaza de hoy.
+- **Cuántas gaviotas hay en la costa**: que en julio hubiera muchas está contado (Hudson), el número no. En el juego son 706 a lo largo de siete kilómetros de orilla, en 83 bandos de 5 a 15, más juntos frente a la ciudad. Hudson habla de la región, no de esta playa.
 - **Color de las palomas**: la fuente no lo dice. La gris con dos barras negras es el color silvestre de la especie.
 - **Garza y burro**: no los busqué a fondo en otras fuentes. El burro ya estaba en el juego.
 - **Cuántas gallinas y en qué casas**: que había está contado, el número no. En el juego tienen gallinas menos de la mitad de los ranchos y una de cada siete quintas; casi siempre son de 4 a 10, y en 74 casas, de 16 a 34. Busqué inventarios de chacras y no encontré ninguno con cantidades.
 - **Color de los chanchos**: ninguna de las dos fuentes lo dice. Oscuros y peludos es una suposición.
 - **Raza de las ovejas**: ninguna fuente de estas la nombra. El modelo con cuernos es de una raza alemana, elegido por parecido.
 
+[h]: https://www.gutenberg.org/ebooks/38957 "P. L. Sclater y W. H. Hudson, Argentine Ornithology, tomo 2, Londres, 1889, pp. 197-201"
 [p]: https://dialnet.unirioja.es/descarga/articulo/8919146.pdf "Daniel Schávelzon, Los palomares: una arquitectura olvidada por la arqueología de Buenos Aires, TEFROS 20 (1), 2022"
