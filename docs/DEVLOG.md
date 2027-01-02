@@ -2230,7 +2230,7 @@ Las fuentes, y qué es supuesto, en [lugares.md](referencias/lugares.md). Se mir
 
 ## 99. Los negocios, desde la calle
 
-Facundo pidió las fachadas de las tiendas de la ciudad, "si tenían carteles o letreros", y que primero fueran un prototipo. Hay once, en una cuadra del centro, en [/prototipos/tiendas.html](../prototipos/tiendas.html). **No están en el juego.** (El número salta al 99 para dejarles lugar a los pedidos de cambio que estaban abiertos.)
+Facundo pidió las fachadas de las tiendas de la ciudad, "si tenían carteles o letreros", y que primero fueran un prototipo. Hay once, en una cuadra del centro, en [/prototipos/tiendas.html](../prototipos/tiendas.html). (Ya están en el juego: [capítulo 101](#101-los-negocios-en-la-ciudad). El número salta al 99 para dejarles lugar a los pedidos de cambio que estaban abiertos.)
 
 ![Nueve de los once](devlog/99-nueve.jpg)
 
@@ -2323,3 +2323,46 @@ Con la tuna no se nota diferencia. Con la pita, en el peor lugar, es un cuarto d
 La primera versión de esa página no se entendía. Tenía tres cercos, una casilla que decía "catalejo" y ninguna pista de qué mirar. Facundo: "no me doy cuenta qué mirar". Una página de prueba tiene que decir arriba de todo qué hay que mirar y qué tendría que pasar.
 
 A Facundo le gustó: "está perfecto, metelo". Entró al juego el 2/1/2027.
+
+## 101. Los negocios, en la ciudad
+
+Facundo vio las fachadas del capítulo 99 ("espectacular! me encanta!") y eligió que llevaran letrero. Ahora hay **186 negocios en la ciudad del juego**, de la lista de 256 del capítulo 95.
+
+![Una tienda de telas, en el juego](devlog/101-telas.jpg)
+
+**Dónde está cada uno.** `repartir.mjs` toma la lista y le busca a cada negocio la casa libre más cercana. Eligen primero los documentados y al final los supuestos, y las pulperías prefieren la esquina. La mitad quedó a menos de 4,5 m de su punto y nueve de cada diez, a menos de 15,5. El resultado es `lugares.json`, una línea por negocio: lugar, rubro, letrero y número en la lista. Si cambia el mapa o la lista se corre de nuevo, y después `npm run carteles`.
+
+**Los que no están:**
+- 37 en las manzanas de la plaza y la Recova. Esas casas no salen de `casas.js`: están en `plaza.glb`, y hay que abrirles el hueco en Blender.
+- 24 en las orillas, donde el centro no tiene casas.
+- 9 que no tenían un local propio a la calle o no se sabe cómo era: el médico, el arquitecto, el que vendía verdura.
+
+**Seis rubros nuevos:** café, herrería, carpintería, hojalatería, panadería y una pulpería de una sola puerta para la mitad de la cuadra. Qué es dato y qué es supuesto en cada uno está en [tiendas.md](referencias/tiendas.md).
+
+![Un café](devlog/101-cafe.jpg)
+
+**De noche cierran:** la puerta queda cerrada y no hay nada colgado. Queda el letrero.
+
+![La misma tienda, de noche](devlog/101-noche.jpg)
+
+**De lejos son una foto.** Hasta 32 m se ve el local entero. De ahí a 430 m, una tarjeta: la foto de frente de ese negocio, en dos triángulos. Todas las tarjetas son un solo dibujo, y los letreros, otro. Las fotos se hornean con `tarjetas.mjs`.
+
+![La cuadra, con las tarjetas a lo lejos](devlog/101-cuadra.jpg)
+
+**Lo que salió mal.**
+- Las tarjetas tenían la puerta beige. A la tarjeta le da el sol de lleno y al cuarto no, así que el interior se hornea a oscuras. Aun negro, de costado se veía gris, porque el plano reflejaba el cielo: se le sacó el reflejo.
+- Las imágenes no cargaban en el juego y sí en el prototipo. El juego dibuja en un worker, donde no hay `document`, y el cargador de three.js lo necesita.
+- Las puertas cerradas, de noche, eran un agujero negro. Se hornearon más claras.
+- En una casa angosta la mercadería se metía en la del vecino. Ahora el local se corre hacia adentro.
+- Al juntar lo último de `main`, la lista de negocios había movido varios. Se volvió a repartir y quedaron 186, uno menos.
+
+**Lo que cuesta,** contado sin placa de video:
+
+| | |
+|---|---|
+| Triángulos de los locales, parado en la puerta de uno | la mitad de las veces 31.318; lo más, 112.364 |
+| Lo mismo, si no hubiera tarjetas | 3.312.022 |
+| Casas con el hueco mal hecho (`pruebas/tiendas.mjs`) | 0 de 186 |
+| Archivos | 7,3 MB las formas y 1,5 MB las imágenes |
+
+**Falta medir los cuadros por segundo en una computadora con placa de video.** Lo demás que falta está en la tarea 111.

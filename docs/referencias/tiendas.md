@@ -36,7 +36,7 @@ El trapo en una caña, que se ve en las láminas de Vidal, es de las pulperías 
 | Zapatería, sombrerería, platería, talabartería, librería, café, herrería, carpintería, hojalatería, panadería | Que existían | Todo lo que se ve afuera |
 | Pulpería de una sola puerta | La mercadería | Que las hubiera a media cuadra: las fuentes dicen "siempre en esquina". Van donde no quedaba una esquina libre cerca |
 
-También son supuestos los letreros enteros (el texto, la letra y la tabla pintada), el color de las puertas, que las hojas abrieran hacia adentro cómo estaba ordenado el cuarto, y que de noche cerraran todos, también las pulperías.
+También son supuestos los letreros enteros (el texto, la letra y la tabla pintada), el color de las puertas, que las hojas abrieran hacia adentro, cómo estaba ordenado el cuarto, y que de noche cerraran todos, también las pulperías.
 
 ## Lo que falta
 
