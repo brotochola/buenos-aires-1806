@@ -2946,3 +2946,7 @@ Facundo mandó una captura trepando una tapia del campo: las manos asomaban por 
 - **Va centrado entre las dos manos.** La captura trepaba 20 cm corrida a un costado.
 - **Las manos pasan de a una.** Antes se quedaban en el filo mientras el cuerpo ya estaba arriba, y el brazo no llegaba. Ahora primero una y después la otra se apoyan más adelante, con la cadera más baja.
 - **La prueba mira esto.** `pruebas/trepar.mjs` mide en cada paso a cuánto de la pared están la cabeza, el pecho y los brazos, y cuánto se estira el codo. En las cuatro paredes lo más cerca que pasa el centro de la cabeza es 11 cm; el pecho, 27, y los brazos, 2 (la muñeca, apoyada en el filo). El codo no pasa de 169 grados.
+
+**En el juego** (en la nube, sin placa de video) trepé dos tapias de la quinta de Flores. Como dibuja un cuadro por segundo, clavé la animación en tres momentos para mirarla. Ahí también apareció que **contra una tapia con tapa no se caía al chocar**: la tapa da en la cabeza, el golpe viene en diagonal para abajo y se descartaba como si fuera techo. Después choqué contra un árbol y contra una tapia: cae y se levanta en los dos.
+
+![En el juego: colgado del filo de una tapia del campo, y asomándose por arriba](devlog/112-tapia-juego.jpg)
