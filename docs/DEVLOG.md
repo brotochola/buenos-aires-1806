@@ -2950,3 +2950,45 @@ Facundo mandó una captura trepando una tapia del campo: las manos asomaban por 
 **En el juego** (en la nube, sin placa de video) trepé dos tapias de la quinta de Flores. Como dibuja un cuadro por segundo, clavé la animación en tres momentos para mirarla. Ahí también apareció que **contra una tapia con tapa no se caía al chocar**: la tapa da en la cabeza, el golpe viene en diagonal para abajo y se descartaba como si fuera techo. Después choqué contra un árbol y contra una tapia: cae y se levanta en los dos.
 
 ![En el juego: colgado del filo de una tapia del campo, y asomándose por arriba](devlog/112-tapia-juego.jpg)
+
+## 113. La llegada: un cuarto y veinte naranjas
+
+Facundo pidió (2/1/2027) la historia del juego. Uno llega de Tucumán en carreta por el Camino Real, sin conocer a nadie. Le agradece al carretero, habla con la gente del camino, alquila un cuarto con la última plata y al día siguiente junta naranjas.
+
+Por ahora está en [su página](../prototipos/historia.html), para probarla antes de pasarla al juego. De punta a punta lleva unos diez minutos.
+
+![Arriba, la sala de doña Petrona Arce y el rancho de Rosa Cabral, de tarde. Abajo, el taller de Jaime Puig y el cuarto que alquila Petrona, a la mañana](devlog/113-casas.jpg)
+
+**Cómo funciona.**
+1. **La carreta** hace el último tramo, 39 segundos. Uno va sentado atrás de los bueyes. Con Espacio se saltea.
+2. **La gente.** Son ocho, con el mismo sistema de charla del juego. El libreto es `recursos/dialogos/llegada.ink`.
+3. **Las tres casas.** Se golpea y contestan de adentro. Una es de una viuda, otra de una parda libre que hace empanadas y la tercera de un tonelero catalán. Todas piden un peso por semana, ocho reales, que es lo que uno trae. Los dueños cuentan dónde comer y qué negocios hay.
+4. **Las naranjas.** Las que se alcanzan se encienden. Con E, el personaje se acomoda, estira el brazo y la agarra. Con veinte, don Cipriano paga tres reales y regala diez.
+5. **Lo que se lleva** se abre con la I. Las naranjas se pueden comer.
+
+![La mano llega a la naranja](devlog/113-naranja.jpg)
+
+![El inventario](devlog/113-bolsa.jpg)
+
+**Las casas se hacen con un script,** `npm run cuartos`, y vienen con la luz calculada para la mañana, la tarde y la noche. Tarda un minuto. Son 83 mil, 72 mil y 110 mil triángulos, y las tres pesan 13,1 MB. Los cantos de las paredes, las aberturas y las cornisas son redondos en la forma: el radio va de 3 cm en las cornisas a 7,5 en el adobe.
+
+![Las tres casas por afuera, y el viaje](devlog/113-afuera.jpg)
+
+**Qué es dato y qué no** está en [referencias/historia.md](referencias/historia.md). Alquilar cuartos de la propia casa era común, y muchas viudas vivían de eso. El precio y la paga son supuestos: no aparecieron los de 1806.
+
+**La fecha.** La había puesto en julio, con los ingleses adentro. Facundo aclaró que se llega una semana antes que ellos, así que el día 0 es el miércoles 18 de junio. Es el mismo calendario que usan los hilos de los vecinos y de los periódicos.
+
+**Lo que salió mal.**
+- **El pasto crecía adentro de las casas.** Ahora `reserva`, en `campo.js`, deja un lugar sin plantas.
+- **Los cuartos eran una cueva a la mañana.** La luz estaba bien calculada, pero el ojo se acostumbra a un cuarto con una ventanita y la pantalla no. Ahora la luz del día se sube adentro, sin tocar la de afuera.
+- **Manchas en las paredes.** Con 384 rayos por punto, unos le pegaban a la ventana y otros no. Con 1.200 quedaron lisas.
+- **Una raya de luz en un rincón** de lo de Petrona. Faltaba un pedazo de pared en la punta, y los costados de las puertas miraban para adentro del muro.
+- **Una charla que no terminaba nunca:** el libreto no se enteraba de que uno ya había alquilado. Ahora lo anota él mismo.
+
+**Los árboles blancos, también en el juego.** Mirando para el lado del sol, las copas a más de unos metros salían blancas, como florecidas. La foto de las hojas guarda el promedio de para dónde miran, y visto de costado ese promedio brillaba como un espejo. Se corrigió en `materia.js`.
+
+![Antes y después, desde el mismo lugar](devlog/113-naranjos.jpg)
+
+**Cómo se probó.** `node pruebas/historia.mjs` juega la historia entera, una vez con cada casa: las tres llegan al final con tres reales y diez naranjas. Los textos entran en 1024 × 768, 1280 × 720, 1920 × 1080, 2560 × 1440 y 2560 × 1080.
+
+**Falta medir en la computadora de Facundo.** Todo se hizo en la nube, sin placa de video: no se sabe a cuántos cuadros va, ni cuánto cuesta el cambio en los árboles.

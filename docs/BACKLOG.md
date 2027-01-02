@@ -11,6 +11,7 @@ Todo lo que falta hacer en el juego, en orden. Actualizado el 1/1/2027.
 | # | Tarea | Está lista cuando |
 |---|---|---|
 | 80 | **Las habas cambian de forma al alejarse un metro** (Facundo, en una quinta del vado). Arreglado, junto con las demás plantas bajas (capítulo 61 del devlog). Ya está publicado | Facundo lo mira y dice que sí |
+| 118 | **La historia: llegar de Tucumán, alquilar un cuarto y juntar naranjas** (Facundo, 2/1/2027). Está jugable en [su página](../prototipos/historia.html) (capítulo 113 del devlog). Falta que Facundo la pruebe y después pasarla al juego, con el calendario y la memoria que arma la tarea de los vecinos que hablan | Se juega de punta a punta dentro del juego |
 | 105 | **Medir cuánto cuestan los ranchos nuevos,** con placa de video (capítulo 93 del devlog). Ya están publicados y a Facundo le gustaron | Están los números de antes y de después, en el devlog |
 | 107 | **Medir cuánto cuestan las quintas nuevas,** con placa de video. Son 1.345 casas de material contra 628, y 588 mil triángulos contra 157 mil (capítulo 94 del devlog). A Facundo le gustaron; de la fluidez no dijo nada | Están los números de antes y de después, en el devlog |
 | 117 | **Medir cuánto cuesta trepar, caer y chocarse** (capítulos 110 y 112 del devlog), con placa de video | Están los números de antes y de después, en el devlog |
@@ -95,7 +96,7 @@ Las propuso Claude. No se hacen hasta que Facundo diga que sí.
 
 ## Cómo se mantiene
 
-1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **118**: los del 91 al 110 que no están acá los usan otras ramas. Los números no se reciclan.
+1. **Un pedido nuevo** entra acá apenas Facundo lo dice, con el número siguiente. El próximo es el **119**: los del 91 al 110 que no están acá los usan otras ramas. Los números no se reciclan.
 2. **Al empezar una tarea,** pasa a "Ahora mismo".
 3. **Al terminarla y estar en `main`,** se borra de acá y se cuenta en el devlog. Si queda algo a medias, eso es una tarea nueva.
 4. **Las reglas y las decisiones ya tomadas** están en [PLAN.md](PLAN.md).
