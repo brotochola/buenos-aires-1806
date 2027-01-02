@@ -2967,6 +2967,12 @@ Facundo avisó que había animales que se podían atravesar, y pidió más gavio
 
 **Cómo se probó.** `pruebas/animales.mjs` corre derecho contra uno de cada especie. Perro, caballo, toro, vaca, ternero, buey, chancho, pavo, pato y oveja: no se entró en ninguno. Si uno aparece adentro de una vaca, puede salir caminando. **Falta la garza:** tiene caja, pero no apareció ninguna en la prueba.
 
+### La gente del campo
+
+Al revisar los animales apareció lo mismo con la gente. Los vecinos de la ciudad tienen cuerpo, porque los mueve la física. En el campo solo lo tenían los que juegan a la taba. Se atravesaba a los 12 que están parados, a los 4 que van a pie por el camino y a los 3 que guían los bueyes.
+
+Ahora van en la misma memoria que los animales, con sus propios 24 lugares, así muchos animales juntos no los dejan afuera. La caja es de 44 cm de ancho y 1,66 m de alto.
+
 ### Las gaviotas
 
 Había 28, todas enfrente de la plaza. Ahora son 706, en 83 bandos, a lo largo de toda la orilla. Están más juntas frente a la ciudad. Hudson cuenta que en invierno había muchas en la región; el número es un supuesto nuestro ([animales.md](referencias/animales.md)).

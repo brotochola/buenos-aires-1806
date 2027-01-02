@@ -151,7 +151,7 @@ node pruebas/vestidos.mjs                 # la ropa con física en el juego: vei
 node pruebas/gallinas.mjs                 # las gallinas del juego: que no atraviesen nada, que se escapen y que no pidan memoria
 node pruebas/palomas.mjs                  # palomas y gaviotas del juego: lo mismo, y que de noche suban a dormir
 node pruebas/aves.mjs                     # las cuentas de las que vuelan, sin navegador: que ninguna pase por adentro de una casa y que todas bajen. SEMILLA=7 para repetir la misma corrida
-node pruebas/animales.mjs                # que no se atraviese ningún animal: va a buscarlos y corre contra uno de cada especie
+node pruebas/animales.mjs                # que no se atraviese ningún animal, ni la gente del campo: va a buscarlos y corre contra uno de cada especie
 node pruebas/bandada.mjs                  # las cuentas de las gallinas, sin navegador
 node pruebas/arboles.mjs                 # lo mismo con los árboles: la silueta de lejos contra la de cerca, hoja por hoja. Cinco segundos, sin navegador
 node pruebas/siluetas.mjs                # que los cercos de tuna y de pita tengan la misma forma y la misma luz de cerca y de lejos. Cuatro segundos, sin navegador
