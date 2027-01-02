@@ -1642,7 +1642,6 @@ El piso es plano. Lo que parece relieve es un truco: para cada punto se sigue la
 
 Ahora los pasos dependen de cuán de costado se mira, de 7 a 20, y entre los dos últimos se calcula el punto justo. Cuesta lo mismo que antes, un cuarto de milisegundo, porque la altura se lee de una foto más chica. Y al caminar titila entre 11 y 19 % menos.
 
-
 ## 72. Gente en las calles
 
 La plaza estaba llena y el resto del centro, vacío. Parado en siete esquinas distintas, de mañana, se veía una sola persona en total. Y era una ciudad de unos cuarenta mil habitantes.
@@ -1662,7 +1661,6 @@ La calle más importante casi queda afuera. La de las Torres, hoy Rivadavia, es 
 
 Una calle con gente le cuesta a la placa hasta 1,5 milisegundos más que vacía, y sigue siendo más liviana que la plaza. En la plaza no cambia nada.
 
-
 ## 73. El saco, en vivo
 
 El saco del que juega ya se movía, pero de memoria. Cada animación traía grabado su vaivén, calculado una sola vez. Al mezclar dos, la tela hacía el promedio de las dos. Saltando se inflaba como una campana, con el ruedo metido para adentro, y en el salto quieto se iba para adelante sola.
@@ -1681,7 +1679,6 @@ Salió en siete intentos, y cada uno enseñó algo sobre cómo cae un paño grue
 De paso se arregló algo que no se había visto: corriendo, la pierna atravesaba el saco hasta 6 cm. Ahora, nada. Cuesta 0,13 milisegundos por cuadro, y es para una sola persona.
 
 **Falta:** la sombra del jugador en el piso todavía usa el vaivén grabado.
-
 
 ## 74. Las calles en sombra dejaron de ser negras
 
@@ -1899,7 +1896,6 @@ Medido en la GTX 1650, en Alta, con la ventana a la vista, dos vueltas intercala
 | Desde el aire | 15,5 y 15,6 | 16,1 y 16,0 | 60 |
 
 El 22,2 no cuenta: algo más usó la placa en ese momento. La física pasó de 1,9 y 2,0 ms por paso a 2,3 y 2,1.
-
 
 ## 87. El Cabildo por dentro
 
@@ -2826,3 +2822,131 @@ Facundo vio los negocios y pidió poder entrar, que adentro haya un encargado co
 **Dónde verlo suelto:** en `prototipos/tiendas.html`, con el botón "Entrar o salir". Ahí no hablan: la charla anda en el juego.
 
 **Falta medir los cuadros por segundo con placa de video.**
+
+## 110. Saltar corriendo, caer y trepar
+
+Facundo pidió (2/1/2027) que el personaje salte bien cuando corre con Shift, que una caída de un lugar alto tenga su animación y la de reponerse, y que con la barra espaciadora se pueda trepar a cosas.
+
+![De arriba abajo: saltar corriendo, treparse a una tapia de 2,10 m, caer de 2,90 m y levantarse, y caer corriendo y rodar](devlog/110-trepar.jpg)
+
+**Los movimientos son de personas reales,** de la misma base que los pasos (Carnegie Mellon). `blender/gente/paso/proezas.py` corta pedazos de siete capturas, los une y los pasa al cuerpo del forastero. Lo que no viene de la captura es la unión entre dos pedazos y el ajuste de manos y pies, para que apoyen en el borde y en el piso.
+
+| Movimiento | Captura |
+|---|---|
+| Salto a la carrera | 127_21 |
+| Caer | 82_02, con los brazos movidos por cuenta |
+| Rodar | 127_24 |
+| Levantarse del piso | 140_01 |
+| Trepar | 81_14 (bajar de una cornisa, pasada al revés), 127_25 y 13_12 |
+
+**Qué hace la barra.** Si adelante hay un borde de entre 42 cm y 2,60 m, se trepa; si no, salta. Hasta 1 m sube de un envión, hasta 1,65 m apoya las manos, y más arriba se cuelga y se levanta con los brazos. Si salta corriendo contra algo que no alcanza a pasar, se agarra del borde. Parado, prueba primero hacia donde mira el cuerpo y después hacia donde mira la cámara. No se sube a la gente, a los animales, a las tunas, a los postes ni a las cosas livianas.
+
+**Qué pasa al caer.** Depende de la velocidad con que llega al piso.
+
+| Desde | Qué hace |
+|---|---|
+| Hasta 1,1 m | Sigue caminando |
+| De 1,1 a 2,5 m | Amortigua con las piernas |
+| Más de 2,5 m, parado | Cae de bruces y se levanta |
+| De 1,6 a 6 m, corriendo | Rueda y sigue |
+
+**El salto a la carrera** sube 60 cm y avanza 3,6 m. En el aire se conserva el envión, y la barra vale aunque se apriete un instante antes de tocar el piso o apenas después de dejar un borde.
+
+**Lo que salió mal.**
+- **Al subirse a un barril, lo volteaba.** El cuerpo lo empujaba mientras subía. Ahora, mientras trepa, no choca con nada.
+- **Corriendo hacia una tapia saltaba antes de tiempo y se la daba de frente.** Por eso ahora se agarra en el aire.
+- **La tapia de 90 cm no se trepaba desde un paso de distancia.** Lo encontró la prueba: miraba 75 cm adelante, y ahora 95.
+- **En la Recova se trepó a un burro.** Los animales quietos chocan igual que una tapia. Ahora llevan una marca, y las tunas también.
+- **Recién aparecido en un lugar, el primer salto no salía.** Parado y quieto no se anotaba que estaba en el piso.
+- **El juego entero dejó de saltar** por un comentario puesto en el medio de una línea, que se comió el resto.
+
+**Números.** La cuenta de cada paso lleva 12 nanosegundos y no pide memoria (medido en la nube, dos millones de pasos en Node). Los movimientos pesan 63 KB. **Falta medir en la computadora de Facundo** cuánto cambia el hilo de dibujo.
+
+**Cómo se prueba.** `node pruebas/trepar.mjs` corre once casos en [el prototipo](../prototipos/trepar.html), en medio minuto. Mira a qué alto termina, que no pegue saltos y que nada se hunda en el piso. Con un golpe fuerte, el pie entra hasta 5 cm durante tres o cuatro cuadros.
+
+## 111. Las lavanderas lavan
+
+Facundo: "las mujeres q estan cerca del rio, q les pasa? estan feas, no animadas.. no entiendo".
+
+Eran las lavanderas, pero usaban la misma estatua que las vendedoras del mercado: una mujer arrodillada que ofrece algo con la mano, sin huesos. Además estaban a unos 12 metros del agua.
+
+![Antes: dos estatuas lejos del agua](devlog/111-antes.jpg)
+
+Ahora tienen cuerpo. Friegan la ropa en una piedra, le pegan con una paleta, la levantan, la retuercen y vuelven a empezar. La vuelta dura 27 segundos y cada una va a su tiempo. Si uno les habla dejan todo, se sientan en los talones y miran a la cara. Quiénes eran y cómo lavaban, con las fuentes y lo que es supuesto: [referencias/lavanderas.md](referencias/lavanderas.md).
+
+![Una vuelta: friega, pega, levanta, retuerce y vuelve a la piedra](devlog/111-vuelta.jpg)
+
+**La tela.** La idea fue de Facundo: "hacer animacion de tela para cuando lavan ropa, pero una vez q la generamos bakeamos esa tela animada fisicamente". `taller/fregar.mjs` calcula una prenda de 1.024 puntos que choca con la piedra, las manos, la paleta y con ella misma. Guarda 12 cuadros por segundo, y el final empalma con el principio. Tarda 71 segundos, una sola vez. El juego lee el cuadro que toca y nada más. De la misma manera están hechas la ropa de la canasta (`ropa.mjs`) y la pollera de rodillas (`polleras.mjs`).
+
+**La orilla.** Facundo: "ahi donde estan esas chicas no hay agua, deberian estar mas cerca de la orilla". Un script buscó tosca pareja apenas arriba del río y con agua un metro más adelante. Quedaron de rodillas entre 8 y 14 cm arriba del nivel, con la piedra adentro. No pisan el desembarco ni la Aduana, que arma otro hilo.
+
+![En el juego, con calidad baja](devlog/111-juego.jpg)
+
+**Lo que salió mal.**
+- **La espalda.** El modelo de la mujer tiene borrado todo lo que tapa el rebozo. Al sacárselo para lavar quedaban agujeros, y de lejos peores. Ahora llevan un corpiño que se ajusta solo sobre el cuerpo (`cuerpos.mjs`), y las versiones de lejos salen de ese cuerpo ya cerrado.
+- **La ropa parecía crema.** Los primeros bollos eran bolas deformadas con ruido. Por eso se pasó a calcular telas.
+- **La tela flotaba a 6 cm de la mano derecha.** La calculé con los gestos puros, pero el juego los guarda a 12 posturas por segundo y arriba de la animación de estar parado. Ahora el taller usa el mismo clip que el juego, y al retorcer se aparta 1,6 cm como mucho.
+- **La paleta quedaba en el aire en algunos golpes**, hasta a 32 cm: caían entre dos posturas guardadas. Se corrieron para que caigan justo en una. Lo encontró la prueba.
+- **La página de prueba no terminaba de cargar.** Dibujaba un cuadro antes de preparar los materiales, y eso pone a `estreno.js` a trabajar de a dos por cuadro dibujado. Como no se dibujaba más, esperaba para siempre.
+
+**El sonido.** El golpe sonaba por su cuenta, con un reloj. Ahora suena cuando la paleta toca la ropa.
+
+**Números.**
+
+| Qué | Cuánto |
+|---|---|
+| Mover a las seis, con una de cerca | 0,17 ms por cuadro; el peor, 0,96 |
+| Triángulos del cuerpo de cada una: hasta 15 m, hasta 42 y más lejos | entre 45.000 y 70.000; entre 7.700 y 9.300; unos 2.000 |
+| Archivos nuevos | 3,0 MB, de los que 2,3 son la tela |
+
+Los milisegundos son de la máquina de la nube, que no tiene placa de video. Las estatuas no costaban nada de mover. **Falta medir los cuadros por segundo con placa.**
+
+**Lo que se probó.** `pruebas/lavanderas.mjs`, en el juego: que estén al borde del agua y sean sólidas, que pegue siete veces por vuelta y la paleta llegue a la ropa, que la tela siga a las manos, que contesten y después sigan, y que de noche no estén.
+
+**Dónde verlo suelto:** en `prototipos/lavanderas.html`, también en cámara lenta. [Un video de la vuelta](devlog/111-lavando.mp4).
+
+## 112. Chocarse contra un árbol
+
+Facundo preguntó (2/1/2027) qué tan difícil era que, al chocarse corriendo contra un árbol, el personaje se volviera un muñeco con física por un segundo y después recobrara la compostura.
+
+![El choque contra un tronco: cae de espaldas, queda en el piso y se levanta](devlog/112-choque.jpg)
+
+**Cómo funciona.**
+1. Si corre con Shift y se da de frente contra algo fijo o pesado, el cuerpo pasa a ser once piezas con peso, unidas en las articulaciones. Arrancan en la postura en que estaba, con la velocidad que traía.
+2. Cada articulación se dobla libre hasta su tope. Más allá, un resorte la trae de vuelta: las rodillas no van para adelante. Además se ataja un poco con los brazos.
+3. Cuando queda quieto, más o menos en un segundo, se fija si cayó boca arriba o boca abajo y usa la animación que corresponde. La postura del muñeco se funde con ella.
+
+Contra la gente no pasa. En primera persona tampoco: la caída arranca con la postura que se está dibujando, y ahí el cuerpo no se dibuja.
+
+**Levantarse de espaldas** sale de la captura 140_08 de Carnegie Mellon. Boca abajo, de la 140_01, que ya se usaba.
+
+**Lo que salió mal.**
+- **El muñeco no se quedaba quieto.** Un antebrazo casi no cuesta girarlo sobre su eje, y los resortes lo hacían temblar. Con más inercia se calma en un segundo.
+- **Al levantarse, una pierna pegaba un salto de hasta 80 cm.** El mezclador de three.js no vuelve a escribir un hueso si su animación no cambió, así que la postura del muñeco se sumaba una y otra vez. Ahora se guarda lo que decía la animación.
+- **En el paso de una postura a la otra, un pie se hundía hasta 40 cm.** Ahora se lo sube y se dobla la rodilla.
+
+**Cómo se probó.** Veinticuatro corridas en el prototipo, desde distintos lugares y ángulos, contra un tronco y contra una pared. Chocó en 22; en las otras dos pasó por al lado. En ninguna una mano, un pie o la cabeza se movió más de 12 cm en un paso. `node pruebas/trepar.mjs` tiene ahora tres choques y una tapia con tapa.
+
+**Falta medir en la computadora de Facundo.** Mientras no cae, las once piezas están apagadas. Mientras cae, leer las piezas de Rapier crea objetos: son unos pocos por paso, durante un segundo.
+
+### Las manos, en el filo
+
+Facundo mandó una captura trepando una tapia del campo: las manos asomaban por el medio de la tapia y los antebrazos la atravesaban.
+
+![Cinco momentos de la trepada de una tapia con tapa, de los dos lados: la cabeza y el pecho pasan por afuera y las manos se apoyan arriba](devlog/112-manos.jpg)
+
+- **La tapia se ve con una tapa que sobresale 8 cm, y para la física era una caja lisa.** El borde que encontraba quedaba 6 cm más adentro que el que se ve. Ahora son dos cajas, la pared y la tapa.
+- **El borde se busca arriba de todo.** Un rayo a 5 cm de la cima mide hasta dónde sobresale una tapa o una cornisa, y las manos van ahí.
+- **En una tapia de menos de dos metros los pies se hundían en el piso al colgarse.** Lo encontró la prueba. Ahora ahí se cuelga con las piernas encogidas.
+- **Los dedos se cierran sobre el filo.** Antes quedaban como cuando está parado. La muñeca va por afuera, contra la pared, y los dedos pasan por arriba.
+
+**La primera corrección estaba mal.** Miré solo las manos. Facundo marcó en la captura que la cabeza se metía en la piedra y que los brazos estaban rotos. Era cierto: entre colgarse y asomar, el cuerpo iba derecho de una postura a la otra, y esa línea pasaba por adentro de la pared. Los hombros también quedaban adentro, y los codos se doblaban para atrás para llegar a la mano.
+
+- **El cuerpo sube por afuera.** Al hornear, la cabeza, el cuello, el pecho, los hombros y la cadera son bolas que no pueden entrar en la pared. Donde alguna entra, el cuerpo entero se corre para atrás, con la curva alisada. Con el juego andando no se calcula nada.
+- **Va centrado entre las dos manos.** La captura trepaba 20 cm corrida a un costado.
+- **Las manos pasan de a una.** Antes se quedaban en el filo mientras el cuerpo ya estaba arriba, y el brazo no llegaba. Ahora primero una y después la otra se apoyan más adelante, con la cadera más baja.
+- **La prueba mira esto.** `pruebas/trepar.mjs` mide en cada paso a cuánto de la pared están la cabeza, el pecho y los brazos, y cuánto se estira el codo. En las cuatro paredes lo más cerca que pasa el centro de la cabeza es 11 cm; el pecho, 27, y los brazos, 2 (la muñeca, apoyada en el filo). El codo no pasa de 169 grados.
+
+**En el juego** (en la nube, sin placa de video) trepé dos tapias de la quinta de Flores. Como dibuja un cuadro por segundo, clavé la animación en tres momentos para mirarla. Ahí también apareció que **contra una tapia con tapa no se caía al chocar**: la tapa da en la cabeza, el golpe viene en diagonal para abajo y se descartaba como si fuera techo. Después choqué contra un árbol y contra una tapia: cae y se levanta en los dos.
+
+![En el juego: colgado del filo de una tapia del campo, y asomándose por arriba](devlog/112-tapia-juego.jpg)
