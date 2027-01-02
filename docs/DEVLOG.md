@@ -2905,6 +2905,7 @@ Los milisegundos son de la máquina de la nube, que no tiene placa de video. Las
 
 **Dónde verlo suelto:** en `prototipos/lavanderas.html`, también en cámara lenta. [Un video de la vuelta](devlog/111-lavando.mp4).
 
+<<<<<<< HEAD
 ## 112. Animales que no se atraviesan y gaviotas en toda la costa
 
 Facundo avisó que había animales que se podían atravesar, y pidió más gaviotas por toda la costa.
@@ -2948,3 +2949,50 @@ Había 28, todas enfrente de la plaza. Ahora son 706, en 83 bandos, a lo largo d
 La física varía más entre una vuelta y otra que lo que cuestan las cajas.
 
 `pruebas/aves.mjs` marca mal la memoria: unos 1.000 a 1.400 bytes por cuadro, contra un tope de 400. En esta máquina el `main` de antes da lo mismo (1.035 a 1.374), así que no viene de este cambio. Dentro del juego, `pruebas/palomas.mjs` mide entre 300 y 900 bytes y pasa. Falta ver por qué dan distinto.
+=======
+## 112. Chocarse contra un árbol
+
+Facundo preguntó (2/1/2027) qué tan difícil era que, al chocarse corriendo contra un árbol, el personaje se volviera un muñeco con física por un segundo y después recobrara la compostura.
+
+![El choque contra un tronco: cae de espaldas, queda en el piso y se levanta](devlog/112-choque.jpg)
+
+**Cómo funciona.**
+1. Si corre con Shift y se da de frente contra algo fijo o pesado, el cuerpo pasa a ser once piezas con peso, unidas en las articulaciones. Arrancan en la postura en que estaba, con la velocidad que traía.
+2. Cada articulación se dobla libre hasta su tope. Más allá, un resorte la trae de vuelta: las rodillas no van para adelante. Además se ataja un poco con los brazos.
+3. Cuando queda quieto, más o menos en un segundo, se fija si cayó boca arriba o boca abajo y usa la animación que corresponde. La postura del muñeco se funde con ella.
+
+Contra la gente no pasa. En primera persona tampoco: la caída arranca con la postura que se está dibujando, y ahí el cuerpo no se dibuja.
+
+**Levantarse de espaldas** sale de la captura 140_08 de Carnegie Mellon. Boca abajo, de la 140_01, que ya se usaba.
+
+**Lo que salió mal.**
+- **El muñeco no se quedaba quieto.** Un antebrazo casi no cuesta girarlo sobre su eje, y los resortes lo hacían temblar. Con más inercia se calma en un segundo.
+- **Al levantarse, una pierna pegaba un salto de hasta 80 cm.** El mezclador de three.js no vuelve a escribir un hueso si su animación no cambió, así que la postura del muñeco se sumaba una y otra vez. Ahora se guarda lo que decía la animación.
+- **En el paso de una postura a la otra, un pie se hundía hasta 40 cm.** Ahora se lo sube y se dobla la rodilla.
+
+**Cómo se probó.** Veinticuatro corridas en el prototipo, desde distintos lugares y ángulos, contra un tronco y contra una pared. Chocó en 22; en las otras dos pasó por al lado. En ninguna una mano, un pie o la cabeza se movió más de 12 cm en un paso. `node pruebas/trepar.mjs` tiene ahora tres choques y una tapia con tapa.
+
+**Falta medir en la computadora de Facundo.** Mientras no cae, las once piezas están apagadas. Mientras cae, leer las piezas de Rapier crea objetos: son unos pocos por paso, durante un segundo.
+
+### Las manos, en el filo
+
+Facundo mandó una captura trepando una tapia del campo: las manos asomaban por el medio de la tapia y los antebrazos la atravesaban.
+
+![Cinco momentos de la trepada de una tapia con tapa, de los dos lados: la cabeza y el pecho pasan por afuera y las manos se apoyan arriba](devlog/112-manos.jpg)
+
+- **La tapia se ve con una tapa que sobresale 8 cm, y para la física era una caja lisa.** El borde que encontraba quedaba 6 cm más adentro que el que se ve. Ahora son dos cajas, la pared y la tapa.
+- **El borde se busca arriba de todo.** Un rayo a 5 cm de la cima mide hasta dónde sobresale una tapa o una cornisa, y las manos van ahí.
+- **En una tapia de menos de dos metros los pies se hundían en el piso al colgarse.** Lo encontró la prueba. Ahora ahí se cuelga con las piernas encogidas.
+- **Los dedos se cierran sobre el filo.** Antes quedaban como cuando está parado. La muñeca va por afuera, contra la pared, y los dedos pasan por arriba.
+
+**La primera corrección estaba mal.** Miré solo las manos. Facundo marcó en la captura que la cabeza se metía en la piedra y que los brazos estaban rotos. Era cierto: entre colgarse y asomar, el cuerpo iba derecho de una postura a la otra, y esa línea pasaba por adentro de la pared. Los hombros también quedaban adentro, y los codos se doblaban para atrás para llegar a la mano.
+
+- **El cuerpo sube por afuera.** Al hornear, la cabeza, el cuello, el pecho, los hombros y la cadera son bolas que no pueden entrar en la pared. Donde alguna entra, el cuerpo entero se corre para atrás, con la curva alisada. Con el juego andando no se calcula nada.
+- **Va centrado entre las dos manos.** La captura trepaba 20 cm corrida a un costado.
+- **Las manos pasan de a una.** Antes se quedaban en el filo mientras el cuerpo ya estaba arriba, y el brazo no llegaba. Ahora primero una y después la otra se apoyan más adelante, con la cadera más baja.
+- **La prueba mira esto.** `pruebas/trepar.mjs` mide en cada paso a cuánto de la pared están la cabeza, el pecho y los brazos, y cuánto se estira el codo. En las cuatro paredes lo más cerca que pasa el centro de la cabeza es 11 cm; el pecho, 27, y los brazos, 2 (la muñeca, apoyada en el filo). El codo no pasa de 169 grados.
+
+**En el juego** (en la nube, sin placa de video) trepé dos tapias de la quinta de Flores. Como dibuja un cuadro por segundo, clavé la animación en tres momentos para mirarla. Ahí también apareció que **contra una tapia con tapa no se caía al chocar**: la tapa da en la cabeza, el golpe viene en diagonal para abajo y se descartaba como si fuera techo. Después choqué contra un árbol y contra una tapia: cae y se levanta en los dos.
+
+![En el juego: colgado del filo de una tapia del campo, y asomándose por arriba](devlog/112-tapia-juego.jpg)
+>>>>>>> origin/main
