@@ -1,4 +1,4 @@
-# Devlog: Buenos Aires 1806
+# Devlog de La Reconquista: Buenos Aires 1806
 
 Bitácora del proyecto, pensada también como guion para un video. Cada etapa dice qué se hizo, por qué, qué salió mal y qué se aprendió. Las imágenes están en `devlog/`.
 
@@ -2266,111 +2266,22 @@ El juego ya tenía ombúes, pero no se notaban: eran dos modelos parecidos a un 
 
 ![Un rancho al atardecer](devlog/97-rancho.jpg)
 
-## 98. Palomas y gaviotas en bandada
+## 98. El bajo, del Retiro a la Recoleta
 
-Facundo pidió llevar lo de las gallinas a las aves que vuelan: muchas palomas por la plaza y el puerto, gaviotas cerca del río, y un palomar en una quinta. Está en [una página aparte](../prototipos/palomas.html), con la plaza, los techos y la playa del juego. La probó, dijo «está excelente, metelo al juego», y reemplazan a las palomas y gaviotas que había. Primero va el prototipo; cómo pasaron al juego, al final.
+Entre la barranca y el río, al norte, había un camino junto al agua y nada más. Los planos muestran otra cosa: una fila de quintas al pie de la barranca, un camino que las bordea y calles que bajan hasta él. Facundo aprobó la propuesta ("sí, hacé todas").
 
-![Una bandada en la plaza, cuando se levanta, en el aire y posada en la cornisa de la Recova](devlog/98-palomas.jpg)
+![La misma zona en los planos de c. 1800, 1805 y 1814, y en el mapa del juego. En rojo, lo nuevo](devlog/98-plano.jpg)
 
-**Cómo se portan.** Si uno camina, las palomas se corren. Si corre, se va toda la bandada, da unas vueltas y baja en otro lado: en el piso, en una cornisa o en un techo. Las gaviotas andan más separadas y no dejan llegar tan cerca. Cada tanto se levantan solas. De 12 bandadas que se cruzaron caminando, se fue una o ninguna; corriendo, las 12.
+**Qué se puso:** el camino al pie, siete bajadas, siete quintas con su cerco, dos montes en la barranca y tres casas del plano que se habían quedado afuera: una en el pajonal y dos en el filo. Las fuentes y lo supuesto, en [bajo.md](referencias/bajo.md). Se mira en [/prototipos/bajo.html](../prototipos/bajo.html).
 
-**Cómo saben dónde posarse.** Un programa (`npm run aves`) mira la plaza desde arriba, cada medio metro, y guarda qué tan alto es todo y 283 cornisas y techos donde entra una bandada. Tarda 17 segundos, una sola vez, y el archivo pesa 114 KB. Con ese mapa esquivan los edificios sin que el juego tenga que calcular choques.
-
-![Un rato de vuelos, desde arriba. Cada color es una bandada](devlog/98-desde-arriba.png)
-
-**El palomar.** Es una torre redonda, blanqueada, de dos cuerpos y con puerta de arco bajo. Está en una quinta del oeste, lejos de la casa, y tiene su bandada. De dónde sale cada cosa, y qué es supuesto, está en [la ficha](referencias/animales.md).
-
-![El palomar, con las palomas en el borde](devlog/98-palomar.jpg)
-
-**El picoteo.** El modelo de la paloma no traía ese movimiento, y el de la gaviota tampoco. Los hicimos nosotros: inclinan el cuerpo sobre las patas, que quedan quietas, bajan el cuello y dan picotazos de a dos o tres.
-
-**Menos triángulos.**
-
-| | Paloma, antes | Paloma, ahora | Gaviota, antes | Gaviota, ahora |
-|---|---|---|---|---|
-| De cerca | 3.500 | 1.800 | 4.500 | 2.200 |
-| A media distancia | 1.000 | 700 | 1.300 | 800 |
-| De lejos | 220 | 190 | 280 | 210 |
-
-Las patas y la cola se achican aparte. Mezcladas con el resto, desaparecían.
-
-### Lo que salió mal
-
-- **Bajaban como en un ascensor.** Las pruebas daban todo bien, y lo vimos recién al mirar una bajada cuadro por cuadro. La cuenta que busca paredes adelante nunca las dejaba perder altura, así que llegaban altas y caían derecho. Ahora bajan en diagonal, y si están muy arriba dan una vuelta planeando. La prueba lo mide: antes, el 90 % de la bajada era casi vertical; ahora, el 0,3 %.
-- **Atravesaban la baranda.** Las que venían del lado del techo cruzaban la reja y los jarrones para llegar a la cornisa. Ahora salen por arriba y entran de frente, desde la calle.
-- **Una no bajaba nunca.** Quería llegar a una cornisa del Fuerte y daba la vuelta por encima del techo de al lado, que es más alto. Apareció en una de cada tres pruebas. Ahora la vuelta la dan del lado de la calle, y si en 12 segundos no pudieron, bajan derecho. Con siete pruebas distintas, cuatro de ellas de diez minutos, bajan todas.
-- **Puntitos blancos en los bordes.** Al lado de una pluma negra, la placa calculaba un color por debajo de cero, y eso terminaba en blanco. Los de la cabeza venían de otro lado: a los animales les estábamos poniendo la luz rojiza que pasa por la piel de la gente. En seis fotos había 168 puntitos, y ahora no hay ninguno. El arreglo vale para todos los animales del juego.
-- **Palomas verdes.** El verde brillante es del cuello, pero el modelo lo llevaba hasta la panza. Además sorteábamos el rojo, el verde y el azul de cada una por separado, y algunas salían verdosas enteras. Ahora se sortea qué tan clara es.
-- **La página dibujaba 4 millones de triángulos,** porque mostraba enteras todas las rejas y puertas de la ciudad. Usa las mismas reglas que el juego, y son 1,2 millones.
-
-### Lo que cuesta
-
-Medido en la página, con ventana, la GTX 1650 y 1920 × 950. Milisegundos por cuadro, dos vueltas de cada una, ida y vuelta. Siempre a 60 cuadros por segundo:
-
-| | Sin aves | 200 palomas y 28 gaviotas | 500 y 60 |
-|---|---|---|---|
-| La placa, en la plaza | 10,1 y 9,0 | 7,9 y 10,4 | 9,5 y 9,6 |
-| La placa, frente a una cornisa con palomas | 9,3 y 8,6 | 9,0 y 8,8 | 9,0 y 8,9 |
-| El hilo de dibujo, en la plaza | 4,8 y 4,8 | 4,6 y 4,7 | 4,7 y 4,6 |
-| El hilo de dibujo, frente a la cornisa | 4,7 y 4,8 | 4,8 y 5,2 | 4,9 y 5,0 |
-| La cuenta de todas las aves | 0,10 a 0,15 | 0,18 a 0,27 | 0,26 a 0,30 |
-
-En la placa no se distingue: dos vueltas iguales varían más que eso. Lo que sí se ve es la cuenta, 0,1 ms con 228 aves y 0,15 con 560. La fila «sin aves» no da cero porque incluye a los vecinos que pasan.
-
-La memoria es un solo bloque de 276 KB para 600 aves, que se pide al cargar. Con el juego andando, la cuenta pide entre 70 y 290 bytes por cuadro. Cuando un ave hace algo por primera vez, el navegador rehace esa función y por unos segundos pide hasta 1.300.
-
-**Lo aprendido:** una prueba solo encuentra lo que uno le pregunta. «Que todas bajen» daba bien, y bajaban en ascensor. Hay que mirar el movimiento cuadro por cuadro, y después convertir lo que se vio en un número.
-
-### En el juego
-
-![Una bandada en el mercado, entre los puestos](devlog/98-mercado.jpg)
-
-| Dónde | Cuántas |
-|---|---|
-| La plaza | 110 palomas |
-| El puerto, abajo del Fuerte | 54 palomas |
-| La costa | 28 gaviotas |
-| El palomar de la quinta | 36 palomas |
-| El matadero | 8 gaviotas |
-
-![La cornisa de la Recova](devlog/98-cornisa.jpg)
-
-**Lo que se agregó al pasarlas:**
-- **Esquivan lo que en la página no estaba:** puestos, barriles, carretas y canastos. El juego los marca en el mapa de las aves al cargar.
-- **De noche duermen.** Las palomas suben a las cornisas, cada bandada a su hora, y se quedan quietas. A la mañana bajan.
-- **Las gaviotas del matadero también van en bandada.** Antes eran cuerpos sueltos que caminaban.
-- **Las que están lejos no se calculan.** Estando en la plaza, las del palomar cuestan cero.
-- **De quién se escapan se mira una sola vez** para gallinas, palomas y gaviotas. Antes lo hacían las gallinas solas.
-- **En el panel, en «Animales»,** se elige cuántas hay, y cada cuánto deciden todas las aves.
+![El camino del pie, una quinta, el pajonal y la barranca con los Recoletos](devlog/98-bajo.jpg)
 
 **Lo que salió mal:**
-- **Al rato casi todas terminaban en los techos.** Hay 120 cornisas y 15 lugares en el piso, y elegían al azar. Ahora, si nadie las corrió, tres de cada cuatro veces bajan a comer. En la plaza pasan el 69 % del tiempo en el piso.
-- **Las lejanas gastaban de más.** El cuerpo de cada una nacía «presente», y el juego las revisaba en todos los cuadros aunque estuvieran a 2 km. Lo encontró la prueba.
-- **Las gaviotas del matadero volaban siempre que uno llegaba.** Dos motivos. El juego creía que los que carnean recién aparecían, y se asustaban: ahora, al que se ve por primera vez se lo cuenta como quieto. Y uno de los lugares donde bajaban quedaba en el medio de la corrida del novillo enlazado, que pasa al galope: ahora bajan a quince metros o más de ahí.
-- **Parecía que no daban sombra.** Sí daban: con el sol a la espalda, cada paloma tapa la suya.
+- **El camino no se veía.** Primero iba por el medio de la franja vacía del plano de c. 1800, a 45 metros de las quintas, y se perdía en el campo. El plano de 1805 lo dibuja pegado a los cercos. Ahí quedó, y los cercos lo marcan.
+- **Crecían totoras adentro de las quintas.** El juego las ponía en toda la tierra baja. Ahora, en lo sembrado, no. También cambia en las quintas de Barracas.
+- **Las dos casas del filo caían en la pendiente,** porque el borde del juego pasa más al oeste que el del plano. Se corrieron 24 y 44 metros tierra adentro.
 
-**Cómo se probó.** `node pruebas/palomas.mjs` mira la plaza veinte segundos con toda la gente, camina y corre por el medio de cada bandada, y hace pasar una noche y una mañana. Ninguna quedó parada adentro de algo. Caminando se fue 1 bandada de 8; corriendo, las 8. De noche, las 164 de la plaza y el puerto estaban en los techos.
-
-**Velocidad.** Las aves cuestan unos 0,3 ms por cuadro, entre un 3 y un 4 %. Se midió en una sola carga, con aves y sin aves seis veces cada una, intercaladas. Ventana de 1920 × 950, a la mañana y en calidad alta. Va el valor del medio:
-
-| | Sin aves | Con 236 |
-|---|---|---|
-| Frente al Cabildo, cuadros por segundo | 110,6 | 106,3 |
-| El mercado, cuadros por segundo | 66,0 | 63,5 |
-| Frente al Cabildo, mover animales y gente | 0,98 ms | 1,24 ms |
-| El mercado, mover animales y gente | 1,52 ms | 1,90 ms |
-
-También se comparó con el `main` de antes, dos vueltas de cada uno:
-
-| Cuadros por segundo | Antes | Ahora |
-|---|---|---|
-| El mercado | 63,8 y 67,2 | 75,6 y 71,6 |
-| Frente al Cabildo | 109,1 y 100,0 | 76,0 y 98,5 |
-| La playa | 134,7 y 120,0 | 142,8 y 130,6 |
-
-El 76 del Cabildo fue una vuelta mala entera, también en lo que no tiene que ver con las aves: por eso se hizo la otra medición. Dos vueltas iguales varían más que lo que cuestan las aves. El juego tarda lo mismo en cargar: 49,6 y 52,8 segundos antes, 54,1 y 47,6 ahora.
-
-La cuenta de las aves, con 236, tarda 0,07 ms por cuadro y pide unos 170 bytes. `fauna.bin` pesa 0,2 MB menos, porque ya no lleva el vuelo viejo, y el mapa de techos suma 0,1.
+**Lo que cuesta,** contado sin placa de video: los triángulos de las casas del campo pasan de 606.652 a 611.764 (0,8 % más) y las plantas, de 205.293 a 206.455. `pruebas/huecos.mjs` y `pruebas/alas.mjs` (197 casas de varias alas) no encuentran huecos. En el juego entero se camina por el camino, una bajada y el filo sin errores. Falta medir los cuadros por segundo con placa de video.
 
 ## 99. Los negocios, desde la calle
 
@@ -2467,3 +2378,154 @@ Con la tuna no se nota diferencia. Con la pita, en el peor lugar, es un cuarto d
 La primera versión de esa página no se entendía. Tenía tres cercos, una casilla que decía "catalejo" y ninguna pista de qué mirar. Facundo: "no me doy cuenta qué mirar". Una página de prueba tiene que decir arriba de todo qué hay que mirar y qué tendría que pasar.
 
 A Facundo le gustó: "está perfecto, metelo". Entró al juego el 2/1/2027.
+
+## 101. Calles de árboles
+
+Los planos de 1805 y de 1814 dibujan hileras de árboles en la calle Larga de Barracas, en una calle que va de ahí al Riachuelo y en tres quintas grandes. En el juego no había ninguna. Ahora están las cinco: 467 árboles.
+
+![Cada una en el plano y en el mapa del juego. En rojo, lo nuevo](devlog/101-plano.jpg)
+
+![La calle Larga, la quinta de la doble hilera, la de las cuatro calles y la del Riachuelo](devlog/101-arboledas.jpg)
+
+**Cómo está hecho.** Cada una es una línea en `ARBOLEDAS`, en `mundo/mapa/mapa.js`, con la especie y cada cuántos metros va un árbol. No hay modelos nuevos: son el naranjo y el sauce que ya estaban. Los árboles no van donde hay una casa, un camino o agua. Las fuentes y lo supuesto, sobre todo qué árboles eran, en [arboledas.md](referencias/arboledas.md). Se mira en [/prototipos/arboledas.html](../prototipos/arboledas.html).
+
+**Lo que salió mal:**
+- **Con las hileras solas no parecía una calle.** Era un pastizal con árboles a los lados. Se agregó la huella por el medio, y se partieron los sembrados que la cruzaban.
+- **En la calle Larga los sauces caían sobre el cerco de tuna.** Se acercaron un metro y medio al camino.
+
+**Lo que cuesta,** contado sin placa de video y comparado con el capítulo 98: las plantas pasan de 206.455 a 207.816 y los triángulos de las casas, de 611.764 a 612.410. Las pruebas de paredes no encuentran huecos. En el juego entero se camina por tres de ellas sin errores. Falta medir los cuadros por segundo con placa de video.
+
+## 102. El nombre, y las fotos mientras carga
+
+Facundo: "el juego quiero q se llame La Reconquista: Buenos Aires 1806. y que durante el loading pasen varias imagenes que tengamos prerenderizadas con super buena calidad: del cabildo de noche. del campo al atardecer, gallinas, etc". Las mismas fotos van en el README.
+
+**El nombre** cambió en la pestaña, en la pantalla de carga, arriba a la izquierda al jugar, en el README y en los documentos. La dirección de la página y la del repo siguen igual.
+
+![La pantalla de carga, en el juego](devlog/102-pantalla.jpg)
+
+**Cómo quedó la pantalla.** Una foto a pantalla completa, que se acerca muy despacio y cada seis segundos y medio se funde con la que sigue. Abajo, el nombre, qué se está haciendo ahora, qué muestra la foto, y una línea que se llena. Se fue la lista de once pasos, que tapaba media foto: se lee solo el que va. Cada visita empieza por la foto que sigue a la última que se vio.
+
+**El título es un dibujo de 22 KB** (`prototipos/taller/titulo.mjs`), hecho con IM Fell DW Pica, una letra de imprenta antigua. Así se ve desde el primer instante, sin esperar a que baje la letra.
+
+![Las trece](devlog/102-trece.jpg)
+
+**De dónde salen las fotos.** Del juego, en serio: `pruebas/postales.mjs` lo abre en Chrome, pone la cámara en el lugar y a la hora, sube todos los ajustes por encima de lo que se usa jugando y guarda cada foto a 3840 × 2160. De cada lugar saca varias tomas, porque la gente y los animales se mueven, y se elige una. No se retocan. A cuatro se les recortó un borde.
+
+Para llegar a trece se probaron más de cien encuadres en chico. La mejor fue suerte: en la segunda toma del Cabildo pasó un vecino con el farol por delante de la cámara. Esa es la tapa del README. En la pantalla de carga el título le caía justo encima, así que ahí va otra toma, sin nadie.
+
+**Lo que salió mal.**
+- Muchos lugares que andan bien caminando no aguantan una foto quieta: la pata de una vaca carneada en primer plano, una totora que de tan cerca parecía un ladrillo, un terrón como un papel doblado. Esas tres se arreglaron recortando.
+- El fogón de Miserere quedó afuera: hay una calavera de vaca apoyada en la olla. Está así en el juego.
+- También quedaron afuera el rancho con huerta (salía de espaldas) y la vereda norte de noche (demasiado oscura).
+- Las tomas grandes pesan 16 MB cada una y no pasaban de una vez de Chrome a Node, que corta los mensajes de más de 4 MB. Van en pedazos de 2 MB.
+- La prueba de la carga leía la lista de pasos de la pantalla. Como ya no está, ahora se los pide al programa. Esa prueba no se volvió a correr.
+
+**Lo que pesa.** Cada foto va en dos tamaños: 2560 de ancho para pantallas grandes (de 110 a 465 KB) y 1920 para el resto (de 75 a 271 KB). Se baja solo la que se está por ver. Las del README son otras, de 1600.
+
+**No se midió** si la carga tarda más que antes: Facundo pidió meterlo sin medir.
+
+## 103. Palomas y gaviotas en bandada
+
+Facundo pidió llevar lo de las gallinas a las aves que vuelan: muchas palomas por la plaza y el puerto, gaviotas cerca del río, y un palomar en una quinta. Está en [una página aparte](../prototipos/palomas.html), con la plaza, los techos y la playa del juego. La probó, dijo «está excelente, metelo al juego», y reemplazan a las palomas y gaviotas que había. Primero va el prototipo; cómo pasaron al juego, al final.
+
+![Una bandada en la plaza, cuando se levanta, en el aire y posada en la cornisa de la Recova](devlog/103-palomas.jpg)
+
+**Cómo se portan.** Si uno camina, las palomas se corren. Si corre, se va toda la bandada, da unas vueltas y baja en otro lado: en el piso, en una cornisa o en un techo. Las gaviotas andan más separadas y no dejan llegar tan cerca. Cada tanto se levantan solas. De 12 bandadas que se cruzaron caminando, se fue una o ninguna; corriendo, las 12.
+
+**Cómo saben dónde posarse.** Un programa (`npm run aves`) mira la plaza desde arriba, cada medio metro, y guarda qué tan alto es todo y 283 cornisas y techos donde entra una bandada. Tarda 17 segundos, una sola vez, y el archivo pesa 114 KB. Con ese mapa esquivan los edificios sin que el juego tenga que calcular choques.
+
+![Un rato de vuelos, desde arriba. Cada color es una bandada](devlog/103-desde-arriba.png)
+
+**El palomar.** Es una torre redonda, blanqueada, de dos cuerpos y con puerta de arco bajo. Está en una quinta del oeste, lejos de la casa, y tiene su bandada. De dónde sale cada cosa, y qué es supuesto, está en [la ficha](referencias/animales.md).
+
+![El palomar, con las palomas en el borde](devlog/103-palomar.jpg)
+
+**El picoteo.** El modelo de la paloma no traía ese movimiento, y el de la gaviota tampoco. Los hicimos nosotros: inclinan el cuerpo sobre las patas, que quedan quietas, bajan el cuello y dan picotazos de a dos o tres.
+
+**Menos triángulos.**
+
+| | Paloma, antes | Paloma, ahora | Gaviota, antes | Gaviota, ahora |
+|---|---|---|---|---|
+| De cerca | 3.500 | 1.800 | 4.500 | 2.200 |
+| A media distancia | 1.000 | 700 | 1.300 | 800 |
+| De lejos | 220 | 190 | 280 | 210 |
+
+Las patas y la cola se achican aparte. Mezcladas con el resto, desaparecían.
+
+### Lo que salió mal
+
+- **Bajaban como en un ascensor.** Las pruebas daban todo bien, y lo vimos recién al mirar una bajada cuadro por cuadro. La cuenta que busca paredes adelante nunca las dejaba perder altura, así que llegaban altas y caían derecho. Ahora bajan en diagonal, y si están muy arriba dan una vuelta planeando. La prueba lo mide: antes, el 90 % de la bajada era casi vertical; ahora, el 0,3 %.
+- **Atravesaban la baranda.** Las que venían del lado del techo cruzaban la reja y los jarrones para llegar a la cornisa. Ahora salen por arriba y entran de frente, desde la calle.
+- **Una no bajaba nunca.** Quería llegar a una cornisa del Fuerte y daba la vuelta por encima del techo de al lado, que es más alto. Apareció en una de cada tres pruebas. Ahora la vuelta la dan del lado de la calle, y si en 12 segundos no pudieron, bajan derecho. Con siete pruebas distintas, cuatro de ellas de diez minutos, bajan todas.
+- **Puntitos blancos en los bordes.** Al lado de una pluma negra, la placa calculaba un color por debajo de cero, y eso terminaba en blanco. Los de la cabeza venían de otro lado: a los animales les estábamos poniendo la luz rojiza que pasa por la piel de la gente. En seis fotos había 168 puntitos, y ahora no hay ninguno. El arreglo vale para todos los animales del juego.
+- **Palomas verdes.** El verde brillante es del cuello, pero el modelo lo llevaba hasta la panza. Además sorteábamos el rojo, el verde y el azul de cada una por separado, y algunas salían verdosas enteras. Ahora se sortea qué tan clara es.
+- **La página dibujaba 4 millones de triángulos,** porque mostraba enteras todas las rejas y puertas de la ciudad. Usa las mismas reglas que el juego, y son 1,2 millones.
+
+### Lo que cuesta
+
+Medido en la página, con ventana, la GTX 1650 y 1920 × 950. Milisegundos por cuadro, dos vueltas de cada una, ida y vuelta. Siempre a 60 cuadros por segundo:
+
+| | Sin aves | 200 palomas y 28 gaviotas | 500 y 60 |
+|---|---|---|---|
+| La placa, en la plaza | 10,1 y 9,0 | 7,9 y 10,4 | 9,5 y 9,6 |
+| La placa, frente a una cornisa con palomas | 9,3 y 8,6 | 9,0 y 8,8 | 9,0 y 8,9 |
+| El hilo de dibujo, en la plaza | 4,8 y 4,8 | 4,6 y 4,7 | 4,7 y 4,6 |
+| El hilo de dibujo, frente a la cornisa | 4,7 y 4,8 | 4,8 y 5,2 | 4,9 y 5,0 |
+| La cuenta de todas las aves | 0,10 a 0,15 | 0,18 a 0,27 | 0,26 a 0,30 |
+
+En la placa no se distingue: dos vueltas iguales varían más que eso. Lo que sí se ve es la cuenta, 0,1 ms con 228 aves y 0,15 con 560. La fila «sin aves» no da cero porque incluye a los vecinos que pasan.
+
+La memoria es un solo bloque de 276 KB para 600 aves, que se pide al cargar. Con el juego andando, la cuenta pide entre 70 y 290 bytes por cuadro. Cuando un ave hace algo por primera vez, el navegador rehace esa función y por unos segundos pide hasta 1.300.
+
+**Lo aprendido:** una prueba solo encuentra lo que uno le pregunta. «Que todas bajen» daba bien, y bajaban en ascensor. Hay que mirar el movimiento cuadro por cuadro, y después convertir lo que se vio en un número.
+
+### En el juego
+
+![Una bandada en el mercado, entre los puestos](devlog/103-mercado.jpg)
+
+| Dónde | Cuántas |
+|---|---|
+| La plaza | 110 palomas |
+| El puerto, abajo del Fuerte | 54 palomas |
+| La costa | 28 gaviotas |
+| El palomar de la quinta | 36 palomas |
+| El matadero | 8 gaviotas |
+
+![La cornisa de la Recova](devlog/103-cornisa.jpg)
+
+**Lo que se agregó al pasarlas:**
+- **Esquivan lo que en la página no estaba:** puestos, barriles, carretas y canastos. El juego los marca en el mapa de las aves al cargar.
+- **De noche duermen.** Las palomas suben a las cornisas, cada bandada a su hora, y se quedan quietas. A la mañana bajan.
+- **Las gaviotas del matadero también van en bandada.** Antes eran cuerpos sueltos que caminaban.
+- **Las que están lejos no se calculan.** Estando en la plaza, las del palomar cuestan cero.
+- **De quién se escapan se mira una sola vez** para gallinas, palomas y gaviotas. Antes lo hacían las gallinas solas.
+- **En el panel, en «Animales»,** se elige cuántas hay, y cada cuánto deciden todas las aves.
+
+**Lo que salió mal:**
+- **Al rato casi todas terminaban en los techos.** Hay 120 cornisas y 15 lugares en el piso, y elegían al azar. Ahora, si nadie las corrió, tres de cada cuatro veces bajan a comer. En la plaza pasan el 69 % del tiempo en el piso.
+- **Las lejanas gastaban de más.** El cuerpo de cada una nacía «presente», y el juego las revisaba en todos los cuadros aunque estuvieran a 2 km. Lo encontró la prueba.
+- **Las gaviotas del matadero volaban siempre que uno llegaba.** Dos motivos. El juego creía que los que carnean recién aparecían, y se asustaban: ahora, al que se ve por primera vez se lo cuenta como quieto. Y uno de los lugares donde bajaban quedaba en el medio de la corrida del novillo enlazado, que pasa al galope: ahora bajan a quince metros o más de ahí.
+- **Parecía que no daban sombra.** Sí daban: con el sol a la espalda, cada paloma tapa la suya.
+
+**Cómo se probó.** `node pruebas/palomas.mjs` mira la plaza veinte segundos con toda la gente, camina y corre por el medio de cada bandada, y hace pasar una noche y una mañana. Ninguna quedó parada adentro de algo. Caminando se fue 1 bandada de 8; corriendo, las 8. De noche, las 164 de la plaza y el puerto estaban en los techos.
+
+**Velocidad.** Las aves cuestan unos 0,3 ms por cuadro, entre un 3 y un 4 %. Se midió en una sola carga, con aves y sin aves seis veces cada una, intercaladas. Ventana de 1920 × 950, a la mañana y en calidad alta. Va el valor del medio:
+
+| | Sin aves | Con 236 |
+|---|---|---|
+| Frente al Cabildo, cuadros por segundo | 110,6 | 106,3 |
+| El mercado, cuadros por segundo | 66,0 | 63,5 |
+| Frente al Cabildo, mover animales y gente | 0,98 ms | 1,24 ms |
+| El mercado, mover animales y gente | 1,52 ms | 1,90 ms |
+
+También se comparó con el `main` de antes, dos vueltas de cada uno:
+
+| Cuadros por segundo | Antes | Ahora |
+|---|---|---|
+| El mercado | 63,8 y 67,2 | 75,6 y 71,6 |
+| Frente al Cabildo | 109,1 y 100,0 | 76,0 y 98,5 |
+| La playa | 134,7 y 120,0 | 142,8 y 130,6 |
+
+El 76 del Cabildo fue una vuelta mala entera, también en lo que no tiene que ver con las aves: por eso se hizo la otra medición. Dos vueltas iguales varían más que lo que cuestan las aves. El juego tarda lo mismo en cargar: 49,6 y 52,8 segundos antes, 54,1 y 47,6 ahora.
+
+La cuenta de las aves, con 236, tarda 0,07 ms por cuadro y pide unos 170 bytes. `fauna.bin` pesa 0,2 MB menos, porque ya no lleva el vuelo viejo, y el mapa de techos suma 0,1.
