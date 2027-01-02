@@ -163,7 +163,7 @@ export const SONIDOS = [
   { id: 'chifla', g: 'gente', voz: 1, n: 'Silbido y "¡oh!" del boyero', forma: 'golpe', tomas: 4, seg: 1.5, cuando: 'El que lleva la carreta', seguro: 'PROBABLE', busca: ['herding whistle single', 'cattle driver shout'] },
   { id: 'chicos', g: 'gente', voz: 1, n: 'Chicos que juegan, lejos', forma: 'golpe', tomas: 2, seg: 12, cuando: 'Huecos y barrios, a la tarde', seguro: 'SUPUESTO', busca: ['children playing distant no traffic'] },
   { id: 'pregon', g: 'gente', voz: 1, n: 'Pregones', forma: 'golpe', tomas: 6, seg: 4, cuando: 'Mazamorrera, velero, aguatero', seguro: 'SEGURO que los había; no hay grabación posible de 1806: hay que grabarlos', busca: [] },
-  { id: 'candombe', g: 'gente', voz: 1, n: 'Tambores de candombe, lejos', forma: 'golpe', tomas: 1, seg: 60, cuando: 'Los domingos, en el sur', seguro: 'PROBABLE: falta una fuente más cercana (plaza-y-comercio.md)', busca: ['candombe drums', 'tambores candombe llamada'] },
+  { id: 'candombe', g: 'gente', n: 'Tambores de candombe', forma: 'vuelta', tomas: 1, seg: 40, cuando: 'Al atardecer y a la noche, en el barrio del Tambor', seguro: 'SUPUESTO: son tambores uruguayos de ahora. Cómo sonaban en 1806 no se sabe (candombe.md)', busca: ['candombe drums', 'tambores candombe llamada'] },
   // ---------- milicia ----------
   { id: 'cañon', g: 'milicia', n: 'Cañonazo lejano', forma: 'golpe', tomas: 2, seg: 8, cuando: 'El Fuerte, si entra en la historia. Hoy no suena', seguro: 'PROBABLE', busca: ['cannon shot distant black powder'] },
   { id: 'tambor', g: 'milicia', n: 'Tambor de guardia', forma: 'golpe', tomas: 2, seg: 10, cuando: 'El relevo en el Fuerte. Hoy no suena', seguro: 'PROBABLE', busca: ['military field drum roll marching historic'] },
