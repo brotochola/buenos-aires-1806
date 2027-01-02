@@ -9,7 +9,7 @@ import { ponerTropas } from './tropas.js';
 import { enLaCorrida } from './enlazada.js';
 import { ponerTaba, enCancha } from './taba.js';
 import { cede } from '../../src/dibujo/detalle.js';
-import { pedazo, LADO, RANCHO, parcelaEn, enCasa, hechoEnPlaza, delCasco } from './campo.js';
+import { pedazo, LADO, RANCHO, parcelaEn, enCasa, enOmbu, hechoEnPlaza, delCasco } from './campo.js';
 const VE = 215; // de ahi para afuera nadie se dibuja
 // cuantos cuerpos hay de cada animal. Los de corral caminan sueltos (mundo/animales/sueltos.js): cuantos metros se alejan y que hacen parados
 const CUERPOS = { vaca: 13, ternero: 5, toro: 2, buey: 10, caballo: 9, oveja: 9, chancho_lanudo: 6, perro: 3, perrito: 2, garza_mora: 3 }, CORRAL = { pavo: [3, 3, 'picotea'], pato: [5, 2, 'picotea'], gaviota: [8, 5, 'quieto'] }, TIPOS = [...Object.keys(CUERPOS), ...Object.keys(CORRAL)];
@@ -20,7 +20,7 @@ export async function ponerHabitantes({ esc, V, halo, avisa, ladra }) {
   // ---------- quietos: cada pedazo de 128 m dice que hay en el, siempre lo mismo ----------
   const sitios = new Map(); function sitiosDe(i, j) {
     const k = i + ',' + j; let L = sitios.get(k); if (L) return L; L = vacio(); sitios.set(k, L); if (sitios.size > 400) sitios.delete(sitios.keys().next().value);
-    const q = pedazo(i, j), x0 = i * LADO, z0 = j * LADO, h = n => H2(i, j, 900 + n), sirve = (x, z, r = 2) => !hechoEnPlaza(x, z) && aLaVia(x, z) > r && cauce(x, z) < .2 && suelo(x, z) > -6 && !enCasa(x, z, 2) && !enLaCorrida(x, z) && !enCancha(x, z, 3);
+    const q = pedazo(i, j), x0 = i * LADO, z0 = j * LADO, h = n => H2(i, j, 900 + n), sirve = (x, z, r = 2) => !hechoEnPlaza(x, z) && aLaVia(x, z) > r && cauce(x, z) < .2 && suelo(x, z) > -6 && !enCasa(x, z, 2) && !enLaCorrida(x, z) && !enCancha(x, z, 3) && !enOmbu(x, z, 5.5);
     const pasta = (x, z) => { const p = parcelaEn(x, z); return !p || p.cul === 'pasto' || p.cul === 'rastrojo' || p.cul === 'alfalfa'; };
     if (z0 < -1500 && h(0) < (z0 < -2400 ? .55 : .3)) { const cx = x0 + h(1) * LADO, cz = z0 + h(2) * LADO, n = 3 + Math.floor(h(3) * 7), m = h(4), ovejas = m > .86 && z0 < -2400 /* cerca de la ciudad habia pocas: Vidal, p. 72 */, vacas = m < .68; for (let e = 0; e < n; e++) { const a = H2(e, i, j) * 6.28, d = 3 + H2(e, j, i) * (ovejas ? 11 : 26), t = ovejas ? 'oveja' : !vacas ? 'caballo' : !e && n > 6 ? 'toro' : H2(e, i, 5) < .24 ? 'ternero' : 'vaca', x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (sirve(x, z, 4) && pasta(x, z) && !banado(x, z)) L[t].push([x, z, H2(e, i, 7) * 6.28, H2(e, j, 8)]); } }
     // una garza en la orilla de cada laguna, y alguna en el bajo
