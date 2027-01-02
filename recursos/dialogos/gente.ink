@@ -1,9 +1,12 @@
+// Lo que ya se le preguntó a cada uno queda en su memoria corta (src/pagina/memoria.js): ya(n) mira y marca(n) anota.
 // CUALQUIERA. El que no tiene archivo propio usa éste. Las frases salen de personas.js según quién es:
 // oficio, genio, de dónde viene, qué le toca hacer ahora y el último chisme que corre.
 EXTERNAL veces()
 EXTERNAL momento()
 EXTERNAL conoce(quien)
 EXTERNAL sabe(dato)
+EXTERNAL ya(cual)
+EXTERNAL marca(cual)
 VAR saludo = ""
 VAR nombre = ""
 VAR dice_nombre = ""
@@ -29,19 +32,23 @@ VAR busca_anselmo = ""
 -> charla
 
 === charla ===
-* [¿Cómo se llama?]
+* {not ya(0)} [¿Cómo se llama?]
+    ~ marca(0)
     {dice_nombre} #nombre
     ~ confianza++
     -> charla
-* [¿A qué se dedica?]
+* {not ya(1)} [¿A qué se dedica?]
+    ~ marca(1)
     {oficio} #nota:oficio
     ~ confianza++
     -> charla
-* {confianza > 1} [¿Y le alcanza con eso?]
+* {confianza > 1 && not ya(2)} [¿Y le alcanza con eso?]
+    ~ marca(2)
     {oficio2}
     ~ confianza++
     -> charla
-* {confianza > 0} [¿Es de acá?]
+* {confianza > 0 && not ya(3)} [¿Es de acá?]
+    ~ marca(3)
     {origen}
     ~ confianza++
     -> charla

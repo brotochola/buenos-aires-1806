@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Lo que dicen los vecinos</title>
+<link rel="stylesheet" href="panel.css">
+<style>
+  @font-face { font-family: Alegreya; font-weight: 700; src: url(../recursos/fuentes/alegreya-700.woff2) }
+  #carga { position: fixed; inset: 0; display: grid; place-items: center; font-size: 18px; color: #3a2f22 }
+  #panel { z-index: 3 } #panel h2 { font-size: 14px; margin: 14px 0 4px } #fecha { font: 700 20px/1.2 Alegreya, serif; margin: 6px 0 2px } #hoy { color: #cdbfa8; margin: 0 0 6px; min-height: 40px }
+  #panel #dia { width: 100%; margin: 4px 0 } .fila { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px } .fila.dos { grid-template-columns: 1fr 1fr } .fila button { padding: 4px 2px !important; font-size: 13px !important }
+  #cerca { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); padding: 7px 16px; background: #241c14d9; border-radius: 8px; pointer-events: none } body.charlando #cerca, body.charlando #panel { visibility: hidden }
+  #saber { max-height: 190px; overflow: auto; font-size: 12.5px; margin: 0; padding: 0; list-style: none } #saber li { padding: 2px 0; border-bottom: 1px solid #ffffff14 } #saber b { color: #b9e3a0 } #saber i { color: #ffb38f } #saber s { text-decoration: none; color: #8f8370 }
+  /* la charla, igual que en el juego (index.html) */
+  button { font: inherit } #charla{position:fixed;inset:0;z-index:4;visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}#charla.on{visibility:visible;opacity:1;transition:opacity .35s}
+  #charla::after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(#0b070500,#0b0705bf 60%,#0b0705e6);z-index:-1}
+  #ch-dice{position:absolute;left:50%;top:5.5%;transform:translateX(-50%);width:min(860px,calc(100vw - 36px));margin:0;text-align:center;text-wrap:balance;font:700 clamp(23px,2.7vw,36px)/1.24 Alegreya,Georgia,serif;color:var(--voz,#ffd98a);text-shadow:-2px -2px 0 #140b06,2px -2px 0 #140b06,-2px 2px 0 #140b06,2px 2px 0 #140b06,0 3px 14px #000a;opacity:0}
+  #ch-dice.on{opacity:1}#ch-dice.yo{top:auto;bottom:21%;color:#fff8ea;font-size:clamp(21px,2.2vw,30px)}
+  #ch-abajo{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(860px,100vw);padding:0 18px 22px;max-height:46%;display:flex;flex-direction:column}
+  #ch-quien{color:var(--voz);font:700 17px/1.2 system-ui,sans-serif;min-height:21px;margin:0 0 6px 10px}#ch-op{display:flex;flex-direction:column;overflow:auto;min-height:0}
+  #ch-op button{flex:none;text-align:left;background:none;border:0;padding:5px 10px;min-height:36px;color:#d9c9ac;font:500 clamp(17px,1.5vw,20px)/1.25 system-ui,sans-serif}#ch-op button.ya{background:#ffd98a;color:#2a1d14}
+  #ch-mas{position:absolute;right:26px;bottom:24px;color:#d9c9ac;margin:0}#ch-nota{position:absolute;left:22px;top:20px;margin:0;background:#1d130cd9;padding:7px 13px;opacity:0;transition:opacity .3s}#ch-nota.on{opacity:1}
+  #libreta{width:min(760px,90vw);max-height:80vh;background:#efe3c8;color:#2a1d14;border:0;padding:22px 28px}#libreta h2{margin:0}#libreta h3{margin:14px 0 2px}#libreta p,#libreta ul{margin:2px 0}#libreta button{margin:14px 8px 0 0}
+</style>
+<div id="carga">Juntando a los vecinos…</div>
+<div id="cerca" hidden></div>
+<div id="panel" hidden>
+  <h1>Lo que dicen los vecinos</h1>
+  <nav><a href="./">Todos los prototipos</a></nav>
+  <p id="fecha"></p><p id="hoy"></p>
+  <input type="range" id="dia" min="0" max="62" step="1" aria-label="Día">
+  <div class="fila" id="momentos"></div>
+  <div class="fila dos" style="margin-top:5px"><button type="button" id="antes">Día anterior</button><button type="button" id="despues">Día siguiente</button></div>
+  <h2 id="de">Quién sabe qué</h2>
+  <ul id="saber"></ul>
+  <div class="fila dos" style="margin-top:8px"><button type="button" id="notas">Libreta (L)</button><button type="button" id="olvida">Que se olviden</button></div>
+  <table id="datos"></table>
+  <p id="ayuda">W A S D para caminar, arrastrá para mirar. Acercate a dos que están juntos para leer lo que conversan. Con E le hablás al que tenés enfrente. La tecla H esconde este panel.</p>
+</div>
+<div id="charla"><p id="ch-dice" aria-live="polite"></p><p id="ch-nota">Anotado en la libreta</p><div id="ch-abajo"><p id="ch-quien"></p><div id="ch-op" role="group" aria-label="Qué contestar"></div></div><p id="ch-mas" hidden>Clic o Espacio</p></div>
+<dialog id="libreta" aria-labelledby="lb-t"><header><h2 id="lb-t">Libreta</h2><span id="lb-fecha"></span></header><div id="lb-lista"></div><footer><button id="lb-cerrar" type="button" autofocus>Cerrar</button></footer></dialog>
+<script>self.PARTIDA = 'prueba-charlas'; /* para no pisar la partida del juego */</script>
+<script type="module" src="ver_charlas.js"></script>
+</html>

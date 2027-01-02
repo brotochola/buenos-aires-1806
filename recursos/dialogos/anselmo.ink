@@ -1,4 +1,5 @@
 // DON ANSELMO ARRIETA. Comerciante de Cádiz. El comercio libre de los ingleses lo arruina. En secreto pone plata para echarlos.
+EXTERNAL ocupada()
 EXTERNAL veces()
 EXTERNAL momento()
 EXTERNAL sabe(dato)
@@ -24,13 +25,18 @@ VAR trato = 0
     ~ trato++
     -> charla
 * [Lindo chaleco.]
-    Seda de Valencia. El último que entró antes de que estos señores abrieran el puerto a cualquiera.
+    Seda de Valencia. {ocupada(): El último que entró antes de que estos señores abrieran el puerto a cualquiera.|El último que entró. Con la guerra, la seda viaja menos que los rumores.}
     ~ trato++
     -> charla
 * [¿Cómo van los negocios?]
-    ¿Negocios? Los ingleses han bajado los derechos y han llenado la ciudad de telas baratas.
-    Treinta años comprándole a Cádiz, y ahora cualquier marinero vende percal en una esquina.
-    A mí no me venció un ejército. Me venció una liquidación. #nota:El comercio libre de los ingleses lo está fundiendo.
+    {ocupada():
+        ¿Negocios? Los ingleses han bajado los derechos y han llenado la ciudad de telas baratas.
+        Treinta años comprándole a Cádiz, y ahora cualquier marinero vende percal en una esquina.
+        A mí no me venció un ejército. Me venció una liquidación. #nota:El comercio libre de los ingleses lo está fundiendo.
+    - else:
+        Tengo un barco que salió de Cádiz en enero, con mis paños. O se demoró, o lo usan de alfombra en Londres.
+        Rezo por él todas las noches. Por el barco. El capitán está asegurado. #nota:Espera un barco de Cádiz con sus paños. Salió en enero.
+    }
     ~ trato++
     -> charla
 * {sabe("recado") && not sabe("recado_dado")} [Ramón le manda decir que la yunta está lista.]
@@ -44,13 +50,13 @@ VAR trato = 0
     -> favor
 * {sabe("recado_dado")} [¿Por qué arriesga su plata en esto?]
     Porque un hombre que sólo cuida su plata termina sin las dos cosas: sin plata y sin nada que contar.
-    Y porque los odio. Eso también ayuda. #nota:Pone plata en secreto para echar a los ingleses.
+    Y porque los odio. Eso también ayuda. #nota:Puso plata en secreto para echar a los ingleses.
     -> charla
 + [{momento() == 2: ¿Descansando?|¿Qué lo trae por la plaza?}]
     {momento():
     - 0: Misa primero, cuentas después. A media mañana me encuentra bajo la Recova, donde se cierran los tratos.
     - 1: Se compra, se vende, se mira quién saluda a quién. Hoy lo último es lo que más rinde.
-    - else: Oigo. A esta hora la gente se afloja y dice cuánto pagó de verdad. De noche no salgo: con patrullas en la calle, un comerciante duerme en su casa.
+    - else: Oigo. A esta hora la gente se afloja y dice cuánto pagó de verdad. De noche no salgo: {ocupada(): con patrullas en la calle|con una bolsa encima}, un comerciante duerme en su casa.
     }
     -> charla
 + [Me tengo que ir. #chau]
@@ -77,7 +83,11 @@ VAR trato = 0
 === la_firma ===
 ¿La tasaron? ¿Quién la mandó a…?
 Usted. Fue usted.
-- (dura) Un papel del Cabildo. Bajo gobierno inglés. ¿Y qué valor tiene hoy un papel del Cabildo? Que espere. #nota:Se niega a firmar. Dice que un papel del Cabildo no vale nada con los ingleses mandando.
+- (dura) {ocupada():
+        Un papel del Cabildo. Bajo gobierno inglés. ¿Y qué valor tiene hoy un papel del Cabildo? Que espere. #nota:Se niega a firmar. Dice que un papel del Cabildo no vale nada con los ingleses mandando.
+    - else:
+        Un papel del Cabildo. El Cabildo me debe a mí cuarenta varas de paño. Cuando me paguen, leo sus papeles. Que espere. #nota:Se niega a firmar. Dice que el Cabildo le debe plata a él.
+    }
 * {sabe("recado_dado")} [El mismo que el de sus conjurados. O valen los dos, o ninguno.]
     -> favor
 * [Tiene que aceptar ese precio.]

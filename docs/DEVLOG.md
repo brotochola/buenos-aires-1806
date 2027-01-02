@@ -3227,3 +3227,51 @@ Facundo pidió gente tocando tambores de candombe en el barrio donde se hacía, 
 **Lo que se probó.** `pruebas/candombe.mjs`, en el juego: cuándo están, que la mano esté en el cuero en cada golpe, que sean sólidos, que contesten y que en el patio no haya árboles. `pruebas/sonido.mjs`: que el sonido entre donde va el reloj, que lo siga y que vuelva si el juego salta.
 
 **Dónde verlo suelto:** en `prototipos/candombe.html`, también en cámara lenta y con sonido.
+
+## 119. Los vecinos hablan de lo que pasa ese día
+
+Facundo pidió (2/1/2027) que los vecinos conversen entre ellos y que el texto se lea encima al acercarse; que hablen de lo que pasaba de verdad ese día; que las preguntas que uno les hace y las respuestas vayan con eso; que no todos sepan todo; y que se acuerden de lo que hablaron con uno y de lo que pasó en sus vidas. Todo sin darle trabajo al recolector de basura y sin pesar.
+
+![Dos vecinos conversan en la plaza](devlog/119-plaza.jpg)
+
+**El juego ahora empieza el 18 de junio de 1806,** una semana antes del desembarco. Antes empezaba con los ingleses adentro, así que hubo que revisar todo lo que ya decían las personas del juego. Lo que nombra a los ingleses ahora mira la fecha. Las partidas guardadas empiezan de nuevo desde ese día; la vieja queda guardada aparte.
+
+**Qué hay escrito.**
+- **40 hechos,** del rumor de velas a la rendición, con el día y el momento en que pasó cada uno. Qué es dato y qué es supuesto, con las fuentes, está en [dia-a-dia.md](referencias/dia-a-dia.md).
+- **124 conversaciones** de dos o tres renglones. Cada una dice entre qué días vale, quiénes la pueden tener y qué tienen que saber.
+- **16 vidas** que avanzan con los días: el hijo en la milicia, la vaca que aparece en el corral inglés. Son inventadas.
+
+**Quién sabe qué.** Cada hecho sale de un lugar: el río, el Cabildo, el campo. El que está ahí se entera primero, y a los demás les llega horas o días después, o nunca. Algunos lo saben mal ("son cien velas") y otros lo contestan con lo que creen. No se guarda nada de eso: sale de una cuenta con el número de la persona y el del hecho, que siempre da lo mismo.
+
+**Qué puede preguntar uno.** Hasta tres preguntas por persona, de lo que se habla ese día y de lo que uno alcanzó a oír en la calle. Si uno sabe algo que el otro no, se lo puede contar, y queda enterado.
+
+**La memoria.** Cada vecino guarda 24 bytes: cuántas veces hablaron, qué le preguntaron, qué dijo sin estar seguro, hasta dónde contó su vida y qué día fue la última vez. Si contó mal una noticia y después se enteró, se corrige.
+
+**El prototipo** es [charlas.html](../prototipos/charlas.html): doce vecinos y una barra para cambiar el día.
+
+![El prototipo, con el panel de quién sabe qué](devlog/119-prototipo.jpg)
+
+**Números,** en la máquina de la nube, sin placa de video:
+
+| Qué | Cuánto |
+|---|---|
+| Todos los textos, horneados | 55,4 KB |
+| Elegir de qué habla un par | entre 1,1 y 1,9 µs, y 0,4 bytes de memoria por vez |
+| Buscar quién conversa cerca, entre 458 personas, cinco veces por segundo | entre 11 y 16 µs |
+| Dibujar el texto, por cuadro | entre 0,016 y 0,027 ms |
+| Lo guardado de 640 vecinos, como máximo | 15 KB |
+
+Las letras se dibujan una sola vez, cuando empieza cada renglón. Es lo único que crea algo, cada dos o tres segundos. Falta medirlo con placa de video.
+
+**Lo que salió mal.**
+- **El calendario iba un día corrido.** El 18 de junio de 1806 fue miércoles.
+- **Elegir una charla pedía memoria.** Los números de más de 30 bits no entran en un entero chico de V8 y cada uno se guardaba como un objeto. Ahora se recortan.
+- **Las charlas se repetían.** Había una sola marca de "ya la dijeron", y cuando estaban todas marcadas volvían las mismas. Ahora se cuenta cuántas veces salió cada una, y la cuenta baja a la mitad cada día.
+- **Un comentario con `//` se comió el final de una línea** y las conversaciones con uno no se cerraban más.
+- **En las fotos de la prueba se veía el texto sobre un fondo liso.** No era el juego: la prueba dibujaba por afuera del cuadro, cuando el navegador ya había vaciado el lienzo.
+- **Al principio casi nadie conversaba en la plaza:** la gente se para a más de dos metros y medio. Ahora vale hasta 3,1.
+- **Hablaban los de atrás.** Entran dos charlas a la vez, y a veces se las llevaban dos pares que no se veían. Ahora solo empiezan los que uno tiene enfrente, y gana el que uno mira.
+
+**Cómo se prueba.** `node --expose-gc pruebas/dichos.mjs` recorre los 70 días sin navegador: que en cada momento haya al menos 26 charlas posibles y que nadie sepa algo antes de que pase. `node pruebas/charlas.mjs` lo prueba adentro del juego. El tamaño de la letra se miró en pantallas de 1024 × 600, 1280 × 720, 1600 × 900 y 2560 × 1440.
+
+**Lo que falta.** Las voces, los gestos del que habla, que se acuerden de lo que uno les hizo, y la bandera inglesa en el Fuerte desde el 28 de junio. Está en el [backlog](BACKLOG.md), del 123 al 128.
