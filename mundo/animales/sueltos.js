@@ -1,9 +1,10 @@
 // Los animales que andan sueltos. Cada uno tiene su lugar y no se aleja mucho: camina unos pasos, se para a hacer lo suyo y vuelve a caminar.
 // Si uno se le viene encima, se corre. La paloma y la gaviota levantan vuelo y bajan en otro lado. La rata sale solo de noche.
-//   const s = S.pon('gallina', escena, x, z, 3, 'picotea')   3: metros que se aleja de su lugar. 'picotea': lo que hace cuando no camina
+// Las gallinas no: andan en bandada (gallinas.js)
+//   const s = S.pon('pato', escena, x, z, 3, 'picotea')   3: metros que se aleja de su lugar. 'picotea': lo que hace cuando no camina
 //   S.muda(s, x, z)                                          le cambia el lugar (los del campo se reacomodan: ver mundo/oeste/habitantes.js)
 //   S.ronda('gaviota', escena, x, z, 14, 9)                  vuela en circulo, de 14 metros de radio y a 9 de alto
-const HASTA = 90, SUSTO = { gallina: 1.7, gallo: 1.3, pavo: 1.5, pato: 1.7, paloma_barrada: 2.4, gaviota: 4.5, rata: 4 }, VUELA = { paloma_barrada: 9, gaviota: 16 }, APURO = { rata: 2.6 }; // HASTA: mas lejos no se mueven. SUSTO: a cuantos metros se corre. VUELA: hasta cuantos metros se va volando
+const HASTA = 90, SUSTO = { pavo: 1.5, pato: 1.7, paloma_barrada: 2.4, gaviota: 4.5, rata: 4 }, VUELA = { paloma_barrada: 9, gaviota: 16 }, APURO = { rata: 2.6 }; // HASTA: mas lejos no se mueven. SUSTO: a cuantos metros se corre. VUELA: hasta cuantos metros se va volando
 export function ponerSueltos({ F, piso, libre }) { // libre(x, z): si ahi se puede pisar
   const L = [], CIRCULOS = [], al = (a, b) => a + Math.random() * (b - a), giro = (de, a) => Math.atan2(Math.sin(a - de), Math.cos(a - de)), pasa = (x0, z0, x1, z1) => { for (let k = .25; k <= 1; k += .25) if (!libre(x0 + (x1 - x0) * k, z0 + (z1 - z0) * k)) return false; return true; };
   function pon(t, esc, x, z, r, clip = 'quieto') { const b = F.animal(t, clip); esc.add(b.caja); const s = { b, t, r, clip, x, z, que: 'esta', falta: al(0, 9), a: [x, z], v: 0, susto: 0, noche: t === 'rata' }; b.caja.position.set(x, piso(x, z), z); b.caja.rotation.y = al(0, 6.28); L.push(s); return s; }
