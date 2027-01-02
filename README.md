@@ -18,7 +18,11 @@ Son fotos del juego, sin retocar: a lo sumo, recortadas. Se sacan con `pruebas/p
 
 ## Cómo se maneja
 
-**V** (o la rueda del mouse) cambia entre tercera y primera persona. Clic para mirar con el mouse (Esc lo suelta). WASD camina, Shift corre, Espacio salta, E habla, L abre la libreta. De 1 a 4 cambia el momento del día y R deja pasar el tiempo. G es el modo Dios: vuelo libre, Espacio sube y C baja. T muestra cuánto tarda cada proceso y M el minimapa.
+Clic para mirar con el mouse. WASD camina, Shift corre, Espacio salta y E habla. **V** (o la rueda del mouse) cambia entre tercera y primera persona. L abre la libreta y R deja pasar el tiempo.
+
+**Esc** abre la pausa, y ahí está la configuración. **M** abre el mapa: se toca un lugar y se aparece ahí.
+
+Para los que hacen el juego, **T** abre la depuración: cuánto tarda cada proceso, todos los parámetros del dibujo y de dónde sale cada edificio. De 1 a 4 se cambia el momento del día. G es el modo Dios: vuelo libre, Espacio sube y C baja.
 
 ## Qué hay en cada carpeta
 
@@ -37,11 +41,11 @@ En la raíz están la página (`index.html`) y seis carpetas. No hay build: lo q
 
 | Dónde | Qué |
 |---|---|
-| `principal.js` | El hilo de la página: teclado, mouse y panel. Arranca los otros dos |
+| `principal.js` | El hilo de la página: teclado, mouse y menús. Arranca los otros dos |
 | `pinta.js` | El hilo de dibujo: three.js sobre un OffscreenCanvas. Lo que hace está en `dibujo/` |
 | `fisica.js`, `calles.js` | El hilo de física: Rapier (WASM). Y la gente que anda por las calles cerca de uno |
 | `datos.js`, `terreno.js`, `ajustes.js`, `rutas.js` | Lo que comparten: medidas, vistas, columnas, la forma del piso, los parámetros del dibujo y de dónde se baja todo |
-| `pagina/` | El panel, el mapa, las conversaciones y el sonido |
+| `pagina/` | Lo que se ve jugando, la pausa, la configuración, la depuración, el mapa, las conversaciones y el sonido |
 | `dibujo/visor.js`, `materia.js` | La escena, y los materiales con su luz |
 | `dibujo/imagen.js`, `lente.js`, `aire.js`, `huellas.js`, `faroles.js`, `marca.js` | La sombra de los rincones, el sol en el polvo del aire y el color final, el brillo de las luces y el fondo desenfocado de las charlas, el polvo al pasar y el humo de los fogones, las huellas que quedan en la tierra, las sombras a la luz de los faroles, y la marca del destino |
 | `dibujo/estreno.js`, `juntar.js`, `recorte.js`, `detalle.js` | Que ande rápido: no dibujar lo que la placa todavía no preparó, juntar dibujos, mandar solo lo que se ve y fundir un modelo con otro |
@@ -87,6 +91,7 @@ pip install bpy numpy scipy trimesh embreex pillow   # Blender como módulo de P
 npm install
 npm run modelo         # arma la plaza, calcula la luz de los cuatro momentos (unos 15 min) y achica
 npm run pulperia       # baja los muebles, arma la pulpería y calcula la luz de las velas (unos 5 min)
+npm run mapa           # dibuja el mapa, y saca de ahí el mapa chico y los nombres que se ven jugando (medio minuto)
 npm run oeste          # pasa el mapa (mundo/mapa/mapa.json) al campo del juego
 npm run cabildo        # levanta el Cabildo por dentro, lo amuebla y calcula su luz (la luz sola, unos 5 min)
 npm run tuneles        # cava los túneles y dibuja los dos planos (un minuto y medio)
@@ -127,7 +132,8 @@ La luz sale de documentos: faroles a vela que se sacaban de noche y se guardaban
 - Naranjo, limonero, duraznero, sauce, pita, totora, junco, carrizo, cardos, rosa, caléndula, salvia, alfalfa, cebolla, habas y diente de león: [WeedsJS](https://github.com/maxliebscher/WeedsJS) 0.24.1, de Max Liebscher, MIT. Los avisos de las dos licencias están en [LICENCIAS.md](docs/LICENCIAS.md).
 - Casas de campo y lo que las rodea (`mundo/oeste/tex/rancho/`, `mundo/oeste/techo_alto.glb`, `mundo/oeste/cosas_de_rancho.glb`, `prototipos/casas/`): escaneos y modelos de Sketchfab, todos [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) y **modificados** (con menos triángulos, recortados o usados solo como textura). De [House 17](https://sketchfab.com/3d-models/museum-village-duppel-house-17-891577ea5c894fe3879c808af699079a), del City Museum Berlin, la paja de los techos. De [Haus 13](https://sketchfab.com/3d-models/museum-village-duppel-haus-13-88cefd7c4ca94eeea3d1f7686e2651e5), del City Museum Berlin, el techo alto. De [Adobe Small House](https://sketchfab.com/3d-models/adobe-small-house-8dfb4ed9b35d4cafb897a83787f4bcc2), de RubaQewar, el adobe. Enteros o en piezas: [Pile of Stones](https://sketchfab.com/3d-models/pile-of-stones-61fe51decdcd4d77990dd89ccde35ea4), de vincurek.f; [Firewood 3](https://sketchfab.com/3d-models/firewood-3-4ce601cf47374acf87695fedf2482db8), de orphanrtg; [Tree Stump 1](https://sketchfab.com/3d-models/tree-stump-1-60b03030191a443eacf691b6e9dce7a7), de Alexandre González Rivas; [Cut beech tree stump](https://sketchfab.com/3d-models/cut-beech-tree-stump-1b827163f5cf4b4abf4457b59f2501f6), de matousekfoto, y [Cow Skull](https://sketchfab.com/3d-models/cow-skull-0b35b10c8a2e43ca8d1dd61bf0fefdd4), de ForevereQ.
 - Objetos y animales de la versión anterior: [mint.gg](https://mint.gg/free-3d-models), CC0.
-- Ladridos (`recursos/sonido/perro*.mp3`): grabaciones de [OpenGameArt](https://opengameart.org), CC0, tomadas del paquete [game-sound-effects](https://www.npmjs.com/package/game-sound-effects).
+- Sonidos: grabaciones CC0, CC BY, CC BY-SA y de dominio público. El autor, el enlace y la licencia de cada una están en [docs/referencias/sonidos.md](docs/referencias/sonidos.md).
+- Los demás sonidos (`recursos/sonido/banco.bin`): cada grabación, con su autor, su enlace y su licencia, en [sonidos.md](docs/referencias/sonidos.md).
 - Esqueleto y animaciones de los animales de la versión anterior: [Vinish.Dev](https://vinish.dev/free-3d-models), **CC BY 4.0** (pasados a otros modelos).
 - Estrellas y Vía Láctea: [d3-celestial](https://github.com/ofrohn/d3-celestial), de Olaf Frohn, BSD-3.
 - Animaciones de la gente: [Quaternius](https://quaternius.com), CC0.

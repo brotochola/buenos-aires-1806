@@ -1,4 +1,5 @@
 // Lo que comparten los tres hilos: medidas de la plaza, vistas, fuentes y las columnas que viajan entre ellos.
+import { columnas } from './sonido/columnas.js';
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const suave = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 
@@ -64,7 +65,8 @@ export const COLUMNAS = {
   cosas: { len: MAXC * 7, type: 'f32', stride: 7, writer: 'fisica', readers: ['pinta'] },  // x y z + cuaternion
   vestidos: { len: VE.CAB + MAXV * VE.POR, type: 'f32', writer: 'pinta', readers: ['fisica'] }, // los que estan cerca y llevan ropa con fisica: quien, donde y en que momento de que animacion (indices en VE)
   sitio: { len: 32, type: 'f32', writer: 'fisica', readers: ['main'] },                    // cuatro veces por segundo: posicion para guardar y medidas
-  medidas: { len: 48, type: 'f32', writer: 'pinta', readers: ['main'] },                   // dos veces por segundo: cuadros, tiempos, dibujos
+  ...columnas('pinta', 'sonido'),                                                           // lo que suena y desde donde se escucha (src/sonido/columnas.js). Lo lee el hilo del audio
+  medidas: { len: 48 + 1 + 240, type: 'f32', writer: 'pinta', readers: ['main'] },         // dos veces por segundo: cuadros, tiempos, dibujos, y cuanto tardo cada uno de los ultimos cuadros (T_PERFIL)
 };
 export const M = { MODO: 0, YAW: 1, PIT: 2, F: 3, L: 4, U: 5, CORRE: 6, SALTO: 7, TOPE: 8, TELE: 9, PX: 10, PY: 11, PZ: 12, TX: 13, TY: 14, TZ: 15, DIST: 16, FOV: 17, VISTO: 18, SEG: 19, MS: 20, TERCERA: 21, ZOOM: 22, BAJO: 23 }; // BAJO: 1 si se esta en los tuneles (mundo/tuneles)
 export const PIE = 0, DIOS = 1, ORBITA = 2, OJOS = 1.68;
@@ -76,7 +78,7 @@ export const detras = (o, yaw, pit, d) => { const h = Math.cos(pit), s = Math.si
 export const ETAPAS_FISICA = ['El que camina', 'Gente que camina', 'Carreta', 'Rapier: choques y empujones', 'Ropa con física', 'Leer los objetos', 'Escribir las columnas'];
 export const ETAPAS_DIBUJO = ['Recibir y mezclar pasos', 'Cámara y ajustes', 'Detalle según distancia', 'Ubicar gente y objetos', 'Animar gente y animales', 'Sombras', 'Escena', 'Oclusión en vivo', 'Color final', 'Minimapa'];
 export const D = { RECIBE: 0, CAMARA: 1, DETALLE: 2, UBICA: 3, ANIMA: 4, SOMBRAS: 5, ESCENA: 6, OCLUSION: 7, FINAL: 8, MAPA: 9 }; // de SOMBRAS a FINAL trabaja tambien la placa
-export const T_FISICA = 8, T_ENVIO = 16, T_DIBUJO = 16, T_PLACA = 28, T_LLEGADA = 36;
+export const T_FISICA = 8, T_ENVIO = 16, T_DIBUJO = 16, T_PLACA = 28, T_LLEGADA = 36, T_PERFIL = 48, PERFIL = 240; // en T_PERFIL, cuantos cuadros van; despues, los milisegundos de los ultimos PERFIL: el cuadro n esta en T_PERFIL + 1 + n % PERFIL
 
 // ---------- los momentos del dia: la luz salta de uno a otro, con un fundido ----------
 export const MOMENTOS = [['amanecer', 'Amanecer', 7.05, 'Amanece'], ['manana', 'Mañana', 8.8, 'Media mañana'], ['atardecer', 'Atardecer', 16.9, 'Cae la tarde'], ['noche', 'Noche', 20.5, 'Anochece']].map(([id, n, hora, t]) => ({ id, n, hora, t }));

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>La Reconquista: la interfaz, prototipo</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@0;1&family=IM+Fell+English:ital@0;1&family=Meddon&family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@500;700&display=swap">
+<link rel="stylesheet" href="../src/pagina/interfaz.css">
+<style>*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;overflow:hidden;background:#1b110a;user-select:none;font:500 16px/1.4 "Alegreya Sans",system-ui,sans-serif}#mr-mapa canvas{visibility:hidden}#fondo,#fondo2{position:fixed;inset:0;background:center/cover;cursor:grab}#fondo2{opacity:0;transition:opacity .5s;pointer-events:none}
+#velo{position:fixed;inset:0;z-index:5;background:#0b0705;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}#velo.on{opacity:1;visibility:visible;transition:opacity .5s}
+#proto{position:fixed;z-index:9;right:calc(260*var(--u));top:0;font:13px/1 system-ui,sans-serif;color:#f3ead9;background:#241c14d9;padding:7px 10px;display:flex;gap:8px;align-items:center}#proto button{font:inherit;color:inherit;background:#46382a;border:1px solid #6b573f;padding:4px 8px;cursor:pointer}.limpio #proto{display:none}</style></head>
+<body>
+<div id="fondo"></div><div id="fondo2"></div>
+<div id="velo"></div>
+<div id="proto">Prototipo. Fondo: <button id="pr-menos">‹</button><span id="pr-n"></span><button id="pr-mas">›</button> Esc pausa, T depuración, M mapa</div>
+<script type="module" src="ver_interfaz.js"></script></body></html>
