@@ -49,7 +49,8 @@ export function prepara(j) {
         const y = T === TAPIA ? 0 : 1; S.push(x + y * (h - .5) * .5, z + y * (H2(x, z, 22) - .5) * .5, T, l / c / tramo, g + (y && H2(x, z, 23) < .5 ? Math.PI : 0)); } } });
   // un cerco no pasa por adentro de una casa
   const cerca = new Map(); for (const c of casas) { const r = Math.max(c.l, c.f) / 2 + 2; for (let a = Math.floor((c.x - r) / 32); a <= Math.floor((c.x + r) / 32); a++) for (let b = Math.floor((c.z - r) / 32); b <= Math.floor((c.z + r) / 32); b++) { const k = a * 4096 + b; if (!cerca.has(k)) cerca.set(k, []); cerca.get(k).push(c); } }
-  enCasa = (x, z, r) => { const L = cerca.get(Math.floor(x / 32) * 4096 + Math.floor(z / 32)); if (L) for (const c of L) { const s = Math.sin(c.g), k = Math.cos(c.g), dx = x - c.x, dz = z - c.z; if (Math.abs(dx * k - dz * s) < c.l / 2 + r && Math.abs(dx * s + dz * k) < c.f / 2 + r) return c; } return null; };
+  // con la galeria, que sale del lado del frente
+  enCasa = (x, z, r) => { const L = cerca.get(Math.floor(x / 32) * 4096 + Math.floor(z / 32)); if (L) for (const c of L) { const s = Math.sin(c.g), k = Math.cos(c.g), dx = x - c.x, dz = z - c.z; let d; if (Math.abs(dx * k - dz * s) < c.l / 2 + r && (d = dx * s + dz * k) > -c.f / 2 - r && d < c.f / 2 + (c.sale || 0) + r) return c; } return null; };
   setos = new Float32Array(S); for (let i = 0; i < S.length; i += 5) if (!enCasa(S[i], S[i + 1], .8)) punto(S[i], S[i + 1], 'setos', i); return D;
 }
 export let enCasa = () => null;
