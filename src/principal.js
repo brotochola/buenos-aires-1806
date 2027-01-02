@@ -55,13 +55,18 @@ else {
 }
 const avisaDia = mas => pinta?.postMessage({ t: 'dia', d: { ...charla.hoy(), ...mas } }); let pedidos = null; const traeDichos = () => { pedidos ??= charla.traeDichos().then(dichos => avisaDia({ dichos })).catch(e => console.error('dichos', e)); }; // los textos se bajan una vez, a memoria compartida: los leen la pagina y el dibujo
 // ---------- hablar con alguien: el dialogo se lleva aca; la fisica lo frena y lo da vuelta, y el dibujo le acerca la camara ----------
-let cerca = null; function enfrente(d) { cerca = d.id ? d : null; mr.habla(!cerca || charla.charlando() ? '' : cerca.boca ? (bajo ? `Salir por ${deBoca(cerca.boca).n}` : 'Bajar al túnel') : `Hablar con ${charla.comoLoLlamo(cerca.id)}`); }
+let cerca = null; function enfrente(d) { cerca = d.id ? d : null; mr.habla(!cerca || charla.charlando() || lector?.abierto() ? '' : cerca.papel ? `Leer: ${cerca.papel}` : cerca.boca ? (bajo ? `Salir por ${deBoca(cerca.boca).n}` : 'Bajar al túnel') : `Hablar con ${charla.comoLoLlamo(cerca.id)}`); }
 function habla() {
-  if (!cerca || charla.charlando() || cambiando || modo !== PIE) return; if (cerca.boca) return bajo ? sube(cerca.boca) : baja(cerca.boca); const q = cerca; mr.habla(''); suelta(); soltar();
+  if (!cerca || charla.charlando() || cambiando || modo !== PIE) return; if (cerca.boca) return bajo ? sube(cerca.boca) : baja(cerca.boca); if (cerca.papel) return leePapel(cerca); const q = cerca; mr.habla(''); suelta(); soltar();
   fisica.postMessage({ t: 'charla', id: q.id, n: q.n, x: q.x, z: q.z, cerca: q.cerca });
   charla.empieza(q.id, x => { if (x.dice === false) suena('hoja'); pinta.postMessage({ t: 'charla', d: { id: q.id, ...x } }); if (x.fin) { fisica.postMessage({ t: 'charla' }); sigue(); } });
 }
 $('hablar').onclick = habla;
+// los papeles pegados en las paredes: la hoja grande y los textos se bajan recien al leer el primero
+let lector = null, abriendo = false; async function leePapel(q) {
+  if (abriendo || lector?.abierto()) return; abriendo = true; try { if (!lector) { const [{ ponerLector }, { PAPELES }] = await Promise.all([import('../mundo/papeles/lector.js'), import('../mundo/papeles/textos.js')]); lector = ponerLector(() => { if (cerca) enfrente(cerca); sigue(); }); lector.de = id => PAPELES.find(p => p.id === id); }
+    if (cambiando || modo !== PIE || P.abierto()) return; mr.habla(''); suelta(); soltar(); suena('hoja'); lector.abrir(lector.de(q.cual), q.lugar); } catch (e) { console.error('papel', e); mr.avisa('No se pudo abrir el papel. Probá de nuevo.'); } finally { abriendo = false; }
+}
 // ---------- los tuneles (mundo/tuneles). Se bajan a la computadora la primera vez que uno entra, con la pantalla en negro. Se sale por cualquier boca: lo de alrededor se prepara antes de aparecer ----------
 let bajo = null, tunelListo = null; const deBoca = id => BOCAS.find(b => b.id === id), respiro = q => new Promise(r => setTimeout(r, q)); // bajo: la boca por la que se entro, o null si se esta arriba
 async function cruza(titulo, antes, llega, queja = 'No se pudo abrir el túnel. Probá de nuevo.') {
@@ -207,7 +212,7 @@ P = pausa({ lee, pone: cambia, lugar: () => nombre() || (enCiudad() ? 'En la ciu
 
 // ---------- arranque: donde habia quedado ----------
 { const { p, orb, yaw: y, pit: i, dios: d, vista } = E; ir(vista); if (modo === ORBITA && orb) { T.splice(0, 3, ...orb.t); dist = orb.d; yaw = y; pit = i; envia(); } else if (modo === PIE && p) { yaw = y; pit = i; E.dios = !!d; modo = d ? DIOS : PIE; envia(p); punto(); } mr.ajusta(); mr.momento(MOMENTOS[ahora()]); }
-fisica?.postMessage({ t: 'momento', k: ahora() }); charla.ajusta(ahora()); { const d = /[?&]dia=(\d+)/.exec(location.search); if (d) charla.alDia(+d[1]); } // ?dia=9 para caer en un dia: el 0 es el 18 de junio (calendario.js)
+fisica?.postMessage({ t: 'momento', k: ahora() }); charla.ajusta(ahora()); { const d = /[?&]dia=(\d+)/.exec(location.search); if (d) charla.alDia(+d[1]); } avisaDia(); // ?dia=9 para caer en un dia: el 0 es el 18 de junio (calendario.js)
 // lo que usan las pruebas. ajusta('alta sombraHz:30'): lo mismo que pegar ese texto en el panel. junta: si es una lista, va guardando las medidas
 window.__plaza = { baja, sube, bajo: () => bajo?.id || null, gira: (y, i) => { yaw = y; pit = i; envia(); }, get fino() { return O.fino; }, junta: null, ajusta: t => { const r = deTexto(t); O.fino.pon(r.calidad || E.calidad, r.toques); }, habla, G, P, O, mr, E, aparece, tercera, verObra, momento, ir, dios, cambia, s, sync, mira: (p, y, i) => { yaw = y; pit = i; modo = PIE; envia(p); }, vuela: (p, y, i) => { yaw = y; pit = i; modo = DIOS; envia(p); }, tecla: (k, v) => { tecla[k] = v; envia(); } };
 window.__visor = 1;

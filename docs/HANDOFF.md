@@ -89,6 +89,7 @@ Tres hilos: `principal.js` (teclado, mouse y menús) → `fisica.js` (Rapier, 60
 | Aparecer en un lugar del mapa | `aparece()`, en `principal.js`. En el medio de un edificio no se puede: `hallando()`, en `fisica.js`, busca afuera un lugar en seco, sin techo y sin nada que lo toque, del lado que tiene más aire |
 | Plantas del centro | `mundo/plantas/plantas.js` (modelos, y dónde van en las manzanas de la plaza), `plantasDelPatio()` y `plantasDelFrente()` en `mundo/ciudad/casas.js` (dónde van en el resto). Las hojas y flores se dibujan con `node mundo/plantas/dibuja.mjs` |
 | Carteles | `mundo/carteles/` (`nombres.js` dice qué dice cada uno y qué calle es cada eje; `ubicar.mjs` busca la pared; `carteles.js` los dibuja). Fuentes en `docs/referencias/carteles.md` |
+| Papeles pegados (bandos, proclamas, un pasquín) | `mundo/papeles/`. `textos.js` dice qué decía cada uno, qué días estuvo y qué es dato y qué supuesto. `pintar.mjs` hace las imágenes, `ubicar.mjs` les busca pared (`sitios.json`) y `apoyar.mjs` mide cuánto sale esa pared, que está torcida. `papeles.js` los dibuja todos en una sola malla y `lector.js` los abre para leer. El día lo manda la página (`{ t: 'dia', d }`): 0 es el 18 de junio de 1806. Fuentes: [papeles.md](referencias/papeles.md) |
 | Mapa | `mundo/mapa/` (`mapa.js` se edita, `mapa.json` lo lee el juego). **Después de tocarlo, `npm run mapa`**, que también rehace el mapa chico y los nombres |
 | Investigación | `docs/referencias/*.md` |
 
@@ -119,6 +120,8 @@ npm run pulperia    # pulpería, unos 5 minutos
 npm run mapa        # el mapa, el mapa chico y los nombres de los lugares, medio minuto
 npm run oeste       # del mapa al campo, un segundo
 npm run carteles    # busca pared para cada cartel de la ciudad, 5 segundos
+npm run papeles     # dibuja los papeles de las paredes, les busca lugar y mide la pared, dos minutos. Necesita Playwright
+node pruebas/papeles.mjs   # que esten en sus dias, que no se pisen y que tengan la pared medida, un segundo
 npm run aves        # dónde se posan las palomas y las gaviotas, y qué tan alto es todo, medio minuto
 npm run ver
 ```
@@ -190,7 +193,7 @@ python ropa_junta.py ../../mundo/pulperia/ropa /tmp/r*.npz
 - **Mover una casa o una calle de afuera de la plaza:** se toca `mundo/mapa/mapa.js`, se corre `npm run mapa` y listo. Si el cambio está a menos de unos 100 m de la plaza, correr también `npm run modelo`, porque esas casas le hacen sombra (`blender/ciudad.mjs` se las pasa al horneado).
 - **Después de tocar la forma de las casas,** correr `node pruebas/huecos.mjs` (busca huecos entre paredes: tiene que dar 0), `node pruebas/encimadas.mjs` (busca caras en el mismo plano, que son las que titilan) y `node pruebas/torcidas.mjs` (que al torcerlas nada se despegue de lo que tiene al lado, y que cada manzana entre en su lugar de la memoria). Tardan segundos y no abren el navegador. `pruebas/vibra.mjs` lo comprueba con fotos.
 - **Edificios con nombre** (Aduana, Consulado y otros): cómo es cada uno está en `COMO`, en `mundo/ciudad/casas.js`; dónde está, en `mundo/mapa/mapa.js`; de dónde sale, en `docs/referencias/edificios.md`.
-- **Carteles:** los de la ciudad tienen su lugar guardado en `mundo/carteles/ciudad.json`. Si cambian las casas del mapa, `mundo/ciudad/casas.js` o `plaza.glb`, correr `npm run carteles`, o quedan en el aire, y `npm run aves`, o las palomas se paran donde ya no hay techo. Los del campo se ubican solos al cargar, por el `id` del lugar en el mapa.
+- **Carteles:** los de la ciudad tienen su lugar guardado en `mundo/carteles/ciudad.json`. Si cambian las casas del mapa, `mundo/ciudad/casas.js` o `plaza.glb`, correr `npm run carteles` y `npm run papeles`, o quedan en el aire, y `npm run aves`, o las palomas se paran donde ya no hay techo. Los del campo se ubican solos al cargar, por el `id` del lugar en el mapa.
 - **Mover una iglesia es en dos lugares:** `mundo/mapa/mapa.js` y la llamada a `iglesia()` en `plaza.py`.
 - Después de tocar `plaza.py` hay que correr toda la cadena, o el modelo y su luz no coinciden.
 - Lo chico y curvo toma la luz de las sondas y no de la imagen: lo decide la expresión `MENUDO`, que está repetida en `visor.js` y `hornear.py`.
