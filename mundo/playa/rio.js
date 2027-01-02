@@ -24,7 +24,7 @@ function armaPaso() {
   paso = { cam, esc, q, L: [uno(A, BALDOSA[0]), uno(B, BALDOSA[1])] }; U.tOlaA.value = paso.L[0].rt.texture; U.tOlaB.value = paso.L[1].rt.texture;
 }
 // altura del agua en un punto, con la misma cuenta que la placa
-const alturaOla = (x, z, t) => { let h = 0; for (const o of A) h += o.a * (Math.exp(Math.sin(TAU * (o.m * x + o.n * z) / BALDOSA[0] - o.w * t) - 1) - .45); return h; };
+export const alturaOla = (x, z, t) => { let h = 0; for (const o of A) h += o.a * (Math.exp(Math.sin(TAU * (o.m * x + o.n * z) / BALDOSA[0] - o.w * t) - 1) - .45); return h; };
 
 // ---------- la malla: apretada cerca de la orilla, cada vez mas abierta hacia el horizonte ----------
 export let agua = null;
@@ -40,20 +40,21 @@ export function hacerRio(esc, conFina) {
 // nombre, x, z, rumbo (hacia donde apunta la proa), escala; varado: apoyado en la playa y escorado
 const FLOTA = [
   ['justina', 128, 505, -.62, 1], ['goleta', -175, 432, 1.0, 1], ['goleta', 330, 640, .55, 1.05], ['balandra', -62, 356, .75, 1], ['balandra', 36, 392, .35, .94], ['balandra', 205, 372, 1.15, 1.05], ['balandra', -300, 520, .7, 1], ['balandra', -120, 610, .5, 1],
+  ['balandra', -7, 383, .55, .96], ['goleta', -508, 447, -.85, .95], ['balandra', -560, 452, -.5, 1], // a estos tres van los botes del puerto (puerto.js)
   ['lanchon', 78, 338, -2.5, 1], ['lanchon', -128, 326, 2.0, 1], ['bote', 101, 487, -.7, 1], ['bote', -14, 322, -1.9, 1], ['chalana', -88, 312, 2.7, 1],
   ['chalana', -36, 279, 1.25, 1, .16], ['chalana', -46.5, 275, 2.1, .95, -.2], ['lanchon', 57, 277.5, 1.75, 1, .11], ['balandra', -148, 281, 2.65, 1, -.24], ['bote', 22, 282.5, 1.45, 1, .13],
 ];
-const CASTA = { jarcia: 'cabo', cabo: 'cabo', vela: 'tela', blanco: 'tela', vidrio: 'vidrio', rojo: 'tela' }, flotan = []; let pabellon = null;
+const CASTA = { jarcia: 'cabo', cabo: 'cabo', vela: 'tela', blanco: 'tela', vidrio: 'vidrio', rojo: 'tela' }, flotan = [], VARADOS = []; let pabellon = null;
 export async function ponerBarcos(esc, materia, fijos) {
   const { scene } = await new GLTFLoader().loadAsync(SITIO + 'mundo/playa/barcos.glb'), M = {}, P = {}; scene.traverse(o => { if (!o.isMesh) return; const [b, m] = (o.name.includes('__') ? o.name : o.parent.name).split('__'); (P[b] ??= []).push([o.geometry, M[m] ??= materia(CASTA[m] || 'madera', o.material.color, '#b8452a', { flota: 1, suelto: 1 }), m]); });
   for (const [n, x, z, g, e, varado] of FLOTA) { const o = new THREE.Group(); for (const [geo, mat, m] of P[n]) { const q = new THREE.Mesh(geo, mat); q.receiveShadow = true; q.castShadow = !!varado && m !== 'jarcia'; o.add(q); } o.rotation.order = 'YXZ'; o.scale.setScalar(e); const largo = { justina: 30, goleta: 16, balandra: 12, lanchon: 7.6, bote: 6, chalana: 4.8 }[n] * e;
     if (varado) { const cala = { balandra: 1.0, lanchon: .36, bote: .26, chalana: .22 }[n], a = Math.sin(g) * largo * .4, c = Math.cos(g) * largo * .4, y0 = suelo(x + c, z - a), y1 = suelo(x - c, z + a); o.position.set(x, (y0 + y1) / 2 + cala * e, z); o.rotation.set(varado, g, Math.atan2(y0 - y1, largo * .8)); fijos.push([x, o.position.y - cala * e, z, g, largo / 2, n === 'balandra' ? 1.1 : .5, n === 'balandra' ? 1.9 : .85, 0, .4, 0]); }
     else { flotan.push({ o, x, z, g, largo, f: azar() * 6, n }); if (z < 345) fijos.push([x, NIVEL - .3, z, g, largo / 2, .8, .85, 0, .4, 0]); } // a los de la orilla se llega caminando
-    esc.add(o); o.updateMatrixWorld(true); }
+    if (varado) VARADOS.push({ x, z, g, largo }); esc.add(o); o.updateMatrixWorld(true); }
   // el pabellon de los mercantes ingleses: rojo, con la Union de 1801 en el canton
   const c = new OffscreenCanvas(512, 256), q = c.getContext('2d'); q.fillStyle = '#a3141c'; q.fillRect(0, 0, 512, 256); q.save(); q.beginPath(); q.rect(0, 0, 256, 128); q.clip(); q.fillStyle = '#16244f'; q.fillRect(0, 0, 256, 128); const raya = (x0, y0, x1, y1, w, k) => { q.strokeStyle = k; q.lineWidth = w; q.beginPath(); q.moveTo(x0, y0); q.lineTo(x1, y1); q.stroke(); }, bl = '#e4dccb', ro = '#a3141c';
   raya(0, 0, 256, 128, 26, bl); raya(256, 0, 0, 128, 26, bl); raya(0, 5, 118, 64, 8, ro); raya(256, 123, 138, 64, 8, ro); raya(251, 0, 133, 59, 8, ro); raya(5, 128, 123, 69, 8, ro); raya(128, 0, 128, 128, 42, bl); raya(0, 64, 256, 64, 42, bl); raya(128, 0, 128, 128, 25, ro); raya(0, 64, 256, 64, 25, ro); q.restore();
-  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; const gb = new THREE.PlaneGeometry(4.6, 2.3, 26, 8); gb.translate(2.3, -1.2, 0); pabellon = new THREE.Mesh(gb, new THREE.MeshStandardMaterial({ map: tx, side: THREE.DoubleSide, roughness: .9 })); pabellon.userData.b = gb.attributes.position.array.slice(); const j = flotan.find(f => f.n === 'justina').o; pabellon.position.set(-17.5, 15.4, 0); j.add(pabellon);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; const gb = new THREE.PlaneGeometry(4.6, 2.3, 26, 8); gb.translate(2.3, -1.2, 0); pabellon = new THREE.Mesh(gb, new THREE.MeshStandardMaterial({ map: tx, side: THREE.DoubleSide, roughness: .9 })); pabellon.userData.b = gb.attributes.position.array.slice(); const j = flotan.find(f => f.n === 'justina').o; pabellon.position.set(-17.5, 15.4, 0); j.add(pabellon); return P; // de estas mallas salen los botes del puerto (puerto.js)
 }
 // ---------- el que entra al agua ----------
 // Cada medio paso nace un anillo, que se abre y se apaga en tres segundos. Andando, uno detras de otro hacen la estela. Los dibuja materiaRio()
@@ -62,6 +63,8 @@ export function enElAgua(x, z, hondo, t) {
   const d = Math.hypot(x - ANDA.x, z - ANDA.z), L = U.uAni.value, c = U.uAniC.value; if (hondo < .03) { if (t - ANDA.t > 4) c.w = 0; return; } c.set(x, z, 7, 1); if (d < .34 && t - ANDA.t < 2.2) return; // quieto, igual se mueve un poco: respira
   L[ANDA.i = (ANDA.i + 1) % L.length].set(x, z, t, d < .34 ? .16 : Math.min(1, .35 + .6 * hondo) * Math.min(1, .5 + d / Math.max(.02, t - ANDA.t) * .2)); ANDA.x = x; ANDA.z = z; ANDA.t = t;
 }
+// la espuma de los cascos (espuma.js). Los varados, solo si les llega el agua
+export function espumaBarcos(pone) { let i; for (i = 0; i < flotan.length; i++) { const f = flotan[i]; pone(f.x, f.z, f.g + Math.PI / 2, f.largo * .52, f.largo * .14, .62); } for (i = 0; i < VARADOS.length; i++) { const f = VARADOS[i]; if (suelo(f.x, f.z) < NIVEL + .10) pone(f.x, f.z, f.g + Math.PI / 2, f.largo * .52, f.largo * .15, .5); } }
 export function mueveRio(R, t, dt, cam) {
   if (!paso || !agua) return; agua.visible = cam.position.z > -6200; if (cam.position.z < -1500 && paso.hubo) return; paso.hubo = 1; // desde el campo no se distinguen las olas
   const antes = R.getRenderTarget(), au = R.shadowMap.autoUpdate; for (const { O, m, rt } of paso.L) { m.uniforms.o.value.forEach((v, i) => { v.w = (O[i].w * t + O[i].f) % TAU; }); paso.q.material = m; R.setRenderTarget(rt); R.render(paso.esc, paso.cam); } R.setRenderTarget(antes); R.shadowMap.autoUpdate = au;

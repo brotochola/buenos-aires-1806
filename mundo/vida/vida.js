@@ -11,7 +11,7 @@ import { bajaFauna, cargaFauna } from '../animales/fauna.js'; // los animales y 
 import { armaVestuario, traeRopa } from './vestuario.js'; // la ropa de los de cerca, que se mueve sola
 import { conPasos } from './pasos.js'; import { creaPies } from './pies.js'; import { creaFaldon } from './faldon.js';
 import { clipsDe } from '../pulperia/posturas.js';
-import { GESTOS } from '../oeste/taba_gestos.js';
+import { GESTOS } from '../oeste/taba_gestos.js'; import * as PUERTO from '../playa/puerto_gestos.js';
 import { azar } from './vecinos.js'; // no es Math.random: cada persona tiene que salir igual en cada visita
 const C = (...c) => new THREE.Color(...c);
 // el color de fabrica del poncho, el rebozo, la pollera... se multiplica por uno de estos
@@ -48,6 +48,7 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
   const CUERPOS = [...Object.keys(GENTE), 'forastero'], n = [...CUERPOS, 'mestiza', 'vieja', 'carreta', 'rueda', 'objetos'], fauna = bajaFauna(), guardada = traeRopa(CUERPOS), g = Object.fromEntries((await Promise.all(n.map(trae))).map((x, i) => [n[i], x])), S = [], mats = {}, grupo = new THREE.Group(), tipos = {}; unicas(Object.values(g));
   for (const q of CUERPOS) g[q].animations = await conPasos(q, g[q].animations);
   for (const q of ['hombre', 'paisano', 'negro']) for (const n in GESTOS) g[q].animations.push(...await clipsDe(g[q].scene, g[q].animations, [n], { lista: GESTOS, cede })); // los que juegan a la taba (mundo/oeste/taba.js)
+  for (const q in PUERTO.QUIENES) for (const n of PUERTO.QUIENES[q]) g[q].animations.push(...await clipsDe(g[q].scene, g[q].animations, [n], { lista: PUERTO.GESTOS, cede })); // los del puerto (mundo/playa/puerto.js)
   const objetosLejos = await (await fetch(new URL('objetos_lejos.bin', import.meta.url))).arrayBuffer();
   const MOTAS = {}; { const b = await (await fetch(new URL('motas.bin', import.meta.url))).arrayBuffer(), n = new Uint32Array(b, 0, 1)[0], C = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n; for (const q in C) { const c = C[q], g = MOTAS[q] = new THREE.BufferGeometry(), pon = (k, T, d, s, nor) => g.setAttribute(k, new THREE.BufferAttribute(new T(b, o + s, c.n * d), d, nor)); pon('position', Int16Array, 3, c.P, true); pon('normal', Int8Array, 4, c.N, true); pon('skinIndex', Uint8Array, 4, c.J, false); pon('skinWeight', Uint8Array, 4, c.W, true); pon('tono_', Uint8Array, 4, c.C, true); g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, o + c.I, c.i), 1)); decimales(g); } }
   const caras = {}, PIEL = { negra: C(.96, 1.10, 1.18) }; await Promise.all(CUERPOS.map(async q => { try { const r = await fetch(new URL(`cara_${q}.webp`, import.meta.url)), t = new THREE.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' })); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; t.needsUpdate = true; caras[q] = t; } catch (e) { console.warn('cara', q, e); } }));
