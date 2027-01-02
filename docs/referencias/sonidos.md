@@ -226,7 +226,7 @@
 | Silbido y "¡oh!" del boyero (voz) `chifla` | suelto | 4 de 4 | El que lleva la carreta | PROBABLE |
 | Chicos que juegan, lejos (voz) `chicos` | suelto | 2 de 2 | Huecos y barrios, a la tarde | SUPUESTO |
 | Pregones (voz) `pregon` | suelto | 6 de 6 | Mazamorrera, velero, aguatero | SEGURO que los había; no hay grabación posible de 1806: hay que grabarlos |
-| Tambores de candombe, lejos (voz) `candombe` | suelto | 1 de 1 | Los domingos, en el sur | PROBABLE: falta una fuente más cercana (plaza-y-comercio.md) |
+| Tambores de candombe `candombe` | sin parar | 1 de 1 | Al atardecer y a la noche, en el barrio del Tambor | SUPUESTO: son tambores uruguayos de ahora. Cómo sonaban en 1806 no se sabe (candombe.md) |
 
 ## Fuerte y soldados
 
@@ -609,7 +609,7 @@
 | `pregon` | [Registro SBB 063 Vendedor Ambulante De Papas](https://archive.org/details/RegistroSBB063VendedorAmbulanteDePapas) | Sonoteca Bahia Blanca | CC BY-SA 3.0 |
 | `pregon` | [Registro SBB 081 Vendedor Ambulante De Miel](https://archive.org/details/RegistroSBB081VendedorAmbulanteDeMiel) | Sonoteca Bahia Blanca | CC BY-SA 3.0 |
 | `pregon` | [Registro SBB 067 Vendedor Ambulante De Pescado](https://archive.org/details/RegistroSBB067VendedorAmbulanteDePescado) | Sonoteca Bahia Blanca | CC BY-SA 3.0 |
-| `candombe` | [Limites Seccional 16 de Policia, Montevideo, Uruguay - candombe musicos en la calle](https://archive.org/details/aporee_23492_27313) | Alejandro Cornejo Montibeller | Dominio público |
+| `candombe` | [Uruguayan candombe drumming: zavala.muniz.2014_41 (16 compases, desde el segundo 66,7)](https://doi.org/10.5281/zenodo.6533068) | Luis Jure y Martín Rocamora (Universidad de la República), con los tamborileros que figuran en la ficha | CC BY 4.0 |
 | `cañon` | [Rome, Janiculum - cannon fire at Gianicolo hill](https://archive.org/details/aporee_24933_28927) | maciej janasik | Dominio público |
 | `cañon` | [Rome, Janiculum - cannon fire at Gianicolo hill](https://archive.org/details/aporee_24933_28927) | maciej janasik | Dominio público |
 | `tambor` | [Barranco del Pozo, Sierra de Ricote, 4HVW+QR Ricote, España - Snare Drum dialog with the soundscape by Andrés Navarro - II](https://archive.org/details/aporee_67804_78488) | Aldarrax Ediciones | Dominio público |
