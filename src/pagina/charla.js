@@ -12,6 +12,7 @@ const guarda = () => { try { localStorage.setItem(LLAVE, JSON.stringify(P)); } c
 const aprende = d => { P.datos[d] ??= { paso: P.paso, dia: P.dia }; }, sabe = d => !!P.datos[d], hace = d => P.datos[d] ? P.paso - P.datos[d].paso : -1, dias = d => P.datos[d] ? P.dia - P.datos[d].dia : -1;
 const SEMANA = ['Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo', 'Lunes']; // el 22 de julio de 1806 cayó martes
 export const fecha = () => { const n = 22 + P.dia; return `${SEMANA[P.dia % 7]} ${n > 31 ? n - 31 : n} de ${n > 31 ? 'agosto' : 'julio'}`; };
+export const diaDelAnio = () => 34 + P.dia; // contado desde el miercoles 18 de junio, que es el 0: asi lo cuentan los papeles de la calle (mundo/papeles/textos.js)
 export function pasaElTiempo(k) { const otro = k <= P.k; P.paso++; if (otro) P.dia++; P.k = k; guarda(); return otro; }
 export const ajusta = k => { P.k = k; };
 
