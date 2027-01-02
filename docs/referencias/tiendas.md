@@ -2,7 +2,7 @@
 
 Para el [prototipo de las fachadas](../../prototipos/tiendas.html). Buscado el 2/1/2027. Dónde estaba cada uno es otra investigación, la de las manzanas.
 
-**En resumen: no apareció el texto de ningún cartel de comercio de Buenos Aires en 1806.** Los negocios se reconocían por lo que colgaban o dejaban a la vista. Los primeros letreros escritos que aparecen son de la década de 1820, y los ponían los ingleses. Que no aparezcan no prueba que no hubiera: por eso el prototipo tiene un botón para verlos de las dos maneras.
+**En resumen: no apareció el texto de ningún cartel de comercio de Buenos Aires en 1806.** Los negocios se reconocían por lo que colgaban o dejaban a la vista. Los primeros letreros escritos que aparecen son de la década de 1820, y los ponían los ingleses. Que no aparezcan no prueba que no hubiera: por eso el prototipo tiene un botón para verlos de las dos maneras. En el juego van con letrero, por decisión de Facundo (2/1/2027).
 
 Casi todas las fuentes se leyeron con un lector que resume: abrir el original antes de citar textual.
 
