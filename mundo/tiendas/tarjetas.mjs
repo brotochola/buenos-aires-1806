@@ -1,0 +1,5 @@
+// Saca la foto de frente de cada negocio, para verlo de lejos: lejos_c.webp.   node mundo/tiendas/tarjetas.mjs   Despues de armar.mjs. Necesita Playwright.
+import { createRequire } from 'module'; import fs from 'fs'; import { sirve } from '../../pruebas/servidor.mjs';
+const pw = createRequire(import.meta.url)('playwright'), s = await sirve(), b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage(); p.on('pageerror', e => { console.error(e.stack); process.exitCode = 1; }); p.on('console', m => m.type() === 'error' && console.log(m.text()));
+await p.exposeFunction('guarda', (n, t) => { const f = new URL(n, import.meta.url); fs.writeFileSync(f, Buffer.from(t, 'base64')); console.log(n, (fs.statSync(f).size / 1024).toFixed(0) + ' KB'); });
+await p.route('**/tarjetas.html', r => r.fulfill({ contentType: 'text/html', body: '<script type="module" src="/mundo/tiendas/tarjetas.js"></script>' })); await p.goto(`http://127.0.0.1:${s.puerto}/tarjetas.html`); await p.waitForFunction('self.LISTO', null, { timeout: 90000 }); await b.close(); s.cierra();

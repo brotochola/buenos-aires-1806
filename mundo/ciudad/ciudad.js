@@ -3,6 +3,7 @@
 import { SITIO } from '../../src/rutas.js';
 import * as THREE from '../../src/lib/three.js';
 import { armar, LADO } from './casas.js';
+import { conTiendas } from '../tiendas/lugares.js';
 import { donde, campo, mueve, acomoda, MATERIALES } from './torcer.js';
 import { ponerTorcidas } from './torcidas.js';
 import { suelo, enMalla } from '../../src/terreno.js';
@@ -13,7 +14,7 @@ import { tramosDe } from '../../src/calles.js';
 const SUPER = 4; // a mas de A.ciudadCajas metros, de a 4 x 4 bloques en una sola malla
 const BASE = { teja: [.42, .17, .09], azotea: [.45, .30, .22] }; // los demas traen el color en cada punto
 export async function ponerCiudad({ esc, materia, tono, plantados, cambia, mapa = null }) { // mapa: otro, para probar (prototipos/ver_tiendas.js)
-  mapa ??= await (await fetch(SITIO + 'mundo/mapa/mapa.json')).json(); const { bloques, PZ: INS, fondos } = armar(mapa, suelo, (x, z) => cruceDe(x, z, 2), plantados), de = campo(donde(mapa), false), sombra = n => !/vereda|losa|madera|azotea/.test(n), mats = {}, nuevo = (n, x) => materia(n, new THREE.Color(...(BASE[n] || [1, 1, 1])), tono, { vertexColors: true, campo: true, ...x }), mat = n => mats[n] ??= nuevo(n);
+  mapa ??= conTiendas(...await Promise.all(['mapa/mapa', 'tiendas/lugares'].map(async u => (await fetch(SITIO + `mundo/${u}.json`)).json()))); const { bloques, PZ: INS, fondos } = armar(mapa, suelo, (x, z) => cruceDe(x, z, 2), plantados), de = campo(donde(mapa), false), sombra = n => !/vereda|losa|madera|azotea/.test(n), mats = {}, nuevo = (n, x) => materia(n, new THREE.Color(...(BASE[n] || [1, 1, 1])), tono, { vertexColors: true, campo: true, ...x }), mat = n => mats[n] ??= nuevo(n);
   const malla = (n, L, sombra, tuerce) => { let nv = 0, ni = 0; for (const g of L) { nv += g.p.length; ni += g.i.length; } const P = new Float32Array(nv), N = new Float32Array(nv), C = new Float32Array(nv), E = new Float32Array(nv / 3 * 2), I = new Uint32Array(ni); let a = 0, b = 0; for (const g of L) { P.set(g.p, a); N.set(g.n, a); C.set(g.c, a); E.set(g.e, a / 3 * 2); for (let k = 0; k < g.i.length; k++) I[b + k] = g.i[k] + a / 3; a += g.p.length; b += g.i.length; } if (tuerce) mueve(L[0], n, P, de);
     const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(P, 3)); q.setAttribute('normal', new THREE.BufferAttribute(N, 3)); q.setAttribute('color', new THREE.BufferAttribute(C, 3)); q.setAttribute('ext', new THREE.BufferAttribute(E, 2)); q.setIndex(new THREE.BufferAttribute(I, 1)); q.computeBoundingSphere(); const o = new THREE.Mesh(q, mat(n)); o.castShadow = sombra; o.receiveShadow = true; o.matrixAutoUpdate = false; return o; };
   const grupo = new THREE.Group(), solidos = [], Z = [], S = {}, B = []; // recta: lo que reemplaza la torcida, cuando esta
