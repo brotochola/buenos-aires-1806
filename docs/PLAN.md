@@ -23,6 +23,11 @@ Lo que ya se decidió sobre el juego y no hay que volver a discutir. **Lo que fa
 - Manzana por manzana, según el [plano de la defensa](referencias/manzanas.json): edificadas, con huerta o chacra, y plazas.
 - Mapa que pasó Facundo: https://juegosdehistoria.blogspot.com/2012/07/invasiones-inglesas-buenos-aires.html
 
+**Los ranchos** (Facundo, 1/1/2027). Tienen que mostrar la desigualdad: al lado de uno cuidado hay otro casi caído, con leña, piedras, tocones y basura alrededor.
+- **Sin vidrio** en las ventanas: postigo o hueco.
+- Tienen que parecer parados ahí hace décadas: barro al pie de la pared y yuyos.
+- **Cuántos hay de cada clase es un supuesto.** Se cambia en `CUANTOS`, en `mundo/oeste/ranchos.js`.
+
 **La pulpería.** El primer modelo se descartó: estaba hecho de memoria y era feo. Se rehizo a partir de inventarios, planos y pinturas ([`docs/referencias/pulperia.md`](referencias/pulperia.md)).
 - **La del centro,** en una esquina, con puerta a las dos calles y poste esquinero. De noche está abierta, con las velas prendidas, y de día, cerrada. La idea original era verla abrir y prender las velas de a una; se simplificó porque el juego no tiene ciclo de día y noche.
 - **La de campo** abre de día y de noche. Tiene galería de tejas, un trapo de color en la punta de una caña y mostrador de adobe.
