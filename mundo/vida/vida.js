@@ -92,7 +92,7 @@ export async function cargarVida({ materiaGente, animaEnPlaca, tGente, madera, s
     const s = { n: S.length, q, caja, clip: c, k: tipos[q].clips[c], get i() { return this.i_ % MANTO[q].length; }, set i(v) { this.i_ = v; }, i_: mas.i ?? Math.floor(r[1] * MANTO[q].length), j: mas.j ?? Math.floor(r[2] * ABAJO[q].length), fase: r[3] * 200, vel: .92 + r[4] * .16, ritmo: 1, d: 0, cu: null, rol: mas.rol, mz: 1, cab: [0, 0] }; S.push(s); return s;
   }
   // los del campo tampoco van en la lista: no los mueve la fisica (ver mundo/oeste/habitantes.js)
-  const EXTRA = [], extra = (q, clip) => { const s = persona(q, clip); S.pop(); s.extra = true; EXTRA.push(s); return s; };
+  const EXTRA = [], extra = (q, clip) => { const s = persona(q, clip); S.pop(); s.extra = s.solido = true; EXTRA.push(s); return s; };
   // el que maneja el jugador no va en la lista de los demas: se crea al final para no correrles la numeracion
   let propio = null; function forastero() { propio = persona('forastero', 'Idle_Loop', { rol: 'yo' }); S.pop(); propio.caja.scale.setScalar(1); propio.fuera = true; return propio; }
   // como anda, salta, cae y trepa el jugador: que animaciones se mezclan y en que momento va cada una (andar.js). La sombra usa la que mas pesa
