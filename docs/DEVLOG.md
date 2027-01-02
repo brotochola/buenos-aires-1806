@@ -2950,3 +2950,100 @@ Facundo mandó una captura trepando una tapia del campo: las manos asomaban por 
 **En el juego** (en la nube, sin placa de video) trepé dos tapias de la quinta de Flores. Como dibuja un cuadro por segundo, clavé la animación en tres momentos para mirarla. Ahí también apareció que **contra una tapia con tapa no se caía al chocar**: la tapa da en la cabeza, el golpe viene en diagonal para abajo y se descartaba como si fuera techo. Después choqué contra un árbol y contra una tapia: cae y se levanta en los dos.
 
 ![En el juego: colgado del filo de una tapia del campo, y asomándose por arriba](devlog/112-tapia-juego.jpg)
+
+**Las puntas sueltas de las tapias** (después del capítulo 114). Las tapias pasaron a terminar en media vuelta, y las cajas de la física quedaban 22 a 25 cm más cortas: esa punta se atravesaba. Ahora llegan hasta el final. Como son cajas y la punta es redonda, en la diagonal sobran unos 10 cm que no se ven.
+
+## 113. Animales que no se atraviesan y gaviotas en toda la costa
+
+Facundo avisó que había animales que se podían atravesar, y pidió más gaviotas por toda la costa.
+
+### Los animales
+
+**Qué pasaba.** Tenían cuerpo algunos: casi todos los jinetes y parte de los bueyes, los perros, los burros y los toros. El resto era solo dibujo. Se contó en seis lugares, a menos de 45 metros: de 54 animales, 32 no tenían cuerpo. Entre ellos, todas las vacas, los terneros, los chanchos, los pavos y los patos. La cuenta puede exagerar con los jinetes: sin placa de video el dibujo va unos metros atrás de la física, y alguno figura sin cuerpo aunque lo tenga.
+
+**Cómo está hecho.** El dibujo, que es el que sabe dónde está cada animal, anota en la memoria compartida el centro, el rumbo y las medidas de los que están a menos de 26 metros, hasta 64. La física le pone una caja a cada uno y la mueve con él. No se crea nada en cada cuadro. El que se echa tiene la caja más baja. Con cuáles se choca lo dice `choca`, en `especies.js`.
+
+**Los que no tienen caja:** gallinas, palomas, gaviotas y ratas, que se escapan solas. Ahora las gallinas se corren antes si uno viene corriendo. Y los sueltos frenan si uno está adelante, así no lo empujan.
+
+**Cómo se probó.** `pruebas/animales.mjs` corre derecho contra uno de cada especie. Perro, caballo, toro, vaca, ternero, buey, chancho, pavo, pato y oveja: no se entró en ninguno. Si uno aparece adentro de una vaca, puede salir caminando. **Falta la garza:** tiene caja, pero no apareció ninguna en la prueba.
+
+### Las gaviotas
+
+Había 28, todas enfrente de la plaza. Ahora son 706, en 83 bandos, a lo largo de toda la orilla. Están más juntas frente a la ciudad. Hudson cuenta que en invierno había muchas en la región; el número es un supuesto nuestro ([animales.md](referencias/animales.md)).
+
+![Una bandada levantando vuelo abajo del Fuerte](devlog/113-gaviotas.jpg)
+
+![Gaviotas en la orilla, al sur de la ciudad](devlog/113-sur.jpg)
+
+**Solo se calculan las que están cerca.** Cada bando se queda en su tramo de 90 metros. Parado en la playa, trabajan unas cien. Los cuerpos también se comparten: al alejarse de un bando, los suyos pasan al siguiente.
+
+**La altura de la costa va horneada.** Las gaviotas necesitan saber qué hay debajo para no volar por adentro de un árbol o de un rancho. `costa.mjs` lo calcula una vez y lo guarda en `costa.bin`, de 19 KB. Con `npm run aves` se rehace.
+
+**Lo que salió mal:**
+- **Pedían unos 20 KB de memoria por cuadro.** Afuera de la plaza, cada gaviota preguntaba la altura del piso a la función del terreno, que crea objetos. Por eso se horneó.
+- **Una quedaba parada donde no se puede,** por un redondeo en el borde de un cuadrado.
+- **Dos bandos de la punta sur no bajaban nunca.** Buscaban un lugar distinto del que habían dejado, y en su tramo no hay otro. Ahora vuelven al suyo. Las pruebas cortas, de 40 segundos, no lo mostraban: apareció en la de cuatro minutos.
+
+**Velocidad.** Son números de la máquina de la nube, sin placa de video. Sirven para la cuenta del procesador, no para los cuadros por segundo. **Falta medir en la computadora de Facundo.**
+
+| | ms por cuadro |
+|---|---|
+| Calcular las aves, parado en la playa | 0,04 |
+| Calcular las aves, parado en la plaza | 0,05 |
+| La física con 18 cajas de animales | 1,2 a 1,6 |
+| La física sin ellas | 1,1 a 1,8 |
+
+La física varía más entre una vuelta y otra que lo que cuestan las cajas.
+
+`pruebas/aves.mjs` marca mal la memoria: unos 1.000 a 1.400 bytes por cuadro, contra un tope de 400. En esta máquina el `main` de antes da lo mismo (1.035 a 1.374), así que no viene de este cambio. Dentro del juego, `pruebas/palomas.mjs` mide entre 300 y 900 bytes y pasa. Falta ver por qué dan distinto.
+
+## 114. Las esquinas, redondas de verdad
+
+Facundo, mirando la ciudad: "las aristas de las casas en las esquinas siguen súper rectas y filosas, pensé que lo habíamos resuelto". Y al trepar una tapia del campo: "esa pared además debería no tener aristas tan filosas".
+
+Tenía razón. **Lo del capítulo 90 doblaba la luz, no la pared:** en los últimos 4 cm de cada canto el sombreador hacía de cuenta que la cara giraba, pero el contorno contra el cielo seguía siendo un ángulo recto. Las casas de la plaza, que vienen del modelo de Blender, no tenían ni eso. Ahora cambia la forma.
+
+![Antes y después](devlog/114-antes-despues.jpg)
+
+**Qué se redondeó.**
+
+| Qué | Radio | Dónde está |
+|---|---|---|
+| Las casas de la ciudad | 26 a 42 cm en la cal, 16 a 26 en el ladrillo, 20 a 32 en los ranchos | `mundo/ciudad/esquinas.js` |
+| Las tapias de la ciudad, en la esquina | 34 a 50 cm | el mismo |
+| Las 285 puntas de las casas de la plaza | 10 a 42 cm | `src/dibujo/redondas.js`, al cargar y sin Blender |
+| Las casas de campo | 24 a 38 cm | `puntasDe()`, en `mundo/oeste/casas.js` |
+| Las tapias de las quintas | El borde de arriba entero y cada punta, en media vuelta | `mundo/oeste/tapia.js` |
+
+Los centímetros son un supuesto: [paredes.md](referencias/paredes.md).
+
+![Una esquina de la plaza, de cerca](devlog/114-plaza.jpg)
+
+**Cómo funciona.** Hay una sola cuenta por esquina, que depende del lugar y no de la cara. La pared, el zócalo, la cornisa y el borde de la vereda se cortan en los mismos planos y se doblan alrededor del mismo eje, así que nada se despega de nada. A la altura en que roza la gente, el canto está un poco más comido. Si la casa de al lado es más baja, se redondea desde donde termina para arriba.
+
+**Las tapias del campo** eran cajas de tres metros puestas en fila, y se veía el corte entre una y otra. Ahora cada tramo termina en media vuelta: en una tapia seguida queda escondida adentro del siguiente, y en una esquina o donde se corta es la punta redonda. El dibujo de la tierra pasa de un tramo al otro.
+
+![Una tapia de las quintas](devlog/114-tapia.jpg)
+
+**Lo que salió mal.**
+- **La cornisa quedaba con una muesca en la punta.** En el modelo de la plaza cada lado termina por su cuenta. Ahora se alargan hasta tocarse en diagonal.
+- **El revoque se cortaba en el filo.** El dibujo de cada pared empezaba en cualquier lado. Ahora el de una sigue al de la otra. Una casa da la vuelta entera y no cierra justo: en la plaza quedan 23 puntas con el corte, todas arriba del techo del vecino.
+- **El sol se cortaba de golpe en la mitad de la curva,** como si siguiera filosa. Para saber si un punto está a la sombra, three.js lo separa un poco de la pared, hacia donde mira la cara. La cara seguía diciendo que miraba para el lado de antes, y medio arco se separaba para adentro. Costó encontrarlo, porque parecía un problema de la luz horneada.
+- **La luz horneada también saltaba:** cada pared tiene la suya. En la curva se mezclan las dos.
+- **Un pilar blanco suelto en algunas esquinas.** Ya estaba de antes: era un relleno entre la casa y la punta de la manzana. Se sacó.
+
+**Los números.** Contados sin placa de video, en la máquina de la nube:
+
+| Qué | Antes | Ahora |
+|---|---|---|
+| Triángulos de las 120 manzanas vistas de cerca | 1.555.312 | 1.924.438 |
+| Armar una manzana, en el hilo aparte | 44 ms | 69 ms |
+| Memoria de las nueve manzanas de cerca | 23,8 MB | 27,9 MB |
+| Una casa de campo, en promedio | 323 triángulos | 546 |
+| Un tramo de tapia del campo | 20 triángulos | 420 a menos de 22 m, 92 más lejos |
+
+De las manzanas, solo las nueve de alrededor están en la versión de cerca: a más de 60 m se ve la de antes, con la punta recta, y ahí la diferencia es de un punto de la pantalla. **Falta medir los milisegundos con placa de video** (tarea 119).
+
+**Lo que se probó.** `huecos.mjs` da 0. `encimadas.mjs` da lo mismo que antes. `torcidas.mjs`: lo apoyado en un frente se separa 1,54 cm como mucho, igual que antes. Los 227 negocios siguen con su hueco bien. Se rehicieron los lugares de los carteles y de los pájaros.
+
+**Lo que queda derecho:** el Cabildo, la Recova, el Fuerte y las iglesias, que levantaron maestros de obra. La física también sigue con la punta recta: son pocos centímetros.
