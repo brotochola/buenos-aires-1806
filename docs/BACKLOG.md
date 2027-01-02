@@ -39,8 +39,7 @@ Nada de esto frena el resto, salvo donde se aclara.
 | 14 | **Gauchos de la época** | Los hay a pie y a caballo, como en la [pintura de Pueyrredón](referencias/pueyrredon-un-alto-en-la-pulperia-c1860.jpg), con ropa de 1806 |
 | 17 | **Tertulia en una casa rica** | Se entra a una sala con velas y gente que baila minué |
 | 19 | **Muelle de piedra y Alameda** | El muelle está al norte del Fuerte, y la Alameda tiene ombúes chicos y bancos de ladrillo |
-| 77 | **Entrar al Cabildo** ([ficha con fuentes](referencias/cabildo.md)): la planta baja, cuarto por cuarto, y la Sala Capitular | Se recorre por dentro, y al túnel se baja por el calabozo y no desde la puerta |
-| 78 | **La mina de julio de 1806,** la de Sentenach, sin ingleses a la vista. Va después de la 77 | Se baja desde la casa alquilada y se ve a medio cavar |
+| 78 | **La mina de julio de 1806,** la de Sentenach, sin ingleses a la vista | Se baja desde la casa alquilada y se ve a medio cavar |
 | 81 | **La interfaz de un juego de verdad** (Facundo). Pensar juntos qué se ve jugando (el HUD), el menú principal, la pausa y los ajustes. Hoy todo eso está mezclado en un panel con cosas de desarrollo | Hay un diseño aprobado y está hecho: jugando se ve solo lo que hace falta, y cada cosa está en un menú con su lugar |
 | 82 | **Los botones para teletransportarse, en un menú de depuración** (Facundo). Hoy son una fila fija abajo de la pantalla. Van ahí también los cuadros por segundo, los tiempos y el modo Dios | El menú dice bien claro que es de depuración, cada botón tiene una ayuda al pasar el mouse, y jugando no se ve. Puede ir junto con la 81 |
 | 83 | **Jugar a la taba uno mismo:** tirar y apostar. Lo propuso Claude; hoy se mira jugar a otros | Uno se para en la raya, tira, y gana o pierde la apuesta |

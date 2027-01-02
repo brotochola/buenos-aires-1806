@@ -11,3 +11,7 @@ recursos/tex/ao_piso.webp
 pruebas/node_modules
 package-lock.json
 blender/ciudad.bin
+
+# el Cabildo por dentro: lo que se arma de paso
+blender/cabildo/planos.json
+blender/cabildo/cosas.npz

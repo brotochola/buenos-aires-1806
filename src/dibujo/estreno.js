@@ -11,7 +11,7 @@ const A_LA_VEZ = [32, 12], MS = [16, 4], VISTO = 9; // cuantos programas arma el
 const respira = () => new Promise(r => setTimeout(r, 4)), variante = o => (o.isSkinnedMesh ? 1 : 0) | (o.isInstancedMesh ? 2 : 0) | (o.instanceColor ? 4 : 0); // el mismo material en una malla repetida, con huesos o con color por copia es otro programa
 
 export function ponerEstreno(R, esc, cam, lienzo, { fotos = true, luego = () => { } } = {}) { // fotos: subir tambien las de lo que todavia no se ve
-  const LISTO = new WeakMap(), PED = new Map(), van = [], directo = R.renderBufferDirect; let mudo = false, anda = false, salteados = 0, cupo = 0, corre = 0, hechos = 0;
+  const LISTO = new WeakMap(), PED = new Map(), van = [], directo = R.renderBufferDirect; let mudo = false, anda = false, salteados = 0, cupo = 0, corre = 0, hechos = 0, subio = false;
   function pide(o, m, urge) {
     const v = variante(o), k = m.id * 8 + v; let q = PED.get(k); if (q) { q.urge = Math.max(q.urge, urge); return q.fin; }
     q = { m, k, v, urge, o, P: null, F: null }; q.fin = new Promise(r => { q.hecho = r; }); PED.set(k, q); if (!anda) trabaja(); return q.fin;
@@ -30,7 +30,7 @@ export function ponerEstreno(R, esc, cam, lienzo, { fotos = true, luego = () => 
   // devuelve si q quedo listo. three.js le pregunta a la placa por las variables del programa recien al usarlo, y esa pregunta espera a que la placa termine lo que tenia: se hace aca, de a una. Las fotos, igual
   function termina(q) {
     for (const p of q.P) if (!p.isReady()) return false; if (!q.F) { for (const p of q.P) { p.getUniforms(); p.getAttributes(); } q.F = []; if (fotos || q.urge === VISTO) { for (const k in q.m) foto(q, q.m[k]); const u = R.properties.get(q.m).uniforms; for (const k in u) foto(q, u[k]?.value); } }
-    while (q.F.length) { const f = q.F.pop(); if (R.properties.get(f).__version === f.version) continue; R.initTexture(f); return !q.F.length; } return true;
+    while (q.F.length) { if (corre && subio && q.urge < VISTO) return false; /* jugando sube una por cuadro: cada foto grande son 5 ms. Lo que ya se esta viendo no espera */ const f = q.F.pop(); if (R.properties.get(f).__version === f.version) continue; subio = true; R.initTexture(f); return !q.F.length; } return true;
   }
   async function trabaja() {
     anda = true; await respira(); while (PED.size) {
@@ -45,5 +45,5 @@ export function ponerEstreno(R, esc, cam, lienzo, { fotos = true, luego = () => 
     for (const f of q.F) { R.initTexture(f); await respira(); }
   }
   return { esta, sube, sinPedir(f) { mudo = true; try { f(); } finally { mudo = false; } }, // dibuja con f, y lo que no esta listo se saltea sin pedirlo
-     cuenta: () => [hechos, hechos + PED.size], corre() { corre = 1; cupo = 2; }, falta() { const n = salteados; salteados = 0; return n; }, cuantos: () => PED.size, prepara: (L, prisa = 0) => Promise.all(L.map(([o, m]) => esta(o, m) ? 0 : pide(o, m, prisa))) };
+     cuenta: () => [hechos, hechos + PED.size], corre() { corre = 1; cupo = 2; subio = false; }, falta() { const n = salteados; salteados = 0; return n; }, cuantos: () => PED.size, prepara: (L, prisa = 0) => Promise.all(L.map(([o, m]) => esta(o, m) ? 0 : pide(o, m, prisa))) };
 }

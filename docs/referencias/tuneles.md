@@ -15,7 +15,7 @@ Cada tramo lleva una de estas cuatro etiquetas, que son los colores del plano:
 
 ## Lo que está construido
 
-Toda la red menos la mina. Se baja y se sube con la E por cuatro lugares: la puerta del medio del Cabildo (hasta que tenga interior), la puerta del Colegio, el pórtico sin terminar de la Catedral y el patio del Fuerte. Del Cabildo al Colegio hay tres minutos caminando.
+Toda la red menos la mina. Se baja y se sube con la E por cuatro lugares: la escalera del patio chico del Cabildo, que termina en el calabozo de abajo, la puerta del Colegio, el pórtico sin terminar de la Catedral y el patio del Fuerte. Del Cabildo al Colegio hay tres minutos caminando.
 
 ### Bajo el Cabildo
 

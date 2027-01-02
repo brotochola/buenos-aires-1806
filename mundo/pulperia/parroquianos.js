@@ -6,7 +6,7 @@ import * as THREE from '../../src/lib/three.js';
 import { mergeGeometries } from '../../src/lib/three.js';
 import { materiaCosa } from '../../src/dibujo/materia.js';
 import { clipsDe, GUITARRA } from './posturas.js';
-import { decimales } from '../vida/vida.js';
+import { decimales } from '../vida/vida.js'; import { cede as cedeCarga } from '../../src/dibujo/detalle.js';
 import { ESQUINA } from './cajas.js';
 const P = Math.PI, PISO = .14, LEJOS = 32;
 // a, b: medidos desde la esquina. mira: 'b' hacia adentro, '-b' hacia la calle, 'a' hacia el fondo. poncho y pantalon: el color, de las listas de vida.js
@@ -25,11 +25,12 @@ const LARGOS = [
   { id: 'payador', q: 'hombre', c: 'Payador', x: 1.03, z: 1.7, g: -P / 2, pantalon: 0, enCamisa: true, guitarra: true, fase: .2 } ];
 const HACIA = { a: P, b: -P / 2, '-b': P / 2 };
 
-export async function ponerParroquianos({ V, grupo, lienzo, campo = false }) {
-  const QUIENES = campo ? LARGOS : ESQUINEROS;
+// quienes, lista y objetos: para los de otro edificio (mundo/cabildo/gente.js). Ahi cada uno trae x, z, piso y g, lista son sus posturas y objetos(k, pone, hueso) les pone algo en la mano
+export async function ponerParroquianos({ V, grupo, lienzo, campo = false, quienes = null, lista, objetos, cede = cedeCarga }) {
+  const QUIENES = quienes || (campo ? LARGOS : ESQUINEROS);
   const [J, bin] = await Promise.all([fetch(SITIO + 'mundo/pulperia/ropa.json').then(r => r.json()), fetch(SITIO + 'mundo/pulperia/ropa.bin').then(r => r.arrayBuffer())]), T = [], v = new THREE.Vector3(); let t = 0;
   const guitarra = QUIENES.some(k => k.guitarra) && hazGuitarra(lienzo), mazo = hazCartas(lienzo), vaso = hazVaso();
-  for (const q of new Set(QUIENES.map(k => k.q))) { const g = V.modelo(q), cl = clipsDe(g.scene, g.animations, [...new Set(QUIENES.filter(k => k.q === q).map(k => k.c))]); for (const k of QUIENES) if (k.q === q) T.push(arma(k, cl.find(c => c.name === k.c))); }
+  for (const q of new Set(QUIENES.map(k => k.q))) { const g = V.modelo(q), cl = [...g.animations]; for (const n of new Set(QUIENES.filter(k => k.q === q).map(k => k.c))) if (!cl.some(c => c.name === n)) cl.push(...await clipsDe(g.scene, g.animations, [n], { lista, cede })); for (const k of QUIENES) if (k.q === q) { await cede(); T.push(await arma(k, cl.find(c => c.name === k.c))); } }
 
   // la tela viene en metros y con el cuerpo en reposo; las mallas del .glb estan comprimidas en otra medida, y se la lleva a esa
   function tela(n, o) {
@@ -44,7 +45,7 @@ export async function ponerParroquianos({ V, grupo, lienzo, campo = false }) {
     s.atiende = tope(Math.max(0, s.atiende + (s.habla ? dt / .7 : -dt / .9)), 1); if (!s.atiende) return; const k = s.atiende * s.atiende * (3 - 2 * s.atiende), h = s.habla === 'dice' ? k : 0; s.caja.updateMatrixWorld(true);
     va.copy(s.frente).applyQuaternion(s.testa.getWorldQuaternion(giro)); s.testa.getWorldPosition(al); al.y += .09; al.subVectors(ojo, al).normalize();
     const g0 = Math.atan2(va.x, va.z), d = Math.atan2(al.x, al.z) - g0, g = tope(Math.atan2(Math.sin(d), Math.cos(d)), 1.2) * k + Math.sin(t * 1.7) * .05 * h, baja = tope(Math.asin(va.y) - Math.asin(al.y), .6) * k + (Math.sin(t * 5.1) * .035 + Math.sin(t * 2.3) * .03) * h;
-    for (const b of [s.cuello, s.testa]) { costado.set(Math.cos(g0), 0, -Math.sin(g0)); b.parent.getWorldQuaternion(deP); b.getWorldQuaternion(b.quaternion); b.quaternion.premultiply(giro.setFromAxisAngle(costado, baja / 2)).premultiply(giro.setFromAxisAngle(eY, g / 2)).premultiply(deP.invert()); b.updateMatrixWorld(true); }
+    for (const b of s.par) { costado.set(Math.cos(g0), 0, -Math.sin(g0)); b.parent.getWorldQuaternion(deP); b.getWorldQuaternion(b.quaternion); b.quaternion.premultiply(giro.setFromAxisAngle(costado, baja / 2)).premultiply(giro.setFromAxisAngle(eY, g / 2)).premultiply(deP.invert()); b.updateMatrixWorld(true); }
   }
   function medida(o) { return new THREE.Matrix4().multiplyMatrices(o.skeleton.bones[1].matrixWorld, o.skeleton.boneInverses[1]); } // con el cuerpo en reposo: de la medida comprimida a metros
   // la piel que quedo debajo de la camisa se saca: con los brazos adelante asoma por los hombros
@@ -53,24 +54,25 @@ export async function ponerParroquianos({ V, grupo, lienzo, campo = false }) {
     for (let i = 0; i < p.count; i++) { let m = 0; for (let e = 1; e < 4; e++) if (wi.getComponent(i, e) > wi.getComponent(i, m)) m = e; const h = B[ji[['getX', 'getY', 'getZ', 'getW'][m]](i)].name; if (!/^(clavicle|upperarm|lowerarm|spine)/.test(h)) continue; x.fromBufferAttribute(p, i).applyMatrix4(D); if (/^lowerarm/.test(h)) { const l = h.at(-1), e = mun[l].clone().sub(codo[l]); tapa[i] = x.sub(codo[l]).dot(e) / e.lengthSq() < (k.q === 'negro' ? .95 : .72) ? 1 : 0; continue; } tapa[i] = /^upperarm/.test(h) || Math.abs(x.x) > .095 || (x.z < .02 && x.y < cu + .02) || x.y < cu - .16 ? 1 : 0; }
     const I = g.index.array, L = []; for (let i = 0; i < I.length; i += 3) if (!(tapa[I[i]] && tapa[I[i + 1]] && tapa[I[i + 2]])) L.push(I[i], I[i + 1], I[i + 2]); const n = new THREE.BufferGeometry(); for (const k in g.attributes) n.setAttribute(k, g.attributes[k]); n.setIndex(L); return n;
   }
-  function arma(k, clip) {
+  async function arma(k, clip) { // con el juego andando: se hace en pedazos, y quien se este vistiendo todavia no esta en la escena
     const { r, P: M } = V.suelto(k.q, k.poncho ?? 0, k.pantalon ?? 0), caja = new THREE.Group(), tl = `${k.q}_${k.c}`; r.updateMatrixWorld(true);
     const cuello = r.getObjectByName('neck_01'), testa = r.getObjectByName('head'), frente = new THREE.Vector3(0, 0, 1).applyQuaternion(testa.getWorldQuaternion(new THREE.Quaternion()).invert()); // con el cuerpo en reposo mira hacia +z
-    for (const o of M['piel'] || Object.entries(M).filter(([n]) => /^piel/.test(n)).flatMap(e => e[1])) o.geometry = pelada(o, k);
-    if (J.telas['camisa_' + k.q]) for (const o of M.camisa) o.geometry = tela('camisa_' + k.q, o);
+    const varon = /^(hombre|paisano|negro|senor)$/.test(k.q); if (varon) for (const o of M['piel'] || Object.entries(M).filter(([n]) => /^piel/.test(n)).flatMap(e => e[1])) { await cede(); o.geometry = pelada(o, k); }
+    for (const n in M) if (k.chaleco && /^(manto|botones_saco|cuello)$/.test(n) || k.sinSombrero && /^(sombrero|cinta)$/.test(n)) for (const o of M[n]) o.visible = false;
+    if (J.telas['camisa_' + k.q]) for (const o of M.camisa) { await cede(); o.geometry = tela('camisa_' + k.q, o); }
     if (k.ponchoDe) { const m = V.suelto(k.ponchoDe, k.poncho, 0).P.manto[0].material, [s] = M.manto, fl = s.clone(); M.cuello?.forEach(o => { o.visible = false; }); fl.name = 'flecos'; s.name = 'sim'; s.parent.add(fl); M.manto = [s, fl]; for (const o of M.manto) o.material = m; } // el de la chaqueta, con poncho prestado
-    for (const o of M.manto) { const fl = /^flecos/.test(o.name); if (k.enCamisa) o.visible = false; else o.geometry = tela((fl ? 'flecos_' : 'poncho_') + tl, o); }
+    for (const o of M.manto) { const fl = /^flecos/.test(o.name); const n = (fl ? 'flecos_' : 'poncho_') + tl; if (k.enCamisa) o.visible = false; else if (J.telas[n]) { await cede(); o.geometry = tela(n, o); } }
     r.traverse(o => { if (o.isSkinnedMesh) { o.frustumCulled = true; o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .85, .1), 1.25); } });
     const mz = new THREE.AnimationMixer(r), ac = mz.clipAction(clip); ac.play(); mz.setTime(0); r.updateMatrixWorld(true);
     // lo que tiene en la mano va colgado del hueso, asi la acompaña
     const cuelga = (o, h, m) => { const b = r.getObjectByName(h); o.matrixAutoUpdate = false; o.matrix.copy(b.matrixWorld).invert().multiply(m); b.add(o); }, hu = n => new THREE.Vector3().setFromMatrixPosition(r.getObjectByName(n).matrixWorld);
     if (k.cartas) { const a = hu('index_02_l').lerp(hu('thumb_03_l'), .5), m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-.42, P + .25, .10, 'YXZ')).setPosition(a.x - .004, a.y + .012, a.z); cuelga(mazo.clone(), 'hand_l', m); }
     if (k.vaso) { const a = hu('middle_02_r').lerp(hu('thumb_03_r'), .5); cuelga(vaso.clone(), 'hand_r', new THREE.Matrix4().makeTranslation(a.x, a.y - .045, a.z)); }
-    caja.add(r); if (k.guitarra) caja.add(guitarra); if (campo) { caja.position.set(k.x, PISO + (k.sube || 0), k.z); caja.rotation.y = k.g; } else { caja.position.set(ESQUINA[0] - k.b, PISO + (k.sube || 0), ESQUINA[1] - k.a); caja.rotation.y = HACIA[k.mira] + (k.gira || 0); } grupo.add(caja); caja.updateMatrixWorld(true); const cara = testa.getWorldPosition(new THREE.Vector3()); cara.y += .09; return { ...k, cuello, testa, frente, cara, limpio: [cuello, testa].map(b => b.quaternion.clone()), atiende: 0, habla: null, caja, r, mz, dura: clip.duration, fase: (k.fase || 0) * clip.duration };
+    objetos?.(k, cuelga, hu); caja.add(r); if (k.guitarra) caja.add(guitarra); if (quienes) { caja.position.set(k.x, k.piso + (k.sube || 0), k.z); caja.rotation.y = k.g; } else if (campo) { caja.position.set(k.x, PISO + (k.sube || 0), k.z); caja.rotation.y = k.g; } else { caja.position.set(ESQUINA[0] - k.b, PISO + (k.sube || 0), ESQUINA[1] - k.a); caja.rotation.y = HACIA[k.mira] + (k.gira || 0); } grupo.add(caja); caja.updateMatrixWorld(true); const cara = testa.getWorldPosition(new THREE.Vector3()); cara.y += .09; return { ...k, cuello, testa, par: [cuello, testa], frente, cara, limpio: [cuello, testa].map(b => b.quaternion.clone()), atiende: 0, habla: null, caja, r, mz, dura: clip.duration, fase: (k.fase || 0) * clip.duration };
   }
   // a cada pulperia de campo se mudan los mismos tres: de una no se ve la otra
   const w = new THREE.Vector3(); function muda(c, y) { grupo.position.set(c.x, y, c.z); grupo.rotation.y = c.g; for (const s of T) { s.caja.position.x = s.x * c.l / 13; s.caja.position.z = s.z * c.f / 9; } grupo.updateMatrixWorld(true); for (const s of T) { s.testa.getWorldPosition(s.cara); s.cara.y += .09; s.piso = s.caja.getWorldPosition(w).y; } }
-  return { T, muda, actualiza(dt, ojo) { t += dt; for (const s of T) { const d = s.caja.getWorldPosition(al).distanceTo(ojo); s.caja.visible = d < LEJOS; if (s.caja.visible) { const H = [s.cuello, s.testa]; H.forEach((b, i) => b.quaternion.copy(s.limpio[i])); s.mz.setTime((t + s.fase) % s.dura); H.forEach((b, i) => s.limpio[i].copy(b.quaternion)); levanta(s, dt, ojo); } } } };
+  return { T, muda, actualiza(dt, ojo, ve) { t += dt; for (const s of T) { const d = s.caja.getWorldPosition(al).distanceTo(ojo); s.caja.visible = ve ? ve(s, d) : d < LEJOS; if (s.caja.visible) { for (let i = 0; i < 2; i++) s.par[i].quaternion.copy(s.limpio[i]); s.mz.setTime((t + s.fase) % s.dura); for (let i = 0; i < 2; i++) s.limpio[i].copy(s.par[i].quaternion); levanta(s, dt, ojo); } } } };
 }
 
 // ---------- lo que tienen en las manos ----------

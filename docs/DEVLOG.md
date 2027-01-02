@@ -1899,3 +1899,63 @@ Medido en la GTX 1650, en Alta, con la ventana a la vista, dos vueltas intercala
 | Desde el aire | 15,5 y 15,6 | 16,1 y 16,0 | 60 |
 
 El 22,2 no cuenta: algo más usó la placa en ese momento. La física pasó de 1,9 y 2,0 ms por paso a 2,3 y 2,1.
+
+
+## 87. El Cabildo por dentro
+
+Hasta ahora el Cabildo era una fachada con un bloque macizo atrás. Facundo pidió poder entrar, cuarto por cuarto. Ahora se entra caminando, sin pantalla de carga: desde el zaguán se ve la plaza, desde el patio se ve la torre, y desde el balcón de la Sala Capitular se ve todo.
+
+![La Sala Capitular, la capilla, la guardia, el dosel con el retrato del rey, las presas cocinando y un calabozo](devlog/87-cabildo.jpg)
+
+**Lo que se sabe.** No hay ninguna descripción del interior en 1806. Hay una planta de 1879, anterior a la reforma que le cambió la cara al edificio, y de ahí salen los cuartos y sus medidas. Las actas y los juicios cuentan cómo era la cárcel: un pedazo de carne por día, las presas cocinando para todos a la intemperie, los cuartos de mujeres sin más luz que la de las puertas. El alto de los techos, las escaleras, los muebles y la gente los pusimos nosotros. Está separado en [la ficha](referencias/cabildo.md).
+
+**Cómo se hace.** Los cuartos están escritos en números en `planta.js`: bordes, puertas, ventanas y alturas. Un programa levanta de ahí las paredes, los pisos, los techos de vigas y las bóvedas. Otro pone los muebles, y un tercero calcula la luz. Se corrige un número y se vuelve a correr.
+
+**La luz costó más que todo lo demás.** En un calabozo hay mil veces menos luz que en el patio de al lado.
+
+![A la izquierda, el primer intento. A la derecha, ahora](devlog/87-luz.jpg)
+
+- **No entran los dos en la misma imagen.** Una imagen común guarda 256 niveles, y el calabozo quedaba con tres o cuatro. Ahora cada pared se guarda medida contra su propio máximo.
+- **Los puntos blancos.** La luz de un cuarto entra por una puerta que ocupa una parte muy chica de lo que ve cada punto de la pared. Con 32 rayos por punto, unos le pegaban y otros no. Ahora son 384, y después cada punto se promedia con sus vecinos.
+- **Los cortes arriba de las puertas.** Ese promedio se hacía pedazo por pedazo, y una pared con una puerta son tres pedazos. Ahora se busca a los vecinos por el lugar donde están, así que cruza de uno a otro sin que se note.
+- **Las franjas de colores.** De noche, el candil de la sala de presos está pegado a la pared. Ese punto brillante ocupaba casi toda la escala, y el resto de la pared quedaba en 15 sobre 255: al redondear, una franja salía verde y la siguiente roja. Ahora el brillo se guarda en escala de logaritmo, que le da a lo oscuro tantos pasos como a lo claro.
+- **Las bóvedas a gajos.** La luz estaba bien, pero el dibujo de la cal empezaba de nuevo en cada gajo del techo. Ahora sigue de largo por la curva.
+- **Los muebles negros.** La cuenta que ilumina lo que no es pared exageraba la diferencia entre el lado de la ventana y el otro. Se cambió por otra, que le da a la sombra la luz que de verdad rebota en las paredes blancas.
+- **El ojo se acostumbra.** En los cuartos más oscuros la imagen se aclara hasta 54 veces, y lo de afuera se ve quemado por la puerta, como en una foto.
+- **Velas de día** en la capilla, la escalera y los cuartos del alcaide, que casi no tienen ventanas.
+
+**La gente.** Son veintiuna personas, y cada una está donde corresponde a esa hora: la guardia juega a los naipes, los escribanos copian, el alcaide cuenta las llaves, dos presos miran por la reja. De noche los escribanos no están. Para no hablarle a alguien a través de una pared, el juego mira en el plano si hay una en el medio.
+
+**Al túnel se baja por adentro.** Antes se entraba desde la puerta de la plaza. Ahora hay una escalera en el patio chico, y hubo que abrirle un pozo al terreno.
+
+**Entrar sin que se trabe.** Los muebles y la gente bajan cuando uno se acerca. La primera vez, al cruzar la plaza corriendo había unos quince cuadros largos, el peor de 171 milisegundos. Había cuatro causas:
+
+- **Los gestos.** Estar sentado escribiendo son 170 cuadros con todos los huesos, y cada gesto se calculaba entero de una vez. Ahora se reparten. Salen idénticos.
+- **Las fotos de los modelos.** Se abrían 101 juntas. Ahora van de a dos, y los modelos que el Cabildo no usa quedan afuera.
+- **El ritmo.** Lo que se arma con el juego andando frenaba cada 8 milisegundos, y a veces entraban dos pedazos en un cuadro. Ahora son 4 y espera al cuadro siguiente (`cedeCuadro`, en `detalle.js`).
+- **La primera vez que se dibuja algo**, la placa termina de armar su programa en ese momento. Ahora cada clase de objeto se dibuja una vez mientras lo tapan las paredes, de a una por cuadro (`deAUna`, en `visor.js`).
+
+El peor cuadro quedó en 48 milisegundos, sobre 2.809. Ninguno pasa de 50.
+
+**Los errores que aparecieron probando.** A un calabozo no se podía llegar: una biblioteca tapaba la puerta. Lo encontró una cuenta nueva, que recorre el plano con el ancho de una persona y dice en un segundo a qué cuartos no se llega. Otra cuenta mira, puerta por puerta, cuánto paso dejan los muebles: la tarima de los presos tapaba media puerta, y la rueca de las mujeres, otra. Otra vez desaparecieron todos los muebles, porque un comentario en el medio de una línea anulaba el resto.
+
+**Lo que cuesta.** Con ventana, en 1920 × 950, calidad Alta. Milisegundos por cuadro, promedio de dos pasadas:
+
+| | Placa, antes | Placa, ahora | Hilo de dibujo, antes | Hilo de dibujo, ahora |
+|---|---|---|---|---|
+| En el medio de la plaza | 9,5 | 10,2 | 7,4 | 8,1 |
+| Frente al Cabildo | 8,8 | 9,3 | 7,0 | 8,7 |
+
+O sea que desde afuera cuesta algo: hasta 0,7 en la placa y 1,7 en el hilo, por los muebles y la gente que ahora hay atrás de la fachada.
+
+| Adentro | Placa | Hilo de dibujo |
+|---|---|---|
+| Zaguán | 9,2 | 8,6 |
+| Guardia | 12,5 | 10,8 |
+| Patio | 9,9 | 12,4 |
+| Sala Capitular | 12,5 | 10,0 |
+| Balcón | 11,2 | 10,5 |
+
+Todo va a 60 cuadros por segundo. El patio dio 54 en una pasada, y 60 en la anterior y en la siguiente.
+
+La visita baja unos 6,5 MB más, y otros 3,2 de los muebles de la pulpería, que se comparten. Calcular la luz de los cuatro momentos lleva unos cinco minutos.

@@ -65,5 +65,7 @@ function adelanta() { const t = performance.now(); for (const v of VIAJE.values(
 export function tomada(quien) { const v = VIAJE.get(quien); VIAJE.delete(quien); return v?.obra; } // lo que falta de la que se preparo, si se preparo
 // para lo que se arma una sola vez, al cargar: `await cede()` cada tanto, y el hilo no pasa mas de 8 ms sin dibujar. Con la pantalla de carga puesta no hay nada que dibujar, y se cede menos seguido (ritmo)
 let tomo = 0, corrido = 8; export const ritmo = ms => { corrido = ms; }; export const cede = () => performance.now() - tomo < corrido ? 0 : new Promise(r => setTimeout(() => { tomo = performance.now(); r(); }));
+// lo mismo para lo que se arma mientras uno juega: 4 ms por cuadro y a esperar el que sigue. Con cede entran dos pedazos en un cuadro, y el juego baja a 30
+let tomoJ = 0; export const cedeCuadro = () => performance.now() - tomoJ < 4 ? 0 : new Promise(r => requestAnimationFrame(() => { tomoJ = performance.now(); r(); }));
 export function yaMismo(quien, obra) { OBRAS.delete(quien); SALTO.delete(quien); while (!obra.next().done); } // sin repartir: solo al cargar, con la pantalla de carga puesta
 export function primeroCerca(quien, cerca, resto) { yaMismo(quien, cerca); OBRAS.set(quien, resto); SALTO.add(quien); } // al saltar. Lo que hubiera a medio hacer del lugar anterior se tira. Ninguna de las dos corre hasta que le toca: el resto encuentra hecho lo de cerca
