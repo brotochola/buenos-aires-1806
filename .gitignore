@@ -16,3 +16,8 @@ blender/ciudad.bin
 blender/cabildo/planos.json
 blender/cabildo/cosas.npz
 crudos/
+
+# San Ignacio por dentro: lo que se arma de paso
+blender/iglesia/muros.npz
+blender/iglesia/cosas.npz
+blender/iglesia/santos/hojas/
